@@ -29,6 +29,7 @@ import {
   NOOP_LABEL_DESCRIPTION,
 } from './sandcastle-noop-issues.mts';
 import type { PushResult } from './sandcastle-push-hold.mts';
+import { type ClosedPr, parseClosedPrs } from './sandcastle-rescue-skip.mts';
 
 // Re-exported from its own type-only module so this module's five importers keep
 // `import { IssueRef } from './sandcastle-git.mts'` working unchanged.
@@ -253,12 +254,8 @@ export function markIssueHeld(
   });
 }
 
-function commentAndLabel(
-  id: string,
-  body: string,
-  label: { name: string; color: string; description: string },
-): { commented: boolean; labeled: boolean } {
-  let commented = false;
+// Post one comment on issue `id`. Fails soft: a warning and false.
+export function commentOnIssue(id: string, body: string): boolean {
   try {
     // Body on stdin: it is a multi-line template with backticks and quotes,
     // none of which survive interpolation into a shell command intact.
@@ -266,10 +263,37 @@ function commentAndLabel(
       input: body,
       stdio: 'pipe',
     });
-    commented = true;
+    return true;
   } catch (err) {
     console.warn(`  ⚠ could not comment on #${id}: ${(err as Error).message}`);
+    return false;
   }
+}
+
+// The bodies of issue `id`'s comments, or [] when gh cannot answer.
+export function issueCommentBodies(id: string): string[] {
+  const out = execOrNull(
+    `gh issue view ${id} --json comments --jq '.comments[].body | @json'`,
+  );
+  if (out === null) return [];
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      try {
+        return String(JSON.parse(line));
+      } catch {
+        return '';
+      }
+    });
+}
+
+function commentAndLabel(
+  id: string,
+  body: string,
+  label: { name: string; color: string; description: string },
+): { commented: boolean; labeled: boolean } {
+  const commented = commentOnIssue(id, body);
 
   // `gh issue edit --add-label` refuses labels that do not exist, so create it
   // on first use. A failure here is expected on every subsequent call (the
@@ -333,6 +357,75 @@ export function localBranchTip(branch: string): string | null {
 export function remoteBranchTip(branch: string): string | null {
   const out = execOrNull(`git ls-remote --heads origin ${branch}`);
   return out === null ? null : parseLsRemoteTip(out, branch);
+}
+
+// The most recent closed PRs (merged ones included), for the rescue's
+// closed-unmerged rule (sandcastle-rescue-skip.mts). [] when gh cannot answer.
+export function listClosedPrs(): ClosedPr[] {
+  const out = execOrNull(
+    'gh pr list --state closed --limit 200 --json number,headRefName,mergedAt',
+  );
+  return out === null ? [] : parseClosedPrs(out);
+}
+
+// Would merging `branch` into origin/BASE_BRANCH conflict? `git merge-tree
+// --write-tree` performs the merge without touching the index or any worktree:
+// exit 0 is clean, exit 1 with the merged tree's id on stdout is conflicts.
+// git also exits 1 when it cannot read a revision, printing nothing on stdout,
+// so the tree id is what tells the two apart. A failure reads as "no conflict":
+// a probe that could not run never strands work on its own, and build-verify
+// still stands between the branch and the merger.
+export function branchConflictsWithBase(
+  branch: string,
+  cwd: string = process.cwd(),
+): boolean {
+  try {
+    execSync(`git merge-tree --write-tree origin/${BASE_BRANCH} ${branch}`, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return false;
+  } catch (err) {
+    const e = err as { status?: number; stdout?: unknown };
+    return e.status === 1 && /^[0-9a-f]{40,64}\b/.test(String(e.stdout ?? ''));
+  }
+}
+
+// Drop `refs/remotes/origin/<branch>` when `branch` has no local ref and origin
+// no longer has it.
+//
+// This is how a deleted branch came back at its old commit. The worktree
+// sandbox runs `git worktree add <path> <branch>`, and with no local branch git
+// guesses the remote one: a tracking ref of that name makes it
+// `--track -b <branch> <path> origin/<branch>`. A human deleting the branch on
+// GitHub leaves the tracking ref behind, because the run only ever fetches the
+// base branch and never prunes. Without it, the add fails over to forking a new
+// branch from the base, which is what a re-implementation should start from.
+//
+// If ls-remote cannot reach origin the ref is dropped too: it is a cache of
+// origin, never the only copy of anything, and a later fetch restores it.
+// `cwd` is the test seam, as for currentBranch.
+export function dropStaleTrackingRef(
+  branch: string,
+  cwd: string = process.cwd(),
+): boolean {
+  const opts = { cwd, stdio: ['ignore', 'pipe', 'ignore'] } as ExecSyncOptions;
+  if (execOrNull(`git rev-parse --verify --quiet refs/heads/${branch}`, opts)?.trim()) {
+    return false;
+  }
+  const tracking = `refs/remotes/origin/${branch}`;
+  if (!execOrNull(`git rev-parse --verify --quiet ${tracking}`, opts)?.trim()) {
+    return false;
+  }
+  const remote = execOrNull(`git ls-remote --heads origin ${branch}`, opts);
+  if (remote !== null && parseLsRemoteTip(remote, branch) !== null) return false;
+  if (execOrNull(`git update-ref -d ${tracking}`, opts) === null) return false;
+  console.log(
+    `  🧹 dropped stale ${tracking}: origin no longer has ${branch}, ` +
+      `so it is re-created from the current base`,
+  );
+  return true;
 }
 
 export function branchHasOpenPr(branch: string): boolean {
