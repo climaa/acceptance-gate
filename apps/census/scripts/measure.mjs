@@ -602,7 +602,7 @@ function copyLook() {
   const fonts = join(from, 'fonts');
   const faces = existsSync(fonts)
     ? readdirSync(fonts)
-        .filter((name) => name.endsWith('.woff2') && !name.includes('/'))
+        .filter((name) => name.endsWith('.woff2'))
         .map((name) => `fonts/${name}`)
     : [];
   const files = ['tokens.css', 'fonts.css', ...faces].filter((file) =>
