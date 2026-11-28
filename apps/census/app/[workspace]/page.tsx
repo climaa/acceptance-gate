@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 
 import { WorkspaceScreen } from '@/components/WorkspaceScreen';
 import { pageMetadata } from '@/lib/share.ts';
-import { SITE_TITLE } from '@/lib/site.ts';
+import { siteTitle } from '@/lib/site.ts';
+import { loadHomeView } from '../home-view';
 import { loadWorkspaceParams, loadWorkspaceView } from '../workspace-view';
 
 export async function generateStaticParams() {
@@ -15,11 +16,12 @@ export async function generateMetadata({
 }: PageProps<'/[workspace]'>): Promise<Metadata> {
   const { workspace } = await params;
   const view = await loadWorkspaceView(workspace);
-  if (view === null) return { title: SITE_TITLE };
+  const site = siteTitle((await loadHomeView()).repoName);
+  if (view === null) return { title: site };
 
   return pageMetadata({
     path: `/${workspace}`,
-    title: `${view.name} · ${SITE_TITLE}`,
+    title: `${view.name} · ${site}`,
     description: `What ${view.name}'s tests, stories, scenarios and code health cover, and every gap left to file.`,
   });
 }

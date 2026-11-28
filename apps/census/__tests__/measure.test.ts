@@ -612,6 +612,34 @@ describe('census:measure', () => {
       expect(fake.written.size).toBe(0);
     });
 
+    it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {
+      fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
+      fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
+      fake.files.set(there('packages/ui/src/fonts/manrope-400.woff2'), 'wOF2');
+      fake.files.set(there('packages/ui/src/fonts/OFL-Manrope.txt'), 'licence');
+      const before = [...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`));
+
+      await measure();
+
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --x: 1; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+      expect(look('fonts/manrope-400.woff2')).toBe('wOF2');
+      expect(look('fonts/OFL-Manrope.txt')).toBeUndefined();
+      expect([...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`))).toEqual(
+        before,
+      );
+    });
+
+    it('leaves no look for a checkout with no design system', async () => {
+      await measure();
+
+      const look = [...fake.files.keys()].filter((k) =>
+        k.startsWith(path.join(DATA, 'look')),
+      );
+      expect(look).toEqual([]);
+    });
+
     it('runs every tool inside the checkout, its reports under --out', async () => {
       await measure();
 

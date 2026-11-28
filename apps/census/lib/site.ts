@@ -19,6 +19,17 @@ export function absoluteUrl(pathname: string): string {
 
 export const SITE_TITLE = 'Census';
 
+/**
+ * What a tab reads: the site and the repository it measures, by short name
+ * (`climaa/portafolio` → `portafolio`). One census serves several repositories
+ * side by side, one per port (`CENSUS_DATA_DIR`), and the page names the commit,
+ * not the repository, so the tab is where two of them tell apart. The `<h1>` and
+ * `og:site_name` stay `Census`.
+ */
+export function siteTitle(repoName: string): string {
+  return `${SITE_TITLE} · ${repoName}`;
+}
+
 export const SITE_DESCRIPTION =
   "What this repository's tests, stories, scenarios and code health cover, and every gap left to file.";
 

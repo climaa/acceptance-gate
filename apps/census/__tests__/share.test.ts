@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { generateMetadata as workspaceMetadata } from '@/app/[workspace]/page';
-import { metadata as homeMetadata } from '@/app/page';
+import { generateMetadata as homeMetadata } from '@/app/page';
 import { pageMetadata, SITE_SHARE_IMAGE } from '@/lib/share.ts';
-import { SITE_OPEN_GRAPH, SITE_TITLE, SITE_URL } from '@/lib/site.ts';
+import { SITE_OPEN_GRAPH, SITE_URL, siteTitle } from '@/lib/site.ts';
 
 /**
  * What a pasted link to census previews as: the tags a crawler reads off
@@ -71,10 +74,18 @@ describe('the site origin', () => {
   });
 });
 
+describe('siteTitle', () => {
+  it('names the site, then the repository census measures', () => {
+    expect(siteTitle('portafolio')).toBe('Census · portafolio');
+  });
+});
+
 describe('the published pages', () => {
-  it('preview the home at /', () => {
-    expect(homeMetadata.openGraph?.url).toBe('/');
-    expect(homeMetadata.title).toBe(SITE_TITLE);
+  it('preview the home at /, under the committed repository’s name', async () => {
+    const metadata = await homeMetadata();
+
+    expect(metadata.openGraph?.url).toBe('/');
+    expect(metadata.title).toBe('Census · acceptance-gate');
   });
 
   it('preview a workspace at its own address, under its own name', async () => {
@@ -84,7 +95,7 @@ describe('the published pages', () => {
 
     expect(metadata.openGraph?.url).toBe('/census');
     expect(metadata.alternates?.canonical).toBe('/census');
-    expect(String(metadata.title)).toMatch(/ · Census$/);
+    expect(metadata.title).toBe('@gate/census · Census · acceptance-gate');
   });
 
   // The error path: an address that names no workspace still gets a title,
@@ -94,6 +105,49 @@ describe('the published pages', () => {
       params: Promise.resolve({ workspace: 'no-such-workspace' }),
     } as PageProps<'/[workspace]'>);
 
-    expect(metadata).toEqual({ title: SITE_TITLE });
+    expect(metadata).toEqual({ title: 'Census · acceptance-gate' });
+  });
+});
+
+/**
+ * Two consoles side by side, one per repository: the tab is where they tell
+ * apart, so it names the measurement's repository, never a constant.
+ */
+describe('a measurement from CENSUS_DATA_DIR', () => {
+  let data: string | undefined;
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    if (data) rmSync(data, { recursive: true, force: true });
+    data = undefined;
+  });
+
+  const measuring = (repo: string) => {
+    data = mkdtempSync(path.join(tmpdir(), 'census-data-'));
+    const fixture = (name: string) =>
+      readFileSync(path.resolve(import.meta.dirname, '..', 'fixtures', name), 'utf8');
+    writeFileSync(
+      path.join(data, 'measurement.json'),
+      JSON.stringify({ ...JSON.parse(fixture('measurement.json')), repo }),
+    );
+    writeFileSync(path.join(data, 'history.json'), fixture('history.json'));
+    vi.stubEnv('CENSUS_DATA_DIR', data);
+  };
+
+  it('titles the home with that repository’s short name', async () => {
+    measuring('climaa/portafolio');
+
+    const metadata = await homeMetadata();
+
+    expect(metadata.title).toBe('Census · portafolio');
+  });
+
+  it('titles a workspace with it too', async () => {
+    measuring('climaa/portafolio');
+
+    const metadata = await workspaceMetadata({
+      params: Promise.resolve({ workspace: 'ui' }),
+    } as PageProps<'/[workspace]'>);
+
+    expect(metadata.title).toBe('@gate/ui · Census · portafolio');
   });
 });
