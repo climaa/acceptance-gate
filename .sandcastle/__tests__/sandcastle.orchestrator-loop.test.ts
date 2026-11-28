@@ -64,6 +64,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
       head: () => 'aaaaaaa1',
       verify: () => 'verified' as const,
     })),
+    refreshBase: vi.fn(() => 'aaaaaaa1'),
     run: vi.fn(async () => planOf()),
     probeIssue: vi.fn(() => ({
       kind: 'ok' as const,
@@ -498,6 +499,48 @@ describe('runOrchestrator', () => {
 
       // Assert
       expect(process.exitCode).toBe(1);
+    });
+  });
+
+  describe('the planner reads main as the merge phase left it', () => {
+    it('fetches main before each plan and names the new head after a merge moved it', async () => {
+      // Arrange
+      let originMain = 'aaaaaaa1';
+      const deps = fakeDeps({
+        maxIterations: 2,
+        refreshBase: vi.fn(() => originMain),
+        run: vi.fn().mockResolvedValueOnce(planOf(ISSUE)).mockResolvedValue(planOf()),
+        runMerger: vi.fn(async () => {
+          originMain = 'bbbbbbb2';
+        }),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.refreshBase).toHaveBeenCalledTimes(2);
+      expect(deps.refreshBase).toHaveBeenCalledWith('/repo');
+      const heads = deps.run.mock.calls.map(
+        (args: unknown[]) =>
+          (args[0] as { promptArgs: Record<string, string> }).promptArgs.BASE_HEAD,
+      );
+      expect(heads).toEqual(['aaaaaaa1', 'bbbbbbb2']);
+    });
+
+    it('still plans, and says main may be stale, when the fetch fails', async () => {
+      // Arrange
+      const deps = fakeDeps({ refreshBase: vi.fn(() => null) });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      const [options] = deps.run.mock.calls[0] as [
+        { promptArgs: Record<string, string> },
+      ];
+      expect(options.promptArgs.BASE_HEAD).toMatch(/unknown.*stale/);
+      expect(logged(warn)).toMatch(/could not fetch origin\/main/);
     });
   });
 
