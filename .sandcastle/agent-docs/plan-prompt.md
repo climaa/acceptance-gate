@@ -8,6 +8,13 @@ Here are the open issues in the repo:
 
 </issues-json>
 
+## BASE
+
+`origin/main` is at `{{BASE_HEAD}}`, fetched just before this plan, and the
+checkout's `main` was fast-forwarded to it. Branches the merge phase landed are
+in it: read `main` and `origin/main` as they stand now, not as an earlier
+iteration saw them.
+
 ## ALREADY-IMPLEMENTED BRANCHES
 
 Sandcastle branches that already have commits ahead of `main` — the

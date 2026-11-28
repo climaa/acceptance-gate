@@ -3,7 +3,9 @@
 // Read-only except for markIssueNoOp() and markIssueHeld(), which comment and
 // label, and pushBranch(); the decisions they act on are pure and live in
 // sandcastle-noop-issues.mts and sandcastle-push-hold.mts.
-import { execSync, spawn, type ExecSyncOptions } from 'node:child_process';
+import { execSync, spawn, spawnSync, type ExecSyncOptions } from 'node:child_process';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { withoutAmbientGit } from '../scripts/gate/git-env.mjs';
 import { BASE_BRANCH } from './sandcastle-config.mts';
 import { type Dirtiness, worktreeReapBlocker } from './sandcastle-worktree-safety.mts';
 import {
@@ -86,6 +88,67 @@ export function probeBranchCommitsAhead(branch: string): GitProbe<boolean> {
 export function branchHasCommitsAhead(branch: string): boolean {
   const probe = probeBranchCommitsAhead(branch);
   return probe.kind === 'ok' ? probe.value : false;
+}
+
+// A fetch that hangs (a stalled network, a credential prompt) must not hold the
+// run; the host's git, never a hook's `GIT_DIR`, and never waiting on a prompt.
+const REFRESH_TIMEOUT_MS = 60_000;
+const refreshEnv = () => ({
+  ...withoutAmbientGit(),
+  GIT_TERMINAL_PROMPT: '0',
+  GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes',
+});
+
+function gitOk(cwd: string, args: string[]): boolean {
+  return (
+    spawnSync('git', args, {
+      cwd,
+      stdio: 'ignore',
+      timeout: REFRESH_TIMEOUT_MS,
+      env: refreshEnv(),
+    }).status === 0
+  );
+}
+
+// Bring the host's view of the base up to date before a plan: fetch
+// `origin/<base>`, then fast-forward the local `<base>` to it. The planner's
+// sandbox bind-mounts this checkout, and a merge lands on GitHub, never here —
+// without this the planner reads the base as it stood before the merge phase.
+//
+// Returns `origin/<base>`'s commit after the fetch, or null when the fetch
+// failed (a stale ref would otherwise pass for a fresh one). The fast-forward
+// is best-effort and never forced: a diverged base or a working tree the merge
+// would overwrite keeps what it has, says so, and the head is still returned,
+// because `origin/<base>` is what the planner's ahead-of-base list reads.
+export function refreshBase(
+  cwd: string = process.cwd(),
+  base: string = BASE_BRANCH,
+): string | null {
+  if (!gitOk(cwd, ['fetch', '-q', 'origin', base])) return null;
+  const head = execOrNull(`git rev-parse refs/remotes/origin/${base}`, {
+    cwd,
+    stdio: 'pipe',
+    env: refreshEnv(),
+  })?.trim();
+  if (!head) return null;
+  // `fetch .` updates a branch that is not checked out, refusing a non-fast-
+  // forward; the checked-out one takes a fast-forward-only merge instead.
+  const forwarded =
+    currentBranch(cwd) === base
+      ? gitOk(cwd, ['merge', '-q', '--ff-only', `refs/remotes/origin/${base}`])
+      : gitOk(cwd, [
+          'fetch',
+          '-q',
+          '.',
+          `refs/remotes/origin/${base}:refs/heads/${base}`,
+        ]);
+  if (!forwarded) {
+    console.warn(
+      `  ⚠ could not fast-forward ${base} to origin/${base} (${head.slice(0, 7)}); ` +
+        'left as it was',
+    );
+  }
+  return head;
 }
 
 // Is `branch`'s NET diff against origin/BASE_BRANCH empty? Asked ALONGSIDE
