@@ -15,12 +15,17 @@ import { HOLD_LABEL } from '../sandcastle-noop-issues.mts';
 
 vi.mock('node:child_process', () => ({ execSync: vi.fn() }));
 vi.mock('../sandcastle-git.mts', () => ({
+  branchConflictsWithBase: vi.fn(() => false),
   branchDiffIsEmpty: vi.fn(() => false),
   branchHasCommitsAhead: vi.fn(() => true),
   branchHasOpenPr: vi.fn(() => false),
+  commentOnIssue: vi.fn(() => true),
   fetchIssue: vi.fn(),
   findWorktreeForBranch: vi.fn(() => null),
+  issueCommentBodies: vi.fn(() => []),
+  listClosedPrs: vi.fn(() => []),
   listSandcastleBranches: vi.fn(),
+  localBranchTip: vi.fn(() => null),
   markIssueNoOp: vi.fn(() => ({ commented: true, labeled: true })),
   parseIssueIdFromBranch: vi.fn(
     (branch: string) => /issue-(\d+)/.exec(branch)?.[1] ?? null,
