@@ -270,6 +270,10 @@ async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
   return parsePlanOutput(plan.stdout);
 }
 
+function issueRefs(ids: readonly string[]): string {
+  return ids.map((id) => `#${id}`).join(', ');
+}
+
 // The blockers of an issue that stopped on them earlier this run, still open.
 // Read fresh each iteration: a blocker the merge phase closed frees the issue.
 function stillOpenBlockers(run: RunState, id: string): string[] {
@@ -289,9 +293,7 @@ function dropStillBlocked(run: RunState, planned: readonly PlannedIssue[]) {
   return planned.filter((issue) => {
     const open = stillOpenBlockers(run, issue.id);
     if (open.length === 0) return true;
-    console.log(
-      `  ⏸ #${issue.id} skipped: still blocked by ${open.map((b) => `#${b}`).join(', ')}.`,
-    );
+    console.log(`  ⏸ #${issue.id} skipped: still blocked by ${issueRefs(open)}.`);
     return false;
   });
 }
@@ -557,11 +559,11 @@ function classifyOutcomes(
       // to land. Only a definite answer retires the issue: an errored or absent
       // probe reads as "has content", never as "empty".
       const diff = probeBranchDiffEmpty(issue.branch);
-      const stdout = outcome.status === 'fulfilled' ? outcome.value.stdout : undefined;
+      const stdout = outcome.status === 'fulfilled' ? (outcome.value.stdout ?? '') : '';
       return {
         issue,
         status: outcome.status,
-        blockedBy: parseBlockers(stdout ?? '', issue.id),
+        blockedBy: parseBlockers(stdout, issue.id),
         commitCount: outcome.status === 'fulfilled' ? outcome.value.commits.length : 0,
         // absent (no branch yet) → false, exactly as the old sentinel did.
         branchAhead: ahead.kind === 'ok' ? ahead.value : false,
@@ -613,7 +615,7 @@ function markBlocked(run: RunState, blocked: Partition['blocked'], iteration: nu
       blockedIssueComment({ branch: issue.branch, iteration, blockers }),
     );
     console.log(
-      `  ⏸ #${issue.id} blocked by ${blockers.map((b) => `#${b}`).join(', ')} — ` +
+      `  ⏸ #${issue.id} blocked by ${issueRefs(blockers)} — ` +
         `left open and eligible, no label (comment ${commented ? 'posted' : 'FAILED'}).`,
     );
   }
