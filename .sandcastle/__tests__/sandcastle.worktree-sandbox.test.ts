@@ -1,7 +1,11 @@
 import { execSync } from 'node:child_process';
 import * as sandcastle from '@ai-hero/sandcastle';
 import { docker } from '@ai-hero/sandcastle/sandboxes/docker';
-import { WORKTREE_PNPM_ENV, worktreeHooks } from '../sandcastle-sandbox-hooks.mts';
+import {
+  PNPM_INSTALL_TIMED_OUT,
+  WORKTREE_PNPM_ENV,
+  worktreeHooks,
+} from '../sandcastle-sandbox-hooks.mts';
 import { SANDBOX_GIT_SETUP_TIMEOUT_MS } from '../sandcastle-variables.mts';
 import { createWorktreeSandbox } from '../sandcastle-worktree-sandbox.mts';
 import { dropStaleTrackingRef } from '../sandcastle-git.mts';
@@ -267,6 +271,21 @@ describe('createWorktreeSandbox', () => {
       status: 'rejected',
       reason: new Error('fatal: repository not found'),
     });
+    expect(sandcastle.createSandbox).toHaveBeenCalledOnce();
+  });
+
+  it('does not retry a sandbox whose setup install already timed out on every attempt', async () => {
+    // Arrange
+    const hookError = new Error(
+      `Command failed (exit 124): for attempt in 1 2; do …\n${PNPM_INSTALL_TIMED_OUT}\n`,
+    );
+    vi.mocked(sandcastle.createSandbox).mockRejectedValueOnce(hookError);
+
+    // Act
+    const result = await settle(createWorktreeSandbox(BRANCH));
+
+    // Assert
+    expect(result).toMatchObject({ status: 'rejected', reason: hookError });
     expect(sandcastle.createSandbox).toHaveBeenCalledOnce();
   });
 });

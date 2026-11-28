@@ -8,7 +8,11 @@ import { execSync } from 'node:child_process';
 import * as sandcastle from '@ai-hero/sandcastle';
 import { docker } from '@ai-hero/sandcastle/sandboxes/docker';
 import { BASE_BRANCH, turboToken, turboTeam } from './sandcastle-config.mts';
-import { WORKTREE_PNPM_ENV, worktreeHooks } from './sandcastle-sandbox-hooks.mts';
+import {
+  WORKTREE_PNPM_ENV,
+  isInstallTimeout,
+  worktreeHooks,
+} from './sandcastle-sandbox-hooks.mts';
 import { sandboxTurboEnv } from './sandcastle-turbo-cache.mts';
 import { SANDBOX_GIT_SETUP_TIMEOUT_MS } from './sandcastle-variables.mts';
 import { withRetry } from './sandcastle-lifecycle.mts';
@@ -74,6 +78,9 @@ export async function createWorktreeSandbox(branch: string) {
       }),
     3,
     3000,
-    (err) => isRetryableGitError((err as Error).message),
+    // An install that timed out has already been retried once inside the
+    // hook. Retried here it would run twice more per attempt: 40 more minutes
+    // on a registry that just hung twice.
+    (err) => !isInstallTimeout(err) && isRetryableGitError((err as Error).message),
   );
 }
