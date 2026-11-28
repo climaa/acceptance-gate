@@ -1,6 +1,9 @@
 import {
   NOOP_LABEL,
+  blockedIssueComment,
   hasNoOpLabel,
+  openBlockers,
+  parseBlockers,
   noOpIssueComment,
   partitionOutcomes,
   strandedDisposition,
@@ -265,7 +268,152 @@ describe('partitionOutcomes', () => {
     const partitioned = partitionOutcomes([]);
 
     // Assert
-    expect(partitioned).toEqual({ completed: [], noop: [], failed: [] });
+    expect(partitioned).toEqual({ completed: [], noop: [], blocked: [], failed: [] });
+  });
+});
+
+describe('partitionOutcomes — blocked', () => {
+  it('files a run that stopped on an open blocker under blocked, not noop', () => {
+    // An implementer that honoured `Blocked by #12` committed nothing, exactly
+    // like a no-op. Labelled no-op, the issue would stay out of every later
+    // plan once the blocker closed, and the chain behind it would never move.
+    // Arrange
+    const a = issue('21');
+
+    // Act
+    const { completed, noop, blocked, failed } = partitionOutcomes([
+      {
+        issue: a,
+        status: 'fulfilled',
+        commitCount: 0,
+        branchAhead: false,
+        diffEmpty: false,
+        blockedBy: ['12'],
+      },
+    ]);
+
+    // Assert
+    expect(blocked).toEqual([{ issue: a, blockers: ['12'] }]);
+    expect(noop).toEqual([]);
+    expect(completed).toEqual([]);
+    expect(failed).toEqual([]);
+  });
+
+  it('files a run with content under completed even when it named a blocker', () => {
+    // Arrange
+    const a = issue('21');
+
+    // Act
+    const { completed, blocked } = partitionOutcomes([
+      {
+        issue: a,
+        status: 'fulfilled',
+        commitCount: 1,
+        branchAhead: true,
+        diffEmpty: false,
+        blockedBy: ['12'],
+      },
+    ]);
+
+    // Assert
+    expect(completed).toEqual([a]);
+    expect(blocked).toEqual([]);
+  });
+
+  it('files a rejected run under failed even when it named a blocker', () => {
+    // Arrange
+    const a = issue('21');
+
+    // Act
+    const { failed, blocked } = partitionOutcomes([
+      {
+        issue: a,
+        status: 'rejected',
+        commitCount: 0,
+        branchAhead: false,
+        diffEmpty: false,
+        blockedBy: ['12'],
+      },
+    ]);
+
+    // Assert
+    expect(failed).toEqual([a]);
+    expect(blocked).toEqual([]);
+  });
+});
+
+describe('parseBlockers', () => {
+  it('reads the ids from a blocked tag', () => {
+    // Act
+    const blockers = parseBlockers(
+      'thinking…\n<blocked>#12, #13</blocked>\n<promise>COMPLETE</promise>',
+      '21',
+    );
+
+    // Assert
+    expect(blockers).toEqual(['12', '13']);
+  });
+
+  it('reads nothing from output with no blocked tag', () => {
+    // Act
+    const blockers = parseBlockers('<promise>COMPLETE</promise>', '21');
+
+    // Assert
+    expect(blockers).toEqual([]);
+  });
+
+  it('reads nothing from the prompt placeholder an agent may quote', () => {
+    // Act
+    const blockers = parseBlockers('the prompt says <blocked>#N</blocked>', '21');
+
+    // Assert
+    expect(blockers).toEqual([]);
+  });
+
+  it('drops the issue itself and repeated ids', () => {
+    // Act
+    const blockers = parseBlockers(
+      '<blocked>#21 #12</blocked> <blocked>#12</blocked>',
+      '21',
+    );
+
+    // Assert
+    expect(blockers).toEqual(['12']);
+  });
+});
+
+describe('openBlockers', () => {
+  it('keeps only the blockers whose state reads OPEN', () => {
+    // Arrange
+    const states: Record<string, string | null> = {
+      '12': 'OPEN',
+      '13': 'CLOSED',
+      '14': null,
+    };
+
+    // Act
+    const open = openBlockers(['12', '13', '14'], (id) => states[id] ?? null);
+
+    // Assert
+    expect(open).toEqual(['12']);
+  });
+});
+
+describe('blockedIssueComment', () => {
+  it('names the blocker, says no label was added and that the issue stays eligible', () => {
+    // Act
+    const body = blockedIssueComment({
+      branch: 'sandcastle/issue-21-x',
+      iteration: 2,
+      blockers: ['12', '13'],
+    });
+
+    // Assert
+    expect(body).toContain('#12, #13');
+    expect(body).toContain('iteration 2');
+    expect(body).toContain('sandcastle/issue-21-x');
+    expect(body).not.toContain(`gh issue edit`);
+    expect(body).toMatch(/eligible/);
   });
 });
 
@@ -477,5 +625,17 @@ describe('orchestrator wiring (source-text — not observable from a unit test)'
 
   it('the planner is told to skip issues carrying the marker', () => {
     expect(planPrompt).toContain(NOOP_LABEL);
+  });
+
+  it('the implementer is told to name an open blocker in the tag parseBlockers reads', () => {
+    // Arrange
+    const implementPrompt = read('agent-docs/implement-prompt.md');
+
+    // Act
+    const quoted = parseBlockers(implementPrompt, '1');
+
+    // Assert
+    expect(implementPrompt).toContain('<blocked>#N</blocked>');
+    expect(quoted).toEqual([]);
   });
 });

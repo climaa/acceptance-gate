@@ -56,6 +56,7 @@ describe('main.mts', () => {
       probeBranchDiffEmpty: git.probeBranchDiffEmpty,
       markIssueNoOp: git.markIssueNoOp,
       markIssueHeld: git.markIssueHeld,
+      commentOnIssue: git.commentOnIssue,
       pushBranch: git.pushBranch,
       localBranchTip: git.localBranchTip,
       remoteBranchTip: git.remoteBranchTip,
