@@ -19,7 +19,7 @@ import { dropStaleTrackingRef } from '../sandcastle-git.mts';
 vi.mock('node:child_process', () => ({ execSync: vi.fn() }));
 vi.mock('@ai-hero/sandcastle', () => ({ createSandbox: vi.fn() }));
 // Its own git calls are covered against a real repository in
-// sandcastle.stale-tracking-ref.test.ts; here only its place in the order is.
+// sandcastle.stale-branch-git.test.ts; here only its place in the order is.
 vi.mock('../sandcastle-git.mts', () => ({ dropStaleTrackingRef: vi.fn(() => false) }));
 vi.mock('@ai-hero/sandcastle/sandboxes/docker', () => ({
   docker: vi.fn((options: unknown) => ({ provider: 'docker', options })),

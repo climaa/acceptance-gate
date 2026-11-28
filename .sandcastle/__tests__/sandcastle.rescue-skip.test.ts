@@ -65,11 +65,13 @@ describe('parseClosedPrs', () => {
     ]);
   });
 
-  it('reads output that is not a JSON array as no PRs', () => {
-    // Act / Assert
-    expect(parseClosedPrs('not json')).toEqual([]);
-    expect(parseClosedPrs('{"number":1}')).toEqual([]);
-  });
+  it.each(['not json', '{"number":1}'])(
+    'reads %s, not a JSON array, as no PRs',
+    (out) => {
+      // Act / Assert
+      expect(parseClosedPrs(out)).toEqual([]);
+    },
+  );
 });
 
 describe('the skip comment', () => {

@@ -29,7 +29,7 @@ import {
   NOOP_LABEL_DESCRIPTION,
 } from './sandcastle-noop-issues.mts';
 import type { PushResult } from './sandcastle-push-hold.mts';
-import { parseClosedPrs } from './sandcastle-rescue-skip.mts';
+import { type ClosedPr, parseClosedPrs } from './sandcastle-rescue-skip.mts';
 
 // Re-exported from its own type-only module so this module's five importers keep
 // `import { IssueRef } from './sandcastle-git.mts'` working unchanged.
@@ -361,7 +361,7 @@ export function remoteBranchTip(branch: string): string | null {
 
 // The most recent closed PRs (merged ones included), for the rescue's
 // closed-unmerged rule (sandcastle-rescue-skip.mts). [] when gh cannot answer.
-export function listClosedPrs(): ReturnType<typeof parseClosedPrs> {
+export function listClosedPrs(): ClosedPr[] {
   const out = execOrNull(
     'gh pr list --state closed --limit 200 --json number,headRefName,mergedAt',
   );
@@ -415,8 +415,9 @@ export function dropStaleTrackingRef(
     return false;
   }
   const tracking = `refs/remotes/origin/${branch}`;
-  if (!execOrNull(`git rev-parse --verify --quiet ${tracking}`, opts)?.trim())
+  if (!execOrNull(`git rev-parse --verify --quiet ${tracking}`, opts)?.trim()) {
     return false;
+  }
   const remote = execOrNull(`git ls-remote --heads origin ${branch}`, opts);
   if (remote !== null && parseLsRemoteTip(remote, branch) !== null) return false;
   if (execOrNull(`git update-ref -d ${tracking}`, opts) === null) return false;
