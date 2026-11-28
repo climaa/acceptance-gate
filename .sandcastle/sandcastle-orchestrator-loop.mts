@@ -44,6 +44,7 @@ import type {
   probeBranchDiffEmpty,
   probeIssue,
   pushBranch,
+  refreshBase,
   remoteBranchTip,
 } from './sandcastle-git.mts';
 import { guardPhase } from './sandcastle-guard-phase.mts';
@@ -97,6 +98,8 @@ export interface OrchestratorDeps {
   ensureImageFreshness: typeof ensureImageFreshness;
   startingMain: typeof startingMain;
   hostReceiptProbe: typeof hostReceiptProbe;
+  /** Fetches `origin/<base>` and fast-forwards the local base before each plan. */
+  refreshBase: typeof refreshBase;
   /** sandcastle.run — the planner's one-shot sandbox. */
   run: typeof sandcastle.run;
   probeIssue: typeof probeIssue;
@@ -197,8 +200,27 @@ function preflight(deps: OrchestratorDeps) {
 // It outputs a <plan> JSON block — we parse that to drive Phase 2.
 // ---------------------------------------------------------------------------
 
+// The planner's sandbox bind-mounts the host checkout, so it reads whatever
+// `origin/<base>` and `<base>` the host last fetched. The merger arms auto-merge
+// and GitHub lands the PR, so nothing on the host moves when a branch lands: on
+// 2026-11-28 (trucutru, mape-tournament) the next planner saw the merged branch
+// still "2 commits ahead", its files absent, judged the next issue in a
+// `Blocked by` chain still blocked, and the run exited with work left. So every
+// plan starts from a fresh fetch, and the prompt names the head it read.
+function baseHeadForPlanner(run: RunState): string {
+  const { baseBranch, cwd } = run.deps;
+  const head = run.deps.refreshBase(cwd);
+  if (head !== null) return head;
+  console.warn(
+    `  ⚠ could not fetch origin/${baseBranch} before planning; ` +
+      'the planner reads the last one this host fetched',
+  );
+  return `unknown (the fetch before this plan failed, so origin/${baseBranch} may be stale)`;
+}
+
 async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
   const { abortSignal } = run;
+  const baseHead = baseHeadForPlanner(run);
   const planResult = await guardPhase(
     () =>
       run.deps.run({
@@ -215,6 +237,7 @@ async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
         // pinned effort lives there too, so it is stated once.
         agent: agentFor('planner'),
         promptFile: './.sandcastle/agent-docs/plan-prompt.md',
+        promptArgs: { BASE_HEAD: baseHead },
       }),
     () => abortSignal.aborted,
   );

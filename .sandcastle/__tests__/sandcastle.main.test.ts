@@ -49,6 +49,7 @@ describe('main.mts', () => {
       ensureImageFreshness,
       startingMain,
       hostReceiptProbe,
+      refreshBase: git.refreshBase,
       run: sandcastle.run,
       probeIssue: git.probeIssue,
       probeBranchCommitsAhead: git.probeBranchCommitsAhead,

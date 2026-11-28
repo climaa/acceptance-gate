@@ -29,6 +29,7 @@ import {
   probeBranchDiffEmpty,
   probeIssue,
   pushBranch,
+  refreshBase,
   remoteBranchTip,
 } from './sandcastle-git.mts';
 import { ensureImageFreshness } from './sandcastle-image-freshness.mts';
@@ -58,6 +59,7 @@ await runOrchestrator({
   ensureImageFreshness,
   startingMain,
   hostReceiptProbe,
+  refreshBase,
   run: sandcastle.run,
   probeIssue,
   probeBranchCommitsAhead,
