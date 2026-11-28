@@ -144,13 +144,79 @@ export const SANDBOX_MARK_HOOK: SandboxHook = {
 // the hook against that limit, but the race waits on a `docker exec` it cannot
 // interrupt: on a slow registry an install stalled with no socket open and no
 // write for over an hour, and the run waited with it. Killed from inside the
-// container, the install fails the hook instead, and the issue with it. The
-// limit is 15 minutes: twice the 7 a whole install took when the registry
-// answered metadata in 10–18 s.
+// container, the install ends the hook instead.
+//
+// 10 minutes per attempt: a whole install took 7 when the registry answered
+// metadata in 10–18 s, so a working install fits, and a hung one (27 minutes
+// with no output on 28 Nov 2026, the run idle until killed by hand) is cut
+// well short of that.
+export const PNPM_INSTALL_TIMEOUT_SECONDS = 600;
+
+// The grace `timeout -k` gives pnpm between its TERM and a KILL.
+export const PNPM_INSTALL_KILL_AFTER_SECONDS = 30;
+
+// A hung install is the registry's moment, not the lockfile's: a second
+// attempt usually goes through. A third would mostly spend another 10 minutes.
+export const PNPM_INSTALL_ATTEMPTS = 2;
+
+// The stderr line a second timeout ends the hook with. The SDK puts the hook's
+// stderr in the error createSandbox throws (isInstallTimeout below), which is
+// how the worktree sandbox knows not to retry it and the issue pipeline knows to say why it failed.
+export const PNPM_INSTALL_TIMED_OUT =
+  'sandcastle: pnpm install timed out on every attempt';
+
+/**
+ * The install command, each attempt under `timeout`. Only a timeout is retried:
+ * `timeout` exits 124 when its TERM ended pnpm and 137 when it took the KILL.
+ * Any other failure is the install's own and ends the hook with its code.
+ * Takes its limits as arguments so a test can run it with a fake pnpm in
+ * seconds.
+ */
+export function boundedInstallCommand(
+  limitSeconds: number,
+  killAfterSeconds: number,
+  attempts: number,
+): string {
+  const numbers = Array.from({ length: attempts }, (_, i) => i + 1).join(' ');
+  const body = [
+    `CI=true timeout -k ${killAfterSeconds} ${limitSeconds} pnpm install; rc=$?`,
+    'if [ "$rc" -eq 0 ]; then exit 0; fi',
+    'if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then exit "$rc"; fi',
+    `echo "sandcastle: pnpm install timed out after ${limitSeconds}s (attempt $attempt/${attempts})" >&2`,
+  ].join('; ');
+  return (
+    `for attempt in ${numbers}; do ${body}; done; ` +
+    `echo "${PNPM_INSTALL_TIMED_OUT}" >&2; exit 124`
+  );
+}
+
+// The SDK's own limit sits a minute past every attempt run to its KILL, so the
+// in-container bound always ends the hook first.
 export const PNPM_INSTALL_HOOK: SandboxHook = {
-  command: 'CI=true timeout -k 30 900 pnpm install',
-  timeoutMs: 960_000,
+  command: boundedInstallCommand(
+    PNPM_INSTALL_TIMEOUT_SECONDS,
+    PNPM_INSTALL_KILL_AFTER_SECONDS,
+    PNPM_INSTALL_ATTEMPTS,
+  ),
+  timeoutMs:
+    PNPM_INSTALL_ATTEMPTS *
+      (PNPM_INSTALL_TIMEOUT_SECONDS + PNPM_INSTALL_KILL_AFTER_SECONDS) *
+      1000 +
+    60_000,
 };
+
+/**
+ * Whether a sandbox creation failed because every install attempt timed out.
+ * The SDK's message opens with the command, which holds the marker inside its
+ * `echo`, so only a line that is the marker alone, as the hook printed it,
+ * counts.
+ */
+export function isInstallTimeout(err: unknown): boolean {
+  return (
+    err instanceof Error &&
+    err.message.split('\n').some((line) => line.trim() === PNPM_INSTALL_TIMED_OUT)
+  );
+}
 
 // pnpm fetches 16 packages at a time by default. On that same slow registry a
 // whole install at 16 aborted on fetch timeouts, and at 4 it finished. Set on

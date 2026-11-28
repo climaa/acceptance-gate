@@ -1,8 +1,9 @@
 import { agentFor } from '../sandcastle-agent-profiles.mts';
 import { isDocsOnlyDiff, runBuildVerify } from '../sandcastle-build-verify.mts';
-import { branchHasCommitsAhead } from '../sandcastle-git.mts';
+import { branchHasCommitsAhead, commentOnIssue } from '../sandcastle-git.mts';
 import type { IssueRef } from '../sandcastle-issue-ref.mts';
 import { runIssue } from '../sandcastle-run-issue.mts';
+import { PNPM_INSTALL_TIMED_OUT } from '../sandcastle-sandbox-hooks.mts';
 import { createWorktreeSandbox } from '../sandcastle-worktree-sandbox.mts';
 
 /**
@@ -21,6 +22,7 @@ vi.mock('../sandcastle-agent-profiles.mts', () => ({
 }));
 vi.mock('../sandcastle-git.mts', () => ({
   branchHasCommitsAhead: vi.fn(() => false),
+  commentOnIssue: vi.fn(() => true),
 }));
 vi.mock('../sandcastle-build-verify.mts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../sandcastle-build-verify.mts')>()),
@@ -80,6 +82,46 @@ describe('runIssue', () => {
     // Assert
     await expect(run).rejects.toThrow();
     expect(createWorktreeSandbox).not.toHaveBeenCalled();
+  });
+
+  it('fails the issue with a log line and a comment when the setup install timed out twice', async () => {
+    // Arrange
+    const hookError = new Error(
+      `Command failed (exit 124): for attempt in 1 2; do …\n${PNPM_INSTALL_TIMED_OUT}\n`,
+    );
+    vi.mocked(createWorktreeSandbox).mockRejectedValueOnce(hookError);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    // Act
+    const run = runIssue(ISSUE, new AbortController().signal);
+
+    // Assert
+    await expect(run).rejects.toThrow(
+      "[setup] #42: the sandbox's setup `pnpm install` timed out 2 times (10 minutes each)",
+    );
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `#42 (${ISSUE.branch}): the sandbox's setup \`pnpm install\` timed out 2 times`,
+      ),
+    );
+    expect(commentOnIssue).toHaveBeenCalledOnce();
+    expect(commentOnIssue).toHaveBeenCalledWith(
+      '42',
+      expect.stringContaining('timed out 2 times (10 minutes each), so no agent ran'),
+    );
+  });
+
+  it('lets any other sandbox failure through untouched, with no comment', async () => {
+    // Arrange
+    const failure = new Error('fatal: repository not found');
+    vi.mocked(createWorktreeSandbox).mockRejectedValueOnce(failure);
+
+    // Act
+    const run = runIssue(ISSUE, new AbortController().signal);
+
+    // Assert
+    await expect(run).rejects.toBe(failure);
+    expect(commentOnIssue).not.toHaveBeenCalled();
   });
 
   it('builds then reviews when the implementer commits, returning both runs’ commits', async () => {
