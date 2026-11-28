@@ -13,6 +13,7 @@ import { sandboxTurboEnv } from './sandcastle-turbo-cache.mts';
 import { SANDBOX_GIT_SETUP_TIMEOUT_MS } from './sandcastle-variables.mts';
 import { withRetry } from './sandcastle-lifecycle.mts';
 import { isRetryableGitError } from './sandcastle-git-probe.mts';
+import { dropStaleTrackingRef } from './sandcastle-git.mts';
 
 // Runs a git setup command with its stderr captured (rather than `stdio:
 // 'inherit'`) so a failure is classifiable by isRetryableGitError. Fetch is a
@@ -30,7 +31,9 @@ function runGitStep(command: string): void {
 /**
  * baseBranch is ignored by createSandbox() when `branch` already exists (the
  * case for a rescued branch) — the sandbox then checks out those existing
- * commits instead of forking a new branch.
+ * commits instead of forking a new branch. "Exists" includes a remote-tracking
+ * ref of the same name, which `git worktree add` guesses from; a stale one is
+ * dropped first so a deleted branch is forked anew.
  */
 export async function createWorktreeSandbox(branch: string) {
   // Ensure the base branch is up to date so the worktree forks from the
@@ -48,6 +51,10 @@ export async function createWorktreeSandbox(branch: string) {
   // repository" when the directory no longer exists — exit 128 that surfaces
   // as a SandboxLifecycle FiberFailure (stale bind-mount git view).
   execSync('git worktree prune', { stdio: 'inherit' });
+
+  // A branch deleted locally and on origin must not come back at its old commit
+  // through the tracking ref the deletion left behind. See dropStaleTrackingRef.
+  dropStaleTrackingRef(branch);
 
   return withRetry(
     () =>

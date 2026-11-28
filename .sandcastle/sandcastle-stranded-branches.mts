@@ -19,13 +19,26 @@ import {
   strandedDisposition,
 } from './sandcastle-noop-issues.mts';
 import {
+  type RescueSkip,
+  alreadyCommented,
+  closedUnmergedPrFor,
+  rescueSkipComment,
+  rescueSkipMarker,
+} from './sandcastle-rescue-skip.mts';
+import { BASE_BRANCH } from './sandcastle-config.mts';
+import {
   type IssueRef,
+  branchConflictsWithBase,
   branchDiffIsEmpty,
   branchHasCommitsAhead,
   branchHasOpenPr,
+  commentOnIssue,
   fetchIssue,
   findWorktreeForBranch,
+  issueCommentBodies,
+  listClosedPrs,
   listSandcastleBranches,
+  localBranchTip,
   markIssueNoOp,
   parseIssueIdFromBranch,
   worktreeReapBlockerFor,
@@ -133,6 +146,71 @@ function openIssueSkipReason(
   return null;
 }
 
+// Why a branch is too stale to rescue, or null. A branch that does not merge
+// cleanly into the current base would become a PR the merge queue cannot land;
+// one whose issue had a PR closed unmerged is work a human already turned down.
+// The rules and their wording live in sandcastle-rescue-skip.mts.
+function staleBranchSkip(branch: string, id: string): RescueSkip | null {
+  if (branchConflictsWithBase(branch)) {
+    return {
+      reason: 'conflicts',
+      detail: `it does not merge cleanly into origin/${BASE_BRANCH}`,
+    };
+  }
+  const pr = closedUnmergedPrFor(listClosedPrs(), id);
+  if (pr !== null) {
+    return { reason: 'closed-pr', detail: `#${id} had PR #${pr} closed unmerged` };
+  }
+  return null;
+}
+
+// Log the skip and say it once on the issue: a later run that finds the same
+// branch at the same tip sees its own marker and posts nothing. The branch is
+// left in place, as for an empty diff: it is what a human goes to look at.
+function skipStaleBranch(branch: string, id: string, skip: RescueSkip): void {
+  const tip = localBranchTip(branch);
+  const marker = rescueSkipMarker(branch, skip.reason, tip);
+  if (alreadyCommented(issueCommentBodies(id), marker)) {
+    console.warn(
+      `  ⚠ skipping stranded branch ${branch}: ${skip.detail} (#${id} already told).`,
+    );
+    return;
+  }
+  const commented = commentOnIssue(id, rescueSkipComment({ id, branch, tip, skip }));
+  console.warn(
+    `  ⚠ skipping stranded branch ${branch}: ${skip.detail} ` +
+      `(comment ${commented ? 'posted' : 'FAILED'} on #${id}).`,
+  );
+}
+
+// Whether an open, unheld issue's branch stops short of the rescue: an empty
+// diff is retired (retireEmptyDiffBranch), a stale branch skipped
+// (skipStaleBranch). Extracted so collectStrandedIssues stays under the
+// cognitive-complexity ceiling.
+function rescueRefused(
+  branch: string,
+  id: string,
+  labels: readonly string[],
+  iteration: number,
+): boolean {
+  // Commits ahead is a count, not a diff — an add-then-revert branch passes
+  // every check above and still has nothing to land. See strandedDisposition.
+  const disposition = strandedDisposition({
+    diffEmpty: branchDiffIsEmpty(branch),
+    labels,
+  });
+  if (disposition !== 'rescue') {
+    retireEmptyDiffBranch(branch, id, disposition, iteration);
+    return true;
+  }
+  const skip = staleBranchSkip(branch, id);
+  if (skip) {
+    skipStaleBranch(branch, id, skip);
+    return true;
+  }
+  return false;
+}
+
 export function collectStrandedIssues(
   alreadyQueued: Set<string>,
   iteration: number,
@@ -164,16 +242,7 @@ export function collectStrandedIssues(
       console.warn(`  ⚠ skipping stranded branch ${branch}: ${skip}`);
       continue;
     }
-    // Commits ahead is a count, not a diff — an add-then-revert branch passes
-    // every check above and still has nothing to land. See strandedDisposition.
-    const disposition = strandedDisposition({
-      diffEmpty: branchDiffIsEmpty(branch),
-      labels: issue.labels,
-    });
-    if (disposition !== 'rescue') {
-      retireEmptyDiffBranch(branch, id, disposition, iteration);
-      continue;
-    }
+    if (rescueRefused(branch, id, issue.labels, iteration)) continue;
     // Honour the same `sc:` model overrides on the rescue path — a rescued
     // branch still runs its reviewer. A malformed label is a warning here, not
     // a throw: refusing to rescue stranded work over a label typo would strand
