@@ -170,16 +170,16 @@ gh pr create \
   --base main \
   --head <branch> \
   --title "<type>(<scope>): <subject>" \
-  --body "$(cat <<'EOF'
+  --body-file - <<'EOF'
 <populated body from template above>
 EOF
-)"
 ```
 
 Rules:
 
 - Title **must** follow Conventional Commits: `<type>(<scope>): <subject>`.
 - Body **must** contain `Closes #<ID>` so GitHub auto-links the issue — on the `HAS_CONTENT` path only. Step 1b is what guarantees you are on it; the keyword auto-closes the issue on merge, so a PR that changes nothing must never carry it.
+- The body goes in on stdin via `--body-file -` with a quoted heredoc (`<<'EOF'`), so it is taken verbatim: write backticks as plain backticks, never `\``. Never pass a PR body as an inline `--body "…"`— the double quotes are what made agents escape the backticks, which then landed in the PR as text. The same holds for`gh pr edit`.
 - Capture the PR URL or number returned by `gh pr create` for use in later steps.
 
 ---
