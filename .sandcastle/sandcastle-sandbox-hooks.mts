@@ -159,9 +159,10 @@ export const PNPM_INSTALL_KILL_AFTER_SECONDS = 30;
 // attempt usually goes through. A third would mostly spend another 10 minutes.
 export const PNPM_INSTALL_ATTEMPTS = 2;
 
-// The stderr line a second timeout ends the hook with. The SDK puts the hook's
-// stderr in the error createSandbox throws (isInstallTimeout below), which is
-// how the worktree sandbox knows not to retry it and the issue pipeline knows to say why it failed.
+// The stderr line the last attempt's timeout ends the hook with. The SDK puts
+// the hook's stderr in the error createSandbox throws (isInstallTimeout below),
+// which is how the worktree sandbox knows not to retry it and the issue
+// pipeline knows to say why it failed.
 export const PNPM_INSTALL_TIMED_OUT =
   'sandcastle: pnpm install timed out on every attempt';
 
