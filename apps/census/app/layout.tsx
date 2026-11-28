@@ -4,26 +4,29 @@ import { Suspense } from 'react';
 import { CensusFrame } from '@/components/CensusFrame';
 import { FilteredFrame } from '@/components/Filtered';
 import { SITE_SHARE_IMAGES } from '@/lib/share.ts';
-import { SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_TITLE, SITE_URL } from '@/lib/site.ts';
+import { SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_URL, siteTitle } from '@/lib/site.ts';
 import { loadHomeView } from './home-view';
+import { loadLook } from './look';
 import { SiteAnalytics } from './site-analytics';
 import { THEME_SCRIPT } from './theme';
 import './globals.css';
 
-export const metadata: Metadata = {
-  // Every absolute URL in the metadata below resolves against this, so it has to
-  // name a host that answers — see `lib/site.ts`.
-  metadataBase: SITE_URL,
-  title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
-  // What a page that names no preview of its own still gets, the 404 among
-  // them. Every published page names one through `lib/share.ts`.
-  openGraph: { ...SITE_OPEN_GRAPH, images: SITE_SHARE_IMAGES },
-  twitter: { card: 'summary_large_image', images: SITE_SHARE_IMAGES },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    // Every absolute URL in the metadata below resolves against this, so it has to
+    // name a host that answers — see `lib/site.ts`.
+    metadataBase: SITE_URL,
+    title: siteTitle((await loadHomeView()).repoName),
+    description: SITE_DESCRIPTION,
+    // What a page that names no preview of its own still gets, the 404 among
+    // them. Every published page names one through `lib/share.ts`.
+    openGraph: { ...SITE_OPEN_GRAPH, images: SITE_SHARE_IMAGES },
+    twitter: { card: 'summary_large_image', images: SITE_SHARE_IMAGES },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const view = await loadHomeView();
+  const [view, look] = await Promise.all([loadHomeView(), loadLook()]);
 
   return (
     // The script below sets `data-theme` on this element before React sees the
@@ -31,6 +34,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Another repository's tokens and faces, over the design system's own
+            (`lib/look.ts`). React hoists the imported stylesheets above every
+            child of <head>, so this comes after them and wins the cascade.
+            Absent unless CENSUS_DATA_DIR names a look: the build never sets it. */}
+        {look !== null && <style dangerouslySetInnerHTML={{ __html: look }} />}
       </head>
       <body>
         {/* The query is the browser's: the prerendered frame is the unfiltered one. */}

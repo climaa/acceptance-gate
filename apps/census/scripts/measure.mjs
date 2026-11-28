@@ -15,8 +15,9 @@
 //
 // `--root <checkout> --out <dir>` measures ANOTHER checkout with this code: a
 // repository seeded from this one, which carries a `census.config.json` at its
-// root (lib/config.ts) and none of census. Both files, a copy of the config and
-// the scratch directory then go under `<dir>`, and nothing is written inside the
+// root (lib/config.ts) and none of census. Both files, a copy of the config, its
+// look (`look/`: tokens, faces and woff2, lib/look.ts) and the scratch directory
+// then go under `<dir>`, and nothing is written inside the
 // checkout that git would report. Its suites run under whatever Node is first on
 // PATH, so the caller puts the checkout's own there.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -583,8 +584,33 @@ function write(measurement, history) {
   writeFileSync(join(DATA, 'history.json'), `${JSON.stringify(history, null, 2)}\n`);
   // Beside another checkout's numbers, what it said about itself: whoever reads
   // the two files needs its feature map to read them.
-  if (ELSEWHERE)
+  if (ELSEWHERE) {
     writeFileSync(join(DATA, CHECKOUT_CONFIG), `${JSON.stringify(CONFIG, null, 2)}\n`);
+    copyLook();
+  }
+}
+
+/**
+ * What the checkout looks like, for the app to wear over its own (lib/look.ts):
+ * its design system's `tokens.css`, the `fonts.css` beside it and the woff2 they
+ * name, copied under `<out>/look/` as they stand at the measured commit.
+ */
+function copyLook() {
+  const from = join(ROOT, 'packages', 'ui', 'src');
+  const to = join(DATA, 'look');
+  rmSync(to, { recursive: true, force: true });
+  const fonts = join(from, 'fonts');
+  const faces = existsSync(fonts)
+    ? readdirSync(fonts)
+        .filter((name) => name.endsWith('.woff2'))
+        .map((name) => `fonts/${name}`)
+    : [];
+  const files = ['tokens.css', 'fonts.css', ...faces].filter((file) =>
+    existsSync(join(from, file)),
+  );
+  if (files.length === 0) return;
+  mkdirSync(join(to, 'fonts'), { recursive: true });
+  for (const file of files) writeFileSync(join(to, file), readFileSync(join(from, file)));
 }
 
 /** The tools' versions: this repository names its fallow, another checkout has its own installed. */
