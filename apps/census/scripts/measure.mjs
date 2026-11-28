@@ -169,13 +169,16 @@ function spawn(command, args, cwd = ROOT, env = {}) {
   });
 }
 
+/** How a command that exited non-zero reads in the log: its status and the tail of what it printed. */
+function exited(label, result) {
+  return `${label} exited ${result.status}\n${(result.stderr || result.stdout).slice(-4000)}`;
+}
+
 /** Run a command; its stdout, or exit with what it printed. */
 function run(command, args, cwd = ROOT, { allowExit = false, env = {} } = {}) {
   const result = spawn(command, args, cwd, env);
   if (result.status !== 0 && !allowExit) {
-    fail(
-      `${command} ${args.join(' ')} exited ${result.status}\n${(result.stderr || result.stdout).slice(-4000)}`,
-    );
+    fail(exited(`${command} ${args.join(' ')}`, result));
   }
   return result.stdout;
 }
@@ -271,9 +274,7 @@ function prerequisite(task) {
     '--output-logs=errors-only',
   ]);
   if (result.status === 0) return true;
-  log(
-    `${task} exited ${result.status}\n${(result.stderr || result.stdout).slice(-4000)}`,
-  );
+  log(exited(task, result));
   return false;
 }
 
