@@ -10,12 +10,21 @@ import {
   isDocsOnlyDiff,
   runBuildVerify,
 } from './sandcastle-build-verify.mts';
-import { type IssueRef, branchHasCommitsAhead } from './sandcastle-git.mts';
+import {
+  type IssueRef,
+  branchHasCommitsAhead,
+  commentOnIssue,
+} from './sandcastle-git.mts';
 import {
   formatIssueSummary,
   mergeCommitLists,
   shouldReview,
 } from './sandcastle-issue-pipeline.mts';
+import {
+  PNPM_INSTALL_ATTEMPTS,
+  PNPM_INSTALL_TIMEOUT_SECONDS,
+  isInstallTimeout,
+} from './sandcastle-sandbox-hooks.mts';
 
 type BuildOutcome = { skipped: boolean; ms: number; statsStr: string };
 
@@ -69,6 +78,35 @@ async function verifyBuild(
   return { skipped: false, ms, statsStr };
 }
 
+/**
+ * The worktree sandbox, or, when its setup install timed out on every attempt,
+ * a log line and a comment on the issue saying so, then the throw that fails
+ * this issue's pipeline. The orchestrator records the failure and goes on to
+ * the next issue. Without this an install hung for 27 minutes with no output
+ * and no implementer log, and nothing said why the issue went nowhere.
+ */
+async function openSandbox(issue: IssueRef) {
+  try {
+    return await createWorktreeSandbox(issue.branch);
+  } catch (err) {
+    if (!isInstallTimeout(err)) throw err;
+    const minutes = PNPM_INSTALL_TIMEOUT_SECONDS / 60;
+    const why =
+      `the sandbox's setup \`pnpm install\` timed out ${PNPM_INSTALL_ATTEMPTS} times ` +
+      `(${minutes} minutes each)`;
+    console.error(
+      `  ✗ #${issue.id} (${issue.branch}): ${why}; skipping to the next issue.`,
+    );
+    commentOnIssue(
+      issue.id,
+      `Sandcastle did not start on this issue: ${why}, so no agent ran and ` +
+        `\`${issue.branch}\` is unchanged. Usually the package registry hanging. ` +
+        `The issue stays open, so a later run can pick it up again.`,
+    );
+    throw new Error(`[setup] #${issue.id}: ${why}`, { cause: err });
+  }
+}
+
 export async function runIssue(issue: IssueRef, abortSignal: AbortSignal) {
   // Graceful-shutdown guard. createSandbox() takes no
   // AbortSignal in @ai-hero/sandcastle@0.12.0, so we gate the call site: on
@@ -76,7 +114,7 @@ export async function runIssue(issue: IssueRef, abortSignal: AbortSignal) {
   // still runs its `finally { sandbox.close() }`; this only stops new work.
   abortSignal.throwIfAborted();
 
-  const sandbox = await createWorktreeSandbox(issue.branch);
+  const sandbox = await openSandbox(issue);
 
   try {
     // Run the implementer. If it throws (e.g. AgentIdleTimeoutError) but the
