@@ -19,7 +19,10 @@
 // look (`look/`: tokens, faces and woff2, lib/look.ts) and the scratch directory
 // then go under `<dir>`, and nothing is written inside the
 // checkout that git would report. Its suites run under whatever Node is first on
-// PATH, so the caller puts the checkout's own there.
+// PATH, so the caller puts the checkout's own there. Before a workspace's suite,
+// it runs through turbo the tasks the checkout's `test` task depends on there
+// (lib/collect/prerequisites.ts); one that fails leaves that workspace's code
+// unmeasured, naming it, and the rest of the measurement goes on.
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -43,6 +46,7 @@ import {
 import { acceptanceValues, countScenarios } from '../lib/collect/acceptance.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
+import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { routeStates, routeSummary } from '../lib/collect/routes.ts';
 import {
@@ -155,18 +159,26 @@ function target() {
   CONFIG = checkoutConfig();
 }
 
-/** Run a command; its stdout, or exit with what it printed. */
-function run(command, args, cwd = ROOT, { allowExit = false, env = {} } = {}) {
-  const result = spawnSync(command, args, {
+/** Run a command; its status and what it printed. */
+function spawn(command, args, cwd = ROOT, env = {}) {
+  return spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
     maxBuffer: BIG,
     env: { ...process.env, ...env },
   });
+}
+
+/** How a command that exited non-zero reads in the log: its status and the tail of what it printed. */
+function exited(label, result) {
+  return `${label} exited ${result.status}\n${(result.stderr || result.stdout).slice(-4000)}`;
+}
+
+/** Run a command; its stdout, or exit with what it printed. */
+function run(command, args, cwd = ROOT, { allowExit = false, env = {} } = {}) {
+  const result = spawn(command, args, cwd, env);
   if (result.status !== 0 && !allowExit) {
-    fail(
-      `${command} ${args.join(' ')} exited ${result.status}\n${(result.stderr || result.stdout).slice(-4000)}`,
-    );
+    fail(exited(`${command} ${args.join(' ')}`, result));
   }
   return result.stdout;
 }
@@ -228,11 +240,49 @@ function runSuite(config, dir) {
   };
 }
 
-function runSuites(list) {
+/**
+ * Another checkout's suites may need builds on disk first: per workspace path,
+ * the first of its turbo `test` prerequisites that failed. Each one runs once,
+ * through turbo, so its cache and the checkout's task graph decide. This
+ * repository's suites need none beyond what is in source, so nothing runs.
+ */
+function runPrerequisites(list) {
+  const blocked = new Map();
+  if (!ELSEWHERE) return blocked;
+  const dry = JSON.parse(run('pnpm', ['exec', 'turbo', 'run', 'test', '--dry=json']));
+  const passed = new Map();
+  for (const ws of list.filter((w) => configOf(w))) {
+    for (const task of testPrerequisites(dry, ws.name)) {
+      if (!passed.has(task)) passed.set(task, prerequisite(task));
+      if (passed.get(task)) continue;
+      log(`${ws.path} is unmeasured: its test prerequisite ${task} failed`);
+      blocked.set(ws.path, task);
+      break;
+    }
+  }
+  return blocked;
+}
+
+/** Run one prerequisite through turbo; whether it passed, logging what it printed when not. */
+function prerequisite(task) {
+  log(`turbo ${task}`);
+  const result = spawn('pnpm', [
+    'exec',
+    'turbo',
+    'run',
+    task,
+    '--output-logs=errors-only',
+  ]);
+  if (result.status === 0) return true;
+  log(exited(task, result));
+  return false;
+}
+
+function runSuites(list, blocked) {
   const runs = new Map();
   for (const ws of list) {
     const config = configOf(ws);
-    if (config && !runs.has(config))
+    if (config && !blocked.has(ws.path) && !runs.has(config))
       runs.set(config, runSuite(config, config.replaceAll('/', '_')));
   }
   return runs;
@@ -400,7 +450,8 @@ function featureCounts() {
   return { counts, suite: acceptance.reduce((sum, name) => sum + counts[name], 0) };
 }
 
-function codeDimension(ws, runs, reports, asProcess) {
+function codeDimension(ws, inputs) {
+  const { runs, reports, asProcess, blocked } = inputs;
   const sources = tracked(ws.path).filter(
     (f) => CODE_FILE.test(f) && !CONFIG_FILE.test(f),
   );
@@ -409,6 +460,12 @@ function codeDimension(ws, runs, reports, asProcess) {
   const config = configOf(ws);
   if (!config)
     return { dimension: 'code', state: 'unmeasured', reason: 'No vitest config' };
+  if (blocked.has(ws.path))
+    return {
+      dimension: 'code',
+      state: 'unmeasured',
+      reason: `Its test prerequisite ${blocked.get(ws.path)} failed`,
+    };
   const suite = runs.get(config);
   if (!suite.measured)
     return {
@@ -516,7 +573,7 @@ function measureWorkspaces(list, inputs) {
       path: ws.path,
       category: ws.category,
       dimensions: {
-        code: codeDimension(ws, inputs.runs, inputs.reports, inputs.asProcess),
+        code: codeDimension(ws, inputs),
         visual: visual.value,
         acceptance: acceptanceDimension(ws, inputs.acceptance),
         health: workspaceHealth(inputs.reports, ws),
@@ -631,13 +688,15 @@ export function main() {
   mkdirSync(OUT, { recursive: true });
   const list = workspaces();
   const features = featureCounts();
-  const runs = runSuites(list);
+  const blocked = runPrerequisites(list);
+  const runs = runSuites(list, blocked);
   const asProcess = processRuns();
   const reports = fallowReports(mergeCoverage(runs));
   const stories = storybookStories();
   const sources = visualSources();
   const measured = measureWorkspaces(list, {
     runs,
+    blocked,
     asProcess,
     reports,
     stories,
