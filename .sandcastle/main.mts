@@ -22,6 +22,7 @@ import {
 import { assertEnvOverridesValid } from './sandcastle-agent-profiles.mts';
 import { refuseWithoutDocker } from './sandcastle-docker-preflight.mts';
 import {
+  commentOnIssue,
   localBranchTip,
   markIssueHeld,
   markIssueNoOp,
@@ -66,6 +67,7 @@ await runOrchestrator({
   probeBranchDiffEmpty,
   markIssueNoOp,
   markIssueHeld,
+  commentOnIssue,
   pushBranch,
   localBranchTip,
   remoteBranchTip,

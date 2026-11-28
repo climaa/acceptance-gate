@@ -43,6 +43,14 @@ Check whether any commit message references `#{{TASK_ID}}` or contains a keyword
 
 If **both checks pass** (merge-base matches origin/main HEAD, and at least one commit appears related to this issue), the implementation already landed on this branch in a prior run. **Do not re-explore, re-implement, or re-test.** Skip every section below and immediately output `<promise>COMPLETE</promise>`. The merge phase will land the existing commits.
 
+## BLOCKED BY AN OPEN ISSUE?
+
+After reading the issue, check whether it names another issue it is **blocked by**: a `blocked-by:` entry in `gh issue view`, or a `Blocked by #N` line in its body. For each one, run `gh issue view <N> --json state`.
+
+If any of them is still `OPEN`, do not implement anything, do not comment on the issue and do not label it: the orchestrator comments, and the issue stays eligible for a later iteration once its blocker closes. Print one line `<blocked>#N</blocked>` naming every blocker still open, with `N` replaced by its issue number (several are comma-separated: `#N, #M`), then output `<promise>COMPLETE</promise>` and stop.
+
+If every blocker is closed, or there is none, proceed.
+
 ## CONTEXT
 
 Here are the last 10 commits:
