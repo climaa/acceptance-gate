@@ -653,6 +653,17 @@ describe('census:measure', () => {
       );
     });
 
+    it('takes the tokens from a packages/tokens workspace when packages/ui has none', async () => {
+      fake.files.set(there('packages/tokens/tokens.css'), ':root { --y: 2; }');
+      fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
+
+      await measure();
+
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --y: 2; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+    });
+
     it('leaves no look for a checkout with no design system', async () => {
       await measure();
 
