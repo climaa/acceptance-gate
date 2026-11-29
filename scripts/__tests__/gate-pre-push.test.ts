@@ -89,8 +89,8 @@ describe('verify, through run', () => {
     return git('rev-parse', 'HEAD');
   };
 
-  const refLine = (sha: string) =>
-    `refs/heads/topic ${sha} refs/heads/topic ${'0'.repeat(40)}\n`;
+  const refLine = (sha: string, ref = 'refs/heads/topic') =>
+    `${ref} ${sha} ${ref} ${'0'.repeat(40)}\n`;
 
   const receiptOf = (sha: string) => {
     const shown = realSpawnSync('git', ['notes', '--ref=gate', 'show', sha], {
@@ -154,6 +154,24 @@ describe('verify, through run', () => {
     const code = run(refLine(head), undefined);
 
     // Assert
+    expect(code).toBe(0);
+    expect(out).toContain(`gate: ${head.slice(0, 7)} already verified`);
+    expect(runner.calls).toEqual([]);
+  });
+
+  it('passes an annotated tag whose commit already carries a receipt', () => {
+    // Arrange
+    const head = commit('tagged');
+    const tree = git('rev-parse', `${head}^{tree}`);
+    git('notes', '--ref=gate', 'add', '-m', JSON.stringify({ tree }), head);
+    git('tag', '-a', 'v9.9.9', '-m', 'v9.9.9', head);
+    const tagObject = git('rev-parse', 'v9.9.9');
+
+    // Act
+    const code = run(refLine(tagObject, 'refs/tags/v9.9.9'), undefined);
+
+    // Assert
+    expect(tagObject).not.toBe(head);
     expect(code).toBe(0);
     expect(out).toContain(`gate: ${head.slice(0, 7)} already verified`);
     expect(runner.calls).toEqual([]);
