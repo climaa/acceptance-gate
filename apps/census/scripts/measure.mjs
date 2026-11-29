@@ -650,7 +650,9 @@ function write(measurement, history) {
 /**
  * What the checkout looks like, for the app to wear over its own (lib/look.ts):
  * its design system's `tokens.css`, the `fonts.css` beside it and the woff2 they
- * name, copied under `<out>/look/` as they stand at the measured commit.
+ * name, copied under `<out>/look/` as they stand at the measured commit. A
+ * checkout whose tokens live in their own `packages/tokens` workspace (torn)
+ * has its `tokens.css` read from there.
  */
 function copyLook() {
   const from = join(ROOT, 'packages', 'ui', 'src');
@@ -662,12 +664,18 @@ function copyLook() {
         .filter((name) => name.endsWith('.woff2'))
         .map((name) => `fonts/${name}`)
     : [];
-  const files = ['tokens.css', 'fonts.css', ...faces].filter((file) =>
-    existsSync(join(from, file)),
-  );
+  const tokens = [
+    join(from, 'tokens.css'),
+    join(ROOT, 'packages', 'tokens', 'tokens.css'),
+  ];
+  const sources = new Map([
+    ['tokens.css', tokens.find((file) => existsSync(file))],
+    ...['fonts.css', ...faces].map((file) => [file, join(from, file)]),
+  ]);
+  const files = [...sources].filter(([, source]) => source && existsSync(source));
   if (files.length === 0) return;
   mkdirSync(join(to, 'fonts'), { recursive: true });
-  for (const file of files) writeFileSync(join(to, file), readFileSync(join(from, file)));
+  for (const [file, source] of files) writeFileSync(join(to, file), readFileSync(source));
 }
 
 /** The tools' versions: this repository names its fallow, another checkout has its own installed. */
