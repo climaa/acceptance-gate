@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 
+import { copyText } from '@/lib/clipboard.ts';
+
 export interface CopyButtonProps {
   text: string;
   className?: string;
@@ -18,7 +20,7 @@ export function CopyButton({ text, className, children, label }: CopyButtonProps
       className={className}
       aria-label={label}
       title={label}
-      onClick={() => void navigator.clipboard?.writeText(text)}
+      onClick={() => void copyText(text)}
     >
       {children ?? text}
     </button>

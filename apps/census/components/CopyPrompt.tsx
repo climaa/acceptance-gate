@@ -3,7 +3,9 @@
 import { IconButton } from '@gate/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 
-/** How long the check and "Prompt copied" stay before the clipboard returns. */
+import { copyText } from '@/lib/clipboard.ts';
+
+/** How long the check and "Prompt copied", or the failure, stay before the status empties. */
 export const COPIED_MS = 2000;
 
 /* Drawn on x-census-pages at 16px with a 1.5px line, which is 2.25 in this
@@ -39,6 +41,15 @@ function CheckGlyph() {
   );
 }
 
+type CopyOutcome = 'idle' | 'copied' | 'failed';
+
+/** What the status says after each outcome; empty at rest, so a screenshot never shows it. */
+const STATUS: Record<CopyOutcome, string> = {
+  idle: '',
+  copied: 'Prompt copied',
+  failed: 'Copy failed — select the prompt and copy it',
+};
+
 export interface CopyPromptProps {
   /** The app the row names; it goes into the button's accessible name. */
   app: string;
@@ -51,24 +62,22 @@ export interface CopyPromptProps {
 /**
  * One row of "routes without loading": a ghost IconButton that copies the
  * row's prompt, the routes, and a `role="status"` that says "Prompt copied"
- * for two seconds. Status, never alert: a census page keeps one alert rule.
+ * (or that the copy failed) for two seconds. Status, never alert: a census page keeps one alert rule.
  * The status is always in the DOM, empty until a copy, so the announcement
  * fires on the change rather than on a region appearing.
  */
 export function CopyPrompt({ app, prompt, children }: CopyPromptProps) {
-  const [copied, setCopied] = useState(false);
+  const [outcome, setOutcome] = useState<CopyOutcome>('idle');
+  const copied = outcome === 'copied';
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    if (outcome === 'idle') return;
+    const timer = setTimeout(() => setOutcome('idle'), COPIED_MS);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [outcome]);
 
   const copy = () => {
-    navigator.clipboard
-      ?.writeText(prompt)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false));
+    void copyText(prompt).then((ok) => setOutcome(ok ? 'copied' : 'failed'));
   };
 
   return (
@@ -84,7 +93,7 @@ export function CopyPrompt({ app, prompt, children }: CopyPromptProps) {
       </IconButton>
       <span className="census-routes__routes">{children}</span>
       <span role="status" className="census-routes__status">
-        {copied ? 'Prompt copied' : ''}
+        {STATUS[outcome]}
       </span>
     </>
   );
