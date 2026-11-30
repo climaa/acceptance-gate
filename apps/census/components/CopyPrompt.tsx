@@ -61,8 +61,9 @@ export interface CopyPromptProps {
 
 /**
  * One row of "routes without loading": a ghost IconButton that copies the
- * row's prompt, the routes, and a `role="status"` that says "Prompt copied"
- * (or that the copy failed) for two seconds. Status, never alert: a census page keeps one alert rule.
+ * row's prompt, the routes, and a `role="status"` that says "Prompt copied",
+ * or that the copy failed, for two seconds. Status, never alert: a census page
+ * keeps one alert rule.
  * The status is always in the DOM, empty until a copy, so the announcement
  * fires on the change rather than on a region appearing.
  */
