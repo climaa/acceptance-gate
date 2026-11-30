@@ -56,10 +56,23 @@ export function deltaOf(
   return now === null || then === null ? undefined : oneDecimal(now - then);
 }
 
+/**
+ * The point measured last on each UTC day, in chronological order: the charts
+ * show one value per day, and a re-measure the same day replaces it.
+ */
+export function lastPerDay(points: readonly HistoryPoint[]): HistoryPoint[] {
+  const byTime = [...points].sort(
+    (a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt),
+  );
+  const byDay = new Map<string, HistoryPoint>();
+  for (const p of byTime) byDay.set(p.measuredAt.slice(0, 10), p);
+  return [...byDay.values()];
+}
+
 /** One line per dimension the history has a value for, in dimension order. */
 export function trendSeries(history: History): TrendSeries[] {
   return DIMENSIONS.flatMap((dimension) => {
-    const points = history.points.flatMap((p) => {
+    const points = lastPerDay(history.points).flatMap((p) => {
       const value = p.dimensions[dimension];
       // TrendChart reads a day, `YYYY-MM-DD`, in UTC.
       return value === null ? [] : [{ at: p.measuredAt.slice(0, 10), value }];

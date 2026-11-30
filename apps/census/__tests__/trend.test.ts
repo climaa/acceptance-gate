@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { HistoryPoint } from '@/lib/measurement.ts';
-import { baselinePoint, deltaOf, trendSeries } from '@/lib/trend.ts';
+import { baselinePoint, deltaOf, lastPerDay, trendSeries } from '@/lib/trend.ts';
 import { sample } from './sample';
 
 const point = (measuredAt: string, code: number | null, score = 80): HistoryPoint => ({
@@ -9,6 +9,11 @@ const point = (measuredAt: string, code: number | null, score = 80): HistoryPoin
   measuredAt: `${measuredAt}T12:00:00.000Z`,
   dimensions: { code, visual: 50, acceptance: null, health: 80 },
   fallow: { score, grade: 'B', dupPct: 2, crapOver: 3, overCeiling: 1 },
+});
+
+const at = (measuredAt: string, code: number): HistoryPoint => ({
+  ...point('2026-11-30', code),
+  measuredAt,
 });
 
 describe('baselinePoint', () => {
@@ -96,5 +101,71 @@ describe('trendSeries', () => {
       at: '2026-11-20',
       value: 31,
     });
+  });
+});
+
+describe('trendSeries, one value per day', () => {
+  it("draws a day measured twice once, at the day's last value", () => {
+    // Arrange
+    const history = {
+      schema: 1 as const,
+      points: [
+        at('2026-11-29T17:00:00.000Z', 20),
+        at('2026-11-30T06:31:00.000Z', 30),
+        at('2026-11-30T13:19:00.000Z', 31),
+      ],
+    };
+
+    // Act
+    const series = trendSeries(history);
+
+    // Assert
+    expect(series.map((s) => s.points.length)).toEqual([2, 2, 2]);
+    expect(series[0]?.points).toEqual([
+      { at: '2026-11-29', value: 20 },
+      { at: '2026-11-30', value: 31 },
+    ]);
+  });
+
+  it('keeps every point when each is on its own day', () => {
+    // Arrange
+    const history = {
+      schema: 1 as const,
+      points: [point('2026-11-28', 10), point('2026-11-29', 20), point('2026-11-30', 30)],
+    };
+
+    // Act
+    const series = trendSeries(history);
+
+    // Assert
+    expect(series[0]?.points.map((p) => p.value)).toEqual([10, 20, 30]);
+  });
+
+  it('draws no series for an empty history', () => {
+    expect(trendSeries({ schema: 1, points: [] })).toEqual([]);
+  });
+});
+
+describe('lastPerDay', () => {
+  it('keeps the point measured last on a day, not the one listed last', () => {
+    // Arrange
+    const points = [
+      at('2026-11-30T13:19:00.000Z', 31),
+      at('2026-11-29T17:00:00.000Z', 20),
+      at('2026-11-30T06:31:00.000Z', 30),
+    ];
+
+    // Act
+    const kept = lastPerDay(points);
+
+    // Assert
+    expect(kept.map((p) => [p.measuredAt, p.dimensions.code])).toEqual([
+      ['2026-11-29T17:00:00.000Z', 20],
+      ['2026-11-30T13:19:00.000Z', 31],
+    ]);
+  });
+
+  it('is empty for an empty history', () => {
+    expect(lastPerDay([])).toEqual([]);
   });
 });
