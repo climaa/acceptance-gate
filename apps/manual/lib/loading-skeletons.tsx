@@ -1,0 +1,68 @@
+import { Card, Prose, Skeleton, Stack } from '@gate/ui';
+
+/** The header every manual page opens with: the title, then its lead in `Prose`. */
+function HeaderSkeleton() {
+  return (
+    <Stack gap={4}>
+      <Skeleton variant="block" height={10} width={16} />
+      <Prose>
+        <Skeleton lines={3} />
+      </Prose>
+    </Stack>
+  );
+}
+
+/** One card's shape: its title, then the lines under it. */
+function CardSkeleton({ className }: { className?: string }) {
+  return (
+    <Card className={className}>
+      <Stack gap={3}>
+        <Skeleton height={5} />
+        <Skeleton lines={3} />
+      </Stack>
+    </Card>
+  );
+}
+
+/**
+ * Mirrors IndexScreen's shape: the header, the start-here card, the grid of
+ * page cards and the about section. Prerendered today, so this shows only if
+ * `/` goes dynamic.
+ */
+export function IndexLoading() {
+  return (
+    <Stack gap={10}>
+      <HeaderSkeleton />
+      <CardSkeleton className="manual-start" />
+      <div className="manual-index">
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+      </div>
+      <Stack gap={3}>
+        <Skeleton height={6} width={16} />
+        <Prose>
+          <Skeleton lines={3} />
+        </Prose>
+      </Stack>
+    </Stack>
+  );
+}
+
+/**
+ * The shape `/[slug]` and `/start` share: the header above a column of cards,
+ * a scenario each on a reference page and a step each on the tour.
+ * Prerendered today, so this shows only if either route goes dynamic.
+ */
+export function ManualPageLoading() {
+  return (
+    <Stack gap={10}>
+      <HeaderSkeleton />
+      <Stack gap={5}>
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+      </Stack>
+    </Stack>
+  );
+}
