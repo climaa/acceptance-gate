@@ -56,6 +56,20 @@ function renderLoaded(props: Partial<PanZoomProps> = {}) {
   return { ...view, image };
 }
 
+/**
+ * The translation an element's inline `transform` holds, as numbers. jsdom 31
+ * writes a zero y back with one argument (`translate(0px)`), so the string's
+ * form is jsdom's and the two numbers are the component's. Anything but a
+ * `translate` in px reads as null, so a wrong transform still fails.
+ */
+function translation(element: HTMLElement | null | undefined) {
+  const match = /^translate\((-?[\d.]+)px(?:,\s*(-?[\d.]+)px)?\)$/.exec(
+    element?.style.transform ?? '',
+  );
+  if (!match) return null;
+  return { x: Number(match[1]), y: Number(match[2] ?? 0) };
+}
+
 const pane = () => screen.getByRole('group', { name: 'design board' });
 const readout = () => screen.getByText(/^\d+%$/).textContent;
 const button = (name: string) =>
@@ -99,7 +113,7 @@ describe('PanZoom', () => {
     fireEvent.click(button('reset'));
 
     expect(readout()).toBe('100%');
-    expect(image.style.transform).toBe('translate(0px, 0px)');
+    expect(translation(image)).toEqual({ x: 0, y: 0 });
   });
 
   // The board at 100% is far taller than the pane, so it pans from the start.
@@ -109,7 +123,7 @@ describe('PanZoom', () => {
     const handled = !fireEvent.keyDown(pane(), { key: 'ArrowDown' });
 
     expect(handled).toBe(true);
-    expect(image.style.transform).toBe('translate(0px, -30px)');
+    expect(translation(image)).toEqual({ x: 0, y: -30 });
   });
 
   it('leaves a key it does not use to whoever is listening above it', () => {
@@ -154,7 +168,7 @@ describe('PanZoom', () => {
     fireEvent.pointerMove(pane(), { pointerId: 1, clientX: 100, clientY: 120 });
     fireEvent.pointerUp(pane(), { pointerId: 1 });
 
-    expect(image.style.transform).toBe('translate(0px, -80px)');
+    expect(translation(image)).toEqual({ x: 0, y: -80 });
   });
 
   it('never drags the image off the pane', () => {
@@ -163,7 +177,7 @@ describe('PanZoom', () => {
     fireEvent.pointerDown(pane(), { pointerId: 1, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(pane(), { pointerId: 1, clientX: 300, clientY: 400 });
 
-    expect(image.style.transform).toBe('translate(0px, 0px)');
+    expect(translation(image)).toEqual({ x: 0, y: 0 });
   });
 
   it('ignores a pointer moving with no drag in progress', () => {
@@ -171,7 +185,7 @@ describe('PanZoom', () => {
 
     fireEvent.pointerMove(pane(), { pointerId: 1, clientX: 0, clientY: -500 });
 
-    expect(image.style.transform).toBe('translate(0px, 0px)');
+    expect(translation(image)).toEqual({ x: 0, y: 0 });
   });
 
   it('has no axe violations', async () => {
@@ -261,7 +275,7 @@ describe('PanZoom with a grid', () => {
 
     fireEvent.keyDown(pane(), { key: 'ArrowDown' });
 
-    expect(grid(container)?.style.transform).toBe('translate(0px, -30px)');
+    expect(translation(grid(container))).toEqual({ x: 0, y: -30 });
   });
 
   it('is decoration only — hidden from the accessibility tree', () => {
@@ -348,7 +362,7 @@ describe('PanZoom with marks', () => {
 
     fireEvent.keyDown(pane(), { key: 'ArrowDown' });
 
-    expect(layer(container)?.style.transform).toBe('translate(0px, -30px)');
+    expect(translation(layer(container))).toEqual({ x: 0, y: -30 });
   });
 
   it('sets the emphasized mark apart, and only that one', () => {
@@ -374,9 +388,9 @@ describe('PanZoom following a view', () => {
   it('shows the view it is handed', () => {
     const { image } = renderLoaded({ view: VIEW });
 
-    expect({ readout: readout(), transform: image.style.transform }).toEqual({
+    expect({ readout: readout(), transform: translation(image) }).toEqual({
       readout: '200%',
-      transform: 'translate(0px, -300px)',
+      transform: { x: 0, y: -300 },
     });
   });
 
@@ -442,12 +456,12 @@ describe('PanZoom cropping', () => {
     fireEvent.pointerMove(pane(), { pointerId: 1, clientX: 200, clientY: 100 });
 
     const { left, top, width, height } = box(container)?.style ?? {};
-    expect({ left, top, width, height, transform: image.style.transform }).toEqual({
+    expect({ left, top, width, height, transform: translation(image) }).toEqual({
       left: '100px',
       top: '50px',
       width: '100px',
       height: '50px',
-      transform: 'translate(0px, 0px)',
+      transform: { x: 0, y: 0 },
     });
   });
 
@@ -520,7 +534,7 @@ describe('PanZoom cropping', () => {
     fireEvent.pointerDown(pane(), { pointerId: 1, clientX: 100, clientY: 200 });
     fireEvent.pointerMove(pane(), { pointerId: 1, clientX: 100, clientY: 120 });
 
-    expect(image.style.transform).toBe('translate(0px, -80px)');
+    expect(translation(image)).toEqual({ x: 0, y: -80 });
   });
 
   it('shows a kept crop where the image now is', () => {
@@ -557,8 +571,8 @@ describe('PanZoom cropping, as a host steers it', () => {
 
     expect({
       box: container.querySelector('.ds-panzoom__crop'),
-      transform: image.style.transform,
-    }).toEqual({ box: null, transform: 'translate(0px, -80px)' });
+      transform: translation(image),
+    }).toEqual({ box: null, transform: { x: 0, y: -80 } });
   });
 
   it('tells assistive technology how to crop while cropping is on', () => {
@@ -671,8 +685,8 @@ describe('PanZoom fitTo', () => {
     expect({
       readout: readout(),
       zoom: onViewChange.mock.calls.at(-1)?.[0].zoom,
-      left: image.style.transform,
-    }).toEqual({ readout: '800%', zoom: 8, left: 'translate(0px, 0px)' });
+      left: translation(image),
+    }).toEqual({ readout: '800%', zoom: 8, left: { x: 0, y: 0 } });
   });
 
   it('stops at the cap rather than filling the pane', () => {
