@@ -74,12 +74,61 @@ describe('CopyPrompt', () => {
     expect(button().className).not.toContain('census-copy-prompt--copied');
   });
 
-  it('announces nothing when the clipboard refuses', async () => {
+  it('says the copy failed when the clipboard refuses and there is no fallback', async () => {
     writeText.mockRejectedValue(new Error('denied'));
     mount();
 
     await act(async () => button().click());
 
-    expect(status().textContent).toBe('');
+    expect(status().textContent).toBe('Copy failed — select the prompt and copy it');
+  });
+
+  describe('outside a secure context, where navigator.clipboard is undefined', () => {
+    const execCommand = vi.fn<(command: string) => boolean>();
+
+    beforeEach(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: undefined,
+      });
+      Object.defineProperty(document, 'execCommand', {
+        configurable: true,
+        value: execCommand,
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'execCommand');
+    });
+
+    it('copies through the fallback and announces it', async () => {
+      execCommand.mockReset().mockReturnValue(true);
+      mount();
+
+      await act(async () => button().click());
+
+      expect(status().textContent).toBe('Prompt copied');
+      expect(execCommand).toHaveBeenCalledWith('copy');
+    });
+
+    it('says the copy failed when the fallback fails too', async () => {
+      execCommand.mockReset().mockReturnValue(false);
+      mount();
+
+      await act(async () => button().click());
+
+      expect(status().textContent).toBe('Copy failed — select the prompt and copy it');
+      expect(button().className).not.toContain('census-copy-prompt--copied');
+    });
+
+    it('empties the failure once COPIED_MS has passed', async () => {
+      execCommand.mockReset().mockReturnValue(false);
+      mount();
+      await act(async () => button().click());
+
+      act(() => vi.advanceTimersByTime(COPIED_MS));
+
+      expect(status().textContent).toBe('');
+    });
   });
 });
