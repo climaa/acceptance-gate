@@ -101,7 +101,7 @@ export interface Overview {
     caption: string;
     pies: { name: string; own: number; inherited: number; none: number }[];
     heading: string;
-    withoutLoading: { app: string; routes: string[] }[];
+    withoutLoading: { app: string; path: string; routes: string[]; prompt: string }[];
   };
   trend: TrendSeries[];
   health: {
@@ -344,15 +344,30 @@ const listed = (names: readonly string[]) =>
     ? names.join('')
     : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
+/**
+ * The SuperClaude prompt one row of "routes without loading" copies: it fixes
+ * that app's routes and nothing else, named by the workspace path the reader's
+ * own checkout has, so a child's census hands out the child's paths.
+ */
+export function loadingPrompt(path: string, routes: readonly string[]): string {
+  return `/sc:implement add an own loading.tsx to ${path} for ${listed(routes)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
+}
+
 function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
   const s = routeStates(m, map);
   const apps = appsByPath(map);
   const appOf = new Map(m.workspaces.map((ws) => [ws.name, apps[ws.path] ?? ws.name]));
-  const byApp = new Map<string, string[]>();
+  const pathOf = new Map(m.workspaces.map((ws) => [ws.name, ws.path]));
+  const byApp = new Map<string, { path: string; routes: string[] }>();
   for (const gap of m.gaps) {
     if (gap.kind !== 'route-state-missing' || !gap.subject.endsWith(':loading')) continue;
     const app = appOf.get(gap.workspace) ?? gap.workspace;
-    byApp.set(app, [...(byApp.get(app) ?? []), gap.subject.slice(0, -':loading'.length)]);
+    const row = byApp.get(app) ?? {
+      path: pathOf.get(gap.workspace) ?? gap.workspace,
+      routes: [],
+    };
+    row.routes.push(gap.subject.slice(0, -':loading'.length));
+    byApp.set(app, row);
   }
   const inherited = s.error.own + s.error.none + s.notFound.own + s.notFound.none === 0;
   const caption =
@@ -367,7 +382,12 @@ function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
       { name: 'not-found', ...s.notFound },
     ],
     heading: `${s.loading.none} routes without loading`,
-    withoutLoading: [...byApp].map(([app, routes]) => ({ app, routes })),
+    withoutLoading: [...byApp].map(([app, { path, routes }]) => ({
+      app,
+      path,
+      routes,
+      prompt: loadingPrompt(path, routes),
+    })),
   };
 }
 

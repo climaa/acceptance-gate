@@ -81,4 +81,23 @@ describe('StatePies', () => {
     );
     expect(marked).toEqual(['13 none']);
   });
+
+  it('names the three colours once, beside the pies, in slice order', () => {
+    render(<StatePies states={STATES} />);
+
+    const key = screen.getByRole('list', { name: 'Key' });
+    expect([...key.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+      'ownits own file',
+      "inheriteda parent's file",
+      'nonenothing covers it',
+    ]);
+  });
+
+  it('keeps the swatches out of the accessible text', () => {
+    render(<StatePies states={STATES} />);
+
+    const swatches = [...document.querySelectorAll('.ds-state-pies__swatch')];
+    expect(swatches).toHaveLength(3);
+    expect(swatches.every((s) => s.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
 });
