@@ -168,6 +168,29 @@ describe('overviewOf the sample: health', () => {
     expect(dead?.delta).toBeUndefined();
   });
 
+  it("draws a day measured twice once in each sparkline, at the day's last value", () => {
+    // Arrange
+    const { measurement, history } = sample();
+    const last = history.points.at(-1)!;
+    const earlier = {
+      ...last,
+      measuredAt: last.measuredAt.slice(0, 10) + 'T06:31:00.000Z',
+      fallow: { ...last.fallow, crapOver: 99 },
+    };
+    const twice: History = {
+      ...history,
+      points: [...history.points.slice(0, -1), earlier, last],
+    };
+
+    // Act
+    const crap = overviewOf(measurement, twice).health.sparks[0];
+
+    // Assert
+    expect(crap?.series).toHaveLength(11);
+    expect(crap?.series.at(-1)).toBe(last.fallow.crapOver);
+    expect(crap?.series).not.toContain(99);
+  });
+
   it('compares dead files with the point 30 days back when it recorded them', () => {
     const { measurement, history } = sample();
     const recorded: History = {

@@ -32,6 +32,7 @@ import {
   DIMENSION_LABEL,
   WINDOW_DAYS,
   deltaOf,
+  lastPerDay,
   trendSeries,
   type TrendSeries,
 } from './trend.ts';
@@ -404,7 +405,7 @@ function sparksOf(m: Measurement, history: History): SparkView[] {
     value,
     delta: deltaOf(points, (p) => pick(p) ?? null),
     better,
-    series: points.flatMap((p) => pick(p) ?? []),
+    series: lastPerDay(points).flatMap((p) => pick(p) ?? []),
   });
   return [
     spark('CRAP ≥ 30', (p) => p.fallow.crapOver, String(last.fallow.crapOver), 'down'),
