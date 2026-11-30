@@ -5,12 +5,17 @@
 .ds-state-pies {
   display: flex;
   gap: var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-family: var(--font-mono);
   font-weight: var(--weight-normal);
   line-height: var(--leading-normal);
+}
+
+.ds-state-pies__states {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ds-state-pies__state {
@@ -39,6 +44,60 @@
 
 .ds-state-pies__slice--none {
   fill: var(--color-danger-text);
+}
+
+/* The board's legend: one key per source, as tall as a pie and centred on it.
+   The 10px swatch is the 10px under the pie again; the 6px between swatch,
+   word and meaning is --space-1 plus half a step; the word column is 72px,
+   --space-16 plus --space-2, wide enough for "inherited" so the meanings line
+   up. The board sets 8px between keys over its 16px text box; at
+   --leading-normal a key is 18px, so 6px puts the ink on the tile's rows,
+   24px apart. */
+.ds-state-pies__legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--space-1) + var(--space-1) / 2);
+  block-size: calc(var(--space-16) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.ds-state-pies__key {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-1) + var(--space-1) / 2);
+}
+
+.ds-state-pies__swatch {
+  flex: none;
+  inline-size: calc(var(--space-2) + var(--space-1) / 2);
+  block-size: calc(var(--space-2) + var(--space-1) / 2);
+  border-radius: var(--radius-full);
+}
+
+.ds-state-pies__swatch--own {
+  background-color: var(--color-chart-2);
+}
+
+.ds-state-pies__swatch--inherited {
+  background-color: var(--color-border-strong);
+}
+
+.ds-state-pies__swatch--none {
+  background-color: var(--color-danger-text);
+}
+
+.ds-state-pies__word {
+  inline-size: calc(var(--space-16) + var(--space-2));
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.ds-state-pies__meaning {
+  color: var(--color-text-muted);
 }
 
 .ds-state-pies__name {

@@ -6,6 +6,7 @@ import {
   gapsMarkdown,
   heat,
   kilo,
+  loadingPrompt,
   overviewOf,
   signed,
 } from '@/lib/overview.ts';
@@ -86,8 +87,9 @@ describe('overviewOf the sample: stories and screen states', () => {
       none: 13,
     });
     expect(view.states.heading).toBe('13 routes without loading');
-    expect(view.states.withoutLoading.find((w) => w.app === 'console')).toEqual({
+    expect(view.states.withoutLoading.find((w) => w.app === 'console')).toMatchObject({
       app: 'console',
+      path: 'apps/visual-diff-ui',
       routes: [
         '/',
         '/report/[id]',
@@ -96,6 +98,16 @@ describe('overviewOf the sample: stories and screen states', () => {
         '/set/[label]/shot/[key]',
       ],
     });
+  });
+
+  it("gives each app's row a /sc:implement prompt for that app's routes alone", () => {
+    const console_ = view.states.withoutLoading.find((w) => w.app === 'console')!;
+
+    expect(console_.prompt).toBe(loadingPrompt('apps/visual-diff-ui', console_.routes));
+    expect(console_.prompt).toMatch(
+      /^\/sc:implement add an own loading\.tsx to apps\/visual-diff-ui for \/, /,
+    );
+    expect(console_.prompt).toContain('/set/[label] and /set/[label]/shot/[key]:');
   });
 });
 

@@ -23,6 +23,13 @@ export interface PieSlice {
 
 const SOURCES: readonly BoundarySource[] = ['own', 'inherited', 'none'];
 
+/** What each slice colour stands for, in the legend beside the pies. */
+const MEANING: Record<BoundarySource, string> = {
+  own: 'its own file',
+  inherited: "a parent's file",
+  none: 'nothing covers it',
+};
+
 const count = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
 /** One slice per source that has routes, clockwise from the top in the order own, inherited, none. */
@@ -95,15 +102,40 @@ function StatePie({ state }: { state: RouteState }) {
 }
 
 /**
+ * The pies' colours, named: a swatch, the source and what it means. The swatch
+ * is decoration; the words carry the meaning, so colour is never the only key.
+ */
+function StateLegend() {
+  return (
+    <ul className="ds-state-pies__legend" aria-label="Key">
+      {SOURCES.map((source) => (
+        <li key={source} className="ds-state-pies__key">
+          <span
+            className={`ds-state-pies__swatch ds-state-pies__swatch--${source}`}
+            aria-hidden="true"
+          />
+          <span className="ds-state-pies__word">{source}</span>
+          <span className="ds-state-pies__meaning">{MEANING[source]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
  * The routes' loading, error and not-found boundaries, one pie each: how many
- * routes have their own, inherit a parent's, or have none.
+ * routes have their own, inherit a parent's, or have none. One legend to the
+ * right names the three colours every pie shares.
  */
 export function StatePies({ states, className }: StatePiesProps) {
   return (
-    <ul className={['ds-state-pies', className].filter(Boolean).join(' ')}>
-      {states.map((state) => (
-        <StatePie key={state.name} state={state} />
-      ))}
-    </ul>
+    <div className={['ds-state-pies', className].filter(Boolean).join(' ')}>
+      <ul className="ds-state-pies__states">
+        {states.map((state) => (
+          <StatePie key={state.name} state={state} />
+        ))}
+      </ul>
+      <StateLegend />
+    </div>
   );
 }
