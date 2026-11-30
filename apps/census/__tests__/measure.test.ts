@@ -50,6 +50,7 @@ const { fake, libs } = vi.hoisted(() => {
       withPoint: vi.fn((history: { points: unknown[] } | undefined, point: unknown) => ({
         points: [...(history?.points ?? []), point],
       })),
+      testPrerequisites: vi.fn((_dry: unknown, _name: string): string[] => []),
       codeValue: vi.fn((_summary: unknown, _dir: string, opts: unknown) => ({
         dimension: 'code',
         state: 'measured',
@@ -130,6 +131,9 @@ vi.mock('../lib/collect/health.ts', () => ({
   fileFacts: () => ({ facts: true }),
   repositoryHealth: () => ({ score: 90 }),
   workspaceHealth: () => ({ dimension: 'health' }),
+}));
+vi.mock('../lib/collect/prerequisites.ts', () => ({
+  testPrerequisites: libs.testPrerequisites,
 }));
 vi.mock('../lib/collect/process.ts', () => ({
   inWorkspace: () => ['as-process'],
@@ -252,6 +256,9 @@ function seedRepository(base = ROOT) {
   };
 }
 
+/** What `turbo run test --dry=json` prints; the stand-in for the lib reads it. */
+const DRY_RUN = JSON.stringify({ tasks: ['the-dry-run'] });
+
 const flag = (args: string[], name: string) =>
   args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1);
 
@@ -263,6 +270,8 @@ function spawnTools(
 ) {
   if (command === 'npx' || args[1] === 'fallow')
     return { status: 1, stdout: JSON.stringify(FALLOW_REPORT), stderr: '' };
+  if (args[1] === 'turbo')
+    return { status: 0, stdout: args.includes('--dry=json') ? DRY_RUN : '', stderr: '' };
   if (args[0] !== 'exec') return { status: 0, stdout: '', stderr: '' };
   fake.files.set(flag(args, '--outputFile')!, JSON.stringify({ numTotalTests: 3 }));
   const reports = flag(args, '--coverage.reportsDirectory');
@@ -289,6 +298,10 @@ async function measure(): Promise<void> {
 const written = () => JSON.parse(fake.written.get(MEASUREMENT)!) as Measurement;
 const dimension = (name: string) =>
   Object.fromEntries(written().workspaces.map((ws) => [ws.path, ws.dimensions[name]]));
+const turboRuns = () =>
+  fake.spawn.mock.calls
+    .filter(([command, args]) => command === 'pnpm' && args[1] === 'turbo')
+    .map(([, args]) => (args as string[]).join(' '));
 const vitestRuns = () =>
   fake.spawn.mock.calls.filter(
     ([command, args]) => command === 'pnpm' && args[1] === 'vitest',
@@ -489,6 +502,15 @@ describe('census:measure', () => {
     });
   });
 
+  describe('this repository’s suites', () => {
+    it('run with no turbo prerequisite before them', async () => {
+      await measure();
+
+      expect(turboRuns()).toEqual([]);
+      expect(libs.testPrerequisites).not.toHaveBeenCalled();
+    });
+  });
+
   describe('on a dirty tree', () => {
     it('refuses before running anything', async () => {
       fake.git.dirty = ' M apps/census/lib/a.ts';
@@ -610,6 +632,45 @@ describe('census:measure', () => {
         before,
       );
       expect(fake.written.size).toBe(0);
+    });
+
+    it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {
+      fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
+      fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
+      fake.files.set(there('packages/ui/src/fonts/manrope-400.woff2'), 'wOF2');
+      fake.files.set(there('packages/ui/src/fonts/OFL-Manrope.txt'), 'licence');
+      const before = [...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`));
+
+      await measure();
+
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --x: 1; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+      expect(look('fonts/manrope-400.woff2')).toBe('wOF2');
+      expect(look('fonts/OFL-Manrope.txt')).toBeUndefined();
+      expect([...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`))).toEqual(
+        before,
+      );
+    });
+
+    it('takes the tokens from a packages/tokens workspace when packages/ui has none', async () => {
+      fake.files.set(there('packages/tokens/tokens.css'), ':root { --y: 2; }');
+      fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
+
+      await measure();
+
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --y: 2; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+    });
+
+    it('leaves no look for a checkout with no design system', async () => {
+      await measure();
+
+      const look = [...fake.files.keys()].filter((k) =>
+        k.startsWith(path.join(DATA, 'look')),
+      );
+      expect(look).toEqual([]);
     });
 
     it('runs every tool inside the checkout, its reports under --out', async () => {
@@ -766,6 +827,127 @@ describe('census:measure', () => {
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--root /nowhere does not exist');
+    });
+
+    describe('a workspace’s turbo test prerequisites', () => {
+      const answer = (byName: Record<string, string[]>) =>
+        libs.testPrerequisites.mockImplementation(
+          (_dry: unknown, name: string) => byName[name] ?? [],
+        );
+      const failing = (task: string) =>
+        fake.spawn.mockImplementation(
+          (
+            command: string,
+            args: string[],
+            opts: { cwd: string; env: Record<string, string> },
+          ) =>
+            args[1] === 'turbo' && args[3] === task
+              ? { status: 1, stdout: '', stderr: '.next is missing' }
+              : spawnTools(command, args, opts),
+        );
+
+      it('are read from one dry run of the checkout’s test task', async () => {
+        await measure();
+
+        expect(turboRuns()).toEqual(['exec turbo run test --dry=json']);
+        expect(libs.testPrerequisites.mock.calls[0]![0]).toEqual({
+          tasks: ['the-dry-run'],
+        });
+        expect(libs.testPrerequisites.mock.calls.map(([, name]) => name)).toEqual([
+          '@gate/census',
+          '@gate/e2e',
+          '@gate/ui',
+          'scripts/',
+        ]);
+      });
+
+      it('run through turbo in the checkout, before any suite', async () => {
+        answer({ '@gate/census': ['@gate/census#build', '@gate/census#build:postgres'] });
+
+        await measure();
+
+        expect(turboRuns().slice(1)).toEqual([
+          'exec turbo run @gate/census#build --output-logs=errors-only',
+          'exec turbo run @gate/census#build:postgres --output-logs=errors-only',
+        ]);
+        const order = fake.spawn.mock.calls.map(([, args]) => (args as string[])[1]);
+        expect(order.lastIndexOf('turbo')).toBeLessThan(order.indexOf('vitest'));
+        for (const [, args, opts] of fake.spawn.mock.calls.filter(
+          ([, args]) => (args as string[])[1] === 'turbo',
+        )) {
+          expect((opts as { cwd: string }).cwd).toBe(OTHER);
+          expect(args).not.toContain('--dry');
+        }
+      });
+
+      it('run once when two workspaces share one', async () => {
+        answer({ '@gate/census': ['@gate/ui#build'], '@gate/e2e': ['@gate/ui#build'] });
+
+        await measure();
+
+        expect(turboRuns().slice(1)).toEqual([
+          'exec turbo run @gate/ui#build --output-logs=errors-only',
+        ]);
+      });
+
+      it('leave a workspace unmeasured, naming the one that failed, and measure the rest', async () => {
+        answer({ '@gate/census': ['@gate/census#build', '@gate/census#build:postgres'] });
+        failing('@gate/census#build');
+
+        await measure();
+
+        expect(
+          writtenThere().workspaces.find((ws) => ws.path === 'apps/census')!.dimensions
+            .code,
+        ).toEqual({
+          dimension: 'code',
+          state: 'unmeasured',
+          reason: 'Its test prerequisite @gate/census#build failed',
+        });
+        expect(turboRuns()).not.toContain(
+          'exec turbo run @gate/census#build:postgres --output-logs=errors-only',
+        );
+        const suites = vitestRuns().map(([, , opts]) => (opts as { cwd: string }).cwd);
+        expect(suites).not.toContain(there('apps/census'));
+        expect(suites).toContain(there('packages/ui'));
+        expect(logged()).toContain(
+          'apps/census is unmeasured: its test prerequisite @gate/census#build failed',
+        );
+        expect(logged()).toContain('@gate/census#build exited 1\n.next is missing');
+        expect(exit).not.toHaveBeenCalled();
+      });
+
+      it('leave every workspace that shares a failed one unmeasured, running it once', async () => {
+        answer({ '@gate/census': ['@gate/ui#build'], '@gate/e2e': ['@gate/ui#build'] });
+        failing('@gate/ui#build');
+
+        await measure();
+
+        const code = Object.fromEntries(
+          writtenThere().workspaces.map((ws) => [ws.path, ws.dimensions.code]),
+        );
+        expect(code['apps/census']!.state).toBe('unmeasured');
+        expect(code['apps/e2e']!.state).toBe('unmeasured');
+        expect(turboRuns().filter((r) => r.includes('@gate/ui#build'))).toHaveLength(1);
+      });
+
+      it('stop the run when turbo cannot plan the checkout’s test task', async () => {
+        fake.spawn.mockImplementation(
+          (
+            command: string,
+            args: string[],
+            opts: { cwd: string; env: Record<string, string> },
+          ) =>
+            args.includes('--dry=json')
+              ? { status: 1, stdout: '', stderr: 'Could not find task `test`' }
+              : spawnTools(command, args, opts),
+        );
+
+        await expect(measure()).rejects.toThrow('exit 1');
+
+        expect(logged()).toContain('Could not find task `test`');
+        expect(vitestRuns()).toEqual([]);
+      });
     });
 
     it('measures a checkout with no shared vitest config: its pseudo-workspaces run no suite', async () => {

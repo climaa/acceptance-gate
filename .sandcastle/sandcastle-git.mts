@@ -3,7 +3,9 @@
 // Read-only except for markIssueNoOp() and markIssueHeld(), which comment and
 // label, and pushBranch(); the decisions they act on are pure and live in
 // sandcastle-noop-issues.mts and sandcastle-push-hold.mts.
-import { execSync, spawn, type ExecSyncOptions } from 'node:child_process';
+import { execSync, spawn, spawnSync, type ExecSyncOptions } from 'node:child_process';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { withoutAmbientGit } from '../scripts/gate/git-env.mjs';
 import { BASE_BRANCH } from './sandcastle-config.mts';
 import { type Dirtiness, worktreeReapBlocker } from './sandcastle-worktree-safety.mts';
 import {
@@ -29,6 +31,7 @@ import {
   NOOP_LABEL_DESCRIPTION,
 } from './sandcastle-noop-issues.mts';
 import type { PushResult } from './sandcastle-push-hold.mts';
+import { type ClosedPr, parseClosedPrs } from './sandcastle-rescue-skip.mts';
 
 // Re-exported from its own type-only module so this module's five importers keep
 // `import { IssueRef } from './sandcastle-git.mts'` working unchanged.
@@ -85,6 +88,67 @@ export function probeBranchCommitsAhead(branch: string): GitProbe<boolean> {
 export function branchHasCommitsAhead(branch: string): boolean {
   const probe = probeBranchCommitsAhead(branch);
   return probe.kind === 'ok' ? probe.value : false;
+}
+
+// A fetch that hangs (a stalled network, a credential prompt) must not hold the
+// run; the host's git, never a hook's `GIT_DIR`, and never waiting on a prompt.
+const REFRESH_TIMEOUT_MS = 60_000;
+const refreshEnv = () => ({
+  ...withoutAmbientGit(),
+  GIT_TERMINAL_PROMPT: '0',
+  GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes',
+});
+
+function gitOk(cwd: string, args: string[]): boolean {
+  return (
+    spawnSync('git', args, {
+      cwd,
+      stdio: 'ignore',
+      timeout: REFRESH_TIMEOUT_MS,
+      env: refreshEnv(),
+    }).status === 0
+  );
+}
+
+// Bring the host's view of the base up to date before a plan: fetch
+// `origin/<base>`, then fast-forward the local `<base>` to it. The planner's
+// sandbox bind-mounts this checkout, and a merge lands on GitHub, never here —
+// without this the planner reads the base as it stood before the merge phase.
+//
+// Returns `origin/<base>`'s commit after the fetch, or null when the fetch
+// failed (a stale ref would otherwise pass for a fresh one). The fast-forward
+// is best-effort and never forced: a diverged base or a working tree the merge
+// would overwrite keeps what it has, says so, and the head is still returned,
+// because `origin/<base>` is what the planner's ahead-of-base list reads.
+export function refreshBase(
+  cwd: string = process.cwd(),
+  base: string = BASE_BRANCH,
+): string | null {
+  if (!gitOk(cwd, ['fetch', '-q', 'origin', base])) return null;
+  const head = execOrNull(`git rev-parse refs/remotes/origin/${base}`, {
+    cwd,
+    stdio: 'pipe',
+    env: refreshEnv(),
+  })?.trim();
+  if (!head) return null;
+  // `fetch .` updates a branch that is not checked out, refusing a non-fast-
+  // forward; the checked-out one takes a fast-forward-only merge instead.
+  const forwarded =
+    currentBranch(cwd) === base
+      ? gitOk(cwd, ['merge', '-q', '--ff-only', `refs/remotes/origin/${base}`])
+      : gitOk(cwd, [
+          'fetch',
+          '-q',
+          '.',
+          `refs/remotes/origin/${base}:refs/heads/${base}`,
+        ]);
+  if (!forwarded) {
+    console.warn(
+      `  ⚠ could not fast-forward ${base} to origin/${base} (${head.slice(0, 7)}); ` +
+        'left as it was',
+    );
+  }
+  return head;
 }
 
 // Is `branch`'s NET diff against origin/BASE_BRANCH empty? Asked ALONGSIDE
@@ -253,12 +317,8 @@ export function markIssueHeld(
   });
 }
 
-function commentAndLabel(
-  id: string,
-  body: string,
-  label: { name: string; color: string; description: string },
-): { commented: boolean; labeled: boolean } {
-  let commented = false;
+// Post one comment on issue `id`. Fails soft: a warning and false.
+export function commentOnIssue(id: string, body: string): boolean {
   try {
     // Body on stdin: it is a multi-line template with backticks and quotes,
     // none of which survive interpolation into a shell command intact.
@@ -266,10 +326,37 @@ function commentAndLabel(
       input: body,
       stdio: 'pipe',
     });
-    commented = true;
+    return true;
   } catch (err) {
     console.warn(`  ⚠ could not comment on #${id}: ${(err as Error).message}`);
+    return false;
   }
+}
+
+// The bodies of issue `id`'s comments, or [] when gh cannot answer.
+export function issueCommentBodies(id: string): string[] {
+  const out = execOrNull(
+    `gh issue view ${id} --json comments --jq '.comments[].body | @json'`,
+  );
+  if (out === null) return [];
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      try {
+        return String(JSON.parse(line));
+      } catch {
+        return '';
+      }
+    });
+}
+
+function commentAndLabel(
+  id: string,
+  body: string,
+  label: { name: string; color: string; description: string },
+): { commented: boolean; labeled: boolean } {
+  const commented = commentOnIssue(id, body);
 
   // `gh issue edit --add-label` refuses labels that do not exist, so create it
   // on first use. A failure here is expected on every subsequent call (the
@@ -333,6 +420,75 @@ export function localBranchTip(branch: string): string | null {
 export function remoteBranchTip(branch: string): string | null {
   const out = execOrNull(`git ls-remote --heads origin ${branch}`);
   return out === null ? null : parseLsRemoteTip(out, branch);
+}
+
+// The most recent closed PRs (merged ones included), for the rescue's
+// closed-unmerged rule (sandcastle-rescue-skip.mts). [] when gh cannot answer.
+export function listClosedPrs(): ClosedPr[] {
+  const out = execOrNull(
+    'gh pr list --state closed --limit 200 --json number,headRefName,mergedAt',
+  );
+  return out === null ? [] : parseClosedPrs(out);
+}
+
+// Would merging `branch` into origin/BASE_BRANCH conflict? `git merge-tree
+// --write-tree` performs the merge without touching the index or any worktree:
+// exit 0 is clean, exit 1 with the merged tree's id on stdout is conflicts.
+// git also exits 1 when it cannot read a revision, printing nothing on stdout,
+// so the tree id is what tells the two apart. A failure reads as "no conflict":
+// a probe that could not run never strands work on its own, and build-verify
+// still stands between the branch and the merger.
+export function branchConflictsWithBase(
+  branch: string,
+  cwd: string = process.cwd(),
+): boolean {
+  try {
+    execSync(`git merge-tree --write-tree origin/${BASE_BRANCH} ${branch}`, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return false;
+  } catch (err) {
+    const e = err as { status?: number; stdout?: unknown };
+    return e.status === 1 && /^[0-9a-f]{40,64}\b/.test(String(e.stdout ?? ''));
+  }
+}
+
+// Drop `refs/remotes/origin/<branch>` when `branch` has no local ref and origin
+// no longer has it.
+//
+// This is how a deleted branch came back at its old commit. The worktree
+// sandbox runs `git worktree add <path> <branch>`, and with no local branch git
+// guesses the remote one: a tracking ref of that name makes it
+// `--track -b <branch> <path> origin/<branch>`. A human deleting the branch on
+// GitHub leaves the tracking ref behind, because the run only ever fetches the
+// base branch and never prunes. Without it, the add fails over to forking a new
+// branch from the base, which is what a re-implementation should start from.
+//
+// If ls-remote cannot reach origin the ref is dropped too: it is a cache of
+// origin, never the only copy of anything, and a later fetch restores it.
+// `cwd` is the test seam, as for currentBranch.
+export function dropStaleTrackingRef(
+  branch: string,
+  cwd: string = process.cwd(),
+): boolean {
+  const opts = { cwd, stdio: ['ignore', 'pipe', 'ignore'] } as ExecSyncOptions;
+  if (execOrNull(`git rev-parse --verify --quiet refs/heads/${branch}`, opts)?.trim()) {
+    return false;
+  }
+  const tracking = `refs/remotes/origin/${branch}`;
+  if (!execOrNull(`git rev-parse --verify --quiet ${tracking}`, opts)?.trim()) {
+    return false;
+  }
+  const remote = execOrNull(`git ls-remote --heads origin ${branch}`, opts);
+  if (remote !== null && parseLsRemoteTip(remote, branch) !== null) return false;
+  if (execOrNull(`git update-ref -d ${tracking}`, opts) === null) return false;
+  console.log(
+    `  🧹 dropped stale ${tracking}: origin no longer has ${branch}, ` +
+      `so it is re-created from the current base`,
+  );
+  return true;
 }
 
 export function branchHasOpenPr(branch: string): boolean {

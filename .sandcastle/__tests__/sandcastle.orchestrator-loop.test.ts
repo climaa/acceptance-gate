@@ -64,6 +64,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
       head: () => 'aaaaaaa1',
       verify: () => 'verified' as const,
     })),
+    refreshBase: vi.fn(() => 'aaaaaaa1'),
     run: vi.fn(async () => planOf()),
     probeIssue: vi.fn(() => ({
       kind: 'ok' as const,
@@ -73,6 +74,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     probeBranchDiffEmpty: vi.fn(() => ({ kind: 'ok' as const, value: false })),
     markIssueNoOp: vi.fn(() => ({ commented: true, labeled: true })),
     markIssueHeld: vi.fn(() => ({ commented: true, labeled: true })),
+    commentOnIssue: vi.fn(() => true),
     pushBranch: vi.fn(async () => ({ ok: true, output: '' })),
     localBranchTip: vi.fn(() => 'tip'),
     remoteBranchTip: vi.fn(() => 'tip'),
@@ -260,11 +262,19 @@ describe('runOrchestrator', () => {
 
     it('marks an issue that produced nothing and does not plan it again this run', async () => {
       // Arrange
+      const labels: string[] = [];
       const deps = fakeDeps({
         maxIterations: 2,
         run: vi.fn(async () => planOf(ISSUE)),
         runIssue: vi.fn(async () => ({ commits: [] }) as never),
         probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+        probeIssue: vi.fn(() => ({
+          kind: 'ok' as const,
+          value: { title: 'x', state: 'OPEN', labels: [...labels] },
+        })),
+        markIssueNoOp: vi.fn(
+          () => (labels.push(NOOP_LABEL), { commented: true, labeled: true }),
+        ),
       });
 
       // Act
@@ -276,6 +286,112 @@ describe('runOrchestrator', () => {
       expect(deps.runIssue).toHaveBeenCalledTimes(1);
       expect(deps.runMerger).not.toHaveBeenCalled();
       expect(logged(log)).toMatch(/#42 produced no changes/);
+    });
+
+    it('plans a no-op issue again once a human removed its label mid-run', async () => {
+      // The label is the record: re-read every iteration, so removing it takes
+      // effect without a relaunch. The fake's labels never carry it here.
+      // Arrange
+      const deps = fakeDeps({
+        maxIterations: 2,
+        run: vi.fn(async () => planOf(ISSUE)),
+        runIssue: vi.fn(async () => ({ commits: [] }) as never),
+        probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.runIssue).toHaveBeenCalledTimes(2);
+    });
+
+    it('still skips a no-op issue this run when its label could not be added', async () => {
+      // Arrange
+      const deps = fakeDeps({
+        maxIterations: 2,
+        run: vi.fn(async () => planOf(ISSUE)),
+        runIssue: vi.fn(async () => ({ commits: [] }) as never),
+        probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+        markIssueNoOp: vi.fn(() => ({ commented: true, labeled: false })),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.runIssue).toHaveBeenCalledTimes(1);
+    });
+
+    it('comments on an issue stopped by an open blocker, without the no-op label', async () => {
+      // Arrange
+      const deps = fakeDeps({
+        run: vi.fn(async () => planOf(ISSUE)),
+        runIssue: vi.fn(
+          async () =>
+            ({
+              commits: [],
+              stdout: '<blocked>#12</blocked>\n<promise>COMPLETE</promise>',
+            }) as never,
+        ),
+        probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.markIssueNoOp).not.toHaveBeenCalled();
+      expect(deps.commentOnIssue).toHaveBeenCalledWith(
+        '42',
+        expect.stringContaining('#12'),
+      );
+      expect(deps.runMerger).not.toHaveBeenCalled();
+      expect(process.exitCode).toBeUndefined();
+      expect(logged(log)).toMatch(/#42 blocked by #12/);
+    });
+
+    it('skips a blocked issue while its blocker is still open', async () => {
+      // Arrange
+      const deps = fakeDeps({
+        maxIterations: 2,
+        run: vi.fn(async () => planOf(ISSUE)),
+        runIssue: vi.fn(
+          async () => ({ commits: [], stdout: '<blocked>#12</blocked>' }) as never,
+        ),
+        probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.runIssue).toHaveBeenCalledTimes(1);
+      expect(logged(log)).toMatch(/#42 skipped: still blocked by #12/);
+    });
+
+    it('runs a blocked issue again once its blocker has closed', async () => {
+      // Arrange
+      let blockerState = 'OPEN';
+      const deps = fakeDeps({
+        maxIterations: 2,
+        run: vi.fn(async () => planOf(ISSUE)),
+        runIssue: vi.fn(async () => {
+          blockerState = 'CLOSED';
+          return { commits: [], stdout: '<blocked>#12</blocked>' } as never;
+        }),
+        probeBranchCommitsAhead: vi.fn(() => ({ kind: 'ok' as const, value: false })),
+        probeIssue: vi.fn((id: string) => ({
+          kind: 'ok' as const,
+          value: { title: 'x', state: id === '12' ? blockerState : 'OPEN', labels: [] },
+        })),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.runIssue).toHaveBeenCalledTimes(2);
     });
 
     it('names a branch whose commits net to an empty diff as such', async () => {
@@ -498,6 +614,48 @@ describe('runOrchestrator', () => {
 
       // Assert
       expect(process.exitCode).toBe(1);
+    });
+  });
+
+  describe('the planner reads main as the merge phase left it', () => {
+    it('fetches main before each plan and names the new head after a merge moved it', async () => {
+      // Arrange
+      let originMain = 'aaaaaaa1';
+      const deps = fakeDeps({
+        maxIterations: 2,
+        refreshBase: vi.fn(() => originMain),
+        run: vi.fn().mockResolvedValueOnce(planOf(ISSUE)).mockResolvedValue(planOf()),
+        runMerger: vi.fn(async () => {
+          originMain = 'bbbbbbb2';
+        }),
+      });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      expect(deps.refreshBase).toHaveBeenCalledTimes(2);
+      expect(deps.refreshBase).toHaveBeenCalledWith('/repo');
+      const heads = deps.run.mock.calls.map(
+        (args: unknown[]) =>
+          (args[0] as { promptArgs: Record<string, string> }).promptArgs.BASE_HEAD,
+      );
+      expect(heads).toEqual(['aaaaaaa1', 'bbbbbbb2']);
+    });
+
+    it('still plans, and says main may be stale, when the fetch fails', async () => {
+      // Arrange
+      const deps = fakeDeps({ refreshBase: vi.fn(() => null) });
+
+      // Act
+      await orchestrate(deps);
+
+      // Assert
+      const [options] = deps.run.mock.calls[0] as [
+        { promptArgs: Record<string, string> },
+      ];
+      expect(options.promptArgs.BASE_HEAD).toMatch(/unknown.*stale/);
+      expect(logged(warn)).toMatch(/could not fetch origin\/main/);
     });
   });
 

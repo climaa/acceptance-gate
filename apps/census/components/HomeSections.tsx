@@ -16,6 +16,7 @@ import { PyramidFigure } from '@/app/_components/PyramidScene';
 import type { HomeFilter } from '@/lib/filter.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
 import { CopyButton } from './CopyButton';
+import { CopyPrompt } from './CopyPrompt';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
 import { TallIcicle } from './TallIcicle';
@@ -136,8 +137,10 @@ export function StatesCard({ data }: Of<'states'>) {
           <h3 className="census-subtitle-caps">{data.heading}</h3>
           <ul className="census-routes__list">
             {data.withoutLoading.map((app) => (
-              <li key={app.app}>
-                {app.app}: {app.routes.join(', ')}
+              <li key={app.app} className="census-routes__row">
+                <CopyPrompt app={app.app} prompt={app.prompt}>
+                  {app.app}: {app.routes.join(', ')}
+                </CopyPrompt>
               </li>
             ))}
           </ul>

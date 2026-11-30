@@ -22,6 +22,7 @@ import {
 import { assertEnvOverridesValid } from './sandcastle-agent-profiles.mts';
 import { refuseWithoutDocker } from './sandcastle-docker-preflight.mts';
 import {
+  commentOnIssue,
   localBranchTip,
   markIssueHeld,
   markIssueNoOp,
@@ -29,6 +30,7 @@ import {
   probeBranchDiffEmpty,
   probeIssue,
   pushBranch,
+  refreshBase,
   remoteBranchTip,
 } from './sandcastle-git.mts';
 import { ensureImageFreshness } from './sandcastle-image-freshness.mts';
@@ -58,12 +60,14 @@ await runOrchestrator({
   ensureImageFreshness,
   startingMain,
   hostReceiptProbe,
+  refreshBase,
   run: sandcastle.run,
   probeIssue,
   probeBranchCommitsAhead,
   probeBranchDiffEmpty,
   markIssueNoOp,
   markIssueHeld,
+  commentOnIssue,
   pushBranch,
   localBranchTip,
   remoteBranchTip,

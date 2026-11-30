@@ -1,9 +1,14 @@
 import { execSync } from 'node:child_process';
 import * as sandcastle from '@ai-hero/sandcastle';
 import { docker } from '@ai-hero/sandcastle/sandboxes/docker';
-import { WORKTREE_PNPM_ENV, worktreeHooks } from '../sandcastle-sandbox-hooks.mts';
+import {
+  PNPM_INSTALL_TIMED_OUT,
+  WORKTREE_PNPM_ENV,
+  worktreeHooks,
+} from '../sandcastle-sandbox-hooks.mts';
 import { SANDBOX_GIT_SETUP_TIMEOUT_MS } from '../sandcastle-variables.mts';
 import { createWorktreeSandbox } from '../sandcastle-worktree-sandbox.mts';
+import { dropStaleTrackingRef } from '../sandcastle-git.mts';
 
 /**
  * sandcastle-worktree-sandbox.mts forks the worktree sandbox both the issue
@@ -17,6 +22,9 @@ import { createWorktreeSandbox } from '../sandcastle-worktree-sandbox.mts';
 
 vi.mock('node:child_process', () => ({ execSync: vi.fn() }));
 vi.mock('@ai-hero/sandcastle', () => ({ createSandbox: vi.fn() }));
+// Its own git calls are covered against a real repository in
+// sandcastle.stale-branch-git.test.ts; here only its place in the order is.
+vi.mock('../sandcastle-git.mts', () => ({ dropStaleTrackingRef: vi.fn(() => false) }));
 vi.mock('@ai-hero/sandcastle/sandboxes/docker', () => ({
   docker: vi.fn((options: unknown) => ({ provider: 'docker', options })),
 }));
@@ -75,6 +83,19 @@ describe('createWorktreeSandbox', () => {
     const [pruneOrder] = vi.mocked(execSync).mock.invocationCallOrder.slice(1);
     const [createOrder] = vi.mocked(sandcastle.createSandbox).mock.invocationCallOrder;
     expect(pruneOrder).toBeLessThan(createOrder ?? 0);
+  });
+
+  it('drops a stale tracking ref for the branch after the prune and before the sandbox', async () => {
+    // Act
+    await createWorktreeSandbox(BRANCH);
+
+    // Assert — a deleted branch must not be guessed back from origin/<branch>.
+    expect(dropStaleTrackingRef).toHaveBeenCalledExactlyOnceWith(BRANCH);
+    const [, pruneOrder] = vi.mocked(execSync).mock.invocationCallOrder;
+    const [dropOrder] = vi.mocked(dropStaleTrackingRef).mock.invocationCallOrder;
+    const [createOrder] = vi.mocked(sandcastle.createSandbox).mock.invocationCallOrder;
+    expect(pruneOrder).toBeLessThan(dropOrder ?? 0);
+    expect(dropOrder).toBeLessThan(createOrder ?? 0);
   });
 
   it('creates the sandbox on the branch, off origin/main, with the worktree hooks and timeout', async () => {
@@ -250,6 +271,21 @@ describe('createWorktreeSandbox', () => {
       status: 'rejected',
       reason: new Error('fatal: repository not found'),
     });
+    expect(sandcastle.createSandbox).toHaveBeenCalledOnce();
+  });
+
+  it('does not retry a sandbox whose setup install already timed out on every attempt', async () => {
+    // Arrange
+    const hookError = new Error(
+      `Command failed (exit 124): for attempt in 1 2; do …\n${PNPM_INSTALL_TIMED_OUT}\n`,
+    );
+    vi.mocked(sandcastle.createSandbox).mockRejectedValueOnce(hookError);
+
+    // Act
+    const result = await settle(createWorktreeSandbox(BRANCH));
+
+    // Assert
+    expect(result).toMatchObject({ status: 'rejected', reason: hookError });
     expect(sandcastle.createSandbox).toHaveBeenCalledOnce();
   });
 });

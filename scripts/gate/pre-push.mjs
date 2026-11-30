@@ -131,6 +131,26 @@ function verify(sha, remote) {
   return true;
 }
 
+/**
+ * The commit a pushed sha names. An annotated tag's sha is the tag object, which
+ * carries no receipt: the receipt sits on the commit it points at, and so does the
+ * tree the gate checked. Anything that does not peel to a commit is kept as it is.
+ *
+ * @param {string} sha
+ * @returns {string}
+ */
+function commitOf(sha) {
+  const peeled = spawnSync(
+    'git',
+    ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`],
+    {
+      encoding: 'utf8',
+    },
+  );
+
+  return peeled.status === 0 ? peeled.stdout.trim() : sha;
+}
+
 /** @param {string} stdin @param {string | undefined} remote @returns {number} */
 export function run(stdin, remote) {
   // The escape hatch Sandcastle's in-sandbox fallback push uses. The sandbox has
@@ -142,7 +162,7 @@ export function run(stdin, remote) {
     return 0;
   }
 
-  const shas = shasToVerify(stdin);
+  const shas = [...new Set(shasToVerify(stdin).map(commitOf))];
 
   if (shas.length === 0) return 0;
 

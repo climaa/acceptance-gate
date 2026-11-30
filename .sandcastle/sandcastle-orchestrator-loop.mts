@@ -37,6 +37,7 @@ import {
 import type { assertGhAvailable, logTurboCacheStatus } from './sandcastle-config.mts';
 import type { refuseWithoutDocker } from './sandcastle-docker-preflight.mts';
 import type {
+  commentOnIssue,
   localBranchTip,
   markIssueHeld,
   markIssueNoOp,
@@ -44,6 +45,7 @@ import type {
   probeBranchDiffEmpty,
   probeIssue,
   pushBranch,
+  refreshBase,
   remoteBranchTip,
 } from './sandcastle-git.mts';
 import { guardPhase } from './sandcastle-guard-phase.mts';
@@ -64,7 +66,10 @@ import { describeOverride } from './sandcastle-model-overrides.mts';
 import {
   HOLD_LABEL,
   NOOP_LABEL,
+  blockedIssueComment,
   noOpIssueComment,
+  openBlockers,
+  parseBlockers,
   partitionOutcomes,
 } from './sandcastle-noop-issues.mts';
 import { parsePlanOutput, screenPlan } from './sandcastle-orchestrator.mts';
@@ -97,6 +102,8 @@ export interface OrchestratorDeps {
   ensureImageFreshness: typeof ensureImageFreshness;
   startingMain: typeof startingMain;
   hostReceiptProbe: typeof hostReceiptProbe;
+  /** Fetches `origin/<base>` and fast-forwards the local base before each plan. */
+  refreshBase: typeof refreshBase;
   /** sandcastle.run — the planner's one-shot sandbox. */
   run: typeof sandcastle.run;
   probeIssue: typeof probeIssue;
@@ -104,6 +111,7 @@ export interface OrchestratorDeps {
   probeBranchDiffEmpty: typeof probeBranchDiffEmpty;
   markIssueNoOp: typeof markIssueNoOp;
   markIssueHeld: typeof markIssueHeld;
+  commentOnIssue: typeof commentOnIssue;
   pushBranch: typeof pushBranch;
   localBranchTip: typeof localBranchTip;
   remoteBranchTip: typeof remoteBranchTip;
@@ -117,7 +125,12 @@ export interface OrchestratorDeps {
 interface RunState {
   deps: OrchestratorDeps;
   abortSignal: AbortSignal;
+  /** Every issue set aside as no-op this run, for the run summary. */
   noOpIssueIds: Set<string>;
+  /** No-ops whose NOOP_LABEL could not be added: the label cannot skip them. */
+  unlabelledNoOpIds: Set<string>;
+  /** Issues whose implementer stopped on an open blocker, with the blockers. */
+  blockedIssues: Map<string, readonly string[]>;
   rescuedBranches: Set<string>;
   pushHolds: Map<string, PushHold>;
 }
@@ -197,8 +210,27 @@ function preflight(deps: OrchestratorDeps) {
 // It outputs a <plan> JSON block — we parse that to drive Phase 2.
 // ---------------------------------------------------------------------------
 
+// The planner's sandbox bind-mounts the host checkout, so it reads whatever
+// `origin/<base>` and `<base>` the host last fetched. The merger arms auto-merge
+// and GitHub lands the PR, so nothing on the host moves when a branch lands: on
+// 2026-11-28 (trucutru, mape-tournament) the next planner saw the merged branch
+// still "2 commits ahead", its files absent, judged the next issue in a
+// `Blocked by` chain still blocked, and the run exited with work left. So every
+// plan starts from a fresh fetch, and the prompt names the head it read.
+function baseHeadForPlanner(run: RunState): string {
+  const { baseBranch, cwd } = run.deps;
+  const head = run.deps.refreshBase(cwd);
+  if (head !== null) return head;
+  console.warn(
+    `  ⚠ could not fetch origin/${baseBranch} before planning; ` +
+      'the planner reads the last one this host fetched',
+  );
+  return `unknown (the fetch before this plan failed, so origin/${baseBranch} may be stale)`;
+}
+
 async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
   const { abortSignal } = run;
+  const baseHead = baseHeadForPlanner(run);
   const planResult = await guardPhase(
     () =>
       run.deps.run({
@@ -215,6 +247,7 @@ async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
         // pinned effort lives there too, so it is stated once.
         agent: agentFor('planner'),
         promptFile: './.sandcastle/agent-docs/plan-prompt.md',
+        promptArgs: { BASE_HEAD: baseHead },
       }),
     () => abortSignal.aborted,
   );
@@ -237,6 +270,34 @@ async function planPhase(run: RunState): Promise<Step | PlannedIssue[]> {
   return parsePlanOutput(plan.stdout);
 }
 
+function issueRefs(ids: readonly string[]): string {
+  return ids.map((id) => `#${id}`).join(', ');
+}
+
+// The blockers of an issue that stopped on them earlier this run, still open.
+// Read fresh each iteration: a blocker the merge phase closed frees the issue.
+function stillOpenBlockers(run: RunState, id: string): string[] {
+  const blockers = run.blockedIssues.get(id);
+  if (blockers === undefined) return [];
+  const open = openBlockers(blockers, (blocker) => {
+    const probe = run.deps.probeIssue(blocker);
+    return probe.kind === 'ok' ? probe.value.state : null;
+  });
+  if (open.length === 0) run.blockedIssues.delete(id);
+  return open;
+}
+
+// Drop the planned issues still waiting on a blocker this run already saw, so a
+// sandbox is not spent re-learning that the blocker is open.
+function dropStillBlocked(run: RunState, planned: readonly PlannedIssue[]) {
+  return planned.filter((issue) => {
+    const open = stillOpenBlockers(run, issue.id);
+    if (open.length === 0) return true;
+    console.log(`  ⏸ #${issue.id} skipped: still blocked by ${issueRefs(open)}.`);
+    return false;
+  });
+}
+
 function screenPlanned(run: RunState, planned: readonly PlannedIssue[]) {
   const { probeIssue } = run.deps;
 
@@ -245,7 +306,7 @@ function screenPlanned(run: RunState, planned: readonly PlannedIssue[]) {
   // "no labels": that would silently run the issue on the expensive default.
   // Fail loud, the same stance assertGhAvailable takes at startup. An absent
   // issue (gone between plan and now) legitimately has no labels.
-  const labelledPlan = planned.map((issue) => {
+  const labelledPlan = dropStillBlocked(run, planned).map((issue) => {
     const issueProbe = probeIssue(issue.id);
     if (issueProbe.kind === 'error') {
       throw new Error(
@@ -260,13 +321,16 @@ function screenPlanned(run: RunState, planned: readonly PlannedIssue[]) {
   // no-op (a mechanism that stops a run burning MAX_ITERATIONS on one issue must
   // not depend on the agent obeying its prompt) and collect invalid sc:* labels
   // (a typo must never silently fall back to the expensive default). Pure —
-  // sandcastle-orchestrator.mts.
+  // sandcastle-orchestrator.mts. NOOP_LABEL, read fresh above, is the record:
+  // a label a human removed mid-run frees the issue without a relaunch. Only a
+  // no-op whose label could not be added is skipped from memory.
   const {
     eligible: issues,
     newlyNoOp,
     held,
     overrideErrors,
-  } = screenPlan(labelledPlan, run.noOpIssueIds, new Set(run.pushHolds.keys()));
+  } = screenPlan(labelledPlan, run.unlabelledNoOpIds, new Set(run.pushHolds.keys()));
+  for (const issue of issues) run.noOpIssueIds.delete(issue.id);
   for (const id of newlyNoOp) {
     run.noOpIssueIds.add(id);
     console.log(
@@ -335,7 +399,7 @@ async function rescueStrandedOnly(
   if (stranded.length === 0) {
     console.log(
       plannedCount > 0
-        ? 'Every planned issue is already marked no-op or on hold. Exiting.'
+        ? 'Every planned issue is already marked no-op or on hold, or still blocked. Exiting.'
         : 'No unblocked issues to work on. Exiting.',
     );
     return 'stop';
@@ -495,9 +559,11 @@ function classifyOutcomes(
       // to land. Only a definite answer retires the issue: an errored or absent
       // probe reads as "has content", never as "empty".
       const diff = probeBranchDiffEmpty(issue.branch);
+      const stdout = outcome.status === 'fulfilled' ? (outcome.value.stdout ?? '') : '';
       return {
         issue,
         status: outcome.status,
+        blockedBy: parseBlockers(stdout, issue.id),
         commitCount: outcome.status === 'fulfilled' ? outcome.value.commits.length : 0,
         // absent (no branch yet) → false, exactly as the old sentinel did.
         branchAhead: ahead.kind === 'ok' ? ahead.value : false,
@@ -526,6 +592,7 @@ function markNoOps(
       issue.id,
       noOpIssueComment({ id: issue.id, branch: issue.branch, iteration, reason }),
     );
+    if (!labeled) run.unlabelledNoOpIds.add(issue.id);
     const finding =
       reason === 'empty-diff'
         ? 'committed work that nets to an empty diff'
@@ -533,6 +600,23 @@ function markNoOps(
     console.log(
       `  ⊘ #${issue.id} ${finding} — left open, excluded from re-planning ` +
         `(comment ${commented ? 'posted' : 'FAILED'}, ${NOOP_LABEL} ${labeled ? 'added' : 'FAILED'}).`,
+    );
+  }
+}
+
+// Comment on the issues that stopped on an open blocker. No label, and no
+// exclusion beyond the blocker itself: once it closes, the issue runs again,
+// this run or the next (stillOpenBlockers).
+function markBlocked(run: RunState, blocked: Partition['blocked'], iteration: number) {
+  for (const { issue, blockers } of blocked) {
+    run.blockedIssues.set(issue.id, blockers);
+    const commented = run.deps.commentOnIssue(
+      issue.id,
+      blockedIssueComment({ branch: issue.branch, iteration, blockers }),
+    );
+    console.log(
+      `  ⏸ #${issue.id} blocked by ${issueRefs(blockers)} — ` +
+        `left open and eligible, no label (comment ${commented ? 'posted' : 'FAILED'}).`,
     );
   }
 }
@@ -600,6 +684,7 @@ async function executeAndMerge(
   const {
     completed: completedIssues,
     noop: noOpThisIteration,
+    blocked,
     failed,
   } = classifyOutcomes(run, issues, settled);
   const failedBranches = failed.map((issue) => issue.branch);
@@ -635,6 +720,7 @@ async function executeAndMerge(
   }
 
   markNoOps(run, noOpThisIteration, iteration);
+  markBlocked(run, blocked, iteration);
 
   // `failedBranches` is listed here to EXCLUDE it from the stranded rescue: a
   // just-failed pipeline's branch is ahead of base with no PR, so it would
@@ -752,6 +838,12 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
   // iteration spends a sandbox on it. The durable half of the mark is NOOP_LABEL
   // on the issue itself; this set is what still works when `gh` is unavailable.
   const noOpIssueIds = new Set<string>();
+  // The no-ops whose label could not be added. Without the label nothing else
+  // keeps them out of the next plan, so this run remembers them.
+  const unlabelledNoOpIds = new Set<string>();
+  // Issues stopped by an open `Blocked by`, with their blockers: skipped only
+  // while a blocker reads OPEN, never labelled.
+  const blockedIssues = new Map<string, readonly string[]>();
 
   // Branches this run has already sent through the stranded-branch rescue. Also
   // run-scoped, for the same reason: a rescued branch whose push was refused is
@@ -769,7 +861,15 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
   // HOLD_LABEL on the issue is the durable half (sandcastle-push-hold.mts).
   const pushHolds = new Map<string, PushHold>();
 
-  const run: RunState = { deps, abortSignal, noOpIssueIds, rescuedBranches, pushHolds };
+  const run: RunState = {
+    deps,
+    abortSignal,
+    noOpIssueIds,
+    unlabelledNoOpIds,
+    blockedIssues,
+    rescuedBranches,
+    pushHolds,
+  };
 
   for (let iteration = 1; iteration <= deps.maxIterations; iteration++) {
     // Graceful shutdown: a SIGINT/SIGTERM between iterations stops

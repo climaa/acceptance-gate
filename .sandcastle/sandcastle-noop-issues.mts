@@ -76,6 +76,11 @@ export type PipelineOutcome<T> = {
    * an empty one.
    */
   diffEmpty: boolean;
+  /**
+   * The open issues the implementer said this one is `Blocked by` and stopped
+   * on (parseBlockers over its stdout). Absent or empty: it named none.
+   */
+  blockedBy?: readonly string[];
 };
 
 /** Why an outcome produced nothing to land. Selects the comment's wording. */
@@ -87,6 +92,8 @@ export type NoOpReason =
 
 export type NoOpOutcome<T> = { issue: T; reason: NoOpReason };
 
+export type BlockedOutcome<T> = { issue: T; blockers: readonly string[] };
+
 export type PartitionedOutcomes<T> = {
   /** Has work to land — goes to the merge phase. */
   completed: T[];
@@ -96,6 +103,11 @@ export type PartitionedOutcomes<T> = {
    * human who reads the issue afterwards.
    */
   noop: NoOpOutcome<T>[];
+  /**
+   * Produced nothing because a `Blocked by` issue is still open — commented
+   * on, never labelled, and still eligible once the blocker closes.
+   */
+  blocked: BlockedOutcome<T>[];
   /** Threw — stays eligible, and its branch is kept out of the rescue path. */
   failed: T[];
 };
@@ -119,20 +131,31 @@ export type PartitionedOutcomes<T> = {
  *   even when the branch is ahead — a branch left behind by a pipeline that
  *   threw must not merge in the same run it failed, or the build gate becomes
  *   advisory-only.
+ *
+ * And one that is a no-op in shape only: **nothing to land, with a blocker
+ * named** is `blocked`. The implementer honoured a `Blocked by` issue that is
+ * still open, which says nothing about whether this issue is done or misread,
+ * so it must not wear NOOP_LABEL: labelled, it would stay out of every plan
+ * after the blocker closed, and a chain of `Blocked by` issues would stall
+ * behind it (trucutru, 2026-11-28). Content wins over a named blocker.
  */
 export function partitionOutcomes<T>(
   outcomes: readonly PipelineOutcome<T>[],
 ): PartitionedOutcomes<T> {
   const completed: T[] = [];
   const noop: NoOpOutcome<T>[] = [];
+  const blocked: BlockedOutcome<T>[] = [];
   const failed: T[] = [];
 
   for (const outcome of outcomes) {
     const hasCommits = outcome.commitCount > 0 || outcome.branchAhead;
+    const blockers = outcome.blockedBy ?? [];
     if (outcome.status === 'rejected') {
       failed.push(outcome.issue);
     } else if (hasCommits && !outcome.diffEmpty) {
       completed.push(outcome.issue);
+    } else if (blockers.length > 0) {
+      blocked.push({ issue: outcome.issue, blockers });
     } else {
       noop.push({
         issue: outcome.issue,
@@ -141,7 +164,59 @@ export function partitionOutcomes<T>(
     }
   }
 
-  return { completed, noop, failed };
+  return { completed, noop, blocked, failed };
+}
+
+/**
+ * The issues an implementer said it stopped on, from its stdout: every
+ * `<blocked>#12, #13</blocked>` tag (agent-docs/implement-prompt.md). Only
+ * numeric ids count, so the prompt's own `<blocked>#N</blocked>`, quoted back,
+ * reads as none. The issue itself and repeats are dropped.
+ */
+export function parseBlockers(stdout: string, selfId: string): string[] {
+  const ids = new Set<string>();
+  for (const tag of stdout.matchAll(/<blocked>([\s\S]*?)<\/blocked>/g)) {
+    for (const ref of tag[1]!.matchAll(/#(\d+)/g)) ids.add(ref[1]!);
+  }
+  ids.delete(selfId);
+  return [...ids];
+}
+
+/**
+ * The blockers still open, by `stateOf` (an issue's gh state, or null when it
+ * could not be read). Only a definite OPEN blocks: an unreadable or vanished
+ * blocker lets the issue run, and its implementer checks again.
+ */
+export function openBlockers(
+  blockers: readonly string[],
+  stateOf: (id: string) => string | null,
+): string[] {
+  return blockers.filter((id) => stateOf(id) === 'OPEN');
+}
+
+/**
+ * The comment left on an issue whose implementer stopped on an open blocker.
+ * No label goes with it: the issue is waiting on another one, not on a human.
+ */
+export function blockedIssueComment({
+  branch,
+  iteration,
+  blockers,
+}: {
+  branch: string;
+  iteration: number;
+  blockers: readonly string[];
+}): string {
+  const names = blockers.map((id) => `#${id}`).join(', ');
+  return [
+    `**Sandcastle: blocked by ${names}** (iteration ${iteration})`,
+    '',
+    `The implementer on \`${branch}\` stopped without changes: this issue is ` +
+      `\`Blocked by\` ${names}, which is still open.`,
+    '',
+    `No label was added. The issue stays eligible: a later iteration or run ` +
+      `picks it up once ${names} is closed.`,
+  ].join('\n');
 }
 
 /** Whether an issue's labels carry the no-op marker. */

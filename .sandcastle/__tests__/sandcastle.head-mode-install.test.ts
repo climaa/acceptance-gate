@@ -99,7 +99,7 @@ describe('hooksFor — head-mode sandboxes never install into the host checkout'
 
 describe('the hooks themselves', () => {
   it('carries CI=true on the install so a no-TTY exec cannot hit pnpm’s confirm prompt', () => {
-    expect(PNPM_INSTALL_HOOK.command).toMatch(/^CI=true /);
+    expect(PNPM_INSTALL_HOOK.command).toMatch(/\bCI=true timeout .*\bpnpm install;/);
   });
 
   it('binds headHooks and worktreeHooks to the mount each is named for', () => {

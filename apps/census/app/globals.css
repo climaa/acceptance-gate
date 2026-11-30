@@ -606,9 +606,31 @@
 .census-routes__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+/* x-census-pages: each row leads with its copy button, a ghost sm IconButton
+   8px from the routes; the 32px button sets the row's height, so the rows
+   stand flush. "Prompt copied" closes the row on the right. */
+.census-routes__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.census-routes__routes {
+  flex: 1;
+  min-width: 0;
+}
+
+.census-routes__status {
+  color: var(--color-success-text);
+}
+
+.census-copy-prompt--copied,
+.census-copy-prompt--copied:hover:not(:disabled) {
+  color: var(--color-success-text);
 }
 
 /* The score beside what costs points: the tile gives the score 220px and 48px
@@ -1413,6 +1435,28 @@
 
   .census-card .ds-stories-list__meter {
     grid-area: 2 / 1 / 3 / -1;
+  }
+
+  /* The tile stacks the legend under the pies, on one line, words only. */
+  .census-card .ds-state-pies {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .census-card .ds-state-pies__legend {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    block-size: auto;
+  }
+
+  .census-card .ds-state-pies__word {
+    inline-size: auto;
+    font-weight: var(--weight-normal);
+  }
+
+  .census-card .ds-state-pies__meaning {
+    display: none;
   }
 
   /* StatePies gives each state a fixed 13.75rem column and its pie a fixed

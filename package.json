@@ -31,7 +31,7 @@
     "health:check": "turbo run health && node scripts/complexity-gate.mjs --scope .sandcastle/ && node scripts/complexity-gate.mjs --scope .claude/skills/pixel-perfect-session/ && node scripts/complexity-gate.mjs --scope scripts/ && node scripts/index-integrity.mjs && node scripts/vitest-control-scan.mjs && node scripts/vitest-timeout-scan.mjs && node scripts/release-age.mjs"
   },
   "devDependencies": {
-    "@ai-hero/sandcastle": "0.14.0",
+    "@ai-hero/sandcastle": "0.14.1",
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "^5.1.1",
     "dotenv": "^18.0.10",

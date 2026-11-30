@@ -46,7 +46,7 @@ describe('sandcastle git credential helper', () => {
     // sandcastle.head-mode-install.test.ts; its time limit is in
     // sandcastle.bounded-install.test.ts.
     expect(commandsFor('worktree')).toContain(PNPM_INSTALL_HOOK.command);
-    expect(PNPM_INSTALL_HOOK.command).toMatch(/^CI=true .*\bpnpm install$/);
+    expect(PNPM_INSTALL_HOOK.command).toMatch(/\bCI=true timeout .*\bpnpm install;/);
   });
 
   // Every checkout's origin is git@github.com:…, so the credential helper

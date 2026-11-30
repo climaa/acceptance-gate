@@ -187,9 +187,12 @@ never produce a commit.
 
 The orchestrator loop (`sandcastle-orchestrator-loop.mts`) classifies each pipeline result through
 `sandcastle-noop-issues.mts` as **completed** (commits to land), **no-op** (ran
-clean, produced nothing) or **failed** (threw — retried next iteration). A no-op
-issue gets a comment and the `sandcastle:no-op` label, and is dropped from every
-later plan in the run.
+clean, produced nothing), **blocked** (produced nothing because a `Blocked by`
+issue is still open) or **failed** (threw — retried next iteration). A no-op
+issue gets a comment and the `sandcastle:no-op` label, re-read every iteration,
+so removing it takes effect mid-run. A blocked issue (the implementer names the
+blocker in a `<blocked>` tag) gets a comment and no label, and runs again once
+the blocker closes.
 
 "Produced nothing" covers two shapes. The second is an implementer that
 committed an approach and then reverted it: the branch _is_ ahead of `main` and
