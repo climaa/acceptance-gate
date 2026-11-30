@@ -108,6 +108,9 @@ const modal = () => screen.getByRole('dialog', { name: 'Comparison' });
 const toolbar = () => within(modal()).getByRole('toolbar');
 const scrubber = () => within(modal()).getByRole('slider', { name: 'slider position' });
 const divider = () => modal().querySelector('[data-testid="slider-divider"]');
+/** A `%` length as a number; anything else reads as NaN and is close to nothing. */
+const percent = (length: string | undefined) =>
+  length?.endsWith('%') ? Number(length.slice(0, -1)) : Number.NaN;
 
 const pressedNames = () =>
   within(toolbar())
@@ -617,11 +620,14 @@ describe('the spacing readings', () => {
 
       fireEvent.click(elementIn('row-gap'));
 
+      // jsdom 31 writes a percentage back at six significant digits, so each
+      // side is read as a number and held to a thousandth of a percent: well
+      // under a pixel of the shot, and far from any other share of it.
       const box = modal().querySelector<HTMLElement>('.vd-compare__mark--emphasis');
-      expect(box?.style.left).toBe(`${(40 / 1248) * 100}%`);
-      expect(box?.style.top).toBe(`${(120 / 469) * 100}%`);
-      expect(box?.style.width).toBe(`${(300 / 1248) * 100}%`);
-      expect(box?.style.height).toBe(`${(24 / 469) * 100}%`);
+      expect(percent(box?.style.left)).toBeCloseTo((40 / 1248) * 100, 3);
+      expect(percent(box?.style.top)).toBeCloseTo((120 / 469) * 100, 3);
+      expect(percent(box?.style.width)).toBeCloseTo((300 / 1248) * 100, 3);
+      expect(percent(box?.style.height)).toBeCloseTo((24 / 469) * 100, 3);
     });
 
     it('frames the shot at its own size in actual size', () => {
