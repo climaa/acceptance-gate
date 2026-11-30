@@ -7,6 +7,75 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.11.0 — the gate scores CRAP, and census measures other checkouts
+
+_Released 2026-11-30._
+
+Seventy-seven PRs since [v1.10.3](https://github.com/climaa/acceptance-gate/releases/tag/v1.10.3) (#849 → #935), telling one story: **a function too complex for its tests can no longer land.** The gate now scores every function's CRAP from the coverage its own suites just wrote, and blocks a push or a merge that adds one at 30 or more. Most of the cycle went into making that check fair before it started blocking: every file census named as uncovered got a test, and the offenders that predate the gate went into a frozen list that only shrinks, 39 entries at first and 28 now. Census, meanwhile, learned to measure a checkout other than its own.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                                                         | PRs                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| The CRAP gate: every vitest suite leaves its coverage map, `scripts/crap-gate.mjs` scores against a frozen list that `--freeze` alone writes and that may only shrink, and `crap` joins the gate's checks for a push and a merge                                                              | #902, #903, #904, #905                 |
+| The frozen list shrinks: the gate's own `readHolder`, `findReceipt`, `verify` and `runCheck` are covered in process, taking the list from 39 entries to 28                                                                                                                                    | #909, #910, #911, #912                 |
+| Census measures other checkouts: `census:measure --root` reads another repository's `census.config.json` and runs its turbo test prerequisites, `CENSUS_DATA_DIR` shows that measurement beside the committed one, and each instance wears its repository's name, look and design tokens      | #913, #914, #915, #918, #929, #932     |
+| Census's pages: a legend for the screen-state pies and a copy-prompt button per app row, and each pseudo-workspace reads its own coverage floor                                                                                                                                               | #849, #934                             |
+| Every uncovered file census named gets a test, and five coverage includes reach the code they had left out                                                                                                                                                                                    | #850–#852, #854, #856, #859, #861–#898 |
+| The complexity ceiling reaches the root `scripts/`, and three functions there are brought under it                                                                                                                                                                                            | #853, #855, #857, #858                 |
+| The orchestrator: the loop moves behind `runOrchestrator(deps)`, the sandbox install retries once, the planner reads `main` as the merge phase left it, the rescue never resurrects a deleted branch, PR bodies keep their code spans, and an issue stopped by an open blocker stays eligible | #899, #925–#928, #930                  |
+| The gate finds the receipt of a pushed annotated tag on its commit                                                                                                                                                                                                                            | #931                                   |
+| Fresh measurements at b31a358 and 0988f04                                                                                                                                                                                                                                                     | #860, #900                             |
+| Dependencies: engines states only the Node floor, the minor-and-patch group (20 updates), `@cucumber/gherkin` 43 and `@ai-hero/sandcastle` 0.14.1                                                                                                                                             | #901, #906, #907, #935                 |
+
+The committed measurement, taken at 0988f04, names 41 gaps, down from 73: all 32 uncovered files are closed, by tests rather than by rules this time. Functions at CRAP 30 or more fall from 67 to 39 in that measurement, and the gate's frozen list, written after it, has since dropped to 28. Unit tests across the workspaces grow from 5,528 to 5,952 there.
+
+### Twelve manifests
+
+All twelve move from 1.10.3 to 1.11.0 together. Every internal dependency is `workspace:*`, and `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+No baseline joined or left: 374, with 16 re-accepted, all census screens redrawn by #934. The corpus is 29,512,758 bytes against a budget of 32 MB.
+
+### The index, measured rather than adjusted
+
+Every count was measured again with the turbo cache forced off. These had moved:
+
+| Claim                                             | Corrected to                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| The orchestrator's 69 / 1007                      | **91 / 1317**                                                                  |
+| `packages/ui` 58 / 999                            | **58 / 1001**                                                                  |
+| `apps/blog` 29 / 628                              | **30 / 632**                                                                   |
+| `apps/storybook` 11 / 358                         | **15 / 418**                                                                   |
+| `apps/visual-diff-ui` 85 / 1435                   | **95 / 1478**                                                                  |
+| `apps/manual` 11 / 120                            | **15 / 147**                                                                   |
+| `apps/e2e` 1 / 12                                 | **4 / 53**                                                                     |
+| `apps/census` 32 / 408                            | **44 / 582**                                                                   |
+| Coverage floor, `apps/blog` 64/63/63/65           | **74/68/71/77**                                                                |
+| Coverage floor, `apps/census` 98/96/98/98         | **73/74/77/73**, its include now reaching `app/`, `components/` and `scripts/` |
+| Coverage floor, `apps/manual` 81/80/80/81         | **88/87/83/88**                                                                |
+| Coverage floor, `apps/storybook` 69/56/63/73      | **70/58/64/73**                                                                |
+| Coverage floor, `apps/visual-diff-ui` 93/87/92/94 | **92/87/92/93**                                                                |
+
+Unchanged and checked: `packages/visual-diff` 11 / 519, `packages/logger` 3 / 32, `packages/links` 1 / 10, 89 scenarios (166 tests), 2 local scenarios and 374 baselines. The index also gains the `crap` check and census's `--root`, which it did not mention.
+
+### Known gaps
+
+**The committed measurement predates 25 of this cycle's PRs.** It was taken at 0988f04, before the CRAP gate blocked and before the frozen list shrank, so census still shows 39 functions over 30 where the gate lists 28.
+
+**28 functions stay frozen.** The list only shrinks, and which workspace goes next is not decided. `scripts/pen/*.js` sits outside coverage, so tests cannot lower it.
+
+**41 gaps remain:** 15 route states, 12 missing stories, 12 incomplete components and 2 apps no scenario visits. Every route's own `loading.tsx` is Issue #933.
+
+**census's home tiles are still drawn from a sample the page does not print** (Issue #936), and a child's charts do not yet take its accent (Issue #917).
+
+**jsdom 31 waits on tests that read inline styles back** (Issue #937), so PR #908 stays open.
+
+**Unit tests that pass alone can time out under the gate's parallel load** (Issue #716), and a push whose gate waited on the lock can fail after a green gate (Issue #721).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.10.3...v1.11.0
+
 ## v1.10.3 — census counts what a story renders
 
 _Released 2026-11-25._

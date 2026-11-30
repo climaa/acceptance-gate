@@ -1,6 +1,6 @@
 # Project Index: acceptance-gate
 
-Version 1.10.3 · generated 2026-11-25 (regenerate with `/sc:index-repo` — a stale date here
+Version 1.11.0 · generated 2026-11-30 (regenerate with `/sc:index-repo` — a stale date here
 means the index needs a refresh)
 
 ## 📁 Project Structure
@@ -17,7 +17,7 @@ means the index needs a refresh)
                        plan-eligibility · plan-parse · pr-queue (+ gh) · push hold ·
                        sandbox hooks · turbo cache · variables · orchestrator
   agent-docs/          the four phase prompts + CODING_STANDARDS.md
-  __tests__/           69 hermetic vitest files (1007 tests) guarding the contracts
+  __tests__/           91 hermetic vitest files (1317 tests) guarding the contracts
 apps/
   blog/                Next.js 16 App Router + MDX (English) — index (paged four posts
                        at a time, each page at its own address), post, tag, about,
@@ -67,7 +67,9 @@ apps/
                        schema, its validator and the gap rules (`lib/`), and
                        `pnpm census:measure`, which runs every suite, fallow and
                        the Storybook build and writes the two files the pages
-                       read; the Next app's shell, its home and one page per
+                       read (`--root` measures another checkout from its
+                       `census.config.json`, and `CENSUS_DATA_DIR` shows that
+                       measurement beside the committed one); the Next app's shell, its home and one page per
                        workspace (port 3510), validating both files at build;
                        deployed to census.carloslima.dev with a sitemap,
                        robots.txt and an OG card, page views tracked on the same
@@ -108,7 +110,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - Manual: `pnpm --filter @gate/manual dev` on :3400
 - Census: `pnpm --filter @gate/census dev` on :3510
 - Visual diff: `pnpm visual-diff` / `pnpm visual-diff:accept`
-- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push; `pnpm gate --tier full` adds visual-diff in the pinned container. `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
+- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push; `pnpm gate --tier full` adds visual-diff in the pinned container. Its `crap` check (`scripts/crap-gate.mjs`) fails a function at CRAP 30 or more unless `scripts/gate/crap-frozen.json` lists it, a list that only shrinks (28 entries). `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
 - Orchestrator tests: `pnpm test:sandcastle` → `vitest.sandcastle.config.mts`
 
 ## 📦 Core Modules
@@ -148,9 +150,9 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 
 ## 🧪 Tests
 
-- Orchestrator hermetic suite: 69 files / 1007 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
-- Workspace suites, all in the `test` gate job: `packages/ui` 58 files / 999 tests (70% coverage floor), `apps/blog` 29 / 628 (625 passed, 3 skipped — one per draft post), `packages/visual-diff` 11 / 519, `apps/storybook` 11 / 358, `apps/visual-diff-ui` 85 / 1435, 1 skipped until the corpus is built, `packages/logger` 3 / 32, `apps/manual` 11 / 120, `packages/links` 1 / 10, `apps/e2e` 1 / 12 (the analytics guard), `apps/census` 32 / 408
-- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 64/63/63/65, `apps/census` 98/96/98/98, `apps/e2e` 2/3/4/2 (its `scripts/` and `support/` only), `apps/manual` 81/80/80/81, `apps/storybook` 69/56/63/73, `apps/visual-diff-ui` 93/87/92/94, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
+- Orchestrator hermetic suite: 91 files / 1317 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
+- Workspace suites, all in the `test` gate job: `packages/ui` 58 files / 1001 tests (70% coverage floor), `apps/blog` 30 / 632 (629 passed, 3 skipped — one per draft post), `packages/visual-diff` 11 / 519, `apps/storybook` 15 / 418, `apps/visual-diff-ui` 95 / 1478, 1 skipped until the corpus is built, `packages/logger` 3 / 32, `apps/manual` 15 / 147, `packages/links` 1 / 10, `apps/e2e` 4 / 53 (the analytics guard and the suite-integrity checks), `apps/census` 44 / 582
+- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 2/3/4/2 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 70/58/64/73, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
 - `apps/e2e`: 89 acceptance scenarios (166 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
 - `packages/visual-diff`: 374 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
