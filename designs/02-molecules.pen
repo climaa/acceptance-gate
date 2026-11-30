@@ -7583,6 +7583,7 @@
                       "type": "frame",
                       "id": "IO3cl",
                       "name": "pies",
+                      "width": "fill_container",
                       "gap": 24,
                       "children": [
                         {
@@ -7850,6 +7851,152 @@
                                   "fill": "$text-muted",
                                   "content": "0 none",
                                   "lineHeight": 1.5,
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GqG5B",
+                          "name": "legend",
+                          "height": 128,
+                          "layout": "vertical",
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jPAkY",
+                              "name": "legend item own",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "D3bWC",
+                                  "name": "swatch",
+                                  "fill": "$chart-2",
+                                  "width": 10,
+                                  "height": 10
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MBvPN",
+                                  "name": "word column",
+                                  "width": 72,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vBaqu",
+                                      "name": "word",
+                                      "fill": "$text",
+                                      "content": "own",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DHNfX",
+                                  "name": "meaning",
+                                  "fill": "$text-muted",
+                                  "content": "its own file",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AhKzE",
+                              "name": "legend item inherited",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "RccsY",
+                                  "name": "swatch",
+                                  "fill": "$border-strong",
+                                  "width": 10,
+                                  "height": 10
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "P2WFh",
+                                  "name": "word column",
+                                  "width": 72,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "o606c6",
+                                      "name": "word",
+                                      "fill": "$text",
+                                      "content": "inherited",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "SUQWa",
+                                  "name": "meaning",
+                                  "fill": "$text-muted",
+                                  "content": "a parent's file",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UEMZO",
+                              "name": "legend item none",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "MUzoZ",
+                                  "name": "swatch",
+                                  "fill": "$danger-text",
+                                  "width": 10,
+                                  "height": 10
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZM7tp",
+                                  "name": "word column",
+                                  "width": 72,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "goUkm",
+                                      "name": "word",
+                                      "fill": "$text",
+                                      "content": "none",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "v0Vsz",
+                                  "name": "meaning",
+                                  "fill": "$text-muted",
+                                  "content": "nothing covers it",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 12,
                                   "fontWeight": "normal"

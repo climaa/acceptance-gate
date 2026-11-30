@@ -4874,87 +4874,152 @@
                                               ]
                                             }
                                           ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "wX0g2",
-                                      "name": "legend",
-                                      "gap": 16,
-                                      "children": [
-                                        {
-                                          "type": "frame",
-                                          "id": "M1i7J",
-                                          "gap": 6,
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "ellipse",
-                                              "id": "x6amG",
-                                              "fill": "$chart-2",
-                                              "width": 10,
-                                              "height": 10
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "I0Z7ma",
-                                              "fill": "$text",
-                                              "content": "own file in the route",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "normal"
-                                            }
-                                          ]
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "Htc0k",
-                                          "gap": 6,
-                                          "alignItems": "center",
+                                          "id": "fDVEW",
+                                          "name": "legend",
+                                          "width": "fill_container",
+                                          "height": 128,
+                                          "fill": "$bg-subtle",
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "justifyContent": "center",
                                           "children": [
                                             {
-                                              "type": "ellipse",
-                                              "id": "m2ZNuQ",
-                                              "fill": "$border-strong",
-                                              "width": 10,
-                                              "height": 10
+                                              "type": "frame",
+                                              "id": "WRL0B",
+                                              "name": "legend item own",
+                                              "gap": 6,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "A8bhZ",
+                                                  "name": "swatch",
+                                                  "fill": "$chart-2",
+                                                  "width": 10,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "qHgzc",
+                                                  "name": "word column",
+                                                  "width": 72,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "zmOTs",
+                                                      "name": "word",
+                                                      "fill": "$text",
+                                                      "content": "own",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "pailX",
+                                                  "name": "meaning",
+                                                  "fill": "$text-muted",
+                                                  "content": "its own file",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "text",
-                                              "id": "Cw61J",
-                                              "fill": "$text",
-                                              "content": "inherited from a parent",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "normal"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "NJmyq",
-                                          "gap": 6,
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "ellipse",
-                                              "id": "d7HTc",
-                                              "fill": "$danger-text",
-                                              "width": 10,
-                                              "height": 10
+                                              "type": "frame",
+                                              "id": "bqqMx",
+                                              "name": "legend item inherited",
+                                              "gap": 6,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "t7201",
+                                                  "name": "swatch",
+                                                  "fill": "$border-strong",
+                                                  "width": 10,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "lM0Nw",
+                                                  "name": "word column",
+                                                  "width": 72,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "H7R2SP",
+                                                      "name": "word",
+                                                      "fill": "$text",
+                                                      "content": "inherited",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "X2bnv",
+                                                  "name": "meaning",
+                                                  "fill": "$text-muted",
+                                                  "content": "a parent's file",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "text",
-                                              "id": "l6qBkn",
-                                              "fill": "$text",
-                                              "content": "none",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "normal"
+                                              "type": "frame",
+                                              "id": "Op84d",
+                                              "name": "legend item none",
+                                              "gap": 6,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "ZPeoA",
+                                                  "name": "swatch",
+                                                  "fill": "$danger-text",
+                                                  "width": 10,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "T4tEr2",
+                                                  "name": "word column",
+                                                  "width": 72,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "b0IUFC",
+                                                      "name": "word",
+                                                      "fill": "$text",
+                                                      "content": "none",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "KSWVz",
+                                                  "name": "meaning",
+                                                  "fill": "$text-muted",
+                                                  "content": "nothing covers it",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -4985,43 +5050,192 @@
                                       "name": "missing",
                                       "width": "fill_container",
                                       "layout": "vertical",
-                                      "gap": 4,
                                       "children": [
                                         {
-                                          "type": "text",
-                                          "id": "YnqO7",
-                                          "fill": "$text",
-                                          "textGrowth": "fixed-width",
-                                          "width": 967,
-                                          "content": "manual: /, /[slug], /start",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal"
+                                          "type": "frame",
+                                          "id": "d3uYH",
+                                          "name": "route row",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "pybOp",
+                                              "name": "IconButton ghost sm · copy prompt",
+                                              "width": 32,
+                                              "height": 32,
+                                              "cornerRadius": 4,
+                                              "layout": "vertical",
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Gxpfj",
+                                                  "name": "glyph clipboard",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "children": [
+                                                    {
+                                                      "type": "path",
+                                                      "id": "BjzCS",
+                                                      "name": "clipboard",
+                                                      "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                      "viewBox": [
+                                                        0,
+                                                        0,
+                                                        24,
+                                                        24
+                                                      ],
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "stroke": "$text-muted",
+                                                      "strokeWidth": 1.5,
+                                                      "strokeLinejoin": "round",
+                                                      "strokeLinecap": "round"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "YnqO7",
+                                              "fill": "$text",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "manual: /, /[slug], /start",
+                                              "lineHeight": 1.5,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "type": "text",
-                                          "id": "v5Ckz",
-                                          "fill": "$text",
-                                          "textGrowth": "fixed-width",
-                                          "width": 967,
-                                          "content": "console: /, /report/[id], /report/[id]/compare/[key], /set/[label], /set/[label]/shot/[key], and both modal intercepts",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal"
+                                          "type": "frame",
+                                          "id": "kMm1w",
+                                          "name": "route row",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "ctr4V",
+                                              "name": "IconButton ghost sm · copy prompt",
+                                              "width": 32,
+                                              "height": 32,
+                                              "cornerRadius": 4,
+                                              "layout": "vertical",
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "rm04J",
+                                                  "name": "glyph clipboard",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "children": [
+                                                    {
+                                                      "type": "path",
+                                                      "id": "t1d4w",
+                                                      "name": "clipboard",
+                                                      "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                      "viewBox": [
+                                                        0,
+                                                        0,
+                                                        24,
+                                                        24
+                                                      ],
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "stroke": "$text-muted",
+                                                      "strokeWidth": 1.5,
+                                                      "strokeLinejoin": "round",
+                                                      "strokeLinecap": "round"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "v5Ckz",
+                                              "fill": "$text",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "console: /, /report/[id], /report/[id]/compare/[key], /set/[label], /set/[label]/shot/[key], and both modal intercepts",
+                                              "lineHeight": 1.5,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
                                         },
                                         {
-                                          "type": "text",
-                                          "id": "LAKSF",
-                                          "fill": "$text",
-                                          "textGrowth": "fixed-width",
-                                          "width": 967,
-                                          "content": "blog: /, /about, /changelog",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal"
+                                          "type": "frame",
+                                          "id": "Rx2Ps",
+                                          "name": "route row",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "x50Tm",
+                                              "name": "IconButton ghost sm · copy prompt",
+                                              "width": 32,
+                                              "height": 32,
+                                              "cornerRadius": 4,
+                                              "layout": "vertical",
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "y2x1r",
+                                                  "name": "glyph clipboard",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "children": [
+                                                    {
+                                                      "type": "path",
+                                                      "id": "c6DWMH",
+                                                      "name": "clipboard",
+                                                      "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                      "viewBox": [
+                                                        0,
+                                                        0,
+                                                        24,
+                                                        24
+                                                      ],
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "stroke": "$text-muted",
+                                                      "strokeWidth": 1.5,
+                                                      "strokeLinejoin": "round",
+                                                      "strokeLinecap": "round"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "LAKSF",
+                                              "fill": "$text",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "blog: /, /about, /changelog",
+                                              "lineHeight": 1.5,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -15693,8 +15907,7 @@
                                   "type": "frame",
                                   "id": "Wx7DJ",
                                   "name": "legend",
-                                  "layout": "vertical",
-                                  "gap": 6,
+                                  "gap": 16,
                                   "children": [
                                     {
                                       "type": "frame",
@@ -15713,7 +15926,7 @@
                                           "type": "text",
                                           "id": "ChKpt",
                                           "fill": "$text",
-                                          "content": "own file in the route",
+                                          "content": "own",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font-mono",
                                           "fontSize": 12,
@@ -15738,7 +15951,7 @@
                                           "type": "text",
                                           "id": "LdfMI",
                                           "fill": "$text",
-                                          "content": "inherited from a parent",
+                                          "content": "inherited",
                                           "lineHeight": 1.5,
                                           "fontFamily": "$font-mono",
                                           "fontSize": 12,
@@ -15798,43 +16011,192 @@
                                   "name": "missing",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": 4,
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "bBrn3",
-                                      "fill": "$text",
-                                      "textGrowth": "fixed-width",
-                                      "width": 318,
-                                      "content": "manual: /, /[slug], /start",
-                                      "lineHeight": 1.5,
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal"
+                                      "type": "frame",
+                                      "id": "iM0OR",
+                                      "name": "route row",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "NILzo",
+                                          "name": "IconButton ghost sm · copy prompt",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "layout": "vertical",
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "B7u5e",
+                                              "name": "glyph clipboard",
+                                              "width": 16,
+                                              "height": 16,
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "S7J1co",
+                                                  "name": "clipboard",
+                                                  "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                  "viewBox": [
+                                                    0,
+                                                    0,
+                                                    24,
+                                                    24
+                                                  ],
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinejoin": "round",
+                                                  "strokeLinecap": "round"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "bBrn3",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "manual: /, /[slug], /start",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "auUPj",
-                                      "fill": "$text",
-                                      "textGrowth": "fixed-width",
-                                      "width": 318,
-                                      "content": "console: /, /report/[id], /report/[id]/compare/[key], /set/[label], /set/[label]/shot/[key], and both modal intercepts",
-                                      "lineHeight": 1.5,
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal"
+                                      "type": "frame",
+                                      "id": "qcQki",
+                                      "name": "route row",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "K7gK7",
+                                          "name": "IconButton ghost sm · copy prompt",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "layout": "vertical",
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "hyYBS",
+                                              "name": "glyph clipboard",
+                                              "width": 16,
+                                              "height": 16,
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "gY8Hm",
+                                                  "name": "clipboard",
+                                                  "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                  "viewBox": [
+                                                    0,
+                                                    0,
+                                                    24,
+                                                    24
+                                                  ],
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinejoin": "round",
+                                                  "strokeLinecap": "round"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "auUPj",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "console: /, /report/[id], /report/[id]/compare/[key], /set/[label], /set/[label]/shot/[key], and both modal intercepts",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "Zo7xF",
-                                      "fill": "$text",
-                                      "textGrowth": "fixed-width",
-                                      "width": 318,
-                                      "content": "blog: /, /about, /changelog",
-                                      "lineHeight": 1.5,
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal"
+                                      "type": "frame",
+                                      "id": "Z2wJx",
+                                      "name": "route row",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "qP1UI",
+                                          "name": "IconButton ghost sm · copy prompt",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "layout": "vertical",
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "vIhHZ",
+                                              "name": "glyph clipboard",
+                                              "width": 16,
+                                              "height": 16,
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "YqJo3",
+                                                  "name": "clipboard",
+                                                  "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                                                  "viewBox": [
+                                                    0,
+                                                    0,
+                                                    24,
+                                                    24
+                                                  ],
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinejoin": "round",
+                                                  "strokeLinecap": "round"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Zo7xF",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "blog: /, /about, /changelog",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
