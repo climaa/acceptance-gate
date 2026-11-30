@@ -1,7 +1,10 @@
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import AboutLoading from '../app/about/loading';
 import BlogLoading from '../app/blog/loading';
+import ChangelogLoading from '../app/changelog/loading';
+import HomeLoading from '../app/loading';
 import PostLoading from '../app/blog/[slug]/loading';
 import TagLoading from '../app/tags/[tag]/loading';
 
@@ -56,5 +59,35 @@ describe('/blog/loading and /tags/[tag]/loading', () => {
     // The heading, plus six shapes per card: title, two description lines,
     // meta line and two tags.
     expect(skeletonCount(html)).toBe(19);
+  });
+});
+
+describe('/loading', () => {
+  it('renders the hero and four card-shaped skeletons for the latest posts', () => {
+    const html = render(HomeLoading);
+
+    expect(cardCount(html)).toBe(4);
+    // Title, three lead lines, the thesis and the section heading, plus six
+    // shapes per card.
+    expect(skeletonCount(html)).toBe(30);
+  });
+});
+
+describe('/about/loading', () => {
+  it('renders a title above the body lines', () => {
+    const html = render(AboutLoading);
+
+    // Title plus eight body lines.
+    expect(skeletonCount(html)).toBe(9);
+  });
+});
+
+describe('/changelog/loading', () => {
+  it('renders a title, the intro and two release-shaped skeletons', () => {
+    const html = render(ChangelogLoading);
+
+    // Title, three intro lines, then per release: tag, date, heading and four
+    // body lines.
+    expect(skeletonCount(html)).toBe(18);
   });
 });

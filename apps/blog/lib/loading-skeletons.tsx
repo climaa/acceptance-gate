@@ -5,7 +5,7 @@ import { Card, Skeleton, Stack } from '@gate/ui';
  * inside the same Card shell. Geometry only: a placeholder has no content, so
  * nothing here states a colour or a size the differ doesn't already own.
  */
-function PostCardSkeleton() {
+export function PostCardSkeleton() {
   return (
     <Card>
       <Stack gap={2}>
