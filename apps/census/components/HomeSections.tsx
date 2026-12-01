@@ -16,8 +16,9 @@ import { PyramidFigure } from '@/app/_components/PyramidScene';
 import type { HomeFilter } from '@/lib/filter.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
 import { CopyButton } from './CopyButton';
-import { CopyPrompt } from './CopyPrompt';
 import { RefactorTargets } from './RefactorTargets';
+import { RefreshableStates } from './RefreshableStates';
+import { RouteRows } from './RouteRows';
 import { SectionCard } from './SectionCard';
 import { TallIcicle } from './TallIcicle';
 
@@ -128,22 +129,22 @@ export function StoriesCard({ data }: Of<'stories'>) {
   );
 }
 
-export function StatesCard({ data }: Of<'states'>) {
+/**
+ * `refreshable` only in a local console (`CENSUS_REFRESH_REPO` set): the card
+ * then re-reads its route states from origin/main. Without it, as built.
+ */
+export function StatesCard({
+  data,
+  refreshable = false,
+}: Of<'states'> & { refreshable?: boolean }) {
+  if (refreshable) return <RefreshableStates data={data} />;
   return (
     <SectionCard title="Screen states" description={data.caption}>
       <StatePies states={data.pies} />
       {data.withoutLoading.length > 0 && (
         <div className="census-routes">
           <h3 className="census-subtitle-caps">{data.heading}</h3>
-          <ul className="census-routes__list">
-            {data.withoutLoading.map((app) => (
-              <li key={app.app} className="census-routes__row">
-                <CopyPrompt app={app.app} prompt={app.prompt}>
-                  {app.app}: {app.routes.join(', ')}
-                </CopyPrompt>
-              </li>
-            ))}
-          </ul>
+          <RouteRows rows={data.withoutLoading} />
         </div>
       )}
     </SectionCard>

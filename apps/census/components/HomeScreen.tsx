@@ -31,6 +31,8 @@ export interface HomeScreenProps {
   view: HomeView;
   /** The reader's `?dimension=` / `?category=`; none by default. */
   filter?: HomeFilter;
+  /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
+  refreshable?: boolean;
 }
 
 function Empty() {
@@ -52,7 +54,11 @@ function Empty() {
 }
 
 /** `/`: the title, then the measured home in the board's order, or the one thing to do about nothing measured. */
-export function HomeScreen({ view, filter = NO_FILTER }: HomeScreenProps) {
+export function HomeScreen({
+  view,
+  filter = NO_FILTER,
+  refreshable = false,
+}: HomeScreenProps) {
   if (view.state === 'empty') {
     return (
       <main className="census-main">
@@ -85,7 +91,7 @@ export function HomeScreen({ view, filter = NO_FILTER }: HomeScreenProps) {
         <GapPillsCard data={o.gapPills} filter={filter} />
       </div>
       <StoriesCard data={o.stories} />
-      <StatesCard data={o.states} />
+      <StatesCard data={o.states} refreshable={refreshable} />
       <TrendCard series={o.trend} filter={filter} />
       <HealthCard data={o.health} />
       <DeadCodeCard data={o.dead} />
