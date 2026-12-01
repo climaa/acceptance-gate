@@ -1155,7 +1155,7 @@
                                   "id": "NSbGy",
                                   "name": "spacer",
                                   "width": "fill_container",
-                                  "height": 8719
+                                  "height": "fill_container"
                                 },
                                 {
                                   "type": "frame",
@@ -30947,7 +30947,7 @@
                                   "id": "RLJKv",
                                   "name": "spacer",
                                   "width": "fill_container",
-                                  "height": "fill_container"
+                                  "height": 461
                                 },
                                 {
                                   "type": "frame",
