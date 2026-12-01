@@ -477,7 +477,8 @@ const complete = (item: InventoryItem) =>
 
 /** `screens-blog-about--default` → `about · default`. */
 function screenName(ws: Workspace, story: string): string {
-  const own = story.replace(new RegExp(`^screens-${workspaceLeaf(ws)}-`), '');
+  const prefix = `screens-${workspaceLeaf(ws)}-`;
+  const own = story.startsWith(prefix) ? story.slice(prefix.length) : story;
   return own.replace('--', ' · ');
 }
 

@@ -748,6 +748,15 @@ describe('the inventory', () => {
     });
   });
 
+  it("strips the app's own story prefix literally, a dot in the folder name matching only a dot", () => {
+    // Regression: the prefix was a RegExp, so `b.og` also matched `blog`.
+    const dotted = withWorkspace('@gate/blog', (ws) => ({ ...ws, path: 'apps/b.og' }));
+
+    const inventory = viewOf('b.og', dotted).inventory;
+
+    expect(inventory?.rows[0]?.name).toBe('screens-blog-about · default');
+  });
+
   it('is null where the measurement lists nothing', () => {
     expect(viewOf('manual').inventory).toBeNull();
     expect(viewOf('tsconfig').inventory).toBeNull();
