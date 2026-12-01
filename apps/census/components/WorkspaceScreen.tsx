@@ -1,6 +1,7 @@
 import { Badge, type BadgeTone, EmptyState, StatTile, Table } from '@gate/ui';
 import type { IcicleTone } from '@gate/ui';
-import type { InventoryRow, WorkspaceView } from '@/lib/workspace.ts';
+import type { WorkspaceView } from '@/lib/workspace.ts';
+import { FIGURE, PILL } from './columns';
 import { CopyButton } from './CopyButton';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
@@ -8,6 +9,7 @@ import { PenalisedScore } from './HomeSections';
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
+import { Boards, Inventory } from './VisualTables';
 
 type Of<K extends keyof WorkspaceView> = { data: WorkspaceView[K] };
 
@@ -107,10 +109,6 @@ function Heading({
   );
 }
 
-/* The tile's figure columns: 136px for Lines and Covered, 120px for the pill. */
-const FIGURE = 'calc(var(--space-16) * 2 + var(--space-2))';
-const PILL = 'calc(var(--space-16) + var(--space-12) + var(--space-2))';
-
 const FILE_COLUMNS = [
   { header: 'File' },
   { header: 'Lines', numeric: true, width: FIGURE },
@@ -182,65 +180,6 @@ function Gaps({ data }: Of<'gaps'>) {
   );
 }
 
-function Mark({ on, what }: { on: boolean; what: string }) {
-  return (
-    <span className={`census-mark census-mark--${on ? 'yes' : 'no'}`}>
-      <span aria-hidden="true">{on ? '✓' : '✕'}</span>
-      <span className="ds-visually-hidden">{on ? `has a ${what}` : `no ${what}`}</span>
-    </span>
-  );
-}
-
-/* The tile's inventory: 136px for the tier, 88px for each mark, 240px for the links. */
-const MARK = 'calc(var(--space-16) + var(--space-4) + var(--space-2))';
-
-const INVENTORY_COLUMNS = [
-  { header: 'Visual' },
-  { header: 'Tier', width: FIGURE },
-  { header: 'Story', width: MARK },
-  { header: 'Tile', width: MARK },
-  { header: 'Baseline', width: MARK },
-  { header: 'Open', width: 'calc(var(--space-16) * 3 + var(--space-12))' },
-] as const;
-
-function Links({ row }: { row: InventoryRow }) {
-  return (
-    <span className="census-open">
-      {row.links.map((link) => (
-        <a key={link.label} href={link.href} aria-label={`${row.name}: ${link.label}`}>
-          {link.label}
-        </a>
-      ))}
-    </span>
-  );
-}
-
-function Inventory({ data }: Of<'inventory'>) {
-  if (data === null) return null;
-  return (
-    <section className="census-section" aria-labelledby="census-inventory-title">
-      <Heading id="census-inventory-title" title={data.heading} count={data.count} />
-      <Table
-        label={data.heading}
-        className="census-inventory"
-        columns={INVENTORY_COLUMNS}
-        rows={data.rows.map((row) => ({
-          key: row.key,
-          cells: [
-            <strong key="name">{row.name}</strong>,
-            <Badge key="tier">{row.tier}</Badge>,
-            <Mark key="story" on={row.story} what="story" />,
-            <Mark key="tile" on={row.tiled} what="tile" />,
-            <Mark key="baseline" on={row.baselined} what="baseline" />,
-            <Links key="open" row={row} />,
-          ],
-        }))}
-      />
-      {data.more !== null && <p className="census-more">{data.more}</p>}
-    </section>
-  );
-}
-
 /** `/[workspace]`: one workspace, detailed, in the board's order. */
 export function WorkspaceScreen({ view }: { view: WorkspaceView }) {
   const files = view.code.state === 'measured' ? view.code.files : 0;
@@ -252,7 +191,8 @@ export function WorkspaceScreen({ view }: { view: WorkspaceView }) {
       <HealthCard data={view.health} files={files} />
       <FilesTable data={view.files} />
       <Gaps data={view.gaps} />
-      <Inventory data={view.inventory} />
+      {view.inventory !== null && <Inventory data={view.inventory} />}
+      {view.boards !== null && <Boards data={view.boards} />}
     </main>
   );
 }

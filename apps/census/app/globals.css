@@ -1116,6 +1116,29 @@
   color: var(--color-danger-fg);
 }
 
+/* A check that does not apply to the board's kind: a dash, not a verdict. */
+.census-mark--na {
+  color: var(--color-text-muted);
+}
+
+/* A Visual table's heading row: the title and its badges, then the filter at the
+   row's end; on a phone the filter wraps under the title. */
+.census-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.census-section__head .census-section__title {
+  margin-block-end: 0;
+}
+
+.census-board {
+  font-family: var(--font-mono);
+}
+
 .census-open {
   display: flex;
   gap: var(--space-3);
@@ -1174,6 +1197,11 @@
   }
 
   .census-section__title {
+    margin-block-end: var(--space-3);
+  }
+
+  /* A Visual table's head row carries that space instead: its title keeps none. */
+  .census-section__head {
     margin-block-end: var(--space-3);
   }
 
@@ -1708,5 +1736,10 @@
   .census-inventory td.ds-table__cell:nth-child(2)::before,
   .census-inventory td.ds-table__cell:last-child::before {
     content: none;
+  }
+
+  /* A board's second cell is a check, not a tier: it keeps its label. */
+  .census-boards td.ds-table__cell:nth-child(2)::before {
+    content: attr(data-label);
   }
 }

@@ -28,6 +28,7 @@ export const GAP_KINDS = [
   'story-missing',
   'route-state-missing',
   'app-unvisited',
+  'board-incomplete',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -106,6 +107,21 @@ const codeValue = z.discriminatedUnion('state', [
   ...reasoned('code'),
 ]);
 
+/**
+ * One design board a workspace owns, checked against what its export and the
+ * console need: the PNG and its `.json` scale, the tile map when the board is
+ * tiled, its place in the console's lists and, on a screens board, a screen story
+ * behind every tile. `null` where a check does not apply to the board's kind.
+ */
+const boardRow = z.object({
+  stem: z.string().min(1),
+  png: z.boolean(),
+  json: z.boolean(),
+  tiles: z.boolean().nullable(),
+  console: z.boolean().nullable(),
+  screens: z.boolean().nullable(),
+});
+
 const visualValue = z.discriminatedUnion('state', [
   z.object({
     dimension: z.literal('visual'),
@@ -126,6 +142,7 @@ const visualValue = z.discriminatedUnion('state', [
       })
       .optional(),
     inventory: z.array(inventoryItem).optional(),
+    boards: z.array(boardRow).optional(),
   }),
   ...reasoned('visual'),
 ]);
@@ -281,6 +298,7 @@ export type Workspace = z.infer<typeof workspace>;
 export type DimensionValue = Workspace['dimensions'][Dimension];
 export type FileValue = z.infer<typeof fileValue>;
 export type InventoryItem = z.infer<typeof inventoryItem>;
+export type BoardRow = z.infer<typeof boardRow>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;

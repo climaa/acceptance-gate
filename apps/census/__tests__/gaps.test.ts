@@ -239,6 +239,65 @@ describe('deriveGaps', () => {
     });
   });
 
+  describe('board-incomplete', () => {
+    const visual = (boards: unknown[]) =>
+      ({
+        dimension: 'visual',
+        state: 'measured',
+        components: { total: 0, storied: 0, tiled: 0, baselined: 0 },
+        boards,
+      }) as Workspace['dimensions']['visual'];
+
+    it('is one gap per board that fails a check, naming each check', () => {
+      const census = workspace('@gate/census', 'apps/census', {
+        visual: visual([
+          {
+            stem: '05-screens-census-4',
+            png: true,
+            json: true,
+            tiles: true,
+            console: true,
+            screens: true,
+          },
+          {
+            stem: '05-screens-census-5',
+            png: true,
+            json: false,
+            tiles: true,
+            console: false,
+            screens: true,
+          },
+        ]),
+      });
+
+      const gaps = deriveGaps([census], { 'apps/census': NONE });
+
+      expect(gaps.map((g) => [g.id, g.title])).toEqual([
+        [
+          'board-incomplete:apps/census:05-screens-census-5',
+          '@gate/census: 05-screens-census-5 has no scale .json, is not in the console',
+        ],
+      ]);
+    });
+
+    it('is no gap for a check that does not apply', () => {
+      const census = workspace('@gate/census', 'apps/census', {
+        visual: visual([
+          {
+            stem: 'x-census-pages',
+            png: true,
+            json: true,
+            tiles: null,
+            console: null,
+            screens: null,
+          },
+        ]),
+      });
+
+      expect(deriveGaps([census], { 'apps/census': NONE })).toEqual([]);
+    });
+  });
+
   describe('route-state-missing', () => {
     it('is one gap per state a route has neither own nor inherited', () => {
       const blog = workspace('@gate/blog', 'apps/blog');

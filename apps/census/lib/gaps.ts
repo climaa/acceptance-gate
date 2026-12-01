@@ -3,7 +3,7 @@
  *
  * Pure functions over what the measure step collected. A gap is derived, never
  * typed by hand, and its id is stable across measurements while the thing stays
- * missing, so an issue body can cite it. Six kinds and no more: a seventh is a
+ * missing, so an issue body can cite it. Seven kinds and no more: an eighth is a
  * decision, not a code change.
  *
  * Deliberately never a gap: a `not-applicable` dimension, any Health value (shown,
@@ -11,6 +11,7 @@
  * and a file with no covered lines that its tests run as a child process
  * (`testedAsProcess`): it has a test, which vitest's own process cannot measure.
  */
+import { boardComplete, boardMissing } from './board-checks.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
 
@@ -102,7 +103,33 @@ function visualGaps(ws: Workspace, subjects: VisualSubjects): Draft[] {
       title: `${ws.name}: ${route.route} has no ${state} state`,
     })),
   );
-  return [...incomplete, ...unstoried, ...routes];
+  return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws)];
+}
+
+/** What a board lacks, as a gap title says it. */
+const BOARD_CHECK: Readonly<Record<string, string>> = {
+  png: 'has no PNG',
+  json: 'has no scale .json',
+  tiles: 'has no tile map',
+  console: 'is not in the console',
+  screens: 'has a tile with no screen story',
+};
+
+/** One gap per owned board some check fails, naming the checks. */
+function boardGaps(ws: Workspace): Draft[] {
+  const visual = ws.dimensions.visual;
+  if (visual.state !== 'measured') return [];
+  return (visual.boards ?? [])
+    .filter((row) => !boardComplete(row))
+    .map((row) => ({
+      dimension: 'visual' as const,
+      kind: 'board-incomplete' as const,
+      subject: row.stem,
+      idSubject: row.stem,
+      title: `${ws.name}: ${row.stem} ${boardMissing(row)
+        .map((check) => BOARD_CHECK[check])
+        .join(', ')}`,
+    }));
 }
 
 function acceptanceGaps(ws: Workspace, deployed: ReadonlySet<string>): Draft[] {

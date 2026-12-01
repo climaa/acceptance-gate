@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- Census's Visual dimension checks every design board a workspace owns (PNG, scale `.json`, tile map, a place in the console's lists, a screen story behind every tile), shows them as a Boards table with a state filter on the workspace page, and opens a `board-incomplete` gap for any board not wired all the way through. The Components table gains a tier filter, and `05-screens-census-6` draws the incomplete state.
+
 ## v1.11.0 — the gate scores CRAP, and census measures other checkouts
 
 _Released 2026-11-30._
