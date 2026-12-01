@@ -9,7 +9,7 @@
  * measure step builds them. Every other value and gap is the measured one.
  */
 import { routeStates, routeSummary } from './collect/routes.ts';
-import { FEATURE_MAP, type FeatureMap } from './features.ts';
+import type { FeatureMap } from './features.ts';
 import { deriveGaps } from './gaps.ts';
 import type { Gap, Measurement, Workspace } from './measurement.ts';
 import type { Overview } from './overview.ts';
@@ -77,7 +77,7 @@ function splice(
 export function refreshRoutes(
   m: Measurement,
   files: AppFiles,
-  map: FeatureMap = FEATURE_MAP,
+  map: FeatureMap,
 ): Measurement {
   const order = new Map(m.workspaces.map((ws, index) => [ws.name, index]));
   let gaps = m.gaps;

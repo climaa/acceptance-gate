@@ -355,10 +355,7 @@ export function loadingPrompt(path: string, routes: readonly string[]): string {
 }
 
 /** The Screen states card: the route pies, and each app's routes without loading, from their gaps. */
-export function statesOf(
-  m: Measurement,
-  map: FeatureMap = FEATURE_MAP,
-): Overview['states'] {
+export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
   const s = routeStates(m, map);
   const apps = appsByPath(map);
   const appOf = new Map(m.workspaces.map((ws) => [ws.name, apps[ws.path] ?? ws.name]));

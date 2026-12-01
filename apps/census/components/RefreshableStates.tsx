@@ -33,7 +33,7 @@ const UNREACHABLE =
 const two = (n: number) => String(n).padStart(2, '0');
 
 /** "Read at HH:MM from abc1234", the time in the reader's own clock. */
-export function readLine(readAt: string, commit: string): string {
+function readLine(readAt: string, commit: string): string {
   const at = new Date(readAt);
   return `Read at ${two(at.getHours())}:${two(at.getMinutes())} from ${commit.slice(0, 7)}`;
 }
