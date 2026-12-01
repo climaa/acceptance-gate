@@ -624,6 +624,21 @@
   min-width: 0;
 }
 
+/* A local console's refresh: the button 8px after the heading, its status
+   closing the line, as a row closes on "Prompt copied". */
+.census-routes__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.census-routes__refresh-status {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .census-routes__status {
   color: var(--color-success-text);
 }

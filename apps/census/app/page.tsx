@@ -16,11 +16,13 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const view = await loadHomeView();
+  // Only a local console sets it; the deployed build renders the card as measured.
+  const refreshable = Boolean(process.env.CENSUS_REFRESH_REPO);
 
   // Prerendered unfiltered; `?dimension=` and `?category=` apply in the browser.
   return (
-    <Suspense fallback={<HomeScreen view={view} />}>
-      <FilteredHome view={view} />
+    <Suspense fallback={<HomeScreen view={view} refreshable={refreshable} />}>
+      <FilteredHome view={view} refreshable={refreshable} />
     </Suspense>
   );
 }

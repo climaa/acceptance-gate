@@ -354,7 +354,11 @@ export function loadingPrompt(path: string, routes: readonly string[]): string {
   return `/sc:implement add an own loading.tsx to ${path} for ${listed(routes)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
 }
 
-function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
+/** The Screen states card: the route pies, and each app's routes without loading, from their gaps. */
+export function statesOf(
+  m: Measurement,
+  map: FeatureMap = FEATURE_MAP,
+): Overview['states'] {
   const s = routeStates(m, map);
   const apps = appsByPath(map);
   const appOf = new Map(m.workspaces.map((ws) => [ws.name, apps[ws.path] ?? ws.name]));

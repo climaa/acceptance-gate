@@ -30,6 +30,18 @@ export function FilteredFrame({
   );
 }
 
-export function FilteredHome({ view }: { view: HomeView }) {
-  return <HomeScreen view={view} filter={parseFilter(useSearchParams())} />;
+export function FilteredHome({
+  view,
+  refreshable = false,
+}: {
+  view: HomeView;
+  refreshable?: boolean;
+}) {
+  return (
+    <HomeScreen
+      view={view}
+      filter={parseFilter(useSearchParams())}
+      refreshable={refreshable}
+    />
+  );
 }
