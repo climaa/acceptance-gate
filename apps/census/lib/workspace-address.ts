@@ -1,17 +1,23 @@
 /**
  * Where a workspace's page lives. Its own module because the home's sidebar, its
  * search and its gap rows link here, and the page's view model imports them.
+ *
+ * An address depends on the other workspaces: the folder name alone while it is
+ * unique, the whole path once another workspace shares it. A new workspace can
+ * therefore move an existing page, `/ui` to `/packages-ui`.
  */
 import type { Measurement, Workspace } from './measurement.ts';
 
-/** The path's last segment, a hidden directory's dot dropped: `.sandcastle` → `sandcastle`. */
+/** A hidden directory's dot dropped: `.sandcastle` → `sandcastle`. */
+const unhidden = (segment: string) => segment.replace(/^\.+/, '');
+
+/** The path's last segment, unhidden. */
 export function workspaceLeaf(ws: Pick<Workspace, 'path'>): string {
-  return ws.path.slice(ws.path.lastIndexOf('/') + 1).replace(/^\.+/, '');
+  return unhidden(ws.path.slice(ws.path.lastIndexOf('/') + 1));
 }
 
 /** The whole path as one segment: `packages/variants/buildings` → `packages-variants-buildings`. */
-const wholePath = (ws: Pick<Workspace, 'path'>) =>
-  ws.path.replace(/^\.+/, '').replaceAll('/', '-');
+const wholePath = (ws: Pick<Workspace, 'path'>) => unhidden(ws.path).replaceAll('/', '-');
 
 /**
  * Path → address segment: the leaf unless another workspace shares it, then the whole
