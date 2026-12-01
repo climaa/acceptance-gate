@@ -19,6 +19,8 @@ export interface HighlightsProps {
   collapsed?: boolean;
   /** Draws the chevron that asks for the other state. None, no chevron. */
   onToggle?: () => void;
+  /** The title's level in the page's outline: structure, not size, as PostCard's. */
+  headingLevel?: 'h2' | 'h3';
   className?: string;
 }
 
@@ -50,6 +52,7 @@ export function Highlights({
   highlights,
   collapsed = false,
   onToggle,
+  headingLevel: Heading = 'h2',
   className,
 }: HighlightsProps) {
   const listId = useId();
@@ -61,7 +64,7 @@ export function Highlights({
     >
       <div className="ds-highlights__head">
         <header className="ds-highlights__heading">
-          <h2 className="ds-highlights__title">{title}</h2>
+          <Heading className="ds-highlights__title">{title}</Heading>
           {description !== undefined && (
             <p className="ds-highlights__description">{description}</p>
           )}

@@ -22,6 +22,14 @@ describe('Highlights', () => {
     expect(container.querySelector('.ds-highlights__key--chart')).toBeTruthy();
   });
 
+  it('titles itself at the level the page asks for', () => {
+    // Arrange / Act
+    render(<Highlights title="Summary" highlights={[...HIGHLIGHTS]} headingLevel="h3" />);
+
+    // Assert
+    expect(screen.getByRole('heading', { level: 3, name: 'Summary' })).toBeTruthy();
+  });
+
   it('draws no chevron without a toggle', () => {
     // Arrange / Act
     render(<Highlights title="Summary" highlights={[...HIGHLIGHTS]} />);
