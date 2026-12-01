@@ -43,3 +43,9 @@ export const Collapsed: Story = {
 export const Open: Story = {
   args: { collapsed: false },
 };
+
+/** No toggle: the card stays open and draws no chevron, as census shows its
+ *  Summary below desktop width. */
+export const Static: Story = {
+  args: { collapsed: false, onToggle: undefined },
+};

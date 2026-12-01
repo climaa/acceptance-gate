@@ -2545,6 +2545,285 @@
             },
             {
               "type": "frame",
+              "id": "LRGd9",
+              "name": "molecules-highlights--static",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "refAU",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "molecules-highlights--static",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "p7E1rH",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Mnvgd",
+                      "name": "molecules__desktop__light__molecules-highlights--static",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 246,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pVsQi",
+                          "name": "Highlights",
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 16,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 25,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "f1VsES",
+                              "name": "head",
+                              "width": "fill_container",
+                              "gap": 16,
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "C7UzC",
+                                  "name": "heading",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "BKeRl",
+                                      "name": "title",
+                                      "fill": "$text-muted",
+                                      "content": "SUMMARY",
+                                      "lineHeight": 1.25,
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "I9btuY",
+                                      "name": "description",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "What changed and what to file first · measured 20 Nov 2026 at 0514dc9.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qjCHH",
+                              "name": "highlights",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "A4IgbH",
+                                  "name": "highlight",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "padding": [
+                                    4,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "NQYCh",
+                                      "name": "Badge alert",
+                                      "fill": "$danger-surface",
+                                      "cornerRadius": 9999,
+                                      "padding": [
+                                        2,
+                                        8
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bt3Ep",
+                                          "name": "label",
+                                          "fill": "$danger-fg",
+                                          "content": "alert",
+                                          "lineHeight": 1.25,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "t5GgL",
+                                      "name": "text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Visual is the widest gap: 14 of 19 console components have no story.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SosHw",
+                                  "name": "highlight",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "padding": [
+                                    4,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "V6s42z",
+                                      "name": "key",
+                                      "fill": "$chart",
+                                      "width": 8,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uMAqW",
+                                      "name": "text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Most red coverage is unmeasured, not untested: 93.7% of files are reached by a test.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "r1kfwT",
+                                  "name": "highlight",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "padding": [
+                                    4,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "eNNoB",
+                                      "name": "key",
+                                      "fill": "$chart-3",
+                                      "width": 8,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "bp6pF",
+                                      "name": "text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Acceptance rose 25 points in 30 days: 2 of 4 apps now have a scenario.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XDxKi",
+                                  "name": "highlight",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "padding": [
+                                    4,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "nWWAQ",
+                                      "name": "key",
+                                      "fill": "$chart-4",
+                                      "width": 8,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "khNw0",
+                                      "name": "text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Health 84.7 B. Function size costs 10 of the 15.3 points it loses.",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3kcb9",
+                      "type": "ref",
+                      "ref": "Mnvgd",
+                      "name": "molecules__desktop__dark__molecules-highlights--static",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "uxG17",
               "name": "molecules-hotspots--default",
               "layout": "vertical",
