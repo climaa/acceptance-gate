@@ -38,6 +38,7 @@ const BOARD_LABELS: Readonly<Record<DesignBoard, string>> = {
   '05-screens-census-6': 'census 6',
   '05-pages': 'pages',
   'x-visual-diff-pages': 'console',
+  'x-census-pages': 'census pages',
   '06-flows-decisions': 'flows',
 };
 
