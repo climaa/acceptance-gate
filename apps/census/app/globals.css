@@ -1166,9 +1166,10 @@
 }
 
 /* The desktop workspace tile, measured row by row (05-screens-census-4).
-   Desktop only: on a phone the tile draws a Health card the page cannot fill,
-   so moving the page's rows there moves them away from the tile's below that
-   point. The home keeps its own spacing. */
+   Desktop only: the phone tiles are drawn from the phone page as it lays out
+   without these rules (its views 16px apart, its legend's chips 8px), so
+   applying them there would move its rows off the tile. The home keeps its own
+   spacing. */
 @media (width >= 768px) {
   /* The tile's head, legend, Icicle and note keep the Health card's 20px gap. */
   .census-views {
@@ -1738,8 +1739,51 @@
     content: none;
   }
 
-  /* A board's second cell is a check, not a tier: it keeps its label. */
-  .census-boards td.ds-table__cell:nth-child(2)::before {
+  /* The phone tile's board rows (05-screens-census-6): the stem with the board's
+     link at the line's end, then each check as its mark before its word, in lower
+     case. The five checks keep one line: their words are short and fixed, about
+     272px of a 320px phone's 288. The PNG link is the tile's to leave out; the
+     board opens the same export, and is the first link `boardsOf` lists. */
+  .census-boards .ds-table__row {
+    display: grid;
+    grid-template-columns: repeat(5, max-content) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) 0;
+  }
+
+  .census-boards td.ds-table__cell:first-child {
+    grid-area: 1 / 1 / 2 / 6;
+  }
+
+  .census-boards td.ds-table__cell:last-child {
+    grid-area: 1 / 6;
+    justify-self: end;
+  }
+
+  .census-boards .census-open a + a {
+    display: none;
+  }
+
+  .census-boards td.ds-table__cell::before {
+    content: none;
+  }
+
+  .census-boards td.ds-table__cell:not(:first-child, :last-child) {
+    gap: var(--space-1);
+    align-items: center;
+    font-size: var(--text-xs);
+  }
+
+  .census-boards td.ds-table__cell:not(:first-child, :last-child)::after {
+    /* The word repeats the column's name, which the mark's hidden text already
+       says, so a reader is given none: generated content is read aloud. Where the
+       alt-text form is not understood the first declaration stands. */
     content: attr(data-label);
+    content: attr(data-label) / '';
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: lowercase;
+    color: var(--color-text-muted);
   }
 }
