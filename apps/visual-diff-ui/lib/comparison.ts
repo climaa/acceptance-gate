@@ -200,6 +200,7 @@ export const DESIGN_BOARDS = [
   '05-screens-census-6',
   '05-pages',
   'x-visual-diff-pages',
+  'x-census-pages',
   '06-flows-decisions',
 ] as const;
 
