@@ -9127,7 +9127,7 @@
                                               "x": 821.5,
                                               "y": 190.5,
                                               "name": "hot CurrentJob.tsx",
-                                              "opacity": 0.85,
+                                              "opacity": 0.5,
                                               "fill": "$text-muted",
                                               "width": 22,
                                               "height": 22
@@ -23929,7 +23929,7 @@
                                           "x": 232,
                                           "y": 190,
                                           "name": "hot CurrentJob.tsx",
-                                          "opacity": 0.85,
+                                          "opacity": 0.5,
                                           "fill": "$text-muted",
                                           "width": 22,
                                           "height": 22
