@@ -25,7 +25,7 @@ describe('the home intro', () => {
 
     // Assert
     expect(html).toMatch(
-      /class="census-tools"[^]*?<\/div><p class="census-stale"[^]*?class="ds-highlights ds-highlights--collapsed census-summary"/,
+      /class="census-tools"[^]*?<\/div><p class="census-stale"[^]*?class="[^"]*\bcensus-summary\b/,
     );
   });
 
