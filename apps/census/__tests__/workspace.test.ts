@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   workspaceHref,
-  workspaceLeaf,
   workspaceParams,
   workspaceSlug,
   workspaceView,
   type WorkspaceView,
 } from '@/lib/workspace.ts';
+import { workspaceLeaf } from '@/lib/workspace-address.ts';
 import { sample } from './sample';
 
 const BLOB =
@@ -46,7 +46,7 @@ describe('workspaceLeaf', () => {
 
 describe('workspaceSlug', () => {
   it('is the leaf when no other workspace shares it', () => {
-    const ws = { name: '@gate/visual-diff' };
+    const ws = { path: 'packages/visual-diff' };
 
     const slug = workspaceSlug(measurement, ws);
 
@@ -59,8 +59,8 @@ describe('workspaceSlug', () => {
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
 
     const slugs = [
-      workspaceSlug(twin, { name: '@gate/ui' }),
-      workspaceSlug(twin, { name: '@gate/links' }),
+      workspaceSlug(twin, { path: 'packages/ui' }),
+      workspaceSlug(twin, { path: 'apps/ui' }),
     ];
 
     expect(slugs).toEqual(['packages-ui', 'apps-ui']);
@@ -72,13 +72,13 @@ describe('workspaceSlug', () => {
       path: 'packages/variants/ui',
     }));
 
-    const slug = workspaceSlug(twin, { name: '@gate/links' });
+    const slug = workspaceSlug(twin, { path: 'packages/variants/ui' });
 
     expect(slug).toBe('packages-variants-ui');
   });
   it('refuses a workspace the measurement does not list', () => {
-    expect(() => workspaceSlug(measurement, { name: '@gate/nowhere' })).toThrow(
-      '@gate/nowhere',
+    expect(() => workspaceSlug(measurement, { path: 'packages/nowhere' })).toThrow(
+      'packages/nowhere',
     );
   });
 });
@@ -116,6 +116,15 @@ describe('workspaceParams', () => {
     expect(params).not.toContain('ui');
   });
 
+  it('gives two workspaces sharing a name a page each, since the address follows the path', () => {
+    const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, name: '@gate/ui' }));
+
+    const params = workspaceParams(twin).map((p) => p.workspace);
+
+    expect(params).toContain('ui');
+    expect(params).toContain('links');
+  });
+
   it('refuses a measurement where two workspaces would still share an address', () => {
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
     const clash = {
@@ -131,7 +140,7 @@ describe('workspaceParams', () => {
 
 describe('workspaceHref', () => {
   it('is the page at the slug', () => {
-    expect(workspaceHref(measurement, { name: '@gate/blog' })).toBe('/blog');
+    expect(workspaceHref(measurement, { path: 'apps/blog' })).toBe('/blog');
   });
 });
 

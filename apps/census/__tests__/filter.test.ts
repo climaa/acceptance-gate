@@ -44,6 +44,23 @@ describe('gapRows', () => {
     });
     expect(rows[0]?.workspaceHref).toBe('/links');
   });
+
+  it("links a gap to its workspace's whole-path address when another shares the folder name", () => {
+    // Arrange
+    const { measurement } = sample();
+    const twin = {
+      ...measurement,
+      workspaces: measurement.workspaces.map((ws) =>
+        ws.name === '@gate/links' ? { ...ws, path: 'apps/ui' } : ws,
+      ),
+    };
+
+    // Act
+    const rows = gapRows(twin);
+
+    // Assert
+    expect(rows[0]?.workspaceHref).toBe('/apps-ui');
+  });
 });
 
 describe('filterGaps', () => {

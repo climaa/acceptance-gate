@@ -19,12 +19,7 @@ import { kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
 
-export {
-  workspaceHref,
-  workspaceLeaf,
-  workspaceParams,
-  workspaceSlug,
-} from './workspace-address.ts';
+export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */

@@ -4,18 +4,22 @@
  */
 import type { Measurement, Workspace } from './measurement.ts';
 
-type Located = Pick<Workspace, 'name' | 'path'>;
-
 /** The path's last segment, a hidden directory's dot dropped: `.sandcastle` → `sandcastle`. */
 export function workspaceLeaf(ws: Pick<Workspace, 'path'>): string {
   return ws.path.slice(ws.path.lastIndexOf('/') + 1).replace(/^\.+/, '');
 }
 
 /** The whole path as one segment: `packages/variants/buildings` → `packages-variants-buildings`. */
-const wholePath = (ws: Located) => ws.path.replace(/^\.+/, '').replaceAll('/', '-');
+const wholePath = (ws: Pick<Workspace, 'path'>) =>
+  ws.path.replace(/^\.+/, '').replaceAll('/', '-');
 
-/** Name → address segment, the leaf unless another workspace shares it; then the whole path. */
-function addressesOf(workspaces: readonly Located[]): Map<string, string> {
+/**
+ * Path → address segment: the leaf unless another workspace shares it, then the whole
+ * path. Keyed by path, the one field no two workspaces can share.
+ */
+function addressesOf(
+  workspaces: readonly Pick<Workspace, 'path'>[],
+): Map<string, string> {
   const leaves = new Map<string, number>();
   for (const ws of workspaces) {
     const leaf = workspaceLeaf(ws);
@@ -24,7 +28,7 @@ function addressesOf(workspaces: readonly Located[]): Map<string, string> {
   return new Map(
     workspaces.map((ws) => {
       const leaf = workspaceLeaf(ws);
-      return [ws.name, leaves.get(leaf) === 1 ? leaf : wholePath(ws)];
+      return [ws.path, leaves.get(leaf) === 1 ? leaf : wholePath(ws)];
     }),
   );
 }
@@ -41,23 +45,24 @@ function addresses(m: Measurement): Map<string, string> {
 }
 
 /** The page's address segment within this measurement. */
-export function workspaceSlug(m: Measurement, ws: Pick<Workspace, 'name'>): string {
-  const slug = addresses(m).get(ws.name);
-  if (slug === undefined) throw new Error(`${ws.name} is not in this measurement`);
+export function workspaceSlug(m: Measurement, ws: Pick<Workspace, 'path'>): string {
+  const slug = addresses(m).get(ws.path);
+  if (slug === undefined) throw new Error(`${ws.path} is not in this measurement`);
   return slug;
 }
 
-export const workspaceHref = (m: Measurement, ws: Pick<Workspace, 'name'>) =>
+export const workspaceHref = (m: Measurement, ws: Pick<Workspace, 'path'>) =>
   `/${workspaceSlug(m, ws)}`;
 
 /** Every workspace and pseudo-workspace, one page each. Two sharing an address is a fault. */
 export function workspaceParams(m: Measurement): { workspace: string }[] {
   const seen = new Map<string, string>();
-  for (const [name, slug] of addresses(m)) {
+  for (const ws of m.workspaces) {
+    const slug = workspaceSlug(m, ws);
     const other = seen.get(slug);
     if (other !== undefined)
-      throw new Error(`${other} and ${name} would both be at /${slug}`);
-    seen.set(slug, name);
+      throw new Error(`${other} and ${ws.name} would both be at /${slug}`);
+    seen.set(slug, ws.name);
   }
   return [...seen.keys()].map((workspace) => ({ workspace }));
 }
