@@ -5,9 +5,11 @@
  */
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
+import { boardComplete } from './board-checks.ts';
 import { gapAnchor } from './filter.ts';
 import { blobHref } from './links.ts';
 import {
+  type BoardRow,
   DIMENSIONS,
   type Dimension,
   type FileValue,
@@ -94,6 +96,22 @@ export interface InventoryRow {
   story: boolean;
   tiled: boolean;
   baselined: boolean;
+  /** A story, a tile and a baseline: folded behind the "more" line past the first ten. */
+  complete: boolean;
+  links: { label: string; href: string }[];
+}
+
+/** One option of a table's filter: `value` is what it switches on, `label` what it says. */
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+/** The filter value every table starts on. */
+export const ALL = 'all';
+
+export interface BoardViewRow extends BoardRow {
+  complete: boolean;
   links: { label: string; href: string }[];
 }
 
@@ -110,8 +128,18 @@ export interface WorkspaceView {
   inventory: {
     heading: 'Components' | 'Screens';
     count: number;
+    noun: 'component' | 'screen';
+    /** Every row: the page folds them, per tier, with `foldInventory`. */
     rows: InventoryRow[];
-    more: string | null;
+    /** The tier filter, `All` first; `null` when every row is one tier. */
+    tiers: FilterOption[] | null;
+  } | null;
+  boards: {
+    count: number;
+    complete: number;
+    rows: BoardViewRow[];
+    /** The state filter, `null` while every board is complete: an empty choice is no choice. */
+    states: FilterOption[] | null;
   } | null;
 }
 
@@ -491,6 +519,7 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
     story: story !== undefined,
     tiled: item.tiled,
     baselined: item.baselined,
+    complete: complete(item),
     links: [
       ...(story === undefined
         ? []
@@ -505,20 +534,79 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
   };
 }
 
+/** `All`, then each tier the rows carry, in their order, with its count. */
+function tierOptions(items: readonly InventoryItem[]): FilterOption[] | null {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item.tier, (counts.get(item.tier) ?? 0) + 1);
+  if (counts.size < 2) return null;
+  return [
+    { value: ALL, label: 'All' },
+    ...[...counts].map(([tier, n]) => ({ value: tier, label: `${tier} ${n}` })),
+  ];
+}
+
 function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] {
   const visual = ws.dimensions.visual;
   if (visual.state !== 'measured' || !visual.inventory?.length) return null;
   const items = visual.inventory;
   const screens = items.every((item) => item.tier === 'screens');
-  const shown = items.filter((item, i) => i < INVENTORY_SHOWN || !complete(item));
-  const folded = items.length - shown.length;
-  const noun = screens ? 'screen' : 'component';
   return {
     heading: screens ? 'Screens' : 'Components',
     count: items.length,
-    rows: shown.map((item) => inventoryRow(m, ws, item)),
+    noun: screens ? 'screen' : 'component',
+    rows: items.map((item) => inventoryRow(m, ws, item)),
+    tiers: tierOptions(items),
+  };
+}
+
+/**
+ * The rows a tier shows: its first ten, and every incomplete one after them, so a
+ * gap is never folded away; the rest are counted on the "more" line.
+ */
+export function foldInventory(
+  rows: readonly InventoryRow[],
+  tier: string,
+  noun: 'component' | 'screen',
+): { rows: InventoryRow[]; more: string | null } {
+  const picked = rows.filter((row) => tier === ALL || row.tier === tier);
+  const shown = picked.filter((row, i) => i < INVENTORY_SHOWN || !row.complete);
+  const folded = picked.length - shown.length;
+  return {
+    rows: shown,
     more:
       folded === 0 ? null : `${folded} more ${plural(folded, noun)}, each with all three`,
+  };
+}
+
+/** The value the boards' state filter switches to for the incomplete ones. */
+export const INCOMPLETE = 'incomplete';
+
+function boardsOf(m: Measurement, ws: Workspace): WorkspaceView['boards'] {
+  const visual = ws.dimensions.visual;
+  if (visual.state !== 'measured' || !visual.boards?.length) return null;
+  const rows = visual.boards.map((row) => ({
+    ...row,
+    complete: boardComplete(row),
+    links: [
+      { label: 'board', href: blobHref(m, `designs/${row.stem}.pen`) },
+      ...(row.png
+        ? [{ label: 'PNG', href: blobHref(m, `designs/exports/${row.stem}.png`) }]
+        : []),
+    ],
+  }));
+  const complete = rows.filter((row) => row.complete).length;
+  const incomplete = rows.length - complete;
+  return {
+    count: rows.length,
+    complete,
+    rows,
+    states:
+      incomplete === 0
+        ? null
+        : [
+            { value: ALL, label: `All ${rows.length}` },
+            { value: INCOMPLETE, label: `Incomplete ${incomplete}` },
+          ],
   };
 }
 
@@ -537,5 +625,6 @@ export function workspaceView(m: Measurement, slug: string): WorkspaceView | nul
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
     inventory: inventoryOf(m, ws),
+    boards: boardsOf(m, ws),
   };
 }

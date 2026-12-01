@@ -44,6 +44,7 @@ import {
   withPoint,
 } from '../lib/assemble.ts';
 import { acceptanceValues, countScenarios } from '../lib/collect/acceptance.ts';
+import { listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
@@ -431,6 +432,51 @@ function visualSources() {
   };
 }
 
+/** The console's two board lists, read as text; `null` in a checkout with no console. */
+const CONSOLE_BOARDS = 'apps/visual-diff-ui/lib/comparison.ts';
+const CONSOLE_TILE_MAPS = 'apps/visual-diff-ui/app/_screens/board-sample.ts';
+
+function boardInputs(stories) {
+  const stems = tracked('designs/*.pen')
+    .map((file) => file.slice('designs/'.length, -'.pen'.length))
+    .filter((stem) => !stem.includes('/') && !stem.endsWith('.lib'));
+  const exported = new Set(
+    tracked('designs/exports').map((file) => file.slice('designs/exports/'.length)),
+  );
+  const tileKeys = new Map(
+    [...exported]
+      .filter((name) => name.endsWith('.tiles.json'))
+      .map((name) => [
+        name.slice(0, -'.tiles.json'.length),
+        Object.keys(readJson(join(ROOT, 'designs/exports', name)).tiles),
+      ]),
+  );
+  const source = (file) =>
+    existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), 'utf8') : null;
+  const boards = source(CONSOLE_BOARDS);
+  const tileMaps = source(CONSOLE_TILE_MAPS);
+  return {
+    stems,
+    exported,
+    tileKeys,
+    storyIds: new Set(stories.map((story) => story.id)),
+    console:
+      boards === null || tileMaps === null
+        ? null
+        : {
+            boards: listedStems(boards, 'DESIGN_BOARDS', stems),
+            tileMaps: listedStems(tileMaps, 'TILE_MAPS', stems),
+          },
+  };
+}
+
+/** The value with the workspace's boards, when it is measured and owns any. */
+function withBoards(value, ws, boards) {
+  if (value.state !== 'measured') return value;
+  const rows = workspaceBoards(ws.path, boards);
+  return rows.length === 0 ? value : { ...value, boards: rows };
+}
+
 function featureCounts() {
   const files = tracked('apps/e2e/features/**/*.feature');
   const unmapped = unmappedFeatures(files.map(featureName), CONFIG);
@@ -566,6 +612,7 @@ function measureWorkspaces(list, inputs) {
   const parts = [];
   const measured = list.map((ws) => {
     const visual = visualDimension(ws, inputs.stories, inputs.sources);
+    visual.value = withBoards(visual.value, ws, inputs.boards);
     subjects[ws.path] = visual.subjects;
     parts.push(...visual.subjects.incomplete);
     return {
@@ -709,6 +756,7 @@ export function main() {
     reports,
     stories,
     sources,
+    boards: boardInputs(stories),
     acceptance: acceptanceValues(features.counts, CONFIG),
   });
   const measurement = {

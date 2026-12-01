@@ -134,6 +134,7 @@ describe('gapCounts', () => {
       'story-missing': 0,
       'route-state-missing': 0,
       'app-unvisited': 1,
+      'board-incomplete': 0,
     });
   });
 });

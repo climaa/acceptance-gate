@@ -824,6 +824,40 @@
               "board": "03-organisms",
               "baselined": true
             }
+          ],
+          "boards": [
+            {
+              "stem": "01-atoms",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": null
+            },
+            {
+              "stem": "02-molecules",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": null
+            },
+            {
+              "stem": "03-organisms",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": null
+            },
+            {
+              "stem": "04-templates",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": null
+            }
           ]
         },
         "acceptance": {

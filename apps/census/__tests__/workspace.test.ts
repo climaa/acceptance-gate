@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { Measurement, Workspace } from '@/lib/measurement.ts';
 import {
+  ALL,
+  foldInventory,
   workspaceHref,
   workspaceParams,
   workspaceSlug,
@@ -692,6 +694,7 @@ describe('the inventory', () => {
       story: true,
       tiled: true,
       baselined: true,
+      complete: true,
       links: [
         {
           label: 'Storybook',
@@ -707,19 +710,45 @@ describe('the inventory', () => {
   });
 
   it('shows the first ten and every incomplete one, and folds the rest', () => {
-    const inventory = viewOf('ui').inventory;
+    const inventory = viewOf('ui').inventory!;
 
-    expect(inventory?.rows).toHaveLength(11);
-    expect(inventory?.rows.at(-1)).toEqual({
+    const folded = foldInventory(inventory.rows, ALL, inventory.noun);
+
+    expect(folded.rows).toHaveLength(11);
+    expect(folded.rows.at(-1)).toEqual({
       key: 'Stack',
       name: 'Stack',
       tier: 'atoms',
       story: false,
       tiled: false,
       baselined: false,
+      complete: false,
       links: [],
     });
-    expect(inventory?.more).toBe('20 more components, each with all three');
+    expect(folded.more).toBe('20 more components, each with all three');
+  });
+
+  it('folds within the tier a filter picks', () => {
+    const inventory = viewOf('ui').inventory!;
+
+    const folded = foldInventory(inventory.rows, 'molecules', inventory.noun);
+
+    expect(folded.rows.every((row) => row.tier === 'molecules')).toBe(true);
+    expect(folded.rows).toHaveLength(8);
+    expect(folded.more).toBeNull();
+  });
+
+  it('offers All and each tier with its count, and no filter for one tier', () => {
+    const ui = viewOf('ui').inventory!;
+    const blog = viewOf('blog').inventory!;
+
+    expect(ui.tiers).toEqual([
+      { value: ALL, label: 'All' },
+      { value: 'atoms', label: 'atoms 18' },
+      { value: 'molecules', label: 'molecules 8' },
+      { value: 'organisms', label: 'organisms 5' },
+    ]);
+    expect(blog.tiers).toBeNull();
   });
 
   it("lists an app's screens by page and state, without a board where there is no tile", () => {
@@ -727,7 +756,7 @@ describe('the inventory', () => {
 
     expect(inventory?.heading).toBe('Screens');
     expect(inventory?.count).toBe(8);
-    expect(inventory?.more).toBeNull();
+    expect(foldInventory(inventory!.rows, ALL, inventory!.noun).more).toBeNull();
     expect(inventory?.rows[0]).toEqual({
       key: 'screens-blog-about--default',
       name: 'about · default',
@@ -735,6 +764,7 @@ describe('the inventory', () => {
       story: true,
       tiled: false,
       baselined: true,
+      complete: false,
       links: [
         {
           label: 'Storybook',
