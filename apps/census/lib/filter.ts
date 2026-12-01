@@ -59,7 +59,7 @@ export function gapRows(measurement: Measurement): GapRow[] {
       kind: gap.kind,
       title: gap.title,
       workspace: gap.workspace,
-      workspaceHref: workspaceHref(ws),
+      workspaceHref: workspaceHref(measurement, ws),
     };
   });
 }

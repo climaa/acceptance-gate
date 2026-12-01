@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   workspaceHref,
+  workspaceLeaf,
   workspaceParams,
   workspaceSlug,
   workspaceView,
@@ -29,17 +30,56 @@ function withWorkspace(name: string, change: (ws: Workspace) => Workspace): Meas
   };
 }
 
-describe('workspaceSlug', () => {
+describe('workspaceLeaf', () => {
   it("is the last segment of the workspace's path", () => {
-    const slug = workspaceSlug({ path: 'packages/visual-diff' });
+    const leaf = workspaceLeaf({ path: 'packages/visual-diff' });
+
+    expect(leaf).toBe('visual-diff');
+  });
+
+  it('drops the leading dot of a hidden directory', () => {
+    const leaf = workspaceLeaf({ path: '.sandcastle' });
+
+    expect(leaf).toBe('sandcastle');
+  });
+});
+
+describe('workspaceSlug', () => {
+  it('is the leaf when no other workspace shares it', () => {
+    const ws = { name: '@gate/visual-diff' };
+
+    const slug = workspaceSlug(measurement, ws);
 
     expect(slug).toBe('visual-diff');
   });
 
-  it('drops the leading dot of a hidden directory', () => {
-    const slug = workspaceSlug({ path: '.sandcastle' });
+  it('is the whole path when another workspace shares the leaf', () => {
+    // Regression: trucutru's apps/dictation and packages/dictation both took /dictation,
+    // and the throw took every workspace page down with it.
+    const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
 
-    expect(slug).toBe('sandcastle');
+    const slugs = [
+      workspaceSlug(twin, { name: '@gate/ui' }),
+      workspaceSlug(twin, { name: '@gate/links' }),
+    ];
+
+    expect(slugs).toEqual(['packages-ui', 'apps-ui']);
+  });
+
+  it('joins every segment of a nested path', () => {
+    const twin = withWorkspace('@gate/links', (ws) => ({
+      ...ws,
+      path: 'packages/variants/ui',
+    }));
+
+    const slug = workspaceSlug(twin, { name: '@gate/links' });
+
+    expect(slug).toBe('packages-variants-ui');
+  });
+  it('refuses a workspace the measurement does not list', () => {
+    expect(() => workspaceSlug(measurement, { name: '@gate/nowhere' })).toThrow(
+      '@gate/nowhere',
+    );
   });
 });
 
@@ -48,7 +88,7 @@ describe('workspaceParams', () => {
     const params = workspaceParams(measurement);
 
     expect(params).toEqual(
-      measurement.workspaces.map((ws) => ({ workspace: workspaceSlug(ws) })),
+      measurement.workspaces.map((ws) => ({ workspace: workspaceSlug(measurement, ws) })),
     );
     expect(params.map((p) => p.workspace)).toEqual([
       'ui',
@@ -66,16 +106,32 @@ describe('workspaceParams', () => {
     ]);
   });
 
-  it('refuses a measurement where two workspaces would share an address', () => {
+  it('gives two workspaces sharing a leaf a page each', () => {
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
 
-    expect(() => workspaceParams(twin)).toThrow('/ui');
+    const params = workspaceParams(twin).map((p) => p.workspace);
+
+    expect(params).toContain('packages-ui');
+    expect(params).toContain('apps-ui');
+    expect(params).not.toContain('ui');
+  });
+
+  it('refuses a measurement where two workspaces would still share an address', () => {
+    const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
+    const clash = {
+      ...twin,
+      workspaces: twin.workspaces.map((ws) =>
+        ws.name === '@gate/logger' ? { ...ws, path: 'tools/apps-ui' } : ws,
+      ),
+    };
+
+    expect(() => workspaceParams(clash)).toThrow('/apps-ui');
   });
 });
 
 describe('workspaceHref', () => {
   it('is the page at the slug', () => {
-    expect(workspaceHref({ path: 'apps/blog' })).toBe('/blog');
+    expect(workspaceHref(measurement, { name: '@gate/blog' })).toBe('/blog');
   });
 });
 
