@@ -11,6 +11,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - The console can open `x-census-pages` ("census pages"), so census's own pages board is no longer reported as incomplete.
 - The census workspace tiles (`05-screens-census-4` and `-6`) are redrawn from the sample measurement their screen stories render, each at its baseline's height (part of #936).
 - On a phone, census's Boards table lays each board out as it was drawn: the stem with its board link on one line, each check as its mark before a lower-case word under it.
+- The census home `sample` tiles (`05-screens-census-1`, desktop and phone) are redrawn from the sample measurement their screen stories render, each at its baseline's height (part of #936).
 
 ## v1.11.0 — the gate scores CRAP, and census measures other checkouts
 
