@@ -15,22 +15,18 @@ const home = (now: number) =>
     }),
   );
 
-/** The markup inside the home's intro block, which nests no `<div>` of its own. */
-const intro = (html: string) => {
-  const start = html.indexOf('<div class="census-intro">');
-  return html.slice(start, html.indexOf('</div>', start));
-};
-
 describe('the home intro', () => {
-  it('holds the stale notice under the tools line, as the tile nests it', () => {
+  it('puts the stale notice after the intro and before the Summary, so the header row can span it', () => {
     // Arrange
     const now = SAMPLE_DAY + 21 * DAY;
 
     // Act
-    const html = intro(home(now));
+    const html = home(now);
 
     // Assert
-    expect(html).toMatch(/class="census-tools".*class="census-stale"/s);
+    expect(html).toMatch(
+      /class="census-tools"[^]*?<\/div><p class="census-stale"[^]*?class="census-card census-summary"/,
+    );
   });
 
   it('ends at the tools line when the measurement is fresh', () => {

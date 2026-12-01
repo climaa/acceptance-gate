@@ -64,3 +64,10 @@ export const Stale = {
   ...inCensus(STALE, '/'),
   args: { view: STALE },
 };
+
+/** The sample with its Summary opened: at desktop width the card leaves the
+ *  title's side for the full width under it. Narrower, it is already open. */
+export const SummaryOpen = {
+  ...inCensus(SAMPLE, '/'),
+  args: { view: SAMPLE, summaryOpen: true },
+};

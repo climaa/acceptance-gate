@@ -199,6 +199,89 @@
   color: var(--color-warning-text);
 }
 
+/* The header holds the intro, the stale notice and the Summary. Below desktop
+   width it is no box at all: the three stand in the page's column as they always
+   did, the notice a step under the tools line (the intro's gap) and the intro's
+   own space under it, so the narrower tiles do not move. */
+.census-header {
+  display: contents;
+}
+
+.census-intro:has(+ .census-stale) {
+  padding-block-end: 0;
+}
+
+.census-header > .census-stale {
+  margin-block: calc(var(--space-3) - var(--space-6)) var(--space-4);
+}
+
+/* The Summary's chevron exists only where the card can collapse. */
+.census-summary .census-summary__toggle {
+  display: none;
+}
+
+/* Desktop: the collapsed Summary sits beside the title, 60/40, as tall as the
+   intro (05-screens-census-1), and the stale notice spans the row under both
+   (-3). Opened, the header is no box again and the card returns under the
+   title at full width (-5). */
+@media (width >= 1280px) {
+  .census-summary .census-summary__toggle {
+    display: inline-flex;
+    /* The ghost button's 32px reaches into the card's padding, so its 16px glyph
+       lands on the content box's top-right corner and the head stays 16px tall. */
+    margin-block: calc(-1 * var(--space-2));
+    margin-inline-end: calc(-1 * var(--space-2));
+  }
+
+  .census-header:has(> .census-summary:not(.census-summary--open)) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-6);
+  }
+
+  .census-header:has(> .census-summary:not(.census-summary--open)) > .census-intro {
+    grid-area: 1 / 1;
+    padding-block-end: 0;
+  }
+
+  .census-header > .census-summary:not(.census-summary--open) {
+    grid-area: 1 / 2;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .census-header:has(> .census-summary:not(.census-summary--open)) > .census-stale {
+    grid-area: 2 / 1 / 3 / 3;
+    margin: 0;
+  }
+
+  .census-summary:not(.census-summary--open) .census-card__head {
+    align-items: center;
+  }
+
+  .census-summary:not(.census-summary--open) .census-card__description {
+    display: none;
+  }
+
+  .census-summary:not(.census-summary--open) .census-highlights {
+    gap: 0;
+  }
+
+  /* One line per highlight, its bullet kept and its words cut short. */
+  .census-summary:not(.census-summary--open) .census-highlight {
+    align-items: center;
+    min-width: 0;
+    padding-block: 0;
+  }
+
+  .census-summary:not(.census-summary--open) .census-highlight__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* The 3D pyramid (app/_components/PyramidScene) lies over the flat figure's
    box. The flat figure keeps its place in the layout and its counts beside it,
    and its drawing is hidden only once the scene's first frame is on screen, so
@@ -1261,6 +1344,10 @@
 
   .census-intro {
     padding-block-end: var(--space-2);
+  }
+
+  .census-header > .census-stale {
+    margin-block: calc(var(--space-3) - var(--space-4)) var(--space-2);
   }
 
   .census-title {
