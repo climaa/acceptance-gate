@@ -1864,33 +1864,6 @@
                                                   "fontWeight": "normal"
                                                 }
                                               ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "q1wiot",
-                                              "name": "stale notice",
-                                              "width": "fill_container",
-                                              "fill": "$warning-surface",
-                                              "cornerRadius": 8,
-                                              "padding": [
-                                                12,
-                                                16
-                                              ],
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "DjTrz",
-                                                  "name": "notice",
-                                                  "fill": "$warning-text",
-                                                  "textGrowth": "fixed-width",
-                                                  "width": "fill_container",
-                                                  "content": "Measured 21 days ago; the limit is 14. Run pnpm census:measure and commit the file.",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
                                             }
                                           ]
                                         },
@@ -1899,7 +1872,7 @@
                                           "id": "O8JUt2",
                                           "name": "Card summary",
                                           "width": 396,
-                                          "height": 198,
+                                          "height": 141,
                                           "fill": "$bg-subtle",
                                           "cornerRadius": 16,
                                           "stroke": "$border",
@@ -2145,6 +2118,33 @@
                                               ]
                                             }
                                           ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "q1wiot",
+                                      "name": "stale notice",
+                                      "width": "fill_container",
+                                      "fill": "$warning-surface",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        12,
+                                        16
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DjTrz",
+                                          "name": "notice",
+                                          "fill": "$warning-text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Measured 21 days ago; the limit is 14. Run pnpm census:measure and commit the file.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
                                         }
                                       ]
                                     },
