@@ -8,7 +8,10 @@
 // `node scripts/pen/finish-export.mjs <manifest file>…`. Two steps because `Export`
 // names each PNG after its node id and cannot write anything but images.
 //
-// A board is a top-level frame named `<stem> — <title>`. It is exported at twice
+// A board is a top-level frame named `<stem> — <title>`. Since Pen's document
+// version 2.26 a saved file holds pages and the board sits on one, so a page is
+// walked through rather than read as a board; a 2.25 file has no page and reads
+// the same. It is exported at twice
 // its size, or at the scale that puts its long side at 8192 px (the most Pencil
 // exports) when that is smaller: twice keeps the text of a tile legible at a 2x
 // screenshot's zoom without spending megabytes past it.
@@ -30,6 +33,7 @@ const LONG_SIDE = 8192;
 const MAX_SCALE = 2;
 
 const boards = Get((n, c) => {
+  if (n.type === 'page') return undefined;
   c.skipChildren();
   const stem = STEM.exec(n.name || '');
   return stem ? { id: n.id, board: n.name, stem: stem[1] } : undefined;

@@ -370,6 +370,23 @@ describe('readBoard', () => {
     });
   });
 
+  it('reads a board saved on a page, as Pen writes a document since version 2.26', () => {
+    // Arrange
+    const board = tile('01-atoms — Atoms', [
+      tile('Tiles', [tile(BADGE), tile(BADGE_DARK)]),
+    ]);
+    const page = { type: 'page', name: 'Page 1', children: [board] };
+
+    // Act
+    const read = readBoard(document([page]), '01-atoms');
+
+    // Assert
+    expect({ problems: read.problems, tiles: read.tileNames }).toEqual({
+      problems: [],
+      tiles: [BADGE, BADGE_DARK],
+    });
+  });
+
   it('names a file whose board is named for another stem', () => {
     const read = readBoard(document([tile('01-atom — Atoms')]), '01-atoms');
 
