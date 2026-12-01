@@ -133,7 +133,7 @@ function metaOf(measurement: Measurement, now: number): MeasurementMeta {
 function shellWorkspaces(measurement: Measurement): ShellWorkspace[] {
   return measurement.workspaces.map((ws) => ({
     name: ws.name,
-    href: workspaceHref(ws),
+    href: workspaceHref(measurement, ws),
     category: ws.category,
     status: ws.dimensions.code.state,
   }));

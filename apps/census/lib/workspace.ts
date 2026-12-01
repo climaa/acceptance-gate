@@ -17,7 +17,7 @@ import {
 } from './measurement.ts';
 import { kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
-import { workspaceSlug } from './workspace-address.ts';
+import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
@@ -477,7 +477,8 @@ const complete = (item: InventoryItem) =>
 
 /** `screens-blog-about--default` → `about · default`. */
 function screenName(ws: Workspace, story: string): string {
-  const own = story.replace(new RegExp(`^screens-${workspaceSlug(ws)}-`), '');
+  const prefix = `screens-${workspaceLeaf(ws)}-`;
+  const own = story.startsWith(prefix) ? story.slice(prefix.length) : story;
   return own.replace('--', ' · ');
 }
 
@@ -523,7 +524,7 @@ function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] 
 
 /** The page at `/<slug>`, or `null` when no workspace lives there. */
 export function workspaceView(m: Measurement, slug: string): WorkspaceView | null {
-  const ws = m.workspaces.find((w) => workspaceSlug(w) === slug);
+  const ws = m.workspaces.find((w) => workspaceSlug(m, w) === slug);
   if (ws === undefined) return null;
   return {
     name: ws.name,

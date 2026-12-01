@@ -30,7 +30,7 @@ function workspaceEntries(m: Measurement): Indexed[] {
     kind: 'workspace',
     title: ws.name,
     meta: ws.category,
-    href: workspaceHref(ws),
+    href: workspaceHref(m, ws),
   }));
 }
 
