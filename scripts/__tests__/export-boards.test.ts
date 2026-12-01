@@ -15,6 +15,7 @@ const SNIPPET = readFileSync(resolve(__dirname, '../pen/export-boards.js'), 'utf
 type Bounds = { x: number; y: number; width: number; height: number };
 type FakeNode = {
   id: string;
+  type?: string;
   name: string;
   bounds: Bounds;
   problems?: string;
@@ -106,6 +107,25 @@ describe('export-boards', () => {
     // Assert
     expect(exported).toEqual(['B1']);
     expect(printed).toHaveLength(1);
+    const [entry] = JSON.parse(String(printed[0]).replace(/^MANIFEST /, ''));
+    expect(entry.tiles[DARK]).toEqual([2624, 200, 2496, 200]);
+  });
+
+  it('exports a board saved on a page, as Pen writes a document since version 2.26', () => {
+    // Arrange
+    const page: FakeNode = {
+      id: 'P',
+      type: 'page',
+      name: 'Page 1',
+      bounds: { x: 0, y: 0, width: 0, height: 0 },
+      children: [board()],
+    };
+
+    // Act
+    const { exported, printed } = runSnippet([page]);
+
+    // Assert
+    expect(exported).toEqual(['B1']);
     const [entry] = JSON.parse(String(printed[0]).replace(/^MANIFEST /, ''));
     expect(entry.tiles[DARK]).toEqual([2624, 200, 2496, 200]);
   });

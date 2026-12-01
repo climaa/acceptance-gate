@@ -17,8 +17,8 @@ import {
   StatesCard,
   StoriesCard,
   StylingCard,
-  SummaryCard,
 } from './HomeSections';
+import { SummaryCard } from './SummaryCard';
 import { TrendCard } from './TrendCard';
 
 /** The line under the title once something is measured. */
@@ -33,6 +33,8 @@ export interface HomeScreenProps {
   filter?: HomeFilter;
   /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
   refreshable?: boolean;
+  /** The Summary opened at first, as `home--summary-open` draws it; collapsed by default. */
+  summaryOpen?: boolean;
 }
 
 function Empty() {
@@ -58,6 +60,7 @@ export function HomeScreen({
   view,
   filter = NO_FILTER,
   refreshable = false,
+  summaryOpen = false,
 }: HomeScreenProps) {
   if (view.state === 'empty') {
     return (
@@ -72,18 +75,20 @@ export function HomeScreen({
   const { overview: o, meta } = view;
   return (
     <main className="census-main">
-      <div className="census-intro">
-        <h1 className="census-title">Census</h1>
-        <p className="census-subtitle">{SUBTITLE}</p>
-        <p className="census-tools">{meta.tools.join(' · ')}</p>
+      <div className="census-header">
+        <div className="census-intro">
+          <h1 className="census-title">Census</h1>
+          <p className="census-subtitle">{SUBTITLE}</p>
+          <p className="census-tools">{meta.tools.join(' · ')}</p>
+        </div>
         {meta.staleDays !== null && (
           <p className="census-stale" role="status">
             Measured {meta.staleDays} days ago; the limit is {STALE_AFTER_DAYS}. Run{' '}
             {MEASURE_COMMAND} and commit the file.
           </p>
         )}
+        <SummaryCard data={o.summary} defaultOpen={summaryOpen} />
       </div>
-      <SummaryCard data={o.summary} />
       <CoverageCard data={o.coverage} filter={filter} />
       <MetricsCard data={o.metrics} />
       <div className="census-bento">

@@ -55,6 +55,11 @@ export {
   type GapTick,
 } from './GapPills/GapPills';
 export {
+  Highlights,
+  type Highlight,
+  type HighlightsProps,
+} from './Highlights/Highlights';
+export {
   StoriesList,
   listMissing,
   storiesTotals,

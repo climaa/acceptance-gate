@@ -199,6 +199,82 @@
   color: var(--color-warning-text);
 }
 
+/* The header holds the intro, the stale notice and the Summary. Below desktop
+   width it is no box at all: the three stand in the page's column as they always
+   did, the notice a step under the tools line (the intro's gap) and the intro's
+   own space under it, so the narrower tiles do not move. */
+.census-header {
+  display: contents;
+}
+
+.census-intro:has(+ .census-stale) {
+  padding-block-end: 0;
+}
+
+.census-header > .census-stale {
+  margin-block: calc(var(--space-3) - var(--space-6)) var(--space-4);
+}
+
+/* Desktop: the collapsed Summary sits beside the title, 60/40, as tall as the
+   intro (05-screens-census-1), and the stale notice spans the row under both
+   (-3). Opened, the header is no box again and the card returns under the
+   title at full width (-5). */
+@media (width >= 1280px) {
+  .census-header:has(> .census-summary:not(.census-summary--open)) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-6);
+  }
+
+  .census-header:has(> .census-summary:not(.census-summary--open)) > .census-intro {
+    grid-area: 1 / 1;
+    padding-block-end: 0;
+  }
+
+  .census-header > .census-summary:not(.census-summary--open) {
+    grid-area: 1 / 2;
+  }
+
+  .census-header:has(> .census-summary:not(.census-summary--open)) > .census-stale {
+    grid-area: 2 / 1 / 3 / 3;
+    margin: 0;
+  }
+}
+
+/* Narrower, the Summary cannot collapse: Highlights is drawn open whatever its
+   state, and its chevron is not shown. */
+@media (width < 1280px) {
+  .census-summary .ds-highlights__toggle {
+    display: none;
+  }
+
+  .census-summary.ds-highlights--collapsed {
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  .census-summary.ds-highlights--collapsed .ds-highlights__head {
+    align-items: flex-start;
+  }
+
+  .census-summary.ds-highlights--collapsed .ds-highlights__description {
+    display: block;
+  }
+
+  .census-summary.ds-highlights--collapsed .ds-highlights__list {
+    gap: var(--space-2);
+  }
+
+  .census-summary.ds-highlights--collapsed .ds-highlights__item {
+    padding-block: var(--space-1);
+  }
+
+  .census-summary.ds-highlights--collapsed .ds-highlights__text {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
 /* The 3D pyramid (app/_components/PyramidScene) lies over the flat figure's
    box. The flat figure keeps its place in the layout and its counts beside it,
    and its drawing is hidden only once the scene's first frame is on screen, so
@@ -287,48 +363,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-
-/* Summary: the tile sets its lines 37px apart (6px above and below each 21px
-   line, 4px between). On the scale that is 4px of padding and 8px between,
-   with the card's gap kept at 16px so the card is the tile's 244px tall. */
-.census-card:has(> .census-highlights) {
-  gap: var(--space-4);
-}
-
-.census-highlights {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.census-highlight {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding-block: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-}
-
-/* A dimension's key: its chart role, never a status colour. */
-.census-key {
-  flex: none;
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-}
-.census-key--code {
-  background: var(--color-chart);
-}
-.census-key--visual {
-  background: var(--color-chart-2);
-}
-.census-key--acceptance {
-  background: var(--color-chart-3);
-}
-.census-key--health {
-  background: var(--color-chart-4);
 }
 
 /* `?dimension=` lights one row of the coverage list and dims the others. The
@@ -1261,6 +1295,15 @@
 
   .census-intro {
     padding-block-end: var(--space-2);
+  }
+
+  .census-header > .census-stale {
+    margin-block: calc(var(--space-3) - var(--space-4)) var(--space-2);
+  }
+
+  /* As every census card on the phone tile. */
+  .census-summary.ds-highlights {
+    padding: var(--space-4);
   }
 
   .census-title {

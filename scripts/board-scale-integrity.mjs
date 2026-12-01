@@ -297,6 +297,16 @@ function tileNamesUnder(node) {
   );
 }
 
+/** The nodes a board file holds at its top: since Pen's document version 2.26 a
+ *  saved file wraps them in pages, so a page stands for its children. A 2.25 file,
+ *  with no page, reads as it always did.
+ *  @param {{ children?: Array<{ type?: string, children?: unknown[] }> }} document */
+function topLevel(document) {
+  return (document.children ?? []).flatMap((node) =>
+    node.type === 'page' ? (node.children ?? []) : [node],
+  );
+}
+
 /**
  * What one board file holds, read straight off the document: a `.pen` is plain JSON
  * (apps/storybook/__tests__/design-source.test.ts pins that), so the drawing itself
@@ -307,9 +317,7 @@ function tileNamesUnder(node) {
  * @returns {{ problems: string[], tileNames: string[], fingerprint: string }}
  */
 export function readBoard(document, stem) {
-  const frames = (document.children ?? []).filter((node) =>
-    BOARD_FRAME.test(node.name ?? ''),
-  );
+  const frames = topLevel(document).filter((node) => BOARD_FRAME.test(node.name ?? ''));
   const stems = frames.map((node) => BOARD_FRAME.exec(node.name)[1]);
   const problems =
     isLibrary(stem) || (stems.length === 1 && stems[0] === stem)

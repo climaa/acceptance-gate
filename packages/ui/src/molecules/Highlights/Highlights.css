@@ -1,0 +1,131 @@
+.ds-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+
+.ds-highlights__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.ds-highlights__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ds-highlights__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ds-highlights__description {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+/* The ghost button's 32px reaches into the card's padding, so its 16px glyph
+   lands on the content box's top-right corner and the head keeps the title's
+   height. */
+.ds-highlights__toggle {
+  flex: none;
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.ds-highlights__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-highlights__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.ds-highlights .ds-badge {
+  font-family: var(--font-mono);
+}
+
+.ds-highlights__key {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  /* Centred on the first line, so a finding that wraps keeps its key beside its
+     opening words rather than halfway down the paragraph. */
+  margin-block-start: calc((1lh - var(--space-2)) / 2);
+  border-radius: var(--radius-full);
+}
+
+.ds-highlights__key--chart {
+  background: var(--color-chart);
+}
+
+.ds-highlights__key--chart-2 {
+  background: var(--color-chart-2);
+}
+
+.ds-highlights__key--chart-3 {
+  background: var(--color-chart-3);
+}
+
+.ds-highlights__key--chart-4 {
+  background: var(--color-chart-4);
+}
+
+/* Collapsed: the card's padding and gaps close in, the description goes, and
+   each finding keeps one line with its words cut short. */
+.ds-highlights--collapsed {
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.ds-highlights--collapsed .ds-highlights__head {
+  align-items: center;
+}
+
+.ds-highlights--collapsed .ds-highlights__description {
+  display: none;
+}
+
+.ds-highlights--collapsed .ds-highlights__list {
+  gap: 0;
+}
+
+.ds-highlights--collapsed .ds-highlights__item {
+  padding-block: 0;
+}
+
+.ds-highlights--collapsed .ds-highlights__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

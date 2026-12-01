@@ -444,8 +444,10 @@ export const EXIT = {
  *  projected from their drawn tiles against the console's committed screens, at most
  *  15.7 MB and 1.3 MB beside the set's 14.4 MB. The bound is the densest console
  *  page's bytes per pixel over every census screen, so the real captures should land
- *  under it; when they do, the census home's PR lowers this to what they measure. */
-export const BASELINE_BUDGET_BYTES = 32_000_000;
+ *  under it; when they do, the census home's PR lowers this to what they measure.
+ *  36 MB for census's `home--summary-open`: the home again, its Summary opened, four
+ *  more page-tall PNGs (about 4.2 MB, as `home--sample`'s four weigh) over 29.5 MB. */
+export const BASELINE_BUDGET_BYTES = 36_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,

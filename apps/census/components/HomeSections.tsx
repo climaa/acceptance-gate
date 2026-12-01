@@ -28,25 +28,6 @@ const CODE_COVERAGE_HEIGHT = 720;
 
 type Of<K extends keyof Overview> = { data: Overview[K] };
 
-export function SummaryCard({ data }: Of<'summary'>) {
-  return (
-    <SectionCard title="Summary" description={data.caption}>
-      <ul className="census-highlights">
-        {data.highlights.map((h) => (
-          <li key={h.text} className="census-highlight">
-            {h.tone === 'alert' ? (
-              <Badge tone="danger">alert</Badge>
-            ) : (
-              <span aria-hidden="true" className={`census-key census-key--${h.tone}`} />
-            )}
-            <span>{h.text}</span>
-          </li>
-        ))}
-      </ul>
-    </SectionCard>
-  );
-}
-
 /** The four dimensions' meters; a dimension filter lights its row and dims the rest. */
 export function CoverageCard({ data, filter }: Of<'coverage'> & { filter: HomeFilter }) {
   return (
