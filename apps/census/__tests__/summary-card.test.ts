@@ -42,7 +42,7 @@ describe('SummaryCard', () => {
     // Assert
     expect(card().classList.contains('census-summary--open')).toBe(false);
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    expect(toggle().getAttribute('aria-label')).toBe('Show the full summary');
+    expect(toggle().getAttribute('aria-label')).toBe('Expand Summary');
     expect(
       host.querySelector(`#${CSS.escape(toggle().getAttribute('aria-controls')!)}`),
     ).toBe(host.querySelector('ul'));
@@ -58,7 +58,7 @@ describe('SummaryCard', () => {
     // Assert
     expect(card().classList.contains('census-summary--open')).toBe(true);
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
-    expect(toggle().getAttribute('aria-label')).toBe('Collapse the summary');
+    expect(toggle().getAttribute('aria-label')).toBe('Collapse Summary');
 
     act(() => toggle().click());
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
