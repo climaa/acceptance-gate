@@ -298,6 +298,11 @@ pull request.
   then a reconnect. Until then, `pen interactive --app desktop --in <path>` drives the
   running Pen.app with the same `execute` calls: it exports from Pencil's own renderer, and
   `save()` writes the file, so no Cmd+S is owed.
+- Pen saves a file as document version 2.26: the document holds pages, and each board sits
+  under a `page`. A snippet that walks the document walks through a page rather than read
+  it as a board, and moves a node to its page (`ctx.page`), never to `document`, which
+  takes only pages. `export-boards.js`, `place-tiles.js` and the boards check read a 2.25
+  file without pages the same way.
 - A story and its tile ship in the same pull request.
 
 ## Drawing page tiles from the stories

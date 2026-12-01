@@ -7,7 +7,7 @@
 // tile's SVG into the board's file (scripts/pen/paste-tiles.mjs does it on macOS):
 // every paste lands as a frame named `Frame` whose first text is `TILE:<variant key>`.
 // Pen drops a paste into any frame under the viewport that can hold it, so a frame
-// found nested inside another fresh paste is lifted out first.
+// found nested inside another fresh paste is lifted out onto its page first.
 //
 // For each pasted frame: the tile named by its key is emptied and takes the frame as
 // its `Page`; each node's sentinel colour becomes the colour variable whose light and
@@ -62,17 +62,24 @@ const read = (c) => {
 };
 const isMarker = (n) => n && n.type === 'text' && (n.content || '').startsWith('TILE:');
 
+// Since Pen's document version 2.26 `document` holds only pages and a board sits on
+// one, so a frame is top level when its parent is a page, or when it has none in a
+// 2.25 file. A nested paste is lifted onto its own page (`document` in a 2.25 file).
+const isPage = (n) => n.type === 'page';
 const fresh = Get((n, c) => {
   if (!isMarker(n) || c.parentCtx.node.name !== 'Frame') return undefined;
   for (let q = c.parentCtx.parentCtx; q; q = q.parentCtx)
     if (q.node.name === 'Page') return undefined;
-  return { id: c.parentCtx.node.id, depth: c.depth };
+  const above = c.parentCtx.parentCtx;
+  const nested = !!above && !isPage(above.node);
+  return { id: c.parentCtx.node.id, depth: c.depth, nested, page: c.page };
 });
 fresh
   .sort((a, b) => b.depth - a.depth)
-  .forEach((f) => f.depth > 1 && Move(f.id, document));
+  .forEach((f) => f.nested && Move(f.id, f.page || document));
 
 const pasted = Get((n, c) => {
+  if (isPage(n)) return undefined;
   c.skipChildren();
   return n.name === 'Frame' && n.type === 'frame' ? n.id : undefined;
 });
