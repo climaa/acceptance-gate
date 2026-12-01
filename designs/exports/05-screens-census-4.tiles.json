@@ -1,14 +1,14 @@
 {
   "board": "05-screens-census-4 — Screens",
-  "scale": 0.8528,
+  "scale": 0.861409,
   "tiles": {
-    "screens__desktop__dark__screens-census-workspace--sample": [1187, 235, 1092, 2893],
-    "screens__desktop__dark__screens-census-workspace--unmeasured": [1187, 5316, 1092, 2172],
-    "screens__desktop__light__screens-census-workspace--sample": [55, 235, 1092, 2893],
-    "screens__desktop__light__screens-census-workspace--unmeasured": [55, 5316, 1092, 2172],
-    "screens__mobile__dark__screens-census-workspace--sample": [2693, 235, 333, 5013],
-    "screens__mobile__dark__screens-census-workspace--unmeasured": [2693, 5316, 333, 2822],
-    "screens__mobile__light__screens-census-workspace--sample": [2320, 235, 333, 5013],
-    "screens__mobile__light__screens-census-workspace--unmeasured": [2320, 5316, 333, 2822]
+    "screens__desktop__dark__screens-census-workspace--sample": [1199, 238, 1103, 2922],
+    "screens__desktop__dark__screens-census-workspace--unmeasured": [1199, 5286, 1103, 2194],
+    "screens__desktop__light__screens-census-workspace--sample": [55, 238, 1103, 2922],
+    "screens__desktop__light__screens-census-workspace--unmeasured": [55, 5286, 1103, 2194],
+    "screens__mobile__dark__screens-census-workspace--sample": [2720, 238, 336, 4981],
+    "screens__mobile__dark__screens-census-workspace--unmeasured": [2720, 5286, 336, 2850],
+    "screens__mobile__light__screens-census-workspace--sample": [2343, 238, 336, 4981],
+    "screens__mobile__light__screens-census-workspace--unmeasured": [2343, 5286, 336, 2850]
   }
 }

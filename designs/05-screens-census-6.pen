@@ -9499,7 +9499,7 @@
                       "reusable": true,
                       "clip": true,
                       "width": 390,
-                      "height": 6023,
+                      "height": 5927,
                       "fill": "$bg",
                       "layout": "none",
                       "children": [
@@ -17136,7 +17136,7 @@
                                       "children": [
                                         {
                                           "type": "frame",
-                                          "id": "Eouf7",
+                                          "id": "k3h4s",
                                           "name": "tr 01-atoms",
                                           "width": "fill_container",
                                           "stroke": "$border",
@@ -17144,7 +17144,7 @@
                                             "bottom": 1
                                           },
                                           "layout": "vertical",
-                                          "gap": 4,
+                                          "gap": 8,
                                           "padding": [
                                             8,
                                             0,
@@ -17153,191 +17153,27 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "wfLpJ",
-                                              "name": "board",
-                                              "fill": "$text",
-                                              "content": "01-atoms",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 14,
-                                              "fontWeight": "700"
-                                            },
-                                            {
                                               "type": "frame",
-                                              "id": "XaErL",
-                                              "name": "checks",
-                                              "height": 21,
-                                              "gap": 12,
+                                              "id": "CR72B",
+                                              "name": "top",
+                                              "width": "fill_container",
+                                              "justifyContent": "space_between",
                                               "alignItems": "center",
                                               "children": [
                                                 {
-                                                  "type": "frame",
-                                                  "id": "gnAId",
-                                                  "name": "cell PNG",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "S7zlF0",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "PNG",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "Dd9Qp",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
+                                                  "type": "text",
+                                                  "id": "F9rPx",
+                                                  "name": "board",
+                                                  "fill": "$text",
+                                                  "content": "01-atoms",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
                                                 },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "zDGNu",
-                                                  "name": "cell JSON",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "vC8Hc",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "JSON",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "HgiWf",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "sENP9",
-                                                  "name": "cell Tiles",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "kD4P1",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Tiles",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "URMeT",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "k1YZx1",
-                                                  "name": "cell Console",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "mVEh0",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Console",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "cRbv8",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "u4loVn",
-                                                  "name": "cell Screens",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "NpC80",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Screens",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "w1GaWM",
-                                                      "name": "mark",
-                                                      "fill": "$text-muted",
-                                                      "content": "—",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "BI2Ye",
-                                              "name": "open",
-                                              "width": "fill_container",
-                                              "gap": 12,
-                                              "children": [
                                                 {
                                                   "type": "text",
-                                                  "id": "qibIq",
+                                                  "id": "PoJIx",
                                                   "name": "Link",
                                                   "fill": "$accent",
                                                   "content": "board",
@@ -17345,17 +17181,171 @@
                                                   "fontFamily": "$font-body",
                                                   "fontSize": 14,
                                                   "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "EqLnp",
+                                              "name": "checks",
+                                              "height": 18,
+                                              "gap": 12,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "i97Rx",
+                                                  "name": "cell png",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "eKM2k",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "z8yoWC",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "png",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "text",
-                                                  "id": "MucnO",
-                                                  "name": "Link",
-                                                  "fill": "$accent",
-                                                  "content": "PNG",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
+                                                  "type": "frame",
+                                                  "id": "vhiuR",
+                                                  "name": "cell json",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "JVrgV",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "Mn1c6",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "json",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "H5kTY",
+                                                  "name": "cell tiles",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "LEUgS",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "w70eYw",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "tiles",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "YTjGW",
+                                                  "name": "cell console",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "rRwm6",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "M53jjw",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "console",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "cvgCU",
+                                                  "name": "cell screens",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "Q2vJE",
+                                                      "name": "mark",
+                                                      "fill": "$text-muted",
+                                                      "content": "—",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "ssEiV",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "screens",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -17363,7 +17353,7 @@
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "CcNrB",
+                                          "id": "zYLvT",
                                           "name": "tr 02-molecules",
                                           "width": "fill_container",
                                           "stroke": "$border",
@@ -17371,7 +17361,7 @@
                                             "bottom": 1
                                           },
                                           "layout": "vertical",
-                                          "gap": 4,
+                                          "gap": 8,
                                           "padding": [
                                             8,
                                             0,
@@ -17380,191 +17370,27 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "L8j48H",
-                                              "name": "board",
-                                              "fill": "$text",
-                                              "content": "02-molecules",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 14,
-                                              "fontWeight": "700"
-                                            },
-                                            {
                                               "type": "frame",
-                                              "id": "v38ihs",
-                                              "name": "checks",
-                                              "height": 21,
-                                              "gap": 12,
+                                              "id": "AXL97",
+                                              "name": "top",
+                                              "width": "fill_container",
+                                              "justifyContent": "space_between",
                                               "alignItems": "center",
                                               "children": [
                                                 {
-                                                  "type": "frame",
-                                                  "id": "cSHXE",
-                                                  "name": "cell PNG",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "Vrv8b",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "PNG",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "YGPBH",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
+                                                  "type": "text",
+                                                  "id": "BY7Vr",
+                                                  "name": "board",
+                                                  "fill": "$text",
+                                                  "content": "02-molecules",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
                                                 },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "NN16Z",
-                                                  "name": "cell JSON",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "tJy7k",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "JSON",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "eLPWV",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "tmvRb",
-                                                  "name": "cell Tiles",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "J8BvfV",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Tiles",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "t0p9t",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "hesQB",
-                                                  "name": "cell Console",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "H0ZgF",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Console",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "BDpNc",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "Vdt32",
-                                                  "name": "cell Screens",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "s5HVE",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Screens",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "M464RR",
-                                                      "name": "mark",
-                                                      "fill": "$text-muted",
-                                                      "content": "—",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "HvYFY",
-                                              "name": "open",
-                                              "width": "fill_container",
-                                              "gap": 12,
-                                              "children": [
                                                 {
                                                   "type": "text",
-                                                  "id": "a9a4j",
+                                                  "id": "afJY5",
                                                   "name": "Link",
                                                   "fill": "$accent",
                                                   "content": "board",
@@ -17572,17 +17398,171 @@
                                                   "fontFamily": "$font-body",
                                                   "fontSize": 14,
                                                   "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "D1v2h",
+                                              "name": "checks",
+                                              "height": 18,
+                                              "gap": 12,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "c0msWv",
+                                                  "name": "cell png",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "L4C8U",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "f8b7TY",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "png",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "text",
-                                                  "id": "W94kCe",
-                                                  "name": "Link",
-                                                  "fill": "$accent",
-                                                  "content": "PNG",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
+                                                  "type": "frame",
+                                                  "id": "HvkHi",
+                                                  "name": "cell json",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "RKqYz",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "k4cc9",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "json",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "G8aLcm",
+                                                  "name": "cell tiles",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "M6Q71",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "Um22b",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "tiles",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Htgln",
+                                                  "name": "cell console",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "A3K1Xl",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "n8tir",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "console",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "aeZdo",
+                                                  "name": "cell screens",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "FarFH",
+                                                      "name": "mark",
+                                                      "fill": "$text-muted",
+                                                      "content": "—",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "wQZ9t",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "screens",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -17590,7 +17570,7 @@
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "ehtMS",
+                                          "id": "gZlVy",
                                           "name": "tr 03-organisms",
                                           "width": "fill_container",
                                           "stroke": "$border",
@@ -17598,7 +17578,7 @@
                                             "bottom": 1
                                           },
                                           "layout": "vertical",
-                                          "gap": 4,
+                                          "gap": 8,
                                           "padding": [
                                             8,
                                             0,
@@ -17607,191 +17587,27 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "vNyNB",
-                                              "name": "board",
-                                              "fill": "$text",
-                                              "content": "03-organisms",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 14,
-                                              "fontWeight": "700"
-                                            },
-                                            {
                                               "type": "frame",
-                                              "id": "k0Xqe",
-                                              "name": "checks",
-                                              "height": 21,
-                                              "gap": 12,
+                                              "id": "Y1XklK",
+                                              "name": "top",
+                                              "width": "fill_container",
+                                              "justifyContent": "space_between",
                                               "alignItems": "center",
                                               "children": [
                                                 {
-                                                  "type": "frame",
-                                                  "id": "tJU5d",
-                                                  "name": "cell PNG",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "GGfJd",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "PNG",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "w6RSjJ",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
+                                                  "type": "text",
+                                                  "id": "Mlrhh",
+                                                  "name": "board",
+                                                  "fill": "$text",
+                                                  "content": "03-organisms",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
                                                 },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "duxmc",
-                                                  "name": "cell JSON",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "pVV5J",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "JSON",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "DqNHW",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "ONF5d",
-                                                  "name": "cell Tiles",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "dXdkL",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Tiles",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "U1EGY",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "dKln7",
-                                                  "name": "cell Console",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "U2tM67",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Console",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "C8SPD",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "QTrNM",
-                                                  "name": "cell Screens",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "TlIKG",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Screens",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "o8KH4",
-                                                      "name": "mark",
-                                                      "fill": "$text-muted",
-                                                      "content": "—",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "lkj00",
-                                              "name": "open",
-                                              "width": "fill_container",
-                                              "gap": 12,
-                                              "children": [
                                                 {
                                                   "type": "text",
-                                                  "id": "sNRoS",
+                                                  "id": "kPvi9",
                                                   "name": "Link",
                                                   "fill": "$accent",
                                                   "content": "board",
@@ -17799,17 +17615,171 @@
                                                   "fontFamily": "$font-body",
                                                   "fontSize": 14,
                                                   "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "KGoDK",
+                                              "name": "checks",
+                                              "height": 18,
+                                              "gap": 12,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "qwYbh",
+                                                  "name": "cell png",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "vEknX",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "P6BlP",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "png",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "text",
-                                                  "id": "rmGr5",
-                                                  "name": "Link",
-                                                  "fill": "$accent",
-                                                  "content": "PNG",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
+                                                  "type": "frame",
+                                                  "id": "L0x5To",
+                                                  "name": "cell json",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "gBbIw",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "GsHEO",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "json",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "TKl3i",
+                                                  "name": "cell tiles",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "mq95L",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "wQyyi",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "tiles",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "q6qOmj",
+                                                  "name": "cell console",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "w3vknQ",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "A2RlFi",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "console",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "yYuz1",
+                                                  "name": "cell screens",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "m8esG",
+                                                      "name": "mark",
+                                                      "fill": "$text-muted",
+                                                      "content": "—",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "crHGo",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "screens",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -17817,7 +17787,7 @@
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "BibJN",
+                                          "id": "ntwid",
                                           "name": "tr 04-templates",
                                           "width": "fill_container",
                                           "stroke": "$border",
@@ -17825,7 +17795,7 @@
                                             "bottom": 1
                                           },
                                           "layout": "vertical",
-                                          "gap": 4,
+                                          "gap": 8,
                                           "padding": [
                                             8,
                                             0,
@@ -17834,191 +17804,27 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "haN9Q",
-                                              "name": "board",
-                                              "fill": "$text",
-                                              "content": "04-templates",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 14,
-                                              "fontWeight": "700"
-                                            },
-                                            {
                                               "type": "frame",
-                                              "id": "FBbLS",
-                                              "name": "checks",
-                                              "height": 21,
-                                              "gap": 12,
+                                              "id": "B3UtC",
+                                              "name": "top",
+                                              "width": "fill_container",
+                                              "justifyContent": "space_between",
                                               "alignItems": "center",
                                               "children": [
                                                 {
-                                                  "type": "frame",
-                                                  "id": "l1EKN",
-                                                  "name": "cell PNG",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "PikjP",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "PNG",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "aPJ8N",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
+                                                  "type": "text",
+                                                  "id": "n9vjrR",
+                                                  "name": "board",
+                                                  "fill": "$text",
+                                                  "content": "04-templates",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
                                                 },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "ljPnA",
-                                                  "name": "cell JSON",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "OuIWj",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "JSON",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "mf15G",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "T4p1Yu",
-                                                  "name": "cell Tiles",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "TMmfq",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Tiles",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "W6e6v",
-                                                      "name": "mark",
-                                                      "fill": "$success-fg",
-                                                      "content": "✓",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "bpZgm",
-                                                  "name": "cell Console",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "SCuBD",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Console",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "ZtRPw",
-                                                      "name": "mark",
-                                                      "fill": "$danger-fg",
-                                                      "content": "✕",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "uWieS",
-                                                  "name": "cell Screens",
-                                                  "gap": 8,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "wS3t7",
-                                                      "name": "label",
-                                                      "fill": "$text-muted",
-                                                      "content": "Screens",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "khTJN",
-                                                      "name": "mark",
-                                                      "fill": "$text-muted",
-                                                      "content": "—",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 13,
-                                                      "fontWeight": "normal"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "pWMhG",
-                                              "name": "open",
-                                              "width": "fill_container",
-                                              "gap": 12,
-                                              "children": [
                                                 {
                                                   "type": "text",
-                                                  "id": "b3Dfg",
+                                                  "id": "Se3a0",
                                                   "name": "Link",
                                                   "fill": "$accent",
                                                   "content": "board",
@@ -18026,17 +17832,171 @@
                                                   "fontFamily": "$font-body",
                                                   "fontSize": 14,
                                                   "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "LSg6G",
+                                              "name": "checks",
+                                              "height": 18,
+                                              "gap": 12,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "l5lqs",
+                                                  "name": "cell png",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "S4oYXE",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "poPLe",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "png",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 },
                                                 {
-                                                  "type": "text",
-                                                  "id": "M53cB",
-                                                  "name": "Link",
-                                                  "fill": "$accent",
-                                                  "content": "PNG",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
+                                                  "type": "frame",
+                                                  "id": "P6qhBC",
+                                                  "name": "cell json",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "bWGeQ",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "c8sjq5",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "json",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Pypen",
+                                                  "name": "cell tiles",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "nhxZ0",
+                                                      "name": "mark",
+                                                      "fill": "$success-fg",
+                                                      "content": "✓",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "r78Bso",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "tiles",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "tER8R",
+                                                  "name": "cell console",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "ydp8w",
+                                                      "name": "mark",
+                                                      "fill": "$danger-fg",
+                                                      "content": "✕",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "EJxPg",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "console",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "sM7eL",
+                                                  "name": "cell screens",
+                                                  "gap": 4,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "f3iQQ",
+                                                      "name": "mark",
+                                                      "fill": "$text-muted",
+                                                      "content": "—",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "o7gST",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "screens",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
