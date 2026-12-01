@@ -41,8 +41,8 @@ function block(css: string, opener: string): string {
 /** Every flat rule in `css`, as selector → the properties it declares. */
 function rules(css: string): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
-  for (const [, selector, body] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map(([, prop]) => prop);
+  for (const [, selector = '', body = ''] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map(([, prop = '']) => prop);
     out.set(selector.trim().replace(/\s+/g, ' '), new Set(props));
   }
   return out;
