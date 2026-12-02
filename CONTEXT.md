@@ -42,6 +42,13 @@ the pages it publishes. Storybook's addon-docs pages are _docs_ — developer
 material, never this. The adjective is unrelated: a _manual step_ is a human one.
 _Avoid_: docs for the end-user manual; manual for Storybook's pages.
 
+**served repository**:
+A repository whose consoles this one serves from its own worktree. Its boards,
+baselines and Storybook are what the console reads; none of its tracked files is
+ever written. This repository is its own served repository when no other is
+named.
+_Avoid_: target or host repo for it.
+
 ## Capturing
 
 **capture**:

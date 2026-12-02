@@ -92,6 +92,8 @@ const config = defineConfig({
         // project name with the second — so nothing in `app/` imports them.
         'scripts/local-data-dir.mjs',
         'scripts/project-name.mjs',
+        // next.config.mjs reads it at build: the served repository's root.
+        'scripts/served-root.mjs',
       ],
       // `scripts/capture-set.mjs` is named, and it is the one entry here that had
       // to be earned. It ran `check` at module scope against real deps — a

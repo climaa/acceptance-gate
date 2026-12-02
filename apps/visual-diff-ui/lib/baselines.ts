@@ -138,7 +138,7 @@ function acceptedBy(root: string): { sha: string; date: string } | null {
  * `root` is an argument with no default for the reason lib/data.ts states for
  * `dataDir`: `use cache` keys on the arguments it is passed, so a directory
  * resolved INSIDE would not join the key and every caller would share one
- * entry. The caller resolves it — `repoRoot()` is memoised for `process.cwd()`.
+ * entry. The caller resolves it — `servedRepo().root`, memoised for `process.cwd()`.
  */
 export async function readCanonicalSet(
   root: string | null,

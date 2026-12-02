@@ -5,7 +5,7 @@ import { Skeleton, Stack } from '@gate/ui';
 import { DashboardTemplate } from '@/components/DashboardTemplate';
 import { readCanonicalSet } from '@/lib/baselines';
 import { readReports, readSetSizes, readSets, resolveDataDir } from '@/lib/data';
-import { repoRoot } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 import { currentJob, readHistory } from '@/lib/jobs';
 import { isLocalHost } from '@/lib/local';
 import { pageMetadata } from '@/lib/share';
@@ -52,13 +52,13 @@ async function ConsoleContents() {
   // `seconds` window costs), and awaiting it here means its filesystem work
   // overlaps theirs instead of following them.
   //
-  // `repoRoot()` is resolved by this caller, not inside the reader, so it joins
+  // `servedRepo().root` is resolved by this caller, not inside the reader, so it joins
   // that reader's cache key — the same rule the `dir` argument follows.
   const [{ sets }, sizes, reports, corpus] = await Promise.all([
     readSets(dir),
     readSetSizes(dir),
     readReports(dir),
-    readCanonicalSet(repoRoot()),
+    readCanonicalSet(servedRepo().root),
   ]);
 
   // Read uncached, unlike the four above: history is what a job that finished

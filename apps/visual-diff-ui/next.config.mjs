@@ -1,6 +1,11 @@
 import * as path from 'node:path';
 import { baselinesStamp } from './scripts/baselines-stamp.mjs';
 import { projectName } from './scripts/project-name.mjs';
+import { servedRoot } from './scripts/served-root.mjs';
+
+// The served repository's root (lib/served-repo.ts): this checkout unless
+// VISUAL_DIFF_SERVED_ROOT names another. Both build-time reads below take it.
+const root = servedRoot(process.env, path.resolve(import.meta.dirname, '..', '..'));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -43,10 +48,8 @@ const nextConfig = {
     NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
     // The repository's name, for the header and the tab: see
     // scripts/project-name.mjs for why it is inlined rather than imported.
-    VISUAL_DIFF_PROJECT: projectName(path.resolve(import.meta.dirname, '..', '..')),
-    VISUAL_DIFF_BASELINES_ACCEPTED: baselinesStamp(
-      path.resolve(import.meta.dirname, '..', '..'),
-    ),
+    VISUAL_DIFF_PROJECT: projectName(root),
+    VISUAL_DIFF_BASELINES_ACCEPTED: baselinesStamp(root),
   },
   // The differ runs, it does not get bundled. Two reasons, both fatal to a
   // built server that tries: `commands.mjs` derives its repo root from
@@ -68,7 +71,7 @@ const nextConfig = {
     //
     // And the committed corpus, so a deployment draws the canonical card and the
     // set viewer can open it — read off its real path, which is why the workspace
-    // marker comes too: `repoRoot()` finds the corpus by walking up to it. Only
+    // marker comes too: `servedRepo()` finds the corpus by walking up to it. Only
     // under this key, the one measured to ship files to every route.
     '/': [
       './fixtures/**',

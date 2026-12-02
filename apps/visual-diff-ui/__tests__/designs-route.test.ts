@@ -1,10 +1,10 @@
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { BOARD_CACHE_CONTROL, GET } from '../app/api/designs/route';
-import { DESIGN_EXPORTS_DIR } from '../lib/design-exports';
 import { DESIGN_BOARDS } from '../lib/comparison';
 import { designBoardScaleUrl, designBoardUrl } from '../lib/design-urls';
 
@@ -15,6 +15,17 @@ import { designBoardScaleUrl, designBoardUrl } from '../lib/design-urls';
  * the same real path the route reads, so a board renamed or deleted without the
  * allowlist following fails here rather than as a broken image.
  */
+
+/** Today's path, spelled out rather than imported: the characterization the
+ *  served-repository resolver (step 4a) is held to. Off `process.cwd()`, two
+ *  levels up — the parent's own `designs/exports`. */
+const DESIGN_EXPORTS_DIR = path.join(process.cwd(), '..', '..', 'designs', 'exports');
+
+const temporaryDirs: string[] = [];
+
+afterAll(() => {
+  for (const dir of temporaryDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 const ask = (query: string) => GET(new Request(`http://localhost/api/designs${query}`));
 
@@ -68,5 +79,39 @@ describe('GET /api/designs', () => {
     const response = await ask('');
 
     expect(response.status).toBe(404);
+  });
+
+  // A named repository's boards are the ones served, never the console's own.
+  it('serves the board from the served repository when one is named', async () => {
+    const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
+    temporaryDirs.push(served);
+    fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
+    fs.mkdirSync(path.join(served, 'designs', 'exports'), { recursive: true });
+    fs.writeFileSync(path.join(served, 'designs', 'exports', '01-atoms.png'), 'abc');
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
+
+    try {
+      const response = await ask('?board=01-atoms');
+
+      expect(response.status).toBe(200);
+      expect(new Uint8Array(await response.arrayBuffer()).byteLength).toBe(3);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  // A variable that names no checkout serves nothing rather than the console's own.
+  it('answers a 404 when the named repository is not a checkout', async () => {
+    const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
+    temporaryDirs.push(notACheckout);
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', notACheckout);
+
+    try {
+      const response = await ask('?board=01-atoms');
+
+      expect(response.status).toBe(404);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

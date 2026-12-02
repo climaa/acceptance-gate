@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import { resolveDataDir, resolveSetShotPath } from '@/lib/data';
 import { CANONICAL_LABEL } from '@/lib/baselines';
-import { repoRoot } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 
 const notFound = () => new Response('Not found', { status: 404 });
 
@@ -59,7 +59,7 @@ export async function GET(
   const { label, file } = await params;
   const { dir } = await resolveDataDir();
 
-  const shot = resolveSetShotPath(dir, repoRoot(), label, file);
+  const shot = resolveSetShotPath(dir, servedRepo().root, label, file);
   if (!shot) return notFound();
 
   try {
