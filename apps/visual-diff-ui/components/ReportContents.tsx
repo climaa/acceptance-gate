@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { readCanonicalSet } from '@/lib/baselines';
 import { readReport, readSets, resolveDataDir } from '@/lib/data';
-import { repoRoot } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 import { isLocalHost } from '@/lib/local';
 import { ReportTemplate } from './ReportTemplate';
 
@@ -26,7 +26,7 @@ export async function ReportContents({ params }: { params: Promise<{ id: string 
   const [report, registry, corpus] = await Promise.all([
     readReport(dir, id),
     readSets(dir),
-    readCanonicalSet(repoRoot()),
+    readCanonicalSet(servedRepo().root),
   ]);
 
   if (!report) notFound();

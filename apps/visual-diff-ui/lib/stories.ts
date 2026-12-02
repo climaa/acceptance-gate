@@ -9,7 +9,7 @@ import { z } from 'zod';
  * well would be the drift this app has no other mechanism against.
  */
 import type { StoryComponent, StoryTier } from './api-contract';
-import { repoRoot } from './git';
+import { servedRepo } from './served-repo';
 
 /**
  * What there is to capture, as the reviewer's own vocabulary.
@@ -65,7 +65,7 @@ const byName = (left: StoryComponent, right: StoryComponent) =>
  * killed build leaves behind, and reading it as "no stories" would offer a
  * reviewer an empty list as if the corpus were empty.
  */
-export function readStories(root: string | null = repoRoot()): StoryTier[] {
+export function readStories(root: string | null = servedRepo().root): StoryTier[] {
   if (!root) return [];
 
   let raw: string;

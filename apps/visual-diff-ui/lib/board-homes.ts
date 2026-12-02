@@ -2,16 +2,19 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { z } from 'zod';
 import { type BoardHomes, DESIGN_BOARDS, type DesignBoard } from './comparison';
-import { DESIGN_EXPORTS_DIR } from './design-exports';
+import { servedRepo } from './served-repo';
 
 const TileMapSchema = z.object({ tiles: z.record(z.string(), z.unknown()) });
 
 /** A board's tile map's keys, or none: a reference board has no map, and a
  *  checkout whose boards were never exported has no file at all. */
 async function tileKeys(board: DesignBoard): Promise<string[]> {
+  const dir = servedRepo().designsDir;
+  if (!dir) return [];
+
   try {
     const text = await fs.promises.readFile(
-      path.join(DESIGN_EXPORTS_DIR, `${board}.tiles.json`),
+      path.join(dir, `${board}.tiles.json`),
       'utf8',
     );
 

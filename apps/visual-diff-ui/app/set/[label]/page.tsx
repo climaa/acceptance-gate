@@ -5,7 +5,7 @@ import { EmptyState, Skeleton, Stack } from '@gate/ui';
 import { SetTemplate } from '@/components/SetTemplate';
 import { CANONICAL_LABEL, readCanonicalSet } from '@/lib/baselines';
 import { readSets, resolveDataDir } from '@/lib/data';
-import { repoRoot } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 import { SetLabelSchema } from '@/lib/job-contract';
 import { readSetShots } from '@/lib/set-shots';
 import { setFilterFrom } from '@/lib/set-view';
@@ -63,7 +63,7 @@ async function SetContents({
   const { label } = await params;
   const filter = setFilterFrom(await searchParams);
   const { dir } = await resolveDataDir();
-  const root = repoRoot();
+  const { root } = servedRepo();
 
   const [shots, registry, corpus] = await Promise.all([
     readSetShots(dir, root, label),

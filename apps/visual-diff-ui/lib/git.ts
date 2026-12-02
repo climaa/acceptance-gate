@@ -14,7 +14,7 @@ import * as path from 'node:path';
 /** The file that marks the top of this monorepo. Chosen over `.git` because a
  *  worktree checkout carries `.git` as a FILE and a submodule carries one too;
  *  the workspace manifest is at the root and nowhere else. */
-const WORKSPACE_MARKER = 'pnpm-workspace.yaml';
+export const WORKSPACE_MARKER = 'pnpm-workspace.yaml';
 
 /**
  * The repo checkout `from` sits in, or null when it sits in none.

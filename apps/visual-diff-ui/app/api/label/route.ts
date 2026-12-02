@@ -1,6 +1,7 @@
 import type { LabelResponse } from '@/lib/api-contract';
 import { resolveDataDir } from '@/lib/data';
-import { describeCheckout, repoRoot } from '@/lib/git';
+import { describeCheckout } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 import { freeLabel } from '@/lib/jobs';
 import { branchLabel, today } from '@/lib/job-contract';
 
@@ -35,7 +36,7 @@ import { branchLabel, today } from '@/lib/job-contract';
  */
 export async function GET(): Promise<Response> {
   const { dir } = await resolveDataDir();
-  const root = repoRoot();
+  const { root } = servedRepo();
   // `describeCheckout` also runs `status --porcelain`, whose answer this route
   // ignores. Three synchronous git calls on a click, each capped at 2 s by
   // lib/git — cheaper than a fourth wrapper that reads HEAD and nothing else.

@@ -12,9 +12,10 @@ import {
   serializeLedgerReport,
 } from '@gate/visual-diff/ledger';
 import { EXIT, HOST, LEDGER, parseVariantKey } from '@gate/visual-diff/policy';
-import { BASELINE_ENV, CANONICAL_LABEL, baselinesPath } from './baselines';
+import { BASELINE_ENV, CANONICAL_LABEL } from './baselines';
 import { DATA_MOUNT, REPO_MOUNT, containerArgv } from './docker';
-import { type Checkout, describeCheckout, repoRoot } from './git';
+import { type Checkout, describeCheckout } from './git';
+import { servedRepo } from './served-repo';
 import { type HostEnv, hostFingerprint, hostMatches } from './host';
 import { type JobOutcome, freeLabel } from './jobs';
 import type { JobRequest } from './job-contract';
@@ -64,10 +65,10 @@ const shotPath = (dir: string, key: string, kind: string) =>
 function shotsDir(dataDir: string, label: string): string {
   if (label !== CANONICAL_LABEL) return setDir(dataDir, label);
 
-  const root = repoRoot();
-  if (!root) throw new Error(NO_CHECKOUT);
+  const dir = servedRepo().baselinesDir;
+  if (!dir) throw new Error(NO_CHECKOUT);
 
-  return baselinesPath(root);
+  return dir;
 }
 
 /** A set as a compare reads it: the shots, and the token ledgers a console capture
@@ -469,7 +470,7 @@ export async function runCheck(
   log: (message: string) => void,
   cwd: string = process.cwd(),
 ): Promise<JobOutcome> {
-  const rootDir = repoRoot(cwd);
+  const rootDir = servedRepo(process.env, cwd).root;
   if (!rootDir) return refuse(log, NO_CHECKOUT);
 
   const label = freeLabel(dataDir, request.label);

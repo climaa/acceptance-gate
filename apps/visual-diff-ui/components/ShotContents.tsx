@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { readBoardHomes } from '@/lib/board-homes';
 import { resolveDataDir } from '@/lib/data';
-import { repoRoot } from '@/lib/git';
+import { servedRepo } from '@/lib/served-repo';
 import { readSetLedger } from '@/lib/set-ledger';
 import { readSetShots } from '@/lib/set-shots';
 import { shotProps } from '@/lib/shot-props';
@@ -27,7 +27,7 @@ export async function ShotContents({
 }) {
   const { label, key } = await params;
   const { dir } = await resolveDataDir();
-  const shots = await readSetShots(dir, repoRoot(), label);
+  const shots = await readSetShots(dir, servedRepo().root, label);
   const props = shots && shotProps(label, shots, key);
   if (!props) notFound();
 

@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { isDesignBoard } from '@/lib/comparison';
-import { DESIGN_EXPORTS_DIR } from '@/lib/design-exports';
+import { servedRepo } from '@/lib/served-repo';
 
 const notFound = () => new Response('Not found', { status: 404 });
 
@@ -20,9 +20,9 @@ export const BOARD_CACHE_CONTROL = 'public, max-age=3600, s-maxage=31536000';
  * the board over a screenshot at the screenshot's own scale.
  */
 /** A JSON file beside a board's PNG: its export sidecar, or its tile map. */
-async function sidecar(file: string): Promise<Response> {
+async function sidecar(dir: string, file: string): Promise<Response> {
   try {
-    const text = await fs.promises.readFile(path.join(DESIGN_EXPORTS_DIR, file), 'utf8');
+    const text = await fs.promises.readFile(path.join(dir, file), 'utf8');
 
     return new Response(text, {
       headers: {
@@ -50,13 +50,15 @@ export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const board = params.get('board');
   if (!isDesignBoard(board)) return notFound();
-  if (params.get('format') === 'json') return sidecar(`${board}.json`);
-  if (params.get('format') === 'tiles') return sidecar(`${board}.tiles.json`);
+  // Off the served repository; a named directory that is no checkout has no
+  // boards, and says so with the same 404 as a board this checkout lacks.
+  const dir = servedRepo().designsDir;
+  if (!dir) return notFound();
+  if (params.get('format') === 'json') return sidecar(dir, `${board}.json`);
+  if (params.get('format') === 'tiles') return sidecar(dir, `${board}.tiles.json`);
 
   try {
-    const bytes = await fs.promises.readFile(
-      path.join(DESIGN_EXPORTS_DIR, `${board}.png`),
-    );
+    const bytes = await fs.promises.readFile(path.join(dir, `${board}.png`));
 
     return new Response(bytes, {
       headers: {

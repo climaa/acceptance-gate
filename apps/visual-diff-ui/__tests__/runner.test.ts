@@ -601,7 +601,7 @@ describe('runJob', () => {
  */
 describe('runCheck', () => {
   /** Every process `runCheck` started, in order. */
-  let started: { command: string; args: string[] }[] = [];
+  let started: { command: string; args: string[]; cwd: unknown }[] = [];
   /** What the next spawn should exit with, shifted per call. */
   let exits: number[] = [];
 
@@ -623,8 +623,8 @@ describe('runCheck', () => {
       await vi.importActual<typeof import('node:child_process')>('node:child_process');
     vi.doMock('node:child_process', () => ({
       ...real,
-      spawn: (command: string, args: string[]) => {
-        started.push({ command, args });
+      spawn: (command: string, args: string[], options?: { cwd?: unknown }) => {
+        started.push({ command, args, cwd: options?.cwd });
         const child = new EventEmitter() as EventEmitter & {
           stdout: Readable;
           stderr: Readable;
@@ -662,6 +662,65 @@ describe('runCheck', () => {
       command: 'pnpm',
       args: ['--filter', '@gate/storybook', 'build'],
     });
+  });
+
+  // Characterization for the served repository (step 4a): with no
+  // VISUAL_DIFF_SERVED_ROOT, the build runs in the checkout this console sits in —
+  // the parent's own root, the path it has always used.
+  it('builds storybook in its own checkout when no repository is named', async () => {
+    const dir = makeDataDir();
+
+    await withSpawn(async ({ runCheck }) => {
+      await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
+    });
+
+    expect(started[0]?.cwd).toBe(REPO_ROOT);
+  });
+
+  // A named repository is the one built, wherever the console runs from.
+  it('builds storybook in the served repository when one is named', async () => {
+    const dir = makeDataDir();
+    const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
+    temporaryDirs.push(served);
+    fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
+
+    try {
+      await withSpawn(async ({ runCheck }) => {
+        await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(started[0]?.cwd).toBe(served);
+  });
+
+  // A variable naming a directory that is no checkout refuses, rather than
+  // falling back to the console's own repository and capturing the wrong one.
+  it('refuses when the named repository is not a checkout', async () => {
+    const dir = makeDataDir();
+    const lines: string[] = [];
+    const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
+    temporaryDirs.push(notACheckout);
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', notACheckout);
+
+    try {
+      await withSpawn(async ({ runCheck }) => {
+        const outcome = await runCheck(
+          dir,
+          { mode: 'capture', label: 'main-2026-08-17' },
+          (line) => lines.push(line),
+        );
+
+        expect(outcome.exitCode).toBe(EXIT.broken);
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(started).toHaveLength(0);
+    expect(lines).toContain(NO_CHECKOUT);
   });
 
   // The build writes a line per asset, some two thousand of them, so its output
