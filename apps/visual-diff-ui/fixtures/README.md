@@ -110,14 +110,14 @@ as above, none is fabricated to fill the gap.
 
 ## What the sets are
 
-Five of the six are registry rows and nothing else: `sets.json` names them so the
+Five of the seven are registry rows and nothing else: `sets.json` names them so the
 console has something to list and the compare pickers have something to offer, and
 none of them ships the shots it claims. That is not an omission — it is the state
 a real instance is in when it holds the record of a capture taken somewhere else,
 and it is what the size column's em dash means. The set viewer draws no link for
 them, on purpose.
 
-`main-2026-08-30` is the exception, and the only reason it exists: a deployed
+`main-2026-08-30` and `demo-2026-12-02` are the exceptions. The first exists because a deployed
 console had no way to OPEN a set, so the page that exists to show screenshots
 could not be seen anywhere but a developer's own machine.
 
@@ -141,11 +141,46 @@ all four tiers. What it does not show is a set big enough to need the tier nav �
 the corpus has 160 shots and this has 14, and inflating it would cost a megabyte of
 committed PNGs to demonstrate scrolling.
 
+`demo-2026-12-02` exists so the shot view has something to point at that the
+other sets cannot show: a component whose screenshot visibly disagrees with its
+tile in the overlay, and spacing readings that are not design tokens. It is
+four shots with their token ledgers, captured on 2026-12-02 in the pinned
+container by `scripts/capture-set.mjs`, from `main` @ `fd1a841` with one change:
+the CSS hunks of [#783](https://github.com/climaa/acceptance-gate/pull/783)
+(_land Sidebar and TopBar on their 03-organisms tiles_) reverted. So the
+Sidebar is the one #783 corrected, not a defect made up for the demo.
+
+| story                             | cells | why it is here                                                                                                                 |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `organisms-sidebar--collapsed`    | 2     | the rail's rows sit 2px low of the tile (435 px against today's baseline); `overlay` with `difference` shows the icons doubled |
+| `molecules-coveragelist--default` | 2     | unchanged from its baseline, here for its ledger: tokens and the exempt pill half-step                                         |
+
+Two things a reader should know rather than discover:
+
+- **The off-scale readings are not the revert's.** The rail's 2px row pitch
+  (`--ds-sidebar-row-gap`) and the toggle's 1px browser-default padding read
+  `off-scale` on today's `main` too. The revert moves pixels; the ledger would
+  say the same of either version.
+- **The expanded Sidebar is left out.** #783's revert leaves it within
+  pixelmatch's 0.1 threshold of today's baseline, so it would show nothing the
+  collapsed rail does not.
+
+Census's one `css-token-drift` finding (`.ds-prose code { font-size: 0.875em }`)
+was the first candidate and is not here: inside Prose's 1rem it renders 14px, the
+same as `--text-sm`, so its shots are byte-identical to the baselines, and the
+ledger does not measure `font-size`.
+
+Regenerate it the way the token-ledger paragraph below does: build Storybook
+with `git show de0a490 -- packages/ui/src/organisms/Sidebar/Sidebar.css
+packages/ui/src/organisms/TopBar/TopBar.css | git apply -R` applied, then capture
+`--label demo-2026-12-02 --filter organisms-sidebar--collapsed --filter
+molecules-coveragelist`, keep the desktop cells, and restore the CSS.
+
 ## Layout
 
 ```bash
 fixtures/
-├── sets.json                     # the six capture sets the console lists
+├── sets.json                     # the seven capture sets the console lists
 ├── sets/
 │   └── main-2026-08-30/          # the one set that ships its shots
 │       └── <variantKey>.png      # real corpus bytes, --filter'd to 14

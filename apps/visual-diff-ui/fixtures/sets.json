@@ -2,6 +2,14 @@
   "isSample": true,
   "sets": [
     {
+      "label": "demo-2026-12-02",
+      "sha": "fd1a841",
+      "branch": "main",
+      "capturedAt": "2026-12-02",
+      "stories": 4,
+      "note": "main at this sha with only #783\u2019s Sidebar and TopBar CSS reverted \u2014 the collapsed rail as it stood before it was landed on its 03-organisms tile, so the shot view has a real overlay delta and off-scale readings to show"
+    },
+    {
       "label": "main-2026-10-13",
       "sha": "c013d86",
       "branch": "main",

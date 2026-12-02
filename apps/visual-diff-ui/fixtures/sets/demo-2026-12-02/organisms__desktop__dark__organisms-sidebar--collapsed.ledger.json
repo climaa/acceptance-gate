@@ -1,0 +1,1880 @@
+{
+  "schema": 1,
+  "key": "organisms__desktop__dark__organisms-sidebar--collapsed",
+  "origin": "document",
+  "traced": 31,
+  "scale": {
+    "--space-1": 4,
+    "--space-2": 8,
+    "--space-3": 12,
+    "--space-4": 16,
+    "--space-5": 20,
+    "--space-6": 24,
+    "--space-8": 32,
+    "--space-10": 40,
+    "--space-12": 48,
+    "--space-16": 64
+  },
+  "elements": [
+    {
+      "path": "ds-sidebar",
+      "label": "navigation \"Sidebar\"",
+      "rect": [
+        0,
+        0,
+        56,
+        800
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__head",
+      "label": "ds-sidebar__head",
+      "rect": [
+        0,
+        0,
+        56,
+        60
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__head/ds-sidebar__brand",
+      "label": "link \"acceptance-gate pyramid\"",
+      "rect": [
+        18,
+        20,
+        20,
+        20
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__head/ds-sidebar__brand/ds-sidebar__brand-icon",
+      "label": "ds-sidebar__brand-icon",
+      "rect": [
+        18,
+        20,
+        20,
+        20
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__head/ds-sidebar__brand/ds-sidebar__brand-text/ds-sidebar__repository",
+      "label": "ds-sidebar__repository",
+      "rect": [
+        17,
+        29.5,
+        1,
+        18
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__head/ds-sidebar__brand/ds-sidebar__brand-text/ds-sidebar__title",
+      "label": "ds-sidebar__title",
+      "rect": [
+        17,
+        47.5,
+        1,
+        22.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body",
+      "label": "ds-sidebar__body",
+      "rect": [
+        0,
+        60,
+        56,
+        680
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section",
+      "label": "ds-sidebar__section",
+      "rect": [
+        8,
+        60,
+        40,
+        168
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list",
+      "label": "ds-sidebar__list",
+      "rect": [
+        8,
+        60,
+        40,
+        168
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 2,
+          "authored": "var(--ds-sidebar-row-gap)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "off-scale"
+        },
+        {
+          "property": "column-gap",
+          "px": 2,
+          "authored": "var(--ds-sidebar-row-gap)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "off-scale"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:1",
+      "label": "li:1",
+      "rect": [
+        8,
+        60,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:1/ds-sidebar__row",
+      "label": "link \"Overview , gaps: 23\"",
+      "rect": [
+        8,
+        60,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:1/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        68,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:1/ds-sidebar__row/ds-sidebar__icon/ds-sidebar__badge",
+      "label": "ds-sidebar__badge",
+      "rect": [
+        34,
+        64,
+        6,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:2",
+      "label": "li:2",
+      "rect": [
+        8,
+        94,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:2/ds-sidebar__row",
+      "label": "link \"Unit , gaps: 9\"",
+      "rect": [
+        8,
+        94,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:2/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        102,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:2/ds-sidebar__row/ds-sidebar__icon/ds-sidebar__badge",
+      "label": "ds-sidebar__badge",
+      "rect": [
+        34,
+        98,
+        6,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:3",
+      "label": "li:3",
+      "rect": [
+        8,
+        128,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:3/ds-sidebar__row",
+      "label": "link \"Component , gaps: 12\"",
+      "rect": [
+        8,
+        128,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:3/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        136,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:3/ds-sidebar__row/ds-sidebar__icon/ds-sidebar__badge",
+      "label": "ds-sidebar__badge",
+      "rect": [
+        34,
+        132,
+        6,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:4",
+      "label": "li:4",
+      "rect": [
+        8,
+        162,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:4/ds-sidebar__row",
+      "label": "link \"Acceptance , gaps: 2\"",
+      "rect": [
+        8,
+        162,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:4/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        170,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:4/ds-sidebar__row/ds-sidebar__icon/ds-sidebar__badge",
+      "label": "ds-sidebar__badge",
+      "rect": [
+        34,
+        166,
+        6,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:5",
+      "label": "li:5",
+      "rect": [
+        8,
+        196,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:5/ds-sidebar__row",
+      "label": "link \"Health , gaps: 0\"",
+      "rect": [
+        8,
+        196,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__body/ds-sidebar__section/ds-sidebar__list/li:5/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        204,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__foot",
+      "label": "ds-sidebar__foot",
+      "rect": [
+        0,
+        740,
+        56,
+        60
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__foot/ds-sidebar__row",
+      "label": "button \"Expand sidebar\"",
+      "rect": [
+        8,
+        748,
+        40,
+        32
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 1,
+          "authored": "1px",
+          "origin": "user-agent",
+          "token": "--space-1",
+          "classification": "off-scale"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 1,
+          "authored": "1px",
+          "origin": "user-agent",
+          "token": "--space-1",
+          "classification": "off-scale"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-sidebar/ds-sidebar__foot/ds-sidebar__row/ds-sidebar__icon",
+      "label": "ds-sidebar__icon",
+      "rect": [
+        20,
+        756,
+        16,
+        16
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    }
+  ]
+}

@@ -35,5 +35,6 @@ export const SAMPLE_REPORTS: ReportListEntry[] = Object.entries(SUMMARIES)
 /** Bytes on disk per set directory under `fixtures/sets/`, as `readSetSizes`
  *  measures them. */
 export const SAMPLE_SIZES: Readonly<Record<string, number>> = {
+  'demo-2026-12-02': 325_689,
   'main-2026-08-30': 216_626,
 };

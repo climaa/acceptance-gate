@@ -1,0 +1,2728 @@
+{
+  "schema": 1,
+  "key": "molecules__desktop__light__molecules-coveragelist--default",
+  "origin": "target",
+  "traced": 45,
+  "scale": {
+    "--space-1": 4,
+    "--space-2": 8,
+    "--space-3": 12,
+    "--space-4": 16,
+    "--space-5": 20,
+    "--space-6": 24,
+    "--space-8": 32,
+    "--space-10": 40,
+    "--space-12": 48,
+    "--space-16": 64
+  },
+  "elements": [
+    {
+      "path": "ds-coverage-list",
+      "label": "ds-coverage-list",
+      "rect": [
+        0,
+        0,
+        1248,
+        477
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__heading",
+      "label": "ds-coverage-list__heading",
+      "rect": [
+        25,
+        25,
+        1198,
+        40
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__heading/ds-coverage-list__title",
+      "label": "ds-coverage-list__title",
+      "rect": [
+        25,
+        25,
+        1198,
+        15
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__heading/ds-coverage-list__description",
+      "label": "ds-coverage-list__description",
+      "rect": [
+        25,
+        44,
+        1198,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows",
+      "label": "ds-coverage-list__rows",
+      "rect": [
+        25,
+        73,
+        1198,
+        379
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": "0px",
+          "origin": "regular",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1",
+      "label": "ds-coverage-list__row:1",
+      "rect": [
+        25,
+        73,
+        1198,
+        86.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 12,
+          "authored": "var(--space-3)",
+          "origin": "regular",
+          "token": "--space-3",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 12,
+          "authored": "var(--space-3)",
+          "origin": "regular",
+          "token": "--space-3",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__name",
+      "label": "ds-coverage-list__name",
+      "rect": [
+        25,
+        85,
+        220,
+        62.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__name/ds-coverage-list__dimension",
+      "label": "ds-coverage-list__dimension",
+      "rect": [
+        25,
+        85,
+        220,
+        22.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__name/ds-coverage-list__dimension/ds-coverage-list__key",
+      "label": "ds-coverage-list__key",
+      "rect": [
+        25,
+        91.25,
+        10,
+        10
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__name/ds-coverage-list__detail",
+      "label": "ds-coverage-list__detail",
+      "rect": [
+        25,
+        111.5,
+        220,
+        36
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-meter",
+      "label": "meter \"Code coverage\"",
+      "rect": [
+        269,
+        113.25,
+        740,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-meter/ds-meter__fill",
+      "label": "ds-meter__fill",
+      "rect": [
+        269,
+        113.25,
+        229.39,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__figure",
+      "label": "ds-coverage-list__figure",
+      "rect": [
+        1033,
+        105.75,
+        190,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__figure/ds-coverage-list__value",
+      "label": "ds-coverage-list__value",
+      "rect": [
+        1080.19,
+        105.75,
+        25.2,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:1/ds-coverage-list__figure/ds-badge",
+      "label": "ds-badge",
+      "rect": [
+        1113.39,
+        106.75,
+        109.61,
+        19
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2",
+      "label": "ds-coverage-list__row:2",
+      "rect": [
+        25,
+        167.5,
+        1198,
+        95.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 12,
+          "authored": "var(--space-3)",
+          "origin": "regular",
+          "token": "--space-3",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__name",
+      "label": "ds-coverage-list__name",
+      "rect": [
+        25,
+        188.5,
+        220,
+        62.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__name/ds-coverage-list__dimension",
+      "label": "ds-coverage-list__dimension",
+      "rect": [
+        25,
+        188.5,
+        220,
+        22.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__name/ds-coverage-list__dimension/ds-coverage-list__key",
+      "label": "ds-coverage-list__key",
+      "rect": [
+        25,
+        194.75,
+        10,
+        10
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__name/ds-coverage-list__detail",
+      "label": "ds-coverage-list__detail",
+      "rect": [
+        25,
+        215,
+        220,
+        36
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-meter",
+      "label": "meter \"Visual coverage\"",
+      "rect": [
+        269,
+        216.75,
+        740,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-meter/ds-meter__fill",
+      "label": "ds-meter__fill",
+      "rect": [
+        269,
+        216.75,
+        562.39,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__figure",
+      "label": "ds-coverage-list__figure",
+      "rect": [
+        1033,
+        209.25,
+        190,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__figure/ds-coverage-list__value",
+      "label": "ds-coverage-list__value",
+      "rect": [
+        1080.19,
+        209.25,
+        25.2,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:2/ds-coverage-list__figure/ds-badge",
+      "label": "ds-badge",
+      "rect": [
+        1113.39,
+        210.25,
+        109.61,
+        19
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3",
+      "label": "ds-coverage-list__row:3",
+      "rect": [
+        25,
+        271,
+        1198,
+        77.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 12,
+          "authored": "var(--space-3)",
+          "origin": "regular",
+          "token": "--space-3",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__name",
+      "label": "ds-coverage-list__name",
+      "rect": [
+        25,
+        292,
+        220,
+        44.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__name/ds-coverage-list__dimension",
+      "label": "ds-coverage-list__dimension",
+      "rect": [
+        25,
+        292,
+        220,
+        22.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__name/ds-coverage-list__dimension/ds-coverage-list__key",
+      "label": "ds-coverage-list__key",
+      "rect": [
+        25,
+        298.25,
+        10,
+        10
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__name/ds-coverage-list__detail",
+      "label": "ds-coverage-list__detail",
+      "rect": [
+        25,
+        318.5,
+        220,
+        18
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-meter",
+      "label": "meter \"Acceptance coverage\"",
+      "rect": [
+        269,
+        311.25,
+        740,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-meter/ds-meter__fill",
+      "label": "ds-meter__fill",
+      "rect": [
+        269,
+        311.25,
+        370,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__figure",
+      "label": "ds-coverage-list__figure",
+      "rect": [
+        1033,
+        303.75,
+        190,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__figure/ds-coverage-list__value",
+      "label": "ds-coverage-list__value",
+      "rect": [
+        1072.98,
+        303.75,
+        25.2,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:3/ds-coverage-list__figure/ds-badge",
+      "label": "ds-badge",
+      "rect": [
+        1106.19,
+        304.75,
+        116.81,
+        19
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4",
+      "label": "ds-coverage-list__row:4",
+      "rect": [
+        25,
+        356.5,
+        1198,
+        95.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 20,
+          "authored": "var(--space-5)",
+          "origin": "regular",
+          "token": "--space-5",
+          "classification": "token"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 12,
+          "authored": "var(--space-3)",
+          "origin": "regular",
+          "token": "--space-3",
+          "classification": "token"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 24,
+          "authored": "var(--space-6)",
+          "origin": "regular",
+          "token": "--space-6",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__name",
+      "label": "ds-coverage-list__name",
+      "rect": [
+        25,
+        377.5,
+        220,
+        62.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__name/ds-coverage-list__dimension",
+      "label": "ds-coverage-list__dimension",
+      "rect": [
+        25,
+        377.5,
+        220,
+        22.5
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__name/ds-coverage-list__dimension/ds-coverage-list__key",
+      "label": "ds-coverage-list__key",
+      "rect": [
+        25,
+        383.75,
+        10,
+        10
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__name/ds-coverage-list__detail",
+      "label": "ds-coverage-list__detail",
+      "rect": [
+        25,
+        404,
+        220,
+        36
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-meter",
+      "label": "meter \"Health coverage\"",
+      "rect": [
+        269,
+        405.75,
+        740,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-meter/ds-meter__fill",
+      "label": "ds-meter__fill",
+      "rect": [
+        269,
+        405.75,
+        673.39,
+        6
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__figure",
+      "label": "ds-coverage-list__figure",
+      "rect": [
+        1033,
+        398.25,
+        190,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__figure/ds-coverage-list__value",
+      "label": "ds-coverage-list__value",
+      "rect": [
+        1080.19,
+        398.25,
+        25.2,
+        21
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-right",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "padding-left",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "row-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        },
+        {
+          "property": "column-gap",
+          "px": 0,
+          "authored": null,
+          "origin": "unknown",
+          "token": null,
+          "classification": "none"
+        }
+      ]
+    },
+    {
+      "path": "ds-coverage-list/ds-coverage-list__rows/ds-coverage-list__row:4/ds-coverage-list__figure/ds-badge",
+      "label": "ds-badge",
+      "rect": [
+        1113.39,
+        399.25,
+        109.61,
+        19
+      ],
+      "readings": [
+        {
+          "property": "padding-top",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-right",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "padding-bottom",
+          "px": 2,
+          "authored": ".125rem",
+          "origin": "regular",
+          "token": null,
+          "classification": "exempt",
+          "reason": "pill half-step"
+        },
+        {
+          "property": "padding-left",
+          "px": 8,
+          "authored": "var(--space-2)",
+          "origin": "regular",
+          "token": "--space-2",
+          "classification": "token"
+        },
+        {
+          "property": "row-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        },
+        {
+          "property": "column-gap",
+          "px": 4,
+          "authored": "var(--space-1)",
+          "origin": "regular",
+          "token": "--space-1",
+          "classification": "token"
+        }
+      ]
+    }
+  ]
+}
