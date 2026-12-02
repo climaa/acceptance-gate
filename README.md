@@ -146,6 +146,43 @@ discovered. The long form, including the guards that stop an untagged scenario
 writing, is in [`apps/e2e/README.md`](apps/e2e/README.md#the-local-lane) and the
 Storybook page _Docs/QA/Acceptance Suite Locally_.
 
+### This console serves other repositories' consoles too
+
+The visual-diff console here is also the console of every repository that opts in.
+A repository opts in with a `visual-diff.config.json` at its root: its boards, their
+labels, the tier → board map, and where its differ, Storybook and board exports are
+([`apps/visual-diff-ui/scripts/served-config.mjs`](apps/visual-diff-ui/scripts/served-config.mjs)
+checks it at build). Its policy stays its own: the console reads that repository's
+`packages/visual-diff/src/policy.mjs` and runs that repository's differ for capture
+and compare, never this one's.
+
+The serving is done by `~/census-consoles.sh`, a script on the owner's machine,
+outside every repository (it already serves census). Each morning it resets one
+worktree per repository to `origin/main` under `~/.census-morning/worktrees/`, and
+starts one `next dev` per opted-in repository from **this** repository's worktree,
+on that repository's census port + 10, with:
+
+| Variable                  | Value                                       |
+| ------------------------- | ------------------------------------------- |
+| `VISUAL_DIFF_SERVED_ROOT` | `~/.census-morning/worktrees/<repo>`        |
+| `VISUAL_DIFF_DIST_DIR`    | `.next-<repo>`                              |
+| `VISUAL_DIFF_DATA_DIR`    | `~/.census-morning/data/<repo>/visual-diff` |
+| `VISUAL_DIFF_LOCK_DIR`    | `~/.census-morning/locks`                   |
+
+Served today:
+
+| Repository      | Port | Since                                                                           |
+| --------------- | ---: | ------------------------------------------------------------------------------- |
+| acceptance-gate | 3520 | 2026-12-02                                                                      |
+| pension-imss    | 3526 | 2026-12-02, the pilot — its own console stays until the parity check retires it |
+
+Nothing is written in a served worktree but its Storybook build: sets, reports and
+jobs go to the data directory, and no job writes `__baselines__`. A capture
+holds `locks/<repo>.lock`, and while any is held the morning sync leaves this
+repository's worktree alone, since every console runs from it. With none of the
+variables set — `pnpm dev`, the acceptance suite, a deployment — the console
+serves this checkout exactly as before.
+
 Run turbo through the `pnpm` scripts rather than `pnpm turbo run ...` directly.
 The scripts wrap turbo in `dotenv run -q --override --` so its credentials come from
 this repo's `.env` and never from your shell — a `TURBO_TEAM` exported in a
