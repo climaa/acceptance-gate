@@ -521,6 +521,8 @@ export async function runCheck(
   // The morning sync's lock on this worktree, held for the build and the capture
   // both: a reset under either would capture a tree that is neither commit (D12).
   const lockDir = process.env[LOCK_DIR_ENV];
+  // Named after the worktree's directory, as the morning script names it:
+  // `$TREES/<repo>` is locked as `$LOCKS/<repo>.lock`.
   const lock = lockDir ? acquireWorktreeLock(lockDir, path.basename(rootDir)) : null;
   if (lockDir && !lock) return refuse(log, WORKTREE_LOCKED);
 

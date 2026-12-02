@@ -82,10 +82,13 @@ export function acquireWorktreeLock(
   let held = true;
 
   return {
+    // Only a lock that still names this holder is removed. Two consoles clearing
+    // the same stale lock can race, and the one that lost must not free the
+    // winner's lock on its way out.
     release: () => {
       if (!held) return;
       held = false;
-      fs.rmSync(lock, { recursive: true, force: true });
+      if (holder(lock) === pid) fs.rmSync(lock, { recursive: true, force: true });
     },
   };
 }

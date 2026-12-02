@@ -43,7 +43,6 @@ const SENTINEL_IMAGE = 'served-child-sentinel:1.0.0';
 const PIXEL_WORK_MS = 20_000;
 
 const temporaryDirs: string[] = [];
-const silent = () => {};
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -200,13 +199,16 @@ describe('the differ a compare runs (D9)', () => {
 });
 
 describe('a served repository’s sets, compared', () => {
+  // One compare, both guarantees: the pixel work is the expensive part of this
+  // file, and a second run would prove nothing the first does not.
   it(
-    'compares a child’s set under the child’s policy, never the parent’s',
+    'compares a child’s set under the child’s policy, and writes nothing in its worktree',
     async () => {
       const child = servedChild();
       const dataDir = tempDir('vd-data-');
       const esKey = seedLocaleSets(dataDir);
       vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', child);
+      const before = digest(child);
       const lines: string[] = [];
 
       await compareSets(
@@ -223,6 +225,7 @@ describe('a served repository’s sets, compared', () => {
       ) as { variants: { key: string }[] };
       expect(summary.variants.map((variant) => variant.key)).toContain(esKey);
       expect(lines.join('\n')).not.toMatch(/ignored/);
+      expect(digest(child)).toBe(before);
     },
     PIXEL_WORK_MS,
   );
@@ -243,24 +246,4 @@ describe('a served repository’s sets, compared', () => {
     ).rejects.toThrow(/holds no shots/);
     expect(lines.join('\n')).toContain(`${esKey}.png`);
   });
-
-  it(
-    'writes nothing in the served worktree',
-    async () => {
-      const child = servedChild();
-      const dataDir = tempDir('vd-data-');
-      seedLocaleSets(dataDir);
-      vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', child);
-      const before = digest(child);
-
-      await compareSets(
-        dataDir,
-        { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
-        silent,
-      );
-
-      expect(digest(child)).toBe(before);
-    },
-    PIXEL_WORK_MS,
-  );
 });

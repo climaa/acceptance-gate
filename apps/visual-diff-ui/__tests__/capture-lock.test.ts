@@ -82,6 +82,20 @@ describe('acquireWorktreeLock', () => {
     );
   });
 
+  // Two consoles cleared the same stale lock and the other one took it: this
+  // handle's release must leave the winner's lock where it is.
+  it('leaves a lock another holder took in its place', () => {
+    const dir = lockDir();
+    const held = acquireWorktreeLock(dir, 'pension-imss', 4242)!;
+    fs.writeFileSync(path.join(dir, 'pension-imss.lock', 'pid'), '5151\n');
+
+    held.release();
+
+    expect(fs.readFileSync(path.join(dir, 'pension-imss.lock', 'pid'), 'utf8')).toBe(
+      '5151\n',
+    );
+  });
+
   it('releases once, removing the lock', () => {
     const dir = lockDir();
     const held = acquireWorktreeLock(dir, 'pension-imss', 4242)!;
