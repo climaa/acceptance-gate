@@ -7,13 +7,64 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- Census's Visual dimension checks every design board a workspace owns (PNG, scale `.json`, tile map, a place in the console's lists, a screen story behind every tile), shows them as a Boards table with a state filter on the workspace page, and opens a `board-incomplete` gap for any board not wired all the way through. The Components table gains a tier filter, and `05-screens-census-6` draws the incomplete state.
-- The console can open `x-census-pages` ("census pages"), so census's own pages board is no longer reported as incomplete.
-- The census workspace tiles (`05-screens-census-4` and `-6`) are redrawn from the sample measurement their screen stories render, each at its baseline's height (part of #936).
-- On a phone, census's Boards table lays each board out as it was drawn: the stem with its board link on one line, each check as its mark before a lower-case word under it.
-- The census home `sample` tiles (`05-screens-census-1`, desktop and phone) are redrawn from the sample measurement their screen stories render, each at its baseline's height (part of #936).
-- The census home `filtered`, `stale` and `summary-open` tiles (`05-screens-census-2`, `-3` and `-5`) are drawn from the redrawn `sample` tiles with only each story's difference applied, each at its baseline's height (part of #936).
-- The final home and workspace frames on `x-census-pages` (`sample`, `filtered` and `stale`, desktop and phone, light and dark) now show the same sample measurement as the redrawn screens tiles, so the board the tiles are copied from no longer draws an older measurement (part of #936).
+## v1.12.0 — the console shows an overlay that misses its tile and spacing that is off the token scale
+
+_Released 2026-12-02._
+
+Sixteen PRs since [v1.11.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.11.0) (#940 → #958), telling one story: **the console's sample data now shows what it exists to show.** Until now a deployed console could open a screenshot, but none of its sample sets had one that missed its tile, or spacing that was not a design token. The new `demo-2026-12-02` set has both, and nothing is made up: it is the collapsed Sidebar as it stood before #783 landed it on its tile, with its token ledger. Census also learned to check every design board a workspace owns, and every app route now has its own loading state.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                                                                                               | PRs              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| The console's demo set: the collapsed Sidebar from before #783 and CoverageList, with their token ledgers, so a shot shows a visible `difference` overlay against its tile and four `off-scale` spacing readings                                                                                                                    | #958             |
+| Census checks every design board a workspace owns (PNG, scale `.json`, tile map, a place in the console's lists, a screen story behind every tile), lists them in a Boards table that a phone lays out as drawn, and opens a `board-incomplete` gap for any board not wired all the way through. The console opens `x-census-pages` | #950, #951, #953 |
+| Census's home: the Summary collapses beside the title, drawn by a new `Highlights` molecule; a refresh button re-reads the screen states from `origin/main`; the trend chart and sparklines show one value per day                                                                                                                  | #940, #946, #948 |
+| Every app route has its own `loading.tsx`                                                                                                                                                                                                                                                                                           | #942             |
+| Census fixes: copy buttons work outside a secure context, and two workspaces with the same folder name get a page each                                                                                                                                                                                                              | #944, #947       |
+| Census's home and workspace tiles, and the final frames on `x-census-pages`, are redrawn from the sample measurement their screen stories render, each at its baseline's height (closes Issue #936)                                                                                                                                 | #952, #954–#956  |
+| `place-tiles.js` reads a page-wrapped document, as `export-boards.js` does                                                                                                                                                                                                                                                          | #957             |
+| Dependencies: jsdom 31.0.1, with the tests that read inline styles back made independent of the format (closes Issue #937)                                                                                                                                                                                                          | #941             |
+
+Two of the console's sample sets now ship their shots. The new one is four shots: the collapsed Sidebar in both themes, 435 px off today's baseline with the rail's icons 2px low, and CoverageList, which is unchanged and is there for its ledger. Census's one token-drift finding, Prose's inline code at `0.875em`, was the first candidate. It was dropped because it renders the same 14px as `--text-sm`.
+
+### Twelve manifests
+
+All twelve move from 1.11.0 to 1.12.0 together. Every internal dependency is `workspace:*`, and `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+14 baselines joined and none left, so 374 becomes 388; 20 were re-accepted. The corpus is 35,664,196 bytes against a budget of 36,000,000, raised from 32 MB by #948.
+
+### The index, measured rather than adjusted
+
+Every count was measured again with the turbo cache forced off. These had moved:
+
+| Claim                             | Corrected to              |
+| --------------------------------- | ------------------------- |
+| The orchestrator's 91 / 1317      | **92 / 1323**             |
+| `packages/ui` 58 / 1001           | **59 / 1010**             |
+| `apps/blog` 30 / 632 (629 passed) | **31 / 656 (653 passed)** |
+| `apps/storybook` 15 / 418         | **15 / 426**              |
+| `apps/visual-diff-ui` 95 / 1478   | **97 / 1494**             |
+| `apps/manual` 15 / 147            | **17 / 153**              |
+| `apps/census` 44 / 582            | **54 / 659**              |
+
+Unchanged and checked: `packages/visual-diff` 11 / 519, `packages/logger` 3 / 32, `packages/links` 1 / 10, `apps/e2e` 4 / 53, 89 scenarios (166 tests), 2 local scenarios and every coverage floor. The baseline count, 388, was already right: `index-integrity` holds it to the tree.
+
+### Known gaps
+
+**The demo set's off-scale readings are not the revert's.** The rail's 2px row gap and the toggle's 1px browser-default padding read `off-scale` on today's `main` too. Reverting #783 only moves pixels.
+
+**The visual-diff dashboard's tile is one set row short.** Its four baselines were accepted with the new row. The `05-screens-visual-diff-ui` tile has not been redrawn.
+
+**Prose's inline code still sets `font-size: 0.875em`**, the one token drift census reports.
+
+**The committed measurement predates two cycles.** It was taken at 0988f04, so census still shows 41 gaps and 39 functions at CRAP 30 or more, where the gate's frozen list holds 28.
+
+**A child's charts do not yet take its accent** (Issue #917). **Unit tests that pass alone can time out under the gate's parallel load** (Issue #716), and a push whose gate waited on the lock can fail after a green gate (Issue #721).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.11.0...v1.12.0
 
 ## v1.11.0 — the gate scores CRAP, and census measures other checkouts
 

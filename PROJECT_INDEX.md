@@ -1,6 +1,6 @@
 # Project Index: acceptance-gate
 
-Version 1.11.0 · generated 2026-11-30 (regenerate with `/sc:index-repo` — a stale date here
+Version 1.12.0 · generated 2026-12-02 (regenerate with `/sc:index-repo` — a stale date here
 means the index needs a refresh)
 
 ## 📁 Project Structure
@@ -17,7 +17,7 @@ means the index needs a refresh)
                        plan-eligibility · plan-parse · pr-queue (+ gh) · push hold ·
                        sandbox hooks · turbo cache · variables · orchestrator
   agent-docs/          the four phase prompts + CODING_STANDARDS.md
-  __tests__/           91 hermetic vitest files (1317 tests) guarding the contracts
+  __tests__/           92 hermetic vitest files (1323 tests) guarding the contracts
 apps/
   blog/                Next.js 16 App Router + MDX (English) — index (paged four posts
                        at a time, each page at its own address), post, tag, about,
@@ -150,8 +150,8 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 
 ## 🧪 Tests
 
-- Orchestrator hermetic suite: 91 files / 1317 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
-- Workspace suites, all in the `test` gate job: `packages/ui` 58 files / 1001 tests (70% coverage floor), `apps/blog` 30 / 632 (629 passed, 3 skipped — one per draft post), `packages/visual-diff` 11 / 519, `apps/storybook` 15 / 418, `apps/visual-diff-ui` 95 / 1478, 1 skipped until the corpus is built, `packages/logger` 3 / 32, `apps/manual` 15 / 147, `packages/links` 1 / 10, `apps/e2e` 4 / 53 (the analytics guard and the suite-integrity checks), `apps/census` 44 / 582
+- Orchestrator hermetic suite: 92 files / 1323 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
+- Workspace suites, all in the `test` gate job: `packages/ui` 59 files / 1010 tests (70% coverage floor), `apps/blog` 31 / 656 (653 passed, 3 skipped — one per draft post), `packages/visual-diff` 11 / 519, `apps/storybook` 15 / 426, `apps/visual-diff-ui` 97 / 1494, 1 skipped until the corpus is built, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 4 / 53 (the analytics guard and the suite-integrity checks), `apps/census` 54 / 659
 - Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 2/3/4/2 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 70/58/64/73, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
 - `apps/e2e`: 89 acceptance scenarios (166 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
 - `packages/visual-diff`: 388 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
