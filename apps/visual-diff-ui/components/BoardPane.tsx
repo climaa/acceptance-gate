@@ -8,7 +8,8 @@ import {
   SegmentedControl,
   Stack,
 } from '@gate/ui';
-import { DESIGN_BOARDS, type DesignBoard, isDesignBoard } from '@/lib/comparison';
+import type { DesignBoard } from '@/lib/comparison';
+import { BOARDS, boardLabel, isBoard } from '@/lib/served-config';
 import { designBoardUrl } from '@/lib/design-urls';
 import type { ShotTools } from './DesignStage';
 
@@ -18,29 +19,6 @@ import type { ShotTools } from './DesignStage';
  * module because the board's controls (the picker, the upload, the crop) are
  * this pane's alone.
  */
-
-/** How a reader names each board in the picker — what each board is for, in one
- *  word. */
-const BOARD_LABELS: Readonly<Record<DesignBoard, string>> = {
-  '01-atoms': 'atoms',
-  '02-molecules': 'molecules',
-  '03-organisms': 'organisms',
-  '04-templates': 'templates',
-  '05-screens-visual-diff-ui-1': 'screens 1',
-  '05-screens-visual-diff-ui-2': 'screens 2',
-  '05-screens-visual-diff-ui-3': 'screens 3',
-  '05-screens-visual-diff-ui-4': 'screens 4',
-  '05-screens-census-1': 'census 1',
-  '05-screens-census-2': 'census 2',
-  '05-screens-census-3': 'census 3',
-  '05-screens-census-4': 'census 4',
-  '05-screens-census-5': 'census 5',
-  '05-screens-census-6': 'census 6',
-  '05-pages': 'pages',
-  'x-visual-diff-pages': 'console',
-  'x-census-pages': 'census pages',
-  '06-flows-decisions': 'flows',
-};
 
 /** The upload button's name, pinned: it is how a scenario presses it. */
 const UPLOAD_LABEL = 'compare against an image from your computer';
@@ -85,7 +63,7 @@ export function BoardPane({
       <PanZoom
         key={crop.url}
         src={crop.url}
-        alt={`a crop of the ${BOARD_LABELS[board]} design board`}
+        alt={`a crop of the ${boardLabel(board)} design board`}
         label="design board"
         grid={grid}
         className="vd-compare__panzoom"
@@ -117,9 +95,7 @@ export function BoardPane({
     <PanZoom
       key={local?.url ?? board}
       src={local?.url ?? designBoardUrl(board)}
-      alt={
-        local ? `your design, ${local.name}` : `the ${BOARD_LABELS[board]} design board`
-      }
+      alt={local ? `your design, ${local.name}` : `the ${boardLabel(board)} design board`}
       label="design board"
       fallback={local ? LOCAL_UNREADABLE : BOARD_UNAVAILABLE}
       grid={grid}
@@ -156,7 +132,7 @@ function CropLabel({
   return (
     <Stack direction="row" gap={2} align="center">
       <span className="vd-compare__label vd-mono">
-        crop · {tile ? `${tile} tile` : BOARD_LABELS[board]}
+        crop · {tile ? `${tile} tile` : boardLabel(board)}
       </span>
       {onClear && (
         <IconButton variant="ghost" size="sm" label="clear the crop" onClick={onClear}>
@@ -236,13 +212,13 @@ function BoardPicker({
       </span>
       <SegmentedControl
         label="board"
-        options={DESIGN_BOARDS.map((name) => ({
+        options={BOARDS.map((name) => ({
           value: name,
-          label: BOARD_LABELS[name],
+          label: boardLabel(name),
         }))}
         value={board ?? ''}
         onChange={(picked) => {
-          if (isDesignBoard(picked)) onBoard(picked);
+          if (isBoard(picked)) onBoard(picked);
         }}
       />
       {local && (

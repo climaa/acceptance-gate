@@ -1,10 +1,11 @@
 import * as path from 'node:path';
 import { baselinesStamp } from './scripts/baselines-stamp.mjs';
 import { projectName } from './scripts/project-name.mjs';
+import { servedConfigEnv } from './scripts/served-config.mjs';
 import { servedRoot } from './scripts/served-root.mjs';
 
 // The served repository's root (lib/served-repo.ts): this checkout unless
-// VISUAL_DIFF_SERVED_ROOT names another. Both build-time reads below take it.
+// VISUAL_DIFF_SERVED_ROOT names another. Every build-time read below takes it.
 const root = servedRoot(process.env, path.resolve(import.meta.dirname, '..', '..'));
 
 /** @type {import('next').NextConfig} */
@@ -50,6 +51,10 @@ const nextConfig = {
     // scripts/project-name.mjs for why it is inlined rather than imported.
     VISUAL_DIFF_PROJECT: projectName(root),
     VISUAL_DIFF_BASELINES_ACCEPTED: baselinesStamp(root),
+    // The served repository's boards, labels and tier → board map, checked here so
+    // an invalid visual-diff.config.json fails the build by name: see
+    // scripts/served-config.mjs and lib/served-config.ts.
+    VISUAL_DIFF_CONFIG: servedConfigEnv(root),
   },
   // The differ runs, it does not get bundled. Two reasons, both fatal to a
   // built server that tries: `commands.mjs` derives its repo root from

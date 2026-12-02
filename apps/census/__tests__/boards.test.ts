@@ -5,6 +5,7 @@ import {
   boardComplete,
   boardMissing,
   boardOwner,
+  configStems,
   listedStems,
   workspaceBoards,
 } from '@/lib/collect/boards.ts';
@@ -132,6 +133,26 @@ describe('workspaceBoards', () => {
 
   it('lists nothing for a workspace that owns no board', () => {
     expect(workspaceBoards('packages/logger', inputs())).toEqual([]);
+  });
+});
+
+describe('configStems', () => {
+  const stems = ['01-atoms', '05-screens-census-1'];
+
+  it('reads the stems the config lists that have a board', () => {
+    const source = JSON.stringify({
+      boards: [
+        { stem: '05-screens-census-1', label: 'census 1' },
+        { stem: 'not-a-board', label: 'nope' },
+      ],
+    });
+
+    expect(configStems(source, stems)).toEqual(new Set(['05-screens-census-1']));
+  });
+
+  it('lists nothing for a file that is not JSON or has no board list', () => {
+    expect(configStems('{ boards', stems)).toEqual(new Set());
+    expect(configStems('{"schema":1}', stems)).toEqual(new Set());
   });
 });
 

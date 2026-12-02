@@ -1,4 +1,5 @@
 import type { BoardHomes } from '@/lib/comparison';
+import { asBoard, type Board } from '@/lib/served-config';
 import atoms from '../../../../designs/exports/01-atoms.tiles.json';
 import molecules from '../../../../designs/exports/02-molecules.tiles.json';
 import organisms from '../../../../designs/exports/03-organisms.tiles.json';
@@ -38,9 +39,9 @@ const TILE_MAPS = [
   ['05-screens-census-6', census6],
 ] as const;
 
-const homes: Record<string, (typeof TILE_MAPS)[number][0]> = {};
+const homes: Record<string, Board> = {};
 for (const [board, map] of TILE_MAPS) {
-  for (const key of Object.keys(map.tiles)) homes[key] ??= board;
+  for (const key of Object.keys(map.tiles)) homes[key] ??= asBoard(board);
 }
 
 export const SAMPLE_HOMES: BoardHomes = homes;

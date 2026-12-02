@@ -3,6 +3,7 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 
 import { preset } from '../../vitest.shared.mjs';
 import { projectName } from './scripts/project-name.mjs';
+import { servedConfigEnv } from './scripts/served-config.mjs';
 
 // The data contracts for the console: the committed fixture parses against the
 // schemas, the data directory resolves the way sample mode depends on, and the
@@ -45,6 +46,8 @@ const config = defineConfig({
     // What next.config.mjs inlines for the build: see scripts/project-name.mjs.
     env: {
       VISUAL_DIFF_PROJECT: projectName(path.resolve(import.meta.dirname, '..', '..')),
+      // The boards, as scripts/served-config.mjs checks and inlines them.
+      VISUAL_DIFF_CONFIG: servedConfigEnv(path.resolve(import.meta.dirname, '..', '..')),
     },
     // `.tsx` as well as `.ts`: the console's components render in jsdom, which
     // the one suite that needs it declares for itself with a
@@ -94,6 +97,8 @@ const config = defineConfig({
         'scripts/project-name.mjs',
         // next.config.mjs reads it at build: the served repository's root.
         'scripts/served-root.mjs',
+        // next.config.mjs reads it at build too: the served repository's boards.
+        'scripts/served-config.mjs',
       ],
       // `scripts/capture-set.mjs` is named, and it is the one entry here that had
       // to be earned. It ran `check` at module scope against real deps — a

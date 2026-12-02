@@ -1,7 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { z } from 'zod';
-import { type BoardHomes, DESIGN_BOARDS, type DesignBoard } from './comparison';
+import type { BoardHomes, DesignBoard } from './comparison';
+import { BOARDS } from './served-config';
 import { servedRepo } from './served-repo';
 
 const TileMapSchema = z.object({ tiles: z.record(z.string(), z.unknown()) });
@@ -34,7 +35,7 @@ async function tileKeys(board: DesignBoard): Promise<string[]> {
  */
 export async function readBoardHomes(): Promise<BoardHomes> {
   const maps = await Promise.all(
-    DESIGN_BOARDS.map(async (board) => ({ board, keys: await tileKeys(board) })),
+    BOARDS.map(async (board) => ({ board, keys: await tileKeys(board) })),
   );
   const homes: Record<string, DesignBoard> = {};
   for (const { board, keys } of maps) {

@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { BOARD_CACHE_CONTROL, GET } from '../app/api/designs/route';
-import { DESIGN_BOARDS } from '../lib/comparison';
+import { BOARDS } from '../lib/served-config';
 import { designBoardScaleUrl, designBoardUrl } from '../lib/design-urls';
 
 /**
@@ -30,7 +30,7 @@ afterAll(() => {
 const ask = (query: string) => GET(new Request(`http://localhost/api/designs${query}`));
 
 describe('GET /api/designs', () => {
-  it.each(DESIGN_BOARDS)('serves the %s board as a PNG', async (board) => {
+  it.each(BOARDS)('serves the %s board as a PNG', async (board) => {
     const response = await ask(designBoardUrl(board).slice('/api/designs'.length));
 
     expect(response.status).toBe(200);
@@ -41,7 +41,7 @@ describe('GET /api/designs', () => {
     );
   });
 
-  it.each(DESIGN_BOARDS)('serves the %s board’s export scale as JSON', async (board) => {
+  it.each(BOARDS)('serves the %s board’s export scale as JSON', async (board) => {
     const response = await ask(designBoardScaleUrl(board).slice('/api/designs'.length));
 
     expect(response.status).toBe(200);

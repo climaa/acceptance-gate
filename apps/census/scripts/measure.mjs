@@ -44,7 +44,7 @@ import {
   withPoint,
 } from '../lib/assemble.ts';
 import { acceptanceValues, countScenarios } from '../lib/collect/acceptance.ts';
-import { listedStems, workspaceBoards } from '../lib/collect/boards.ts';
+import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
@@ -432,8 +432,10 @@ function visualSources() {
   };
 }
 
-/** The console's two board lists, read as text; `null` in a checkout with no console. */
-const CONSOLE_BOARDS = 'apps/visual-diff-ui/lib/comparison.ts';
+/** The console's two board lists: the boards it opens, from the served repository's
+ *  config, and the story sample's tile maps, read as text. `null` in a checkout with
+ *  no console. */
+const CONSOLE_BOARDS = 'visual-diff.config.json';
 const CONSOLE_TILE_MAPS = 'apps/visual-diff-ui/app/_screens/board-sample.ts';
 
 function boardInputs(stories) {
@@ -464,7 +466,7 @@ function boardInputs(stories) {
       boards === null || tileMaps === null
         ? null
         : {
-            boards: listedStems(boards, 'DESIGN_BOARDS', stems),
+            boards: configStems(boards, stems),
             tileMaps: listedStems(tileMaps, 'TILE_MAPS', stems),
           },
   };

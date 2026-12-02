@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { isDesignBoard } from '@/lib/comparison';
+import { isBoard } from '@/lib/served-config';
 import { servedRepo } from '@/lib/served-repo';
 
 const notFound = () => new Response('Not found', { status: 404 });
@@ -49,7 +49,7 @@ async function sidecar(dir: string, file: string): Promise<Response> {
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const board = params.get('board');
-  if (!isDesignBoard(board)) return notFound();
+  if (!isBoard(board)) return notFound();
   // Off the served repository; a named directory that is no checkout has no
   // boards, and says so with the same 404 as a board this checkout lacks.
   const dir = servedRepo().designsDir;

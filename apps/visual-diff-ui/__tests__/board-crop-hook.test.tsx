@@ -5,6 +5,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PanZoomRect } from '@gate/ui';
 import { useBoardCrop } from '../hooks/useBoardCrop';
+import { asBoard } from '../lib/served-config';
 
 /**
  * The cut behind a pinned crop: the board's export scale, read off its sidecar,
@@ -32,7 +33,7 @@ function imageThat(loads: boolean) {
 }
 
 function Probe({ rect, frame }: { rect: PanZoomRect | null; frame?: number }) {
-  const crop = useBoardCrop('01-atoms', rect, frame);
+  const crop = useBoardCrop(asBoard('01-atoms'), rect, frame);
 
   return <p>{crop ? `${crop.url} ${crop.width}×${crop.height}` : 'no crop'}</p>;
 }

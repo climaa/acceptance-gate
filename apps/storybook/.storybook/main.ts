@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 import { analyticsHead } from './analytics-head.ts';
 import { linkPreviewHead } from './link-preview-head.ts';
 import { projectName } from '../../visual-diff-ui/scripts/project-name.mjs';
+import { servedConfigEnv } from '../../visual-diff-ui/scripts/served-config.mjs';
 
 /** The apps directory: every storied app's root sits under it. */
 const APPS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -263,6 +264,10 @@ const config: StorybookConfig = {
         ...viteConfig.define,
         'process.env.VISUAL_DIFF_PROJECT': JSON.stringify(
           projectName(join(CONSOLE_DIR, '..', '..')),
+        ),
+        // And the boards the shot view's picker lists (lib/served-config.ts).
+        'process.env.VISUAL_DIFF_CONFIG': JSON.stringify(
+          servedConfigEnv(join(CONSOLE_DIR, '..', '..')),
         ),
       },
       plugins: [...(viteConfig.plugins ?? []), appAlias()],
