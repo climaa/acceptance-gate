@@ -75,6 +75,38 @@ describe('GET /api/designs', () => {
     expect(response.status).toBe(404);
   });
 
+  // The allowlist IS the confinement (D11): a stem the served repository's
+  // config does not list never becomes a path. Each of these is refused before
+  // the disk is touched — not even a read that would fail — including boards that
+  // really are exported but are not listed.
+  describe('confinement', () => {
+    const offTheList = [
+      ['a climb', '../../package'],
+      ['a climb into a listed board', '../exports/01-atoms'],
+      ['an encoded climb', '%2e%2e/%2e%2e/package'],
+      ['an absolute path', '/etc/passwd'],
+      ['a path with a separator', 'exports/01-atoms'],
+      ['an exported board the config does not list', 'x-console-components'],
+      ['another unlisted export', '00-foundations'],
+      ['a listed stem with a suffix', '01-atoms.png'],
+      ['an empty name', ''],
+    ] as const;
+
+    it.each(offTheList)('refuses %s without reading the disk', async (_, board) => {
+      const read = vi.spyOn(fs.promises, 'readFile');
+
+      try {
+        for (const format of ['', '&format=json', '&format=tiles']) {
+          const response = await ask(`?board=${encodeURIComponent(board)}${format}`);
+          expect(response.status).toBe(404);
+        }
+        expect(read).not.toHaveBeenCalled();
+      } finally {
+        read.mockRestore();
+      }
+    });
+  });
+
   it('answers a request with no board with a 404', async () => {
     const response = await ask('');
 
