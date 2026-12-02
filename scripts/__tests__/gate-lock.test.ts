@@ -275,8 +275,12 @@ describe('the machine-wide gate lock', () => {
 
   it('releases the lock after SIGINT and stops at the interrupted check', async () => {
     // Arrange
-    const gate = gateAsync({ STUB_COMMAND: 'sleep 30' });
-    await until(() => gate.output.text.includes('→ lint') && existsSync(lock));
+    // Wait for the stub to say it runs, not for `→ lint`: the runner prints that
+    // line before `spawnSync` starts the step, and a SIGINT sent in between
+    // reached a group the `sleep` had not joined yet, so nothing stopped it and
+    // the test timed out under CI load (#966).
+    const gate = gateAsync({ STUB_COMMAND: 'echo stub-running && sleep 30' });
+    await until(() => gate.output.text.includes('stub-running') && existsSync(lock));
 
     // Act
     process.kill(-(gate.child.pid as number), 'SIGINT');
