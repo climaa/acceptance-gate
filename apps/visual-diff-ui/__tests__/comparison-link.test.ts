@@ -9,10 +9,10 @@ import {
   tierBoards,
   variantBoards,
   isComparisonPath,
-  isDesignBoard,
   parseComparisonPath,
   reportPath,
 } from '../lib/comparison';
+import { asBoard, isBoard } from '../lib/served-config';
 
 /**
  * A comparison's address. Every reader of it — the report's compare buttons,
@@ -161,7 +161,10 @@ describe('defaultBoard', () => {
   it('opens a variant on the board its tile map says draws it', () => {
     const key = 'templates__desktop__light__templates-home--default';
 
-    const chosen = defaultBoard({ tier: 'templates', key }, { [key]: '05-pages' });
+    const chosen = defaultBoard(
+      { tier: 'templates', key },
+      { [key]: asBoard('05-pages') },
+    );
 
     expect(chosen).toBe('05-pages');
   });
@@ -200,15 +203,15 @@ describe('variantBoards', () => {
   });
 });
 
-describe('isDesignBoard', () => {
+describe('isBoard', () => {
   it('accepts a board that is one of the exports', () => {
-    const accepted = isDesignBoard('05-pages');
+    const accepted = isBoard('05-pages');
 
     expect(accepted).toBe(true);
   });
 
   it('refuses a board that is not one of the exports', () => {
-    const refused = isDesignBoard('../pages');
+    const refused = isBoard('../pages');
 
     expect(refused).toBe(false);
   });

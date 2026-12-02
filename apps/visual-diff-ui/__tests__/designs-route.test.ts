@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { BOARD_CACHE_CONTROL, GET } from '../app/api/designs/route';
-import { DESIGN_BOARDS } from '../lib/comparison';
+import { BOARDS } from '../lib/served-config';
 import { designBoardScaleUrl, designBoardUrl } from '../lib/design-urls';
 
 /**
@@ -30,7 +30,7 @@ afterAll(() => {
 const ask = (query: string) => GET(new Request(`http://localhost/api/designs${query}`));
 
 describe('GET /api/designs', () => {
-  it.each(DESIGN_BOARDS)('serves the %s board as a PNG', async (board) => {
+  it.each(BOARDS)('serves the %s board as a PNG', async (board) => {
     const response = await ask(designBoardUrl(board).slice('/api/designs'.length));
 
     expect(response.status).toBe(200);
@@ -41,7 +41,7 @@ describe('GET /api/designs', () => {
     );
   });
 
-  it.each(DESIGN_BOARDS)('serves the %s board’s export scale as JSON', async (board) => {
+  it.each(BOARDS)('serves the %s board’s export scale as JSON', async (board) => {
     const response = await ask(designBoardScaleUrl(board).slice('/api/designs'.length));
 
     expect(response.status).toBe(200);
@@ -73,6 +73,38 @@ describe('GET /api/designs', () => {
     const response = await ask(`?board=${encodeURIComponent('../../package')}`);
 
     expect(response.status).toBe(404);
+  });
+
+  // The allowlist IS the confinement (D11): a stem the served repository's
+  // config does not list never becomes a path. Each of these is refused before
+  // the disk is touched — not even a read that would fail — including boards that
+  // really are exported but are not listed.
+  describe('confinement', () => {
+    const offTheList = [
+      ['a climb', '../../package'],
+      ['a climb into a listed board', '../exports/01-atoms'],
+      ['an encoded climb', '%2e%2e/%2e%2e/package'],
+      ['an absolute path', '/etc/passwd'],
+      ['a path with a separator', 'exports/01-atoms'],
+      ['an exported board the config does not list', 'x-console-components'],
+      ['another unlisted export', '00-foundations'],
+      ['a listed stem with a suffix', '01-atoms.png'],
+      ['an empty name', ''],
+    ] as const;
+
+    it.each(offTheList)('refuses %s without reading the disk', async (_, board) => {
+      const read = vi.spyOn(fs.promises, 'readFile');
+
+      try {
+        for (const format of ['', '&format=json', '&format=tiles']) {
+          const response = await ask(`?board=${encodeURIComponent(board)}${format}`);
+          expect(response.status).toBe(404);
+        }
+        expect(read).not.toHaveBeenCalled();
+      } finally {
+        read.mockRestore();
+      }
+    });
   });
 
   it('answers a request with no board with a 404', async () => {

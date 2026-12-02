@@ -1,6 +1,7 @@
 import { APP_TIER, appOf, parseVariantKey } from '@gate/visual-diff/policy';
 import { shotViewHref } from './shots';
 import type { Variant } from './summary';
+import { BOARDS, type Board, tierStem } from './served-config';
 import { storyTitle } from './title';
 
 /**
@@ -177,63 +178,30 @@ export const designHref = (variant: Pick<Variant, 'key' | 'bucket'>, after: stri
   variant.bucket === 'added' ? shotViewHref(after, variant.key) : null;
 
 /**
- * The design boards a set's shot view reads a screenshot beside: the PNGs exported from
- * each board's `designs/<stem>.pen` into `designs/exports/`, by file stem
- * (designs/STANDARD.md). The tier boards first, in tier order, then the
- * reference boards. The allowlist IS the route's confinement — a name not here
- * is never turned into a path.
+ * The design boards a set's shot view reads a screenshot beside are the served
+ * repository's, as its `visual-diff.config.json` lists them (lib/served-config.ts):
+ * the PNGs exported from each board's `designs/<stem>.pen` into its exports, by file
+ * stem (designs/STANDARD.md). That list IS the designs route's confinement — a name
+ * not in it is never turned into a path.
  */
-export const DESIGN_BOARDS = [
-  '01-atoms',
-  '02-molecules',
-  '03-organisms',
-  '04-templates',
-  '05-screens-visual-diff-ui-1',
-  '05-screens-visual-diff-ui-2',
-  '05-screens-visual-diff-ui-3',
-  '05-screens-visual-diff-ui-4',
-  '05-screens-census-1',
-  '05-screens-census-2',
-  '05-screens-census-3',
-  '05-screens-census-4',
-  '05-screens-census-5',
-  '05-screens-census-6',
-  '05-pages',
-  'x-visual-diff-pages',
-  'x-census-pages',
-  '06-flows-decisions',
-] as const;
-
-export type DesignBoard = (typeof DESIGN_BOARDS)[number];
-
-export const isDesignBoard = (value: string | null): value is DesignBoard =>
-  DESIGN_BOARDS.some((board) => board === value);
-
-/** The tier board each tier's tiles are drawn on. A board that outgrows one export
- *  pages as `<stem>-1`, `<stem>-2`, … (designs/STANDARD.md) and is still that board. */
-const TIER_STEMS: Readonly<Record<Variant['tier'], string>> = {
-  atoms: '01-atoms',
-  molecules: '02-molecules',
-  organisms: '03-organisms',
-  templates: '04-templates',
-  screens: '05-screens',
-};
+export type DesignBoard = Board;
 
 /** A stem's board, or its pages in order when it is paged. */
 const boardsOf = (stem: string): DesignBoard[] => {
   const own = new RegExp(`^${stem}(-\\d+)?$`);
 
-  return DESIGN_BOARDS.filter((board) => own.test(board));
+  return BOARDS.filter((board) => own.test(board));
 };
 
 /** A tier's board, or its pages in order when it is paged. The `screens` tier's
  *  boards are every app's screens boards too (`05-screens-<app>`, designs/STANDARD.md),
  *  so a screen whose app has no board of its own still opens on a screens board. */
 export const tierBoards = (tier: Variant['tier']): DesignBoard[] => {
-  const stem = TIER_STEMS[tier];
+  const stem = tierStem(tier);
+  if (stem === undefined) return [];
   if (tier !== APP_TIER) return boardsOf(stem);
 
-  return DESIGN_BOARDS.filter((board) => board === stem || board.startsWith(`${stem}-`));
+  return BOARDS.filter((board) => board === stem || board.startsWith(`${stem}-`));
 };
 
 /**
@@ -272,4 +240,4 @@ export type BoardHomes = Readonly<Partial<Record<string, DesignBoard>>>;
 export const defaultBoard = (
   variant: { tier: Variant['tier']; key: string },
   homes: BoardHomes,
-): DesignBoard => homes[variant.key] ?? variantBoards(variant)[0] ?? DESIGN_BOARDS[0];
+): DesignBoard => homes[variant.key] ?? variantBoards(variant)[0] ?? BOARDS[0];

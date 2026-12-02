@@ -2,13 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import type { Tier } from '@gate/visual-diff/policy';
-import {
-  type BoardHomes,
-  defaultBoard,
-  type DesignBoard,
-  isDesignBoard,
-} from '@/lib/comparison';
+import { type BoardHomes, defaultBoard, type DesignBoard } from '@/lib/comparison';
 import { type AddressParams, asksOverlay } from '@/lib/overlay-params';
+import { isBoard } from '@/lib/served-config';
 import { shotViewHref } from '@/lib/shots';
 import { useOverlayAlignment } from './useOverlayAlignment';
 import { useReshow } from './useReshow';
@@ -41,7 +37,7 @@ export function useShotAddress({
 }) {
   const asked = params.get('board');
   const home = defaultBoard({ tier, key: shotKey }, homes);
-  const board = isDesignBoard(asked) ? asked : home;
+  const board = isBoard(asked) ? asked : home;
   // A board equal to the one the tile is drawn on is not a choice worth recording.
   const boardParam = (picked: DesignBoard) => (picked === home ? null : picked);
   // Called from handlers, after `overlay` below exists.

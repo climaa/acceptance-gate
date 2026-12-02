@@ -5,8 +5,8 @@
  *
  * Read from what the repository commits, never from Pencil: the board files
  * (`designs/<stem>.pen`), the export directory's file names, the console's two
- * board lists (`DESIGN_BOARDS`, which boards it can open, and the story sample's
- * `TILE_MAPS`, which tile maps it reads) and the Storybook index. `boards:check`
+ * board lists (`visual-diff.config.json`'s `boards`, which boards it can open, and
+ * the story sample's `TILE_MAPS`, which tile maps it reads) and the Storybook index. `boards:check`
  * fails the gate on a board and its export parting; this reports, per workspace,
  * which board is not yet wired all the way through.
  *
@@ -24,7 +24,7 @@ export interface BoardInputs {
   stems: readonly string[];
   /** The file names in `designs/exports/`. */
   exported: ReadonlySet<string>;
-  /** The boards the console can open (`DESIGN_BOARDS`) and those whose tile map
+  /** The boards the console can open (the config's `boards`) and those whose tile map
    *  its story sample reads (`TILE_MAPS`); `null` in a checkout with no console. */
   console: { boards: ReadonlySet<string>; tileMaps: ReadonlySet<string> } | null;
   /** Each tiled board's variant keys, read off its `.tiles.json`. */
@@ -76,6 +76,28 @@ export function workspaceBoards(workspacePath: string, inputs: BoardInputs): Boa
     .filter((stem) => boardOwner(stem) === workspacePath)
     .sort()
     .map((stem) => boardRow(stem, inputs));
+}
+
+/**
+ * The board stems `visual-diff.config.json` lists — the boards the console can open
+ * (its `boards[].stem`), kept to those with a `.pen`. A file that is not JSON, or has
+ * no board list, lists nothing: the console check then reads as not wired.
+ */
+export function configStems(source: string, stems: readonly string[]): Set<string> {
+  const known = new Set(stems);
+  let boards: unknown;
+  try {
+    boards = (JSON.parse(source) as { boards?: unknown }).boards;
+  } catch {
+    return new Set();
+  }
+  if (!Array.isArray(boards)) return new Set();
+
+  return new Set(
+    boards
+      .map((board: { stem?: unknown }) => board?.stem)
+      .filter((stem): stem is string => typeof stem === 'string' && known.has(stem)),
+  );
 }
 
 /**

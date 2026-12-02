@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "differ": "packages/visual-diff",
+  "storybooks": [
+    { "filter": "@gate/storybook", "static": "apps/storybook/storybook-static" }
+  ],
+  "designs": "designs/exports",
+  "tierBoards": {
+    "atoms": "01-atoms",
+    "molecules": "02-molecules",
+    "organisms": "03-organisms",
+    "templates": "04-templates",
+    "screens": "05-screens"
+  },
+  "boards": [
+    { "stem": "01-atoms", "label": "atoms" },
+    { "stem": "02-molecules", "label": "molecules" },
+    { "stem": "03-organisms", "label": "organisms" },
+    { "stem": "04-templates", "label": "templates" },
+    { "stem": "05-screens-visual-diff-ui-1", "label": "screens 1" },
+    { "stem": "05-screens-visual-diff-ui-2", "label": "screens 2" },
+    { "stem": "05-screens-visual-diff-ui-3", "label": "screens 3" },
+    { "stem": "05-screens-visual-diff-ui-4", "label": "screens 4" },
+    { "stem": "05-screens-census-1", "label": "census 1" },
+    { "stem": "05-screens-census-2", "label": "census 2" },
+    { "stem": "05-screens-census-3", "label": "census 3" },
+    { "stem": "05-screens-census-4", "label": "census 4" },
+    { "stem": "05-screens-census-5", "label": "census 5" },
+    { "stem": "05-screens-census-6", "label": "census 6" },
+    { "stem": "05-pages", "label": "pages" },
+    { "stem": "x-visual-diff-pages", "label": "console" },
+    { "stem": "x-census-pages", "label": "census pages" },
+    { "stem": "06-flows-decisions", "label": "flows" }
+  ]
+}

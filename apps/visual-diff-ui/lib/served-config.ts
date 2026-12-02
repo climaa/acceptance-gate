@@ -1,0 +1,62 @@
+/**
+ * The served repository's boards, read from its `visual-diff.config.json`
+ * (scripts/served-config.mjs): which boards the shot view can open, in the picker's
+ * order, what each is called there, and which board each tier's tiles are drawn on.
+ *
+ * Checked at build and inlined as `VISUAL_DIFF_CONFIG`, so the client components
+ * that pick and label a board read the same list the designs route confines to. One
+ * build per served repository means one config per process.
+ */
+
+/** A board stem the served repository lists. Only `isBoard()` makes one, so a stem
+ *  typed by hand does not compile — the guarantee the old literal union gave. */
+export type Board = string & { readonly __brand: 'Board' };
+
+interface ServedConfig {
+  tierBoards: Readonly<Record<string, string>>;
+  boards: readonly { stem: string; label: string }[];
+}
+
+/** The inlined config. Unset is a bundle built without next.config.mjs, the Vitest
+ *  config or Storybook's `viteFinal` — said by name rather than served as a console
+ *  with no boards. The build already checked the file, so it is parsed, not re-checked. */
+function inlined(value: string | undefined): ServedConfig {
+  if (!value)
+    throw new Error('VISUAL_DIFF_CONFIG is not set: build through next.config.mjs');
+
+  return JSON.parse(value) as ServedConfig;
+}
+
+const config = inlined(process.env.VISUAL_DIFF_CONFIG);
+
+const LABELS: ReadonlyMap<string, string> = new Map(
+  config.boards.map(({ stem, label }) => [stem, label]),
+);
+
+/** THE ALLOWLIST (D11): a value is a board only when the config lists it. */
+export const isBoard = (value: string | null): value is Board =>
+  value !== null && LABELS.has(value);
+
+/** Every board, in the order the config lists them: the picker's order. Never
+ *  empty — the build refuses a config with no board. */
+export const BOARDS = config.boards.map(({ stem }) => stem) as unknown as readonly [
+  Board,
+  ...Board[],
+];
+
+/** A stem the config lists, as a board — for a stem written down where it is
+ *  known to be listed (a sample, a test). Throws on any other, so a hand-typed
+ *  stem that drifts from the config fails loudly instead of becoming a path. */
+export function asBoard(stem: string): Board {
+  if (!isBoard(stem))
+    throw new Error(`${stem} is not a board visual-diff.config.json lists`);
+
+  return stem;
+}
+
+/** How a reader names a board in the picker. */
+export const boardLabel = (board: Board): string => LABELS.get(board) ?? board;
+
+/** The stem a tier's tiles are drawn on, or undefined for a tier the config does
+ *  not map. A paged board is still that stem (`<stem>-1`, `<stem>-2`, …). */
+export const tierStem = (tier: string): string | undefined => config.tierBoards[tier];

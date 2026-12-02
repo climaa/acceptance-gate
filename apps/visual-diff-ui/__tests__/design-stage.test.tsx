@@ -5,7 +5,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LedgerChange, LedgerReport } from '@gate/visual-diff/ledger';
 import { type DesignShot, DesignStage, type Split } from '../components/DesignStage';
-import { DESIGN_BOARDS, type DesignBoard } from '../lib/comparison';
+import type { DesignBoard } from '../lib/comparison';
+import { asBoard, BOARDS } from '../lib/served-config';
 import { designBoardUrl } from '../lib/design-urls';
 import { pairedReadings } from '../lib/readings';
 
@@ -64,7 +65,7 @@ interface StageInput {
 }
 
 function renderStage({
-  board = '01-atoms',
+  board = asBoard('01-atoms'),
   split = 'columns',
   grid = false,
   shot = SHOT,
@@ -137,18 +138,20 @@ afterEach(cleanup);
 
 describe('the board pane', () => {
   it('shows the board on show in a pane the reader can move around in', () => {
-    renderStage({ board: 'x-visual-diff-pages' });
+    renderStage({ board: asBoard('x-visual-diff-pages') });
 
     const board = screen.getByRole('img', { name: 'the console design board' });
 
-    expect(board.getAttribute('src')).toBe(designBoardUrl('x-visual-diff-pages'));
+    expect(board.getAttribute('src')).toBe(
+      designBoardUrl(asBoard('x-visual-diff-pages')),
+    );
     expect(screen.getByRole('group', { name: 'design board' })).toBeTruthy();
   });
 
   it('presses the board on show, among every board', () => {
-    renderStage({ board: '05-pages' });
+    renderStage({ board: asBoard('05-pages') });
 
-    expect(within(picker()).getAllByRole('button')).toHaveLength(DESIGN_BOARDS.length);
+    expect(within(picker()).getAllByRole('button')).toHaveLength(BOARDS.length);
     expect(pressedIn(picker())).toEqual(['pages']);
   });
 

@@ -32,7 +32,14 @@ apps/
                        two seeded visual-diff worlds (:3200/:3201) and census
                        (:3202), plus a two-scenario
                        local lane that runs against your own tree
-  visual-diff-ui/      Next.js 16 console over the differ — zod-validated read path,
+  visual-diff-ui/      Next.js 16 console over the differ — reads its served repository
+                       through one resolver, `lib/served-repo.ts`'s `servedRepo()`
+                       (this checkout, or the one `VISUAL_DIFF_SERVED_ROOT` names),
+                       and that repository's boards, labels and tier → board map
+                       from its root `visual-diff.config.json`, checked at build by
+                       `scripts/served-config.mjs` and inlined as `VISUAL_DIFF_CONFIG`
+                       for `lib/served-config.ts`; the board list is the designs
+                       route's allowlist — zod-validated read path,
                        locked job runner + guarded mutations, sample fixtures,
                        the dashboard's sets/reports/history tables — a report row
                        carries its bucket chips, each opening the report filtered
