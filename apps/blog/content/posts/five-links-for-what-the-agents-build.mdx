@@ -1,0 +1,121 @@
+---
+title: 'Five links for checking what the agents build'
+description: 'When someone asks how I know the code the agents write is any good, I answer with five links rather than a slide: a census of what the tests, stories and scenarios cover, a console that compares screenshots, one change dragged under a slider, one component laid over its drawing, and one ledger of spacing that is not on the token scale.'
+date: '2026-12-02'
+tags: ['agents', 'quality', 'visual regression', 'design-systems']
+draft: false
+---
+
+Most of the code in this repository is written by agents. People who hear that usually ask
+one of two things: how do I know it works, and how do I know it still looks like what was
+designed. I used to answer with a description. Now I send five links, because each one
+opens on a real result from this repository and none of them needs a login.
+
+Here they are, in the order I send them.
+
+## 1. Census: what is covered, and what is not
+
+[census.carloslima.dev](https://census.carloslima.dev/?utm_source=blog)
+
+Census is one page that measures the whole repository in four dimensions:
+
+- **Code** is line coverage per workspace.
+- **Visual** asks whether every component has a story, a screenshot and a tile on a design board.
+- **Acceptance** asks whether every app is visited by at least one Gherkin scenario.
+- **Health** is a static analysis score from fallow: unit size, coupling, maintainability, dead code.
+
+The measurement it shows today was taken on 27 November 2026 at `0988f04`. It counts 5,952
+unit tests, 374 screenshots and 89 acceptance scenarios. Health scores 85.6, grade A.
+
+The numbers are not the useful part. The **gaps** are. Census lists 41 of them: 39 visual
+and 2 acceptance. Each names what is missing and where, for example `screens-blog-about--default:
+no tile`. A gap stated that precisely can be filed as an issue, and an issue is something an
+agent can pick up. Coverage tells you how much. The gap list tells you what to do next.
+
+## 2. The visual-diff console
+
+[visual-diff-ui.carloslima.dev](https://visual-diff-ui.carloslima.dev/?utm_source=blog)
+
+Every story in the component library is captured as a screenshot. Each story gets up to four:
+desktop and mobile, light and dark, rendered in a pinned Playwright container so the font
+stack never changes under it. The approved set is committed to the repository as the
+baselines. The console compares any capture against those baselines, and it can also show a
+screenshot beside its drawing on the design board.
+
+The console is a reviewing tool. It shows what moved and lets a person decide. The remaining
+three links are three ways it shows that.
+
+## 3. Before and after, under a slider
+
+[A dialog, before and after](https://visual-diff-ui.carloslima.dev/report/main-2026-10-13__main-2026-09-17/compare/organisms__desktop__light__organisms-dialog--open?mode=slider&utm_source=blog)
+
+Drag the handle. On one side is the Dialog story as it is today. On the other is the Dialog
+story as it was on 17 September, when its only action was a bare `<button>` styled by the
+browser rather than the design system. In dark mode that control stayed light grey on a
+near-black surface.
+
+It was in the baselines like that for weeks, and every check stayed green. That is the
+honest limit of a pixel diff: **it detects change, not correctness.** A control that never
+belonged to the system was baselined and then stayed the same, so nothing flagged it. The
+fix ([#460](https://github.com/climaa/acceptance-gate/pull/460)) replaced it with the two
+`Button`s the application already uses. The differ then reported the change it should:
+14,136 pixels on this variant, against an allowance of 512. A person compared both themes,
+agreed the change was intended, and accepted the new baselines.
+
+## 4. A screenshot laid over its drawing
+
+[The collapsed sidebar against its tile, in overlay](https://visual-diff-ui.carloslima.dev/set/demo-2026-12-02/shot/organisms__desktop__light__organisms-sidebar--collapsed?view=overlay&blend=difference&utm_source=blog)
+
+This one compares the screenshot with the **design**, not with yesterday's screenshot. The
+console lays the screenshot over its tile on the design board with `difference` blending, so
+pixels that agree turn black and pixels that disagree light up. Here the icons on the
+collapsed rail show up twice: the rows sit 2px below where the tile draws them.
+
+The defect is real, not staged. This set was captured with the CSS of
+[#783](https://github.com/climaa/acceptance-gate/pull/783) reverted. #783 is the pull
+request that landed the Sidebar on its tile, so the screenshot shows the Sidebar #783
+corrected. The first candidate for this demo was a token drift that the static analysis had
+flagged. It is not in the set: it rendered at exactly the size the token would have given,
+the screenshot was identical, and I did not want a demo of something the pixels could not
+show.
+
+A baseline only tells you whether something moved. The overlay tells you whether it matches
+the drawing, and an agent that refactors CSS can break that without changing a single
+baseline.
+
+## 5. Spacing that is not on the scale
+
+[The same screenshot, with its token ledger](https://visual-diff-ui.carloslima.dev/set/demo-2026-12-02/shot/organisms__desktop__light__organisms-sidebar--collapsed?utm_source=blog)
+
+Each capture also records a **token ledger**: every padding and gap measured on the rendered
+page, each value named by the design token it matches, or the nearest one. For this
+screenshot, 24 readings land exactly on a token and 4 read `off-scale`:
+
+- the rail's row and column gap, 2px, set through `--ds-sidebar-row-gap`; the nearest step
+  is `--space-1`, which is 4px;
+- the expand button's top and bottom padding, 1px, which is the browser's default padding on
+  a `<button>` that never set its own.
+
+These four are on today's `main` as well. The revert behind link 4 moves pixels, but it does
+not create these readings. I left them in because they are true, and because they show what
+the ledger is for. It is **reference, not a verdict**. It does not fail a build or give a
+pull request a bucket. It tells the reviewer, and the next agent, which values were chosen
+from the scale and which arrived some other way. A 1px padding the browser supplied is
+exactly what a pixel diff never mentions, because it has always been there.
+
+## What the five add up to
+
+Each link answers a different question, and none of them answers all of them:
+
+| link | question it answers |
+| ---- | ------------------- |
+| Census | What is tested, and what is the next gap to file? |
+| Console | What did this change move? |
+| Slider | Is the movement the one we meant? |
+| Overlay | Does the screenshot match the drawing? |
+| Ledger | Were the values chosen from the scale? |
+
+With agents writing the code, more changes arrive than a person can read line by line. These
+links are how I review that volume without pretending to read every line. Census picks what
+to work on next, the gate decides whether a change may merge, and a person still looks at the
+pixels before they become the new baseline.
