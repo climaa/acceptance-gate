@@ -61,4 +61,30 @@ export function ledgerOutputs(
     ledger?: unknown;
     ledgerWarning?: string | null;
   }[],
+  /** The served differ's ledger module. Its shape is the differ's own, so it is
+   *  not restated here. */
+  ledger: object,
 ): { files: { name: string; text: string }[]; warnings: string[] };
+
+/** The differ's `commands` and `ledger`, imported by path from `differDir`. */
+export function loadDiffer(differDir: string): Promise<{
+  commands: typeof import('@gate/visual-diff/commands');
+  ledger: typeof import('@gate/visual-diff/ledger');
+}>;
+
+/** `fs` with every write under `rootDir` moved under `artifactsDir`: `writeFile`,
+ *  `mkdir` and `rm` are wrapped, everything else is passed through. */
+export function confineWrites<F extends object>(
+  fs: F,
+  rootDir: string,
+  artifactsDir: string,
+): F;
+
+/** `--root`, `--differ`, `--data-dir` and `--label`, resolved, or null when any
+ *  is missing. */
+export function requiredArgs(args: Record<string, Arg>): {
+  rootDir: string;
+  differDir: string;
+  dataDir: string;
+  label: string;
+} | null;

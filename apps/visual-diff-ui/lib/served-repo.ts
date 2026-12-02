@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { baselinesPath } from './baselines';
 import { WORKSPACE_MARKER, repoRoot } from './git';
+import { DIFFER_DIR } from './served-config';
 
 /**
  * The served repository: the checkout whose boards, baselines and Storybook this
@@ -33,6 +34,12 @@ export interface ServedRepo {
   designsDir: string | null;
   /** The committed corpus, or null without a root. */
   baselinesDir: string | null;
+  /** The served repository's differ — `visual-diff.config.json`'s `differ` under
+   *  the root — or null without a root. */
+  differDir: string | null;
+  /** Whether `VISUAL_DIFF_SERVED_ROOT` named the repository. Unnamed, the console
+   *  runs the differ it was installed with, exactly as before (lib/differ.ts). */
+  named: boolean;
 }
 
 /**
@@ -55,6 +62,8 @@ function resolve(named: string | undefined, cwd: string): ServedRepo {
       root,
       designsDir: root && path.join(root, DESIGNS),
       baselinesDir: root && baselinesPath(root),
+      differDir: root && path.join(root, DIFFER_DIR),
+      named: true,
     };
   }
 
@@ -64,6 +73,8 @@ function resolve(named: string | undefined, cwd: string): ServedRepo {
     root,
     designsDir: path.join(cwd, '..', '..', DESIGNS),
     baselinesDir: root && baselinesPath(root),
+    differDir: root && path.join(root, DIFFER_DIR),
+    named: false,
   };
 }
 

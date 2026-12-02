@@ -75,6 +75,17 @@ export const NO_CHECKOUT =
 export const STORYBOOK_FAILED =
   'the storybook build failed, so there was nothing to capture against';
 
+/** A served repository whose `visual-diff.config.json` lists no Storybook has
+ *  nothing a capture could serve, and says so before building anything. */
+export const NO_STORYBOOK =
+  'this repository lists no storybook in visual-diff.config.json, so there is nothing to capture';
+
+/** The served worktree's lock is held by a live process: the morning sync is
+ *  resetting it, or another capture of it is running. Refused, not queued — the
+ *  tree under a waiting capture would be a different commit by the time it ran. */
+export const WORKTREE_LOCKED =
+  'the morning sync is resetting this worktree, so a capture cannot start — try again in a few minutes';
+
 /** The reminder, not a refusal after the fact: every job this console runs
  *  happens inside the pinned container, and a machine whose Docker is not up
  *  cannot start one. Named by the panel before the button is pressed, and by the

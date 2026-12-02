@@ -1,7 +1,21 @@
 // Capture the corpus into one snapshot set.
 //
-//   node scripts/capture-set.mjs --root <dir> --data-dir <dir> --label <label> \
-//     [--filter <substring>] [--sha <sha>] [--branch <name>] [--dirty true|false]
+//   node scripts/capture-set.mjs --root <dir> --differ <dir> --data-dir <dir> \
+//     --label <label> [--filter <substring>] [--sha <sha>] [--branch <name>] \
+//     [--dirty true|false]
+//
+// WHOSE DIFFER. The console's own script (D14), run against the served
+// repository's differ: `--differ` names its directory, and `commands` and `ledger`
+// are imported from it by path, off its own `exports` — so a child's capture runs
+// the child's policy, its capture and its ledger (D8 (c), FR-V3), whatever the
+// child's differ package is called. There is no static import of the differ: in
+// the container this file sits on its own read-only mount, `/console`, with no
+// `node_modules` beside it.
+//
+// NOTHING IN THE WORKTREE. `check` writes its own artifacts — `summary.json`,
+// `summary.md`, the diffs — under the root it is given. Those writes are moved
+// into `<dataDir>/artifacts/`, so a capture of a served worktree writes nothing
+// there but the Storybook build the runner made before it (FR-V4).
 //
 // The console's `capture` and `run` modes, as a process. It exists as a script
 // rather than as another function in lib/runner.ts because the work has to
@@ -53,11 +67,10 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { check, defaultDeps } from '@gate/visual-diff/commands';
-import { ledgerFile, themeDrift } from '@gate/visual-diff/ledger';
+import { differExport } from './served-differ.mjs';
 
 /** Every line this prints is a line the run panel shows: the job log is stdout,
  *  and lib/runner.ts forwards it verbatim. */
@@ -149,9 +162,12 @@ export const filtersOf = (args) => (args.filter ? [args.filter].flat() : undefin
  * @param {readonly { key: string, tier: string, viewport: string, theme: string,
  *   id: string, ledger?: import('@gate/visual-diff/ledger').Ledger | null,
  *   ledgerWarning?: string | null }[]} captures
+ * @param {{ ledgerFile: (ledger: unknown) => { name: string, text: string },
+ *   themeDrift: (captures: readonly unknown[]) => string[] }} ledger
+ *   the served differ's own ledger module, which names the files and reads the drift
  * @returns {{ files: { name: string, text: string }[], warnings: string[] }}
  */
-export function ledgerOutputs(captures) {
+export function ledgerOutputs(captures, { ledgerFile, themeDrift }) {
   const files = captures.flatMap((shot) =>
     shot.ledger ? [ledgerFile(shot.ledger)] : [],
   );
@@ -160,6 +176,57 @@ export function ledgerOutputs(captures) {
   );
 
   return { files, warnings: [...failed, ...themeDrift(captures)] };
+}
+
+/**
+ * The differ's `commands` and `ledger`, imported from `differDir` by the paths its
+ * `exports` names. One module graph per directory: `commands` and `ledger` share
+ * that differ's `policy`, never another repository's.
+ */
+export async function loadDiffer(differDir) {
+  const load = (subpath) => import(pathToFileURL(differExport(differDir, subpath)).href);
+  const [commands, ledger] = await Promise.all([load('./commands'), load('./ledger')]);
+
+  return { commands, ledger };
+}
+
+/**
+ * `fs` as `check` writes through it, with every write under `rootDir` moved to the
+ * same relative path under `artifactsDir` (see the header). Reads are untouched:
+ * the baselines and the Storybook build are read where they are.
+ */
+export function confineWrites(fs, rootDir, artifactsDir) {
+  const moved = (file) => {
+    const rel = relative(rootDir, resolve(file));
+    const inside = rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`);
+
+    return inside ? join(artifactsDir, rel) : file;
+  };
+
+  return {
+    ...fs,
+    writeFile: (file, data) => fs.writeFile(moved(file), data),
+    mkdir: (dir, options) => fs.mkdir(moved(dir), options),
+    rm: (file, options) => fs.rm(moved(file), options),
+  };
+}
+
+/**
+ * The four flags a capture cannot run without, resolved — or null when any is
+ * missing or a bare switch. Directories are made absolute here, so a hand-run
+ * capture from any working directory means the same trees.
+ */
+export function requiredArgs(args) {
+  const value = (name) => (typeof args[name] === 'string' ? args[name] : null);
+  const [root, differ, data, label] = ['root', 'differ', 'data-dir', 'label'].map(value);
+  if ([root, differ, data, label].includes(null)) return null;
+
+  return {
+    rootDir: resolve(root),
+    differDir: resolve(differ),
+    dataDir: resolve(data),
+    label,
+  };
 }
 
 /**
@@ -172,14 +239,14 @@ export function ledgerOutputs(captures) {
  */
 async function main(argv) {
   const args = parseArgs(argv);
-  const rootDir = args.root && resolve(args.root);
-  const dataDir = args['data-dir'] && resolve(args['data-dir']);
-  const label = args.label;
-
-  if (!rootDir || !dataDir || !label) {
-    say('capture-set: needs --root, --data-dir and --label');
+  const required = requiredArgs(args);
+  if (!required) {
+    say('capture-set: needs --root, --differ, --data-dir and --label');
     process.exit(2);
   }
+  const { rootDir, differDir, dataDir, label } = required;
+
+  const { commands, ledger } = await loadDiffer(differDir);
 
   const setDir = join(dataDir, 'sets', label);
   const registryPath = join(dataDir, 'sets.json');
@@ -211,7 +278,7 @@ async function main(argv) {
       written += 1;
     }
 
-    const ledgers = ledgerOutputs(captures);
+    const ledgers = ledgerOutputs(captures, ledger);
     for (const file of ledgers.files) writeFileSync(join(setDir, file.name), file.text);
     for (const warning of ledgers.warnings) say(`warning: ${warning}`);
 
@@ -237,12 +304,13 @@ async function main(argv) {
     return written;
   };
 
-  const deps = defaultDeps();
+  const deps = commands.defaultDeps();
   const filter = filtersOf(args);
 
-  const result = await check(
+  const result = await commands.check(
     {
       ...deps,
+      fs: confineWrites(deps.fs, rootDir, join(dataDir, 'artifacts')),
       // The seam. `check` keeps candidate bytes in memory and writes only its own
       // artifacts, so this is the one moment the shots exist as bytes anybody else
       // can have. Written here, before `check`'s sanity gates: the shots were

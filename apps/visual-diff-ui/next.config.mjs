@@ -1,15 +1,54 @@
 import * as path from 'node:path';
 import { baselinesStamp } from './scripts/baselines-stamp.mjs';
 import { projectName } from './scripts/project-name.mjs';
-import { servedConfigEnv } from './scripts/served-config.mjs';
+import { readServedConfig, servedConfigEnv } from './scripts/served-config.mjs';
+import { commonRoot, differAliases } from './scripts/served-differ.mjs';
 import { servedRoot } from './scripts/served-root.mjs';
 
 // The served repository's root (lib/served-repo.ts): this checkout unless
 // VISUAL_DIFF_SERVED_ROOT names another. Every build-time read below takes it.
 const root = servedRoot(process.env, path.resolve(import.meta.dirname, '..', '..'));
 
+const named = Boolean(process.env.VISUAL_DIFF_SERVED_ROOT);
+
+/**
+ * A served repository's build (D8): its differ's `policy` in place of the console's
+ * own, in both bundles, so every key, tier and locale the console reads is that
+ * repository's (D9, FR-V3). Turbopack refuses a file outside its `root`, so the
+ * root becomes the directory holding both checkouts. One build per `distDir` means
+ * one served repository per process. Unnamed, none of it: the console builds as it
+ * always has.
+ */
+function servedBuild() {
+  if (!named) return {};
+  const projectRoot = commonRoot(path.resolve(import.meta.dirname, '..', '..'), root);
+
+  return {
+    outputFileTracingRoot: projectRoot,
+    turbopack: {
+      root: projectRoot,
+      resolveAlias: differAliases(root, readServedConfig(root), import.meta.dirname),
+    },
+  };
+}
+
+/** The origins a served console is opened from besides its own host — the LAN
+ *  address the morning script prints — comma-separated, as census reads them.
+ *  Without them `next dev` refuses the page's dev resources and it never hydrates. */
+const devOrigins = (process.env.VISUAL_DIFF_DEV_ORIGINS ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // One build directory per served repository, so seven consoles started from one
+  // worktree never share a build (FR-V1).
+  ...(process.env.VISUAL_DIFF_DIST_DIR
+    ? { distDir: process.env.VISUAL_DIFF_DIST_DIR }
+    : {}),
+  ...(devOrigins.length > 0 ? { allowedDevOrigins: devOrigins } : {}),
+  ...servedBuild(),
   // Every read here is a filesystem read of a directory chosen at request time,
   // so the flag is what keeps that honest: data resolved outside a `use cache`
   // scope becomes a dynamic hole instead of being baked into the prerender, and
@@ -62,7 +101,10 @@ const nextConfig = {
   // import and cannot resolve, and `capture.mjs` reaches for `playwright`, a
   // dependency of that package rather than of this app. Required at runtime,
   // both are just what they are on disk. Verified against a production build:
-  // `POST /api/jobs` compare writes its report and exits 1.
+  // `POST /api/jobs` compare writes its report and exits 1. A served repository's
+  // differ is no package of this app's at all: its `policy` is aliased into the
+  // bundles above, and the rest is loaded off its path at request time
+  // (lib/differ.ts).
   serverExternalPackages: ['@gate/visual-diff'],
   // Every route below reads `fixtures/` with `readFile` at request time, off a
   // path no bundler follows statically — the same trap apps/blog documents for

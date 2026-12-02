@@ -43,6 +43,8 @@ describe('servedRepo with nothing named', () => {
       root: REPO_ROOT,
       designsDir: path.join(REPO_ROOT, 'designs', 'exports'),
       baselinesDir: path.join(REPO_ROOT, 'packages', 'visual-diff', '__baselines__'),
+      differDir: path.join(REPO_ROOT, 'packages', 'visual-diff'),
+      named: false,
     });
   });
 
@@ -56,6 +58,8 @@ describe('servedRepo with nothing named', () => {
       root: null,
       designsDir: path.join(outside, '..', '..', 'designs', 'exports'),
       baselinesDir: null,
+      differDir: null,
+      named: false,
     });
   });
 
@@ -72,6 +76,10 @@ describe('servedRepo with a root named', () => {
       root: served,
       designsDir: path.join(served, 'designs', 'exports'),
       baselinesDir: path.join(served, 'packages', 'visual-diff', '__baselines__'),
+      // Where its visual-diff.config.json says its differ is: found by path,
+      // whatever the package is called.
+      differDir: path.join(served, 'packages', 'visual-diff'),
+      named: true,
     });
   });
 
@@ -89,6 +97,8 @@ describe('servedRepo with a root named', () => {
       root: null,
       designsDir: null,
       baselinesDir: null,
+      differDir: null,
+      named: true,
     });
   });
 });

@@ -99,6 +99,9 @@ const config = defineConfig({
         'scripts/served-root.mjs',
         // next.config.mjs reads it at build too: the served repository's boards.
         'scripts/served-config.mjs',
+        // next.config.mjs reads it at build, and lib/differ.ts and capture-set.mjs
+        // at run time: where the served repository's differ is.
+        'scripts/served-differ.mjs',
       ],
       // `scripts/capture-set.mjs` is named, and it is the one entry here that had
       // to be earned. It ran `check` at module scope against real deps — a

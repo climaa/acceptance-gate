@@ -8,10 +8,10 @@ import { EXIT, HOST } from '@gate/visual-diff/policy';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DATA_MOUNT, REPO_MOUNT } from '../lib/docker';
+import { CONSOLE_MOUNT, DATA_MOUNT, REPO_MOUNT } from '../lib/docker';
 import { BASELINE_ENV, CANONICAL_LABEL } from '../lib/baselines';
 import { describeCheckout } from '../lib/git';
-import { NO_CHECKOUT, STORYBOOK_FAILED } from '../lib/refusals';
+import { NO_CHECKOUT, STORYBOOK_FAILED, WORKTREE_LOCKED } from '../lib/refusals';
 import { SummarySchema } from '../lib/summary';
 import { compareSets, readSet, runJob } from '../lib/runner';
 
@@ -836,6 +836,85 @@ describe('runCheck', () => {
     // clean. Asserted as the string the script has to parse, not as a boolean:
     // argv carries no types, and that gap is where the defect lived.
     expect(args[args.indexOf('--dirty') + 1]).toBe(String(checkout?.dirty));
+  });
+
+  // The script is the console's own (D14), on its own mount, and it is handed the
+  // served repository's differ to run (D8 (c)): never the served root's copy of
+  // the script, which a child need not have and the console does not trust.
+  it('runs the console’s own script against the served differ', async () => {
+    const dir = makeDataDir();
+
+    await withSpawn(async ({ runCheck }) => {
+      await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
+    });
+
+    const args = capture()?.args ?? [];
+    expect(args).toContain(`${CONSOLE_MOUNT}/capture-set.mjs`);
+    expect(args.join(' ')).toContain(
+      `${path.join(process.cwd(), 'scripts')}:${CONSOLE_MOUNT}:ro`,
+    );
+    expect(args[args.indexOf('--differ') + 1]).toBe(`${REPO_MOUNT}/packages/visual-diff`);
+  });
+
+  describe('the served worktree’s lock (D12)', () => {
+    const lockOf = (lockDir: string) =>
+      path.join(lockDir, `${path.basename(REPO_ROOT)}.lock`);
+
+    // A live holder is the morning sync resetting the tree, or another capture of
+    // it: refused by name, not queued, and nothing is built.
+    it('refuses while a live process holds it', async () => {
+      const dir = makeDataDir();
+      const lockDir = makeDataDir();
+      fs.mkdirSync(lockOf(lockDir));
+      fs.writeFileSync(path.join(lockOf(lockDir), 'pid'), `${process.pid}\n`);
+      vi.stubEnv('VISUAL_DIFF_LOCK_DIR', lockDir);
+      const lines: string[] = [];
+
+      try {
+        await withSpawn(async ({ runCheck }) => {
+          const outcome = await runCheck(
+            dir,
+            { mode: 'capture', label: 'main-2026-08-17' },
+            (line) => lines.push(line),
+          );
+
+          expect(outcome.exitCode).toBe(EXIT.broken);
+        });
+      } finally {
+        vi.unstubAllEnvs();
+      }
+
+      expect(started).toHaveLength(0);
+      expect(lines).toContain(WORKTREE_LOCKED);
+      expect(fs.existsSync(lockOf(lockDir))).toBe(true);
+    });
+
+    // Taken for the build and the capture, and gone when the job is: the next
+    // morning sync must find the tree free.
+    it('holds it for the job and releases it after', async () => {
+      const dir = makeDataDir();
+      const lockDir = makeDataDir();
+      vi.stubEnv('VISUAL_DIFF_LOCK_DIR', lockDir);
+      const heldDuring: boolean[] = [];
+
+      try {
+        await withSpawn(async ({ runCheck }) => {
+          const job = runCheck(
+            dir,
+            { mode: 'capture', label: 'main-2026-08-17' },
+            silent,
+          );
+          heldDuring.push(fs.existsSync(path.join(lockOf(lockDir), 'pid')));
+          await job;
+        });
+      } finally {
+        vi.unstubAllEnvs();
+      }
+
+      expect(heldDuring).toEqual([true]);
+      expect(started).toHaveLength(2);
+      expect(fs.existsSync(lockOf(lockDir))).toBe(false);
+    });
   });
 
   // Labels are date-shaped, so a second capture on one day asks for a name that
