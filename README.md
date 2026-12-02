@@ -154,7 +154,10 @@ labels, the tier → board map, and where its differ, Storybook and board export
 ([`apps/visual-diff-ui/scripts/served-config.mjs`](apps/visual-diff-ui/scripts/served-config.mjs)
 checks it at build). Its policy stays its own: the console reads that repository's
 `packages/visual-diff/src/policy.mjs` and runs that repository's differ for capture
-and compare, never this one's.
+and compare, never this one's. It also wears that repository's look: its design
+system's `fonts.css` and `tokens.css` (from `packages/ui/src`, or `packages/tokens`),
+served after this console's own, so every token the repository defines wins and the
+rest keep this console's value ([`apps/visual-diff-ui/lib/look.ts`](apps/visual-diff-ui/lib/look.ts)).
 
 The serving is done by `~/census-consoles.sh`, a script on the owner's machine,
 outside every repository (it already serves census). Each morning it resets one
