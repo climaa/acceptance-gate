@@ -210,8 +210,14 @@ describe('accent text on the accent tint', () => {
     .readdirSync(STYLES)
     .sort()
     .flatMap((file) =>
-      [...fs.readFileSync(path.join(STYLES, file), 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-        .filter(([, , body = '']) => /background:\s*var\(--color-accent-subtle\)/.test(body))
+      [
+        ...fs
+          .readFileSync(path.join(STYLES, file), 'utf8')
+          .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+      ]
+        .filter(([, , body = '']) =>
+          /background:\s*var\(--color-accent-subtle\)/.test(body),
+        )
         .flatMap(([, selector = '', body = '']) => {
           const color = /(?:^|[;\s])color:\s*([^;]+);/.exec(body)?.[1]?.trim();
           return color?.includes('--color-accent')
@@ -226,7 +232,9 @@ describe('accent text on the accent tint', () => {
 
   it("reads a served repository's --color-accent-fg before --color-accent", () => {
     expect(
-      rules.filter(({ color }) => color !== 'var(--color-accent-fg, var(--color-accent))'),
+      rules.filter(
+        ({ color }) => color !== 'var(--color-accent-fg, var(--color-accent))',
+      ),
     ).toEqual([]);
   });
 });

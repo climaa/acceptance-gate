@@ -250,8 +250,10 @@ describe('accent text on the accent tint', () => {
     expect(accentTextOnTint().length).toBeGreaterThan(0);
   });
 
-  it('reads a served repository\'s --color-accent-fg before --color-accent', () => {
-    const offenders = accentTextOnTint().filter(({ color }) => color !== ACCENT_TEXT_ON_TINT);
+  it("reads a served repository's --color-accent-fg before --color-accent", () => {
+    const offenders = accentTextOnTint().filter(
+      ({ color }) => color !== ACCENT_TEXT_ON_TINT,
+    );
 
     expect(offenders).toEqual([]);
   });
