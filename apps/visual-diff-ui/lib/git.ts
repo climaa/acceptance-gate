@@ -177,3 +177,38 @@ export function describeCheckout(root: string): Checkout | null {
     return null;
   }
 }
+
+/**
+ * The branch a capture label is named after: the checked-out branch, or, on a
+ * detached HEAD, the remote branch whose tip HEAD is.
+ *
+ * `~/census-consoles.sh` checks every served repository out detached at
+ * `origin/main` (`git worktree add --detach`), so `describeCheckout` answers
+ * `detached` for a checkout that is exactly `main`, and the console suggested
+ * `detached-<date>` where the repository's own console suggests `main-<date>`.
+ * The detached HEAD is how the script checks out, not another branch.
+ *
+ * Only `origin`'s branches count, and only one whose tip is HEAD itself: a
+ * commit merely reachable from `main` is not `main`. Several at the same tip
+ * prefer `main`; none leaves the honest answer, `detached`.
+ */
+export function labelBranch(root: string, checkout: Checkout): string {
+  if (checkout.branch !== DETACHED) return checkout.branch;
+
+  try {
+    const names = git(
+      root,
+      'for-each-ref',
+      '--points-at',
+      checkout.sha,
+      '--format=%(refname:lstrip=3)',
+      'refs/remotes/origin',
+    )
+      .split('\n')
+      .filter((name) => name !== '' && name !== 'HEAD');
+
+    return names.includes('main') ? 'main' : (names[0] ?? DETACHED);
+  } catch {
+    return DETACHED;
+  }
+}

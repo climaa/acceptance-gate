@@ -5,7 +5,7 @@ import * as path from 'node:path';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { describeCheckout, repoRoot } from '../lib/git';
+import { describeCheckout, labelBranch, repoRoot } from '../lib/git';
 
 /**
  * Which checkout the console is running inside, and what git says about it.
@@ -122,5 +122,88 @@ describe('describeCheckout', () => {
   // reproduce, so the set records "unknown" instead — see lib/runner.ts.
   it('answers with nothing where there is no repository', () => {
     expect(describeCheckout(outsideAnyCheckout())).toBeNull();
+  });
+});
+
+/**
+ * A repository with two commits, `origin/main` at the second, `origin/older` at
+ * the first, and HEAD wherever `checkout` leaves it: the shape
+ * `~/census-consoles.sh` gives a served worktree, without a remote to fetch.
+ */
+function servedWorktree(checkout: string[]): string {
+  const dir = outsideAnyCheckout();
+  const run = (...args: string[]) => {
+    const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+    if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
+  };
+  run('init', '-q', '-b', 'work');
+  run(
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@t',
+    'commit',
+    '-q',
+    '--allow-empty',
+    '-m',
+    'one',
+  );
+  run('update-ref', 'refs/remotes/origin/older', 'HEAD');
+  run(
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@t',
+    'commit',
+    '-q',
+    '--allow-empty',
+    '-m',
+    'two',
+  );
+  run('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  run('checkout', '-q', ...checkout);
+
+  return dir;
+}
+
+describe('labelBranch', () => {
+  // Regression: the parent's console served pension-imss from a worktree
+  // detached at origin/main and suggested `detached-<date>` (step 7, D22).
+  it('names a HEAD detached at origin/main after main', () => {
+    const root = servedWorktree(['--detach', 'origin/main']);
+    const checkout = describeCheckout(root)!;
+
+    const branch = labelBranch(root, checkout);
+
+    expect(checkout.branch).toBe('detached');
+    expect(branch).toBe('main');
+  });
+
+  it('keeps detached for a HEAD that is no remote branch tip', () => {
+    const root = servedWorktree(['--detach', 'HEAD~1']);
+    spawnSync('git', ['update-ref', '-d', 'refs/remotes/origin/older'], { cwd: root });
+    const checkout = describeCheckout(root)!;
+
+    const branch = labelBranch(root, checkout);
+
+    expect(branch).toBe('detached');
+  });
+
+  it('names a HEAD at another remote tip after that branch', () => {
+    const root = servedWorktree(['--detach', 'origin/older']);
+    const checkout = describeCheckout(root)!;
+
+    const branch = labelBranch(root, checkout);
+
+    expect(branch).toBe('older');
+  });
+
+  it('keeps the checked-out branch when there is one', () => {
+    const root = servedWorktree(['work']);
+    const checkout = describeCheckout(root)!;
+
+    const branch = labelBranch(root, checkout);
+
+    expect(branch).toBe('work');
   });
 });
