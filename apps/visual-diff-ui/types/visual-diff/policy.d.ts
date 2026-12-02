@@ -69,6 +69,10 @@ declare module '@gate/visual-diff/policy' {
    *  why a card in either tier has no mobile rows and never could. */
   export const TIER_VIEWPORTS: Readonly<Record<Tier, readonly ViewportName[]>>;
 
+  /** The language subtags a story listed for the locale axis is captured in. A
+   *  served repository's policy may list more than this one's (D9). */
+  export const LOCALES: readonly string[];
+
   /** The one host baselines may be captured on, and the `BASELINE_ENV.json`
    *  fields a run has to match before its shots are comparable to them. */
   export const HOST: {

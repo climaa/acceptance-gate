@@ -33,6 +33,9 @@ export interface DockerEnv {
  *  the checkout is a trap that springs the first time it does not. */
 export const REPO_MOUNT = '/repo';
 export const DATA_MOUNT = '/data';
+/** The console's own `scripts/`, read-only: the capture script is the console's,
+ *  never the served repository's copy (D14), so it rides in on its own mount. */
+export const CONSOLE_MOUNT = '/console';
 
 /** How long the daemon has to answer before this console calls it down. A
  *  stopped Docker Desktop fails fast; a starting one can hang, and the panel
@@ -68,8 +71,8 @@ export function dockerAvailable(env: DockerEnv = process.env): boolean {
 }
 
 /**
- * The argv that runs `command` inside the pinned image, with the checkout and
- * the data directory mounted.
+ * The argv that runs `command` inside the pinned image, with the checkout, the
+ * data directory and the console's scripts mounted.
  *
  * Returned as an array and never as a string: a repo path with a space in it is
  * a shell-quoting bug waiting to happen, and `spawn` without a shell cannot have
@@ -78,6 +81,7 @@ export function dockerAvailable(env: DockerEnv = process.env): boolean {
 export function containerArgv(
   repoRoot: string,
   dataDir: string,
+  consoleScripts: string,
   command: readonly string[],
 ): string[] {
   return [
@@ -88,6 +92,8 @@ export function containerArgv(
     `${repoRoot}:${REPO_MOUNT}`,
     '-v',
     `${dataDir}:${DATA_MOUNT}`,
+    '-v',
+    `${consoleScripts}:${CONSOLE_MOUNT}:ro`,
     '-w',
     REPO_MOUNT,
     '-e',

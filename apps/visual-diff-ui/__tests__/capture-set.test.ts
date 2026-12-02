@@ -7,12 +7,16 @@ import { Readable } from 'node:stream';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import * as ownLedger from '@gate/visual-diff/ledger';
 import {
   buildSet,
+  confineWrites,
   filtersOf,
   isDirty,
   ledgerOutputs,
+  loadDiffer,
   parseArgs,
+  requiredArgs,
 } from '../scripts/capture-set.mjs';
 import { SetsFileSchema } from '../lib/summary';
 
@@ -124,12 +128,13 @@ describe('the argv the runner emits, read by the parser that receives it', () =>
     expect(parseArgs(argv).label).toBe('main-2026-08-17');
   });
 
-  it('names a root and a data directory the script can resolve', async () => {
+  it('names a root, a differ and a data directory the script can resolve', async () => {
     const args = parseArgs(await argvFromRunner({ mode: 'capture', label: 'a-set' }));
 
-    // The script refuses without all three, so this is the shape of "runnable"
-    // rather than three separate facts.
+    // The script refuses without all four, so this is the shape of "runnable"
+    // rather than four separate facts.
     expect(typeof args.root).toBe('string');
+    expect(typeof args.differ).toBe('string');
     expect(typeof args['data-dir']).toBe('string');
     expect(typeof args.label).toBe('string');
   });
@@ -267,7 +272,7 @@ describe('the main() guard', () => {
 
     // No argv, so it stops at its own usage check — which it only reaches by
     // having run at all.
-    expect(run.stdout).toContain('needs --root, --data-dir and --label');
+    expect(run.stdout).toContain('needs --root, --differ, --data-dir and --label');
     expect(run.status).toBe(2);
   });
 
@@ -286,7 +291,7 @@ describe('the main() guard', () => {
 
     const run = runScript(path.join(link, path.basename(SCRIPT)));
 
-    expect(run.stdout).toContain('needs --root, --data-dir and --label');
+    expect(run.stdout).toContain('needs --root, --differ, --data-dir and --label');
     expect(run.status).toBe(2);
   });
 
@@ -316,10 +321,13 @@ describe('importing the script', () => {
 
     expect(Object.keys(exported).sort()).toEqual([
       'buildSet',
+      'confineWrites',
       'filtersOf',
       'isDirty',
       'ledgerOutputs',
+      'loadDiffer',
       'parseArgs',
+      'requiredArgs',
     ]);
   });
 
@@ -327,6 +335,133 @@ describe('importing the script', () => {
     // The capture writes into `<dataDir>/sets/`; importing it must not have
     // created one anywhere near this repo.
     expect(fs.existsSync(path.join(REPO_ROOT, 'sets'))).toBe(false);
+  });
+});
+
+describe('requiredArgs', () => {
+  const full = [
+    '--root',
+    'r',
+    '--differ',
+    'r/d',
+    '--data-dir',
+    'data',
+    '--label',
+    'a-set',
+  ];
+
+  it('resolves the three directories and keeps the label', () => {
+    expect(requiredArgs(parseArgs(full))).toEqual({
+      rootDir: path.resolve('r'),
+      differDir: path.resolve('r/d'),
+      dataDir: path.resolve('data'),
+      label: 'a-set',
+    });
+  });
+
+  // `--differ` is the one a capture of a served repository cannot guess: without
+  // it the script would have no differ to import, and none is assumed.
+  it.each(['--root', '--differ', '--data-dir', '--label'])(
+    'is null without %s',
+    (flag) => {
+      const at = full.indexOf(flag);
+      const argv = [...full.slice(0, at), ...full.slice(at + 2)];
+
+      expect(requiredArgs(parseArgs(argv))).toBeNull();
+    },
+  );
+
+  it('is null for a flag given as a bare switch', () => {
+    expect(requiredArgs(parseArgs([...full.slice(0, -1), '--dirty']))).toBeNull();
+  });
+});
+
+describe('the differ the script runs (D8 (c))', () => {
+  /** A differ whose two modules answer who they are, under its own `exports`. */
+  function stubDiffer(): string {
+    const dir = makeDataDir();
+    fs.mkdirSync(path.join(dir, 'lib'));
+    fs.writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        exports: { './commands': './lib/c.mjs', './ledger': './lib/l.mjs' },
+      }),
+    );
+    fs.writeFileSync(path.join(dir, 'lib', 'c.mjs'), "export const whose = 'child';\n");
+    fs.writeFileSync(path.join(dir, 'lib', 'l.mjs'), "export const whose = 'child';\n");
+
+    return dir;
+  }
+
+  it('imports commands and ledger from the named differ, by its exports', async () => {
+    const { commands, ledger } = await loadDiffer(stubDiffer());
+
+    expect((commands as unknown as { whose: string }).whose).toBe('child');
+    expect((ledger as unknown as { whose: string }).whose).toBe('child');
+  });
+});
+
+describe('the writes check makes (FR-V4)', () => {
+  /** `fs` as the differ's `defaultDeps` hands it over, recording every call. */
+  function recordingFs() {
+    const calls: [string, string][] = [];
+    const fake = {
+      readFile: async (file: string) => {
+        calls.push(['readFile', file]);
+        return '';
+      },
+      writeFile: async (file: string, _data: string | Uint8Array) => {
+        calls.push(['writeFile', file]);
+      },
+      mkdir: async (dir: string, _options: { recursive: true }) => {
+        calls.push(['mkdir', dir]);
+      },
+      rm: async (file: string, _options: { recursive: true }) => {
+        calls.push(['rm', file]);
+      },
+    };
+
+    return { calls, fake };
+  }
+
+  const root = '/trees/pension-imss';
+  const artifacts = '/data/pension-imss/visual-diff/artifacts';
+
+  it('moves every write under the served root into the data directory', async () => {
+    const { calls, fake } = recordingFs();
+    const confined = confineWrites(fake, root, artifacts);
+
+    await confined.mkdir(`${root}/packages/visual-diff/.visual-diff/diffs`, {
+      recursive: true,
+    });
+    await confined.writeFile(
+      `${root}/packages/visual-diff/.visual-diff/summary.json`,
+      '{}',
+    );
+    await confined.rm(`${root}/packages/visual-diff/.visual-diff`, { recursive: true });
+
+    expect(calls).toEqual([
+      ['mkdir', `${artifacts}/packages/visual-diff/.visual-diff/diffs`],
+      ['writeFile', `${artifacts}/packages/visual-diff/.visual-diff/summary.json`],
+      ['rm', `${artifacts}/packages/visual-diff/.visual-diff`],
+    ]);
+  });
+
+  it('leaves reads, and writes already outside the root, where they are', async () => {
+    const { calls, fake } = recordingFs();
+    const confined = confineWrites(fake, root, artifacts);
+
+    await confined.readFile(
+      `${root}/packages/visual-diff/__baselines__/BASELINE_ENV.json`,
+    );
+    await confined.writeFile('/data/pension-imss/visual-diff/sets/a/x.png', '');
+    await confined.writeFile(`${root}-sibling/file`, '');
+
+    expect(calls).toEqual([
+      ['readFile', `${root}/packages/visual-diff/__baselines__/BASELINE_ENV.json`],
+      ['writeFile', '/data/pension-imss/visual-diff/sets/a/x.png'],
+      ['writeFile', `${root}-sibling/file`],
+    ]);
   });
 });
 
@@ -374,7 +509,7 @@ describe('the ledgers a capture writes beside its shots', () => {
       shot('dark'),
     ];
 
-    const { files } = ledgerOutputs(captures);
+    const { files } = ledgerOutputs(captures, ownLedger);
 
     expect(files.map((file) => file.name)).toEqual([
       'organisms__desktop__light__organisms-dialog--open.ledger.json',
@@ -392,7 +527,7 @@ describe('the ledgers a capture writes beside its shots', () => {
       });
     const captures = [empty('light'), empty('dark')];
 
-    const { files, warnings } = ledgerOutputs(captures);
+    const { files, warnings } = ledgerOutputs(captures, ownLedger);
 
     expect({ files: files.map((file) => file.name), warnings }).toEqual({
       files: [
@@ -408,7 +543,7 @@ describe('the ledgers a capture writes beside its shots', () => {
       shot('light', { ledger: null, ledgerWarning: 'token ledger not recorded: x' }),
     ];
 
-    const { warnings } = ledgerOutputs(captures);
+    const { warnings } = ledgerOutputs(captures, ownLedger);
 
     expect(warnings).toEqual([
       'organisms__desktop__light__organisms-dialog--open: token ledger not recorded: x',
@@ -425,7 +560,7 @@ describe('the ledgers a capture writes beside its shots', () => {
       }),
     ];
 
-    const { files, warnings } = ledgerOutputs(captures);
+    const { files, warnings } = ledgerOutputs(captures, ownLedger);
 
     expect({ files: files.length, warnings }).toEqual({
       files: 2,

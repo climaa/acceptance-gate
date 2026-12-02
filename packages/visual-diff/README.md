@@ -194,6 +194,35 @@ git checkout -- packages/visual-diff/__baselines__/
 git clean -fd packages/visual-diff/__baselines__/
 ```
 
+### The console's captures, and a served repository's
+
+The console (`apps/visual-diff-ui`) captures with its own script,
+`apps/visual-diff-ui/scripts/capture-set.mjs`. It is the console's, not this
+package's, and it is never read from a served repository: a console serving another
+checkout (`VISUAL_DIFF_SERVED_ROOT`) runs this repository's copy of the script against
+that checkout's differ. In the pinned container the script rides in on its own
+read-only mount, `/console`, beside the checkout at `/repo` and the data directory at
+`/data`.
+
+**Whose policy reads a served repository's sets: the served repository's, everywhere.**
+The script is handed `--differ <dir>`, the directory the served repository's
+`visual-diff.config.json` names, and imports `commands` and `ledger` from it by path, so
+the capture runs that differ's policy, its capture and its ledger. A compare in the
+console loads `policy`, `compare`, `ledger`, `artifacts` and `capture` from the same
+directory at request time (`apps/visual-diff-ui/lib/differ.ts`), and the console's
+build aliases `@gate/visual-diff/policy` to that differ's `policy.mjs`
+(`apps/visual-diff-ui/scripts/served-differ.mjs`), so every key, tier and locale the
+pages read is that repository's too. Its sets are never parsed, paired or compared
+under this package's policy: a child that lists a locale this one does not keeps those
+shots. With no repository named, the console runs this package, as it always has.
+
+A served worktree is read, never written. The Storybook build is the one output a
+capture leaves there, and it is ignored. The artifacts `check` writes under the root
+(`summary.json`, `summary.md`, `diffs/`) go to `<data dir>/artifacts/` instead, and the
+sets, reports and jobs live in the data directory as they always have. With
+`VISUAL_DIFF_LOCK_DIR` set, a capture holds `<lock dir>/<repo>.lock`, the morning sync's
+lock, for the build and the capture, and is refused while a live process holds it.
+
 ### The host guard
 
 `check` reads `__baselines__/BASELINE_ENV.json` and compares `platform`/`arch`/`image`/

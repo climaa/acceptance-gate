@@ -9,6 +9,7 @@ import { z } from 'zod';
  * well would be the drift this app has no other mechanism against.
  */
 import type { StoryComponent, StoryTier } from './api-contract';
+import { STORYBOOK_BUILDS } from './served-config';
 import { servedRepo } from './served-repo';
 
 /**
@@ -26,8 +27,12 @@ import { servedRepo } from './served-repo';
  * answer for a deployment.
  */
 
-/** Where `check` serves the corpus from, the first of `policy.PATHS.storybookStatics`. */
-const INDEX = path.join('apps', 'storybook', 'storybook-static', 'index.json');
+/** Where `check` serves the corpus from: the first Storybook build the served
+ *  repository's `visual-diff.config.json` lists, as the first of its differ's
+ *  `policy.PATHS.storybookStatics` is. None listed, nothing to read. */
+const INDEX: string | null = STORYBOOK_BUILDS[0]
+  ? path.join(STORYBOOK_BUILDS[0].static, 'index.json')
+  : null;
 
 /** Only the four fields this module reads, so a Storybook that adds a fifth is
  *  not a parse failure. `type` separates stories from the docs pages beside
@@ -66,7 +71,7 @@ const byName = (left: StoryComponent, right: StoryComponent) =>
  * reviewer an empty list as if the corpus were empty.
  */
 export function readStories(root: string | null = servedRepo().root): StoryTier[] {
-  if (!root) return [];
+  if (!root || !INDEX) return [];
 
   let raw: string;
   try {

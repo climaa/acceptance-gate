@@ -3,24 +3,22 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as readline from 'node:readline';
 import type { Readable } from 'node:stream';
-import { buildSummary } from '@gate/visual-diff/artifacts';
-import { pngSize } from '@gate/visual-diff/capture';
-import { type CaptureShot, type Comparison, compareAll } from '@gate/visual-diff/compare';
-import {
-  type Ledger,
-  pairLedgers,
-  serializeLedgerReport,
-} from '@gate/visual-diff/ledger';
-import { EXIT, HOST, LEDGER, parseVariantKey } from '@gate/visual-diff/policy';
+import type { CaptureShot, Comparison } from '@gate/visual-diff/compare';
+import type { Ledger } from '@gate/visual-diff/ledger';
+import * as ownPolicy from '@gate/visual-diff/policy';
+import { EXIT, HOST } from '@gate/visual-diff/policy';
 import { BASELINE_ENV, CANONICAL_LABEL } from './baselines';
-import { DATA_MOUNT, REPO_MOUNT, containerArgv } from './docker';
+import { LOCK_DIR_ENV, acquireWorktreeLock } from './capture-lock';
+import { type Differ, differFor } from './differ';
+import { CONSOLE_MOUNT, DATA_MOUNT, REPO_MOUNT, containerArgv } from './docker';
 import { type Checkout, describeCheckout } from './git';
+import { STORYBOOK_BUILDS } from './served-config';
 import { servedRepo } from './served-repo';
 import { type HostEnv, hostFingerprint, hostMatches } from './host';
 import { type JobOutcome, freeLabel } from './jobs';
 import type { JobRequest } from './job-contract';
 import { ledgerReportPath, reportDir, setDir } from './paths';
-import { NO_CHECKOUT, STORYBOOK_FAILED } from './refusals';
+import { NO_CHECKOUT, NO_STORYBOOK, STORYBOOK_FAILED, WORKTREE_LOCKED } from './refusals';
 import { type Summary, SummarySchema } from './summary';
 
 /**
@@ -82,7 +80,11 @@ export interface ReadSet {
 
 /** The variant key a file name carries, and which kind of file it is — or null for
  *  a name that is neither a shot nor a ledger of a cell in the matrix. */
-function keyOf(name: string): { key: string; kind: 'shot' | 'ledger' } | null {
+function keyOf(
+  name: string,
+  policy: Policy,
+): { key: string; kind: 'shot' | 'ledger' } | null {
+  const { LEDGER, parseVariantKey } = policy;
   const [kind, suffix] = name.endsWith(LEDGER.fileSuffix)
     ? (['ledger', LEDGER.fileSuffix] as const)
     : (['shot', PNG] as const);
@@ -92,10 +94,16 @@ function keyOf(name: string): { key: string; kind: 'shot' | 'ledger' } | null {
   return parseVariantKey(key) ? { key, kind } : null;
 }
 
+/** The policy a set is read under: the served repository's, through `differFor`,
+ *  so a key only the served repository can mint — a locale the console's own
+ *  policy does not list — is a shot, not an ignored file (D9). */
+type Policy = Pick<Differ['policy'], 'LEDGER' | 'parseVariantKey'>;
+
 export function readSet(
   dataDir: string,
   label: string,
   log: (message: string) => void,
+  policy: Policy = ownPolicy,
 ): ReadSet {
   const dir = shotsDir(dataDir, label);
 
@@ -116,7 +124,7 @@ export function readSet(
     // supposed to be there.
     if (name === BASELINE_ENV) continue;
 
-    const file = keyOf(name);
+    const file = keyOf(name, policy);
     if (!file) {
       ignored.push(name);
       continue;
@@ -137,11 +145,14 @@ export function readSet(
 
 /** A set's shots as capture results. Dimensions are read out of the PNG header
  *  rather than recorded anywhere: the bytes are what a later run compares. */
-function asCaptures(shots: ReadonlyMap<string, Uint8Array>): CaptureShot[] {
+function asCaptures(
+  shots: ReadonlyMap<string, Uint8Array>,
+  differ: Differ,
+): CaptureShot[] {
   return [...shots].map(([key, bytes]) => {
     // Every key in the map parsed on the way in.
-    const variant = parseVariantKey(key)!;
-    const size = pngSize(bytes);
+    const variant = differ.policy.parseVariantKey(key)!;
+    const size = differ.capture.pngSize(bytes);
 
     return {
       key,
@@ -209,6 +220,7 @@ function ledgerReport(
   key: string,
   before: ReadonlyMap<string, string>,
   after: ReadonlyMap<string, string>,
+  { pairLedgers, serializeLedgerReport }: Differ['ledger'],
 ): string {
   const read = (text: string | undefined) =>
     text === undefined ? null : (JSON.parse(text) as Ledger);
@@ -243,19 +255,23 @@ function ledgerReport(
  */
 function writeLedgerReports(
   dir: string,
-  before: ReadonlyMap<string, string>,
-  after: ReadonlyMap<string, string>,
+  sides: { before: ReadonlyMap<string, string>; after: ReadonlyMap<string, string> },
   log: (message: string) => void,
+  differ: Differ,
 ): void {
+  const { before, after } = sides;
   const keys = [...new Set([...before.keys(), ...after.keys()])].sort();
   if (keys.length === 0) return;
 
-  fs.mkdirSync(path.join(dir, LEDGER.reportDir), { recursive: true });
+  fs.mkdirSync(path.join(dir, differ.policy.LEDGER.reportDir), { recursive: true });
 
   let written = 0;
   for (const key of keys) {
     try {
-      fs.writeFileSync(ledgerReportPath(dir, key), ledgerReport(key, before, after));
+      fs.writeFileSync(
+        ledgerReportPath(dir, key),
+        ledgerReport(key, before, after, differ.ledger),
+      );
       written += 1;
     } catch (cause) {
       log(`could not pair the token ledgers for ${key}: ${String(cause)}`);
@@ -282,17 +298,26 @@ export async function compareSets(
   const { baseline, candidate } = request;
   const reportId = `${baseline}__${candidate}`;
 
-  const before = readSet(dataDir, baseline, log);
-  const after = readSet(dataDir, candidate, log);
+  // The served repository's differ, policy and all: its sets are read, compared and
+  // paired under its own rules, never the console's (D9, FR-V3).
+  const differ = await differFor();
+  const before = readSet(dataDir, baseline, log, differ.policy);
+  const after = readSet(dataDir, candidate, log, differ.policy);
   const { shots: baselines } = before;
   const { shots: candidates } = after;
   log(`comparing ${candidates.size} shot(s) against ${baselines.size} baseline(s)`);
 
-  const rows = compareAll({ captures: asCaptures(candidates), baselines, env: {} });
+  const rows = differ.compare.compareAll({
+    captures: asCaptures(candidates, differ),
+    baselines,
+    env: {},
+  });
   // Parsed rather than trusted, and parsed HERE: what this writes is what the
   // console will read back through the same schema, so a producer change lands
   // as a failure at the write rather than three screens deep at the read.
-  const summary = SummarySchema.parse(buildSummary(rows, summaryEnv(env)));
+  const summary = SummarySchema.parse(
+    differ.artifacts.buildSummary(rows, summaryEnv(env)),
+  );
 
   const dir = reportDir(dataDir, reportId);
   fs.mkdirSync(dir, { recursive: true });
@@ -301,7 +326,7 @@ export async function compareSets(
   log(`wrote reports/${reportId}/summary.json — ${summary.variants.length} to review`);
   // After the report, never before it: the summary is the comparison's answer, and a
   // ledger that would not pair must not be why it is missing.
-  writeLedgerReports(dir, before.ledgers, after.ledgers, log);
+  writeLedgerReports(dir, { before: before.ledgers, after: after.ledgers }, log, differ);
 
   return { exitCode: summary.exitCode, reportId };
 }
@@ -314,14 +339,11 @@ function refuse(log: (message: string) => void, reason: string): JobOutcome {
   return { exitCode: EXIT.broken, reportId: null };
 }
 
-/** The script that does the capture, relative to the checkout — the same path
- *  inside the container, because the checkout is mounted at its root. */
-const CAPTURE_SET = 'apps/visual-diff-ui/scripts/capture-set.mjs';
-
-/** The Storybook build `check` serves. Built on the host before the container
- *  starts: static output is not platform-dependent, and building it inside a
- *  container with no package manager would be a second problem. */
-const STORYBOOK_BUILD = ['--filter', '@gate/storybook', 'build'];
+/** The script that does the capture: the console's own (D14), in its `scripts/`,
+ *  whichever repository is served. Never joined to the served root — a child's
+ *  copy, if it has one, is not what this console runs. */
+const CAPTURE_SET = 'capture-set.mjs';
+const CONSOLE_SCRIPTS = 'scripts';
 
 /** How much of a quiet process's output a failure is worth. A Vite build that
  *  went wrong says so near the end; the two thousand asset lines above it are
@@ -396,20 +418,36 @@ function run(
  * container itself and the reviewer watches the log. On the pinned image there
  * is nothing to wrap: the capture runs directly.
  */
+interface CaptureTarget {
+  /** The served repository's root, and its differ — absolute, on the host. */
+  rootDir: string;
+  differDir: string;
+  dataDir: string;
+  /** The console's own directory, whose `scripts/` holds the capture script. */
+  consoleDir: string;
+}
+
 function captureArgv(
-  rootDir: string,
-  dataDir: string,
+  target: CaptureTarget,
   label: string,
   filter: readonly string[] | undefined,
   root: Checkout | null,
 ): { command: string; args: string[]; inContainer: boolean } {
+  const { rootDir, differDir, dataDir, consoleDir } = target;
   const inContainer = !hostMatches();
   const at = (dir: string) => (inContainer ? dir : undefined);
+  const scripts = path.join(consoleDir, CONSOLE_SCRIPTS);
 
   const script = [
-    inContainer ? `${REPO_MOUNT}/${CAPTURE_SET}` : path.join(rootDir, CAPTURE_SET),
+    inContainer ? `${CONSOLE_MOUNT}/${CAPTURE_SET}` : path.join(scripts, CAPTURE_SET),
     '--root',
     at(REPO_MOUNT) ?? rootDir,
+    // The served repository's differ, which the script imports by path: its
+    // policy, its capture, its ledger (D8 (c), FR-V3). Inside the container the
+    // checkout is mounted at its root, so the differ is the same path under it.
+    '--differ',
+    at(`${REPO_MOUNT}/${path.relative(rootDir, differDir).split(path.sep).join('/')}`) ??
+      differDir,
     '--data-dir',
     at(DATA_MOUNT) ?? dataDir,
     '--label',
@@ -431,7 +469,7 @@ function captureArgv(
   return inContainer
     ? {
         command: 'docker',
-        args: containerArgv(rootDir, dataDir, ['node', ...script]),
+        args: containerArgv(rootDir, dataDir, scripts, ['node', ...script]),
         inContainer,
       }
     : { command: process.execPath, args: script, inContainer };
@@ -460,6 +498,11 @@ function captureArgv(
  * directly when the console is already on the pinned image — so there is no
  * second code path that only the container takes.
  *
+ * The script is the CONSOLE's, off its own working directory, and the differ it
+ * runs is the SERVED repository's, named by `--differ` (D8 (c), D14): a child is
+ * captured under its own policy by this console's script, and nothing in the
+ * child's worktree but its Storybook build is written (FR-V4).
+ *
  * **The e2e acceptance worlds never run this** — their jobs are compare-only
  * over pre-seeded shot trees. `features/local/accept-loop.feature` does, against
  * whatever the machine running it has.
@@ -470,9 +513,50 @@ export async function runCheck(
   log: (message: string) => void,
   cwd: string = process.cwd(),
 ): Promise<JobOutcome> {
-  const rootDir = servedRepo(process.env, cwd).root;
-  if (!rootDir) return refuse(log, NO_CHECKOUT);
+  const repo = servedRepo(process.env, cwd);
+  const { root: rootDir, differDir } = repo;
+  if (!rootDir || !differDir) return refuse(log, NO_CHECKOUT);
+  if (STORYBOOK_BUILDS.length === 0) return refuse(log, NO_STORYBOOK);
 
+  // The morning sync's lock on this worktree, held for the build and the capture
+  // both: a reset under either would capture a tree that is neither commit (D12).
+  const lockDir = process.env[LOCK_DIR_ENV];
+  // Named after the worktree's directory, as the morning script names it:
+  // `$TREES/<repo>` is locked as `$LOCKS/<repo>.lock`.
+  const lock = lockDir ? acquireWorktreeLock(lockDir, path.basename(rootDir)) : null;
+  if (lockDir && !lock) return refuse(log, WORKTREE_LOCKED);
+
+  try {
+    return await buildAndCapture(
+      { rootDir, differDir, dataDir, consoleDir: cwd },
+      request,
+      log,
+    );
+  } finally {
+    lock?.release();
+  }
+}
+
+/** One `pnpm --filter <filter> build` per Storybook the served repository lists,
+ *  in its root, stopping at the first that fails. */
+async function buildStorybooks(
+  rootDir: string,
+  log: (message: string) => void,
+): Promise<number> {
+  for (const { filter } of STORYBOOK_BUILDS) {
+    const built = await run('pnpm', ['--filter', filter, 'build'], rootDir, log, true);
+    if (built !== 0) return built;
+  }
+
+  return 0;
+}
+
+async function buildAndCapture(
+  target: CaptureTarget,
+  request: Extract<JobRequest, { mode: 'capture' }>,
+  log: (message: string) => void,
+): Promise<JobOutcome> {
+  const { rootDir, dataDir } = target;
   const label = freeLabel(dataDir, request.label);
   if (label !== request.label) {
     log(`${request.label} is already captured — this run is ${label}`);
@@ -481,14 +565,13 @@ export async function runCheck(
   // Built every run rather than when it looks stale: "looks stale" is a mtime
   // comparison against every story file, and a capture of a build that is one
   // commit behind is a report about code nobody is looking at. Turborepo makes a
-  // no-op build cheap.
+  // no-op build cheap. Build output is the one thing a capture leaves in the
+  // served worktree: it is ignored there, and the morning sync keeps it (FR-V4).
   log('building storybook');
-  const built = await run('pnpm', STORYBOOK_BUILD, rootDir, log, true);
-  if (built !== 0) return refuse(log, STORYBOOK_FAILED);
+  if ((await buildStorybooks(rootDir, log)) !== 0) return refuse(log, STORYBOOK_FAILED);
 
   const { command, args, inContainer } = captureArgv(
-    rootDir,
-    dataDir,
+    target,
     label,
     request.filter,
     describeCheckout(rootDir),

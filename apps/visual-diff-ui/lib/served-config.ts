@@ -13,6 +13,8 @@
 export type Board = string & { readonly __brand: 'Board' };
 
 interface ServedConfig {
+  differ: string;
+  storybooks: readonly { filter: string; static: string }[];
   tierBoards: Readonly<Record<string, string>>;
   boards: readonly { stem: string; label: string }[];
 }
@@ -60,3 +62,13 @@ export const boardLabel = (board: Board): string => LABELS.get(board) ?? board;
 /** The stem a tier's tiles are drawn on, or undefined for a tier the config does
  *  not map. A paged board is still that stem (`<stem>-1`, `<stem>-2`, …). */
 export const tierStem = (tier: string): string | undefined => config.tierBoards[tier];
+
+/** Where the served repository's differ is, relative to its root. Found by path,
+ *  never by package name: a child's differ is `@pension/visual-diff`,
+ *  `@grm/visual-diff`… (scripts/served-differ.mjs). */
+export const DIFFER_DIR: string = config.differ;
+
+/** The Storybooks a capture builds, each by its workspace filter, and where each
+ *  build lands, relative to the root. Empty for a repository with none to capture. */
+export const STORYBOOK_BUILDS: readonly { filter: string; static: string }[] =
+  config.storybooks;

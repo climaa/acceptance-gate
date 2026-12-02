@@ -2,7 +2,13 @@
 // `**/*.ts` include means tsc typechecks this file.
 import { HOST } from '@gate/visual-diff/policy';
 import { describe, expect, it } from 'vitest';
-import { DATA_MOUNT, REPO_MOUNT, containerArgv, dockerAvailable } from '../lib/docker';
+import {
+  CONSOLE_MOUNT,
+  DATA_MOUNT,
+  REPO_MOUNT,
+  containerArgv,
+  dockerAvailable,
+} from '../lib/docker';
 
 /**
  * The container this console starts on a reviewer's behalf.
@@ -13,7 +19,10 @@ import { DATA_MOUNT, REPO_MOUNT, containerArgv, dockerAvailable } from '../lib/d
  * silently loses one of them fails minutes later inside Chromium.
  */
 
-const argv = containerArgv('/repo path', '/data path', ['node', 'thing.mjs']);
+const argv = containerArgv('/repo path', '/data path', '/console path/scripts', [
+  'node',
+  'thing.mjs',
+]);
 
 describe('containerArgv', () => {
   it('runs the image policy pins', () => {
@@ -49,6 +58,13 @@ describe('containerArgv', () => {
   // here; through a shell it would be two.
   it('keeps a path with a space in it as one argument', () => {
     expect(argv).toContain('/repo path:/repo');
+  });
+
+  // The capture script is the console's own (D14), never the served repository's
+  // copy, so it arrives on a mount of its own — read-only, because nothing a
+  // capture does has any business writing into the console.
+  it('mounts the console scripts read-only', () => {
+    expect(argv).toContain(`/console path/scripts:${CONSOLE_MOUNT}:ro`);
   });
 
   it('ends with the command it was asked to run', () => {
