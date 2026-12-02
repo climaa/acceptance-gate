@@ -1,0 +1,105 @@
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+// Imported explicitly rather than relying on `globals: true` — tsconfig's
+// `**/*.ts` include means tsc typechecks this file.
+import { afterAll, describe, expect, it } from 'vitest';
+import { readLook } from '../lib/look';
+
+/**
+ * The served repository's look (PLAN D21): its `fonts.css` and `tokens.css`,
+ * read from the served checkout and worn over the console's own.
+ */
+
+const temporaryDirs: string[] = [];
+
+afterAll(() => {
+  for (const dir of temporaryDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+/** A checkout (the workspace marker) holding `files`, paths relative to its root. */
+function checkout(files: Record<string, string | Buffer>): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-look-'));
+  temporaryDirs.push(root);
+  fs.writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages: []\n');
+  for (const [relative, content] of Object.entries(files)) {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  }
+  return root;
+}
+
+const FACE = Buffer.from('wOF2 face bytes');
+const UI = 'packages/ui/src';
+
+describe('readLook', () => {
+  it('serves the fonts, then the tokens, with each face inlined', () => {
+    const root = checkout({
+      [`${UI}/fonts.css`]:
+        "@font-face { font-family: Plex; src: url('./fonts/plex.woff2'); }",
+      [`${UI}/fonts/plex.woff2`]: FACE,
+      [`${UI}/tokens.css`]: ':root { --color-accent: teal; }',
+    });
+
+    const look = readLook({ root, named: true });
+
+    expect(look).toContain(`url('data:font/woff2;base64,${FACE.toString('base64')}')`);
+    expect(look).toContain('--color-accent: teal');
+    expect(look!.indexOf('@font-face')).toBeLessThan(look!.indexOf('--color-accent'));
+  });
+
+  it('reads the tokens from packages/tokens when the design system keeps them there', () => {
+    const root = checkout({
+      'packages/tokens/tokens.css': ':root { --color-accent: coral; }',
+    });
+
+    const look = readLook({ root, named: true });
+
+    expect(look).toBe(':root { --color-accent: coral; }');
+  });
+
+  // NFR2: a console serving itself wears nothing on top of its own sheets.
+  it('wears nothing when no repository is named', () => {
+    const root = checkout({ [`${UI}/tokens.css`]: ':root { --color-accent: teal; }' });
+
+    const look = readLook({ root, named: false });
+
+    expect(look).toBeNull();
+  });
+
+  it('wears nothing for a named directory that is not a checkout', () => {
+    const look = readLook({ root: null, named: true });
+
+    expect(look).toBeNull();
+  });
+
+  it('wears nothing for a checkout with neither sheet', () => {
+    const root = checkout({});
+
+    const look = readLook({ root, named: true });
+
+    expect(look).toBeNull();
+  });
+
+  it('refuses a face served from anywhere but beside the sheet', () => {
+    const root = checkout({
+      [`${UI}/fonts.css`]: "@font-face { src: url('https://cdn.example/plex.woff2'); }",
+    });
+
+    const read = () => readLook({ root, named: true });
+
+    expect(read).toThrow(/names https:\/\/cdn\.example\/plex\.woff2/);
+  });
+
+  it('refuses a face outside the sheet directory', () => {
+    const root = checkout({
+      [`${UI}/fonts.css`]: "@font-face { src: url('../../../secret.woff2'); }",
+      'secret.woff2': FACE,
+    });
+
+    const read = () => readLook({ root, named: true });
+
+    expect(read).toThrow(/names \.\.\/\.\.\/\.\.\/secret\.woff2/);
+  });
+});

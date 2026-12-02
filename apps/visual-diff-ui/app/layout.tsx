@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ConsoleFrame, SampleBanner } from '@/components/ConsoleChrome';
 import { resolveDataDir } from '@/lib/data';
+import { loadLook } from '@/lib/look';
+import { servedRepo } from '@/lib/served-repo';
 import {
   APP_DESCRIPTION,
   SITE_OPEN_GRAPH,
@@ -62,7 +64,10 @@ async function SampleNotice() {
   return isSample ? <SampleBanner /> : null;
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { root, named } = servedRepo();
+  const look = await loadLook(root, named);
+
   return (
     // The script below sets `data-theme` on this element before React sees the
     // document, so the server's markup and the hydrated DOM disagree by design.
@@ -91,6 +96,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             crossOrigin="anonymous"
           />
         ))}
+        {/* The served repository's look (PLAN D21, lib/look.ts), after the
+            console's own: React hoists the imported stylesheet above every
+            element a layout renders, so this <style> wins wherever both define
+            a property. Absent unless VISUAL_DIFF_SERVED_ROOT names a repository:
+            the build never sets it. */}
+        {look !== null && <style dangerouslySetInnerHTML={{ __html: look }} />}
       </head>
       <body>
         <ConsoleFrame
