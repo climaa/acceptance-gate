@@ -119,6 +119,7 @@ describe('readSets', () => {
     const { sets } = await readSets(FIXTURES_DIR);
 
     expect(sets.map((set) => set.label)).toEqual([
+      'demo-2026-12-02',
       'main-2026-10-13',
       'main-2026-09-17',
       'main-2026-08-30',
