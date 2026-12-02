@@ -16,7 +16,10 @@
 }
 .ds-badge--accent {
   background: var(--color-accent-subtle);
-  color: var(--color-accent);
+  /* A served repository may give accent text on its tint a role of its own
+     (--color-accent-fg) when its accent falls under AA there; this sheet has
+     none and reads --color-accent. */
+  color: var(--color-accent-fg, var(--color-accent));
 }
 .ds-badge--success {
   background: var(--color-success-surface);
