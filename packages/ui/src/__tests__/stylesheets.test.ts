@@ -221,13 +221,15 @@ describe('looping animations', () => {
 });
 
 /**
- * Accent text on the accent tint reads `--color-accent-fg` first. This system
- * has no such role; a served repository's tokens.css may (mape-tournament's
- * accent falls under AA on its own tint), and the console wears that sheet over
- * these rules. A rule that paints accent text on the tint with `--color-accent`
- * alone ignores the served repository's text role and fails its contrast.
+ * Accent text on the accent tint reads `--color-accent-text` first. This system
+ * has no such role; a served repository's tokens.css may (mape-tournament's and
+ * trucutru's accents fall under AA on their own tints), and the console wears
+ * that sheet over these rules. A rule that paints accent text on the tint with
+ * `--color-accent` alone ignores the served repository's text role and fails its
+ * contrast. Never `--color-accent-fg`: torn's means the text on the solid accent
+ * (white), and read here it put white on torn's tint at 1.22:1 (owner, 2026-12-03).
  */
-const ACCENT_TEXT_ON_TINT = 'var(--color-accent-fg, var(--color-accent))';
+const ACCENT_TEXT_ON_TINT = 'var(--color-accent-text, var(--color-accent))';
 
 const accentTextOnTint = (): { sheet: string; selector: string; color: string }[] =>
   CASCADE_ORDER.flatMap((sheet) => {
@@ -250,11 +252,21 @@ describe('accent text on the accent tint', () => {
     expect(accentTextOnTint().length).toBeGreaterThan(0);
   });
 
-  it("reads a served repository's --color-accent-fg before --color-accent", () => {
+  it("reads a served repository's --color-accent-text before --color-accent", () => {
     const offenders = accentTextOnTint().filter(
       ({ color }) => color !== ACCENT_TEXT_ON_TINT,
     );
 
     expect(offenders).toEqual([]);
+  });
+
+  // Regression: torn's --color-accent-fg is the text on the solid accent, and
+  // read here it painted white on torn's tint (parent-serves step 9b).
+  it('never reads --color-accent-fg, which another repository means differently', () => {
+    const readers = CASCADE_ORDER.filter((sheet) =>
+      parseSheet(sheet).toString().includes('var(--color-accent-fg'),
+    );
+
+    expect(readers).toEqual([]);
   });
 });

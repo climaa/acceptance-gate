@@ -202,8 +202,9 @@ describe('the stylesheet asks each family only for a weight it has a face for', 
  * Accent text on the accent tint reads the served repository's text role first.
  * The console wears a served repository's tokens.css over these sheets (D21),
  * and a repository whose accent falls under AA on its own tint gives that text
- * `--color-accent-fg` (mape-tournament does). `--color-accent` alone there fails
- * its contrast; this repository has no such role and falls back to it.
+ * `--color-accent-text` (mape-tournament and trucutru do). `--color-accent` alone
+ * there fails its contrast; this repository has no such role and falls back to
+ * it. Never `--color-accent-fg`, which torn uses for text on the solid accent.
  */
 describe('accent text on the accent tint', () => {
   const rules = fs
@@ -230,10 +231,10 @@ describe('accent text on the accent tint', () => {
     expect(rules.length).toBeGreaterThan(0);
   });
 
-  it("reads a served repository's --color-accent-fg before --color-accent", () => {
+  it("reads a served repository's --color-accent-text before --color-accent", () => {
     expect(
       rules.filter(
-        ({ color }) => color !== 'var(--color-accent-fg, var(--color-accent))',
+        ({ color }) => color !== 'var(--color-accent-text, var(--color-accent))',
       ),
     ).toEqual([]);
   });
