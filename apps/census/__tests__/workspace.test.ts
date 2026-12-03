@@ -602,6 +602,8 @@ describe('the files table', () => {
         covered: 62,
         pct: '96.9%',
         tone: 'success',
+        maintainability: { value: '71.3', tone: 'success' },
+        crap: { value: '49.5', tone: 'danger' },
       },
       {
         path: 'organisms/Table/Table.tsx',
@@ -610,8 +612,38 @@ describe('the files table', () => {
         covered: 41,
         pct: '100%',
         tone: 'success',
+        maintainability: { value: '77.9', tone: 'success' },
+        crap: { value: '6', tone: 'success' },
       },
     ]);
+  });
+
+  it('tones Maintainability and CRAP as the icicle paints them', () => {
+    const rows = viewOf('ui').files!.rows;
+    const of = (path: string) => rows.find((r) => r.path === path)!;
+
+    expect(of('templates/sample/below-floor.ts').crap).toEqual({
+      value: '16.2',
+      tone: 'warning',
+    });
+    expect(of('templates/sample/no-test.ts').crap).toEqual({
+      value: '30.6',
+      tone: 'danger',
+    });
+  });
+
+  it('gives no figure where fallow recorded none for the file', () => {
+    const bare = withWorkspace('@gate/ui', (ws) => {
+      const code = ws.dimensions.code;
+      if (code.state !== 'measured') return ws;
+      const files = code.files.map(({ crap: _crap, maintainability: _mi, ...f }) => f);
+      return { ...ws, dimensions: { ...ws.dimensions, code: { ...code, files } } };
+    });
+
+    const row = viewOf('ui', bare).files!.rows[0];
+
+    expect(row?.maintainability).toBeNull();
+    expect(row?.crap).toBeNull();
   });
 
   it('shows every file under 100%, and folds the rest into one line', () => {
