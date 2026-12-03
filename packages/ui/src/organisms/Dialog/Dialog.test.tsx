@@ -1,6 +1,8 @@
 import { FULLPAGE_TAG } from '@gate/visual-diff/policy';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dialog, type DialogProps } from './Dialog';
@@ -115,6 +117,37 @@ describe('the portal', () => {
     // both being on screen at once.
     expect(within(main).getAllByRole('alert')).toHaveLength(1);
     expect(screen.getAllByRole('alert')).toHaveLength(2);
+  });
+
+  // #973. A consumer can restore an open dialog from the URL — the console's
+  // comparison page does — so the server sends a page whose dialog is open and
+  // renders it to nothing (Dialog.server.test.tsx). Hydration must accept that
+  // nothing: React claims a portal's children from the portal's container, so a
+  // surface that portals on hydration's own render finds no server node in
+  // <body> and React throws the page's tree away to render it again. `next dev`
+  // reports that as a hydration mismatch at the surface.
+  it('hydrates an open dialog over the server markup without a mismatch', () => {
+    const page = <main>{dialogWith()}</main>;
+    const host = document.createElement('div');
+    // The server's markup for the page: the dialog contributes nothing to it.
+    host.innerHTML = renderToString(<main />);
+    document.body.append(host);
+    const onRecoverableError = vi.fn();
+
+    let root: Root | undefined;
+
+    act(() => {
+      root = hydrateRoot(host, page, { onRecoverableError });
+    });
+
+    try {
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      // And still opens, in <body>: the surface arrives once hydration is done.
+      expect(dialogRoot()?.parentElement).toBe(document.body);
+    } finally {
+      act(() => root?.unmount());
+      host.remove();
+    }
   });
 });
 

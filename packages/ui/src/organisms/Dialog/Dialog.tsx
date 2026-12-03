@@ -1,6 +1,13 @@
 'use client';
 
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 export interface DialogProps {
@@ -56,6 +63,27 @@ const wrapTab = (surface: HTMLElement, event: KeyboardEvent) => {
   event.preventDefault();
   wrapTo.focus();
 };
+
+/** Nothing to subscribe to: whether a `document` exists never changes. */
+const subscribeToNothing = () => () => {};
+
+/**
+ * Whether this render may portal: `false` on the server and through hydration,
+ * `true` on every client render after it. Not `typeof document`, which is true on
+ * hydration's own render and so disagrees with the server's empty markup — React
+ * claims a portal's children from its container, finds no server node in
+ * `<body>`, and reports a mismatch at the surface (#973). The server snapshot is
+ * what hydration reads, and React re-renders with the client's once it is done,
+ * as a client render the portal is free to join. Outside hydration the client
+ * snapshot is read straight away, so a dialog opened by a click is in the
+ * document in that same commit.
+ */
+const useCanPortal = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
 
 /** Downward travel on the grabber, in CSS pixels, that reads as "dismiss". */
 const SWIPE_DISMISS_PX = 56;
@@ -133,6 +161,7 @@ function DialogSurface({
   // surface exists*, and a ref's mutation is not a dependency React can see.
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);
   const swipeToDismiss = useSwipeDismiss(onClose);
+  const canPortal = useCanPortal();
 
   // Focus in on open, back out on close. The opener is read at the moment the
   // surface appears and restored from the cleanup, so an unmount while open
@@ -249,10 +278,8 @@ function DialogSurface({
   // The guard is for the server, which has no `document` and no portal:
   // `react-dom/server` cannot render one at all. Reachable — a consumer can
   // restore an open dialog from the URL — so the dialog is client markup and the
-  // surface arrives on hydration. Safe as a hydration boundary precisely because
-  // a portal contributes nothing to the tree it is written in: there is no host
-  // node here for the server's HTML to disagree with.
-  if (typeof document === 'undefined') return null;
+  // surface arrives just after hydration, never during it: see useCanPortal.
+  if (!canPortal) return null;
 
   return createPortal(surfaceTree, document.body);
 }
