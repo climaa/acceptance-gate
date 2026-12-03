@@ -12,6 +12,7 @@ import { Giscus } from '../../pages/giscus';
 import { LinkPreviews, type Preview } from '../../pages/link-preview';
 import { PostPage } from '../../pages/post';
 import { ReportPage } from '../../pages/report';
+import { SetViewer } from '../../pages/set-viewer';
 import { ShotView } from '../../pages/shot-view';
 import { guardAnalytics } from '../../support/analytics-guard';
 
@@ -38,6 +39,9 @@ export interface ScenarioState {
   previews?: Preview[];
   /** The workspace a census scenario opened, read off the link it clicked. */
   workspaceName?: string;
+  /** Set by a step that opened a screenshot whose story has no tile on the
+   *  board, once the board's tiles have arrived: there is no crop to clear. */
+  boardOpensWhole?: boolean;
 }
 
 /** Page objects reach the steps as fixtures, never as `new` inside a step: two steps
@@ -62,6 +66,7 @@ export const test = base.extend<{
   report: ReportPage;
   modal: ComparisonModal;
   shot: ShotView;
+  setViewer: SetViewer;
   scenarioState: ScenarioState;
   analyticsGuard: void;
 }>({
@@ -100,6 +105,9 @@ export const test = base.extend<{
   },
   shot: async ({ page }, use) => {
     await use(new ShotView(page));
+  },
+  setViewer: async ({ page }, use) => {
+    await use(new SetViewer(page));
   },
   scenarioState: async ({}, use) => {
     await use({});

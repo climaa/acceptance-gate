@@ -18,3 +18,9 @@ Feature: Sample mode
     Then nothing on the console offers to delete or prune
     When I open the sample report
     Then the report offers no delete either
+
+  Scenario: The sample set opens on the sample console
+    When I visit the sample console
+    And I open the sample set
+    Then I see its screenshots
+    And nothing on the page offers to delete or prune

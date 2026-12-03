@@ -35,3 +35,9 @@ Feature: Reading one screenshot from a set beside its design
     Given the "Badge — Accent" screenshot is open
     When I pick the console board
     Then the console board is shown
+
+  Scenario: A board with no tile for the story opens whole and stops at fit
+    Given a screenshot whose story has no tile on the chosen board is open
+    Then the board opens whole, not cropped to a tile
+    When I zoom the board in and back out
+    Then the board is at 100% and cannot be zoomed out further

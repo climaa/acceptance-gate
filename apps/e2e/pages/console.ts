@@ -127,6 +127,14 @@ export class ConsolePage {
     });
   }
 
+  /** Open a set in the set viewer through its row's label — a link only where
+   *  this instance holds the set's shots. */
+  async openSet(label: string) {
+    await this.setRow(label)
+      .getByRole('link', { name: exactly(label) })
+      .click();
+  }
+
   jobTab(mode: JobMode): Locator {
     return this.page.getByRole('tab', { name: mode });
   }
