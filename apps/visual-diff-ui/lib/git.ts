@@ -166,13 +166,35 @@ export function lastCommit(
 
 export function describeCheckout(root: string): Checkout | null {
   try {
-    const branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD');
-
     return {
       sha: git(root, 'rev-parse', 'HEAD'),
-      branch: branch === 'HEAD' ? DETACHED : branch,
+      branch: readBranch(root),
       dirty: git(root, 'status', '--porcelain') !== '',
     };
+  } catch {
+    return null;
+  }
+}
+
+function readBranch(root: string): string {
+  const branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD');
+
+  return branch === 'HEAD' ? DETACHED : branch;
+}
+
+/**
+ * The branch checked out at `root`, or null when git cannot say.
+ *
+ * `describeCheckout` without its other two answers, for a caller that needs the
+ * name and nothing else (inventory C7, from torn's console). `status --porcelain`
+ * is the one call there that walks the working tree: on a served worktree, a large
+ * tree, it is the slow half, and on a loaded machine it can outlast the 2 s cap,
+ * which made a caller that ignored `dirty` answer null for a branch git had
+ * already named (torn #179).
+ */
+export function currentBranch(root: string): string | null {
+  try {
+    return readBranch(root);
   } catch {
     return null;
   }
@@ -183,7 +205,7 @@ export function describeCheckout(root: string): Checkout | null {
  * detached HEAD, the remote branch whose tip HEAD is.
  *
  * `~/census-consoles.sh` checks every served repository out detached at
- * `origin/main` (`git worktree add --detach`), so `describeCheckout` answers
+ * `origin/main` (`git worktree add --detach`), so `currentBranch` answers
  * `detached` for a checkout that is exactly `main`, and the console suggested
  * `detached-<date>` where the repository's own console suggests `main-<date>`.
  * The detached HEAD is how the script checks out, not another branch.
@@ -192,15 +214,15 @@ export function describeCheckout(root: string): Checkout | null {
  * commit merely reachable from `main` is not `main`. Several at the same tip
  * prefer `main`; none leaves the honest answer, `detached`.
  */
-export function labelBranch(root: string, checkout: Checkout): string {
-  if (checkout.branch !== DETACHED) return checkout.branch;
+export function labelBranch(root: string, branch: string): string {
+  if (branch !== DETACHED) return branch;
 
   try {
     const names = git(
       root,
       'for-each-ref',
       '--points-at',
-      checkout.sha,
+      'HEAD',
       '--format=%(refname:lstrip=3)',
       'refs/remotes/origin',
     )

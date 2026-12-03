@@ -5,7 +5,7 @@ import * as path from 'node:path';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { describeCheckout, labelBranch, repoRoot } from '../lib/git';
+import { currentBranch, describeCheckout, labelBranch, repoRoot } from '../lib/git';
 
 /**
  * Which checkout the console is running inside, and what git says about it.
@@ -125,6 +125,33 @@ describe('describeCheckout', () => {
   });
 });
 
+// Inventory C7: the label route asks for the branch alone, so it never waits on
+// `status --porcelain`, the call that walks a served worktree's whole tree.
+describe('currentBranch', () => {
+  it('names the branch describeCheckout names', () => {
+    // Act
+    const branch = currentBranch(REPO_ROOT);
+
+    // Assert
+    expect(branch).toBe(describeCheckout(REPO_ROOT)?.branch);
+  });
+
+  it('answers detached for a detached HEAD', () => {
+    // Arrange
+    const root = servedWorktree(['--detach', 'origin/main']);
+
+    // Act
+    const branch = currentBranch(root);
+
+    // Assert
+    expect(branch).toBe('detached');
+  });
+
+  it('answers with nothing where there is no repository', () => {
+    expect(currentBranch(outsideAnyCheckout())).toBeNull();
+  });
+});
+
 /**
  * A repository with two commits, `origin/main` at the second, `origin/older` at
  * the first, and HEAD wherever `checkout` leaves it: the shape
@@ -171,38 +198,32 @@ describe('labelBranch', () => {
   // detached at origin/main and suggested `detached-<date>` (step 7, D22).
   it('names a HEAD detached at origin/main after main', () => {
     const root = servedWorktree(['--detach', 'origin/main']);
-    const checkout = describeCheckout(root)!;
+    const checkedOut = currentBranch(root)!;
 
-    const branch = labelBranch(root, checkout);
+    const branch = labelBranch(root, checkedOut);
 
-    expect(checkout.branch).toBe('detached');
+    expect(checkedOut).toBe('detached');
     expect(branch).toBe('main');
   });
 
   it('keeps detached for a HEAD that is no remote branch tip', () => {
     const root = servedWorktree(['--detach', 'HEAD~1']);
     spawnSync('git', ['update-ref', '-d', 'refs/remotes/origin/older'], { cwd: root });
-    const checkout = describeCheckout(root)!;
-
-    const branch = labelBranch(root, checkout);
+    const branch = labelBranch(root, currentBranch(root)!);
 
     expect(branch).toBe('detached');
   });
 
   it('names a HEAD at another remote tip after that branch', () => {
     const root = servedWorktree(['--detach', 'origin/older']);
-    const checkout = describeCheckout(root)!;
-
-    const branch = labelBranch(root, checkout);
+    const branch = labelBranch(root, currentBranch(root)!);
 
     expect(branch).toBe('older');
   });
 
   it('keeps the checked-out branch when there is one', () => {
     const root = servedWorktree(['work']);
-    const checkout = describeCheckout(root)!;
-
-    const branch = labelBranch(root, checkout);
+    const branch = labelBranch(root, currentBranch(root)!);
 
     expect(branch).toBe('work');
   });
