@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { type Page, type Response, expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
 import { endsWithWord } from '../../pages/comparison-modal';
@@ -54,6 +54,51 @@ Given('the {string} screenshot is open', async ({ page, shot }, story: string) =
   await expect(shot.modal).toBeVisible();
 });
 
+/** One `/api/designs` answer about a board, by the format it was asked in. */
+function boardAnswer(page: Page, board: string, format: string): Promise<Response> {
+  return page.waitForResponse((response) => {
+    const url = new URL(response.url());
+
+    return (
+      url.pathname === '/api/designs' &&
+      url.searchParams.get('board') === board &&
+      url.searchParams.get('format') === format
+    );
+  });
+}
+
+/**
+ * A seeded set's "Badge — Tones" desktop light shot, which no board draws: the
+ * atoms board has tiles for other badges, not this one
+ * (designs/exports/01-atoms.tiles.json), so it opens on that board whole. The
+ * seed writes the shot into every seeded set; this is `BASELINE_SET`
+ * (visual-diff-console.steps.ts), the newest.
+ *
+ * The board's tiles reach the view by a request of its own after the shot is
+ * open, and until they do it shows the whole board whether or not a tile is
+ * coming. So this waits for them: what follows is read off a view that has
+ * already decided.
+ */
+const UNTILED = { set: 'main-2026-08-17', story: 'Badge — Tones', board: '01-atoms' };
+
+Given(
+  'a screenshot whose story has no tile on the chosen board is open',
+  async ({ page, shot, scenarioState }) => {
+    await page.goto(`${VD_HOSTS.seeded}/set/${UNTILED.set}`);
+
+    // Both answers a crop is decided from: where the tiles are, and the scale
+    // they are cut at. What is left after them is the board image and a canvas.
+    const answers = Promise.all(
+      ['tiles', 'json'].map((format) => boardAnswer(page, UNTILED.board, format)),
+    );
+    await shot.setLink(UNTILED.story, 'desktop', 'light').click();
+    await expect(shot.modal).toBeVisible();
+    for (const answer of await answers) expect(answer.ok()).toBe(true);
+
+    scenarioState.boardOpensWhole = true;
+  },
+);
+
 When(
   "I load the {string} screenshot's address directly",
   async ({ page }, story: string) => {
@@ -68,9 +113,11 @@ When('I unfold the spacing readings', async ({ shot, modal }) => {
 
 // The board opens cropped to the story's tile, and a crop is read zoomed in:
 // the whole board is one press away, and it is the whole board that is zoomed
-// and swapped here.
-When('I zoom the board in and back out', async ({ shot }) => {
-  await shot.clearCrop.click();
+// and swapped here. A story with no tile opens on the whole board already, and
+// the step that opened it says so once the tiles have arrived — never read off
+// the page, where a crop still on its way would look like no crop at all.
+When('I zoom the board in and back out', async ({ shot, scenarioState }) => {
+  if (!scenarioState.boardOpensWhole) await shot.clearCrop.click();
   await shot.zoom('zoom in').click();
   await expect(shot.zoomReadout).toHaveText('150%');
   await shot.zoom('zoom out').click();
@@ -134,6 +181,16 @@ Then('the readings say this screenshot has no token ledger', async ({ shot }) =>
 Then('the board is at 100% and cannot be zoomed out further', async ({ shot }) => {
   await expect(shot.zoomReadout).toHaveText('100%');
   await expect(shot.zoom('zoom out')).toBeDisabled();
+});
+
+Then('the board opens whole, not cropped to a tile', async ({ shot }) => {
+  // The board, loaded: a crop is cut from the board's own image, so once that
+  // has arrived alongside the tiles, any crop coming has been cut.
+  await expect(shot.board('atoms')).toBeVisible();
+  await expect(shot.board('atoms')).toHaveJSProperty('complete', true);
+
+  await expect(shot.cropped).toHaveCount(0);
+  await expect(shot.clearCrop).toHaveCount(0);
 });
 
 Then('the console board is shown', async ({ shot }) => {

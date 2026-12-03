@@ -123,12 +123,17 @@ const LANES = ['acceptance', 'local'];
  * It was 88 until census became a deployed app the suite visits: one happy path,
  * its home showing the testing pyramid and one workspace opening its page.
  *
+ * It was 89 until the parent's console served every child repository: five
+ * requirements lived only in a child's console suite — the set viewer opened,
+ * filtered and read by axe, the sample set opened, and a board with no tile
+ * opening whole — and were ported here before the children deleted theirs.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 89;
+const EXPECTED_SCENARIOS = 94;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];

@@ -13,6 +13,17 @@ When('I visit the sample console', async ({ console: consolePage }) => {
   await consolePage.open('sample');
 });
 
+/** The committed fixture set the sample world opens. Of the two fixture sets
+ *  that ship their PNGs (apps/visual-diff-ui/fixtures/sets/), this is the one
+ *  a deployed console has always offered to open — and the one the shot view's
+ *  scenarios already read. */
+const SAMPLE_SET = 'main-2026-08-30';
+
+When('I open the sample set', async ({ console: consolePage, setViewer }) => {
+  await consolePage.openSet(SAMPLE_SET);
+  await expect(setViewer.heading).toHaveText(SAMPLE_SET);
+});
+
 When('I open the sample report', async ({ console: consolePage }) => {
   await consolePage.sampleReportLink.click();
 });
@@ -65,4 +76,17 @@ Then('the report offers no delete either', async ({ report }) => {
   await expect(report.header).toBeVisible();
 
   await expect(report.headerDelete).toHaveCount(0);
+});
+
+Then('I see its screenshots', async ({ setViewer }) => {
+  // The fixture set's fourteen PNGs, every one drawn.
+  await expect(setViewer.screenshots).toHaveCount(14);
+});
+
+Then('nothing on the page offers to delete or prune', async ({ setViewer }) => {
+  // The screenshots are asserted present FIRST, so a count of zero cannot pass
+  // on a page that never drew the set.
+  await expect(setViewer.screenshots).not.toHaveCount(0);
+
+  await expect(setViewer.buttons(/delete|prune/i)).toHaveCount(0);
 });

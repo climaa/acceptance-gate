@@ -7,6 +7,7 @@ const { When, Then } = createBdd(test);
 
 // Reused steps and their homes — one definition per Gherkin line:
 //   "I visit the console"                      → visual-diff-console.steps.ts
+//   "I open a screenshot set"                  → visual-diff-console.steps.ts
 //   "a finished comparison report exists"      → visual-diff-report.steps.ts
 //   "I open the report"                        → visual-diff-report.steps.ts
 //   "the comparison modal is open"             → visual-diff-report.steps.ts

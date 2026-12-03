@@ -77,6 +77,7 @@ export const START_HERE = {
 export const INTROS: Record<ManualSlug, Paragraphs> = {
   console: [
     'The console is the front door. It lists the screenshot sets captured so far — each with the branch it came from, how many stories it holds and how large it is — and it starts the jobs that produce and compare them.',
+    'Any set opens on its own page, where its screenshots are grouped by tier and story, each one states its pixel size, and the view narrows to one theme or viewport with a count of what is left showing.',
     'The behaviour worth knowing is what happens at the edges. A set held by a registered worktree cannot be deleted, and the console says what holds it rather than failing quietly. Choosing two sets to compare fills the job form for you, and the tab you are on is part of the address, so a comparison you set up survives a reload and a link.',
   ],
   report: [

@@ -41,3 +41,15 @@ Feature: Visual-diff console
   Scenario: Past runs are listed with their outcome
     When I visit the console
     Then the history lists each run with its outcome, exit code and duration
+
+  Scenario: A screenshot set can be opened
+    When I visit the console
+    And I open a screenshot set
+    Then I see its screenshots grouped by tier and story
+    And each screenshot states its pixel size
+
+  Scenario: The set viewer narrows to one theme
+    When I open a screenshot set
+    And I filter the viewer to the dark theme
+    Then only dark screenshots are shown
+    And the count says how many of the set are showing

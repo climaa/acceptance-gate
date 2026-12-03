@@ -48,7 +48,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     slug: 'console',
     featurePath: 'apps/e2e/features/acceptance/visual-diff-console.feature',
     title: 'Visual-diff console',
-    expectedScenarios: 7,
+    expectedScenarios: 9,
   },
   {
     slug: 'report',
@@ -60,7 +60,7 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
     slug: 'sample',
     featurePath: 'apps/e2e/features/acceptance/visual-diff-sample.feature',
     title: 'Sample mode',
-    expectedScenarios: 4,
+    expectedScenarios: 5,
   },
 ];
 

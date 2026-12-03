@@ -18,6 +18,7 @@ export class ShotView {
   readonly boardPicker: Locator;
   readonly zoomReadout: Locator;
   readonly clearCrop: Locator;
+  readonly cropped: Locator;
 
   constructor(private readonly page: Page) {
     this.modal = page.getByRole('dialog', { name: 'Screenshot' });
@@ -41,6 +42,9 @@ export class ShotView {
       name: 'clear the crop',
       exact: true,
     });
+    // The board pane's image while it is cropped: a crop of a board, never the
+    // board itself.
+    this.cropped = this.boardPane.getByRole('img', { name: /^a crop of the / });
   }
 
   /** A design board by its picker name, as the pane's image names it. */

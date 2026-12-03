@@ -33,3 +33,8 @@ Feature: Visual-diff accessibility
   Scenario: The comparison modal has no accessibility violations
     Given the comparison modal is open
     Then the page has no accessibility violations
+
+  Scenario: The set viewer has no accessibility violations
+    When I visit the console
+    And I open a screenshot set
+    Then the page has no accessibility violations

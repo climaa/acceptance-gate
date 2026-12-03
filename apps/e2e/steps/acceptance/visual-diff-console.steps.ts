@@ -233,3 +233,80 @@ Then(
     expect(SEEDED_SETS.map((set) => set.label)).not.toContain(suggested);
   },
 );
+
+/**
+ * What the set viewer shows of `BASELINE_SET`, tier by tier, story by story —
+ * `seed/visual-diff/shots.json` read the way the viewer groups it. Each story's
+ * number is how many screenshots it holds there, so a story filed under the
+ * wrong tier, or a screenshot under the wrong story, cannot pass.
+ */
+const BASELINE_SET_STORIES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  atoms: { 'Badge — Tones': 2, 'Prose — Default': 2 },
+  molecules: { 'TagList — Empty': 2 },
+  organisms: { 'SiteHeader — Default': 4 },
+  templates: { 'PostTemplate — Default': 4, 'PostTemplate — Long Prose': 4 },
+};
+
+/** Every shot the seed writes is this many pixels square
+ *  (`scripts/seed-visual-diff.mjs`, `SHOT_PX`). */
+const SEEDED_SHOT_SIZE = '16×16';
+
+When('I open a screenshot set', async ({ console: consolePage, setViewer }) => {
+  await consolePage.openSet(BASELINE_SET.label);
+  await expect(setViewer.heading).toHaveText(BASELINE_SET.label);
+});
+
+When('I filter the viewer to the dark theme', async ({ setViewer }) => {
+  await setViewer.filter('theme', 'dark');
+  await expect(setViewer.segment('theme', 'dark')).toBeChecked();
+});
+
+Then('I see its screenshots grouped by tier and story', async ({ setViewer }) => {
+  for (const [tierName, stories] of Object.entries(BASELINE_SET_STORIES)) {
+    const tier = setViewer.tier(tierName);
+    await expect(tier).toBeVisible();
+
+    for (const [title, shots] of Object.entries(stories)) {
+      await expect(setViewer.screenshotsIn(setViewer.story(tier, title))).toHaveCount(
+        shots,
+      );
+    }
+
+    // Nothing else in the tier: every screenshot it holds belongs to a story
+    // named above.
+    const inTier = Object.values(stories).reduce((total, shots) => total + shots, 0);
+    await expect(setViewer.screenshotsIn(tier)).toHaveCount(inTier);
+  }
+});
+
+Then('each screenshot states its pixel size', async ({ setViewer }) => {
+  const shown = await setViewer.screenshots.all();
+  expect(shown.length).toBeGreaterThan(0);
+
+  for (const screenshot of shown) {
+    await expect(setViewer.caption(screenshot)).toHaveText(
+      new RegExp(`^(desktop|mobile)/(light|dark) · ${SEEDED_SHOT_SIZE}$`),
+    );
+  }
+});
+
+Then('only dark screenshots are shown', async ({ setViewer }) => {
+  // Shown ones first, so a filter that hid everything cannot pass.
+  await expect(setViewer.screenshots).not.toHaveCount(0);
+
+  for (const screenshot of await setViewer.screenshots.all()) {
+    await expect(setViewer.caption(screenshot)).toHaveText(/^(desktop|mobile)\/dark\b/);
+  }
+});
+
+Then('the count says how many of the set are showing', async ({ setViewer }) => {
+  const total = await setViewer.allScreenshots.count();
+  const showing = await setViewer.screenshots.count();
+  // The filter must have hidden something, or "how many are showing" and
+  // "how many the set holds" are the same number and the count proves nothing.
+  expect(showing).toBeLessThan(total);
+
+  await expect(setViewer.count).toHaveText(
+    new RegExp(`^showing ${showing} of ${total} screenshots · \\d+ stories$`),
+  );
+});
