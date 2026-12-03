@@ -430,9 +430,10 @@ interface CaptureTarget {
 function captureArgv(
   target: CaptureTarget,
   label: string,
-  filter: readonly string[] | undefined,
+  scope: Pick<Extract<JobRequest, { mode: 'capture' }>, 'filter' | 'themes'>,
   root: Checkout | null,
 ): { command: string; args: string[]; inContainer: boolean } {
+  const { filter, themes } = scope;
   const { rootDir, differDir, dataDir, consoleDir } = target;
   const inContainer = !hostMatches();
   const at = (dir: string) => (inContainer ? dir : undefined);
@@ -457,6 +458,9 @@ function captureArgv(
     // the differ reads no filter as the whole corpus, and a `--filter` with
     // nothing after it would be a flag with no value.
     ...(filter ?? []).flatMap((value) => ['--filter', value]),
+    // One `--theme` per review theme ticked (inventory C3), collected back the
+    // same way. None passed is the policy's own themes alone.
+    ...(themes ?? []).flatMap((value) => ['--theme', value]),
     // Git is the host's answer: the container has no `.git` worth reading and
     // may have no `git` at all, and a set's provenance is not a thing to guess.
     '--sha',
@@ -574,7 +578,7 @@ async function buildAndCapture(
   const { command, args, inContainer } = captureArgv(
     target,
     label,
-    request.filter,
+    request,
     describeCheckout(rootDir),
   );
   log(

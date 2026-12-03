@@ -933,3 +933,31 @@ describe('jobLog reads the end of the file', () => {
     expect(jobLog(dir, '../../../../etc/hosts')).toEqual([]);
   });
 });
+
+// Inventory C3: the served policy's REVIEW_THEMES are the only legal `themes`.
+// The parent declares none, so it refuses any, and an empty list is no themes.
+describe('a capture request’s review themes', () => {
+  it('refuses a theme the served policy does not declare', () => {
+    // Act
+    const parsed = JobRequestSchema.safeParse({
+      mode: 'capture',
+      label: 'main-2026-08-21',
+      themes: ['jungle'],
+    });
+
+    // Assert
+    expect(parsed.success).toBe(false);
+  });
+
+  it('accepts none', () => {
+    // Act
+    const parsed = JobRequestSchema.safeParse({
+      mode: 'capture',
+      label: 'main-2026-08-21',
+      themes: [],
+    });
+
+    // Assert
+    expect(parsed.success).toBe(true);
+  });
+});

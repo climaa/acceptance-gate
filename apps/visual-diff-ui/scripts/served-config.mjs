@@ -68,6 +68,10 @@ const schema = z
     designs: z.string().min(1),
     tierBoards: z.record(z.string(), stem),
     boards: z.array(z.object({ stem, label: z.string().min(1) }).strict()).min(1),
+    // What the run panel calls each of the policy's review themes, by id
+    // (inventory C3: trucutru's `jungle` is Selva). Names are the repository's,
+    // not the policy's; a theme with none reads as its id.
+    themeLabels: z.record(word, z.string().min(1)).optional(),
   })
   .strict();
 

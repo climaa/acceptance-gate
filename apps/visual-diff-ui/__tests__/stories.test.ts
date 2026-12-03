@@ -53,8 +53,27 @@ describe('readStories', () => {
     );
 
     expect(tiers).toEqual([
-      { tier: 'atoms', components: [{ filter: 'atoms-button', name: 'Button' }] },
+      {
+        tier: 'atoms',
+        components: [{ filter: 'atoms-button', name: 'Button', reviewOnly: false }],
+      },
     ]);
+  });
+
+  // The tag is per story and the tick per component, so a component is marked
+  // when any one of its stories is held back for review (inventory C2).
+  it('marks a component review-only when any one of its stories is', () => {
+    // Arrange
+    const entries = {
+      a: story({ tags: ['visual-diff:review-only'] }),
+      b: story({ id: 'atoms-button--ghost', tags: [] }),
+    };
+
+    // Act
+    const tiers = readStories(checkoutWith(entries));
+
+    // Assert
+    expect(tiers[0]?.components[0]?.reviewOnly).toBe(true);
   });
 
   // Code-unit order, never a locale's: "Zebra" sorts before "apple" here, and

@@ -37,11 +37,21 @@ export function parseArgs(argv: readonly string[]): Record<string, Arg>;
 export function isDirty(value: Arg | undefined): boolean;
 
 /** What the console's capture asks `check` for: the stories held back for review
- *  are shot too (`includeReviewOnly`), and the filter only when there is one. */
+ *  are shot too (`includeReviewOnly`), the review themes ticked when there are
+ *  any, and the filter only when there is one. */
 export function checkOptions(
   rootDir: string,
   filter: string[] | undefined,
-): { rootDir: string; includeReviewOnly: true; filter?: string[] };
+  themes?: readonly string[],
+): {
+  rootDir: string;
+  includeReviewOnly: true;
+  reviewThemes?: readonly string[];
+  filter?: string[];
+};
+
+/** The review themes `check` captures beside the policy's own: empty for none. */
+export function themesOf(args: Record<string, Arg>): string[];
 
 /** The filters `check` runs with, or undefined for the whole corpus. */
 export function filtersOf(args: Record<string, Arg>): string[] | undefined;
