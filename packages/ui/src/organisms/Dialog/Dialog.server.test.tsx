@@ -15,10 +15,9 @@ import { Dialog } from './Dialog';
  *
  * That is reachable rather than hypothetical: `apps/visual-diff-ui` restores an
  * open comparison modal from the URL, so a shared report link asks the server to
- * render a dialog whose `open` is already true. The surface arrives on
- * hydration instead, which is safe precisely because a portal contributes
- * nothing to the tree it is written in — there is no host node here for the
- * server's HTML to disagree with.
+ * render a dialog whose `open` is already true. The surface arrives just after
+ * hydration instead; Dialog.test.tsx holds hydration to this empty markup
+ * without a mismatch (#973).
  */
 describe('server rendering', () => {
   it('renders an open dialog to nothing rather than throwing', () => {
