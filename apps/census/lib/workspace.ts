@@ -74,6 +74,12 @@ export interface HealthSection {
   targets: TargetView[];
 }
 
+/** A file's figure on one of the health lenses, toned as the icicle paints it. */
+export interface FileFigure {
+  value: string;
+  tone: IcicleTone;
+}
+
 export interface FileRow {
   path: string;
   href: string;
@@ -81,6 +87,9 @@ export interface FileRow {
   covered: number;
   pct: string;
   tone: IcicleTone;
+  /** `null` where fallow recorded none for the file. */
+  maintainability: FileFigure | null;
+  crap: FileFigure | null;
 }
 
 export interface GapGroup {
@@ -346,13 +355,20 @@ const paintCrap: Paint = (file) =>
     ? null
     : { detail: `CRAP ${file.crap}`, tone: crapTone(file.crap) };
 
+const maintainabilityTone = (score: number): IcicleTone =>
+  score < 70 ? 'warning' : 'success';
+
 const paintMaintainability: Paint = (file) =>
   file.maintainability === undefined
     ? null
     : {
         detail: `maintainability ${file.maintainability}`,
-        tone: file.maintainability < 70 ? 'warning' : 'success',
+        tone: maintainabilityTone(file.maintainability),
       };
+
+/** A lens's figure for the files table, or `null` where the file has none. */
+const figure = (value: number | undefined, tone: (n: number) => IcicleTone) =>
+  value === undefined ? null : { value: String(value), tone: tone(value) };
 
 function coverageLegend(floor: number | undefined): LegendItem[] {
   return [
@@ -489,6 +505,8 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
       covered: f.lines.covered,
       pct: `${f.lines.pct}%`,
       tone: coverageTone(f, code.floor),
+      maintainability: figure(f.maintainability, maintainabilityTone),
+      crap: figure(f.crap, crapTone),
     })),
     more: folded === 0 ? null : `${folded} more ${plural(folded, 'file')}, each at 100%`,
   };

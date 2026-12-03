@@ -1730,14 +1730,31 @@
     flex-basis: 100%;
   }
 
-  /* The tile's file rows are 64px apart: 10px of padding and 6px between its lines
-     there, 8px of each here. */
+  /* The tile's file rows: the path, then Lines, Covered and the coverage pill, then
+     Maintainability and CRAP on a line of their own, 8px between the lines. A full
+     width, empty item ordered between the two groups breaks the line; the lines are
+     spaced by the cells' own margin rather than row-gap, which would space the empty
+     line as well. */
   .census-files .ds-table__row {
-    row-gap: var(--space-2);
+    row-gap: 0;
+  }
+
+  .census-files td.ds-table__cell:not(:first-child) {
+    margin-block-start: var(--space-2);
+  }
+
+  .census-files .ds-table__row::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .census-files td.ds-table__cell:nth-child(n + 5) {
+    order: 2;
   }
 
   .census-files td.ds-table__cell:first-child::before,
-  .census-files td.ds-table__cell:last-child::before,
+  .census-files td.ds-table__cell:nth-child(4)::before,
   .census-inventory td.ds-table__cell:first-child::before,
   .census-inventory td.ds-table__cell:nth-child(2)::before,
   .census-inventory td.ds-table__cell:last-child::before {
