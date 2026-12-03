@@ -1,20 +1,26 @@
-import { Card, Skeleton, Stack } from '@gate/ui';
+import { Skeleton, Stack } from '@gate/ui';
 
 /*
  * Route-level loading states for the console. Each page already streams its
  * body through an in-page `<Suspense>` fallback, which stays: these cover the
  * navigation into a route, before its static shell arrives.
+ *
+ * The frames are the console's own surfaces, `vd-panel` and `vd-card`, rather
+ * than `@gate/ui`'s Card: the dashboard's panels and the report's story cards
+ * are drawn with those classes, so the placeholder sits where the page will.
+ * It is also the one frame every served repository's console has: three of
+ * them have no Card.
  */
 
 /** One dashboard Panel's shape: its caps title above a few rows. */
 function PanelSkeleton({ rows }: { rows: number }) {
   return (
-    <Card>
-      <Stack gap={3}>
+    <div className="vd-panel">
+      <Stack gap={4}>
         <Skeleton width={12} />
         <Skeleton lines={rows} />
       </Stack>
-    </Card>
+    </div>
   );
 }
 
@@ -50,6 +56,15 @@ function HeaderSkeleton() {
   );
 }
 
+/** One story's report card: its head and a few lines of variants. */
+function StoryCardSkeleton() {
+  return (
+    <div className="vd-card">
+      <Skeleton lines={3} />
+    </div>
+  );
+}
+
 /**
  * Mirrors ReportTemplate's shape: the header, then one card per story's
  * variants. Shared by `/report/[id]` and `/report/[id]/compare/[key]`, which
@@ -59,12 +74,8 @@ export function ReportLoading() {
   return (
     <Stack gap={6}>
       <HeaderSkeleton />
-      <Card>
-        <Skeleton lines={3} />
-      </Card>
-      <Card>
-        <Skeleton lines={3} />
-      </Card>
+      <StoryCardSkeleton />
+      <StoryCardSkeleton />
     </Stack>
   );
 }

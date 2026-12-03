@@ -26,7 +26,7 @@ describe('/loading', () => {
     const html = render(ConsoleLoading);
 
     expect(countByClass(html, 'vd-console__column')).toBe(2);
-    expect(countByClass(html, 'ds-card')).toBe(4);
+    expect(countByClass(html, 'vd-panel')).toBe(4);
     // A title per panel, plus fifteen rows between them.
     expect(countByClass(html, 'ds-skeleton')).toBe(19);
   });
@@ -40,7 +40,7 @@ describe('/report/[id]/loading and /report/[id]/compare/[key]/loading', () => {
   it('renders the header above two story cards', () => {
     const html = render(ReportLoading);
 
-    expect(countByClass(html, 'ds-card')).toBe(2);
+    expect(countByClass(html, 'vd-card')).toBe(2);
     // Back link, heading and two fact lines, plus three lines per card.
     expect(countByClass(html, 'ds-skeleton')).toBe(10);
   });
