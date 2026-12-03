@@ -70,9 +70,10 @@ describe('@gate/visual-diff-ui#build env', () => {
     const reads = new Set(
       configModules(path.join(APP_DIR, 'next.config.mjs')).flatMap(envReads),
     );
+    const hashed = buildTaskEnv();
 
     // Act
-    const missing = [...reads].filter((name) => !buildTaskEnv().includes(name));
+    const missing = [...reads].filter((name) => !hashed.includes(name));
 
     // Assert
     expect(reads).toContain('VISUAL_DIFF_SERVED_ROOT');
