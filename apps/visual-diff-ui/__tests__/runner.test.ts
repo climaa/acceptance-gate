@@ -55,11 +55,17 @@ const silent = () => {};
  * enough. Measured identical on `main`, so the fragility is the default's rather
  * than any one branch's.
  *
+ * 20s held until the CI test task grew around it: with v8 coverage on and eleven
+ * workspaces' suites sharing a four-core runner, this file alone took 60s on a
+ * green `main` (3.6s here, idle), and the first case to compare pixels — which
+ * also pays the worker's cold start — went past 20s twice in a day, on branches
+ * that never touched this app. 60s is that measured file time, not a guess.
+ *
  * Raised only for the cases that do the work, never globally. A test that hangs
- * should still fail fast, and the other 570-odd here have no business taking
- * five seconds.
+ * should still fail, and the other 570-odd here have no business taking five
+ * seconds.
  */
-const PIXEL_WORK_MS = 20_000;
+const PIXEL_WORK_MS = 60_000;
 
 function makeDataDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-runner-'));

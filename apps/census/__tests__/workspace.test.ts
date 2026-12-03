@@ -4,6 +4,7 @@ import type { Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   ALL,
   foldInventory,
+  INCOMPLETE,
   workspaceHref,
   workspaceParams,
   workspaceSlug,
@@ -601,6 +602,8 @@ describe('the files table', () => {
         covered: 62,
         pct: '96.9%',
         tone: 'success',
+        maintainability: { value: '71.3', tone: 'success' },
+        crap: { value: '49.5', tone: 'danger' },
       },
       {
         path: 'organisms/Table/Table.tsx',
@@ -609,8 +612,38 @@ describe('the files table', () => {
         covered: 41,
         pct: '100%',
         tone: 'success',
+        maintainability: { value: '77.9', tone: 'success' },
+        crap: { value: '6', tone: 'success' },
       },
     ]);
+  });
+
+  it('tones Maintainability and CRAP as the icicle paints them', () => {
+    const rows = viewOf('ui').files!.rows;
+    const of = (path: string) => rows.find((r) => r.path === path)!;
+
+    expect(of('templates/sample/below-floor.ts').crap).toEqual({
+      value: '16.2',
+      tone: 'warning',
+    });
+    expect(of('templates/sample/no-test.ts').crap).toEqual({
+      value: '30.6',
+      tone: 'danger',
+    });
+  });
+
+  it('gives no figure where fallow recorded none for the file', () => {
+    const bare = withWorkspace('@gate/ui', (ws) => {
+      const code = ws.dimensions.code;
+      if (code.state !== 'measured') return ws;
+      const files = code.files.map(({ crap: _crap, maintainability: _mi, ...f }) => f);
+      return { ...ws, dimensions: { ...ws.dimensions, code: { ...code, files } } };
+    });
+
+    const row = viewOf('ui', bare).files!.rows[0];
+
+    expect(row?.maintainability).toBeNull();
+    expect(row?.crap).toBeNull();
   });
 
   it('shows every file under 100%, and folds the rest into one line', () => {
@@ -738,12 +771,37 @@ describe('the inventory', () => {
     expect(folded.more).toBeNull();
   });
 
-  it('offers All and each tier with its count, and no filter for one tier', () => {
+  it('counts the components with all three, the badge beside the heading', () => {
+    const inventory = viewOf('ui').inventory!;
+
+    expect(inventory.complete).toBe(30);
+  });
+
+  it('lists only the incomplete ones when that filter is picked', () => {
+    const inventory = viewOf('ui').inventory!;
+
+    const folded = foldInventory(inventory.rows, INCOMPLETE, inventory.noun);
+
+    expect(folded.rows.map((row) => row.name)).toEqual(['Stack']);
+    expect(folded.more).toBeNull();
+  });
+
+  it('shows every row a filter picks once expanded', () => {
+    const inventory = viewOf('ui').inventory!;
+
+    const expanded = foldInventory(inventory.rows, ALL, inventory.noun, true);
+
+    expect(expanded.rows).toHaveLength(31);
+    expect(expanded.more).toBeNull();
+  });
+
+  it('offers All, the incomplete ones, and each tier with its count; no filter when no option narrows the rows', () => {
     const ui = viewOf('ui').inventory!;
     const blog = viewOf('blog').inventory!;
 
     expect(ui.tiers).toEqual([
       { value: ALL, label: 'All' },
+      { value: INCOMPLETE, label: 'Incomplete 1' },
       { value: 'atoms', label: 'atoms 18' },
       { value: 'molecules', label: 'molecules 8' },
       { value: 'organisms', label: 'organisms 5' },

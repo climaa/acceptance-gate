@@ -1,7 +1,7 @@
 import { Badge, type BadgeTone, EmptyState, StatTile, Table } from '@gate/ui';
 import type { IcicleTone } from '@gate/ui';
-import type { WorkspaceView } from '@/lib/workspace.ts';
-import { FIGURE, PILL } from './columns';
+import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
+import { MARK, PILL } from './columns';
 import { CopyButton } from './CopyButton';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
@@ -109,12 +109,28 @@ function Heading({
   );
 }
 
+/** Lines, Covered and CRAP take a mark's width, so the longest path keeps its line. */
 const FILE_COLUMNS = [
   { header: 'File' },
-  { header: 'Lines', numeric: true, width: FIGURE },
-  { header: 'Covered', numeric: true, width: FIGURE },
+  { header: 'Lines', numeric: true, width: MARK },
+  { header: 'Covered', numeric: true, width: MARK },
   { header: 'Coverage', width: PILL },
+  { header: 'Maintainability', width: PILL },
+  { header: 'CRAP', width: MARK },
 ] as const;
+
+/** A lens's pill, or a dashed dash where the file has no figure on it. */
+function Figure({ data }: { data: FileFigure | null }) {
+  if (data === null) {
+    return (
+      <Badge tone="dashed">
+        <span aria-hidden="true">—</span>
+        <span className="ds-visually-hidden">not measured</span>
+      </Badge>
+    );
+  }
+  return <Badge tone={TONE[data.tone] ?? 'dashed'}>{data.value}</Badge>;
+}
 
 function FilesTable({ data }: Of<'files'>) {
   if (data === null) return null;
@@ -136,6 +152,8 @@ function FilesTable({ data }: Of<'files'>) {
             <Badge key="pct" tone={TONE[row.tone] ?? 'dashed'}>
               {row.pct}
             </Badge>,
+            <Figure key="maintainability" data={row.maintainability} />,
+            <Figure key="crap" data={row.crap} />,
           ],
         }))}
       />

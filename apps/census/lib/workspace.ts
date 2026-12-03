@@ -74,6 +74,12 @@ export interface HealthSection {
   targets: TargetView[];
 }
 
+/** A file's figure on one of the health lenses, toned as the icicle paints it. */
+export interface FileFigure {
+  value: string;
+  tone: IcicleTone;
+}
+
 export interface FileRow {
   path: string;
   href: string;
@@ -81,6 +87,9 @@ export interface FileRow {
   covered: number;
   pct: string;
   tone: IcicleTone;
+  /** `null` where fallow recorded none for the file. */
+  maintainability: FileFigure | null;
+  crap: FileFigure | null;
 }
 
 export interface GapGroup {
@@ -110,6 +119,9 @@ export interface FilterOption {
 /** The filter value every table starts on. */
 export const ALL = 'all';
 
+/** The value a table's filter switches to for its incomplete rows. */
+export const INCOMPLETE = 'incomplete';
+
 export interface BoardViewRow extends BoardRow {
   complete: boolean;
   links: { label: string; href: string }[];
@@ -128,10 +140,15 @@ export interface WorkspaceView {
   inventory: {
     heading: 'Components' | 'Screens';
     count: number;
+    /** The rows with a story, a tile and a baseline. */
+    complete: number;
     noun: 'component' | 'screen';
     /** Every row: the page folds them, per tier, with `foldInventory`. */
     rows: InventoryRow[];
-    /** The tier filter, `All` first; `null` when every row is one tier. */
+    /**
+     * The filter: `All`, `Incomplete N` while some rows are, then each tier; `null` when
+     * that leaves nothing to choose between.
+     */
     tiers: FilterOption[] | null;
   } | null;
   boards: {
@@ -338,13 +355,20 @@ const paintCrap: Paint = (file) =>
     ? null
     : { detail: `CRAP ${file.crap}`, tone: crapTone(file.crap) };
 
+const maintainabilityTone = (score: number): IcicleTone =>
+  score < 70 ? 'warning' : 'success';
+
 const paintMaintainability: Paint = (file) =>
   file.maintainability === undefined
     ? null
     : {
         detail: `maintainability ${file.maintainability}`,
-        tone: file.maintainability < 70 ? 'warning' : 'success',
+        tone: maintainabilityTone(file.maintainability),
       };
+
+/** A lens's figure for the files table, or `null` where the file has none. */
+const figure = (value: number | undefined, tone: (n: number) => IcicleTone) =>
+  value === undefined ? null : { value: String(value), tone: tone(value) };
 
 function coverageLegend(floor: number | undefined): LegendItem[] {
   return [
@@ -481,6 +505,8 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
       covered: f.lines.covered,
       pct: `${f.lines.pct}%`,
       tone: coverageTone(f, code.floor),
+      maintainability: figure(f.maintainability, maintainabilityTone),
+      crap: figure(f.crap, crapTone),
     })),
     more: folded === 0 ? null : `${folded} more ${plural(folded, 'file')}, each at 100%`,
   };
@@ -534,15 +560,27 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
   };
 }
 
-/** `All`, then each tier the rows carry, in their order, with its count. */
-function tierOptions(items: readonly InventoryItem[]): FilterOption[] | null {
+/**
+ * `All`, then `Incomplete N` while any row is, then each tier the rows carry, in their
+ * order, with its count. An option that picks every row is no choice, so a single
+ * tier, or `Incomplete` when none is complete, is left out.
+ */
+function tierOptions(
+  items: readonly InventoryItem[],
+  incomplete: number,
+): FilterOption[] | null {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item.tier, (counts.get(item.tier) ?? 0) + 1);
-  if (counts.size < 2) return null;
-  return [
-    { value: ALL, label: 'All' },
-    ...[...counts].map(([tier, n]) => ({ value: tier, label: `${tier} ${n}` })),
-  ];
+  const tiers =
+    counts.size < 2
+      ? []
+      : [...counts].map(([tier, n]) => ({ value: tier, label: `${tier} ${n}` }));
+  const states =
+    incomplete === 0 || incomplete === items.length
+      ? []
+      : [{ value: INCOMPLETE, label: `Incomplete ${incomplete}` }];
+  if (tiers.length === 0 && states.length === 0) return null;
+  return [{ value: ALL, label: 'All' }, ...states, ...tiers];
 }
 
 function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] {
@@ -550,26 +588,35 @@ function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] 
   if (visual.state !== 'measured' || !visual.inventory?.length) return null;
   const items = visual.inventory;
   const screens = items.every((item) => item.tier === 'screens');
+  const done = items.filter(complete).length;
   return {
     heading: screens ? 'Screens' : 'Components',
     count: items.length,
+    complete: done,
     noun: screens ? 'screen' : 'component',
     rows: items.map((item) => inventoryRow(m, ws, item)),
-    tiers: tierOptions(items),
+    tiers: tierOptions(items, items.length - done),
   };
 }
 
+const picks = (row: InventoryRow, filter: string) =>
+  filter === ALL || (filter === INCOMPLETE ? !row.complete : row.tier === filter);
+
 /**
- * The rows a tier shows: its first ten, and every incomplete one after them, so a
- * gap is never folded away; the rest are counted on the "more" line.
+ * The rows a filter shows: its first ten, and every incomplete one after them, so a
+ * gap is never folded away; the rest are counted on the "more" line. `expanded`
+ * shows every row the filter picks.
  */
 export function foldInventory(
   rows: readonly InventoryRow[],
-  tier: string,
+  filter: string,
   noun: 'component' | 'screen',
+  expanded = false,
 ): { rows: InventoryRow[]; more: string | null } {
-  const picked = rows.filter((row) => tier === ALL || row.tier === tier);
-  const shown = picked.filter((row, i) => i < INVENTORY_SHOWN || !row.complete);
+  const picked = rows.filter((row) => picks(row, filter));
+  const shown = expanded
+    ? picked
+    : picked.filter((row, i) => i < INVENTORY_SHOWN || !row.complete);
   const folded = picked.length - shown.length;
   return {
     rows: shown,
@@ -577,9 +624,6 @@ export function foldInventory(
       folded === 0 ? null : `${folded} more ${plural(folded, noun)}, each with all three`,
   };
 }
-
-/** The value the boards' state filter switches to for the incomplete ones. */
-export const INCOMPLETE = 'incomplete';
 
 function boardsOf(m: Measurement, ws: Workspace): WorkspaceView['boards'] {
   const visual = ws.dimensions.visual;
