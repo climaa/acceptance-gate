@@ -26,7 +26,12 @@ export class SetViewer {
   readonly count: Locator;
 
   constructor(private readonly page: Page) {
-    this.heading = page.getByRole('heading', { level: 1 });
+    // The set's own `h1`, inside its header region: the console's brand line
+    // is an `h1` on every page too (ConsoleChrome), so a page-wide lookup
+    // finds two.
+    this.heading = page
+      .getByRole('region', { name: 'set', exact: true })
+      .getByRole('heading', { level: 1 });
     this.screenshots = page.getByRole('main').getByRole('figure');
     this.allScreenshots = page.getByRole('main').locator('figure');
     this.count = page
