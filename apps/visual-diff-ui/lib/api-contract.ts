@@ -70,6 +70,16 @@ const StoryComponentSchema = z.object({
   filter: z.string(),
   /** The last segment of the Storybook title — `Atoms/Button` is `Button`. */
   name: z.string(),
+  /**
+   * Whether any story of this component carries the served policy's review-only
+   * tag (inventory C2). Such a component has no baseline and never will: it is
+   * captured for a person to look at, and `accept` refuses to write one, so the
+   * picker says so beside its name.
+   *
+   * Defaulted rather than required, so a response from an instance that predates
+   * the field parses as "not review-only" instead of failing the whole listing.
+   */
+  reviewOnly: z.boolean().default(false),
 });
 
 export type StoryComponent = z.infer<typeof StoryComponentSchema>;

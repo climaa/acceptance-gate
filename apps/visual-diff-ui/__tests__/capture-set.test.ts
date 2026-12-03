@@ -10,8 +10,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as ownLedger from '@gate/visual-diff/ledger';
 import {
   buildSet,
+  checkOptions,
   confineWrites,
   filtersOf,
+  themesOf,
   isDirty,
   ledgerOutputs,
   loadDiffer,
@@ -183,6 +185,21 @@ describe('the argv the runner emits, read by the parser that receives it', () =>
 
     expect(filtersOf(parseArgs(argv))).toEqual(['Prose']);
   });
+
+  // Inventory C3: one `--theme` per review theme ticked, collected back.
+  it('round-trips every review theme the reviewer ticked', async () => {
+    const themes = ['jungle', 'space'];
+    const argv = await argvFromRunner({ mode: 'capture', label: 'a-set', themes });
+
+    expect(themesOf(parseArgs(argv))).toEqual(themes);
+  });
+
+  it('passes no --theme when none was ticked', async () => {
+    const argv = await argvFromRunner({ mode: 'capture', label: 'a-set' });
+
+    expect(argv).not.toContain('--theme');
+    expect(themesOf(parseArgs(argv))).toEqual([]);
+  });
 });
 
 describe('the row a capture writes', () => {
@@ -321,6 +338,7 @@ describe('importing the script', () => {
 
     expect(Object.keys(exported).sort()).toEqual([
       'buildSet',
+      'checkOptions',
       'confineWrites',
       'filtersOf',
       'isDirty',
@@ -328,6 +346,7 @@ describe('importing the script', () => {
       'loadDiffer',
       'parseArgs',
       'requiredArgs',
+      'themesOf',
     ]);
   });
 
@@ -373,6 +392,48 @@ describe('requiredArgs', () => {
 
   it('is null for a flag given as a bare switch', () => {
     expect(requiredArgs(parseArgs([...full.slice(0, -1), '--dirty']))).toBeNull();
+  });
+});
+
+// Inventory C1: torn, portafolio, trucutru and jardinero-gerad tag stories
+// `visual-diff:review-only`, shot for a person and never baselined. The console's
+// capture is the one place that asks for them; without the option they silently
+// stop being captured once the parent serves those repositories.
+describe('what the capture asks check for (C1)', () => {
+  it('asks for the review-only stories too', () => {
+    // Act
+    const options = checkOptions('/r', undefined);
+
+    // Assert
+    expect(options).toEqual({ rootDir: '/r', includeReviewOnly: true });
+  });
+
+  it('passes the filter only when there is one', () => {
+    // Act
+    const options = checkOptions('/r', ['atoms-button']);
+
+    // Assert
+    expect(options).toEqual({
+      rootDir: '/r',
+      includeReviewOnly: true,
+      filter: ['atoms-button'],
+    });
+  });
+
+  // Inventory C3: shot beside the policy's own themes, never baselined. Absent
+  // when none is ticked, so a differ without review themes never sees it.
+  it('passes the review themes only when some are ticked', () => {
+    // Act
+    const none = checkOptions('/r', undefined, []);
+    const some = checkOptions('/r', undefined, ['jungle']);
+
+    // Assert
+    expect(none).toEqual({ rootDir: '/r', includeReviewOnly: true });
+    expect(some).toEqual({
+      rootDir: '/r',
+      includeReviewOnly: true,
+      reviewThemes: ['jungle'],
+    });
   });
 });
 

@@ -1,8 +1,8 @@
 // Capture the corpus into one snapshot set.
 //
 //   node scripts/capture-set.mjs --root <dir> --differ <dir> --data-dir <dir> \
-//     --label <label> [--filter <substring>] [--sha <sha>] [--branch <name>] \
-//     [--dirty true|false]
+//     --label <label> [--filter <substring>] [--theme <review theme>] [--sha <sha>] \
+//     [--branch <name>] [--dirty true|false]
 //
 // WHOSE DIFFER. The console's own script (D14), run against the served
 // repository's differ: `--differ` names its directory, and `commands` and `ledger`
@@ -150,6 +150,12 @@ export function buildSet(args, { label, stories, capturedAt }) {
  *  back into the list `matchesFilter` reads as a union. Absent, not empty: the
  *  differ reads no filter as the whole corpus. */
 export const filtersOf = (args) => (args.filter ? [args.filter].flat() : undefined);
+
+/** The review themes `check` shoots every planned story in beside the policy's own
+ *  (inventory C3): one `--theme` per look the reviewer ticked, collected the way
+ *  `--filter` is. Empty for none; a value that is no review theme is `check`'s to
+ *  refuse, by name. */
+export const themesOf = (args) => (args.theme ? [args.theme].flat() : []);
 
 /**
  * The token ledgers a capture leaves beside its shots, and what to say about them.
@@ -332,12 +338,34 @@ async function main(argv) {
         return captured;
       },
     },
-    { rootDir, ...(filter ? { filter } : {}) },
+    checkOptions(rootDir, filter, themesOf(args)),
   );
 
   say(result.message);
   process.exit(result.exitCode);
 }
+
+/**
+ * What the console's capture asks `check` for (inventory C1).
+ *
+ * A set is captured for a person to look at, so the stories a repository holds
+ * back for review (`visual-diff:review-only`) are shot too: they come back as
+ * `added`, compared against nothing committed, and are never baselined. The gate
+ * never sets this, and `accept` refuses it. A differ that does not know the option
+ * ignores it — it destructures the options it reads — so passing it is safe for
+ * every repository the console serves.
+ *
+ * The review themes a person ticked ride the same way (inventory C3): shot beside
+ * the policy's own themes, compared against nothing committed, never baselined.
+ * Passed only when there are some, so a differ without review themes never sees
+ * the option.
+ */
+export const checkOptions = (rootDir, filter, themes = []) => ({
+  rootDir,
+  includeReviewOnly: true,
+  ...(themes.length > 0 ? { reviewThemes: themes } : {}),
+  ...(filter ? { filter } : {}),
+});
 
 /**
  * Whether node was pointed at THIS file, rather than at something that imported

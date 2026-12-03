@@ -44,6 +44,7 @@ import {
 import { useHandleCompareStart } from './CompareStart';
 import { CURRENT_JOB_ANCHOR, useCurrentJob, usePollNow } from './CurrentJob';
 import { FilterPicker } from './FilterPicker';
+import { ThemePicker } from './ThemePicker';
 
 /**
  * Start a job — the console's write half, and a front for a CLI it is honest
@@ -178,6 +179,9 @@ interface JobForm {
   /** The component filters ticked in the picker — a list, because a reviewer
    *  means every one they ticked and `matchesFilter` reads several as a union. */
   filter: string[];
+  /** The review themes ticked (inventory C3), shot beside the policy's own and
+   *  never baselined. Empty is the policy's own themes alone. */
+  themes: string[];
   baseline: string;
   candidate: string;
 }
@@ -270,6 +274,7 @@ function useJobForm(params: URLSearchParams): [JobForm, Patch, (mode: Mode) => v
       mode: prefill?.mode ?? 'capture',
       label: '',
       filter: [],
+      themes: [],
       baseline: prefill?.baseline ?? '',
       candidate: prefill?.candidate ?? '',
     },
@@ -452,9 +457,13 @@ function jobRequest(form: JobForm): Record<string, unknown> {
   // An empty list is left out rather than sent: the differ reads no filter as the
   // whole corpus, which is what nothing ticked means, and sending `[]` would say
   // the same thing in a second way.
-  return form.filter.length > 0
-    ? { mode, label: form.label, filter: form.filter }
-    : { mode, label: form.label };
+  // The review themes the same way: none ticked is the policy's own themes alone.
+  return {
+    mode,
+    label: form.label,
+    ...(form.filter.length > 0 ? { filter: form.filter } : {}),
+    ...(form.themes.length > 0 ? { themes: form.themes } : {}),
+  };
 }
 
 /** Starting a job, and whatever the server refused it with. The lifecycle is
@@ -642,6 +651,11 @@ function CaptureFields({ form, patch, disabled, stories }: FieldsProps) {
         tiers={stories}
         value={form.filter}
         onChange={(filter) => patch({ filter })}
+        disabled={disabled}
+      />
+      <ThemePicker
+        value={form.themes}
+        onChange={(themes) => patch({ themes })}
         disabled={disabled}
       />
     </>

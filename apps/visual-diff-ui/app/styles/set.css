@@ -295,7 +295,8 @@
   z-index: 1;
   border-color: var(--color-accent);
   background: var(--color-accent-subtle);
-  color: var(--color-accent);
+  /* As Badge.css: --color-accent-text when the served repository has one. */
+  color: var(--color-accent-text, var(--color-accent));
 }
 
 .vd-strip__input:focus-visible + .vd-strip__label {

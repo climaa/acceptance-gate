@@ -19,11 +19,24 @@ const CORPUS = [
   {
     tier: 'atoms',
     components: [
-      { filter: 'atoms-button', name: 'Button' },
-      { filter: 'atoms-badge', name: 'Badge' },
+      { filter: 'atoms-button', name: 'Button', reviewOnly: false },
+      { filter: 'atoms-badge', name: 'Badge', reviewOnly: false },
     ],
   },
-  { tier: 'molecules', components: [{ filter: 'molecules-card', name: 'Card' }] },
+  {
+    tier: 'molecules',
+    components: [{ filter: 'molecules-card', name: 'Card', reviewOnly: false }],
+  },
+  // Three, so this tier's toggle is the only one reading "3" and `expand` can
+  // name it. Every one is held back for review (inventory C2).
+  {
+    tier: 'screens',
+    components: [
+      { filter: 'screens-closing', name: 'ClosingScreen', reviewOnly: true },
+      { filter: 'screens-done', name: 'DoneScreen', reviewOnly: true },
+      { filter: 'screens-reading', name: 'ReadingScreen', reviewOnly: true },
+    ],
+  },
 ];
 
 function renderPicker(value: string[] = []) {
@@ -151,5 +164,32 @@ describe('what the selection means', () => {
       /whole corpus/,
     );
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+  });
+
+  /**
+   * A review-only component has no baseline and never will (inventory C2).
+   * Asserted through the checkbox's ACCESSIBLE NAME, because that is the claim:
+   * the marker reaches a screen reader as part of the control.
+   */
+  it('says which components are captured for review only', () => {
+    // Arrange
+    renderPicker();
+
+    // Act
+    expand(3);
+
+    // Assert
+    expect(box('ReadingScreen (review only)')).toBeDefined();
+  });
+
+  it('leaves an ordinary component’s name unadorned', () => {
+    // Arrange
+    renderPicker();
+
+    // Act
+    expand(2);
+
+    // Assert
+    expect(box('Button')).toBeDefined();
   });
 });

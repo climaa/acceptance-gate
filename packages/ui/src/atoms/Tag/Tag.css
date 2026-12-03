@@ -19,5 +19,6 @@
 
 .ds-tag:hover {
   background: var(--color-accent-subtle);
-  color: var(--color-accent);
+  /* As Badge.css: --color-accent-text when the served repository has one. */
+  color: var(--color-accent-text, var(--color-accent));
 }

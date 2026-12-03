@@ -16,7 +16,11 @@
 }
 .ds-badge--accent {
   background: var(--color-accent-subtle);
-  color: var(--color-accent);
+  /* A served repository may give accent text on its tint a role of its own
+     (--color-accent-text) when its accent falls under AA there; this sheet has
+     none and reads --color-accent. Not --color-accent-fg: torn's is the text ON
+     the solid accent, white, which reads 1.22:1 on this tint. */
+  color: var(--color-accent-text, var(--color-accent));
 }
 .ds-badge--success {
   background: var(--color-success-surface);

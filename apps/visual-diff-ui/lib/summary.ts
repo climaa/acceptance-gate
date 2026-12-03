@@ -1,5 +1,6 @@
-import { THEMES, TIERS, VIEWPORTS } from '@gate/visual-diff/policy';
+import { type Theme, TIERS, VIEWPORTS } from '@gate/visual-diff/policy';
 import { z } from 'zod';
+import { CAPTURE_THEMES } from './served-policy';
 
 /**
  * The read schema for `packages/visual-diff`'s own artifacts, app-side.
@@ -45,7 +46,11 @@ const VariantSchema = z.object({
   id: z.string(),
   tier: z.enum(TIERS),
   viewport: z.enum(VIEWPORT_NAMES),
-  theme: z.enum(THEMES),
+  // Every look a shot can be in (inventory C3): a set captured in a review theme
+  // is compared like any other, and its summary names that theme. Typed as the
+  // policy's `Theme`, which a review theme is to every reader downstream: a
+  // string drawn and ranked, never a baseline.
+  theme: z.enum(CAPTURE_THEMES as unknown as readonly [Theme, ...Theme[]]),
   bucket: z.enum(BUCKETS),
   overlapDiffPixels: z.number(),
   marginPixels: z.number(),

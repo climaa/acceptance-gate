@@ -8,6 +8,7 @@ import {
   nudgeText,
   parseCrop,
   storyTile,
+  tileKey,
 } from '../lib/board-crop';
 import { shotViewHref } from '../lib/shots';
 
@@ -106,5 +107,41 @@ describe('shotViewHref with an empty crop', () => {
     expect(shotViewHref('main-2026-10-16', 'k', null, '')).toBe(
       '/set/main-2026-10-16/shot/k?crop=',
     );
+  });
+});
+
+// Inventory C6, from torn's console: a story listed for the locale axis is drawn
+// once, in the first locale, under its four-part key.
+describe('tileKey', () => {
+  const FOUR = 'screens__mobile__light__screens-web-home--default';
+
+  it('finds the first locale’s variant under its four-part key', () => {
+    expect(
+      tileKey('screens__mobile__light__en__screens-web-home--default', ['en', 'es']),
+    ).toBe(FOUR);
+  });
+
+  it('keeps another locale’s key, which no tile is named by', () => {
+    const key = 'screens__mobile__light__es__screens-web-home--default';
+
+    expect(tileKey(key, ['en', 'es'])).toBe(key);
+  });
+
+  it('keeps a four-part key as it is', () => {
+    expect(tileKey(FOUR, ['en'])).toBe(FOUR);
+  });
+
+  it('opens the first locale’s variant on its tile', () => {
+    // Arrange
+    const tiles = { [FOUR]: [1, 2, 3, 4] } as const;
+
+    // Act
+    const tile = storyTile(
+      tiles,
+      'screens__mobile__light__en__screens-web-home--default',
+    );
+
+    // Assert
+    expect(tile?.rect).toEqual({ x: 1, y: 2, width: 3, height: 4 });
   });
 });
