@@ -52,6 +52,7 @@ const component = (name: string, tier: string, complete = true): InventoryRow =>
 const INVENTORY: InventoryData = {
   heading: 'Components',
   count: 3,
+  complete: 2,
   noun: 'component',
   rows: [
     component('Badge', 'atoms'),
@@ -60,9 +61,20 @@ const INVENTORY: InventoryData = {
   ],
   tiers: [
     { value: 'all', label: 'All' },
+    { value: 'incomplete', label: 'Incomplete 1' },
     { value: 'atoms', label: 'atoms 2' },
     { value: 'molecules', label: 'molecules 1' },
   ],
+};
+
+/** Twelve complete atoms: two more than a tier shows before it folds. */
+const FOLDED: InventoryData = {
+  heading: 'Components',
+  count: 12,
+  complete: 12,
+  noun: 'component',
+  rows: Array.from({ length: 12 }, (_, i) => component(`Atom${i}`, 'atoms')),
+  tiers: null,
 };
 
 /**
@@ -163,6 +175,44 @@ describe('VisualTables', () => {
       expect(rows().map((row) => row.querySelector('strong')?.textContent)).toEqual([
         'Card',
       ]);
+    });
+
+    it('says how many components are incomplete, and lists only them when asked', () => {
+      // Arrange
+      act(() => root.render(createElement(Inventory, { data: INVENTORY })));
+      const badge = text().includes('1 incomplete');
+
+      // Act
+      act(() => button('Incomplete 1')!.click());
+
+      // Assert
+      expect(badge).toBe(true);
+      expect(rows().map((row) => row.querySelector('strong')?.textContent)).toEqual([
+        'Stack',
+      ]);
+    });
+
+    it('says every component is complete when none lacks a part', () => {
+      // Arrange / Act
+      act(() => root.render(createElement(Inventory, { data: FOLDED })));
+
+      // Assert
+      expect(text()).toContain('12/12 complete');
+      expect(text()).not.toContain('incomplete');
+    });
+
+    it('folds the rows past ten, and shows them all when its button is pressed', () => {
+      // Arrange
+      act(() => root.render(createElement(Inventory, { data: FOLDED })));
+      const folded = rows().length;
+
+      // Act
+      act(() => button('Show 2 more components, each with all three')!.click());
+
+      // Assert
+      expect(folded).toBe(10);
+      expect(rows()).toHaveLength(12);
+      expect(button('Show 2 more components, each with all three')).toBeUndefined();
     });
 
     it('draws no tier filter when the rows are one tier', () => {

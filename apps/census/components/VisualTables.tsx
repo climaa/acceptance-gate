@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { Badge, SegmentedControl, Table } from '@gate/ui';
+import { Badge, Button, SegmentedControl, Table } from '@gate/ui';
 import {
   ALL,
   type BoardViewRow,
@@ -67,6 +67,22 @@ function Head({
   );
 }
 
+/** `✓ N/N complete`, or `N incomplete`: whether every row has all it should. */
+function StateBadge({ complete, count }: { complete: number; count: number }) {
+  const incomplete = count - complete;
+  return (
+    <Badge tone={incomplete === 0 ? 'success' : 'danger'}>
+      {incomplete === 0 ? (
+        <>
+          <span aria-hidden="true">✓</span> {complete}/{count} complete
+        </>
+      ) : (
+        `${incomplete} incomplete`
+      )}
+    </Badge>
+  );
+}
+
 function Filter({
   label,
   options,
@@ -93,22 +109,35 @@ const INVENTORY_COLUMNS = [
   { header: 'Open', width: OPEN },
 ] as const;
 
-/** The components or screens, filtered by tier in the browser; prerendered on `All`. */
+/**
+ * The components or screens, filtered by tier or state in the browser; prerendered
+ * on `All`, folded until the button below the table shows the rest.
+ */
 export function Inventory({ data }: Of<'inventory'>) {
-  const [tier, setTier] = useState(ALL);
-  const { rows, more } = foldInventory(data.rows, tier, data.noun);
+  const [filter, setFilter] = useState(ALL);
+  const [expanded, setExpanded] = useState(false);
+  const { rows, more } = foldInventory(data.rows, filter, data.noun, expanded);
+  const choose = (value: string) => {
+    setFilter(value);
+    setExpanded(false);
+  };
   return (
     <section className="census-section" aria-labelledby="census-inventory-title">
       <Head
         id="census-inventory-title"
         title={data.heading}
-        badges={<Badge>{data.count}</Badge>}
+        badges={
+          <>
+            <Badge>{data.count}</Badge>
+            <StateBadge complete={data.complete} count={data.count} />
+          </>
+        }
         filter={
           <Filter
             label={`Show ${data.heading.toLowerCase()} of`}
             options={data.tiers}
-            value={tier}
-            onChange={setTier}
+            value={filter}
+            onChange={choose}
           />
         }
       />
@@ -128,7 +157,16 @@ export function Inventory({ data }: Of<'inventory'>) {
           ],
         }))}
       />
-      {more !== null && <p className="census-more">{more}</p>}
+      {more !== null && (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="census-more-button"
+          onClick={() => setExpanded(true)}
+        >
+          {`Show ${more}`}
+        </Button>
+      )}
     </section>
   );
 }
@@ -162,7 +200,6 @@ export function Boards({ data }: Of<'boards'>) {
   const [state, setState] = useState(ALL);
   const rows =
     state === INCOMPLETE ? data.rows.filter((row) => !row.complete) : data.rows;
-  const incomplete = data.count - data.complete;
   const tiered = data.rows.every((row) => row.screens === null);
   return (
     <section className="census-section" aria-labelledby="census-boards-title">
@@ -172,18 +209,7 @@ export function Boards({ data }: Of<'boards'>) {
         badges={
           <>
             <Badge>{data.count}</Badge>
-            <Badge
-              tone={incomplete === 0 ? 'success' : 'danger'}
-              className="census-boards__state"
-            >
-              {incomplete === 0 ? (
-                <>
-                  <span aria-hidden="true">✓</span> {data.complete}/{data.count} complete
-                </>
-              ) : (
-                `${incomplete} incomplete`
-              )}
-            </Badge>
+            <StateBadge complete={data.complete} count={data.count} />
           </>
         }
         filter={
