@@ -1079,6 +1079,11 @@
   color: var(--color-text-muted);
 }
 
+/* The fold's button sits at its label's width, not stretched by the section's column. */
+.census-more-button {
+  align-self: flex-start;
+}
+
 .census-file {
   font-family: var(--font-mono);
   color: var(--color-accent);
