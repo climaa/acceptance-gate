@@ -12,9 +12,19 @@
  *  typed by hand does not compile — the guarantee the old literal union gave. */
 export type Board = string & { readonly __brand: 'Board' };
 
+/** One Storybook entry: see scripts/served-config.mjs for what each field is. */
+export interface ServedStorybook {
+  filter: string;
+  static: string;
+  script?: string;
+  devPort?: number;
+  idPrefixes?: readonly string[];
+  viewport?: string;
+}
+
 interface ServedConfig {
   differ: string;
-  storybooks: readonly { filter: string; static: string }[];
+  storybooks: readonly ServedStorybook[];
   tierBoards: Readonly<Record<string, string>>;
   boards: readonly { stem: string; label: string }[];
 }
@@ -70,5 +80,4 @@ export const DIFFER_DIR: string = config.differ;
 
 /** The Storybooks a capture builds, each by its workspace filter, and where each
  *  build lands, relative to the root. Empty for a repository with none to capture. */
-export const STORYBOOK_BUILDS: readonly { filter: string; static: string }[] =
-  config.storybooks;
+export const STORYBOOK_BUILDS: readonly ServedStorybook[] = config.storybooks;

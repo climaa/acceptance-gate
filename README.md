@@ -152,7 +152,10 @@ The visual-diff console here is also the console of every repository that opts i
 A repository opts in with a `visual-diff.config.json` at its root: its boards, their
 labels, the tier → board map, and where its differ, Storybook and board exports are
 ([`apps/visual-diff-ui/scripts/served-config.mjs`](apps/visual-diff-ui/scripts/served-config.mjs)
-checks it at build). Its policy stays its own: the console reads that repository's
+checks it at build). A repository whose policy declares no `STORYBOOKS` (torn) gives
+each `storybooks[]` entry a `devPort`, the `idPrefixes` of the stories it holds and a
+`viewport` for the console's dev link, and a `script` when it does not build with
+`build`. Its policy stays its own: the console reads that repository's
 `packages/visual-diff/src/policy.mjs` and runs that repository's differ for capture
 and compare, never this one's. It also wears that repository's look: its design
 system's `fonts.css` and `tokens.css` (from `packages/ui/src`, or `packages/tokens`),

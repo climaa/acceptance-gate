@@ -212,12 +212,67 @@ describe('readServedConfig', () => {
       /static .* is outside/,
     ],
     [
+      'a Storybook script that is not one word',
+      {
+        storybooks: [
+          { filter: '@child/storybook', static: 'static', script: 'build && rm -rf /' },
+        ],
+      },
+      /single word/,
+    ],
+    [
+      'an id match with no dev port',
+      {
+        storybooks: [
+          { filter: '@child/storybook', static: 'static', idPrefixes: ['native-'] },
+        ],
+      },
+      /names idPrefixes or a viewport but no devPort/,
+    ],
+    [
+      'a dev port on one Storybook and not the other',
+      {
+        storybooks: [
+          { filter: '@child/storybook', static: 'a' },
+          { filter: '@child/storybook-native', static: 'b', devPort: 6007 },
+        ],
+      },
+      /every entry has a devPort or none does/,
+    ],
+    [
       'a field it does not know',
       { extra: true } as Partial<ServedConfigFile>,
       /extra|Unrecognized/,
     ],
   ])('fails on %s', (_, config, message) => {
     expect(() => readServedConfig(child(config))).toThrow(message);
+  });
+
+  // Inventory C5: torn's policy declares no STORYBOOKS, so its config says where
+  // each Storybook's dev server is, which stories it holds and how it builds.
+  it('reads a second, native Storybook with its own port, ids, viewport and script', () => {
+    // Arrange
+    const storybooks = [
+      {
+        filter: '@child/storybook',
+        static: 'apps/storybook/storybook-static',
+        devPort: 6006,
+      },
+      {
+        filter: '@child/storybook-native',
+        static: 'apps/storybook-native/storybook-static',
+        script: 'build-storybook',
+        devPort: 6007,
+        idPrefixes: ['native-', 'screens-mobile-'],
+        viewport: 'mobile2',
+      },
+    ];
+
+    // Act
+    const config = readServedConfig(child({ storybooks }));
+
+    // Assert
+    expect(config.storybooks).toEqual(storybooks);
   });
 
   it('fails when the differ has no manifest', () => {

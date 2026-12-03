@@ -42,6 +42,11 @@ declare module '@gate/visual-diff/commands' {
    */
   export function check(
     deps?: Deps,
-    options?: { rootDir?: string; filter?: string; allowHostMismatch?: boolean },
+    options?: {
+      rootDir?: string;
+      filter?: string;
+      allowHostMismatch?: boolean;
+      includeReviewOnly?: boolean;
+    },
   ): Promise<{ exitCode: number; message: string }>;
 }
