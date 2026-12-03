@@ -1,5 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
+/** The two axes the filter bar narrows by. */
+type FilterAxis = 'theme' | 'viewport';
+
 /**
  * The set viewer at `/set/<label>`: one screenshot set, a section per tier, a
  * story per article, and a figure per screenshot under them — with the filter
@@ -60,12 +63,12 @@ export class SetViewer {
    * The label, not the radio: the radio is a visually hidden native input that
    * takes no pointer events, and its label is what a reader presses.
    */
-  async filter(axis: 'theme' | 'viewport', segment: string) {
+  async filter(axis: FilterAxis, segment: string) {
     await this.strip(axis).getByText(segment, { exact: true }).click();
   }
 
   /** The radio a segment is, for asserting what the bar says is checked. */
-  segment(axis: 'theme' | 'viewport', segment: string): Locator {
+  segment(axis: FilterAxis, segment: string): Locator {
     return this.strip(axis).getByRole('radio', { name: segment, exact: true });
   }
 
@@ -74,7 +77,7 @@ export class SetViewer {
     return this.page.getByRole('button', { name });
   }
 
-  private strip(axis: 'theme' | 'viewport'): Locator {
+  private strip(axis: FilterAxis): Locator {
     return this.page.getByRole('group', { name: axis, exact: true });
   }
 }

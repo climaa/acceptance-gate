@@ -71,7 +71,8 @@ function boardAnswer(page: Page, board: string, format: string): Promise<Respons
  * A seeded set's "Badge — Tones" desktop light shot, which no board draws: the
  * atoms board has tiles for other badges, not this one
  * (designs/exports/01-atoms.tiles.json), so it opens on that board whole. The
- * seed writes the shot into every seeded set; `BASELINE_SET` is the newest.
+ * seed writes the shot into every seeded set; this is `BASELINE_SET`
+ * (visual-diff-console.steps.ts), the newest.
  *
  * The board's tiles reach the view by a request of its own after the shot is
  * open, and until they do it shows the whole board whether or not a tile is
