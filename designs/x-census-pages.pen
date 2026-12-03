@@ -205258,6 +205258,31 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jypJl",
+                                              "name": "Status",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 9999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "i5KBWD",
+                                                  "name": "Label",
+                                                  "fill": "$danger-fg",
+                                                  "content": "8 incomplete",
+                                                  "lineHeight": 1.25,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
@@ -209928,6 +209953,31 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "RBCSJ",
+                                              "name": "Status",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 9999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "MAFsL",
+                                                  "name": "Label",
+                                                  "fill": "$danger-fg",
+                                                  "content": "8 incomplete",
+                                                  "lineHeight": 1.25,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
@@ -213471,6 +213521,31 @@
                                               "fontWeight": "700"
                                             }
                                           ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "o8NIt",
+                                          "name": "Status",
+                                          "fill": "$danger-surface",
+                                          "cornerRadius": 9999,
+                                          "padding": [
+                                            2,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "c8iakh",
+                                              "name": "Label",
+                                              "fill": "$danger-fg",
+                                              "content": "8 incomplete",
+                                              "lineHeight": 1.25,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -216937,6 +217012,31 @@
                                               "name": "Label",
                                               "fill": "$text-muted",
                                               "content": "8",
+                                              "lineHeight": 1.25,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "p2zqh",
+                                          "name": "Status",
+                                          "fill": "$danger-surface",
+                                          "cornerRadius": 9999,
+                                          "padding": [
+                                            2,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Sw0vY",
+                                              "name": "Label",
+                                              "fill": "$danger-fg",
+                                              "content": "8 incomplete",
                                               "lineHeight": 1.25,
                                               "fontFamily": "$font-mono",
                                               "fontSize": 12,
