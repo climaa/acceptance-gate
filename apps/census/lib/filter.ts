@@ -10,6 +10,7 @@ import {
   type Dimension,
   type Measurement,
 } from './measurement.ts';
+import { gapPrompt } from './gap-prompt.ts';
 import { workspaceHref } from './workspace-address.ts';
 
 export interface HomeFilter {
@@ -30,6 +31,8 @@ export interface GapRow {
   title: string;
   workspace: string;
   workspaceHref: string;
+  /** The `/sc:implement` prompt the row's copy button hands out (gap-prompt.ts). */
+  prompt: string;
 }
 
 const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>
@@ -60,6 +63,7 @@ export function gapRows(measurement: Measurement): GapRow[] {
       title: gap.title,
       workspace: gap.workspace,
       workspaceHref: workspaceHref(measurement, ws),
+      prompt: gapPrompt(gap, ws.path),
     };
   });
 }

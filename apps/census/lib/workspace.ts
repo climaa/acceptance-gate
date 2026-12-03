@@ -7,6 +7,7 @@ import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
 import { gapAnchor } from './filter.ts';
+import { gapPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -95,7 +96,7 @@ export interface FileRow {
 export interface GapGroup {
   dimension: Dimension;
   label: string;
-  rows: { id: string; anchor: string; title: string; kind: string }[];
+  rows: { id: string; anchor: string; title: string; kind: string; prompt: string }[];
 }
 
 export interface InventoryRow {
@@ -521,6 +522,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       anchor: gapAnchor(g.id),
       title: g.title,
       kind: g.kind,
+      prompt: gapPrompt(g, ws.path),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };

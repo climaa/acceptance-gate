@@ -9,6 +9,7 @@ import type { IcicleNode, IcicleTone } from '@gate/ui';
 import { utcDate } from './dates.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
+import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
   appShare,
   appsByPath,
@@ -338,20 +339,6 @@ function storiesOf(m: Measurement): Overview['stories'] {
       .filter((c) => c.unstoried > 0)
       .map((c) => ({ name: c.ws.name, total: c.total, missing: missing(c.ws.name) })),
   };
-}
-
-const listed = (names: readonly string[]) =>
-  names.length < 2
-    ? names.join('')
-    : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-
-/**
- * The SuperClaude prompt one row of "routes without loading" copies: it fixes
- * that app's routes and nothing else, named by the workspace path the reader's
- * own checkout has, so a child's census hands out the child's paths.
- */
-export function loadingPrompt(path: string, routes: readonly string[]): string {
-  return `/sc:implement add an own loading.tsx to ${path} for ${listed(routes)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
 }
 
 /** The Screen states card: the route pies, and each app's routes without loading, from their gaps. */

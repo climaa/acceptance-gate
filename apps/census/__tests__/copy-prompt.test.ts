@@ -83,6 +83,39 @@ describe('CopyPrompt', () => {
     expect(status().textContent).toBe('Copy failed — select the prompt and copy it');
   });
 
+  describe('at the end of a gap row', () => {
+    const mountGap = () =>
+      act(() =>
+        root.render(
+          createElement(CopyPrompt, {
+            app: '@gate/ui: Stack has no story',
+            prompt: '/sc:implement add a story for Stack',
+            label: 'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
+            statusClassName: 'ds-visually-hidden',
+          }),
+        ),
+      );
+
+    it('takes the name it is given and draws no route list', () => {
+      mountGap();
+
+      expect(button().getAttribute('aria-label')).toBe(
+        'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
+      );
+      expect(host.querySelector('.census-routes__routes')).toBeNull();
+    });
+
+    it('announces the copy through a visually hidden status', async () => {
+      mountGap();
+
+      await act(async () => button().click());
+
+      expect(writeText).toHaveBeenCalledWith('/sc:implement add a story for Stack');
+      expect(status().className).toBe('ds-visually-hidden');
+      expect(status().textContent).toBe('Prompt copied');
+    });
+  });
+
   describe('outside a secure context, where navigator.clipboard is undefined', () => {
     const execCommand = vi.fn<(command: string) => boolean>();
 

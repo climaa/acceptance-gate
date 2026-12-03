@@ -3,13 +3,18 @@ import { filterChips, filterGaps, type GapRow, type HomeFilter } from '@/lib/fil
 import { DIMENSIONS } from '@/lib/measurement.ts';
 import { DIMENSION_LABEL } from '@/lib/trend.ts';
 import { CopyButton } from './CopyButton';
+import { CopyPrompt } from './CopyPrompt';
 
 export interface GapListProps {
   gaps: readonly GapRow[];
   filter: HomeFilter;
 }
 
-/** Every open gap, grouped by dimension; the filter narrows it and shows as removable chips. */
+/**
+ * Every open gap, grouped by dimension; the filter narrows it and shows as removable chips.
+ * The title copies itself as an issue title; the icon closing the row copies the
+ * `/sc:implement` prompt that fixes the gap.
+ */
 export function GapList({ gaps, filter }: GapListProps) {
   const shown = filterGaps(gaps, filter);
   const chips = filterChips(filter);
@@ -57,6 +62,12 @@ export function GapList({ gaps, filter }: GapListProps) {
                   {gap.workspace}
                 </a>
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
+                <CopyPrompt
+                  app={gap.title}
+                  prompt={gap.prompt}
+                  label={`Copy /sc:implement prompt for "${gap.title}"`}
+                  statusClassName="ds-visually-hidden"
+                />
               </li>
             ))}
           </ul>

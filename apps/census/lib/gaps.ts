@@ -106,8 +106,8 @@ function visualGaps(ws: Workspace, subjects: VisualSubjects): Draft[] {
   return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws)];
 }
 
-/** What a board lacks, as a gap title says it. */
-const BOARD_CHECK: Readonly<Record<string, string>> = {
+/** What a board lacks, as a gap title says it; gap-prompt.ts reads a title back through it. */
+export const BOARD_CHECK: Readonly<Record<string, string>> = {
   png: 'has no PNG',
   json: 'has no scale .json',
   tiles: 'has no tile map',

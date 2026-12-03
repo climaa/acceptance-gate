@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { loadingPrompt } from '@/lib/gap-prompt.ts';
 import type { History, Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   complexityTree,
   gapsMarkdown,
   heat,
   kilo,
-  loadingPrompt,
   overviewOf,
   signed,
 } from '@/lib/overview.ts';

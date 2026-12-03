@@ -983,13 +983,17 @@
 }
 
 .census-gap {
+  /* The status beside the copy icon is visually hidden, absolutely: kept here. */
+  position: relative;
   display: grid;
-  /* The tile's three columns: the title, 180px of workspace, 200px of kind, the
-     pill at its column's start. They yield on a window too narrow for them. */
+  /* The tile's four columns: the title, 180px of workspace, 200px of kind, the
+     pill at its column's start, then the copy icon. They yield on a window too
+     narrow for them. */
   grid-template-columns:
     minmax(0, 1fr)
     min(var(--space-16) * 2 + var(--space-12) + var(--space-1), 20%)
-    min(var(--space-16) * 3 + var(--space-2), 20%);
+    min(var(--space-16) * 3 + var(--space-2), 20%)
+    auto;
   align-items: center;
   gap: var(--space-4);
   padding-block: var(--space-3);
@@ -1050,9 +1054,11 @@
   display: grid;
 }
 
-/* A workspace's own gap list has no workspace column: two, the title and its kind. */
+/* A workspace's own gap list has no workspace column: the title, its kind, the copy icon. */
 .census-gap--own {
-  grid-template-columns: minmax(0, 1fr) min(var(--space-16) * 3 + var(--space-2), 40%);
+  grid-template-columns:
+    minmax(0, 1fr) min(var(--space-16) * 3 + var(--space-2), 40%)
+    auto;
 }
 
 .census-section {
@@ -1630,10 +1636,22 @@
     gap: var(--space-3);
   }
 
+  /* The phone tile stacks the title over its meta and sets the copy icon beside
+     the stack, 12px off, at its top: the row is no taller for it. */
   .census-gap {
-    grid-template-columns: 1fr;
-    gap: var(--space-1);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
     padding-block: var(--space-2);
+  }
+
+  .census-gap > :not(.ds-icon-btn) {
+    grid-column: 1;
+  }
+
+  .census-gap > .ds-icon-btn {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 
   /* The phone tile draws the Gaps heading at 20px. */
@@ -1682,7 +1700,11 @@
   }
 
   .census-gap--own {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .census-gap--own > .ds-icon-btn {
+    grid-row: 1 / span 2;
   }
 
   /* The phone tile's shorter legend labels fit one row in mono; the page's, the

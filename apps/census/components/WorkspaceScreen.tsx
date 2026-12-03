@@ -3,6 +3,7 @@ import type { IcicleTone } from '@gate/ui';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { MARK, PILL } from './columns';
 import { CopyButton } from './CopyButton';
+import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
 import { PenalisedScore } from './HomeSections';
@@ -189,6 +190,12 @@ function Gaps({ data }: Of<'gaps'>) {
                   {gap.title}
                 </CopyButton>
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
+                <CopyPrompt
+                  app={gap.title}
+                  prompt={gap.prompt}
+                  label={`Copy /sc:implement prompt for "${gap.title}"`}
+                  statusClassName="ds-visually-hidden"
+                />
               </li>
             ))}
           </ul>
