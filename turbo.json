@@ -56,7 +56,10 @@
       "env": [
         "VERCEL_ENV",
         "VERCEL_OBSERVABILITY_CLIENT_CONFIG",
-        "NEXT_PUBLIC_BUGSINK_DSN"
+        "NEXT_PUBLIC_BUGSINK_DSN",
+        "VISUAL_DIFF_SERVED_ROOT",
+        "VISUAL_DIFF_DIST_DIR",
+        "VISUAL_DIFF_DEV_ORIGINS"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
