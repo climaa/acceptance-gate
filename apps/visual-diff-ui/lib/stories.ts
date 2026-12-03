@@ -10,6 +10,7 @@ import { z } from 'zod';
  */
 import type { StoryComponent, StoryTier } from './api-contract';
 import { STORYBOOK_BUILDS } from './served-config';
+import { REVIEW_ONLY_TAG } from './served-policy';
 import { servedRepo } from './served-repo';
 
 /**
@@ -81,7 +82,7 @@ export function readStories(root: string | null = servedRepo().root): StoryTier[
   }
 
   const { entries } = IndexSchema.parse(JSON.parse(raw) as unknown);
-  const byTier = new Map<string, Map<string, string>>();
+  const byTier = new Map<string, Map<string, StoryComponent>>();
 
   for (const entry of Object.values(entries)) {
     if (entry.type !== 'story') continue;
@@ -95,8 +96,19 @@ export function readStories(root: string | null = servedRepo().root): StoryTier[
 
     const filter = componentOf(entry.id);
 
-    const components = byTier.get(tier) ?? new Map<string, string>();
-    components.set(filter, entry.title.split('/').at(-1) ?? filter);
+    const components = byTier.get(tier) ?? new Map<string, StoryComponent>();
+    // A component is review-only if ANY of its stories is: the tick is per
+    // component and the tag per story, and "some of these are never baselined" is
+    // the fact a reviewer needs, not which ones (inventory C2).
+    const reviewOnly =
+      (components.get(filter)?.reviewOnly ?? false) ||
+      (entry.tags?.includes(REVIEW_ONLY_TAG) ?? false);
+
+    components.set(filter, {
+      filter,
+      name: entry.title.split('/').at(-1) ?? filter,
+      reviewOnly,
+    });
     byTier.set(tier, components);
   }
 
@@ -104,8 +116,6 @@ export function readStories(root: string | null = servedRepo().root): StoryTier[
   // report draws its sections in, and a reviewer reads one after the other.
   return TIERS.filter((tier) => byTier.has(tier)).map((tier) => ({
     tier,
-    components: [...(byTier.get(tier) ?? [])]
-      .map(([filter, name]) => ({ filter, name }))
-      .sort(byName),
+    components: [...(byTier.get(tier)?.values() ?? [])].sort(byName),
   }));
 }

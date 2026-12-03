@@ -27,15 +27,39 @@ export interface StorybookRoot {
 interface OptionalExports {
   LOCALES?: readonly string[];
   STORYBOOKS?: readonly StorybookRoot[];
+  REVIEW_ONLY_TAG?: string;
+  REVIEW_THEMES?: readonly string[];
 }
 
 function optional<K extends keyof OptionalExports>(name: K): OptionalExports[K] {
+  // Asked with `in` first: a module mock refuses a read of a name it does not
+  // export, where a real namespace answers undefined.
+  if (!(name in policy)) return undefined;
+
   return (policy as unknown as Readonly<Record<string, unknown>>)[name] as
     OptionalExports[K] | undefined;
 }
 
 /** The locales a listed story is captured in; none for a policy without them. */
 export const LOCALES: readonly string[] = optional('LOCALES') ?? [];
+
+/** The tag a story held back for review carries (inventory C1, C2). Every child's
+ *  differ names it `visual-diff:review-only`; the parent's declares none, and reads
+ *  the same tag by that default. */
+export const REVIEW_ONLY_TAG: string =
+  optional('REVIEW_ONLY_TAG') ?? 'visual-diff:review-only';
+
+/**
+ * The looks a capture may shoot beside the policy's own `THEMES`, on request
+ * (inventory C3: trucutru's Selva, Playa, Cueva and Espacio, by id). Compared
+ * against nothing committed, never baselined. None for a policy without them,
+ * which is every repository but trucutru: no picker, no `themes` in a request.
+ */
+export const REVIEW_THEMES: readonly string[] = optional('REVIEW_THEMES') ?? [];
+
+/** Every look a shot can be in: the policy's `THEMES`, then its review themes. The
+ *  order a set draws one story's shots in. */
+export const CAPTURE_THEMES: readonly string[] = [...policy.THEMES, ...REVIEW_THEMES];
 
 /**
  * The Storybooks a story links into. The served policy's `STORYBOOKS` when it

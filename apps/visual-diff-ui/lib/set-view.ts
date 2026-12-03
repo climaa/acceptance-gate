@@ -6,6 +6,7 @@ import {
   type ViewportName,
   parseVariantKey,
 } from '@gate/visual-diff/policy';
+import { CAPTURE_THEMES } from './served-policy';
 import { SECTIONS, sectionOf, type Section, type SectionKey } from './sections';
 import { DEFAULT_SEGMENT, type SetFilter } from './set-filter';
 import { storyTitle } from './title';
@@ -118,7 +119,8 @@ export function parseShotName(name: string): ShotCell | null {
 
 const byCell = (a: SetShot, b: SetShot) =>
   rank(VIEWPORT_ORDER, a.viewport) - rank(VIEWPORT_ORDER, b.viewport) ||
-  rank(THEMES, a.theme) - rank(THEMES, b.theme);
+  // The policy's own themes first, then any review theme (inventory C3/C4).
+  rank(CAPTURE_THEMES, a.theme) - rank(CAPTURE_THEMES, b.theme);
 
 function groupOf(first: SetShot, shots: readonly SetShot[]): ShotGroup {
   const ordered = [...shots].sort(byCell);

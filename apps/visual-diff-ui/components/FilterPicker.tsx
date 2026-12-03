@@ -94,7 +94,12 @@ function TierGroup({
           {tier.components.map((component) => (
             <TriStateCheckbox
               key={component.filter}
-              label={component.name}
+              // Part of the LABEL rather than a sibling element, so a screen
+              // reader hears it as the control's name: a row that compares
+              // against nothing is not something to discover by ticking it (C2).
+              label={
+                component.reviewOnly ? `${component.name} (review only)` : component.name
+              }
               checked={value.includes(component.filter)}
               onChange={(checked) => toggleComponent(component.filter, checked)}
             />

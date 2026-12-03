@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REVIEW_THEMES } from './served-policy';
 
 /**
  * What a job IS, as data: the shapes a request may take, the rows a run leaves
@@ -20,10 +21,11 @@ import { z } from 'zod';
  * `Record<string, unknown>`, hand-agreeing with a schema it could not import.
  * Nothing here changes that yet; what changes is that it is now importable.
  *
- * ZERO `node:` imports, and that is the whole contract of this file. Zod and the
- * two patterns below, nothing else — so a client component, a route handler, the
- * job engine and lib/paths.ts can all name the same shapes without any of them
- * inheriting another's runtime.
+ * ZERO `node:` imports, and that is the whole contract of this file. Zod, the two
+ * patterns below and the served policy's review themes (lib/served-policy.ts, as
+ * import-free as the policy it reads), nothing else — so a client component, a
+ * route handler, the job engine and lib/paths.ts can all name the same shapes
+ * without any of them inheriting another's runtime.
  */
 
 /**
@@ -151,6 +153,19 @@ export function today(now: Date = new Date()): string {
  *  the same thing as absent: the whole corpus, which is what the gate runs. */
 const FilterSchema = z.array(z.string()).optional();
 
+/** The review themes a capture shoots beside the policy's own (inventory C3), by
+ *  id. A list, ticked like the filter, and optional for the same reason: absent
+ *  and empty both mean the policy's `THEMES` alone. Checked against the served
+ *  policy's `REVIEW_THEMES` here, at the boundary, so a repository that declares
+ *  none refuses any. */
+const ThemesSchema = z
+  .array(
+    z.string().refine((theme) => REVIEW_THEMES.includes(theme), {
+      message: 'not one of the served policy’s REVIEW_THEMES',
+    }),
+  )
+  .optional();
+
 /**
  * What `POST /api/jobs` accepts, per mode. A discriminated union rather than one
  * object with optional fields: a `compare` with no candidate is a refusal at the
@@ -166,7 +181,12 @@ export const JobRequestSchema = z.discriminatedUnion('mode', [
     baseline: SetLabelSchema,
     candidate: SetLabelSchema,
   }),
-  z.object({ mode: z.literal('capture'), label: SetLabelSchema, filter: FilterSchema }),
+  z.object({
+    mode: z.literal('capture'),
+    label: SetLabelSchema,
+    filter: FilterSchema,
+    themes: ThemesSchema,
+  }),
 ]);
 
 export type JobRequest = z.infer<typeof JobRequestSchema>;
