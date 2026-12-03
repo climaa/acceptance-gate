@@ -166270,7 +166270,7 @@
                           },
                           "clip": true,
                           "width": 1280,
-                          "height": 3392,
+                          "height": 3408,
                           "fill": "$bg",
                           "children": [
                             {
@@ -172457,6 +172457,31 @@
                                                       "fontWeight": "700"
                                                     }
                                                   ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "ERHm7",
+                                                  "name": "Status",
+                                                  "fill": "$danger-surface",
+                                                  "cornerRadius": 9999,
+                                                  "padding": [
+                                                    2,
+                                                    8
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "xX461",
+                                                      "name": "Label",
+                                                      "fill": "$danger-fg",
+                                                      "content": "1 incomplete",
+                                                      "lineHeight": 1.25,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -172494,6 +172519,33 @@
                                                       "name": "label",
                                                       "fill": "$text",
                                                       "content": "All",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "qIIUH",
+                                                  "name": "option incomplete",
+                                                  "height": 32,
+                                                  "cornerRadius": 4,
+                                                  "gap": 6,
+                                                  "padding": [
+                                                    4,
+                                                    12
+                                                  ],
+                                                  "justifyContent": "center",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "fUEs6",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "Incomplete 1",
                                                       "lineHeight": 1.5,
                                                       "fontFamily": "$font-body",
                                                       "fontSize": 14,
@@ -174542,15 +174594,33 @@
                                               ],
                                               "children": [
                                                 {
-                                                  "type": "text",
-                                                  "id": "F8eNfw",
-                                                  "name": "rest",
-                                                  "fill": "$text-muted",
-                                                  "content": "20 more components, each with all three",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "normal"
+                                                  "type": "frame",
+                                                  "id": "pdE3y",
+                                                  "name": "Button show more",
+                                                  "height": 32,
+                                                  "fill": "$bg",
+                                                  "cornerRadius": 8,
+                                                  "stroke": "$border-strong",
+                                                  "strokeWidth": 1,
+                                                  "padding": [
+                                                    4,
+                                                    12
+                                                  ],
+                                                  "justifyContent": "center",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "o0Vba9",
+                                                      "name": "Button label",
+                                                      "fill": "$text",
+                                                      "content": "Show 20 more components, each with all three",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -175531,7 +175601,7 @@
                           },
                           "clip": true,
                           "width": 1280,
-                          "height": 3392,
+                          "height": 3408,
                           "fill": "$bg",
                           "children": [
                             {
@@ -181718,6 +181788,31 @@
                                                       "fontWeight": "700"
                                                     }
                                                   ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "ERHFf",
+                                                  "name": "Status",
+                                                  "fill": "$danger-surface",
+                                                  "cornerRadius": 9999,
+                                                  "padding": [
+                                                    2,
+                                                    8
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "yM5qZ",
+                                                      "name": "Label",
+                                                      "fill": "$danger-fg",
+                                                      "content": "1 incomplete",
+                                                      "lineHeight": 1.25,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -181755,6 +181850,33 @@
                                                       "name": "label",
                                                       "fill": "$text",
                                                       "content": "All",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "LdkZn",
+                                                  "name": "option incomplete",
+                                                  "height": 32,
+                                                  "cornerRadius": 4,
+                                                  "gap": 6,
+                                                  "padding": [
+                                                    4,
+                                                    12
+                                                  ],
+                                                  "justifyContent": "center",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "V4cRdy",
+                                                      "name": "label",
+                                                      "fill": "$text-muted",
+                                                      "content": "Incomplete 1",
                                                       "lineHeight": 1.5,
                                                       "fontFamily": "$font-body",
                                                       "fontSize": 14,
@@ -183803,15 +183925,33 @@
                                               ],
                                               "children": [
                                                 {
-                                                  "type": "text",
-                                                  "id": "aZy4N",
-                                                  "name": "rest",
-                                                  "fill": "$text-muted",
-                                                  "content": "20 more components, each with all three",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "normal"
+                                                  "type": "frame",
+                                                  "id": "eO4zR",
+                                                  "name": "Button show more",
+                                                  "height": 32,
+                                                  "fill": "$bg",
+                                                  "cornerRadius": 8,
+                                                  "stroke": "$border-strong",
+                                                  "strokeWidth": 1,
+                                                  "padding": [
+                                                    4,
+                                                    12
+                                                  ],
+                                                  "justifyContent": "center",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "QnXTs",
+                                                      "name": "Button label",
+                                                      "fill": "$text",
+                                                      "content": "Show 20 more components, each with all three",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -184792,7 +184932,7 @@
                           },
                           "clip": true,
                           "width": 390,
-                          "height": 5782,
+                          "height": 5801,
                           "fill": "$bg",
                           "layout": "vertical",
                           "children": [
@@ -189852,6 +189992,31 @@
                                               "fontWeight": "700"
                                             }
                                           ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Y8LPO",
+                                          "name": "Status",
+                                          "fill": "$danger-surface",
+                                          "cornerRadius": 9999,
+                                          "padding": [
+                                            2,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "nw6LC",
+                                              "name": "Label",
+                                              "fill": "$danger-fg",
+                                              "content": "1 incomplete",
+                                              "lineHeight": 1.25,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -189906,6 +190071,33 @@
                                             },
                                             {
                                               "type": "frame",
+                                              "id": "fauIh",
+                                              "name": "option incomplete",
+                                              "height": 40,
+                                              "cornerRadius": 4,
+                                              "gap": 6,
+                                              "padding": [
+                                                4,
+                                                12
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "v6yCV",
+                                                  "name": "label",
+                                                  "fill": "$text-muted",
+                                                  "content": "Incomplete 1",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
                                               "id": "O9NWc",
                                               "name": "option atoms",
                                               "height": 40,
@@ -189930,7 +190122,15 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
-                                            },
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "V8SQ3",
+                                          "name": "row 2",
+                                          "gap": 4,
+                                          "children": [
                                             {
                                               "type": "frame",
                                               "id": "qv4lK",
@@ -189957,15 +190157,7 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "V8SQ3",
-                                          "name": "row 2",
-                                          "gap": 4,
-                                          "children": [
+                                            },
                                             {
                                               "type": "frame",
                                               "id": "q62fSP",
@@ -192181,15 +192373,33 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "h1NLV",
-                                              "name": "rest",
-                                              "fill": "$text-muted",
-                                              "content": "20 more components, each with all three",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-body",
-                                              "fontSize": 14,
-                                              "fontWeight": "normal"
+                                              "type": "frame",
+                                              "id": "t5xY3",
+                                              "name": "Button show more",
+                                              "height": 32,
+                                              "fill": "$bg",
+                                              "cornerRadius": 8,
+                                              "stroke": "$border-strong",
+                                              "strokeWidth": 1,
+                                              "padding": [
+                                                4,
+                                                12
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "e6Siv",
+                                                  "name": "Button label",
+                                                  "fill": "$text",
+                                                  "content": "Show 20 more components, each with all three",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -193232,7 +193442,7 @@
                           },
                           "clip": true,
                           "width": 390,
-                          "height": 5782,
+                          "height": 5801,
                           "fill": "$bg",
                           "layout": "vertical",
                           "children": [
@@ -198292,6 +198502,31 @@
                                               "fontWeight": "700"
                                             }
                                           ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Uha4I",
+                                          "name": "Status",
+                                          "fill": "$danger-surface",
+                                          "cornerRadius": 9999,
+                                          "padding": [
+                                            2,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "p64U9",
+                                              "name": "Label",
+                                              "fill": "$danger-fg",
+                                              "content": "1 incomplete",
+                                              "lineHeight": 1.25,
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -198346,6 +198581,33 @@
                                             },
                                             {
                                               "type": "frame",
+                                              "id": "gQJGQ",
+                                              "name": "option incomplete",
+                                              "height": 40,
+                                              "cornerRadius": 4,
+                                              "gap": 6,
+                                              "padding": [
+                                                4,
+                                                12
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "z1mGsp",
+                                                  "name": "label",
+                                                  "fill": "$text-muted",
+                                                  "content": "Incomplete 1",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
                                               "id": "p6N1m8",
                                               "name": "option atoms",
                                               "height": 40,
@@ -198370,7 +198632,15 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
-                                            },
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "FQjte",
+                                          "name": "row 2",
+                                          "gap": 4,
+                                          "children": [
                                             {
                                               "type": "frame",
                                               "id": "CAeL3",
@@ -198397,15 +198667,7 @@
                                                   "fontWeight": "700"
                                                 }
                                               ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "FQjte",
-                                          "name": "row 2",
-                                          "gap": 4,
-                                          "children": [
+                                            },
                                             {
                                               "type": "frame",
                                               "id": "wZ7sG",
@@ -200621,15 +200883,33 @@
                                           ],
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "S29nOa",
-                                              "name": "rest",
-                                              "fill": "$text-muted",
-                                              "content": "20 more components, each with all three",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-body",
-                                              "fontSize": 14,
-                                              "fontWeight": "normal"
+                                              "type": "frame",
+                                              "id": "hj8nV",
+                                              "name": "Button show more",
+                                              "height": 32,
+                                              "fill": "$bg",
+                                              "cornerRadius": 8,
+                                              "stroke": "$border-strong",
+                                              "strokeWidth": 1,
+                                              "padding": [
+                                                4,
+                                                12
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "wcHeI",
+                                                  "name": "Button label",
+                                                  "fill": "$text",
+                                                  "content": "Show 20 more components, each with all three",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
