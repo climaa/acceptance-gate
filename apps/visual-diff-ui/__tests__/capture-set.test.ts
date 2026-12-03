@@ -10,6 +10,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as ownLedger from '@gate/visual-diff/ledger';
 import {
   buildSet,
+  checkOptions,
   confineWrites,
   filtersOf,
   isDirty,
@@ -321,6 +322,7 @@ describe('importing the script', () => {
 
     expect(Object.keys(exported).sort()).toEqual([
       'buildSet',
+      'checkOptions',
       'confineWrites',
       'filtersOf',
       'isDirty',
@@ -373,6 +375,32 @@ describe('requiredArgs', () => {
 
   it('is null for a flag given as a bare switch', () => {
     expect(requiredArgs(parseArgs([...full.slice(0, -1), '--dirty']))).toBeNull();
+  });
+});
+
+// Inventory C1: torn, portafolio, trucutru and jardinero-gerad tag stories
+// `visual-diff:review-only`, shot for a person and never baselined. The console's
+// capture is the one place that asks for them; without the option they silently
+// stop being captured once the parent serves those repositories.
+describe('what the capture asks check for (C1)', () => {
+  it('asks for the review-only stories too', () => {
+    // Act
+    const options = checkOptions('/r', undefined);
+
+    // Assert
+    expect(options).toEqual({ rootDir: '/r', includeReviewOnly: true });
+  });
+
+  it('passes the filter only when there is one', () => {
+    // Act
+    const options = checkOptions('/r', ['atoms-button']);
+
+    // Assert
+    expect(options).toEqual({
+      rootDir: '/r',
+      includeReviewOnly: true,
+      filter: ['atoms-button'],
+    });
   });
 });
 
