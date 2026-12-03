@@ -10,6 +10,9 @@ import { sample } from './sample';
 
 const { measurement } = sample();
 
+// React warns on every act() unless the environment says it is a test one.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 function view(change: (ws: Workspace) => Workspace = (ws) => ws): WorkspaceView {
   const m = {
     ...measurement,
