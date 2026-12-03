@@ -332,12 +332,28 @@ async function main(argv) {
         return captured;
       },
     },
-    { rootDir, ...(filter ? { filter } : {}) },
+    checkOptions(rootDir, filter),
   );
 
   say(result.message);
   process.exit(result.exitCode);
 }
+
+/**
+ * What the console's capture asks `check` for (inventory C1).
+ *
+ * A set is captured for a person to look at, so the stories a repository holds
+ * back for review (`visual-diff:review-only`) are shot too: they come back as
+ * `added`, compared against nothing committed, and are never baselined. The gate
+ * never sets this, and `accept` refuses it. A differ that does not know the option
+ * ignores it — it destructures the options it reads — so passing it is safe for
+ * every repository the console serves.
+ */
+export const checkOptions = (rootDir, filter) => ({
+  rootDir,
+  includeReviewOnly: true,
+  ...(filter ? { filter } : {}),
+});
 
 /**
  * Whether node was pointed at THIS file, rather than at something that imported

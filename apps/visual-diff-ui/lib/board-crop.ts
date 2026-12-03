@@ -1,4 +1,6 @@
 import type { PanZoomRect } from '@gate/ui';
+import { parseVariantKey } from '@gate/visual-diff/policy';
+import { LOCALES } from './served-policy';
 import { storyTitle } from './title';
 
 /**
@@ -45,11 +47,30 @@ export type BoardTiles = Readonly<
  * tile is found by. Nothing is guessed from the story's name. The name returned
  * is the story's, as a reader says it.
  */
+/**
+ * The key a variant's tile is filed under (inventory C6, from torn's console).
+ *
+ * A board draws a story listed for the locale axis once, in the first locale the
+ * policy lists, and names that tile with the four-part key. So that locale's
+ * five-part key finds its four-part tile; any other locale (torn's `es`) has none,
+ * and every other key is its own.
+ */
+export function tileKey(
+  variantKey: string,
+  locales: readonly string[] = LOCALES,
+): string {
+  const cell = parseVariantKey(variantKey);
+  if (cell?.locale === undefined || cell.locale !== locales[0]) return variantKey;
+
+  return [cell.tier, cell.viewport, cell.theme, cell.id].join('__');
+}
+
 export function storyTile(
   tiles: BoardTiles,
   variantKey: string,
 ): { name: string; rect: PanZoomRect } | null {
-  const hit = Object.hasOwn(tiles, variantKey) ? tiles[variantKey] : undefined;
+  const key = tileKey(variantKey);
+  const hit = Object.hasOwn(tiles, key) ? tiles[key] : undefined;
   if (!hit) return null;
 
   const [x, y, width, height] = hit;

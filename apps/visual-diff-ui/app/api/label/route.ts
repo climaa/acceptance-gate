@@ -1,6 +1,6 @@
 import type { LabelResponse } from '@/lib/api-contract';
 import { resolveDataDir } from '@/lib/data';
-import { describeCheckout, labelBranch } from '@/lib/git';
+import { currentBranch, labelBranch } from '@/lib/git';
 import { servedRepo } from '@/lib/served-repo';
 import { freeLabel } from '@/lib/jobs';
 import { branchLabel, today } from '@/lib/job-contract';
@@ -37,14 +37,14 @@ import { branchLabel, today } from '@/lib/job-contract';
 export async function GET(): Promise<Response> {
   const { dir } = await resolveDataDir();
   const { root } = servedRepo();
-  // `describeCheckout` also runs `status --porcelain`, whose answer this route
-  // ignores. Three synchronous git calls on a click, each capped at 2 s by
-  // lib/git — cheaper than a fourth wrapper that reads HEAD and nothing else.
-  const checkout = root ? describeCheckout(root) : null;
+  // The branch and nothing else: not `describeCheckout`, whose `status
+  // --porcelain` walks the whole tree for a `dirty` this route never reads
+  // (lib/git.ts, currentBranch).
+  const branch = root ? currentBranch(root) : null;
   // A served worktree is detached at `origin/main`: name the set after `main`,
   // as the repository's own console would (lib/git.ts, labelBranch).
   const base =
-    checkout && root ? branchLabel(labelBranch(root, checkout), today()) : null;
+    branch !== null && root ? branchLabel(labelBranch(root, branch), today()) : null;
 
   // Annotated with the type the wand parses this answer against — see
   // lib/api-contract.ts for why the binding is the annotation.
