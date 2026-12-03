@@ -13,6 +13,7 @@ import {
   storybookLink,
   viewportGaps,
 } from '../lib/report-view';
+import { storybookRoots } from '../lib/served-policy';
 import type { Variant } from '../lib/summary';
 
 /**
@@ -385,6 +386,39 @@ describe('the Storybook a story links to', () => {
     const href = publishedStorybookLink('native-button--primary', 'light', ROOTS);
 
     expect(href).toBeUndefined();
+  });
+
+  // Inventory C5: torn's policy declares no STORYBOOKS, so its roots come from
+  // its config, and its native Storybook claims two id prefixes.
+  it('links a story a config root claims by any of its prefixes to that root', () => {
+    // Arrange
+    const roots = storybookRoots(undefined, [
+      { filter: '@torn/storybook', static: 'a', devPort: 6006 },
+      {
+        filter: '@torn/storybook-native',
+        static: 'b',
+        devPort: 6007,
+        idPrefixes: ['native-', 'screens-mobile-'],
+        viewport: 'mobile2',
+      },
+    ]);
+
+    // Act
+    const screen = devStorybookLink(
+      'screens-mobile-home--default',
+      'dark',
+      'localhost',
+      roots,
+    );
+    const web = devStorybookLink('screens-web-home--default', 'dark', 'localhost', roots);
+
+    // Assert
+    expect(screen).toBe(
+      'http://localhost:6007/index.html?path=/story/screens-mobile-home--default&globals=colorScheme:dark;viewport.value:mobile2',
+    );
+    expect(web).toBe(
+      'http://localhost:6006/index.html?path=/story/screens-web-home--default&globals=colorScheme:dark',
+    );
   });
 
   it("reads this repo's own root by default, on localhost", () => {

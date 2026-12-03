@@ -1,4 +1,5 @@
-import { STORYBOOKS, TIER_VIEWPORTS, VIEWPORTS } from '@gate/visual-diff/policy';
+import { TIER_VIEWPORTS, VIEWPORTS } from '@gate/visual-diff/policy';
+import { STORYBOOK_ROOTS, type StorybookRoot } from './served-policy';
 import { SECTIONS, sectionOf } from './sections';
 import type { Bucket, Variant } from './summary';
 import { storyTitle } from './title';
@@ -394,22 +395,23 @@ export function storybookLink(
   return `${base}/index.html?path=/story/${encodeURIComponent(storyId)}&globals=colorScheme:${theme}${extra}`;
 }
 
-/** One Storybook root as the differ's policy declares it. */
-export type StorybookRoot = (typeof STORYBOOKS)[number];
+export type { StorybookRoot };
+
+/** Whether a root claims a story id: by its policy's `idPrefix`, or by any of the
+ *  config's `idPrefixes`. */
+const claims = (root: StorybookRoot, storyId: string) =>
+  (root.idPrefix !== undefined && storyId.startsWith(root.idPrefix)) ||
+  (root.idPrefixes ?? []).some((prefix) => storyId.startsWith(prefix));
 
 /**
- * The root a story comes from: the one whose `idPrefix` claims its id, else the
+ * The root a story comes from: the one that claims its id, else the
  * first — the same default the differ gives a variant that names no build.
  */
 function storybookOf(
   storyId: string,
-  roots: readonly StorybookRoot[] = STORYBOOKS,
+  roots: readonly StorybookRoot[] = STORYBOOK_ROOTS,
 ): StorybookRoot | undefined {
-  return (
-    roots.find(
-      (root) => root.idPrefix !== undefined && storyId.startsWith(root.idPrefix),
-    ) ?? roots[0]
-  );
+  return roots.find((root) => claims(root, storyId)) ?? roots[0];
 }
 
 /** A hostname as a URL authority writes it: an IPv6 address in brackets. A
@@ -427,7 +429,7 @@ export function devStorybookLink(
   storyId: string,
   theme: string,
   host = 'localhost',
-  roots: readonly StorybookRoot[] = STORYBOOKS,
+  roots: readonly StorybookRoot[] = STORYBOOK_ROOTS,
 ): string | undefined {
   const root = storybookOf(storyId, roots);
   if (!root) return undefined;
@@ -448,7 +450,7 @@ export function devStorybookLink(
 export function publishedStorybookLink(
   storyId: string,
   theme: string,
-  roots: readonly StorybookRoot[] = STORYBOOKS,
+  roots: readonly StorybookRoot[] = STORYBOOK_ROOTS,
 ): string | undefined {
   const root = storybookOf(storyId, roots);
   if (root?.published === undefined) return undefined;

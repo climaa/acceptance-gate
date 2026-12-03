@@ -696,6 +696,38 @@ describe('runCheck', () => {
     expect(started[0]?.cwd).toBe(served);
   });
 
+  // Inventory C5: `@torn/storybook-native` has no `build` script, only
+  // `build-storybook`; the entry names it and the build runs that.
+  it('builds each Storybook with the script its entry names', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    vi.stubEnv(
+      'VISUAL_DIFF_CONFIG',
+      JSON.stringify({
+        ...JSON.parse(process.env.VISUAL_DIFF_CONFIG ?? '{}'),
+        storybooks: [
+          { filter: '@child/storybook', static: 'a' },
+          { filter: '@child/storybook-native', static: 'b', script: 'build-storybook' },
+        ],
+      }),
+    );
+
+    // Act
+    try {
+      await withSpawn(async ({ runCheck }) => {
+        await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    // Assert
+    expect(started.slice(0, 2).map((spawned) => spawned.args)).toEqual([
+      ['--filter', '@child/storybook', 'build'],
+      ['--filter', '@child/storybook-native', 'build-storybook'],
+    ]);
+  });
+
   // A variable naming a directory that is no checkout refuses, rather than
   // falling back to the console's own repository and capturing the wrong one.
   it('refuses when the named repository is not a checkout', async () => {

@@ -537,14 +537,15 @@ export async function runCheck(
   }
 }
 
-/** One `pnpm --filter <filter> build` per Storybook the served repository lists,
- *  in its root, stopping at the first that fails. */
+/** One `pnpm --filter <filter> <script>` per Storybook the served repository
+ *  lists — `build` unless the entry names another — in its root, stopping at the
+ *  first that fails. */
 async function buildStorybooks(
   rootDir: string,
   log: (message: string) => void,
 ): Promise<number> {
-  for (const { filter } of STORYBOOK_BUILDS) {
-    const built = await run('pnpm', ['--filter', filter, 'build'], rootDir, log, true);
+  for (const { filter, script = 'build' } of STORYBOOK_BUILDS) {
+    const built = await run('pnpm', ['--filter', filter, script], rootDir, log, true);
     if (built !== 0) return built;
   }
 
