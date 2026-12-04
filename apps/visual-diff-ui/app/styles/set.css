@@ -77,8 +77,11 @@
 
    This is the zero-JavaScript half of "activate the one you are in": it answers
    a CLICK, which is what a jump-nav is for, and it survives a reload and a
-   shared link. It does not follow free scrolling — no selector can observe
-   that — so the mark means "the one you asked for", not "the one on screen". */
+   shared link. With JavaScript a click records its fragment without a history
+   entry (`SetJumpLinks`), which moves no `:target`, so the clicked badge carries
+   `aria-current` and the same rule marks it. It does not follow free scrolling
+   — no selector can observe that — so the mark means "the one you asked for",
+   not "the one on screen". */
 
 .vd-set__open {
   color: var(--color-accent);

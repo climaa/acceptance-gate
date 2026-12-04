@@ -143,9 +143,19 @@ describe('jumpMarkCss', () => {
 
     for (const { section } of sections) {
       expect(css).toContain(
-        `.vd-set-view:has(#${section.anchor}:target) .vd-set__jump[href='#${section.anchor}']`,
+        `.vd-set-view:not(:has(.vd-set__jump[aria-current='location'])):has(#${section.anchor}:target) .vd-set__jump[href='#${section.anchor}']`,
       );
     }
+  });
+
+  // A jump records its fragment with replaceState (#1017), which moves no
+  // :target, so the link it went through carries the mark instead.
+  it('marks the link a jump went through, over a :target the page loaded with', () => {
+    const sections = groupShots(KEYS.map(shotOf));
+
+    const css = jumpMarkCss(sections);
+
+    expect(css).toContain(".vd-set__jump[aria-current='location'] {");
   });
 
   it('writes no rule for a set with no sections', () => {

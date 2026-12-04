@@ -12,7 +12,7 @@ const checkedIn = (name: string) =>
 /**
  * The set viewer's filter, mirrored into the URL so a filtered view is a link.
  *
- * The only client code on the page, and it renders nothing: the filtering
+ * Client code that renders nothing, like `SetJumpLinks` beside it: the filtering
  * itself is still the radios and `set.css`'s `:has()` rules, so a page with no
  * JavaScript still filters, and a shared link still opens filtered — the server
  * checks the radios it names. This only writes back what the reader picks.
