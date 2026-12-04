@@ -16,6 +16,11 @@
 // A node drawn for one theme only is named `light-only` or `dark-only`; the dark tile,
 // a ref of the light one, swaps the two through its descendant overrides.
 //
+// A tile's frame keeps a fixed height, so it takes its new Page's: a page that grew
+// would be clipped by it, and one that shrank would leave the old page's length
+// empty under it. Pen's paste leaves an apostrophe in a text as `&apos;`, and the
+// other XML entities the same way, so each text is decoded as it is named.
+//
 // Prints one line per tile placed, `UNMATCHED` for a colour no variable holds (left
 // raw, so check-colours.js reports it), and exports every tile it placed, light and
 // dark, at scale 1 into OUT for tiles-from-dom.mjs --verify to compare.
@@ -61,6 +66,9 @@ const read = (c) => {
   };
 };
 const isMarker = (n) => n && n.type === 'text' && (n.content || '').startsWith('TILE:');
+const ENTITIES = { apos: "'", quot: '"', amp: '&', lt: '<', gt: '>' };
+const decoded = (text) =>
+  text.replace(/&(apos|quot|amp|lt|gt);/g, (_, name) => ENTITIES[name]);
 
 // Since Pen's document version 2.26 `document` holds only pages and a board sits on
 // one, so a frame is top level when its parent is a page, or when it has none in a
@@ -98,6 +106,8 @@ for (const frame of pasted) {
   Update(tile, { layout: 'none' });
   Move(frame, tile);
   Update(frame, { x: 0, y: 0, name: 'Page' });
+  const drawn = Get(frame, { depth: 0 }).height;
+  if (typeof drawn === 'number') Update(tile, { height: drawn });
   const swap = {};
   Get(frame, (n, c) => {
     if (c.depth === 0) return undefined;
@@ -111,7 +121,9 @@ for (const frame of pasted) {
     const s = read(n[prop]);
     const token = tokenOf[s.slot];
     if (!token) unmatched.add(DATA.palette[s.slot].join(' / '));
-    const u = { name: n.type === 'text' ? n.content.slice(0, 32) : n.type };
+    const text = n.type === 'text' ? decoded(n.content) : null;
+    const u = { name: text === null ? n.type : text.slice(0, 32) };
+    if (text !== null && text !== n.content) u.content = text;
     if (token) u[prop] = token;
     const opacity = (n.opacity ?? 1) * s.alpha;
     if (opacity < 0.999) u.opacity = +opacity.toFixed(3);
