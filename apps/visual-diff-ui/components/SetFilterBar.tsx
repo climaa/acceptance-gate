@@ -127,6 +127,11 @@ export interface SetFilterBarProps {
   filter: SetFilter;
 }
 
+/** A link `SetJumpLinks` jumped through. Its jump records the fragment with
+ *  `replaceState`, which moves no `:target`, so the link carries the mark itself
+ *  and a `:target` the page loaded with stands down. */
+const CURRENT = ".vd-set__jump[aria-current='location']";
+
 /**
  * The "you jumped here" mark, one rule per section the set holds.
  *
@@ -137,11 +142,6 @@ export interface SetFilterBarProps {
  * no JavaScript: the rules are rendered on the server with the page. The ids are
  * the sections' own anchors, never anything a URL carries.
  */
-/** A link `SetJumpLinks` jumped through. Its jump records the fragment with
- *  `replaceState`, which moves no `:target`, so the link carries the mark itself
- *  and a `:target` the page loaded with stands down. */
-const CURRENT = ".vd-set__jump[aria-current='location']";
-
 export function jumpMarkCss(sections: readonly ShotSection[]): string {
   if (sections.length === 0) return '';
 
