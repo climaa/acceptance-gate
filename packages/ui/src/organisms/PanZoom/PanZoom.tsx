@@ -523,11 +523,12 @@ function PaneLayers(props: PaneLayersProps) {
         <p className="ds-panzoom__fallback">{props.fallback}</p>
       ) : (
         <img
-          className={
-            props.natural.width > 0 && image.width > props.natural.width
-              ? 'ds-panzoom__image ds-panzoom__image--magnified'
-              : 'ds-panzoom__image'
-          }
+          className={clsx(
+            'ds-panzoom__image',
+            props.natural.width > 0 &&
+              image.width > props.natural.width &&
+              'ds-panzoom__image--magnified',
+          )}
           src={props.src}
           alt={props.alt}
           draggable={false}
@@ -573,7 +574,7 @@ function CropHint({ id, on }: { id: string; on: boolean }) {
 const hintWhile = (cropping: boolean, hintId: string) => (cropping ? hintId : undefined);
 
 const paneClass = (cropping: boolean) =>
-  cropping ? 'ds-panzoom__pane ds-panzoom__pane--cropping' : 'ds-panzoom__pane';
+  clsx('ds-panzoom__pane', cropping && 'ds-panzoom__pane--cropping');
 
 export function PanZoom({
   src,

@@ -78,8 +78,8 @@ const isTitled = (cell: TableCell): cell is TitledCell =>
 const cellClass = (column: TableColumn | undefined) =>
   clsx(
     'ds-table__cell',
-    column?.numeric ? 'ds-table__cell--numeric' : undefined,
-    column?.truncate ? 'ds-table__cell--truncate' : undefined,
+    column?.numeric && 'ds-table__cell--numeric',
+    column?.truncate && 'ds-table__cell--truncate',
   );
 
 /**
