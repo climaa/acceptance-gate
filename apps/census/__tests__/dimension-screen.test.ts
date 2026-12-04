@@ -80,7 +80,7 @@ describe('a dimension’s page', () => {
       'Integration · vitest cases',
       'Unit · vitest cases',
     ]);
-    expect(html).toContain('38% of the 3.6k vitest cases are unit tests');
+    expect(html).toContain('58% of the 3.6k vitest cases are unit tests');
   });
 
   it('draws no pyramid on Code for a measurement taken before the split', () => {

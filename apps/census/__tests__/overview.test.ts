@@ -54,11 +54,11 @@ describe('overviewOf the sample: the figures at the top', () => {
   it('draws the tests by kind for the Code page: unit, integration, end to end', () => {
     expect(view.testPyramid).toEqual({
       bands: [
-        { dimension: 'code', label: 'Unit · vitest cases', count: 1340 },
-        { dimension: 'visual', label: 'Integration · vitest cases', count: 2210 },
+        { dimension: 'code', label: 'Unit · vitest cases', count: 2060 },
+        { dimension: 'visual', label: 'Integration · vitest cases', count: 1490 },
         { dimension: 'acceptance', label: 'End to end · scenarios', count: 88 },
       ],
-      caption: 'Log scale · 38% of the 3.6k vitest cases are unit tests',
+      caption: 'Log scale · 58% of the 3.6k vitest cases are unit tests',
     });
   });
 

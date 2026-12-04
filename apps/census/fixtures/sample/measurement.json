@@ -14,8 +14,8 @@
     "visual": 286,
     "acceptance": 88,
     "vitest": {
-      "unit": 1340,
-      "integration": 2210
+      "unit": 2060,
+      "integration": 1490
     }
   },
   "health": {
