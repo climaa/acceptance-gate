@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { defineConfig, mergeConfig } from 'vitest/config';
+import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 
 import { preset } from '../../vitest.shared.mjs';
 import { projectName } from './scripts/project-name.mjs';
@@ -10,6 +10,28 @@ import { servedConfigEnv } from './scripts/served-config.mjs';
 // shot route refuses a path outside it.
 // Run: pnpm --filter @gate/visual-diff-ui test  (or `turbo run test` from the root)
 //
+// Two projects, `unit` and `pixel`. The `pixel` one holds the compares that
+// really run the differ's pixel loop (`__tests__/*.pixel.test.ts`), and
+// package.json's `test` runs it without coverage. v8 block coverage instruments
+// the whole worker, so the loop pays for it even though the differ is not in
+// `include`. Measured in pension-imss's console on 14 Nov 2026: such a case took
+// 1.1–1.6 s alone without coverage, 9.4–15.5 s with it, and 20–28 s in a cold
+// `turbo run test`, past the preset's 20 s floor whenever the test cache was
+// cold. A compare of two identical sets never reaches the loop and stays in
+// `unit`, so `lib/runner.ts` is still measured. `unit` writes the coverage map
+// and meets the floor below; `pixel` writes none.
+//
+// `include` lives in `unit`, not at the root: a project that `extends: true`
+// ADDS its `include` to the root's, so a root pattern would put every suite in
+// `pixel` as well.
+//
+// package.json's `test` runs them one after the other:
+// `vitest run --project unit && vitest run --project pixel --coverage.enabled=false`.
+// A bare `vitest run` would run both projects under coverage — the slow run
+// this split exists to avoid — so call the script, not vitest, to run the suite.
+const TESTS = '__tests__/**/*.test.{ts,tsx}';
+const PIXEL_TESTS = '__tests__/**/*.pixel.test.ts';
+
 // `.mts`, not `.ts` — see apps/blog/vitest.config.mts for why the extension
 // and `import.meta.dirname` are one change rather than two.
 const config = defineConfig({
@@ -49,11 +71,21 @@ const config = defineConfig({
       // The boards, as scripts/served-config.mjs checks and inlines them.
       VISUAL_DIFF_CONFIG: servedConfigEnv(path.resolve(import.meta.dirname, '..', '..')),
     },
-    // `.tsx` as well as `.ts`: the console's components render in jsdom, which
-    // the one suite that needs it declares for itself with a
+    // `.tsx` as well as `.ts` in `unit`: the console's components render in
+    // jsdom, which the one suite that needs it declares for itself with a
     // `@vitest-environment` docblock — every other suite here is real
-    // filesystem work and stays in node.
-    include: ['__tests__/**/*.test.{ts,tsx}'],
+    // filesystem work and stays in node. Why two projects: the header above.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: [TESTS],
+          exclude: [...configDefaults.exclude, PIXEL_TESTS],
+        },
+      },
+      { extends: true, test: { name: 'pixel', include: [PIXEL_TESTS] } },
+    ],
     environment: 'node',
     // No `globals` — the suite imports from 'vitest' explicitly, because
     // tsconfig's `**/*.ts` include means tsc typechecks it.

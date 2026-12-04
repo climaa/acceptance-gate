@@ -1,4 +1,3 @@
-import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -7,13 +6,23 @@ import { Readable } from 'node:stream';
 import { EXIT, HOST } from '@gate/visual-diff/policy';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSOLE_MOUNT, DATA_MOUNT, REPO_MOUNT } from '../lib/docker';
-import { BASELINE_ENV, CANONICAL_LABEL } from '../lib/baselines';
 import { describeCheckout } from '../lib/git';
 import { NO_CHECKOUT, STORYBOOK_FAILED, WORKTREE_LOCKED } from '../lib/refusals';
+import { BASELINE_ENV, CANONICAL_LABEL } from '../lib/baselines';
 import { SummarySchema } from '../lib/summary';
-import { compareSets, readSet, runJob } from '../lib/runner';
+import { compareSets, readSet } from '../lib/runner';
+import {
+  fixtureShots,
+  guardConfinement,
+  makeDataDir,
+  PIXEL_WORK_MS,
+  REPO_ROOT,
+  seedSet,
+  silent,
+  temporaryDirs,
+} from './runner-fixtures';
 
 /**
  * The runner: comparing two shot trees, and promoting a report's candidates
@@ -23,92 +32,20 @@ import { compareSets, readSet, runJob } from '../lib/runner';
  * pinned container — laid out as two capture sets. A generated PNG would prove
  * the arithmetic; these prove the pipeline reads what the differ writes.
  *
- * The confinement check runs around the whole file: `packages/visual-diff`'s
- * committed corpus and this app's committed fixtures are digested before the
- * first test and after the last, and a single byte of difference fails the
- * suite. That corpus is what the gate exists to protect, and one escaped write
- * would corrupt it silently.
+ * The compares whose two sets hold different shots, and so run pixelmatch, are
+ * in `runner.pixel.test.ts`, which runs without coverage (its header says why).
+ * Every compare here is of identical sets, or of sets that share no variant, so
+ * none reaches the pixel loop and `lib/runner.ts` stays measured — except two,
+ * each kept here because it alone reaches a branch of `lib/runner.ts`; the
+ * comment above each names which.
+ *
+ * The confinement check runs around the whole file, as `runner-fixtures.ts`
+ * describes: `packages/visual-diff`'s committed corpus and this app's committed
+ * fixtures are digested before the first test and after the last, and a single
+ * byte of difference fails the suite.
  */
 
-const REPO_ROOT = path.resolve(process.cwd(), '..', '..');
-const VISUAL_DIFF = path.join(REPO_ROOT, 'packages', 'visual-diff');
-const REAL_BASELINES = path.join(VISUAL_DIFF, '__baselines__');
-/** The differ's per-run output tree. This app must never be why one appears —
- *  nor why an existing one changes, which is the half a bare existence check
- *  could not see. */
-const REAL_ARTIFACTS = path.join(VISUAL_DIFF, '.visual-diff');
-const COMMITTED_FIXTURES = path.join(process.cwd(), 'fixtures');
-const FIXTURE_REPORT = 'main-2026-08-17__main-2026-08-13';
-const FIXTURE_SHOTS = path.join(COMMITTED_FIXTURES, 'reports', FIXTURE_REPORT, 'shots');
-
-const temporaryDirs: string[] = [];
-const silent = () => {};
-
-/**
- * The budget for a case that really compares pixels.
- *
- * Vitest's default is 5s, which is not a figure anyone here chose — and the four
- * cases below spend 1.8–2.6s of it decoding the committed fixture shots and
- * running pixelmatch over them, on an idle machine. That leaves no headroom, so
- * they failed in CI the first time this app's suite ran beside a busier one: the
- * `test` task builds every package in parallel, and the contention alone was
- * enough. Measured identical on `main`, so the fragility is the default's rather
- * than any one branch's.
- *
- * 20s held until the CI test task grew around it: with v8 coverage on and eleven
- * workspaces' suites sharing a four-core runner, this file alone took 60s on a
- * green `main` (3.6s here, idle), and the first case to compare pixels — which
- * also pays the worker's cold start — went past 20s twice in a day, on branches
- * that never touched this app. 60s is that measured file time, not a guess.
- *
- * Raised only for the cases that do the work, never globally. A test that hangs
- * should still fail, and the other 570-odd here have no business taking five
- * seconds.
- */
-const PIXEL_WORK_MS = 60_000;
-
-function makeDataDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-runner-'));
-  temporaryDirs.push(dir);
-
-  return dir;
-}
-
-/** Every file under `dir`, as one digest of names and bytes. */
-function digest(dir: string): string {
-  const hash = crypto.createHash('sha256');
-
-  for (const name of fs.readdirSync(dir, { recursive: true }).sort()) {
-    const file = path.join(dir, String(name));
-    hash.update(String(name));
-    if (fs.statSync(file).isFile()) hash.update(fs.readFileSync(file));
-  }
-
-  return hash.digest('hex');
-}
-
-/** The fixture's shots of one kind, keyed by variant. */
-function fixtureShots(kind: 'baseline' | 'candidate' | 'diff'): Map<string, Buffer> {
-  const suffix = `.${kind}.png`;
-
-  return new Map(
-    fs
-      .readdirSync(FIXTURE_SHOTS)
-      .filter((name) => name.endsWith(suffix))
-      .map((name) => [
-        name.slice(0, -suffix.length),
-        fs.readFileSync(path.join(FIXTURE_SHOTS, name)),
-      ]),
-  );
-}
-
-/** A capture set's shot tree: `<dataDir>/sets/<label>/<variantKey>.png`. */
-function seedSet(dataDir: string, label: string, shots: ReadonlyMap<string, Buffer>) {
-  const dir = path.join(dataDir, 'sets', label);
-  fs.mkdirSync(dir, { recursive: true });
-
-  for (const [key, bytes] of shots) fs.writeFileSync(path.join(dir, `${key}.png`), bytes);
-}
+guardConfinement();
 
 /**
  * A token ledger beside one of a set's shots, as a console capture writes it.
@@ -152,122 +89,7 @@ function seedLedger(dataDir: string, label: string, key: string, px: number) {
 const summaryBytes = (dataDir: string, reportId: string) =>
   fs.readFileSync(path.join(dataDir, 'reports', reportId, 'summary.json'), 'utf8');
 
-/** The two committed trees this app must never write into, as one digest. */
-const committedTrees = () => `${digest(REAL_BASELINES)}:${digest(COMMITTED_FIXTURES)}`;
-
-/** What a tree that is not there digests as. Distinct from any real digest, so
- *  "there was none" and "there is one now" can never compare equal. */
-const ABSENT = 'absent';
-
-/**
- * The differ's artifact tree, as a digest — or {@link ABSENT}.
- *
- * Unlike the two committed trees, this one legitimately may or may not be there
- * before the suite starts: the CLI writes it on every real run, it is gitignored,
- * and a reviewer who ran a capture an hour ago still has one. So it is compared
- * BEFORE against AFTER rather than asserted absent, which is what this check
- * always meant — this app must not be why one appears.
- *
- * Asserted absolutely, it failed on a tree the suite never opened, and reported
- * that as this app writing into the repo. Four times in one session, each time
- * costing a hunt for a defect that was not there; a check that cries wolf is one
- * a reader learns to clear rather than to read.
- */
-function artifactTree(): string {
-  return fs.existsSync(REAL_ARTIFACTS) ? digest(REAL_ARTIFACTS) : ABSENT;
-}
-
-let committed: string;
-let artifacts: string;
-
-beforeAll(() => {
-  committed = committedTrees();
-  artifacts = artifactTree();
-});
-
-/**
- * Why a cached `test` cannot answer for the guard below.
- *
- * `turbo.json`'s `test` task is cached, and the tree this guard watches is
- * gitignored, so it is in no input set: a replay reports a pass for a state the
- * digests never saw. Measured 2026-08-29 — the key is byte-identical across that
- * tree going from absent to populated.
- *
- * That is a fact about the cache rather than a hazard. A cache hit means this
- * suite did not run, so it wrote nothing and the claim holds vacuously. The
- * cache only hits when the inputs are unchanged, and a write that was not there
- * before needs changed behaviour, which needs changed source or dependencies,
- * which moves the key.
- *
- * What the argument rests on is one line of this file: the suite fakes `spawn`,
- * so the real differ never runs and nothing outside this app's own code can
- * write there. Spawn it for real and the reasoning lapses — `test` would then
- * want `cache: false`, because a writer that only sometimes fires can be locked
- * into a green. `turbo.json` is strict JSON and takes no comments, which is why
- * this one lives here.
- */
-afterAll(() => {
-  const after = committedTrees();
-  const artifactsAfter = artifactTree();
-  for (const dir of temporaryDirs) fs.rmSync(dir, { recursive: true, force: true });
-
-  expect(after).toBe(committed);
-  // Unchanged, not absent: creating one moves this off `ABSENT`, and writing
-  // into one that was already there moves its digest. Both are this app having
-  // written where it must not.
-  expect(artifactsAfter).toBe(artifacts);
-});
-
 describe('compareSets', () => {
-  it(
-    'writes a report the console can read back',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'set-a', fixtureShots('baseline'));
-      seedSet(dir, 'set-b', fixtureShots('candidate'));
-
-      const outcome = await compareSets(
-        dir,
-        { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
-        silent,
-      );
-
-      expect(outcome).toEqual({ exitCode: 1, reportId: 'set-a__set-b' });
-      const summary = SummarySchema.parse(
-        JSON.parse(
-          fs.readFileSync(
-            path.join(dir, 'reports', 'set-a__set-b', 'summary.json'),
-            'utf8',
-          ),
-        ),
-      );
-      expect(summary.counts.changed).toBe(6);
-    },
-    PIXEL_WORK_MS,
-  );
-
-  it(
-    'writes the three shots a reviewer compares, per changed variant',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'set-a', fixtureShots('baseline'));
-      seedSet(dir, 'set-b', fixtureShots('candidate'));
-
-      await compareSets(
-        dir,
-        { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
-        silent,
-      );
-
-      const shots = fs.readdirSync(path.join(dir, 'reports', 'set-a__set-b', 'shots'));
-      const key = 'atoms__desktop__light__atoms-prose--default';
-      expect(shots).toContain(`${key}.baseline.png`);
-      expect(shots).toContain(`${key}.candidate.png`);
-      expect(shots).toContain(`${key}.diff.png`);
-    },
-    PIXEL_WORK_MS,
-  );
-
   it('reports a candidate with no baseline as added, and a baseline with no candidate as removed', async () => {
     const dir = makeDataDir();
     const shots = fixtureShots('candidate');
@@ -305,6 +127,9 @@ describe('compareSets', () => {
     await expect(refusal).rejects.toThrow(/set-b/);
   });
 
+  // Back in `unit` though its two sets differ, so it runs the pixel loop: it is
+  // the one case that reaches `keyOf`'s refusal of a name that is not a variant
+  // key, and without it the CRAP gate scored that function higher (#981).
   it(
     'ignores a file whose name is not a variant key, and says so',
     async () => {
@@ -327,46 +152,9 @@ describe('compareSets', () => {
 });
 
 describe('compareSets against the committed corpus', () => {
-  // The point of offering the corpus at all: a reviewer who has just captured
-  // wants to know what their shots did to the corpus CI compares against, not
-  // what they did to yesterday's capture.
+  // The cases that read the corpus itself compare pixels, so they run in
+  // `runner.pixel.test.ts`. What stays is how a set's ledgers are read.
   //
-  // The corpus lives in the CHECKOUT, so this is the one label that resolves
-  // outside the data directory. Read-only: the assertions below, and the
-  // suite-wide digest around this whole file, are what hold that.
-  it(
-    'reads the corpus as the baseline side of a compare',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'candidate-set', fixtureShots('candidate'));
-
-      const outcome = await compareSets(
-        dir,
-        { mode: 'compare', baseline: CANONICAL_LABEL, candidate: 'candidate-set' },
-        silent,
-      );
-
-      expect(outcome.reportId).toBe(`${CANONICAL_LABEL}__candidate-set`);
-      const summary = SummarySchema.parse(
-        JSON.parse(
-          fs.readFileSync(
-            path.join(
-              dir,
-              'reports',
-              `${CANONICAL_LABEL}__candidate-set`,
-              'summary.json',
-            ),
-            'utf8',
-          ),
-        ),
-      );
-      // Every fixture shot has a baseline in the real corpus, so nothing is `added`
-      // — which is what proves the corpus was the tree that was read.
-      expect(summary.counts.added).toBe(0);
-    },
-    PIXEL_WORK_MS,
-  );
-
   // A console capture writes a token ledger beside every shot. Pairing them is a later
   // step's; reading a set must already know them for what they are.
   it(
@@ -412,6 +200,11 @@ describe('compareSets against the committed corpus', () => {
     });
   });
 
+  // Back in `unit` though it runs the pixel loop (the corpus differs from the
+  // fixture's candidates): it is the case that reaches `shotsDir`'s corpus
+  // branch and `readSet`'s skip of the host stamp, and without it the CRAP gate
+  // scored `shotsDir` 5.7 against 3 (#981).
+  //
   // `BASELINE_ENV.json` sits beside the shots. Reporting it as an ignored file
   // every time the corpus is compared would name a file that belongs there.
   it(
@@ -572,26 +365,6 @@ describe('the ledger reports beside a compare', () => {
       expect(
         fs.existsSync(path.join(dir, 'reports', 'set-a__set-b', 'summary.json')),
       ).toBe(true);
-    },
-    PIXEL_WORK_MS,
-  );
-});
-
-describe('runJob', () => {
-  it(
-    'routes a compare request to the comparer',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'set-a', fixtureShots('baseline'));
-      seedSet(dir, 'set-b', fixtureShots('candidate'));
-
-      const outcome = await runJob(
-        dir,
-        { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
-        silent,
-      );
-
-      expect(outcome.reportId).toBe('set-a__set-b');
     },
     PIXEL_WORK_MS,
   );
@@ -994,73 +767,6 @@ describe('runCheck', () => {
 });
 
 describe('confinement', () => {
-  it(
-    'lands a whole compare inside the data dir, leaving the repo untouched',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'set-a', fixtureShots('baseline'));
-      seedSet(dir, 'set-b', fixtureShots('candidate'));
-      const before = committedTrees();
-      const artifactsBefore = artifactTree();
-
-      await compareSets(
-        dir,
-        { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
-        silent,
-      );
-
-      // The effect is visible, and it is inside the temporary directory: the
-      // report the compare wrote.
-      expect(
-        fs.existsSync(path.join(dir, 'reports', 'set-a__set-b', 'summary.json')),
-      ).toBe(true);
-      expect(committedTrees()).toBe(before);
-      // Unchanged rather than absent, for the reason `artifactTree` gives: the
-      // differ's own artifacts are gitignored and a reviewer who ran a capture an
-      // hour ago still has some. What this case is about is whether THIS run put
-      // anything there.
-      expect(artifactTree()).toBe(artifactsBefore);
-    },
-    PIXEL_WORK_MS,
-  );
-
-  /**
-   * The one compare that reaches outside the data directory, pinned as read-only.
-   *
-   * `CANONICAL_LABEL` resolves into the CHECKOUT — `shotsDir` says why it is the
-   * single exception — so it is the only path where a write could land on the
-   * corpus CI compares against. The case above covers a compare between two
-   * data-directory sets, which never had a route there.
-   *
-   * This guard used to be carried by the compare-and-accept case, whose accept
-   * half was the dangerous one: `promote` took a `--data-dir` and would have
-   * rewritten `packages/visual-diff/__baselines__` if it ever defaulted. That
-   * subcommand is gone with the console's accept tab, and this is what is left
-   * worth guarding — the read that still happens.
-   */
-  it(
-    'reads the committed corpus for a compare without writing a byte of it',
-    async () => {
-      const dir = makeDataDir();
-      seedSet(dir, 'candidate-set', fixtureShots('candidate'));
-      const before = committedTrees();
-      const artifactsBefore = artifactTree();
-
-      const outcome = await compareSets(
-        dir,
-        { mode: 'compare', baseline: CANONICAL_LABEL, candidate: 'candidate-set' },
-        silent,
-      );
-
-      // Non-vacuous: the compare has to have actually read the corpus and written
-      // its report, or "nothing changed" would hold for a run that did nothing.
-      expect(outcome.reportId).toBe(`${CANONICAL_LABEL}__candidate-set`);
-      expect(committedTrees()).toBe(before);
-      expect(artifactTree()).toBe(artifactsBefore);
-    },
-    PIXEL_WORK_MS,
-  );
-
   it('refuses a set label that climbs out of the data directory', async () => {
     const dir = makeDataDir();
 
