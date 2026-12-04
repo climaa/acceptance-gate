@@ -51,6 +51,7 @@ const config = defineConfig({
         'lib/**/*.{ts,tsx}',
         'scripts/discover.mjs',
         'scripts/measure.mjs',
+        'scripts/report.mjs',
       ],
       // Screen stories, their samples and frames stay out: Storybook renders
       // them and the visual differ judges them, so no unit test is meant to
