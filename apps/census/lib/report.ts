@@ -176,7 +176,9 @@ function byTheme(gaps: readonly Gap[], discovery: Discovery): string[] {
   const groups = new Map<Theme, Gap[]>();
   for (const gap of gaps) {
     const theme = themeOf(gap, discovery);
-    groups.set(theme, [...(groups.get(theme) ?? []), gap]);
+    const members = groups.get(theme);
+    if (members) members.push(gap);
+    else groups.set(theme, [gap]);
   }
   return [...groups].map(([theme, members]) =>
     [
@@ -200,8 +202,19 @@ function prioritiesOf(top: readonly string[], gaps: readonly Gap[]): Gap[] {
   return top.map((id) => byId.get(id)!);
 }
 
+/** Code-unit order, so the appendix reads the same whatever the locale. */
+function compare(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
 /** Every gap `top:` left out, by theme, then workspace path, then subject. */
-function appendixOf(gaps: readonly Gap[], top: readonly string[], discovery: Discovery) {
+function appendixOf(
+  gaps: readonly Gap[],
+  top: readonly string[],
+  discovery: Discovery,
+): Gap[] {
   const chosen = new Set(top);
   const key = (gap: Gap) => ({
     theme: THEMES.indexOf(themeOf(gap, discovery)),
@@ -218,8 +231,6 @@ function appendixOf(gaps: readonly Gap[], top: readonly string[], discovery: Dis
   };
   return gaps.filter((gap) => !chosen.has(gap.id)).sort(order);
 }
-
-const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function section(heading: string, blocks: readonly string[], none: string): string {
   return [`## ${heading}`, ...(blocks.length > 0 ? blocks : [none])].join('\n\n');

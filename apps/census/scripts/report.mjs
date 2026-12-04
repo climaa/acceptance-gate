@@ -81,9 +81,10 @@ function readText(file) {
 
 /** A JSON file its schema accepts, or exit naming every path it refuses. */
 function readParsed(file, schema) {
+  const text = readText(file);
   let value;
   try {
-    value = JSON.parse(readText(file));
+    value = JSON.parse(text);
   } catch (error) {
     return fail(`${file} is not JSON: ${error.message}`);
   }
