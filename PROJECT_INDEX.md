@@ -74,7 +74,9 @@ apps/
                        schema, its validator and the gap rules (`lib/`), and
                        a page per dimension at `/dimension/<dimension>`, the
                        home kept to that dimension's own figures and cards
-                       (`lib/dimension-view.ts`), under a filter band that
+                       (`lib/dimension-view.ts`; Code's adds the tests by kind,
+                       unit, integration and end to end, which the measure step
+                       splits per test file, `lib/collect/test-kinds.ts`), under a filter band that
                        stays in view; `pnpm census:measure`, which runs every suite, fallow and
                        the Storybook build and writes the two files the pages
                        read (`--root` measures another checkout from its

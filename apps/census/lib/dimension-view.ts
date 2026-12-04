@@ -1,19 +1,26 @@
 /**
  * What a dimension's page shows of the home's figures: the cards that are that
  * dimension's alone, and each shared figure narrowed to its row. Pure, so the
- * page only lays out what this says. The pyramid and the gap pills are not
- * here: they exist to compare the dimensions, and a page of one has nothing to
- * compare.
+ * page only lays out what this says. The home's pyramid and the gap pills are
+ * not here: they exist to compare the dimensions, and a page of one has nothing
+ * to compare. Code has a pyramid of its own, its tests by kind.
  */
 import type { Dimension } from './measurement.ts';
 import type { Overview } from './overview.ts';
 
 /** A card that belongs to one dimension and to no other. */
 export type OwnSection =
-  'stories' | 'states' | 'health' | 'dead' | 'styling' | 'hotspots' | 'codeCoverage';
+  | 'testPyramid'
+  | 'stories'
+  | 'states'
+  | 'health'
+  | 'dead'
+  | 'styling'
+  | 'hotspots'
+  | 'codeCoverage';
 
 const OWN: Record<Dimension, readonly OwnSection[]> = {
-  code: ['codeCoverage'],
+  code: ['testPyramid', 'codeCoverage'],
   visual: ['stories', 'states'],
   acceptance: [],
   health: ['health', 'dead', 'styling', 'hotspots'],

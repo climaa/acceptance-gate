@@ -34,7 +34,7 @@ describe('a dimension’s page', () => {
   });
 
   it.each([
-    ['code', ['Metrics', 'Code coverage by workspace']],
+    ['code', ['Metrics', 'Testing pyramid', 'Code coverage by workspace']],
     ['visual', ['Metrics', 'Stories', 'Screen states']],
     ['acceptance', ['Metrics']],
     ['health', ['Metrics', 'Code health', 'Dead code', 'Styling health', 'Hotspots']],
@@ -48,13 +48,58 @@ describe('a dimension’s page', () => {
     expect(drawn).toEqual(expected);
   });
 
-  it.each(DIMENSIONS)('never draws the cards that compare dimensions on %s', (d) => {
+  it.each(DIMENSIONS)(
+    'never draws the gap pills, which compare dimensions, on %s',
+    (d) => {
+      // Act
+      const html = screen(d);
+
+      // Assert
+      expect(html).not.toContain('census-gap-pills');
+    },
+  );
+
+  it.each(['visual', 'acceptance', 'health'] as const)('draws no pyramid on %s', (d) => {
     // Act
     const html = screen(d);
 
     // Assert
     expect(html).not.toContain('census-pyramid');
-    expect(html).not.toContain('census-gap-pills');
+  });
+
+  it('draws Code’s pyramid by kind: unit, integration, end to end, base first', () => {
+    // Act
+    const html = screen('code');
+
+    // Assert
+    const labels = [...html.matchAll(/ds-test-pyramid__label">([^<]+)</g)].map(
+      ([, label]) => label,
+    );
+    expect(labels).toEqual([
+      'End to end · scenarios',
+      'Integration · vitest cases',
+      'Unit · vitest cases',
+    ]);
+    expect(html).toContain('58% of the 3.6k vitest cases are unit tests');
+  });
+
+  it('draws no pyramid on Code for a measurement taken before the split', () => {
+    // Arrange
+    const committed = sample();
+    const { vitest: _split, ...pyramid } = committed.measurement.pyramid;
+    const before = homeView(
+      { ...committed, measurement: { ...committed.measurement, pyramid } },
+      SAMPLE_DAY,
+    );
+
+    // Act
+    const html = renderToStaticMarkup(
+      createElement(DimensionScreen, { view: before, dimension: 'code' }),
+    );
+
+    // Assert
+    expect(html).not.toContain('census-pyramid');
+    expect(html).toContain('Code coverage by workspace');
   });
 
   it('draws one coverage row, the dimension’s own', () => {

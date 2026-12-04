@@ -12,7 +12,11 @@
   "pyramid": {
     "unit": 3550,
     "visual": 286,
-    "acceptance": 88
+    "acceptance": 88,
+    "vitest": {
+      "unit": 2060,
+      "integration": 1490
+    }
   },
   "health": {
     "score": 84.7,
