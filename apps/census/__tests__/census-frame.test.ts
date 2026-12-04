@@ -77,6 +77,19 @@ describe('the frame around a page', () => {
     expect(unfiltered).toBe(frame(measured, { dimension: null, category: null }));
   });
 
+  it("names the wide strip's counts as gaps, in a word before it and in its label", () => {
+    // Arrange · Act
+    const html = frame();
+
+    // Assert
+    const group = html.indexOf('<div class="census-bar__gaps">');
+    const word = html.indexOf('>Gaps</span>', group);
+    const strip = html.indexOf('aria-label="Gaps by dimension"', group);
+    expect(group).toBeGreaterThanOrEqual(0);
+    expect(word).toBeGreaterThan(group);
+    expect(strip).toBeGreaterThan(word);
+  });
+
   it('hands the filter it was given to the band', () => {
     // Arrange
     const filter: HomeFilter = { dimension: 'code', category: null };

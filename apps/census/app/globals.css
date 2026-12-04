@@ -78,6 +78,18 @@
   display: none;
 }
 
+/* The dimension strip's counts are gaps: the word before it names them, closer to
+   the strip than the band's gap between strips, as the board draws it. */
+.census-bar__gaps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.census-bar__unit {
+  color: var(--color-text-muted);
+}
+
 .census-bar__meta {
   display: flex;
   align-items: center;
@@ -1613,7 +1625,7 @@
     gap: var(--space-2);
   }
 
-  .census-bar__wide.ds-segmented {
+  .census-bar__gaps {
     display: none;
   }
 
