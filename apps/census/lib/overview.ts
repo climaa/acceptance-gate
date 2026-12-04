@@ -28,6 +28,7 @@ import {
   type Measurement,
 } from './measurement.ts';
 import { summaryOf, type Summary } from './summary.ts';
+import { workspaceHref } from './workspace-address.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import {
   DIMENSION_LABEL,
@@ -97,7 +98,13 @@ export interface Overview {
   stories: {
     unstoried: number;
     total: number;
-    workspaces: { name: string; total: number; missing: string[] }[];
+    workspaces: {
+      name: string;
+      total: number;
+      missing: string[];
+      href: string;
+      missingHref: string;
+    }[];
   };
   states: {
     caption: string;
@@ -337,7 +344,13 @@ function storiesOf(m: Measurement): Overview['stories'] {
     total: share.whole,
     workspaces: componentsOf(m)
       .filter((c) => c.unstoried > 0)
-      .map((c) => ({ name: c.ws.name, total: c.total, missing: missing(c.ws.name) })),
+      .map((c) => ({
+        name: c.ws.name,
+        total: c.total,
+        missing: missing(c.ws.name),
+        href: workspaceHref(m, c.ws),
+        missingHref: `${workspaceHref(m, c.ws)}#census-gaps-title`,
+      })),
   };
 }
 
