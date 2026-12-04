@@ -8,9 +8,9 @@ import { EXIT, HOST } from '@gate/visual-diff/policy';
 // `**/*.ts` include means tsc typechecks this file.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSOLE_MOUNT, DATA_MOUNT, REPO_MOUNT } from '../lib/docker';
+import { BASELINE_ENV, CANONICAL_LABEL } from '../lib/baselines';
 import { describeCheckout } from '../lib/git';
 import { NO_CHECKOUT, STORYBOOK_FAILED, WORKTREE_LOCKED } from '../lib/refusals';
-import { BASELINE_ENV, CANONICAL_LABEL } from '../lib/baselines';
 import { SummarySchema } from '../lib/summary';
 import { compareSets, readSet } from '../lib/runner';
 import {

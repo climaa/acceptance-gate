@@ -86,7 +86,8 @@ function digest(dir: string): string {
   return hash.digest('hex');
 }
 
-/** The fixture's shots of one kind, keyed by variant. */ export function fixtureShots(
+/** The fixture's shots of one kind, keyed by variant. */
+export function fixtureShots(
   kind: 'baseline' | 'candidate' | 'diff',
 ): Map<string, Buffer> {
   const suffix = `.${kind}.png`;
@@ -102,7 +103,8 @@ function digest(dir: string): string {
   );
 }
 
-/** A capture set's shot tree: `<dataDir>/sets/<label>/<variantKey>.png`. */ export function seedSet(
+/** A capture set's shot tree: `<dataDir>/sets/<label>/<variantKey>.png`. */
+export function seedSet(
   dataDir: string,
   label: string,
   shots: ReadonlyMap<string, Buffer>,
@@ -169,10 +171,11 @@ export function guardConfinement(): void {
    *
    * What the argument rests on is one line of `runner.test.ts`: the suite fakes
    * `spawn`, and `runner.pixel.test.ts` never reaches it, so the real differ
-   * never runs and nothing outside this app's own code can write there. Spawn it for real and the reasoning lapses — `test` would then
-   * want `cache: false`, because a writer that only sometimes fires can be locked
-   * into a green. `turbo.json` is strict JSON and takes no comments, which is why
-   * this one lives here.
+   * never runs and nothing outside this app's own code can write there. Spawn it
+   * for real and the reasoning lapses — `test` would then want `cache: false`,
+   * because a writer that only sometimes fires can be locked into a green.
+   * `turbo.json` is strict JSON and takes no comments, which is why this one
+   * lives here.
    */
   afterAll(() => {
     const after = committedTrees();
