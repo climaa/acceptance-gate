@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export interface Penalty {
   /** What the score was docked for: `Function size`. */
   name: string;
@@ -53,7 +55,7 @@ export function PenaltyBars({ title, penalties, className }: PenaltyBarsProps) {
   const note = listFree(penalties);
 
   return (
-    <div className={['ds-penalty-bars', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-penalty-bars', className)}>
       <p className="ds-penalty-bars__title">{title}</p>
       <ul className="ds-penalty-bars__list" aria-label={title}>
         {bars.map(({ name, points, size }) => (

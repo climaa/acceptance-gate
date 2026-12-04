@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 export interface SkipLinkProps {
@@ -20,9 +21,7 @@ export function SkipLink({ targetId = 'main', className, children }: SkipLinkPro
   return (
     <a
       href={`#${targetId}`}
-      className={['ds-visually-hidden', 'ds-skip-link', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx('ds-visually-hidden', 'ds-skip-link', className)}
     >
       {children ?? 'Skip to content'}
     </a>

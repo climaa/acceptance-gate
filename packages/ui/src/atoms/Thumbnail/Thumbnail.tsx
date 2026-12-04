@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { type ReactNode, useState } from 'react';
 
 // Directly, never through `../index` — reaching a sibling atom through the tier
@@ -92,9 +93,11 @@ export function Thumbnail({
 
   /** Both or neither: one dimension cannot state a ratio. */
   const reserved = width !== undefined && height !== undefined;
-  const frameClass = ['ds-thumbnail', reserved && 'ds-thumbnail--reserved', className]
-    .filter(Boolean)
-    .join(' ');
+  const frameClass = clsx(
+    'ds-thumbnail',
+    reserved && 'ds-thumbnail--reserved',
+    className,
+  );
   // `aspect-ratio` rather than a fixed height, so the frame still shrinks with
   // the column and only its shape is fixed.
   const frameStyle = reserved ? { aspectRatio: `${width} / ${height}` } : undefined;
@@ -115,9 +118,7 @@ export function Thumbnail({
       <img
         width={width}
         height={height}
-        className={['ds-thumbnail__img', pending && 'ds-thumbnail__img--pending']
-          .filter(Boolean)
-          .join(' ')}
+        className={clsx('ds-thumbnail__img', pending && 'ds-thumbnail__img--pending')}
         ref={readOnMount}
         src={src}
         alt={alt}

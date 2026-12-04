@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 import { Badge } from '../../atoms/Badge/Badge';
@@ -56,7 +57,7 @@ export function CoverageList({
   className,
 }: CoverageListProps) {
   return (
-    <section className={['ds-coverage-list', className].filter(Boolean).join(' ')}>
+    <section className={clsx('ds-coverage-list', className)}>
       <header className="ds-coverage-list__heading">
         <p className="ds-coverage-list__title">{title}</p>
         {description !== undefined && (

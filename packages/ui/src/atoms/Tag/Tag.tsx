@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 
 interface TagOwnProps<E extends ElementType> {
@@ -38,7 +39,7 @@ export function Tag<E extends ElementType = 'a'>({
   const Component: ElementType = as ?? 'a';
 
   return (
-    <Component className={['ds-tag', className].filter(Boolean).join(' ')} {...rest}>
+    <Component className={clsx('ds-tag', className)} {...rest}>
       {children}
     </Component>
   );

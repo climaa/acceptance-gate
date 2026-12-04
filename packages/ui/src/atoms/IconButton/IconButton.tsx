@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 
 export type IconButtonVariant = 'secondary' | 'ghost' | 'danger';
@@ -75,14 +76,12 @@ export function IconButton<E extends ElementType = 'button'>({
   return (
     <Tag
       {...typeDefault}
-      className={[
+      className={clsx(
         'ds-icon-btn',
         `ds-icon-btn--${variant}`,
         `ds-icon-btn--${size}`,
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
       aria-label={label}
       // The tooltip a mouse user gets. `aria-label` is what names the button, so
       // the two cannot drift apart — they are the same string.

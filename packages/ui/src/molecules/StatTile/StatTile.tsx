@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 import { Badge, type BadgeTone } from '../../atoms/Badge/Badge';
@@ -43,11 +44,7 @@ export function StatTile({
   const badge = statTileBadge(state);
 
   return (
-    <div
-      className={['ds-stat-tile', `ds-stat-tile--${state}`, className]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <div className={clsx('ds-stat-tile', `ds-stat-tile--${state}`, className)}>
       <div className="ds-stat-tile__header">
         <span className="ds-stat-tile__label">{label}</span>
         {badge && <Badge tone={badge.tone}>{badge.text}</Badge>}

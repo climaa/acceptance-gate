@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export type ProfileBand = 'low' | 'medium' | 'high' | 'very-high';
 
 export interface ProfileBarProps {
@@ -49,7 +51,7 @@ export function ProfileBar({ title, unit, shares, className }: ProfileBarProps) 
   const segments = profileSegments(shares);
 
   return (
-    <div className={['ds-profile-bar', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-profile-bar', className)}>
       <div className="ds-profile-bar__head">
         <p className="ds-profile-bar__title">{title}</p>
         <p className="ds-profile-bar__unit">{unit}</p>

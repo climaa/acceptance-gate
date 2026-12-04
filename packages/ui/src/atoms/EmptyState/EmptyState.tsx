@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 export interface EmptyStateProps {
@@ -14,7 +15,7 @@ export interface EmptyStateProps {
  */
 export function EmptyState({ icon, message, action, className }: EmptyStateProps) {
   return (
-    <div className={['ds-empty', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-empty', className)}>
       {icon && <div className="ds-empty__icon">{icon}</div>}
       <p className="ds-empty__message">{message}</p>
       {action && <div className="ds-empty__action">{action}</div>}

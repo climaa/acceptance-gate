@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { MeterHue } from '../../atoms/Meter/Meter';
 import { dimensionHue, type CoverageDimension } from '../CoverageList/CoverageList';
 
@@ -82,7 +83,7 @@ export function GapPills({
     <div
       role="img"
       aria-label={`${label}: ${summary}`}
-      className={['ds-gap-pills', className].filter(Boolean).join(' ')}
+      className={clsx('ds-gap-pills', className)}
     >
       {ticks.map((tick) => (
         <span key={`grid-${tick.value}`}>
