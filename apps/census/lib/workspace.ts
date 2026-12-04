@@ -28,7 +28,7 @@ import { DIMENSION_LABEL } from './trend.ts';
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
 const STORYBOOK = 'https://storybook.carloslima.dev';
-const SET = 'https://visual-diff-ui.carloslima.dev/set/baselines';
+const SET_VIEWER = 'https://visual-diff-ui.carloslima.dev/set/baselines';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
 
@@ -550,8 +550,8 @@ function storybookHref(story: string, docs: string | undefined): string {
 
 function setHref({ shot, tier }: InventoryItem): string {
   return shot === undefined
-    ? `${SET}#vd-tier-${tier}`
-    : `${SET}/shot/${encodeURIComponent(shot)}`;
+    ? `${SET_VIEWER}#vd-tier-${tier}`
+    : `${SET_VIEWER}/shot/${encodeURIComponent(shot)}`;
 }
 
 function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): InventoryRow {
