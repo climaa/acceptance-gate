@@ -78,7 +78,7 @@
 }
 
 /* Only the selected filter is bold, as the tile draws it. */
-.census-bar .ds-segmented__segment[aria-pressed='true'] {
+.census-bar .ds-segmented__segment[aria-current='page'] {
   font-weight: var(--weight-bold);
 }
 

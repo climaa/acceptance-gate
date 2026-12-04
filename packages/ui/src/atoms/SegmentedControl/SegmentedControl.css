@@ -1,6 +1,6 @@
 /* One connected strip: the container carries the border and the rounding, the
    segments carry only a hairline between them. Selection is painted off
-   `[aria-pressed='true']` rather than a modifier class, so the picture cannot
+   `[aria-pressed='true']` (`[aria-current='page']` on a link segment) rather than a modifier class, so the picture cannot
    disagree with what the accessibility tree reports — the same rule
    .ds-theme-toggle follows. */
 .ds-segmented {
@@ -45,11 +45,21 @@
     color var(--duration-fast) var(--ease-out);
 }
 
+/* A link segment takes the button's box: a button centres its label in its
+   min-height on its own, an anchor does not, and neither underlines. */
+.ds-segmented__segment--link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .ds-segmented__segment:hover {
   color: var(--color-text);
 }
 
-.ds-segmented__segment[aria-pressed='true'] {
+.ds-segmented__segment[aria-pressed='true'],
+.ds-segmented__segment[aria-current='page'] {
   background: var(--color-bg);
   border-color: var(--color-border);
   color: var(--color-text);

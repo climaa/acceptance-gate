@@ -1,6 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
+import type { ElementType } from 'react';
 
 export interface SegmentedControlOption {
   /** The identity the caller switches on. Never shown. */
@@ -8,6 +9,12 @@ export interface SegmentedControlOption {
   /** The segment's visible text, which is also its accessible name — exactly,
    *  with nothing appended. */
   label: string;
+  /**
+   * Where the segment leads, when choosing it is going to a page of its own.
+   * Such a segment is a link, not a button: it works before any script runs,
+   * opens in a new tab, and can be copied. See `SegmentedControl` below.
+   */
+  href?: string;
 }
 
 export interface SegmentedControlProps {
@@ -15,7 +22,14 @@ export interface SegmentedControlProps {
   /** The selected option's `value`. A value matching no option presses nothing,
    *  which is a legitimate "not yet chosen" rather than an error to throw on. */
   value: string;
-  onChange: (value: string) => void;
+  /** Called for a segment that is a button. A strip of links needs none. */
+  onChange?: (value: string) => void;
+  /**
+   * The element or component a link segment renders, `'a'` by default. An app
+   * passes its router's link for client routing, as with `Link`'s `as`: this
+   * package never imports a framework.
+   */
+  linkAs?: ElementType;
   /** The accessible name of the group as a whole. */
   label: string;
   /** `'toolbar'` for a consumer composing this into a mode toolbar; the default
@@ -38,30 +52,47 @@ export interface SegmentedControlProps {
  * Every segment stays tabbable — no roving tabindex. A strip of two or three
  * modes is not long enough for arrow-key management to buy anything, and Space
  * and Enter come free from the native button.
+ *
+ * A segment with an `href` is the other honest shape: the choice is an address,
+ * so the segment is a link to it and the selected one carries
+ * `aria-current="page"`, never `aria-pressed`, which a link cannot have. Nothing
+ * above changes for a segment without one, so the e2e contract stands.
  */
 export function SegmentedControl({
   options,
   value,
   onChange,
+  linkAs: LinkTag = 'a',
   label,
   role = 'group',
   className,
 }: SegmentedControlProps) {
   return (
     <div role={role} aria-label={label} className={clsx('ds-segmented', className)}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className="ds-segmented__segment"
-          // Stated on every segment, not only the active one: "false" is what
-          // makes the others announce as unpressed rather than as plain buttons.
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
+      {options.map((option) =>
+        option.href === undefined ? (
+          <button
+            key={option.value}
+            type="button"
+            className="ds-segmented__segment"
+            // Stated on every segment, not only the active one: "false" is what
+            // makes the others announce as unpressed rather than as plain buttons.
+            aria-pressed={option.value === value}
+            onClick={() => onChange?.(option.value)}
+          >
+            {option.label}
+          </button>
+        ) : (
+          <LinkTag
+            key={option.value}
+            href={option.href}
+            className="ds-segmented__segment ds-segmented__segment--link"
+            aria-current={option.value === value ? 'page' : undefined}
+          >
+            {option.label}
+          </LinkTag>
+        ),
+      )}
     </div>
   );
 }

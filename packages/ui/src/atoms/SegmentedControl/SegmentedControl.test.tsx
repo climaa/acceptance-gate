@@ -186,3 +186,75 @@ describe('the capture contract', () => {
     expect(meta.tags).toEqual([ALL_VIEWPORTS_TAG]);
   });
 });
+
+describe('SegmentedControl with link segments', () => {
+  const PAGES = [
+    { value: 'all', label: 'All', href: '/' },
+    { value: 'apps', label: 'apps', href: '/category/apps' },
+    { value: 'scripts', label: 'scripts', href: '/category/scripts' },
+  ] as const;
+  const links = { label: 'Category', options: PAGES, value: 'apps' };
+
+  it('renders a segment with an href as a link to it, named by its label alone', () => {
+    render(<SegmentedControl {...links} />);
+
+    for (const page of PAGES) {
+      const link = screen.getByRole('link', { name: page.label });
+
+      expect(link.getAttribute('href')).toBe(page.href);
+      expect(link.textContent).toBe(page.label);
+    }
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('marks the selected link as the current page, and never as pressed', () => {
+    const { container } = render(<SegmentedControl {...links} />);
+
+    const anchors = [...container.querySelectorAll('a')];
+    expect(anchors.map((a) => a.getAttribute('aria-current'))).toEqual([
+      null,
+      'page',
+      null,
+    ]);
+    expect(anchors.some((a) => a.hasAttribute('aria-pressed'))).toBe(false);
+  });
+
+  it('marks no link current when value matches no option', () => {
+    const { container } = render(<SegmentedControl {...links} value="packages" />);
+
+    expect(container.querySelector('[aria-current]')).toBeNull();
+  });
+
+  it('renders the link through the component the app hands it', () => {
+    // Arrange: a router link, as an app composes one.
+    const RouterLink = ({ href, ...rest }: { href: string }) => (
+      <a data-router href={href} {...rest} />
+    );
+
+    // Act
+    const { container } = render(<SegmentedControl {...links} linkAs={RouterLink} />);
+
+    // Assert
+    expect(container.querySelectorAll('a[data-router]')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'apps' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+  });
+
+  it('keeps a segment without an href a button beside the links', () => {
+    const onChange = vi.fn();
+    const mixed = [...PAGES, { value: 'more', label: 'More' }];
+    render(<SegmentedControl {...links} options={mixed} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+
+    expect(onChange).toHaveBeenCalledWith('more');
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+
+  it('has no accessibility violation as a strip of links', async () => {
+    const { container } = render(<SegmentedControl {...links} />);
+
+    await expectNoAxeViolations(container);
+  });
+});
