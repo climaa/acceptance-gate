@@ -1,12 +1,13 @@
 /**
  * What the frame around every page draws at an address: the breadcrumb, which
  * sidebar row is current, and which band sits under the top bar. Pure, so the
- * shell only reads it: the home lights a dimension and offers the filters; a
+ * shell only reads it: the home and each filter page light a dimension and
+ * offer the filters, with a category's own counts on a category's page; a
  * workspace page lights its workspace and only dates the measurement; an
  * address no page answers lights nothing and offers no filter.
  */
-import { dimensionAt, type HomeFilter } from './filter.ts';
-import type { HomeView, ShellDimension, ShellWorkspace } from './home.ts';
+import { categoryHref, filterAt, filterHref, type HomeFilter } from './filter.ts';
+import type { BandFilters, HomeView, ShellDimension, ShellWorkspace } from './home.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 
 export interface Crumb {
@@ -18,8 +19,10 @@ export interface FrameView {
   breadcrumb: Crumb[];
   dimensions: ShellDimension[];
   workspaces: (ShellWorkspace & { current: boolean })[];
-  /** `filters` on the home and a dimension's page; `meta` where there is nothing to filter. */
+  /** `filters` on the home and each filter page; `meta` where there is nothing to filter. */
   band: 'filters' | 'meta';
+  /** The band's strips, counted over what the page shows; `null` with nothing measured. */
+  filters: BandFilters | null;
 }
 
 /** The last crumb at an address that is no page of the census. */
@@ -28,43 +31,57 @@ export const MISS_LABEL = 'Not found';
 const trimmed = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 
+/** The page's own crumbs: its dimension, or the overview, then its category. */
+function filterCrumbs({ dimension, category }: HomeFilter): Crumb[] {
+  const label = dimension === null ? 'Overview' : DIMENSION_LABEL[dimension];
+  return category === null
+    ? [{ label }]
+    : [{ label, href: filterHref({ dimension, category: null }) }, { label: category }];
+}
+
+/** What the frame draws of the repository, or of the filter's category on its pages. */
+function partOf(view: HomeView, { category }: HomeFilter) {
+  if (view.state === 'empty') return { ...view, filters: null };
+  return category === null ? view : view.byCategory[category];
+}
+
 export function frameAt(view: HomeView, filter: HomeFilter, pathname: string): FrameView {
   const root: Crumb[] = [
     { label: view.repoName, href: view.githubHref },
     { label: 'census', href: '/' },
   ];
-  const here = view.workspaces.find((ws) => ws.href === trimmed(pathname));
+  const unlit = {
+    dimensions: view.dimensions.map((d) => ({ ...d, current: false })),
+    band: 'meta' as const,
+    filters: null,
+  };
+  const at = trimmed(pathname);
+  const here = view.workspaces.find((ws) => ws.href === at);
   if (here !== undefined) {
     return {
+      ...unlit,
       breadcrumb: [
         ...root,
-        { label: here.category, href: `/?category=${here.category}` },
+        { label: here.category, href: categoryHref(here.category) },
         { label: here.name },
       ],
-      dimensions: view.dimensions.map((d) => ({ ...d, current: false })),
       workspaces: view.workspaces.map((ws) => ({ ...ws, current: ws === here })),
-      band: 'meta',
     };
   }
-  const at = trimmed(pathname);
-  if (at !== '/' && dimensionAt(at) === null) {
+  if (filterAt(at) === null) {
     return {
+      ...unlit,
       breadcrumb: [...root, { label: MISS_LABEL }],
-      dimensions: view.dimensions.map((d) => ({ ...d, current: false })),
       workspaces: view.workspaces.map((ws) => ({ ...ws, current: false })),
-      band: 'meta',
     };
   }
+  const part = partOf(view, filter);
   const lit = filter.dimension ?? 'overview';
   return {
-    breadcrumb: [
-      ...root,
-      {
-        label: filter.dimension === null ? 'Overview' : DIMENSION_LABEL[filter.dimension],
-      },
-    ],
-    dimensions: view.dimensions.map((d) => ({ ...d, current: d.id === lit })),
-    workspaces: view.workspaces.map((ws) => ({ ...ws, current: false })),
+    breadcrumb: [...root, ...filterCrumbs(filter)],
+    dimensions: part.dimensions.map((d) => ({ ...d, current: d.id === lit })),
+    workspaces: part.workspaces.map((ws) => ({ ...ws, current: false })),
     band: 'filters',
+    filters: part.filters,
   };
 }

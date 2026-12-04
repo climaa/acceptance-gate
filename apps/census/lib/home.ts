@@ -4,15 +4,17 @@
  * is decided once, at build.
  */
 import type { Committed } from './committed.ts';
+import { categoryOverview, narrowMeasurement } from './category-view.ts';
 import {
   CATEGORIES,
   DIMENSIONS,
+  type Category,
   type Dimension,
   type Measurement,
   type Workspace,
 } from './measurement.ts';
 import { utcDate } from './dates.ts';
-import { dimensionHref } from './filter.ts';
+import { filterHref } from './filter.ts';
 import { overviewOf, type Overview } from './overview.ts';
 import { searchIndex, type SearchIndex } from './search.ts';
 import { ageInDays, isStale } from './stale.ts';
@@ -73,16 +75,31 @@ interface ViewBase {
   repoName: string;
 }
 
+/** The band's three strips. */
+export interface BandFilters {
+  dimensions: FilterOption[];
+  /** The same, without the counts: what a phone's band has room for. */
+  dimensionsShort: FilterOption[];
+  categories: FilterOption[];
+}
+
+/** What the frame draws of one category on its pages: its counts, its links, its workspaces. */
+export interface CategoryFrame {
+  dimensions: ShellDimension[];
+  workspaces: ShellWorkspace[];
+  filters: BandFilters;
+}
+
 export type HomeView =
   | (ViewBase & { state: 'empty' })
   | (ViewBase & {
       state: 'measured';
-      filters: {
-        dimensions: FilterOption[];
-        /** The same, without the counts: what a phone's band has room for. */
-        dimensionsShort: FilterOption[];
-        categories: FilterOption[];
-      };
+      filters: BandFilters;
+      /**
+       * The frame of each category's pages. The root layout loads one view for
+       * every page and only the browser knows the address, so all three ride along.
+       */
+      byCategory: Record<Category, CategoryFrame>;
       meta: MeasurementMeta;
       overview: Overview;
       search: SearchIndex;
@@ -101,14 +118,24 @@ function gapCounts(measurement: Measurement) {
   return { total: measurement.gaps.length, counts };
 }
 
-function shellDimensions(measurement: Measurement | null): ShellDimension[] {
+/** The sidebar's rows; within `category` each links to that category's page of it. */
+function shellDimensions(
+  measurement: Measurement | null,
+  category: Category | null = null,
+): ShellDimension[] {
   const gaps = measurement === null ? null : gapCounts(measurement);
   return [
-    { id: 'overview', label: 'Overview', href: '/', count: gaps?.total, current: true },
+    {
+      id: 'overview',
+      label: 'Overview',
+      href: filterHref({ dimension: null, category }),
+      count: gaps?.total,
+      current: true,
+    },
     ...DIMENSIONS.map((dimension) => ({
       id: dimension,
       label: DIMENSION_LABEL[dimension],
-      href: dimensionHref(dimension),
+      href: filterHref({ dimension, category }),
       count: gaps?.counts[dimension],
       current: false,
     })),
@@ -140,7 +167,7 @@ function shellWorkspaces(measurement: Measurement): ShellWorkspace[] {
   }));
 }
 
-function filtersOf(measurement: Measurement) {
+function filtersOf(measurement: Measurement): BandFilters {
   const { total, counts } = gapCounts(measurement);
   return {
     dimensions: [
@@ -161,8 +188,32 @@ function filtersOf(measurement: Measurement) {
   };
 }
 
-/** The home's view of what is committed, at build time `now`. */
-export function homeView(committed: Committed, now: number): HomeView {
+function categoryFrames(measurement: Measurement): Record<Category, CategoryFrame> {
+  const frame = (category: Category): CategoryFrame => {
+    const narrowed = narrowMeasurement(measurement, category);
+    return {
+      dimensions: shellDimensions(narrowed, category),
+      workspaces: shellWorkspaces(narrowed),
+      filters: filtersOf(narrowed),
+    };
+  };
+  return {
+    packages: frame('packages'),
+    apps: frame('apps'),
+    scripts: frame('scripts'),
+  };
+}
+
+/**
+ * The home's view of what is committed, at build time `now`. With a `category`
+ * the overview is that category's (`category-view.ts`); the frame's own fields
+ * stay the repository's, since the frame picks its category by the address.
+ */
+export function homeView(
+  committed: Committed,
+  now: number,
+  category: Category | null = null,
+): HomeView {
   if (committed.state === 'empty') {
     return {
       state: 'empty',
@@ -173,6 +224,7 @@ export function homeView(committed: Committed, now: number): HomeView {
     };
   }
   const { measurement, history, map, source } = committed;
+  const opts = { map, local: source === 'local' };
   return {
     state: 'measured',
     dimensions: shellDimensions(measurement),
@@ -180,8 +232,12 @@ export function homeView(committed: Committed, now: number): HomeView {
     githubHref: githubOf(measurement.repo),
     repoName: nameOf(measurement.repo),
     filters: filtersOf(measurement),
+    byCategory: categoryFrames(measurement),
     meta: metaOf(measurement, now),
-    overview: overviewOf(measurement, history, { map, local: source === 'local' }),
+    overview:
+      category === null
+        ? overviewOf(measurement, history, opts)
+        : categoryOverview(measurement, category, opts),
     search: searchIndex(measurement, map),
   };
 }

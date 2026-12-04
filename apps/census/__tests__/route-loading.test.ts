@@ -21,7 +21,12 @@ const APP = path.resolve(import.meta.dirname, '..', 'app');
 const ROUTES = [
   ['.', '/'],
   ['[workspace]', '/[workspace]'],
+  ['category/[category]', '/category/[category]'],
   ['dimension/[dimension]', '/dimension/[dimension]'],
+  [
+    'dimension/[dimension]/category/[category]',
+    '/dimension/[dimension]/category/[category]',
+  ],
 ] as const;
 
 /** `a/b` → `.`, `a`, `a/b`: the route's directory and each one above it. */
