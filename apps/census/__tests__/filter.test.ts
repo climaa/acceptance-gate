@@ -4,6 +4,8 @@ import {
   ALL_WORKSPACES,
   NO_FILTER,
   OTHER_WORKSPACES,
+  dimensionAt,
+  dimensionHref,
   filterChips,
   filterGaps,
   filterHref,
@@ -18,19 +20,40 @@ import { sample } from './sample';
 const params = (query: string) => new URLSearchParams(query);
 
 describe('parseFilter', () => {
-  it('reads a dimension and a category', () => {
-    expect(parseFilter(params('dimension=code&category=apps'))).toEqual({
+  it('reads the dimension from the path and the category from the query', () => {
+    expect(parseFilter(params('category=apps'), '/dimension/code')).toEqual({
       dimension: 'code',
       category: 'apps',
     });
   });
 
   it('ignores a value that names nothing', () => {
-    expect(parseFilter(params('dimension=layers&category=all'))).toEqual(NO_FILTER);
+    expect(parseFilter(params('category=all'), '/dimension/layers')).toEqual(NO_FILTER);
   });
 
-  it('is no filter without a query', () => {
+  it('reads no dimension from a query, which no longer names one', () => {
+    expect(parseFilter(params('dimension=code'), '/')).toEqual(NO_FILTER);
+  });
+
+  it('is no filter on the home without a query', () => {
     expect(parseFilter(params(''))).toEqual(NO_FILTER);
+  });
+});
+
+describe('dimensionAt', () => {
+  it.each([
+    ['/dimension/visual', 'visual'],
+    ['/dimension/health/', 'health'],
+    ['/', null],
+    ['/dimension', null],
+    ['/dimension/visual/more', null],
+    ['/packages-ui', null],
+  ])('reads %s as %s', (pathname, dimension) => {
+    expect(dimensionAt(pathname)).toBe(dimension);
+  });
+
+  it('is where dimensionHref points', () => {
+    expect(dimensionAt(dimensionHref('acceptance'))).toBe('acceptance');
   });
 });
 
@@ -117,8 +140,18 @@ describe('filterHref', () => {
     const filter = { dimension: 'code', category: 'apps' } as const;
 
     expect(filterHref(filter, { dimension: 'visual' })).toBe(
-      '/?dimension=visual&category=apps',
+      '/dimension/visual?category=apps',
     );
+  });
+
+  it('is the dimension’s page alone when no category is set', () => {
+    expect(filterHref(NO_FILTER, { dimension: 'health' })).toBe('/dimension/health');
+  });
+
+  it('goes home with the category when the dimension is cleared', () => {
+    const filter = { dimension: 'code', category: 'apps' } as const;
+
+    expect(filterHref(filter, { dimension: null })).toBe('/?category=apps');
   });
 
   it('clears a key, and is the bare home with nothing left', () => {
@@ -132,7 +165,7 @@ describe('filterChips', () => {
   it('is one removable chip per key set, each removing only itself', () => {
     expect(filterChips({ dimension: 'code', category: 'apps' })).toEqual([
       { label: 'dimension: code', href: '/?category=apps' },
-      { label: 'category: apps', href: '/?dimension=code' },
+      { label: 'category: apps', href: '/dimension/code' },
     ]);
   });
 

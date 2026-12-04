@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 
-import { CensusFrame } from '@/components/CensusFrame';
 import { FilteredFrame } from '@/components/Filtered';
 import { SITE_SHARE_IMAGES } from '@/lib/share.ts';
 import { SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_URL, siteTitle } from '@/lib/site.ts';
@@ -41,10 +39,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {look !== null && <style dangerouslySetInnerHTML={{ __html: look }} />}
       </head>
       <body>
-        {/* The query is the browser's: the prerendered frame is the unfiltered one. */}
-        <Suspense fallback={<CensusFrame view={view}>{children}</CensusFrame>}>
-          <FilteredFrame view={view}>{children}</FilteredFrame>
-        </Suspense>
+        {/* The path is known at build and the query is the browser's: the
+            prerendered frame already names the page's dimension, and
+            `?category=` joins on hydration (`components/Filtered.tsx`). */}
+        <FilteredFrame view={view}>{children}</FilteredFrame>
 
         {/* Production deployments only. The package's own detection keys off
             NODE_ENV, which reads "production" on every preview build too — so

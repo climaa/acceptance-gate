@@ -29,7 +29,7 @@ export { MEASURE_COMMAND };
 
 export interface HomeScreenProps {
   view: HomeView;
-  /** The reader's `?dimension=` / `?category=`; none by default. */
+  /** The reader's `?category=`, which narrows the gap list; none by default. */
   filter?: HomeFilter;
   /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
   refreshable?: boolean;
@@ -37,7 +37,8 @@ export interface HomeScreenProps {
   summaryOpen?: boolean;
 }
 
-function Empty() {
+/** What either page shows of a repository with nothing measured. */
+export function Empty() {
   return (
     <EmptyState
       className="census-empty"
@@ -89,15 +90,15 @@ export function HomeScreen({
         )}
         <SummaryCard data={o.summary} defaultOpen={summaryOpen} />
       </div>
-      <CoverageCard data={o.coverage} filter={filter} />
+      <CoverageCard data={o.coverage} />
       <MetricsCard data={o.metrics} />
       <div className="census-bento">
-        <PyramidCard data={o.pyramid} filter={filter} />
-        <GapPillsCard data={o.gapPills} filter={filter} />
+        <PyramidCard data={o.pyramid} />
+        <GapPillsCard data={o.gapPills} />
       </div>
       <StoriesCard data={o.stories} />
       <StatesCard data={o.states} refreshable={refreshable} />
-      <TrendCard series={o.trend} filter={filter} />
+      <TrendCard series={o.trend} />
       <HealthCard data={o.health} />
       <DeadCodeCard data={o.dead} />
       <StylingCard data={o.styling} />

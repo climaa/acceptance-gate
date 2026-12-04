@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  */
 const APP = path.resolve(import.meta.dirname, '..', 'app');
 
-const ROUTE_DIRECTORIES = ['.', '[workspace]'];
+const ROUTE_DIRECTORIES = ['.', '[workspace]', 'dimension/[dimension]'];
 
 describe('route loading boundaries', () => {
   it.each(ROUTE_DIRECTORIES)('%s holds its own loading.tsx', (directory) => {

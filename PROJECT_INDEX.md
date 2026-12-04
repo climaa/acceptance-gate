@@ -72,7 +72,10 @@ apps/
                        the blog and the console
   census/              the repository's census: the measurement
                        schema, its validator and the gap rules (`lib/`), and
-                       `pnpm census:measure`, which runs every suite, fallow and
+                       a page per dimension at `/dimension/<dimension>`, the
+                       home kept to that dimension's own figures and cards
+                       (`lib/dimension-view.ts`), under a filter band that
+                       stays in view; `pnpm census:measure`, which runs every suite, fallow and
                        the Storybook build and writes the two files the pages
                        read (`--root` measures another checkout from its
                        `census.config.json`, and `CENSUS_DATA_DIR` shows that

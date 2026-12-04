@@ -43,6 +43,22 @@ export function HomeLoading() {
   );
 }
 
+/**
+ * Mirrors DimensionScreen's shape: the intro, the one coverage row and the
+ * metrics, then the dimension's own cards and its gaps. Prerendered today, so
+ * this shows only if `/dimension/[dimension]` goes dynamic.
+ */
+export function DimensionLoading() {
+  return (
+    <Stack as="main" gap={6} className="census-main">
+      <IntroSkeleton />
+      <SectionCardSkeleton />
+      <SectionCardSkeleton />
+      <SectionCardSkeleton />
+    </Stack>
+  );
+}
+
 /** One dimension's StatTile: its label, its value and its detail line. */
 function TileSkeleton() {
   return (

@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { TrendCard } from '@/components/TrendCard';
-import type { HomeFilter } from '@/lib/filter.ts';
-import { NO_FILTER } from '@/lib/filter.ts';
 
 const SERIES = [
   {
@@ -17,29 +15,13 @@ const SERIES = [
   },
 ];
 
-const trendCard = (filter: HomeFilter) =>
-  renderToStaticMarkup(createElement(TrendCard, { series: SERIES, filter }));
-
-describe('the trend card a dimension filter dims', () => {
-  it('lights the filtered dimension on the chart', () => {
-    // Arrange
-    const filter: HomeFilter = { dimension: 'code', category: null };
-
+describe('the trend card', () => {
+  it('draws the series it is handed, none of them dimmed', () => {
     // Act
-    const html = trendCard(filter);
+    const html = renderToStaticMarkup(createElement(TrendCard, { series: SERIES }));
 
     // Assert
-    expect(html).toContain('class="ds-trend-chart census-trend census-trend--lit-code"');
-  });
-
-  it('lights nothing when no dimension is filtered', () => {
-    // Arrange
-    const filter = NO_FILTER;
-
-    // Act
-    const html = trendCard(filter);
-
-    // Assert
+    expect(html).toContain('class="ds-trend-chart census-trend"');
     expect(html).not.toContain('census-trend--lit');
   });
 });

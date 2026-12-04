@@ -14,8 +14,9 @@ export interface MeasurementBarProps {
 }
 
 /**
- * The band under the top bar while a measurement is committed: on the home the
- * dimension and category filters, then, on every page, what was measured — its state, its commit linked
+ * The band under the top bar while a measurement is committed: on the home and
+ * on a dimension's page the dimension and category filters, which stay in view
+ * as the page scrolls (`census-bar--filters`), then, on every page, what was measured — its state, its commit linked
  * to the repository, and its date. With nothing measured the band stays, empty,
  * as the tile draws it: there is nothing to filter and nothing to date.
  */
@@ -32,7 +33,7 @@ export function MeasurementBar({ view, filter }: MeasurementBarProps) {
     );
 
   return (
-    <div className="census-bar">
+    <div className={band === 'filters' ? 'census-bar census-bar--filters' : 'census-bar'}>
       {band === 'filters' && (
         <>
           {/* One strip per width, the other `display: none`: the tile drops the

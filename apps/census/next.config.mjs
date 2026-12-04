@@ -1,3 +1,17 @@
+/** `/?dimension=<d>` → `/dimension/<d>`; any other value is not a dimension and stays home. */
+export const DIMENSION_QUERY_REDIRECT = {
+  source: '/',
+  has: [
+    {
+      type: 'query',
+      key: 'dimension',
+      value: '(?<dimension>code|visual|acceptance|health)',
+    },
+  ],
+  destination: '/dimension/:dimension',
+  permanent: false,
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // A second `next dev` beside the first needs its own directory: Next 16 keeps
@@ -33,6 +47,7 @@ const nextConfig = {
   // apps/blog learnt it (#495).
   outputFileTracingIncludes: {
     '/': ['./measurement.json', './history.json'],
+    '/dimension/[dimension]': ['./measurement.json', './history.json'],
     '/[workspace]': ['./measurement.json'],
     '/sitemap.xml': ['./measurement.json'],
     '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
@@ -40,6 +55,10 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['@gate/ui'],
   },
+  // A dimension used to be `/?dimension=<d>`; it is a page of its own now, and
+  // an address shared before the move still arrives. Temporary, so no browser
+  // keeps the old one for good.
+  redirects: async () => [DIMENSION_QUERY_REDIRECT],
 };
 
 export default nextConfig;

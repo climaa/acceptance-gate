@@ -1,7 +1,8 @@
 /**
- * The home's two filters, `?dimension=` and `?category=`, as data. The page is
- * prerendered once, unfiltered; the reader's query is applied in the browser by
- * these functions, so a filtered home needs no server and no second build.
+ * The home's two filters as data. A dimension is a page of its own,
+ * `/dimension/<dimension>`, prerendered already narrowed, so its address can be
+ * shared and shows nothing of the other dimensions on the way in. A category is
+ * `?category=`, applied in the browser to the gap list alone.
  */
 import {
   CATEGORIES,
@@ -38,10 +39,32 @@ export interface GapRow {
 const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>
   values.find((v) => v === value) ?? null;
 
-/** The filter a query names; a value that names nothing is no filter. */
-export function parseFilter(params: { get(name: string): string | null }): HomeFilter {
+/** Where the dimension pages live. */
+const DIMENSION_ROOT = '/dimension/';
+
+/** A dimension's own page. */
+export const dimensionHref = (dimension: Dimension) => `${DIMENSION_ROOT}${dimension}`;
+
+/** The dimension a segment names, or `null` for one that names none. */
+export const dimensionOf = (segment: string): Dimension | null =>
+  oneOf(DIMENSIONS, segment);
+
+/** The dimension whose page `pathname` is; `null` on every other page. */
+export function dimensionAt(pathname: string): Dimension | null {
+  if (!pathname.startsWith(DIMENSION_ROOT)) return null;
+  return dimensionOf(pathname.slice(DIMENSION_ROOT.length).replace(/\/+$/, ''));
+}
+
+/**
+ * The filter an address names: the dimension from its path, the category from
+ * its query. A value that names nothing is no filter.
+ */
+export function parseFilter(
+  params: { get(name: string): string | null },
+  pathname = '/',
+): HomeFilter {
   return {
-    dimension: oneOf(DIMENSIONS, params.get('dimension')),
+    dimension: dimensionAt(pathname),
     category: oneOf(CATEGORIES, params.get('category')),
   };
 }
@@ -80,14 +103,14 @@ export function filterGaps<T extends Pick<GapRow, 'dimension' | 'category'>>(
   );
 }
 
-/** The home's address with `change` applied over `filter`; the bare `/` when nothing is left. */
+/**
+ * The address with `change` applied over `filter`: the dimension's page, or the
+ * home when none is left, with the category as its query.
+ */
 export function filterHref(filter: HomeFilter, change: Partial<HomeFilter>): string {
   const next = { ...filter, ...change };
-  const query = (['dimension', 'category'] as const)
-    .filter((key) => next[key] !== null)
-    .map((key) => `${key}=${next[key]}`)
-    .join('&');
-  return query === '' ? '/' : `/?${query}`;
+  const page = next.dimension === null ? '/' : dimensionHref(next.dimension);
+  return next.category === null ? page : `${page}?category=${next.category}`;
 }
 
 export interface FilterChip {

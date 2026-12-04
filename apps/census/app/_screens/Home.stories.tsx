@@ -1,16 +1,20 @@
+import { DimensionScreen } from '@/components/DimensionScreen';
 import { HomeScreen } from '@/components/HomeScreen';
 import { parseCommitted } from '@/lib/committed.ts';
 import { homeView } from '@/lib/home.ts';
-import type { HomeFilter } from '@/lib/filter.ts';
+import { dimensionHref, type HomeFilter } from '@/lib/filter.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
 
-/** `/`: census's front page. Baselined, as a screen is, at both viewports. */
+/**
+ * `/`, census's front page, and `/dimension/[dimension]`, the same page kept to
+ * one dimension (`Filtered`). Baselined, as a screen is, at both viewports.
+ */
 const meta = {
   title: 'Screens/Census/Home',
   component: HomeScreen,
-  parameters: { screen: { routes: ['/'] } },
+  parameters: { screen: { routes: ['/', '/dimension/[dimension]'] } },
 };
 
 export default meta;
@@ -42,12 +46,17 @@ export const Sample = {
   args: { view: SAMPLE },
 };
 
-/** `?dimension=code`: Code lit, the other dimensions dimmed, the gaps narrowed to Code. */
+/**
+ * `/dimension/code`: Code's own page. Its coverage row, its metrics and its
+ * series, the one card that is Code's alone, and its gaps; nothing of another
+ * dimension. The band shows Code pressed.
+ */
 const CODE: HomeFilter = { dimension: 'code', category: null };
 
 export const Filtered = {
-  ...inCensus(SAMPLE, '/', CODE),
-  args: { view: SAMPLE, filter: CODE },
+  ...inCensus(SAMPLE, dimensionHref('code'), CODE),
+  args: { view: SAMPLE },
+  render: () => <DimensionScreen view={SAMPLE} dimension="code" />,
 };
 
 /** The same figures measured 21 days before the build, past the 14-day limit. The

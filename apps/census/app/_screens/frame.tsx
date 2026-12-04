@@ -10,7 +10,7 @@ import '../globals.css';
 /**
  * A screen's story, drawn as a reader sees the page: inside the frame the root
  * layout draws (`CensusShell` and the band under its top bar), at `pathname`,
- * edge to edge, with the filter its query names.
+ * edge to edge, with the filter its address names.
  */
 export function inCensus(
   view: HomeView,

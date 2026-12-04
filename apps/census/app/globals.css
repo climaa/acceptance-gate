@@ -47,6 +47,26 @@
   border-block: 1px solid var(--color-border);
 }
 
+/* The band with the filters stays in view as the page scrolls, the set viewer's
+   pattern in the console: sticky from the top, opaque so the page does not show
+   through, and under the phone drawer (90) and its scrim (89). The top bar above
+   it scrolls away. A workspace's band carries no filters and does not stick.
+   Below 768px the band stacks to several rows and scrolls with the page. */
+@media (min-width: 768px) {
+  .census-bar--filters {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--color-bg);
+  }
+
+  /* A `#gap-…` link and keyboard focus land below the band, not under it
+     (WCAG 2.4.11). The band is one row here: its padding and a control. */
+  html:has(.census-bar--filters) {
+    scroll-padding-block-start: var(--space-16);
+  }
+}
+
 /* The tile draws the band's filters a step smaller than the control's default,
    so both strips and the meta share one row at desktop width. */
 .census-bar .ds-segmented__segment {
@@ -375,213 +395,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-
-/* `?dimension=` lights one row of the coverage list and dims the others. The
-   rows are drawn in DIMENSIONS order: code, visual, acceptance, health. Only
-   the key and the meter fade; the text turns muted instead, so a dimmed row
-   still reads at AA contrast. */
-.census-coverage[data-lit='code']
-  .ds-coverage-list__row:not(:nth-child(1))
-  .ds-coverage-list__key,
-.census-coverage[data-lit='visual']
-  .ds-coverage-list__row:not(:nth-child(2))
-  .ds-coverage-list__key,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-coverage-list__key,
-.census-coverage[data-lit='health']
-  .ds-coverage-list__row:not(:nth-child(4))
-  .ds-coverage-list__key,
-.census-coverage[data-lit='code'] .ds-coverage-list__row:not(:nth-child(1)) .ds-meter,
-.census-coverage[data-lit='visual'] .ds-coverage-list__row:not(:nth-child(2)) .ds-meter,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-meter,
-.census-coverage[data-lit='health'] .ds-coverage-list__row:not(:nth-child(4)) .ds-meter {
-  opacity: 0.4;
-}
-
-.census-coverage[data-lit='code']
-  .ds-coverage-list__row:not(:nth-child(1))
-  .ds-coverage-list__dimension,
-.census-coverage[data-lit='visual']
-  .ds-coverage-list__row:not(:nth-child(2))
-  .ds-coverage-list__dimension,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-coverage-list__dimension,
-.census-coverage[data-lit='health']
-  .ds-coverage-list__row:not(:nth-child(4))
-  .ds-coverage-list__dimension,
-.census-coverage[data-lit='code']
-  .ds-coverage-list__row:not(:nth-child(1))
-  .ds-coverage-list__value,
-.census-coverage[data-lit='visual']
-  .ds-coverage-list__row:not(:nth-child(2))
-  .ds-coverage-list__value,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-coverage-list__value,
-.census-coverage[data-lit='health']
-  .ds-coverage-list__row:not(:nth-child(4))
-  .ds-coverage-list__value,
-.census-coverage[data-lit='code']
-  .ds-coverage-list__row:not(:nth-child(1))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='visual']
-  .ds-coverage-list__row:not(:nth-child(2))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='health']
-  .ds-coverage-list__row:not(:nth-child(4))
-  .ds-coverage-list__delta {
-  color: var(--color-text-muted);
-}
-
-.census-coverage[data-lit='code']
-  .ds-coverage-list__row:not(:nth-child(1))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='visual']
-  .ds-coverage-list__row:not(:nth-child(2))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='acceptance']
-  .ds-coverage-list__row:not(:nth-child(3))
-  .ds-coverage-list__delta,
-.census-coverage[data-lit='health']
-  .ds-coverage-list__row:not(:nth-child(4))
-  .ds-coverage-list__delta {
-  background: none;
-}
-
-/* The same filter dims the other dimensions on the pyramid and the gap pills.
-   Each mark carries its dimension's hue: code chart, visual chart-2,
-   acceptance chart-3, health chart-4. Health has no band, so lighting it dims
-   all three. The pyramid's counts are drawn top down (acceptance, visual,
-   code) and name no hue; a pill's count is the sibling after its pill. Only
-   the marks fade; a dimmed count turns muted, so it still reads at AA. */
-.census-pyramid[data-lit='code']
-  .ds-test-pyramid__band:not(.ds-test-pyramid__band--chart),
-.census-pyramid[data-lit='visual']
-  .ds-test-pyramid__band:not(.ds-test-pyramid__band--chart-2),
-.census-pyramid[data-lit='acceptance']
-  .ds-test-pyramid__band:not(.ds-test-pyramid__band--chart-3),
-.census-pyramid[data-lit='health'] .ds-test-pyramid__band,
-.census-gap-pills[data-lit='code'] .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart),
-.census-gap-pills[data-lit='visual']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-2),
-.census-gap-pills[data-lit='acceptance']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-3),
-.census-gap-pills[data-lit='health']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-4) {
-  opacity: 0.4;
-}
-
-.census-pyramid[data-lit='code']
-  .ds-test-pyramid__count:not(:nth-child(3))
-  .ds-test-pyramid__value,
-.census-pyramid[data-lit='visual']
-  .ds-test-pyramid__count:not(:nth-child(2))
-  .ds-test-pyramid__value,
-.census-pyramid[data-lit='acceptance']
-  .ds-test-pyramid__count:not(:nth-child(1))
-  .ds-test-pyramid__value,
-.census-pyramid[data-lit='health'] .ds-test-pyramid__value,
-.census-gap-pills[data-lit='code']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart)
-  ~ .ds-gap-pills__count,
-.census-gap-pills[data-lit='visual']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-2)
-  ~ .ds-gap-pills__count,
-.census-gap-pills[data-lit='acceptance']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-3)
-  ~ .ds-gap-pills__count,
-.census-gap-pills[data-lit='health']
-  .ds-gap-pills__pill:not(.ds-gap-pills__pill--chart-4)
-  ~ .ds-gap-pills__count {
-  color: var(--color-text-muted);
-}
-
-/* And on the trend chart: TrendChart names each series' key, line, end dot
-   and end label by its dimension. The marks fade; the legend's text, its delta
-   badge and the end label turn muted instead, as on the coverage rows. */
-.census-trend--lit-code
-  :is(.ds-trend-chart__line, .ds-trend-chart__dot)[data-dimension]:not(
-    [data-dimension='code']
-  ),
-.census-trend--lit-visual
-  :is(.ds-trend-chart__line, .ds-trend-chart__dot)[data-dimension]:not(
-    [data-dimension='visual']
-  ),
-.census-trend--lit-acceptance
-  :is(.ds-trend-chart__line, .ds-trend-chart__dot)[data-dimension]:not(
-    [data-dimension='acceptance']
-  ),
-.census-trend--lit-health
-  :is(.ds-trend-chart__line, .ds-trend-chart__dot)[data-dimension]:not(
-    [data-dimension='health']
-  ),
-.census-trend--lit-code
-  .ds-trend-chart__legend-item:not([data-dimension='code'])
-  .ds-trend-chart__swatch,
-.census-trend--lit-visual
-  .ds-trend-chart__legend-item:not([data-dimension='visual'])
-  .ds-trend-chart__swatch,
-.census-trend--lit-acceptance
-  .ds-trend-chart__legend-item:not([data-dimension='acceptance'])
-  .ds-trend-chart__swatch,
-.census-trend--lit-health
-  .ds-trend-chart__legend-item:not([data-dimension='health'])
-  .ds-trend-chart__swatch {
-  opacity: 0.4;
-}
-
-.census-trend--lit-code
-  :is(.ds-trend-chart__legend-item, .ds-trend-chart__end)[data-dimension]:not(
-    [data-dimension='code']
-  ),
-.census-trend--lit-visual
-  :is(.ds-trend-chart__legend-item, .ds-trend-chart__end)[data-dimension]:not(
-    [data-dimension='visual']
-  ),
-.census-trend--lit-acceptance
-  :is(.ds-trend-chart__legend-item, .ds-trend-chart__end)[data-dimension]:not(
-    [data-dimension='acceptance']
-  ),
-.census-trend--lit-health
-  :is(.ds-trend-chart__legend-item, .ds-trend-chart__end)[data-dimension]:not(
-    [data-dimension='health']
-  ),
-.census-trend--lit-code
-  .ds-trend-chart__legend-item:not([data-dimension='code'])
-  .ds-trend-chart__delta,
-.census-trend--lit-visual
-  .ds-trend-chart__legend-item:not([data-dimension='visual'])
-  .ds-trend-chart__delta,
-.census-trend--lit-acceptance
-  .ds-trend-chart__legend-item:not([data-dimension='acceptance'])
-  .ds-trend-chart__delta,
-.census-trend--lit-health
-  .ds-trend-chart__legend-item:not([data-dimension='health'])
-  .ds-trend-chart__delta {
-  color: var(--color-text-muted);
-}
-
-.census-trend--lit-code
-  .ds-trend-chart__legend-item:not([data-dimension='code'])
-  .ds-trend-chart__delta,
-.census-trend--lit-visual
-  .ds-trend-chart__legend-item:not([data-dimension='visual'])
-  .ds-trend-chart__delta,
-.census-trend--lit-acceptance
-  .ds-trend-chart__legend-item:not([data-dimension='acceptance'])
-  .ds-trend-chart__delta,
-.census-trend--lit-health
-  .ds-trend-chart__legend-item:not([data-dimension='health'])
-  .ds-trend-chart__delta {
-  background: none;
 }
 
 .census-metrics {
