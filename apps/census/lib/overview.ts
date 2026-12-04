@@ -426,11 +426,10 @@ export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
     ],
     heading: `${s.loading.none} routes without loading`,
     withoutLoading: [...byApp].flatMap(([app, { path, routes }]) => {
-      const exempt = routes.filter((route) => exemptFromLoading(map, path, route));
-      const kept = routes.filter((route) => !exempt.includes(route));
+      const kept = routes.filter((route) => !exemptFromLoading(map, path, route));
       return kept.length === 0
         ? []
-        : [{ app, path, routes: kept, prompt: loadingPrompt(path, routes, exempt) }];
+        : [{ app, path, routes: kept, prompt: loadingPrompt(path, kept) }];
     }),
   };
 }
