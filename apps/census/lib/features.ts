@@ -91,6 +91,11 @@ export function exemptFromLoading(
  * This repository's routes that render without JavaScript, so have no loading
  * state: the blog's reading pages (#997) and every census page (#1016). Each
  * app pins the same list against its file tree (`__tests__/route-loading.test.ts`).
+ *
+ * One list, because two readers must agree on it: `census:measure` files the
+ * gaps under `DEFAULT_CONFIG`, which copies it, and the app derives them again
+ * under `FEATURE_MAP` to check the committed measurement. Two lists that
+ * differed left every measurement of main failing that check (#1026).
  */
 export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
   'apps/blog': ['/blog', '/blog/[slug]', '/blog/page/[n]', '/changelog'],

@@ -9,7 +9,14 @@ import {
   type Checkout,
 } from '@/lib/config.ts';
 import type { Discovery } from '@/lib/discover.ts';
-import { APP_WORKSPACES, FEATURE_APPS, LOCAL_FEATURES } from '@/lib/features.ts';
+import { deriveGaps } from '@/lib/gaps.ts';
+import {
+  APP_WORKSPACES,
+  FEATURE_APPS,
+  FEATURE_MAP,
+  LOCAL_FEATURES,
+} from '@/lib/features.ts';
+import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
 /**
  * `census.config.json`: what a checkout measured with `--root` says about itself.
@@ -199,10 +206,77 @@ describe('DEFAULT_CONFIG', () => {
       localFeatures: [...LOCAL_FEATURES],
       noLoading: {
         'apps/blog': ['/blog', '/blog/[slug]', '/blog/page/[n]', '/changelog'],
+        'apps/census': [
+          '/',
+          '/[workspace]',
+          '/category/[category]',
+          '/dimension/[dimension]',
+          '/dimension/[dimension]/category/[category]',
+        ],
       },
     });
   });
+
+  // Regression: #1012 declared the blog's exempt routes in config.ts and #1018
+  // the census's in features.ts, each list missing the other's. census:measure
+  // wrote its gaps under DEFAULT_CONFIG and the app derived them again under
+  // FEATURE_MAP, so a measurement of main (#1015) wrote 30 gaps and failed the
+  // gate on reading back 25.
+  it('declares the same routes without a loading state as the map the app reads', () => {
+    expect(DEFAULT_CONFIG.noLoading).toEqual(FEATURE_MAP.noLoading);
+  });
+
+  it('gives the gaps the app derives again from the measurement', () => {
+    // Arrange: a blog route and a census route, each exempt, beside one that is not.
+    const blog = workspaceAt('@gate/blog', 'apps/blog');
+    const census = workspaceAt('@gate/census', 'apps/census');
+    const subjects = {
+      'apps/blog': subjectsOf(['/changelog', '/about']),
+      'apps/census': subjectsOf(['/[workspace]']),
+    };
+
+    // Act
+    const measured = deriveGaps([blog, census], subjects, DEFAULT_CONFIG);
+    const read = deriveGaps([blog, census], subjects, FEATURE_MAP);
+
+    // Assert
+    expect(read).toEqual(measured);
+    expect(measured.map((g) => g.id)).toEqual([
+      'route-state-missing:apps/blog:/about:loading',
+    ]);
+  });
 });
+
+const notApplicable = (dimension: DimensionValue['dimension']): DimensionValue =>
+  ({ dimension, state: 'not-applicable', reason: 'n/a' }) as DimensionValue;
+
+function workspaceAt(name: string, path: string): Workspace {
+  return {
+    name,
+    path,
+    category: 'apps',
+    dimensions: {
+      code: notApplicable('code'),
+      visual: notApplicable('visual'),
+      acceptance: notApplicable('acceptance'),
+      health: notApplicable('health'),
+    },
+  } as Workspace;
+}
+
+/** Routes with no loading state of their own, inheriting error and not-found. */
+function subjectsOf(routes: readonly string[]) {
+  return {
+    incomplete: [],
+    unstoried: [],
+    routes: routes.map((route) => ({
+      route,
+      loading: 'none' as const,
+      error: 'inherited' as const,
+      notFound: 'inherited' as const,
+    })),
+  };
+}
 
 /** What census:discover wrote about a repository census does not own: a Next app at its root. */
 const DISCOVERY: Discovery = {
