@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -222,7 +223,7 @@ function PaletteSurface({
   };
 
   const tree = (
-    <div className={['ds-search-palette', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-search-palette', className)}>
       <div className="ds-search-palette__backdrop" onClick={onClose} />
 
       <div

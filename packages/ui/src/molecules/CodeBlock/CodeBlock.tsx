@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 export interface CodeBlockProps {
@@ -24,7 +25,7 @@ export function CodeBlock({ language, children, className }: CodeBlockProps) {
   const languageId = language || undefined;
 
   return (
-    <div className={['ds-code', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-code', className)}>
       {languageId ? <span className="ds-code__language">{languageId}</span> : null}
       {/*
         `tabIndex={0}` because the slab scrolls: `.ds-code__pre` carries

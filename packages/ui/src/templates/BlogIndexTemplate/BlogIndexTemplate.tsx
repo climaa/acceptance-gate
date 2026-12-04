@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 import { EmptyState } from '../../atoms/EmptyState/EmptyState';
@@ -60,7 +61,7 @@ export function BlogIndexTemplate({
   className,
 }: BlogIndexTemplateProps) {
   return (
-    <Stack gap={8} className={['ds-blog-index', className].filter(Boolean).join(' ')}>
+    <Stack gap={8} className={clsx('ds-blog-index', className)}>
       <Stack gap={2}>
         <h1 className="ds-blog-index__title">{title}</h1>
         {intro && <p className="ds-blog-index__intro">{intro}</p>}

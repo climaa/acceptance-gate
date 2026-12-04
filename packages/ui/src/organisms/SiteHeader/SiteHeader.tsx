@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ElementType, ReactNode } from 'react';
 
 import { Link, SkipLink, ThemeToggle } from '../../atoms';
@@ -56,17 +57,15 @@ export function SiteHeader({
   className,
 }: SiteHeaderProps) {
   return (
-    <header className={['ds-site-header', className].filter(Boolean).join(' ')}>
+    <header className={clsx('ds-site-header', className)}>
       <SkipLink targetId={skipTargetId} />
 
       <div
-        className={[
+        className={clsx(
           'ds-container',
           container === 'full' && 'ds-container--full',
           'ds-site-header__inner',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        )}
       >
         <Link as={as} href={brandHref} className="ds-site-header__brand">
           {brand}

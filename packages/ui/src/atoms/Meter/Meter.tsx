@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export type MeterHue = 'chart' | 'chart-2' | 'chart-3' | 'chart-4';
 
 export interface MeterProps {
@@ -21,8 +23,8 @@ const clampPercent = (n: number) => (Number.isNaN(n) ? 0 : Math.min(100, Math.ma
  * image named for what it is instead.
  */
 export function Meter({ label, value, hue = 'chart', floor, className }: MeterProps) {
-  const classes = (state?: string) =>
-    ['ds-meter', `ds-meter--${hue}`, state, className].filter(Boolean).join(' ');
+  const classes = (state?: string | false) =>
+    clsx('ds-meter', `ds-meter--${hue}`, state, className);
 
   if (value === null) {
     return (
@@ -45,7 +47,7 @@ export function Meter({ label, value, hue = 'chart', floor, className }: MeterPr
       aria-valuemax={100}
       aria-valuenow={now}
       aria-valuetext={tick === undefined ? undefined : `${now}%, floor ${tick}%`}
-      className={classes(now === 0 ? 'ds-meter--empty' : undefined)}
+      className={classes(now === 0 && 'ds-meter--empty')}
     >
       {now > 0 && <span className="ds-meter__fill" style={{ width: `${now}%` }} />}
       {tick !== undefined && (

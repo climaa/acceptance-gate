@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 /**
  * What a keyword means, as Gherkin resolves it. Optional on a step because a
  * caller may not have it — this package parses nothing and takes the answer.
@@ -73,11 +75,7 @@ export function StepList({ steps, className }: StepListProps) {
   const typed = runs.some(Boolean);
 
   return (
-    <ol
-      className={['ds-step-list', typed && 'ds-step-list--typed', className]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <ol className={clsx('ds-step-list', typed && 'ds-step-list--typed', className)}>
       {steps.map((step, index) => (
         // Keyed by position: the same step text may legitimately appear twice in
         // one scenario, and the order is the requirement.

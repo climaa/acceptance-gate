@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 
 /**
@@ -67,10 +68,7 @@ export function Text<E extends ElementType = 'p'>({
   const Component: ElementType = as ?? DEFAULT_ELEMENT[variant];
 
   return (
-    <Component
-      className={['ds-text', `ds-text--${variant}`, className].filter(Boolean).join(' ')}
-      {...rest}
-    >
+    <Component className={clsx('ds-text', `ds-text--${variant}`, className)} {...rest}>
       {children}
     </Component>
   );

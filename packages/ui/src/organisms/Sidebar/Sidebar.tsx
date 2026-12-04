@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -179,9 +180,7 @@ export function Sidebar({
         ref={root}
         id={sidebarId}
         aria-label="Sidebar"
-        className={['ds-sidebar', collapsed && 'ds-sidebar--collapsed', className]
-          .filter(Boolean)
-          .join(' ')}
+        className={clsx('ds-sidebar', collapsed && 'ds-sidebar--collapsed', className)}
         onKeyDown={onKeyDown}
       >
         <div className="ds-sidebar__head">
@@ -295,13 +294,11 @@ function DimensionRow({ dimension }: { dimension: SidebarDimension }) {
         <span className="ds-sidebar__label ds-sidebar__fold">{label}</span>
         {count !== undefined && (
           <span
-            className={[
+            className={clsx(
               'ds-sidebar__count',
               'ds-sidebar__fold',
               hasGaps(count) && 'ds-sidebar__count--gaps',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            )}
           >
             <span className="ds-visually-hidden">, gaps: </span>
             {count}

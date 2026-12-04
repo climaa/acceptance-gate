@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import {
   type PointerEvent,
   type ReactNode,
@@ -207,7 +208,7 @@ function DialogSurface({
   }, []);
 
   const surfaceTree = (
-    <div className={['ds-dialog', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-dialog', className)}>
       <div className="ds-dialog__backdrop" />
 
       <div

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 export type BadgeTone =
@@ -11,10 +12,6 @@ export interface BadgeProps {
 
 export function Badge({ tone = 'neutral', children, className }: BadgeProps) {
   return (
-    <span
-      className={['ds-badge', `ds-badge--${tone}`, className].filter(Boolean).join(' ')}
-    >
-      {children}
-    </span>
+    <span className={clsx('ds-badge', `ds-badge--${tone}`, className)}>{children}</span>
   );
 }

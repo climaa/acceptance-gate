@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { CSSProperties } from 'react';
 
 export interface Hotspot {
@@ -135,7 +136,7 @@ export function Hotspots({
   const dots = hotspotDots(hotspots, { x, y });
 
   return (
-    <div className={['ds-hotspots', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-hotspots', className)}>
       <div className="ds-hotspots__plot" aria-hidden="true">
         {y.ticks.map((tick) => (
           <span

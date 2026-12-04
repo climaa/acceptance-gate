@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export interface BreadcrumbItem {
   label: string;
   /** Ignored on the last crumb, which is the page the reader is on. */
@@ -16,10 +18,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
   const last = items.length - 1;
 
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className={['ds-breadcrumb', className].filter(Boolean).join(' ')}
-    >
+    <nav aria-label="Breadcrumb" className={clsx('ds-breadcrumb', className)}>
       <ol className="ds-breadcrumb__list">
         {items.map((item, index) => (
           // Keyed by position: a path may pass through two crumbs with one label.

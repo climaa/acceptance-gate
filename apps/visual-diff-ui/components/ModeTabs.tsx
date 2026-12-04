@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import type { KeyboardEvent } from 'react';
 
 /**
@@ -93,7 +94,7 @@ export function ModeTabs({
           aria-controls={PANEL_ID}
           aria-selected={candidate === mode}
           tabIndex={candidate === mode ? 0 : -1}
-          className={`vd-tab${candidate === mode ? ' vd-tab--selected' : ''}`}
+          className={clsx('vd-tab', candidate === mode && 'vd-tab--selected')}
           onClick={() => onSelect(candidate)}
         >
           {candidate}

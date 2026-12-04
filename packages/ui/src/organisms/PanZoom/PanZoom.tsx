@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -200,9 +201,10 @@ function MarksOverlay({ marks, image, offset, scale }: MarksOverlayProps) {
         <div
           // Marks carry no identity of their own, and the list is redrawn whole.
           key={index}
-          className={['ds-panzoom__mark', mark.emphasis && 'ds-panzoom__mark--emphasis']
-            .filter(Boolean)
-            .join(' ')}
+          className={clsx(
+            'ds-panzoom__mark',
+            mark.emphasis && 'ds-panzoom__mark--emphasis',
+          )}
           style={{
             left: `${mark.x * scale}px`,
             top: `${mark.y * scale}px`,
@@ -521,11 +523,12 @@ function PaneLayers(props: PaneLayersProps) {
         <p className="ds-panzoom__fallback">{props.fallback}</p>
       ) : (
         <img
-          className={
-            props.natural.width > 0 && image.width > props.natural.width
-              ? 'ds-panzoom__image ds-panzoom__image--magnified'
-              : 'ds-panzoom__image'
-          }
+          className={clsx(
+            'ds-panzoom__image',
+            props.natural.width > 0 &&
+              image.width > props.natural.width &&
+              'ds-panzoom__image--magnified',
+          )}
           src={props.src}
           alt={props.alt}
           draggable={false}
@@ -571,7 +574,7 @@ function CropHint({ id, on }: { id: string; on: boolean }) {
 const hintWhile = (cropping: boolean, hintId: string) => (cropping ? hintId : undefined);
 
 const paneClass = (cropping: boolean) =>
-  cropping ? 'ds-panzoom__pane ds-panzoom__pane--cropping' : 'ds-panzoom__pane';
+  clsx('ds-panzoom__pane', cropping && 'ds-panzoom__pane--cropping');
 
 export function PanZoom({
   src,
@@ -686,7 +689,7 @@ export function PanZoom({
   const shown = shownCrop(cropDraft.draft, crop, offset, controls.scale);
 
   return (
-    <div className={['ds-panzoom', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-panzoom', className)}>
       <div className="ds-panzoom__bar">
         {lead}
         <ZoomControls

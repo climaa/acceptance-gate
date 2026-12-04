@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,9 +16,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={['ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`, className]
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx('ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`, className)}
       {...rest}
     >
       {children}

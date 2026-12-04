@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { Text } from '../../atoms/Text/Text';
 
 export interface PostMetaProps {
@@ -24,11 +25,7 @@ export function PostMeta({ date, readingMinutes, className }: PostMetaProps) {
   return (
     // The caption role sets the row's type — face, size, weight and leading —
     // rather than inheriting three of the four from wherever it is placed.
-    <Text
-      as="div"
-      variant="caption"
-      className={['ds-post-meta', className].filter(Boolean).join(' ')}
-    >
+    <Text as="div" variant="caption" className={clsx('ds-post-meta', className)}>
       <time dateTime={date}>{formatPostDate(date)}</time>
       <span aria-hidden="true">·</span>
       <span>{readingMinutes} min</span>

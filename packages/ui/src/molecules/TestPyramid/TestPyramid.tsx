@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { dimensionHue } from '../CoverageList/CoverageList';
 
 /** The three dimensions that count tests. Health counts none, so it has no band. */
@@ -97,7 +98,7 @@ export function TestPyramid({ bands, className }: TestPyramidProps) {
   const topDown = bands.map((band, i) => ({ band, shape: shapes[i]! })).reverse();
 
   return (
-    <div className={['ds-test-pyramid', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-test-pyramid', className)}>
       <svg
         className="ds-test-pyramid__figure"
         viewBox={`0 0 ${BOX.width} ${height}`}

@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 
 import { applyTheme, THEME_STORAGE_KEY, type Theme } from './theme';
@@ -36,7 +37,7 @@ export function ThemeToggle({ className, label = 'Dark theme' }: ThemeToggleProp
   return (
     <button
       type="button"
-      className={['ds-theme-toggle', className].filter(Boolean).join(' ')}
+      className={clsx('ds-theme-toggle', className)}
       aria-pressed={isDark}
       aria-label={label}
       onClick={handleClick}

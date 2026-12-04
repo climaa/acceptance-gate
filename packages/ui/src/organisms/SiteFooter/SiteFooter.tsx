@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { Link } from '../../atoms/Link/Link';
 import { Stack } from '../../atoms/Stack/Stack';
 
@@ -56,7 +57,7 @@ export function SiteFooter({
   className,
 }: SiteFooterProps) {
   return (
-    <footer className={['ds-site-footer', className].filter(Boolean).join(' ')}>
+    <footer className={clsx('ds-site-footer', className)}>
       <span>
         © {year} {copyright}
         {version && (

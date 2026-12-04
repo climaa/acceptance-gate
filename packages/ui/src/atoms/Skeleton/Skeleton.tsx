@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export type SkeletonVariant = 'line' | 'block';
 
 /** The space scale from tokens.css. A size is a step, never a length: the escape
@@ -29,9 +31,7 @@ interface ShapeProps {
 function Shape({ variant, width, height, className }: ShapeProps) {
   return (
     <span
-      className={['ds-skeleton', `ds-skeleton--${variant}`, className]
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx('ds-skeleton', `ds-skeleton--${variant}`, className)}
       style={{ width: spaceToken(width), height: spaceToken(height) }}
       aria-hidden="true"
     />
@@ -79,7 +79,7 @@ export function Skeleton({
   if (lines <= 0) return null;
 
   return (
-    <span className={['ds-skeleton-group', className].filter(Boolean).join(' ')}>
+    <span className={clsx('ds-skeleton-group', className)}>
       {Array.from({ length: lines }, (_, index) => (
         <Shape key={index} {...shape} />
       ))}

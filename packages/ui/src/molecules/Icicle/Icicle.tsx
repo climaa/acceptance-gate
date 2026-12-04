@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 import {
@@ -105,7 +106,7 @@ export function Icicle({ root, width = DEFAULT_WIDTH, label, className }: Icicle
   const [figure, rendered] = useRenderedWidth(width);
 
   return (
-    <div className={['ds-icicle', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-icicle', className)}>
       <div ref={figure} className="ds-icicle__rows" aria-hidden="true">
         {rows.map((row, depth) => (
           <div key={depth} className="ds-icicle__row">

@@ -1,5 +1,7 @@
 'use client';
 
+import { clsx } from 'clsx';
+
 export interface SegmentedControlOption {
   /** The identity the caller switches on. Never shown. */
   value: string;
@@ -46,11 +48,7 @@ export function SegmentedControl({
   className,
 }: SegmentedControlProps) {
   return (
-    <div
-      role={role}
-      aria-label={label}
-      className={['ds-segmented', className].filter(Boolean).join(' ')}
-    >
+    <div role={role} aria-label={label} className={clsx('ds-segmented', className)}>
       {options.map((option) => (
         <button
           key={option.value}

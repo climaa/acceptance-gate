@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { useId } from 'react';
 
 /**
@@ -55,9 +56,7 @@ export function BucketChip({
   return (
     <button
       type="button"
-      className={['ds-bucket-chip', `ds-bucket-chip--${tone}`, className]
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx('ds-bucket-chip', `ds-bucket-chip--${tone}`, className)}
       aria-label={label}
       aria-describedby={countId}
       aria-pressed={pressed}
