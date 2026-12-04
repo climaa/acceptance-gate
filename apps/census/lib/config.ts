@@ -20,7 +20,7 @@ import { z } from 'zod';
 
 import { PSEUDO_WORKSPACES } from './assemble.ts';
 import { discoverySchema, type Discovery } from './discover.ts';
-import { FEATURE_MAP, type FeatureMap } from './features.ts';
+import { FEATURE_MAP, NO_LOADING, type FeatureMap } from './features.ts';
 
 /** The file a measured checkout keeps at its root. */
 export const CHECKOUT_CONFIG = 'census.config.json';
@@ -60,10 +60,7 @@ export const DEFAULT_CONFIG: CensusConfig = {
   features: { ...FEATURE_MAP.features },
   localFeatures: [...FEATURE_MAP.localFeatures],
   noLoading: Object.fromEntries(
-    Object.entries(FEATURE_MAP.noLoading ?? {}).map(([path, routes]) => [
-      path,
-      [...routes],
-    ]),
+    Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
   ),
 };
 
