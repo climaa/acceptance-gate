@@ -28,7 +28,7 @@ import { DIMENSION_LABEL } from './trend.ts';
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
 const STORYBOOK = 'https://storybook.carloslima.dev';
-const SET_VIEWER = 'https://visual-diff-ui.carloslima.dev/set/baselines';
+const SET = 'https://visual-diff-ui.carloslima.dev/set/baselines';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
 
@@ -538,6 +538,22 @@ function screenName(ws: Workspace, story: string): string {
   return own.replace('--', ' · ');
 }
 
+/**
+ * Storybook opens the component's docs page and the set its one shot; a measurement
+ * written before either was recorded falls back to the first story and the tier section.
+ */
+function storybookHref(story: string, docs: string | undefined): string {
+  return docs === undefined
+    ? `${STORYBOOK}/?path=/story/${story}`
+    : `${STORYBOOK}/?path=/docs/${docs}`;
+}
+
+function setHref({ shot, tier }: InventoryItem): string {
+  return shot === undefined
+    ? `${SET}#vd-tier-${tier}`
+    : `${SET}/shot/${encodeURIComponent(shot)}`;
+}
+
 function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): InventoryRow {
   const { story, board } = item;
   return {
@@ -551,13 +567,11 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
     links: [
       ...(story === undefined
         ? []
-        : [{ label: 'Storybook', href: `${STORYBOOK}/?path=/story/${story}` }]),
+        : [{ label: 'Storybook', href: storybookHref(story, item.docs) }]),
       ...(board === undefined
         ? []
         : [{ label: 'board', href: blobHref(m, `designs/exports/${board}.png`) }]),
-      ...(item.baselined
-        ? [{ label: 'set', href: `${SET_VIEWER}#vd-tier-${item.tier}` }]
-        : []),
+      ...(item.baselined ? [{ label: 'set', href: setHref(item) }] : []),
     ],
   };
 }
