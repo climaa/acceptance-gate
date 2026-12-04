@@ -1,4 +1,5 @@
 import { Meter } from '../../atoms/Meter/Meter';
+import { Text } from '../../atoms/Text/Text';
 
 export interface StoriesWorkspace {
   /** The workspace's package name: `@gate/ui`. */
@@ -7,6 +8,10 @@ export interface StoriesWorkspace {
   total: number;
   /** The components without a story, by name. */
   missing: string[];
+  /** Where the workspace's name leads: its own page. */
+  href?: string;
+  /** Where the missing count leads: the detail behind it, such as the workspace's gaps. */
+  missingHref?: string;
 }
 
 export interface StoriesListProps {
@@ -53,7 +58,20 @@ export function StoriesList({ workspaces, className }: StoriesListProps) {
           <li key={ws.name} className="ds-stories-list__row">
             <div className="ds-stories-list__head">
               <div className="ds-stories-list__name">
-                <p className="ds-stories-list__workspace">{ws.name}</p>
+                <Text as="p" variant="label" className="ds-stories-list__workspace">
+                  {ws.href === undefined ? (
+                    ws.name
+                  ) : (
+                    <Text
+                      as="a"
+                      variant="label"
+                      className="ds-stories-list__link"
+                      href={ws.href}
+                    >
+                      {ws.name}
+                    </Text>
+                  )}
+                </Text>
                 <p className="ds-stories-list__detail">
                   {`${ws.total - ws.missing.length} of ${ws.total} with a story`}
                 </p>
@@ -64,7 +82,21 @@ export function StoriesList({ workspaces, className }: StoriesListProps) {
                 hue="chart-2"
                 className="ds-stories-list__meter"
               />
-              <p className="ds-stories-list__figure">{`${ws.missing.length} missing`}</p>
+              <Text as="p" variant="code" className="ds-stories-list__figure">
+                {ws.missingHref === undefined ? (
+                  `${ws.missing.length} missing`
+                ) : (
+                  <Text
+                    as="a"
+                    variant="code"
+                    className="ds-stories-list__link"
+                    href={ws.missingHref}
+                    aria-label={`${ws.name}: ${ws.missing.length} missing`}
+                  >
+                    {`${ws.missing.length} missing`}
+                  </Text>
+                )}
+              </Text>
             </div>
             {ws.missing.length > 0 && (
               <p className="ds-stories-list__missing">{listMissing(ws.missing)}</p>

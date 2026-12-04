@@ -72,6 +72,26 @@ describe('StoriesList', () => {
     expect(Number(meter.getAttribute('aria-valuenow'))).toBeCloseTo((30 / 31) * 100);
   });
 
+  it("links a workspace's name to its page and its missing count to the detail", () => {
+    // Arrange
+    const linked = [
+      { ...WORKSPACES[0]!, href: '/ui', missingHref: '/ui#census-gaps-title' },
+      WORKSPACES[1]!,
+    ];
+
+    // Act
+    render(<StoriesList workspaces={linked} />);
+
+    // Assert
+    expect(screen.getByRole('link', { name: '@gate/ui' }).getAttribute('href')).toBe(
+      '/ui',
+    );
+    const count = screen.getByRole('link', { name: '@gate/ui: 1 missing' });
+    expect(count.getAttribute('href')).toBe('/ui#census-gaps-title');
+    expect(count.textContent).toBe('1 missing');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
   it('keeps the workspaces in the order given', () => {
     render(<StoriesList workspaces={[...WORKSPACES].reverse()} />);
 
