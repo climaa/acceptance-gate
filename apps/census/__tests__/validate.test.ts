@@ -7,7 +7,7 @@ import { validateHistory, validateMeasurement } from '@/lib/validate.ts';
 const FIXTURES = path.resolve(import.meta.dirname, '..', 'fixtures');
 
 /** A fresh, mutable copy of a committed fixture: each test breaks its own. */
-function fixture(name: 'measurement' | 'history') {
+function fixture(name: 'measurement' | 'history' | 'level-1/measurement') {
   return JSON.parse(readFileSync(path.join(FIXTURES, `${name}.json`), 'utf8'));
 }
 
@@ -18,6 +18,43 @@ describe('validateMeasurement', () => {
     const problems = validateMeasurement(measurement);
 
     expect(problems).toEqual([]);
+  });
+
+  it('accepts a level-1 audit: its level, and the discovery it copies', () => {
+    const measurement = fixture('level-1/measurement');
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([]);
+  });
+
+  it('accepts a measurement written before levels, with no level and no audit', () => {
+    const measurement = fixture('measurement');
+
+    const problems = validateMeasurement(measurement);
+
+    expect([measurement.level, measurement.audit, problems]).toEqual([
+      undefined,
+      undefined,
+      [],
+    ]);
+  });
+
+  it('refuses a level outside 1 to 4', () => {
+    const measurement = { ...fixture('level-1/measurement'), level: 5 };
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([expect.stringMatching(/^level: /)]);
+  });
+
+  it('refuses an audit that does not name the commit its discovery read', () => {
+    const measurement = fixture('level-1/measurement');
+    delete measurement.audit.commit;
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([expect.stringMatching(/^audit\.commit: /)]);
   });
 
   it('refuses a file that is not a measurement at all', () => {

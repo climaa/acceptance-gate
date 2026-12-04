@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+
+import { stagesFor } from '@/lib/stages.ts';
+
+/**
+ * The run plan: which of census:measure's stages run at an audit level. Level 1
+ * runs nothing of the measured repository; this repository's own run is level 4
+ * outside audit mode, every stage on.
+ */
+describe('stagesFor', () => {
+  it.each([true, false])('turns every stage off at level 1 (audit mode %s)', (audit) => {
+    const plan = stagesFor(1, audit);
+
+    expect(plan).toEqual({
+      prerequisites: false,
+      suites: false,
+      processRuns: false,
+      storybook: false,
+      fallowCoverage: false,
+    });
+  });
+
+  it('turns every stage on at level 4 outside audit mode, as every run did before levels', () => {
+    const plan = stagesFor(4, false);
+
+    expect(plan).toEqual({
+      prerequisites: true,
+      suites: true,
+      processRuns: true,
+      storybook: true,
+      fallowCoverage: true,
+    });
+  });
+
+  it.each([2, 3])('refuses level %i in audit mode: it needs a container', (level) => {
+    const plan = stagesFor(level, true);
+
+    expect(plan).toEqual({
+      refusal: `level ${level} runs only inside the audit container, which does not exist yet`,
+    });
+  });
+
+  it('refuses level 4 in audit mode too: it runs the repository it measures', () => {
+    const plan = stagesFor(4, true);
+
+    expect(plan).toEqual({
+      refusal: 'level 4 runs only inside the audit container, which does not exist yet',
+    });
+  });
+});

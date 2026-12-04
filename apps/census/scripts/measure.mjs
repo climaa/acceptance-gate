@@ -23,6 +23,18 @@
 // it runs through turbo the tasks the checkout's `test` task depends on there
 // (lib/collect/prerequisites.ts); one that fails leaves that workspace's code
 // unmeasured, naming it, and the rest of the measurement goes on.
+//
+// `--config <discovery.json> --level <1-4>`, beside `--root` and `--out`, is audit
+// mode: it measures a repository this one does not own, from the discovery
+// `census:discover` wrote about it (lib/discover.ts) rather than a
+// `census.config.json` (lib/config.ts, `configFromDiscovery`). The level decides
+// which stages run (lib/stages.ts). Level 1 runs nothing of the repository: no
+// install, no suite, no Storybook build, only git and the pinned fallow, through
+// npx, reading its files. Code and Visual are unmeasured, the routes' loading,
+// error and not-found states are still read from file names, Acceptance counts
+// the discovered suite, and the discovery is written beside the measurement.
+// Levels 2 to 4 run the repository and need a container that does not exist
+// yet: the run refuses them, exiting 2.
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -43,7 +55,12 @@ import {
   visualHeadline,
   withPoint,
 } from '../lib/assemble.ts';
-import { acceptanceValues, countScenarios } from '../lib/collect/acceptance.ts';
+import {
+  acceptanceValues,
+  auditAcceptanceValues,
+  auditScenarios,
+  countScenarios,
+} from '../lib/collect/acceptance.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
@@ -60,9 +77,16 @@ import {
   storyParts,
   uiVisual,
 } from '../lib/collect/visual.ts';
-import { CHECKOUT_CONFIG, DEFAULT_CONFIG, readConfig } from '../lib/config.ts';
+import {
+  CHECKOUT_CONFIG,
+  configFromDiscovery,
+  DEFAULT_CONFIG,
+  readConfig,
+  readDiscovery,
+} from '../lib/config.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
 import { deriveGaps } from '../lib/gaps.ts';
+import { LEVELS, stagesFor } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -86,6 +110,12 @@ let DATA = join(ROOT, 'apps', 'census');
 let CONFIG = DEFAULT_CONFIG;
 /** Another checkout is being measured: its own fallow, its config beside the output. */
 let ELSEWHERE = false;
+/** Audit mode: what census:discover said about a checkout this one does not own. */
+let DISCOVERY = null;
+/** How much of the checkout runs (CONTEXT.md, _level_); 4 outside audit mode. */
+let LEVEL = 4;
+/** The stages the level runs (lib/stages.ts). */
+let STAGES = stagesFor(LEVEL, false);
 const CONFIG_NAMES = [
   'vitest.config.mts',
   'vitest.config.ts',
@@ -106,18 +136,73 @@ const tracked = (...paths) =>
     .split('\n')
     .filter(Boolean);
 
-function fail(message) {
+function fail(message, code = 1) {
   log(message);
-  process.exit(1);
+  process.exit(code);
 }
 
-/** The value after a flag, as an absolute path; `undefined` when the flag is absent. */
-function pathFlag(name) {
+/** The value after a flag; `undefined` when the flag is absent. */
+function flagValue(name, what) {
   const at = process.argv.indexOf(name);
   if (at === -1) return undefined;
   const value = process.argv[at + 1];
-  if (!value || value.startsWith('--')) fail(`${name} needs a directory`);
-  return resolve(value);
+  if (!value || value.startsWith('--')) fail(`${name} needs ${what}`);
+  return value;
+}
+
+/** The value after a flag, as an absolute path; `undefined` when the flag is absent. */
+function pathFlag(name, what = 'a directory') {
+  const value = flagValue(name, what);
+  return value === undefined ? undefined : resolve(value);
+}
+
+function levelFlag() {
+  const value = flagValue('--level', 'a level, 1 to 4');
+  if (value === undefined) return undefined;
+  const level = Number(value);
+  if (!LEVELS.includes(level)) fail(`--level ${value} is not a level: one of 1, 2, 3, 4`);
+  return level;
+}
+
+/**
+ * `--config` and `--level`, when given: they go together, and only beside
+ * `--root` and `--out`. Any other combination exits naming the rule.
+ */
+function auditFlags(elsewhere) {
+  const config = pathFlag('--config', 'a discovery.json');
+  const level = levelFlag();
+  if (config === undefined && level === undefined) return undefined;
+  if (config === undefined)
+    fail('--level goes with --config <discovery.json>: without one the run is level 4');
+  if (!elsewhere)
+    fail(
+      '--config needs --root <checkout> and --out <dir>: an audit measures a checkout this one does not own, and writes outside it',
+    );
+  if (level === undefined)
+    fail('--config needs --level <1-4>: an audit names how much of the checkout runs');
+  return { config, level };
+}
+
+/** Audit mode: the level's plan, or exit 2 refusing it; then the discovery, or exit naming every problem. */
+function enterAudit({ config, level }) {
+  const plan = stagesFor(level, true);
+  if ('refusal' in plan) fail(plan.refusal, 2);
+  if (!existsSync(config)) fail(`--config ${config} does not exist`);
+  let value;
+  try {
+    value = readJson(config);
+  } catch (error) {
+    fail(`${config} is not JSON: ${error.message}`);
+  }
+  const read = readDiscovery(value);
+  if ('problems' in read)
+    fail(
+      `${config} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
+    );
+  DISCOVERY = read.discovery;
+  CONFIG = configFromDiscovery(read.discovery);
+  LEVEL = level;
+  STAGES = plan;
 }
 
 /** The checkout's own `census.config.json`, or exit naming every problem with it. */
@@ -146,6 +231,7 @@ function checkoutConfig() {
 function target() {
   const root = pathFlag('--root');
   const out = pathFlag('--out');
+  const audit = auditFlags(root !== undefined || out !== undefined);
   if (root === undefined && out === undefined) return;
   if (root === undefined || out === undefined)
     fail(
@@ -157,7 +243,8 @@ function target() {
   OUT = join(out, '.census');
   CHILDREN = join(OUT, 'child-coverage');
   ELSEWHERE = true;
-  CONFIG = checkoutConfig();
+  if (audit) enterAudit(audit);
+  else CONFIG = checkoutConfig();
 }
 
 /** Run a command; its status and what it printed. */
@@ -185,6 +272,8 @@ function run(command, args, cwd = ROOT, { allowExit = false, env = {} } = {}) {
 }
 
 function workspaces() {
+  // A discovered workspace keeps its framework and router: level 1 reads routes by them.
+  if (DISCOVERY) return DISCOVERY.workspaces.map((ws) => ({ ...ws }));
   const packages = tracked('apps/*/package.json', 'packages/*/package.json').map(
     (file) => ({
       name: readJson(join(ROOT, file)).name,
@@ -318,10 +407,12 @@ function mergeCoverage(runs) {
 }
 
 function fallow(args) {
-  // Another checkout runs the fallow it pins; this one, the version named above.
-  const [command, prefix] = ELSEWHERE
-    ? ['pnpm', ['exec', 'fallow']]
-    : ['npx', ['-y', `fallow@${FALLOW_VERSION}`]];
+  // Another checkout runs the fallow it pins; this one, and a checkout audited
+  // with nothing installed, the version named above.
+  const [command, prefix] =
+    ELSEWHERE && !DISCOVERY
+      ? ['pnpm', ['exec', 'fallow']]
+      : ['npx', ['-y', `fallow@${FALLOW_VERSION}`]];
   const parsed = JSON.parse(
     run(command, [...prefix, ...args, '--format', 'json'], ROOT, { allowExit: true }),
   );
@@ -342,9 +433,10 @@ function groupsOf(report) {
   );
 }
 
+/** fallow's reports; `coverage` is the merged map, absent when no suite ran. */
 function fallowReports(coverage) {
   log('fallow');
-  const cov = ['--coverage', coverage];
+  const cov = coverage === undefined ? [] : ['--coverage', coverage];
   const health = fallow([
     'health',
     '--score',
@@ -479,6 +571,26 @@ function withBoards(value, ws, boards) {
   return rows.length === 0 ? value : { ...value, boards: rows };
 }
 
+/** Every deployed app's Acceptance value, and the scenarios the acceptance suite runs. */
+function acceptanceInputs() {
+  if (DISCOVERY) return auditAcceptance();
+  const features = featureCounts();
+  return { values: acceptanceValues(features.counts, CONFIG), suite: features.suite };
+}
+
+/** Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from the text. */
+function auditAcceptance() {
+  const sources =
+    DISCOVERY.acceptance.kind === 'gherkin'
+      ? tracked('*.feature').map((file) => readFileSync(join(ROOT, file), 'utf8'))
+      : [];
+  const scenarios = auditScenarios(DISCOVERY.acceptance, sources);
+  return {
+    values: auditAcceptanceValues(DISCOVERY.acceptance, scenarios, CONFIG),
+    suite: scenarios,
+  };
+}
+
 function featureCounts() {
   const files = tracked('apps/e2e/features/**/*.feature');
   const unmapped = unmappedFeatures(files.map(featureName), CONFIG);
@@ -498,13 +610,25 @@ function featureCounts() {
   return { counts, suite: acceptance.reduce((sum, name) => sum + counts[name], 0) };
 }
 
+const NO_CODE = { dimension: 'code', state: 'not-applicable', reason: 'No code' };
+
+/** Whether the workspace tracks any code a suite would measure. */
+const hasCode = (ws) =>
+  tracked(ws.path).some((f) => CODE_FILE.test(f) && !CONFIG_FILE.test(f));
+
+/** Code where the level runs no suite. */
+function untestedCode(ws) {
+  if (!hasCode(ws)) return NO_CODE;
+  return {
+    dimension: 'code',
+    state: 'unmeasured',
+    reason: `Level ${LEVEL} runs no tests`,
+  };
+}
+
 function codeDimension(ws, inputs) {
   const { runs, reports, asProcess, blocked } = inputs;
-  const sources = tracked(ws.path).filter(
-    (f) => CODE_FILE.test(f) && !CONFIG_FILE.test(f),
-  );
-  if (sources.length === 0)
-    return { dimension: 'code', state: 'not-applicable', reason: 'No code' };
+  if (!hasCode(ws)) return NO_CODE;
   const config = configOf(ws);
   if (!config)
     return { dimension: 'code', state: 'unmeasured', reason: 'No vitest config' };
@@ -602,6 +726,38 @@ function visualDimension(ws, stories, sources) {
   };
 }
 
+/** A repo-relative path inside a workspace, where `.` is the root. */
+const within = (path, sub) => (path === '.' ? sub : `${path}/${sub}`);
+
+/** A Next App Router workspace's route files, relative to its `app/` (or `src/app/`). */
+function appRouteFiles(ws) {
+  for (const dir of ['app', 'src/app']) {
+    const at = within(ws.path, dir);
+    const files = tracked(at).map((f) => f.slice(at.length + 1));
+    if (files.length > 0) return files;
+  }
+  return [];
+}
+
+/**
+ * Visual where the level builds no Storybook: unmeasured, but an App Router
+ * workspace's routes are still read from its file names, so a route with no
+ * loading, error or not-found state is still a gap.
+ */
+function unbuiltVisual(ws) {
+  return {
+    value: {
+      dimension: 'visual',
+      state: 'unmeasured',
+      reason: `Level ${LEVEL} builds no Storybook`,
+    },
+    subjects: {
+      ...NO_SUBJECTS,
+      routes: ws.router === 'app' ? routeStates(appRouteFiles(ws)) : [],
+    },
+  };
+}
+
 function acceptanceDimension(ws, values) {
   if (values[ws.path]) return values[ws.path];
   const reason =
@@ -613,7 +769,9 @@ function measureWorkspaces(list, inputs) {
   const subjects = {};
   const parts = [];
   const measured = list.map((ws) => {
-    const visual = visualDimension(ws, inputs.stories, inputs.sources);
+    const visual = STAGES.storybook
+      ? visualDimension(ws, inputs.stories, inputs.sources)
+      : unbuiltVisual(ws);
     visual.value = withBoards(visual.value, ws, inputs.boards);
     subjects[ws.path] = visual.subjects;
     parts.push(...visual.subjects.incomplete);
@@ -622,7 +780,7 @@ function measureWorkspaces(list, inputs) {
       path: ws.path,
       category: ws.category,
       dimensions: {
-        code: codeDimension(ws, inputs),
+        code: STAGES.suites ? codeDimension(ws, inputs) : untestedCode(ws),
         visual: visual.value,
         acceptance: acceptanceDimension(ws, inputs.acceptance),
         health: workspaceHealth(inputs.reports, ws),
@@ -689,9 +847,12 @@ function write(measurement, history) {
   );
   writeFileSync(join(DATA, 'history.json'), `${JSON.stringify(history, null, 2)}\n`);
   // Beside another checkout's numbers, what it said about itself: whoever reads
-  // the two files needs its feature map to read them.
+  // the two files needs its feature map, or an audit's discovery, to read them.
   if (ELSEWHERE) {
-    writeFileSync(join(DATA, CHECKOUT_CONFIG), `${JSON.stringify(CONFIG, null, 2)}\n`);
+    const [name, said] = DISCOVERY
+      ? ['discovery.json', DISCOVERY]
+      : [CHECKOUT_CONFIG, CONFIG];
+    writeFileSync(join(DATA, name), `${JSON.stringify(said, null, 2)}\n`);
     copyLook();
   }
 }
@@ -727,8 +888,12 @@ function copyLook() {
   for (const [file, source] of files) writeFileSync(join(to, file), readFileSync(source));
 }
 
-/** The tools' versions: this repository names its fallow, another checkout has its own installed. */
+/**
+ * The tools' versions: this repository names its fallow, another checkout has its
+ * own installed. An audit installs nothing, and runs only the fallow named above.
+ */
 function toolVersions(list) {
+  if (DISCOVERY) return { fallow: FALLOW_VERSION, node: process.versions.node };
   const anywhere = list.map((ws) => ws.path);
   return {
     vitest: versionOf('vitest', ['apps/census', ...anywhere]),
@@ -738,19 +903,41 @@ function toolVersions(list) {
   };
 }
 
+/** What a stage the plan turns off leaves for the stages after it. */
+const NO_SOURCES = {
+  tiled: new Set(),
+  boards: new Map(),
+  baselined: new Set(),
+  baselines: [],
+  imports: new Map(),
+};
+
+/** An audit's level and what its discovery said; nothing outside audit mode. */
+const auditFields = () =>
+  DISCOVERY
+    ? {
+        level: LEVEL,
+        audit: {
+          repo: DISCOVERY.repo,
+          commit: DISCOVERY.commit,
+          missing: DISCOVERY.missing,
+        },
+      }
+    : {};
+
 export function main() {
   target();
   refuseDirtyTree();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const list = workspaces();
-  const features = featureCounts();
-  const blocked = runPrerequisites(list);
-  const runs = runSuites(list, blocked);
-  const asProcess = processRuns();
-  const reports = fallowReports(mergeCoverage(runs));
-  const stories = storybookStories();
-  const sources = visualSources();
+  const acceptance = acceptanceInputs();
+  const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
+  const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
+  const asProcess = STAGES.processRuns ? processRuns() : new Set();
+  const reports = fallowReports(STAGES.fallowCoverage ? mergeCoverage(runs) : undefined);
+  const stories = STAGES.storybook ? storybookStories() : [];
+  const sources = STAGES.storybook ? visualSources() : NO_SOURCES;
   const measured = measureWorkspaces(list, {
     runs,
     blocked,
@@ -758,8 +945,8 @@ export function main() {
     reports,
     stories,
     sources,
-    boards: boardInputs(stories),
-    acceptance: acceptanceValues(features.counts, CONFIG),
+    boards: STAGES.storybook ? boardInputs(stories) : null,
+    acceptance: acceptance.values,
   });
   const measurement = {
     schema: 1,
@@ -770,11 +957,12 @@ export function main() {
     pyramid: {
       unit: [...runs.values()].reduce((sum, r) => sum + r.tests, 0),
       visual: sources.baselines.length,
-      acceptance: features.suite,
+      acceptance: acceptance.suite,
     },
     health: repositoryHealth(reports),
     workspaces: measured.workspaces,
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG),
+    ...auditFields(),
   };
   const overCeiling = reports.complexity.findings.filter((f) => f.cognitive > 20).length;
   const point = historyPoint(

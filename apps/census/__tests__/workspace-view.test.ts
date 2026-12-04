@@ -1,9 +1,12 @@
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadWorkspaceView } from '@/app/workspace-view.ts';
+import { WorkspaceScreen } from '@/components/WorkspaceScreen';
 
 /**
  * A workspace page's loader over the committed files in `process.cwd()`. Only
@@ -33,6 +36,16 @@ describe('loadWorkspaceView', () => {
     const view = await loadWorkspaceView('blog');
 
     expect(view?.name).toBe('@gate/blog');
+  });
+
+  it('renders a level-1 audit’s one workspace, at the root, from /root', async () => {
+    for (const file of ['measurement.json', 'history.json'])
+      copyFileSync(path.join(FIXTURES, 'level-1', file), path.join(dir, file));
+    const view = await loadWorkspaceView('root');
+
+    const html = renderToStaticMarkup(createElement(WorkspaceScreen, { view: view! }));
+
+    expect(html).toContain('Level 1 runs no tests');
   });
 
   it('is null at an address no workspace lives at', async () => {

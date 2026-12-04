@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { PSEUDO_WORKSPACES } from '@/lib/assemble.ts';
-import { DEFAULT_CONFIG, readConfig, type Checkout } from '@/lib/config.ts';
+import {
+  configFromDiscovery,
+  DEFAULT_CONFIG,
+  readConfig,
+  readDiscovery,
+  type Checkout,
+} from '@/lib/config.ts';
+import type { Discovery } from '@/lib/discover.ts';
 import { APP_WORKSPACES, FEATURE_APPS, LOCAL_FEATURES } from '@/lib/features.ts';
 
 /**
@@ -87,6 +94,15 @@ describe('readConfig', () => {
     expect(problems).toEqual(['repo: expected owner/name']);
   });
 
+  it('accepts a checkout with no Storybook, and checks no workspace for it', () => {
+    const read = readConfig(
+      { ...VALID, storybook: null },
+      checkout({ missing: ['apps/storybook/package.json'] }),
+    );
+
+    expect(read).toEqual({ config: { ...VALID, storybook: null } });
+  });
+
   it('refuses an app, and a Storybook, that name no workspace', () => {
     const problems = problemsOf(
       VALID,
@@ -155,5 +171,111 @@ describe('DEFAULT_CONFIG', () => {
       features: FEATURE_APPS,
       localFeatures: [...LOCAL_FEATURES],
     });
+  });
+});
+
+/** What census:discover wrote about a repository census does not own: a Next app at its root. */
+const DISCOVERY: Discovery = {
+  schema: 1,
+  repo: 'someone/landing',
+  commit: 'a'.repeat(40),
+  language: 'ts',
+  node: null,
+  packageManager: { name: 'npm', from: 'lockfile' },
+  monorepo: { tool: 'none', workspaces: 'none' },
+  workspaces: [
+    { name: 'landing', path: '.', category: 'apps', framework: 'next', router: 'app' },
+  ],
+  tests: [{ workspace: '.', runner: 'none', config: null, coverage: false }],
+  storybook: null,
+  acceptance: { kind: 'playwright', specs: 3, paths: ['e2e'] },
+  scaffolding: [],
+  missing: [{ field: 'node', why: 'No .nvmrc, .node-version or engines.node' }],
+};
+
+describe('readDiscovery', () => {
+  it('returns a discovery that passes its schema and names its repository', () => {
+    const read = readDiscovery(DISCOVERY);
+
+    expect(read).toEqual({ discovery: DISCOVERY });
+  });
+
+  it('refuses a value its schema refuses, naming every path', () => {
+    const read = readDiscovery({ ...DISCOVERY, commit: 'HEAD', workspaces: [] });
+
+    expect(read).toEqual({
+      problems: [
+        'commit: expected a 40-hex commit',
+        'workspaces: Too small: expected array to have >=1 items',
+      ],
+    });
+  });
+
+  it('refuses a discovery with no GitHub repository: a measurement names one', () => {
+    const read = readDiscovery({ ...DISCOVERY, repo: null });
+
+    expect(read).toEqual({
+      problems: [
+        'repo: the discovery names no owner/name, and a measurement has to (origin is not on GitHub)',
+      ],
+    });
+  });
+});
+
+describe('configFromDiscovery', () => {
+  it('is a config with no Storybook, no shared config, no pseudo-workspace and no feature', () => {
+    const config = configFromDiscovery({ ...DISCOVERY, repo: 'someone/landing' });
+
+    expect(config).toEqual({
+      repo: 'someone/landing',
+      storybook: null,
+      sharedVitestConfig: null,
+      pseudoWorkspaces: [],
+      apps: { landing: '.' },
+      features: {},
+      localFeatures: [],
+    });
+  });
+
+  it('deploys every workspace with a framework, and none without', () => {
+    const config = configFromDiscovery({
+      ...DISCOVERY,
+      repo: 'someone/shop',
+      workspaces: [
+        {
+          name: 'web',
+          path: 'apps/web',
+          category: 'apps',
+          framework: 'vite',
+          router: 'none',
+        },
+        {
+          name: 'api',
+          path: 'apps/api',
+          category: 'apps',
+          framework: 'express',
+          router: 'none',
+        },
+        {
+          name: 'ui',
+          path: 'packages/ui',
+          category: 'packages',
+          framework: 'none',
+          router: 'none',
+        },
+      ],
+    });
+
+    expect(config.apps).toEqual({ web: 'apps/web', api: 'apps/api' });
+  });
+
+  it('keeps the Storybook workspace the discovery found', () => {
+    const config = configFromDiscovery({
+      ...DISCOVERY,
+      repo: 'someone/landing',
+      storybook: { workspace: '.', version: '10.0.0' },
+    });
+
+    expect(config.storybook).toBe('.');
   });
 });

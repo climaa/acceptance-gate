@@ -8,6 +8,10 @@
  * `census.config.json` at its root, and `census:measure --root <checkout>` reads
  * that file instead: the same measuring code, a different repository.
  *
+ * A repository census does not own carries no such file. Its config is built
+ * from the discovery `census:discover` wrote about it (`configFromDiscovery`),
+ * which `census:measure --config <discovery.json>` reads in audit mode.
+ *
  * Nothing here reads a disk. The measure step reads the file and tells
  * `configProblems` what the checkout holds; an invalid file stops the run before
  * a single suite starts, with every problem named.
@@ -15,6 +19,7 @@
 import { z } from 'zod';
 
 import { PSEUDO_WORKSPACES } from './assemble.ts';
+import { discoverySchema, type Discovery } from './discover.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 
 /** The file a measured checkout keeps at its root. */
@@ -25,8 +30,8 @@ const text = z.string().min(1);
 const configSchema = z.strictObject({
   /** `owner/name` on GitHub, as the measurement names it. */
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'expected owner/name'),
-  /** The workspace whose build writes `storybook-static/index.json`. */
-  storybook: text,
+  /** The workspace whose build writes `storybook-static/index.json`, or `null` if there is none. */
+  storybook: text.nullable(),
   /** The vitest config the pseudo-workspaces run under, or `null` if there is none. */
   sharedVitestConfig: text.nullable(),
   /** Code measured by path rather than as a package: `{ name: 'scripts/', path: 'scripts' }`. */
@@ -63,7 +68,7 @@ function pathProblems(config: CensusConfig, checkout: Checkout): string[] {
   const workspace = (where: string, path: string) =>
     checkout.has(`${path}/package.json`) ? [] : [`${where}: ${path} is not a workspace`];
   return [
-    ...workspace('storybook', config.storybook),
+    ...(config.storybook === null ? [] : workspace('storybook', config.storybook)),
     ...Object.entries(config.apps).flatMap(([app, path]) =>
       workspace(`apps.${app}`, path),
     ),
@@ -131,5 +136,54 @@ export function parseConfig(
     problems: parsed.error.issues.map(
       (issue) => `${issue.path.join('.') || CHECKOUT_CONFIG}: ${issue.message}`,
     ),
+  };
+}
+
+/** A discovery that names the repository it read, as a measurement has to. */
+export type NamedDiscovery = Discovery & { repo: string };
+
+/**
+ * A `discovery.json` as `census:measure --config` reads it, or every problem
+ * with it as `<path>: <what is wrong>`: its schema first, then the one field a
+ * measurement cannot do without.
+ */
+export function readDiscovery(
+  value: unknown,
+): { discovery: NamedDiscovery } | { problems: string[] } {
+  const parsed = discoverySchema.safeParse(value);
+  if (!parsed.success)
+    return {
+      problems: parsed.error.issues.map(
+        (issue) => `${issue.path.join('.') || 'discovery.json'}: ${issue.message}`,
+      ),
+    };
+  const { repo } = parsed.data;
+  if (repo === null)
+    return {
+      problems: [
+        'repo: the discovery names no owner/name, and a measurement has to (origin is not on GitHub)',
+      ],
+    };
+  return { discovery: { ...parsed.data, repo } };
+}
+
+/**
+ * What a repository census does not own would say about itself, from its
+ * discovery: every workspace with a framework is a deployed app, and nothing is
+ * known of features, pseudo-workspaces or a shared vitest config.
+ */
+export function configFromDiscovery(discovery: NamedDiscovery): CensusConfig {
+  return {
+    repo: discovery.repo,
+    storybook: discovery.storybook?.workspace ?? null,
+    sharedVitestConfig: null,
+    pseudoWorkspaces: [],
+    apps: Object.fromEntries(
+      discovery.workspaces
+        .filter((ws) => ws.framework !== 'none')
+        .map((ws) => [ws.name, ws.path]),
+    ),
+    features: {},
+    localFeatures: [],
   };
 }

@@ -88,6 +88,26 @@ describe('historyPoint', () => {
 
     expect(point.dimensions.code).toBeNull();
   });
+
+  it('records a level-1 audit’s Code and Visual as null, never 0: it ran no test and built no Storybook', () => {
+    const level1: Measurement = JSON.parse(
+      readFileSync(path.join(FIXTURES, 'level-1', 'measurement.json'), 'utf8'),
+    );
+    const map = { apps: { landing: '.' }, features: {}, localFeatures: [] };
+
+    const point = historyPoint(
+      level1,
+      { visual: visualHeadline([]), dupPct: 3.1, overCeiling: 2 },
+      map,
+    );
+
+    expect(point.dimensions).toEqual({
+      code: null,
+      visual: null,
+      acceptance: 100,
+      health: 74.2,
+    });
+  });
 });
 
 describe('withPoint', () => {
