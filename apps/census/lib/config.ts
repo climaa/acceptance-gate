@@ -22,14 +22,6 @@ import { PSEUDO_WORKSPACES } from './assemble.ts';
 import { discoverySchema, type Discovery } from './discover.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 
-/**
- * This repository's routes with no loading state on purpose: the blog's posts,
- * its list and the changelog show their content without JavaScript (#997).
- */
-export const NO_LOADING: Readonly<Record<string, readonly string[]>> = {
-  'apps/blog': ['/blog', '/blog/[slug]', '/blog/page/[n]', '/changelog'],
-};
-
 /** The file a measured checkout keeps at its root. */
 export const CHECKOUT_CONFIG = 'census.config.json';
 
@@ -68,7 +60,10 @@ export const DEFAULT_CONFIG: CensusConfig = {
   features: { ...FEATURE_MAP.features },
   localFeatures: [...FEATURE_MAP.localFeatures],
   noLoading: Object.fromEntries(
-    Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
+    Object.entries(FEATURE_MAP.noLoading ?? {}).map(([path, routes]) => [
+      path,
+      [...routes],
+    ]),
   ),
 };
 
