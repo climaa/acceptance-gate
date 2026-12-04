@@ -4,6 +4,8 @@ import {
   categoryOverview,
   categorySubtitle,
   categoryTitle,
+  codeCoverageWords,
+  coverageWords,
   drawsNothing,
   hiddenSections,
   narrowMeasurement,
@@ -214,6 +216,20 @@ describe('a category page’s words', () => {
     expect(categorySubtitle('scripts', 'health')).toBe(
       "Health in this repository's scripts, and every Health gap left to file in them.",
     );
+  });
+
+  it('names the category in the coverage card, and the repository on its own pages', () => {
+    expect(coverageWords(null).title).toBe('Repository coverage');
+    expect(coverageWords('apps')).toEqual({
+      title: 'Coverage of apps',
+      description:
+        "How much of this repository's apps each dimension covers. Gaps are what is left.",
+    });
+  });
+
+  it('drops the repository level from the code-coverage line on a category’s page', () => {
+    expect(codeCoverageWords(null)).toMatch(/^Repository, category, workspace: /);
+    expect(codeCoverageWords('scripts')).toMatch(/^Category, workspace: /);
   });
 
   it('says in one line that a page has nothing to draw', () => {

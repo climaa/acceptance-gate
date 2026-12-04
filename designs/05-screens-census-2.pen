@@ -7506,7 +7506,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "DZOfF",
+                          "id": "EcZgz",
                           "x": 0,
                           "y": 0,
                           "name": "Page",
@@ -7517,7 +7517,7 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "s23No",
+                              "id": "CMCNr",
                               "x": 0,
                               "y": 0,
                               "name": "rectangle",
@@ -7527,7 +7527,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "GESQK",
+                              "id": "mXy2M",
                               "x": 200,
                               "y": 0,
                               "name": "rectangle",
@@ -7537,7 +7537,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "fXJvb",
+                              "id": "VFtzA",
                               "x": 22.499998092651367,
                               "y": 32.750003814697266,
                               "name": "path",
@@ -7551,7 +7551,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "zZY6M",
+                              "id": "FutuB",
                               "x": 48,
                               "y": 20.760000228881836,
                               "name": "acceptance-gate",
@@ -7562,7 +7562,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "e77Ez",
+                              "id": "mW7Sv",
                               "x": 48,
                               "y": 37.395999908447266,
                               "name": "census",
@@ -7574,7 +7574,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "EskOM",
+                              "id": "UAh24",
                               "x": 20,
                               "y": 93.26000022888184,
                               "name": "DIMENSIONS",
@@ -7587,7 +7587,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "GEolx",
+                              "id": "N9mFp",
                               "x": 22.670000076293945,
                               "y": 129.1699981689453,
                               "name": "path",
@@ -7601,7 +7601,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Uj51x",
+                              "id": "l8UQA",
                               "x": 44,
                               "y": 124.44999980926514,
                               "name": "Overview",
@@ -7612,7 +7612,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "FyIkU",
+                              "id": "sIhj2",
                               "x": 165.59,
                               "y": 125.76000022888184,
                               "name": "57",
@@ -7623,7 +7623,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "gimGL",
+                              "id": "TO4gE",
                               "x": 21.570005416870117,
                               "y": 164.49998474121094,
                               "name": "path",
@@ -7637,7 +7637,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ap5VY",
+                              "id": "GZAVr",
                               "x": 44,
                               "y": 158.44999980926514,
                               "name": "Code",
@@ -7648,7 +7648,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "p9IE5",
+                              "id": "ZfU7X",
                               "x": 172.8,
                               "y": 159.76000022888184,
                               "name": "9",
@@ -7660,7 +7660,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 1.33,
-                              "id": "B2KJOD",
+                              "id": "uaU05",
                               "x": 22,
                               "y": 196.5,
                               "name": "rectangle",
@@ -7671,7 +7671,7 @@
                             },
                             {
                               "type": "ellipse",
-                              "id": "IggrG",
+                              "id": "hqm9T",
                               "x": 24.67,
                               "y": 199.17,
                               "name": "ellipse",
@@ -7682,7 +7682,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "l2MeW4",
+                              "id": "Tv98R",
                               "x": 24.00000762939453,
                               "y": 202.04998779296875,
                               "name": "path",
@@ -7696,7 +7696,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Ndw8h",
+                              "id": "rMWRL",
                               "x": 44,
                               "y": 192.44999980926514,
                               "name": "Visual",
@@ -7707,7 +7707,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ZpEZ9",
+                              "id": "c1NTGw",
                               "x": 165.59,
                               "y": 193.76000022888184,
                               "name": "46",
@@ -7718,7 +7718,7 @@
                             },
                             {
                               "type": "ellipse",
-                              "id": "U5ZUs",
+                              "id": "UGD3F",
                               "x": 22,
                               "y": 230.5,
                               "name": "ellipse",
@@ -7729,7 +7729,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "NTWNL",
+                              "id": "Rqa7n",
                               "x": 25.670000076293945,
                               "y": 235.1699676513672,
                               "name": "path",
@@ -7743,7 +7743,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "jDiHk",
+                              "id": "Zlhhd",
                               "x": 44,
                               "y": 226.44999980926514,
                               "name": "Acceptance",
@@ -7754,7 +7754,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "biD3M",
+                              "id": "bPsdq",
                               "x": 172.8,
                               "y": 227.76000022888184,
                               "name": "2",
@@ -7765,7 +7765,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "hnfrh",
+                              "id": "GxPZe",
                               "x": 22.68000030517578,
                               "y": 266.0499267578125,
                               "name": "path",
@@ -7779,7 +7779,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "S5v2l6",
+                              "id": "Sq3Yh",
                               "x": 44,
                               "y": 260.44999980926514,
                               "name": "Health",
@@ -7790,7 +7790,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "HDMMK",
+                              "id": "a9hyA",
                               "x": 172.8,
                               "y": 261.76000022888184,
                               "name": "0",
@@ -7801,7 +7801,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "BXMSi",
+                              "id": "aGw2L",
                               "x": 20,
                               "y": 311.26000022888184,
                               "name": "WORKSPACES",
@@ -7814,7 +7814,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ewUbm",
+                              "id": "AGcp0",
                               "x": 20,
                               "y": 345.1000003814697,
                               "name": "packages",
@@ -7827,7 +7827,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "GJUSf",
+                              "id": "AJG0t",
                               "x": 20,
                               "y": 378.5,
                               "name": "rectangle",
@@ -7837,7 +7837,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "ha2PW",
+                              "id": "U52r7",
                               "x": 36,
                               "y": 373.76000022888184,
                               "name": "@gate/ui",
@@ -7849,7 +7849,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "NrOBq",
+                              "id": "NLpaU",
                               "x": 20,
                               "y": 410.5,
                               "name": "rectangle",
@@ -7859,7 +7859,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Y7FyOX",
+                              "id": "hrbGE",
                               "x": 36,
                               "y": 405.76000022888184,
                               "name": "@gate/links",
@@ -7871,7 +7871,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "GOIlh",
+                              "id": "TCpEp",
                               "x": 20,
                               "y": 442.5,
                               "name": "rectangle",
@@ -7881,7 +7881,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "NoXUK",
+                              "id": "k3m5n",
                               "x": 36,
                               "y": 437.76000022888184,
                               "name": "@gate/logger",
@@ -7893,7 +7893,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "MC3g9",
+                              "id": "migvv",
                               "x": 20,
                               "y": 474.5,
                               "name": "rectangle",
@@ -7903,7 +7903,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "qeXkX",
+                              "id": "k2409m",
                               "x": 36,
                               "y": 469.76000022888184,
                               "name": "@gate/visual-diff",
@@ -7915,7 +7915,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "Sj7Vf",
+                              "id": "IbC0o",
                               "x": 20,
                               "y": 506.5,
                               "name": "rectangle",
@@ -7925,7 +7925,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Qs96v",
+                              "id": "DtwnM",
                               "x": 36,
                               "y": 501.76000022888184,
                               "name": "@gate/tsconfig",
@@ -7936,7 +7936,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "QpW58",
+                              "id": "yuZEa",
                               "x": 20,
                               "y": 535.1000003814697,
                               "name": "apps",
@@ -7949,7 +7949,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "iigr0",
+                              "id": "z0Ye1c",
                               "x": 20,
                               "y": 568.5,
                               "name": "rectangle",
@@ -7959,7 +7959,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "j8mMH",
+                              "id": "kG4U2",
                               "x": 36,
                               "y": 563.7600002288818,
                               "name": "@gate/visual-diff-ui",
@@ -7971,7 +7971,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "eafFu",
+                              "id": "vDcYm",
                               "x": 20,
                               "y": 600.5,
                               "name": "rectangle",
@@ -7981,7 +7981,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "pIJ7a",
+                              "id": "S6W3l",
                               "x": 36,
                               "y": 595.7600002288818,
                               "name": "@gate/blog",
@@ -7993,7 +7993,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "FNzaA",
+                              "id": "EsaX0",
                               "x": 20,
                               "y": 632.5,
                               "name": "rectangle",
@@ -8003,7 +8003,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "qlIgY",
+                              "id": "n9L2U",
                               "x": 36,
                               "y": 627.7600002288818,
                               "name": "@gate/e2e",
@@ -8015,7 +8015,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "N24R0n",
+                              "id": "F7UbI",
                               "x": 20,
                               "y": 664.5,
                               "name": "rectangle",
@@ -8025,7 +8025,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "C91Fk",
+                              "id": "C20gKi",
                               "x": 36,
                               "y": 659.7600002288818,
                               "name": "@gate/manual",
@@ -8037,7 +8037,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "hfCZy",
+                              "id": "icreu",
                               "x": 20,
                               "y": 696.5,
                               "name": "rectangle",
@@ -8047,7 +8047,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "R1EuS",
+                              "id": "NE2WP",
                               "x": 36,
                               "y": 691.7600002288818,
                               "name": "@gate/storybook",
@@ -8058,7 +8058,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "b0khwq",
+                              "id": "hOL83",
                               "x": 20,
                               "y": 725.1000003814697,
                               "name": "scripts",
@@ -8071,7 +8071,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "lFd6b",
+                              "id": "xA1FC",
                               "x": 20,
                               "y": 758.5,
                               "name": "rectangle",
@@ -8081,7 +8081,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "oHqhi",
+                              "id": "AwRN4",
                               "x": 36,
                               "y": 753.7600002288818,
                               "name": "scripts/",
@@ -8093,7 +8093,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "KMsc0",
+                              "id": "hjeCS",
                               "x": 20,
                               "y": 790.5,
                               "name": "rectangle",
@@ -8103,7 +8103,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "kB16R",
+                              "id": "J8spCs",
                               "x": 36,
                               "y": 785.7600002288818,
                               "name": ".sandcastle/",
@@ -8115,7 +8115,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 1.33,
-                              "id": "GVcjT",
+                              "id": "NxPal",
                               "x": 22.33,
                               "y": 829.17,
                               "name": "rectangle",
@@ -8126,7 +8126,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "I3Ckt",
+                              "id": "a1bN2",
                               "x": 26,
                               "y": 829.1699829101562,
                               "name": "path",
@@ -8140,7 +8140,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Y85p3",
+                              "id": "F1yH8h",
                               "x": 44,
                               "y": 824.4499998092651,
                               "name": "Collapse",
@@ -8151,7 +8151,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "idyeB",
+                              "id": "Q1Hp4",
                               "x": 201,
                               "y": 0,
                               "name": "rectangle",
@@ -8161,7 +8161,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "sXLbF",
+                              "id": "jZSC6",
                               "x": 233,
                               "y": 17.22000026702881,
                               "name": "acceptance-gate",
@@ -8172,7 +8172,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "PfIg0",
+                              "id": "F0zvl",
                               "x": 367,
                               "y": 17.22000026702881,
                               "name": "/",
@@ -8183,7 +8183,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "e2CZ4",
+                              "id": "LlESR",
                               "x": 383.41,
                               "y": 17.22000026702881,
                               "name": "census",
@@ -8194,7 +8194,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "CxOv9",
+                              "id": "US7yN",
                               "x": 441.81,
                               "y": 17.22000026702881,
                               "name": "/",
@@ -8205,7 +8205,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "J80bs",
+                              "id": "ttp88",
                               "x": 458.22,
                               "y": 17.22000026702881,
                               "name": "Not found",
@@ -8218,7 +8218,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 8,
-                              "id": "H4ueg",
+                              "id": "VdxqL",
                               "x": 842.38,
                               "y": 10,
                               "name": "rectangle",
@@ -8228,7 +8228,7 @@
                             },
                             {
                               "type": "ellipse",
-                              "id": "b1zb1o",
+                              "id": "un0ij",
                               "x": 856.7099999999999,
                               "y": 23.340000000000003,
                               "name": "ellipse",
@@ -8239,7 +8239,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "oqsVo",
+                              "id": "k4ZCy",
                               "x": 863.9999389648438,
                               "y": 30.6299991607666,
                               "name": "path",
@@ -8253,7 +8253,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "SqAHA",
+                              "id": "LIVsq",
                               "x": 876.38,
                               "y": 18.199999809265137,
                               "name": "Search workspaces, files, gaps…",
@@ -8265,7 +8265,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "F676s",
+                              "id": "OWDiq",
                               "x": 1101.17,
                               "y": 18,
                               "name": "rectangle",
@@ -8276,7 +8276,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 3.5,
-                              "id": "YaKrz",
+                              "id": "c0MjX",
                               "x": 1101.67,
                               "y": 18.5,
                               "name": "rectangle",
@@ -8287,7 +8287,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "EHMhU",
+                              "id": "dBq2v",
                               "x": 1106.17,
                               "y": 19.760000228881836,
                               "name": "⌘K",
@@ -8298,7 +8298,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "yib2Y",
+                              "id": "IcJP3",
                               "x": 1158.38,
                               "y": 18.199999809265137,
                               "name": "GitHub",
@@ -8311,7 +8311,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 14,
-                              "id": "jo4I2",
+                              "id": "V7iUv",
                               "x": 1220,
                               "y": 14,
                               "name": "rectangle",
@@ -8322,7 +8322,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 13.5,
-                              "id": "fkjo0",
+                              "id": "jW1Za",
                               "x": 1220.5,
                               "y": 14.5,
                               "name": "rectangle",
@@ -8333,7 +8333,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "S9atHS",
+                              "id": "m1WUd",
                               "x": 1229.130126953125,
                               "y": 23.1299991607666,
                               "name": "path",
@@ -8347,7 +8347,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "B3V1iB",
+                              "id": "sXGIt",
                               "x": 201,
                               "y": 56,
                               "name": "rectangle",
@@ -8357,7 +8357,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "PmtFJ",
+                              "id": "e7hcZ",
                               "x": 201,
                               "y": 101.8,
                               "name": "rectangle",
@@ -8368,7 +8368,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 10.4,
-                              "id": "TRKD1",
+                              "id": "fEhRf",
                               "x": 233,
                               "y": 69,
                               "name": "rectangle",
@@ -8378,7 +8378,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "pwJnC",
+                              "id": "DRu29",
                               "x": 241,
                               "y": 70.76000022888184,
                               "name": "measured",
@@ -8390,7 +8390,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "HB2BU",
+                              "id": "OxD4b",
                               "x": 318.61,
                               "y": 71.15000022888184,
                               "name": "commit",
@@ -8401,7 +8401,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "CUzZu",
+                              "id": "AD8zm",
                               "x": 369.02,
                               "y": 71.15000022888184,
                               "name": "0514dc9",
@@ -8412,7 +8412,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "JhM9I",
+                              "id": "CTtkm",
                               "x": 431.42,
                               "y": 71.15000022888184,
                               "name": "20 Nov 2026",
@@ -8423,7 +8423,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "yzcyz",
+                              "id": "ffr8r",
                               "x": 233,
                               "y": 133.59199981689454,
                               "name": "Census",
@@ -8436,7 +8436,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 11.5,
-                              "id": "qWz7N",
+                              "id": "HIowo",
                               "x": 233.5,
                               "y": 220.3,
                               "name": "rectangle",
@@ -8447,7 +8447,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "CY9d1",
+                              "id": "YvoL0",
                               "x": 628.83,
                               "y": 268.24000053405763,
                               "name": "Nothing at this address",
@@ -8459,18 +8459,18 @@
                             },
                             {
                               "type": "text",
-                              "id": "CK9pi",
-                              "x": 416.53,
+                              "id": "ZgSmV",
+                              "x": 386.56,
                               "y": 306.49999980926515,
-                              "name": "No workspace or dimension of thi",
+                              "name": "No workspace, dimension or categ",
                               "fill": "$text-muted",
-                              "content": "No workspace or dimension of this census lives here. It may have been renamed since the link was made.",
+                              "content": "No workspace, dimension or category of this census lives here. It may have been renamed since the link was made.",
                               "fontFamily": "$font-body",
                               "fontSize": 14
                             },
                             {
                               "type": "text",
-                              "id": "hKc8E",
+                              "id": "KwU8x",
                               "x": 661.41,
                               "y": 340.6000001907349,
                               "name": "Back to the overview",
@@ -8509,7 +8509,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "epTBa",
+                          "id": "TB48Y",
                           "x": 0,
                           "y": 0,
                           "name": "Page",
@@ -8520,7 +8520,7 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "id": "PJi14",
+                              "id": "JEBxQ",
                               "x": 0,
                               "y": 0,
                               "name": "rectangle",
@@ -8531,7 +8531,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 4,
-                              "id": "a2i97i",
+                              "id": "tEqjb",
                               "x": 16,
                               "y": 12,
                               "name": "rectangle",
@@ -8542,7 +8542,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 3.5,
-                              "id": "q84Wu",
+                              "id": "EB66X",
                               "x": 16.5,
                               "y": 12.5,
                               "name": "rectangle",
@@ -8553,7 +8553,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "uXf9o",
+                              "id": "Aq9OR",
                               "x": 26.670000076293945,
                               "y": 24,
                               "name": "path",
@@ -8567,7 +8567,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "J313mz",
+                              "id": "YvqgT",
                               "x": 60,
                               "y": 17.22000026702881,
                               "name": "census",
@@ -8578,7 +8578,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "I1h3wr",
+                              "id": "YrYZX",
                               "x": 118.41,
                               "y": 17.22000026702881,
                               "name": "/",
@@ -8589,7 +8589,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "kKa7s",
+                              "id": "Q611ms",
                               "x": 134.81,
                               "y": 17.22000026702881,
                               "name": "Not found",
@@ -8602,7 +8602,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 8,
-                              "id": "m20PT",
+                              "id": "HEw0t",
                               "x": 298,
                               "y": 12,
                               "name": "rectangle",
@@ -8612,7 +8612,7 @@
                             },
                             {
                               "type": "ellipse",
-                              "id": "Cv62O",
+                              "id": "HyKlv",
                               "x": 308.65999999999997,
                               "y": 22.659999999999997,
                               "name": "ellipse",
@@ -8623,7 +8623,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "W8AaT",
+                              "id": "n1xaFb",
                               "x": 317,
                               "y": 31,
                               "name": "path",
@@ -8638,7 +8638,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 14,
-                              "id": "wAtdq",
+                              "id": "TGtcx",
                               "x": 346,
                               "y": 14,
                               "name": "rectangle",
@@ -8649,7 +8649,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 13.5,
-                              "id": "uMdLh",
+                              "id": "JNfQ3",
                               "x": 346.5,
                               "y": 14.5,
                               "name": "rectangle",
@@ -8660,7 +8660,7 @@
                             },
                             {
                               "type": "path",
-                              "id": "r1E2k",
+                              "id": "e7Qs3u",
                               "x": 355.1300048828125,
                               "y": 23.1299991607666,
                               "name": "path",
@@ -8674,7 +8674,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "VtLdN",
+                              "id": "KF7kF",
                               "x": 0,
                               "y": 56,
                               "name": "rectangle",
@@ -8684,7 +8684,7 @@
                             },
                             {
                               "type": "rectangle",
-                              "id": "hKm14",
+                              "id": "TsR02",
                               "x": 0,
                               "y": 101.8,
                               "name": "rectangle",
@@ -8695,7 +8695,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 10.4,
-                              "id": "G0Rd0",
+                              "id": "B21rp",
                               "x": 16,
                               "y": 69,
                               "name": "rectangle",
@@ -8705,7 +8705,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "cxYML",
+                              "id": "Jt3hR",
                               "x": 24,
                               "y": 70.76000022888184,
                               "name": "measured",
@@ -8717,7 +8717,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Z9naE",
+                              "id": "rAyB4",
                               "x": 101.61,
                               "y": 71.15000022888184,
                               "name": "commit",
@@ -8728,7 +8728,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "awK3s",
+                              "id": "LOBFo",
                               "x": 152.02,
                               "y": 71.15000022888184,
                               "name": "0514dc9",
@@ -8739,7 +8739,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "YVNJb",
+                              "id": "LUVLJ",
                               "x": 214.42,
                               "y": 71.15000022888184,
                               "name": "20 Nov 2026",
@@ -8750,7 +8750,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "HMhhO",
+                              "id": "ZrRab",
                               "x": 16,
                               "y": 126.45999984741212,
                               "name": "Census",
@@ -8763,7 +8763,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 11.5,
-                              "id": "WhwnF",
+                              "id": "Wtc2A",
                               "x": 16.5,
                               "y": 188.8,
                               "name": "rectangle",
@@ -8774,7 +8774,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "iCtFi",
+                              "id": "Pmct5",
                               "x": 83.33,
                               "y": 212.74000053405763,
                               "name": "Nothing at this address",
@@ -8786,40 +8786,40 @@
                             },
                             {
                               "type": "text",
-                              "id": "BKCxf",
-                              "x": 49.19,
+                              "id": "bNFXi",
+                              "x": 58.23,
                               "y": 250.99999980926515,
-                              "name": "No workspace or dimension of thi",
+                              "name": "No workspace, dimension or categ",
                               "fill": "$text-muted",
-                              "content": "No workspace or dimension of this census lives",
+                              "content": "No workspace, dimension or category of this",
                               "fontFamily": "$font-body",
                               "fontSize": 14
                             },
                             {
                               "type": "text",
-                              "id": "W9Emk",
-                              "x": 53,
+                              "id": "I61gr",
+                              "x": 56.66,
                               "y": 271.99999980926515,
-                              "name": "here. It may have been renamed s",
+                              "name": "census lives here. It may have b",
                               "fill": "$text-muted",
-                              "content": "here. It may have been renamed since the link",
+                              "content": "census lives here. It may have been renamed",
                               "fontFamily": "$font-body",
                               "fontSize": 14
                             },
                             {
                               "type": "text",
-                              "id": "To3CM",
-                              "x": 162.75,
+                              "id": "WQbWB",
+                              "x": 120.08,
                               "y": 292.99999980926515,
-                              "name": "was made.",
+                              "name": "since the link was made.",
                               "fill": "$text-muted",
-                              "content": "was made.",
+                              "content": "since the link was made.",
                               "fontFamily": "$font-body",
                               "fontSize": 14
                             },
                             {
                               "type": "text",
-                              "id": "e28d9",
+                              "id": "pjCUV",
                               "x": 115.91,
                               "y": 327.1000001907349,
                               "name": "Back to the overview",
