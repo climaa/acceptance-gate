@@ -59,21 +59,20 @@ describe('frameAt on a workspace page', () => {
   });
 });
 
-describe('frameAt anywhere else', () => {
-  it('is the home frame for an address no workspace has', () => {
-    const frame = frameAt(view, NO_FILTER, '/nowhere');
-
-    expect(frame.band).toBe('filters');
-    expect(frame.breadcrumb.at(-1)).toEqual({ label: 'Overview' });
-  });
-
-  it('is the home frame with nothing measured', () => {
+describe('frameAt with nothing measured', () => {
+  it('reads a workspace’s old address as a miss: no workspace is listed to answer it', () => {
     const empty = homeView({ state: 'empty' }, SAMPLE_DAY);
 
     const frame = frameAt(empty, NO_FILTER, '/ui');
 
-    expect(frame.band).toBe('filters');
+    expect(frame.band).toBe('meta');
     expect(frame.workspaces).toEqual([]);
+  });
+
+  it('keeps the home’s frame on the home', () => {
+    const empty = homeView({ state: 'empty' }, SAMPLE_DAY);
+
+    expect(frameAt(empty, NO_FILTER, '/').band).toBe('filters');
   });
 });
 
@@ -92,4 +91,35 @@ describe('frameAt for another repository', () => {
       href: 'https://github.com/climaa/landing-lab',
     });
   });
+});
+
+describe('frameAt at an address no page answers', () => {
+  it('crumbs to the miss, lights nothing and offers no filter', () => {
+    const frame = frameAt(view, NO_FILTER, '/no-such-page');
+
+    expect(frame.breadcrumb).toEqual([
+      { label: 'acceptance-gate', href: GITHUB },
+      { label: 'census', href: '/' },
+      { label: 'Not found' },
+    ]);
+    expect(frame.dimensions.some((d) => d.current)).toBe(false);
+    expect(frame.workspaces.some((ws) => ws.current)).toBe(false);
+    expect(frame.band).toBe('meta');
+  });
+
+  it.each(['/dimension/layers', '/dimension', '/ui/more'])(
+    'reads %s as a miss',
+    (pathname) => {
+      expect(frameAt(view, NO_FILTER, pathname).breadcrumb.at(-1)).toEqual({
+        label: 'Not found',
+      });
+    },
+  );
+
+  it.each(['/', '/dimension/visual', '/dimension/visual/'])(
+    'keeps the filters at %s, which a page answers',
+    (pathname) => {
+      expect(frameAt(view, NO_FILTER, pathname).band).toBe('filters');
+    },
+  );
 });

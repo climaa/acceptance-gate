@@ -1,4 +1,9 @@
-import { ownSections, DIMENSION_SUBTITLE, narrowOverview } from '@/lib/dimension-view.ts';
+import {
+  DIMENSION_SUBTITLE,
+  narrowMarkdown,
+  narrowOverview,
+  ownSections,
+} from '@/lib/dimension-view.ts';
 import type { HomeFilter } from '@/lib/filter.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { Category, Dimension } from '@/lib/measurement.ts';
@@ -90,7 +95,14 @@ export function DimensionScreen({
       {own.has('hotspots') && <HotspotsCard data={o.hotspots} />}
       {own.has('codeCoverage') && <CodeCoverageCard data={o.codeCoverage} />}
       <GapList gaps={o.gaps} filter={filter} />
-      <NotesCard notes={o.notes} rerun={o.rerun} exports={o.exports} />
+      <NotesCard
+        notes={o.notes}
+        rerun={o.rerun}
+        exports={{
+          ...o.exports,
+          markdown: narrowMarkdown(o.exports.markdown, dimension),
+        }}
+      />
     </main>
   );
 }
