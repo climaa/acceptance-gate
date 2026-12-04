@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ALL_WORKSPACES,
   NO_FILTER,
+  OTHER_WORKSPACES,
   filterChips,
   filterGaps,
   filterHref,
+  foldGaps,
   gapRows,
+  gapWorkspaceOptions,
   parseFilter,
+  pickGaps,
 } from '@/lib/filter.ts';
 import { sample } from './sample';
 
@@ -133,5 +138,100 @@ describe('filterChips', () => {
 
   it('is empty with no filter', () => {
     expect(filterChips(NO_FILTER)).toEqual([]);
+  });
+});
+
+describe('gapWorkspaceOptions', () => {
+  const at = (...workspaces: string[]) => workspaces.map((workspace) => ({ workspace }));
+
+  it('names the four workspaces with most gaps and counts the rest as other', () => {
+    // Arrange
+    const rows = gapRows(sample().measurement);
+
+    // Act
+    const options = gapWorkspaceOptions(rows);
+
+    // Assert
+    expect(options?.map((o) => o.label)).toEqual([
+      'All',
+      'visual-diff-ui 20',
+      'blog 19',
+      'manual 9',
+      'storybook 2',
+      'other 7',
+    ]);
+  });
+
+  it('names every workspace when only one would be left for other', () => {
+    // Act
+    const options = gapWorkspaceOptions(
+      at('@gate/a', '@gate/b', '@gate/c', '@gate/d', '@gate/e'),
+    );
+
+    // Assert
+    expect(options?.map((o) => o.value)).toEqual([
+      ALL_WORKSPACES,
+      '@gate/a',
+      '@gate/b',
+      '@gate/c',
+      '@gate/d',
+      '@gate/e',
+    ]);
+  });
+
+  it('breaks a tie by the name a segment shows, scope dropped', () => {
+    // Act
+    const options = gapWorkspaceOptions(at('@gate/zeta', 'scripts/', '@gate/alpha'));
+
+    // Assert
+    expect(options?.map((o) => o.label)).toEqual([
+      'All',
+      'alpha 1',
+      'scripts/ 1',
+      'zeta 1',
+    ]);
+  });
+
+  it('offers no choice when every gap sits in one workspace', () => {
+    expect(gapWorkspaceOptions(at('@gate/blog', '@gate/blog'))).toBeNull();
+  });
+});
+
+describe('pickGaps', () => {
+  const rows = gapRows(sample().measurement);
+  const options = gapWorkspaceOptions(rows);
+
+  it('keeps one named workspace', () => {
+    const picked = pickGaps(rows, '@gate/manual', options);
+
+    expect(picked).toHaveLength(9);
+    expect(new Set(picked.map((g) => g.workspace))).toEqual(new Set(['@gate/manual']));
+  });
+
+  it('keeps every workspace no segment names under other', () => {
+    // Act
+    const picked = pickGaps(rows, OTHER_WORKSPACES, options);
+
+    // Assert
+    expect(picked).toHaveLength(7);
+    expect(picked.map((g) => g.workspace)).not.toContain('@gate/storybook');
+  });
+
+  it('keeps everything on All, or with no filter to choose from', () => {
+    expect(pickGaps(rows, ALL_WORKSPACES, options)).toHaveLength(rows.length);
+    expect(pickGaps(rows, '@gate/manual', null)).toHaveLength(rows.length);
+  });
+});
+
+describe('foldGaps', () => {
+  const twelve = Array.from({ length: 12 }, (_, i) => i);
+
+  it('shows the first ten and counts the rest', () => {
+    expect(foldGaps(twelve, false)).toEqual({ rows: twelve.slice(0, 10), more: 2 });
+  });
+
+  it('shows everything when expanded, or when ten or fewer', () => {
+    expect(foldGaps(twelve, true)).toEqual({ rows: twelve, more: 0 });
+    expect(foldGaps(twelve.slice(0, 10), false).more).toBe(0);
   });
 });
