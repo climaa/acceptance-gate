@@ -1,8 +1,12 @@
 /**
- * The home's two filters as data. A dimension is a page of its own,
- * `/dimension/<dimension>`, prerendered already narrowed, so its address can be
- * shared and shows nothing of the other dimensions on the way in. A category is
- * `?category=`, applied in the browser to the gap list alone.
+ * The home's two filters as data. Each is a segment pair of the address, so a
+ * filtered page is a page of its own, prerendered already narrowed: its address
+ * can be shared and shows nothing else on the way in.
+ *
+ *     /                              every dimension, every category
+ *     /category/apps                 every dimension, apps
+ *     /dimension/code                Code, every category
+ *     /dimension/code/category/apps  Code, apps
  */
 import {
   CATEGORIES,
@@ -39,34 +43,40 @@ export interface GapRow {
 const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>
   values.find((v) => v === value) ?? null;
 
-/** Where the dimension pages live. */
-const DIMENSION_ROOT = '/dimension/';
-
 /** A dimension's own page. */
-export const dimensionHref = (dimension: Dimension) => `${DIMENSION_ROOT}${dimension}`;
+export const dimensionHref = (dimension: Dimension) => `/dimension/${dimension}`;
+
+/** A category's own page. */
+export const categoryHref = (category: Category) => `/category/${category}`;
 
 /** The dimension a segment names, or `null` for one that names none. */
 export const dimensionOf = (segment: string): Dimension | null =>
   oneOf(DIMENSIONS, segment);
 
-/** The dimension whose page `pathname` is; `null` on every other page. */
-export function dimensionAt(pathname: string): Dimension | null {
-  if (!pathname.startsWith(DIMENSION_ROOT)) return null;
-  return dimensionOf(pathname.slice(DIMENSION_ROOT.length).replace(/\/+$/, ''));
-}
+/** The category a segment names, or `null` for one that names none. */
+export const categoryOf = (segment: string): Category | null =>
+  oneOf(CATEGORIES, segment);
+
+/** The four shapes a filter page's address has; each segment is checked after. */
+const FILTER_PAGE = /^(?:\/dimension\/([^/]+))?(?:\/category\/([^/]+))?\/?$/;
 
 /**
- * The filter an address names: the dimension from its path, the category from
- * its query. A value that names nothing is no filter.
+ * The filter `pathname` names, or `null` when it is no filter page: another
+ * page's address, or a segment that names no dimension or no category.
  */
-export function parseFilter(
-  params: { get(name: string): string | null },
-  pathname = '/',
-): HomeFilter {
-  return {
-    dimension: dimensionAt(pathname),
-    category: oneOf(CATEGORIES, params.get('category')),
+export function filterAt(pathname: string): HomeFilter | null {
+  const match = FILTER_PAGE.exec(pathname);
+  if (match === null) return null;
+  const [, dimension, category] = match;
+  const filter = {
+    dimension: dimension === undefined ? null : dimensionOf(dimension),
+    category: category === undefined ? null : categoryOf(category),
   };
+  const named = (segment: string | undefined, value: string | null) =>
+    segment === undefined || value !== null;
+  return named(dimension, filter.dimension) && named(category, filter.category)
+    ? filter
+    : null;
 }
 
 export const gapAnchor = (id: string) => `gap-${id}`;
@@ -103,19 +113,17 @@ export function filterGaps<T extends Pick<GapRow, 'dimension' | 'category'>>(
   );
 }
 
-/**
- * The address with `change` applied over `filter`: the dimension's page, or the
- * home when none is left, with the category as its query.
- */
-export function filterHref(filter: HomeFilter, change: Partial<HomeFilter>): string {
+/** The page of `filter` with `change` applied over it: the home when neither is left. */
+export function filterHref(filter: HomeFilter, change: Partial<HomeFilter> = {}): string {
   const next = { ...filter, ...change };
-  const page = next.dimension === null ? '/' : dimensionHref(next.dimension);
-  return next.category === null ? page : `${page}?category=${next.category}`;
+  const dimension = next.dimension === null ? '' : dimensionHref(next.dimension);
+  const category = next.category === null ? '' : categoryHref(next.category);
+  return `${dimension}${category}` || '/';
 }
 
 export interface FilterChip {
   label: string;
-  /** The home without this key. */
+  /** The page without this key. */
   href: string;
 }
 

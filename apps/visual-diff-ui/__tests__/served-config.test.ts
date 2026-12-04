@@ -45,6 +45,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-4', 'census 4'],
   ['05-screens-census-5', 'census 5'],
   ['05-screens-census-6', 'census 6'],
+  // Added since, in the config alone: census's category page.
+  ['05-screens-census-7', 'census 7'],
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],
@@ -62,7 +64,7 @@ const BEFORE_TIER_STEMS = {
 describe("the parent's visual-diff.config.json", () => {
   const config = readServedConfig(REPO_ROOT);
 
-  it('lists the 18 boards the console opened before, in the same order', () => {
+  it('lists the 18 boards the console opened before and the one added since, in the same order', () => {
     expect(config.boards.map(({ stem, label }) => [stem, label])).toEqual(BEFORE_BOARDS);
   });
 

@@ -1,20 +1,31 @@
-import { FilteredDimension } from '@/components/Filtered';
+import { DimensionScreen } from '@/components/DimensionScreen';
 import { HomeScreen } from '@/components/HomeScreen';
 import { parseCommitted } from '@/lib/committed.ts';
 import { homeView } from '@/lib/home.ts';
-import { dimensionHref, type HomeFilter } from '@/lib/filter.ts';
+import { categoryHref, dimensionHref, type HomeFilter } from '@/lib/filter.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
 
 /**
- * `/`, census's front page, and `/dimension/[dimension]`, the same page kept to
- * one dimension (`Filtered`). Baselined, as a screen is, at both viewports.
+ * `/`, census's front page; `/dimension/[dimension]`, the same page kept to one
+ * dimension (`Filtered`); and `/category/[category]`, the same page built from
+ * one category's workspaces (`Category`), which is also what a dimension's page
+ * of a category is made of. Baselined, as a screen is, at both viewports.
  */
 const meta = {
   title: 'Screens/Census/Home',
   component: HomeScreen,
-  parameters: { screen: { routes: ['/', '/dimension/[dimension]'] } },
+  parameters: {
+    screen: {
+      routes: [
+        '/',
+        '/dimension/[dimension]',
+        '/category/[category]',
+        '/dimension/[dimension]/category/[category]',
+      ],
+    },
+  },
 };
 
 export default meta;
@@ -49,15 +60,27 @@ export const Sample = {
 /**
  * `/dimension/code`: Code's own page. Its coverage row, its metrics and its
  * series, the one card that is Code's alone, and its gaps; nothing of another
- * dimension. The band shows Code pressed. Drawn through `FilteredDimension`,
- * the wrapper the page renders, with no `?category=` in the address.
+ * dimension. The band shows Code pressed.
  */
 const CODE: HomeFilter = { dimension: 'code', category: null };
 
 export const Filtered = {
   ...inCensus(SAMPLE, dimensionHref('code'), CODE),
   args: { view: SAMPLE },
-  render: () => <FilteredDimension view={SAMPLE} dimension="code" />,
+  render: () => <DimensionScreen view={SAMPLE} dimension="code" />,
+};
+
+/**
+ * `/category/apps`: the home over the apps alone. The band shows apps pressed
+ * and counts their gaps, the sidebar lists them, and the cards the measurement
+ * holds for the repository alone (the pyramid, the trend, code health) are gone.
+ */
+const APPS_VIEW = homeView(committed(), BUILT, 'apps');
+const APPS: HomeFilter = { dimension: null, category: 'apps' };
+
+export const Category = {
+  ...inCensus(APPS_VIEW, categoryHref('apps'), APPS),
+  args: { view: APPS_VIEW, category: 'apps' },
 };
 
 /** The same figures measured 21 days before the build, past the 14-day limit. The

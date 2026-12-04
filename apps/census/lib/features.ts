@@ -93,7 +93,13 @@ export function exemptFromLoading(
  * file tree.
  */
 export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
-  'apps/census': ['/', '/[workspace]', '/dimension/[dimension]'],
+  'apps/census': [
+    '/',
+    '/[workspace]',
+    '/category/[category]',
+    '/dimension/[dimension]',
+    '/dimension/[dimension]/category/[category]',
+  ],
 };
 
 export const FEATURE_MAP: FeatureMap = {

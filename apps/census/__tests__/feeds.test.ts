@@ -9,18 +9,25 @@ import sitemap from '@/app/sitemap';
 const ORIGIN = 'https://census.carloslima.dev';
 
 describe('app/sitemap', () => {
-  it('lists the home, each dimension’s page and every workspace page the build prerenders, once each', async () => {
+  it('lists the home and each dimension’s page, each again per category, and every workspace page the build prerenders, once each', async () => {
     const params = await generateStaticParams();
 
     const urls = (await sitemap()).map(({ url }) => url);
 
     expect(params.length).toBeGreaterThan(0);
+    const pages = [
+      '',
+      '/dimension/code',
+      '/dimension/visual',
+      '/dimension/acceptance',
+      '/dimension/health',
+    ];
     expect(urls).toEqual([
       `${ORIGIN}/`,
-      `${ORIGIN}/dimension/code`,
-      `${ORIGIN}/dimension/visual`,
-      `${ORIGIN}/dimension/acceptance`,
-      `${ORIGIN}/dimension/health`,
+      ...pages.slice(1).map((page) => `${ORIGIN}${page}`),
+      ...['packages', 'apps', 'scripts'].flatMap((category) =>
+        pages.map((page) => `${ORIGIN}${page}/category/${category}`),
+      ),
       ...params.map(({ workspace }) => `${ORIGIN}/${workspace}`),
     ]);
     expect(new Set(urls).size).toBe(urls.length);

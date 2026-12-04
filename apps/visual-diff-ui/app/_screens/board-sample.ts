@@ -14,6 +14,7 @@ import census3 from '../../../../designs/exports/05-screens-census-3.tiles.json'
 import census4 from '../../../../designs/exports/05-screens-census-4.tiles.json';
 import census5 from '../../../../designs/exports/05-screens-census-5.tiles.json';
 import census6 from '../../../../designs/exports/05-screens-census-6.tiles.json';
+import census7 from '../../../../designs/exports/05-screens-census-7.tiles.json';
 
 /**
  * The board each variant's tile is drawn on, as `readBoardHomes`
@@ -37,6 +38,7 @@ const TILE_MAPS = [
   ['05-screens-census-4', census4],
   ['05-screens-census-5', census5],
   ['05-screens-census-6', census6],
+  ['05-screens-census-7', census7],
 ] as const;
 
 const homes: Record<string, Board> = {};

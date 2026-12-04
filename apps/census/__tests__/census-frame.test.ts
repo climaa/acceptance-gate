@@ -101,6 +101,17 @@ describe('the frame around a page', () => {
     expect(pressed(html)).toEqual(['Code 9', 'Code', 'All']);
   });
 
+  it('presses the category the filter names, and counts its gaps alone', () => {
+    // Arrange
+    const filter: HomeFilter = { dimension: 'visual', category: 'apps' };
+
+    // Act
+    const html = frame(measured, filter);
+
+    // Assert
+    expect(pressed(html)).toEqual(['Visual 45', 'Visual', 'apps']);
+  });
+
   it('keeps the band, empty, around the page when nothing is measured', () => {
     // Arrange
     const empty = homeView({ state: 'empty' }, SAMPLE_DAY);

@@ -2,9 +2,11 @@ import { cacheLife } from 'next/cache';
 
 import { readCommitted } from '@/lib/committed.ts';
 import { homeView, type HomeView } from '@/lib/home.ts';
+import type { Category } from '@/lib/measurement.ts';
 
 /**
- * The home's view of the committed files. Cached because the stale rule reads
+ * The home's view of the committed files, or of one category of them (the
+ * argument is the cache's key, so each category is read once). Cached because the stale rule reads
  * the clock, and under `cacheComponents` a prerendered route may only read it
  * inside a cache. Both the layout and the page ask, and get the same answer.
  *
@@ -16,8 +18,8 @@ import { homeView, type HomeView } from '@/lib/home.ts';
  * `process.cwd()` is the app's directory under `next build` and `next dev`, which
  * is where `pnpm census:measure` writes both files.
  */
-export async function loadHomeView(): Promise<HomeView> {
+export async function loadHomeView(category: Category | null = null): Promise<HomeView> {
   'use cache';
   cacheLife('days');
-  return homeView(readCommitted(process.cwd()), Date.now());
+  return homeView(readCommitted(process.cwd()), Date.now(), category);
 }

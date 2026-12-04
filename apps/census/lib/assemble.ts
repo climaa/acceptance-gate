@@ -42,7 +42,8 @@ export function visualHeadline(
     : percent(parts.filter((p) => p.missing.length === 0).length, parts.length);
 }
 
-function codeHeadline(measurement: Measurement): number | null {
+/** Code's headline: the share of lines a test covers, over the measured workspaces. */
+export function codeHeadline(measurement: Measurement): number | null {
   let covered = 0;
   let total = 0;
   for (const ws of measurement.workspaces) {
@@ -55,7 +56,10 @@ function codeHeadline(measurement: Measurement): number | null {
 }
 
 /** Acceptance's headline: the share of deployed apps at least one scenario visits. */
-function acceptanceHeadline(measurement: Measurement, map: FeatureMap): number | null {
+export function acceptanceHeadline(
+  measurement: Measurement,
+  map: FeatureMap,
+): number | null {
   const apps = new Set<string>(Object.values(map.apps));
   const values = measurement.workspaces
     .filter((ws) => apps.has(ws.path))
