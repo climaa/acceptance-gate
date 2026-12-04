@@ -13,7 +13,7 @@ import { EmptyState, Link, Text } from '@gate/ui';
 
 export const NOT_FOUND_TITLE = 'Nothing at this address';
 export const NOT_FOUND_NOTE =
-  'No workspace or dimension of this census lives here. It may have been renamed since the link was made.';
+  'No workspace, dimension or category of this census lives here. It may have been renamed since the link was made.';
 export const NOT_FOUND_ACTION = 'Back to the overview';
 
 export const metadata: Metadata = { title: NOT_FOUND_TITLE };

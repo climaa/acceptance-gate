@@ -121,7 +121,7 @@ export function HomeScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category)}</Text>}
-      {!hidden.has('coverage') && <CoverageCard data={o.coverage} />}
+      {!hidden.has('coverage') && <CoverageCard data={o.coverage} category={category} />}
       {!hidden.has('metrics') && <MetricsCard data={o.metrics} />}
       {o.pyramid === null ? (
         <GapPillsCard data={o.gapPills} />
@@ -138,7 +138,9 @@ export function HomeScreen({
       <DeadCodeCard data={o.dead} />
       <StylingCard data={o.styling} />
       {!hidden.has('hotspots') && <HotspotsCard data={o.hotspots} />}
-      {!hidden.has('codeCoverage') && <CodeCoverageCard data={o.codeCoverage} />}
+      {!hidden.has('codeCoverage') && (
+        <CodeCoverageCard data={o.codeCoverage} category={category} />
+      )}
       <GapList gaps={o.gaps} filter={filter} />
       <NotesCard notes={o.notes} rerun={o.rerun} exports={o.exports} />
     </main>

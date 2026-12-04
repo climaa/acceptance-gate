@@ -48,6 +48,28 @@ export const nothingMeasured = (
     ? `Nothing is measured in this repository's ${category}.`
     : `${DIMENSION_LABEL[dimension]} measures nothing in this repository's ${category}.`;
 
+/** The coverage card's heading: the repository's, or the category's on its pages. */
+export const coverageWords = (category: Category | null) =>
+  category === null
+    ? {
+        title: 'Repository coverage',
+        description:
+          'How much of the repository each dimension covers. Gaps are what is left.',
+      }
+    : {
+        title: `Coverage of ${category}`,
+        description: `How much of this repository's ${category} each dimension covers. Gaps are what is left.`,
+      };
+
+const BLOCKS =
+  'each block as wide as its lines, coloured by its coverage against its floor.';
+
+/** The line under the code-coverage figure: the levels it nests, which a category's page has one fewer of. */
+export const codeCoverageWords = (category: Category | null) =>
+  category === null
+    ? `Repository, category, workspace: ${BLOCKS}`
+    : `Category, workspace: ${BLOCKS}`;
+
 /** A card a category's page drops when the category has nothing for it. */
 export type CategorySection =
   'coverage' | 'metrics' | 'stories' | 'states' | 'trend' | 'hotspots' | 'codeCoverage';

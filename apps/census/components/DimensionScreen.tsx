@@ -115,7 +115,9 @@ export function DimensionScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category, dimension)}</Text>}
-      {!hidden.has('coverage') && <CoverageCard data={narrowed.coverage} />}
+      {!hidden.has('coverage') && (
+        <CoverageCard data={narrowed.coverage} category={category} />
+      )}
       {!hidden.has('metrics') && <MetricsCard data={narrowed.metrics} />}
       {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
       {shown('stories') && <StoriesCard data={o.stories} />}
@@ -125,7 +127,9 @@ export function DimensionScreen({
       {own.has('dead') && <DeadCodeCard data={o.dead} />}
       {own.has('styling') && <StylingCard data={o.styling} />}
       {shown('hotspots') && <HotspotsCard data={o.hotspots} />}
-      {shown('codeCoverage') && <CodeCoverageCard data={o.codeCoverage} />}
+      {shown('codeCoverage') && (
+        <CodeCoverageCard data={o.codeCoverage} category={category} />
+      )}
       <GapList gaps={o.gaps} filter={filter} />
       <NotesCard
         notes={o.notes}

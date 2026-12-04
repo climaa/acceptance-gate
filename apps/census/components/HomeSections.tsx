@@ -13,6 +13,8 @@ import {
   Table,
 } from '@gate/ui';
 import { PyramidFigure } from '@/app/_components/PyramidScene';
+import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
+import type { Category } from '@/lib/measurement.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
 import { CopyButton } from './CopyButton';
 import { RefactorTargets } from './RefactorTargets';
@@ -27,13 +29,20 @@ const CODE_COVERAGE_HEIGHT = 720;
 
 type Of<K extends keyof Overview> = { data: Overview[K] };
 
-/** The dimensions' meters: all four on the home, one on a dimension's page. */
-export function CoverageCard({ data }: Of<'coverage'>) {
+/** What a card is kept to: a category on its pages, the repository everywhere else. */
+type Kept = { category?: Category | null };
+
+/**
+ * The dimensions' meters: all four on the home, one on a dimension's page, and
+ * on a category's page the ones that category can recompute, named for it.
+ */
+export function CoverageCard({ data, category = null }: Of<'coverage'> & Kept) {
+  const words = coverageWords(category);
   return (
     <div className="census-coverage">
       <CoverageList
-        title="Repository coverage"
-        description="How much of the repository each dimension covers. Gaps are what is left."
+        title={words.title}
+        description={words.description}
         rows={data}
         window={WINDOW}
       />
@@ -306,11 +315,11 @@ export function HotspotsCard({ data }: Of<'hotspots'>) {
   );
 }
 
-export function CodeCoverageCard({ data }: Of<'codeCoverage'>) {
+export function CodeCoverageCard({ data, category = null }: Of<'codeCoverage'> & Kept) {
   return (
     <SectionCard
       title="Code coverage by workspace"
-      description="Repository, category, workspace: each block as wide as its lines, coloured by its coverage against its floor."
+      description={codeCoverageWords(category)}
     >
       <ul className="census-legend">
         <li>
