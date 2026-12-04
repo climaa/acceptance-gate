@@ -12,6 +12,30 @@ export const DIMENSION_QUERY_REDIRECT = {
   permanent: false,
 };
 
+const CATEGORY_QUERY = [
+  { type: 'query', key: 'category', value: '(?<category>packages|apps|scripts)' },
+];
+
+/**
+ * `?category=<c>` → the category's page, on the home and on a dimension's page;
+ * any other value is not a category and stays. After the dimension's redirect,
+ * so `/?dimension=code&category=apps` arrives in two steps.
+ */
+export const CATEGORY_QUERY_REDIRECTS = [
+  {
+    source: '/',
+    has: CATEGORY_QUERY,
+    destination: '/category/:category',
+    permanent: false,
+  },
+  {
+    source: '/dimension/:dimension(code|visual|acceptance|health)',
+    has: CATEGORY_QUERY,
+    destination: '/dimension/:dimension/category/:category',
+    permanent: false,
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // A second `next dev` beside the first needs its own directory: Next 16 keeps
@@ -48,6 +72,11 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/': ['./measurement.json', './history.json'],
     '/dimension/[dimension]': ['./measurement.json', './history.json'],
+    '/category/[category]': ['./measurement.json', './history.json'],
+    '/dimension/[dimension]/category/[category]': [
+      './measurement.json',
+      './history.json',
+    ],
     '/[workspace]': ['./measurement.json'],
     '/sitemap.xml': ['./measurement.json'],
     '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
@@ -55,10 +84,10 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['@gate/ui'],
   },
-  // A dimension used to be `/?dimension=<d>`; it is a page of its own now, and
-  // an address shared before the move still arrives. Temporary, so no browser
-  // keeps the old one for good.
-  redirects: async () => [DIMENSION_QUERY_REDIRECT],
+  // A dimension used to be `/?dimension=<d>` and a category `?category=<c>`;
+  // each is a page of its own now, and an address shared before the move still
+  // arrives. Temporary, so no browser keeps the old one for good.
+  redirects: async () => [DIMENSION_QUERY_REDIRECT, ...CATEGORY_QUERY_REDIRECTS],
 };
 
 export default nextConfig;

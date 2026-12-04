@@ -48,8 +48,10 @@ describe('overviewOf the sample: the figures at the top', () => {
   });
 
   it('draws the pyramid base first, with the ratio of its ends', () => {
-    expect(view.pyramid.bands.map((b) => b.count)).toEqual([3550, 286, 88]);
-    expect(view.pyramid.caption).toBe('Log scale · 40× more vitest cases than scenarios');
+    expect(view.pyramid!.bands.map((b) => b.count)).toEqual([3550, 286, 88]);
+    expect(view.pyramid!.caption).toBe(
+      'Log scale · 40× more vitest cases than scenarios',
+    );
   });
 
   it('draws the tests by kind for the Code page: unit, integration, end to end', () => {
@@ -166,7 +168,7 @@ describe('overviewOf the sample: health', () => {
 
   it("draws the tile's four panels, in its order", () => {
     expect(
-      view.health.sparks.map((s) => [
+      view.health!.sparks.map((s) => [
         s.label,
         s.value,
         s.delta,
@@ -182,7 +184,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('reads the semantic duplication beside the mild figure, and nowhere else', () => {
-    expect(view.health.sparks.map((s) => s.aside)).toEqual([
+    expect(view.health!.sparks.map((s) => s.aside)).toEqual([
       undefined,
       undefined,
       '6.9% semantic',
@@ -205,7 +207,7 @@ describe('overviewOf the sample: health', () => {
       })),
     };
 
-    const dead = overviewOf(measurement, recorded).health.sparks.at(-1);
+    const dead = overviewOf(measurement, recorded).health!.sparks.at(-1);
 
     expect(dead).toMatchObject({ value: '49', series: [53, 51, 49] });
     expect(dead?.delta).toBeUndefined();
@@ -226,7 +228,7 @@ describe('overviewOf the sample: health', () => {
     };
 
     // Act
-    const crap = overviewOf(measurement, twice).health.sparks[0];
+    const crap = overviewOf(measurement, twice).health!.sparks[0];
 
     // Assert
     expect(crap?.series).toHaveLength(11);
@@ -244,13 +246,13 @@ describe('overviewOf the sample: health', () => {
       })),
     };
 
-    const dead = overviewOf(measurement, recorded).health.sparks.at(-1);
+    const dead = overviewOf(measurement, recorded).health!.sparks.at(-1);
 
     expect(dead?.delta).toBe(-4);
   });
 
   it('lists dead code and the styling findings', () => {
-    expect(view.dead.rows.map((d) => d.value)).toEqual(['49', '76', '2', '2', '0']);
+    expect(view.dead!.rows.map((d) => d.value)).toEqual(['49', '76', '2', '2', '0']);
     expect(view.styling?.findings.map((f) => f.value)).toEqual(['1', '4', '71', '1']);
     expect(view.styling?.source).toBe('of 100 · fallow 3.36.0');
   });
@@ -291,7 +293,7 @@ describe('overviewOf the sample: health', () => {
     const { measurement, history } = sample();
     Object.assign(measurement.health.dead, { totalFiles: 822, totalExports: 1752 });
 
-    const rows = overviewOf(measurement, history).dead.rows;
+    const rows = overviewOf(measurement, history).dead!.rows;
 
     expect(rows.slice(0, 2)).toEqual([
       { name: 'Unused files', detail: '49 of 822', value: '6%', share: 6 },
@@ -301,7 +303,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('keeps the plain count when the measurement recorded no total', () => {
-    const rows = view.dead.rows;
+    const rows = view.dead!.rows;
 
     expect(rows[0]).toEqual({
       name: 'Unused files',
@@ -319,7 +321,7 @@ describe('overviewOf the sample: health', () => {
     const { measurement, history } = sample();
     Object.assign(measurement.health.dead, { files: 0, totalFiles: 0 });
 
-    const row = overviewOf(measurement, history).dead.rows[0];
+    const row = overviewOf(measurement, history).dead!.rows[0];
 
     expect(row).toEqual({
       name: 'Unused files',
@@ -338,7 +340,7 @@ describe('overviewOf the sample: health', () => {
 
     const { dead } = overviewOf(measurement, history);
 
-    expect(dead.boundariesConfigured).toBe(configured);
+    expect(dead?.boundariesConfigured).toBe(configured);
   });
 
   it('marks the hotspots that are refactor targets, and shows the top five targets', () => {
@@ -525,14 +527,14 @@ describe('overviewOf a thin measurement', () => {
     );
     expect(thinView.metrics[0]?.value).toBe('—');
     expect(thinView.metrics[0]?.change).toBe('—');
-    expect(thinView.health.delta).toBeUndefined();
+    expect(thinView.health!.delta).toBeUndefined();
   });
 
   it('leaves out what was not measured', () => {
-    expect(thinView.pyramid.caption).toBeUndefined();
+    expect(thinView.pyramid!.caption).toBeUndefined();
     expect(thinView.styling).toBeNull();
     expect(thinView.notes).toHaveLength(2);
-    expect(thinView.health.source).toBe('of 100');
+    expect(thinView.health!.source).toBe('of 100');
     expect(thinView.stories.workspaces).toEqual([]);
     expect(thinView.states.caption).toBe('No Next.js route is measured.');
     expect(thinView.states.withoutLoading).toEqual([]);
@@ -548,7 +550,7 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('gives a panel no delta when the history is shorter than the window', () => {
-    expect(thinView.health.sparks.map((s) => s.delta)).toEqual([
+    expect(thinView.health!.sparks.map((s) => s.delta)).toEqual([
       undefined,
       undefined,
       undefined,
@@ -557,7 +559,7 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('draws no sparklines with no history', () => {
-    expect(overviewOf(thin, { schema: 1, points: [] }).health.sparks).toEqual([]);
+    expect(overviewOf(thin, { schema: 1, points: [] }).health!.sparks).toEqual([]);
   });
 
   it('says the routes are not all inherited when one app has its own', () => {

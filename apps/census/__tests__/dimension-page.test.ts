@@ -49,16 +49,14 @@ describe('/dimension/[dimension]', () => {
     await expect(DimensionPage(at('layers'))).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
-  it('renders the dimension’s screen as the fallback of the one that reads the query', async () => {
+  it('renders the dimension’s screen, with nothing left for the browser to read', async () => {
     // Act
     const page = (await DimensionPage(at('health'))) as ReactElement<{
-      fallback: ReactElement<{ dimension: string }>;
-      children: ReactElement<{ dimension: string }>;
+      dimension: string;
     }>;
 
     // Assert
     expect(isValidElement(page)).toBe(true);
-    expect(page.props.fallback.props.dimension).toBe('health');
-    expect(page.props.children.props.dimension).toBe('health');
+    expect(page.props.dimension).toBe('health');
   });
 });

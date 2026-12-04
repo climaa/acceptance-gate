@@ -39,9 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {look !== null && <style dangerouslySetInnerHTML={{ __html: look }} />}
       </head>
       <body>
-        {/* The path is known at build and the query is the browser's: the
-            prerendered frame already names the page's dimension, and
-            `?category=` joins on hydration (`components/Filtered.tsx`). */}
+        {/* One frame for every page, which reads the address to know which:
+            the prerendered frame already names the page's dimension and its
+            category (`components/Filtered.tsx`). */}
         <FilteredFrame view={view}>{children}</FilteredFrame>
 
         {/* Production deployments only. The package's own detection keys off

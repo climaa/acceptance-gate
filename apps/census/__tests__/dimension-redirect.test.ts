@@ -38,7 +38,7 @@ describe('the old dimension query', () => {
     });
   });
 
-  it('is the one redirect the app declares', async () => {
-    expect(await nextConfig.redirects?.()).toEqual([DIMENSION_QUERY_REDIRECT]);
+  it('is the first redirect the app declares', async () => {
+    expect((await nextConfig.redirects?.())?.[0]).toEqual(DIMENSION_QUERY_REDIRECT);
   });
 });

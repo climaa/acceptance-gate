@@ -81,6 +81,7 @@ export function PyramidCard({
   data,
   kinds = false,
 }: Of<'pyramid'> & { kinds?: boolean }) {
+  if (data === null) return null;
   return (
     <SectionCard
       className="census-pyramid"
@@ -184,6 +185,7 @@ export function PenalisedScore({
 }
 
 export function HealthCard({ data }: Of<'health'>) {
+  if (data === null) return null;
   return (
     <SectionCard
       title="Code health"
@@ -249,6 +251,7 @@ function CountRows({ rows }: { rows: readonly NamedCount[] }) {
 }
 
 export function DeadCodeCard({ data }: Of<'dead'>) {
+  if (data === null) return null;
   return (
     <SectionCard
       title="Dead code"

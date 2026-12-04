@@ -32,6 +32,70 @@ describe('frameAt on the home', () => {
   });
 });
 
+describe('frameAt on a category’s page', () => {
+  const APPS = { dimension: null, category: 'apps' } as const;
+
+  it('crumbs through the overview to the category', () => {
+    const frame = frameAt(view, APPS, '/category/apps');
+
+    expect(frame.breadcrumb.slice(2)).toEqual([
+      { label: 'Overview', href: '/' },
+      { label: 'apps' },
+    ]);
+    expect(frame.band).toBe('filters');
+  });
+
+  it('crumbs through the dimension’s own page on a dimension’s page of the category', () => {
+    const filter = { dimension: 'code', category: 'apps' } as const;
+
+    const frame = frameAt(view, filter, '/dimension/code/category/apps');
+
+    expect(frame.breadcrumb.slice(2)).toEqual([
+      { label: 'Code', href: '/dimension/code' },
+      { label: 'apps' },
+    ]);
+    expect(frame.dimensions.filter((d) => d.current).map((d) => d.id)).toEqual(['code']);
+  });
+
+  it('counts the category’s gaps, in the sidebar and in the band', () => {
+    const frame = frameAt(view, APPS, '/category/apps');
+
+    expect(frame.dimensions.map((d) => d.count)).toEqual([51, 4, 45, 2, 0]);
+    expect(frame.filters?.dimensions.map((o) => o.label)).toEqual([
+      'All 51',
+      'Code 4',
+      'Visual 45',
+      'Acceptance 2',
+      'Health 0',
+    ]);
+  });
+
+  it('links each sidebar row to the category’s page of it', () => {
+    const frame = frameAt(view, APPS, '/category/apps');
+
+    expect(frame.dimensions.map((d) => d.href)).toEqual([
+      '/category/apps',
+      '/dimension/code/category/apps',
+      '/dimension/visual/category/apps',
+      '/dimension/acceptance/category/apps',
+      '/dimension/health/category/apps',
+    ]);
+  });
+
+  it('lists the category’s workspaces alone, at their own addresses', () => {
+    const frame = frameAt(view, APPS, '/category/apps');
+
+    expect(frame.workspaces.map((ws) => ws.category)).toEqual(
+      Array.from({ length: 5 }, () => 'apps'),
+    );
+    expect(frame.workspaces.map((ws) => ws.href)).toContain('/blog');
+  });
+
+  it('counts the repository’s gaps on the home', () => {
+    expect(frameAt(view, NO_FILTER, '/').filters?.dimensions[0]?.label).toBe('All 57');
+  });
+});
+
 describe('frameAt on a workspace page', () => {
   it('crumbs through the category to the workspace, which the sidebar lights', () => {
     const frame = frameAt(view, NO_FILTER, '/ui');
@@ -39,7 +103,7 @@ describe('frameAt on a workspace page', () => {
     expect(frame.breadcrumb).toEqual([
       { label: 'acceptance-gate', href: GITHUB },
       { label: 'census', href: '/' },
-      { label: 'packages', href: '/?category=packages' },
+      { label: 'packages', href: '/category/packages' },
       { label: '@gate/ui' },
     ]);
     expect(frame.workspaces.filter((ws) => ws.current).map((ws) => ws.name)).toEqual([
@@ -107,19 +171,26 @@ describe('frameAt at an address no page answers', () => {
     expect(frame.band).toBe('meta');
   });
 
-  it.each(['/dimension/layers', '/dimension', '/ui/more'])(
-    'reads %s as a miss',
-    (pathname) => {
-      expect(frameAt(view, NO_FILTER, pathname).breadcrumb.at(-1)).toEqual({
-        label: 'Not found',
-      });
-    },
-  );
+  it.each([
+    '/dimension/layers',
+    '/dimension',
+    '/ui/more',
+    '/category',
+    '/category/tools',
+    '/dimension/code/category/tools',
+  ])('reads %s as a miss', (pathname) => {
+    expect(frameAt(view, NO_FILTER, pathname).breadcrumb.at(-1)).toEqual({
+      label: 'Not found',
+    });
+  });
 
-  it.each(['/', '/dimension/visual', '/dimension/visual/'])(
-    'keeps the filters at %s, which a page answers',
-    (pathname) => {
-      expect(frameAt(view, NO_FILTER, pathname).band).toBe('filters');
-    },
-  );
+  it.each([
+    '/',
+    '/dimension/visual',
+    '/dimension/visual/',
+    '/category/scripts',
+    '/dimension/visual/category/scripts',
+  ])('keeps the filters at %s, which a page answers', (pathname) => {
+    expect(frameAt(view, NO_FILTER, pathname).band).toBe('filters');
+  });
 });

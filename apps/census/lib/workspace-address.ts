@@ -55,6 +55,14 @@ function addresses(m: Measurement): Map<string, string> {
   return found;
 }
 
+/**
+ * `part` is `whole` kept to some of its workspaces: its pages stay where the
+ * whole measurement puts them, since an address depends on every workspace.
+ */
+export function adoptAddresses(part: Measurement, whole: Measurement): void {
+  cache.set(part, addresses(whole));
+}
+
 /** The page's address segment within this measurement. */
 export function workspaceSlug(m: Measurement, ws: Pick<Workspace, 'path'>): string {
   const slug = addresses(m).get(ws.path);

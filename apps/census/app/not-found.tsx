@@ -5,8 +5,8 @@ import { EmptyState, Link, Text } from '@gate/ui';
 
 /**
  * What every miss in census renders: an address no route matches, and the
- * `notFound()` a workspace or a dimension page calls for a name it does not
- * know. It sits inside the frame the root layout draws, like every page, and
+ * `notFound()` a workspace, a dimension or a category page calls for a name it
+ * does not know. It sits inside the frame the root layout draws, like every page, and
  * says the one thing to do next. The empty home's shape, since both are a page
  * with nothing measured to show.
  */

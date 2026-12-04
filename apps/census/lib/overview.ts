@@ -1,8 +1,8 @@
 /**
  * The measured home, section by section, as plain data. Every figure is read
  * off the committed measurement and history; the components only draw it.
- * Built once at build: the reader's filter is applied later, in the browser,
- * by `filter.ts`, over the rows this returns.
+ * Built once at build, for the whole repository; a category's page is built
+ * from the same measurement kept to its workspaces (`category-view.ts`).
  */
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
@@ -81,23 +81,26 @@ export interface NamedCount {
   share?: number;
 }
 
+export interface PyramidView {
+  bands: {
+    dimension: 'code' | 'visual' | 'acceptance';
+    label: string;
+    count: number;
+  }[];
+  caption?: string;
+}
+
 export interface Overview {
   summary: Summary;
   coverage: CoverageRowView[];
   metrics: MetricRow[];
-  pyramid: {
-    bands: {
-      dimension: 'code' | 'visual' | 'acceptance';
-      label: string;
-      count: number;
-    }[];
-    caption?: string;
-  };
+  /** `null` on a category's page: the cases are counted for the repository alone. */
+  pyramid: PyramidView | null;
   /**
    * The vitest cases by kind under the scenarios: unit, integration, end to
    * end. The Code page's pyramid. `null` until a measurement carries the split.
    */
-  testPyramid: Overview['pyramid'] | null;
+  testPyramid: PyramidView | null;
   gapPills: {
     gaps: { dimension: Dimension; label: string; count: number }[];
     caption: string;
@@ -120,6 +123,7 @@ export interface Overview {
     withoutLoading: { app: string; path: string; routes: string[]; prompt: string }[];
   };
   trend: TrendSeries[];
+  /** `null` on a category's page, as `dead` and `styling` are: fallow scores the repository. */
   health: {
     score: number;
     grade: string;
@@ -129,8 +133,8 @@ export interface Overview {
     unitSize: readonly [number, number, number, number];
     interfacing: readonly [number, number, number, number];
     sparks: SparkView[];
-  };
-  dead: { rows: NamedCount[]; boundariesConfigured: boolean };
+  } | null;
+  dead: { rows: NamedCount[]; boundariesConfigured: boolean } | null;
   styling: {
     score: number;
     grade: string;
@@ -178,16 +182,16 @@ const latest = (history: History) => history.points.at(-1);
 const dimensionDelta = (history: History, d: Dimension) =>
   deltaOf(history.points, (p) => p.dimensions[d]);
 
-function coverageRows(
+/** The line under each dimension's name in the coverage card: the counts behind its headline. */
+export function coverageDetails(
   m: Measurement,
-  history: History,
   map: FeatureMap,
-): CoverageRowView[] {
+): Record<Dimension, string> {
   const reach = staticReach(m);
   const stories = storyShare(m);
   const apps = appShare(m, map);
   const scopes = scopeShare(m);
-  const detail: Record<Dimension, string> = {
+  return {
     code:
       reach === null
         ? 'lines covered'
@@ -196,6 +200,14 @@ function coverageRows(
     acceptance: `${apps.part} of ${apps.whole} apps a scenario visits`,
     health: `${scopes.part} of ${scopes.whole} scopes under the complexity ceiling`,
   };
+}
+
+function coverageRows(
+  m: Measurement,
+  history: History,
+  map: FeatureMap,
+): CoverageRowView[] {
+  const detail = coverageDetails(m, map);
   return DIMENSIONS.map((dimension) => {
     const delta = dimensionDelta(history, dimension);
     return {
@@ -307,7 +319,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
   ];
 }
 
-function pyramidOf(m: Measurement): Overview['pyramid'] {
+function pyramidOf(m: Measurement): PyramidView {
   const { unit, visual, acceptance } = m.pyramid;
   return {
     bands: [
@@ -334,7 +346,7 @@ const percentOf = (part: number, whole: number) =>
  * hue, base first, since the figure colours a band by one. When integration
  * outnumbers unit the figure is not a pyramid, and that is the finding.
  */
-function testPyramidOf(m: Measurement): Overview['testPyramid'] {
+function testPyramidOf(m: Measurement): PyramidView | null {
   const { vitest, acceptance } = m.pyramid;
   if (vitest === undefined) return null;
   const cases = vitest.unit + vitest.integration;
@@ -465,7 +477,9 @@ function sparksOf(m: Measurement, history: History): SparkView[] {
   ];
 }
 
-function healthOf(m: Measurement, history: History): Overview['health'] {
+type Profile = NonNullable<Overview['health']>['unitSize'];
+
+function healthOf(m: Measurement, history: History): NonNullable<Overview['health']> {
   const delta = deltaOf(history.points, (p) => p.fallow.score);
   const fallow = m.tools.fallow === undefined ? '' : ` · fallow ${m.tools.fallow}`;
   return {
@@ -474,9 +488,8 @@ function healthOf(m: Measurement, history: History): Overview['health'] {
     ...(delta === undefined ? {} : { delta }),
     source: `of 100${fallow}`,
     penalties: m.health.penalties,
-    unitSize: m.health.profiles.unitSize as unknown as Overview['health']['unitSize'],
-    interfacing: m.health.profiles
-      .interfacing as unknown as Overview['health']['interfacing'],
+    unitSize: m.health.profiles.unitSize as unknown as Profile,
+    interfacing: m.health.profiles.interfacing as unknown as Profile,
     sparks: history.points.length === 0 ? [] : sparksOf(m, history),
   };
 }
@@ -571,7 +584,7 @@ function stylingOf(m: Measurement): Overview['styling'] {
 }
 
 /** The workspace a repository path belongs to: the longest workspace path it sits under. */
-function ownerOf(m: Measurement, path: string) {
+export function ownerOf(m: Measurement, path: string) {
   const owners = m.workspaces.filter((ws) => path.startsWith(`${ws.path}/`));
   return [...owners].sort((a, b) => b.path.length - a.path.length)[0];
 }

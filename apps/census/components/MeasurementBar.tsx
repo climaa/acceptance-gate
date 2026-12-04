@@ -16,16 +16,17 @@ export interface MeasurementBarProps {
 
 /**
  * The band under the top bar while a measurement is committed: on the home and
- * on a dimension's page the dimension and category filters, which stay in view
- * as the page scrolls (`census-bar--filters`), then, on every page, what was measured — its state, its commit linked
+ * on each filter page the dimension and category filters, which stay in view
+ * as the page scrolls (`census-bar--filters`), each a page of its own
+ * (`filterHref`), then, on every page, what was measured — its state, its commit linked
  * to the repository, and its date. With nothing measured the band stays, empty,
  * as the tile draws it: there is nothing to filter and nothing to date.
  */
 export function MeasurementBar({ view, filter }: MeasurementBarProps) {
   const router = useRouter();
-  const { band } = frameAt(view, filter, usePathname());
+  const { band, filters } = frameAt(view, filter, usePathname());
   if (view.state === 'empty') return <div className="census-bar" />;
-  const { filters, meta } = view;
+  const { meta } = view;
   const go = (key: 'dimension' | 'category') => (value: string) =>
     router.push(
       filterHref(filter, {
@@ -35,7 +36,7 @@ export function MeasurementBar({ view, filter }: MeasurementBarProps) {
 
   return (
     <div className={clsx('census-bar', band === 'filters' && 'census-bar--filters')}>
-      {band === 'filters' && (
+      {band === 'filters' && filters !== null && (
         <>
           {/* One strip per width, the other `display: none`: the tile drops the
           counts on a phone so the five segments keep to one row. The wide strip's

@@ -1,6 +1,15 @@
 import { CodeBlock, EmptyState, Text } from '@gate/ui';
-import { NO_FILTER, type HomeFilter } from '@/lib/filter.ts';
+import {
+  CATEGORY_SECTIONS,
+  categorySubtitle,
+  categoryTitle,
+  drawsNothing,
+  hiddenSections,
+  nothingMeasured,
+} from '@/lib/category-view.ts';
+import type { HomeFilter } from '@/lib/filter.ts';
 import type { HomeView } from '@/lib/home.ts';
+import type { Category } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
 import { STALE_AFTER_DAYS } from '@/lib/stale.ts';
 import { GapList } from './GapList';
@@ -28,9 +37,10 @@ export const SUBTITLE =
 export { MEASURE_COMMAND };
 
 export interface HomeScreenProps {
+  /** The repository's view, or a category's (`homeView` with one) on `/category/<category>`. */
   view: HomeView;
-  /** The reader's `?category=`, which narrows the gap list; none by default. */
-  filter?: HomeFilter;
+  /** The category `view` is kept to, which the title and the gap list name; none by default. */
+  category?: Category | null;
   /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
   refreshable?: boolean;
   /** The Summary opened at first, as `home--summary-open` draws it; collapsed by default. */
@@ -56,19 +66,25 @@ export function Empty() {
   );
 }
 
-/** `/`: the title, then the measured home in the board's order, or the one thing to do about nothing measured. */
+/**
+ * `/`: the title, then the measured home in the board's order, or the one thing
+ * to do about nothing measured. `/category/<category>` is the same page built
+ * from that category's workspaces, without the cards a category has nothing
+ * for (`lib/category-view.ts`).
+ */
 export function HomeScreen({
   view,
-  filter = NO_FILTER,
+  category = null,
   refreshable = false,
   summaryOpen = false,
 }: HomeScreenProps) {
+  const title = category === null ? 'Census' : categoryTitle(category);
   if (view.state === 'empty') {
     return (
       <main className="census-main">
         <div className="census-intro">
           <Text variant="heading-1" className="census-title">
-            Census
+            {title}
           </Text>
         </div>
         <Empty />
@@ -76,14 +92,20 @@ export function HomeScreen({
     );
   }
   const { overview: o, meta } = view;
+  const filter: HomeFilter = { dimension: null, category };
+  const hidden = hiddenSections(o, category);
+  const nothing =
+    category !== null && drawsNothing(hidden, CATEGORY_SECTIONS, o.gaps.length);
   return (
     <main className="census-main">
       <div className="census-header">
         <div className="census-intro">
           <Text variant="heading-1" className="census-title">
-            Census
+            {title}
           </Text>
-          <Text className="census-subtitle">{SUBTITLE}</Text>
+          <Text className="census-subtitle">
+            {category === null ? SUBTITLE : categorySubtitle(category)}
+          </Text>
           <Text as="p" variant="label" className="census-tools">
             {meta.tools.join(' · ')}
           </Text>
@@ -94,22 +116,29 @@ export function HomeScreen({
             {MEASURE_COMMAND} and commit the file.
           </Text>
         )}
-        <SummaryCard data={o.summary} defaultOpen={summaryOpen} />
+        {o.summary.highlights.length > 0 && (
+          <SummaryCard data={o.summary} defaultOpen={summaryOpen} />
+        )}
       </div>
-      <CoverageCard data={o.coverage} />
-      <MetricsCard data={o.metrics} />
-      <div className="census-bento">
-        <PyramidCard data={o.pyramid} />
+      {nothing && <Text>{nothingMeasured(category)}</Text>}
+      {!hidden.has('coverage') && <CoverageCard data={o.coverage} />}
+      {!hidden.has('metrics') && <MetricsCard data={o.metrics} />}
+      {o.pyramid === null ? (
         <GapPillsCard data={o.gapPills} />
-      </div>
-      <StoriesCard data={o.stories} />
-      <StatesCard data={o.states} refreshable={refreshable} />
-      <TrendCard series={o.trend} />
+      ) : (
+        <div className="census-bento">
+          <PyramidCard data={o.pyramid} />
+          <GapPillsCard data={o.gapPills} />
+        </div>
+      )}
+      {!hidden.has('stories') && <StoriesCard data={o.stories} />}
+      {!hidden.has('states') && <StatesCard data={o.states} refreshable={refreshable} />}
+      {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
       <DeadCodeCard data={o.dead} />
       <StylingCard data={o.styling} />
-      <HotspotsCard data={o.hotspots} />
-      <CodeCoverageCard data={o.codeCoverage} />
+      {!hidden.has('hotspots') && <HotspotsCard data={o.hotspots} />}
+      {!hidden.has('codeCoverage') && <CodeCoverageCard data={o.codeCoverage} />}
       <GapList gaps={o.gaps} filter={filter} />
       <NotesCard notes={o.notes} rerun={o.rerun} exports={o.exports} />
     </main>
