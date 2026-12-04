@@ -76,7 +76,11 @@ apps/
                        the Storybook build and writes the two files the pages
                        read (`--root` measures another checkout from its
                        `census.config.json`, and `CENSUS_DATA_DIR` shows that
-                       measurement beside the committed one); the Next app's shell, its home and one page per
+                       measurement beside the committed one), and
+                       `pnpm census:discover --root <checkout> --out <dir>`,
+                       which reads a repository this one does not own from its
+                       tracked files alone and writes `<dir>/discovery.json`;
+                       the Next app's shell, its home and one page per
                        workspace (port 3510), validating both files at build;
                        deployed to census.carloslima.dev with a sitemap,
                        robots.txt and an OG card, page views tracked on the same

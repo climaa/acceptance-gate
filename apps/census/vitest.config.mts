@@ -49,6 +49,7 @@ const config = defineConfig({
         'app/**/*.{ts,tsx}',
         'components/**/*.tsx',
         'lib/**/*.{ts,tsx}',
+        'scripts/discover.mjs',
         'scripts/measure.mjs',
       ],
       // Screen stories, their samples and frames stay out: Storybook renders
