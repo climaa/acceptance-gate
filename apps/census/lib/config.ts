@@ -22,6 +22,14 @@ import { PSEUDO_WORKSPACES } from './assemble.ts';
 import { discoverySchema, type Discovery } from './discover.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 
+/**
+ * This repository's routes with no loading state on purpose: the blog's posts,
+ * its list and the changelog show their content without JavaScript (#997).
+ */
+export const NO_LOADING: Readonly<Record<string, readonly string[]>> = {
+  'apps/blog': ['/blog', '/blog/[slug]', '/blog/page/[n]', '/changelog'],
+};
+
 /** The file a measured checkout keeps at its root. */
 export const CHECKOUT_CONFIG = 'census.config.json';
 
@@ -42,6 +50,11 @@ const configSchema = z.strictObject({
   features: z.record(text, text),
   /** The features under `features/local/`, which never make an app visited. */
   localFeatures: z.array(text),
+  /**
+   * Deployed-app workspace path → the routes that deliberately have no loading
+   * state, because they must render without JavaScript (`FeatureMap.noLoading`).
+   */
+  noLoading: z.record(text, z.array(text)).optional(),
 });
 
 export type CensusConfig = z.infer<typeof configSchema> & FeatureMap;
@@ -54,6 +67,9 @@ export const DEFAULT_CONFIG: CensusConfig = {
   apps: { ...FEATURE_MAP.apps },
   features: { ...FEATURE_MAP.features },
   localFeatures: [...FEATURE_MAP.localFeatures],
+  noLoading: Object.fromEntries(
+    Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
+  ),
 };
 
 /** What the measure step found in the checkout, for the rules a shape cannot check. */
@@ -62,6 +78,8 @@ export interface Checkout {
   has(path: string): boolean;
   /** The name of every `.feature` under `apps/e2e/features/`, without the extension. */
   featureNames: readonly string[];
+  /** The route URLs of the App Router app at a workspace path, as `routeStates` writes them. */
+  routes(workspace: string): readonly string[];
 }
 
 function pathProblems(config: CensusConfig, checkout: Checkout): string[] {
@@ -105,6 +123,20 @@ function featureProblems(config: CensusConfig, checkout: Checkout): string[] {
   ];
 }
 
+/** A `noLoading` key that is no deployed app, or a route its app does not have. */
+function noLoadingProblems(config: CensusConfig, checkout: Checkout): string[] {
+  const deployed = new Set(Object.values(config.apps));
+  return Object.entries(config.noLoading ?? {}).flatMap(([path, routes]) => {
+    if (!deployed.has(path)) return [`noLoading.${path}: ${path} is not in apps`];
+    const known = new Set(checkout.routes(path));
+    return routes.flatMap((route, index) =>
+      known.has(route)
+        ? []
+        : [`noLoading.${path}.${index}: ${route} is not a route of ${path}`],
+    );
+  });
+}
+
 /**
  * A checkout's parsed `census.config.json`, or every problem with it as
  * `<path>: <what is wrong>`. Shape first; only a file of the right shape goes on
@@ -119,6 +151,7 @@ export function readConfig(
   const problems = [
     ...pathProblems(parsed.config, checkout),
     ...featureProblems(parsed.config, checkout),
+    ...noLoadingProblems(parsed.config, checkout),
   ];
   return problems.length > 0 ? { problems } : parsed;
 }

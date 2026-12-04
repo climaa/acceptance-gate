@@ -8,7 +8,7 @@ import type { BlogIndexTemplateProps, PostTemplateProps } from '@gate/ui';
 import AboutPage from '../app/about/page';
 import BlogIndexPage from '../app/blog/page';
 import PostPage from '../app/blog/[slug]/page';
-import HomePage, { metadata as homeMetadata } from '../app/page';
+import HomePage, { metadata as homeMetadata } from '../app/(home)/page';
 import { drawn } from './drawn';
 import { getAllPosts, tagPath } from '../lib/posts';
 import { HOME_THESIS, SITE_ALTERNATES, SITE_OPEN_GRAPH } from '../lib/site';

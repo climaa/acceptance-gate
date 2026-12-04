@@ -23,8 +23,8 @@ export function PostCardSkeleton() {
 
 /**
  * Mirrors BlogIndexTemplate's shape — a heading block above three
- * card-shaped placeholders — shared by `/blog` and `/tags/[tag]`, the two
- * routes it renders under.
+ * card-shaped placeholders — for `/tags/[tag]`. `/blog` renders the same
+ * template with no loading state, so its list shows without JavaScript (#997).
  */
 export function BlogIndexLoading() {
   return (

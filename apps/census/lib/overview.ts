@@ -7,7 +7,7 @@
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
 import { utcDate } from './dates.ts';
-import { FEATURE_MAP, type FeatureMap } from './features.ts';
+import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
@@ -391,7 +391,11 @@ function storiesOf(m: Measurement): Overview['stories'] {
   };
 }
 
-/** The Screen states card: the route pies, and each app's routes without loading, from their gaps. */
+/**
+ * The Screen states card: the route pies, and each app's routes without loading,
+ * from their gaps. A route the map exempts from loading is never listed, even
+ * from a measurement written before the exemption.
+ */
 export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
   const s = routeStates(m, map);
   const apps = appsByPath(map);
@@ -421,12 +425,12 @@ export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
       { name: 'not-found', ...s.notFound },
     ],
     heading: `${s.loading.none} routes without loading`,
-    withoutLoading: [...byApp].map(([app, { path, routes }]) => ({
-      app,
-      path,
-      routes,
-      prompt: loadingPrompt(path, routes),
-    })),
+    withoutLoading: [...byApp].flatMap(([app, { path, routes }]) => {
+      const kept = routes.filter((route) => !exemptFromLoading(map, path, route));
+      return kept.length === 0
+        ? []
+        : [{ app, path, routes: kept, prompt: loadingPrompt(path, kept) }];
+    }),
   };
 }
 

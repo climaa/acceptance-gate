@@ -6,6 +6,7 @@ import {
   type HealthReports,
   type VisualSubjects,
 } from '@/lib/gaps.ts';
+import { FEATURE_MAP } from '@/lib/features.ts';
 import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
 const notApplicable = (dimension: DimensionValue['dimension']): DimensionValue =>
@@ -331,6 +332,57 @@ describe('deriveGaps', () => {
           'route-state-missing:apps/blog:/tag/[tag]:not-found',
           '@gate/blog: /tag/[tag] has no not-found state',
         ],
+      ]);
+    });
+
+    it('is no loading gap for a route the map exempts, but keeps its other gaps', () => {
+      const blog = workspace('@gate/blog', 'apps/blog');
+      const subjects = {
+        'apps/blog': {
+          ...NONE,
+          routes: [
+            { route: '/blog/[slug]', loading: 'none', error: 'none', notFound: 'none' },
+            {
+              route: '/about',
+              loading: 'none',
+              error: 'inherited',
+              notFound: 'inherited',
+            },
+          ] as const,
+        },
+      };
+      const map = { ...FEATURE_MAP, noLoading: { 'apps/blog': ['/blog/[slug]'] } };
+
+      const gaps = deriveGaps([blog], subjects, map);
+
+      expect(gaps.map((g) => g.id)).toEqual([
+        'route-state-missing:apps/blog:/blog/[slug]:error',
+        'route-state-missing:apps/blog:/blog/[slug]:not-found',
+        'route-state-missing:apps/blog:/about:loading',
+      ]);
+    });
+
+    it('still files the loading gap of a route another app exempts', () => {
+      const blog = workspace('@gate/blog', 'apps/blog');
+      const subjects = {
+        'apps/blog': {
+          ...NONE,
+          routes: [
+            {
+              route: '/blog',
+              loading: 'none',
+              error: 'inherited',
+              notFound: 'inherited',
+            },
+          ] as const,
+        },
+      };
+      const map = { ...FEATURE_MAP, noLoading: { 'apps/web': ['/blog'] } };
+
+      const gaps = deriveGaps([blog], subjects, map);
+
+      expect(gaps.map((g) => g.id)).toEqual([
+        'route-state-missing:apps/blog:/blog:loading',
       ]);
     });
 

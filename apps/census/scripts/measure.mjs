@@ -222,6 +222,7 @@ function checkoutConfig() {
   const read = readConfig(value, {
     has: (path) => existsSync(join(ROOT, path)),
     featureNames: tracked('apps/e2e/features/**/*.feature').map(featureName),
+    routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
   });
   if (read.problems)
     fail(

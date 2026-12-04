@@ -64,6 +64,27 @@ export interface FeatureMap {
   readonly features: Readonly<Record<string, string>>;
   /** The features that run on a machine with a data directory, never in the suite. */
   readonly localFeatures: readonly string[];
+  /**
+   * Deployed-app workspace path → the routes (as `routeStates` writes them,
+   * `/blog/[slug]`) that deliberately have no loading state, because they must
+   * render without JavaScript: a `loading.tsx` wraps the page in a Suspense
+   * boundary whose large content React streams hidden. Such a route is never a
+   * loading gap; it still counts as `none` in the Screen states pies.
+   */
+  readonly noLoading?: Readonly<Record<string, readonly string[]>>;
+}
+
+/** Whether `map` declares `route` of the app built from `workspace` exempt from a loading state. */
+export function exemptFromLoading(
+  map: Pick<FeatureMap, 'noLoading'>,
+  workspace: string,
+  route: string,
+): boolean {
+  const routes =
+    map.noLoading !== undefined && Object.hasOwn(map.noLoading, workspace)
+      ? map.noLoading[workspace]
+      : undefined;
+  return routes?.includes(route) ?? false;
 }
 
 export const FEATURE_MAP: FeatureMap = {
