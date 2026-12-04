@@ -22,6 +22,10 @@
 // the load under `test`, whose suites then time out on code nobody touched. A
 // lock whose pid is gone is taken over, and the receipt keeps the wait apart
 // from the run. The lock covers gates only, never a suite run by hand.
+//
+// A WAIT INSIDE THE HOOK IS A CONNECTION HELD OPEN: git connects to the remote
+// before it runs `pre-push`. `push.mjs` (`pnpm push`) verifies first and connects
+// second, and is how a push that may have to wait its turn should be made.
 
 /**
  * @typedef {object} Check
