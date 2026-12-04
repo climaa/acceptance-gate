@@ -39,7 +39,7 @@ function tokenEnd(source: string, at: number): { end: number; comment: boolean }
  * Scanned rather than matched: a glob in a string (`'**' + '/*.ts'`) or in a line
  * comment (`"@/*"`) holds `/*`, and a pattern would open a block comment there.
  */
-function code(source: string): string {
+export function code(source: string): string {
   let kept = '';
   for (let at = 0; at < source.length;) {
     const { end, comment } = tokenEnd(source, at);

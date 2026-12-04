@@ -222,6 +222,28 @@ One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
 
+## Auditing
+
+**discovery**:
+What census reads about a repository it does not own, from its files alone,
+before measuring it. Written outside that repository.
+_Avoid_: scan, detect, as nouns for it.
+
+**level**:
+How much of an audit runs: 1 static (nothing of the repository is run), 2
+tests, 3 visual, 4 acceptance.
+_Avoid_: tier (atomic design's), mode.
+
+**audit**:
+One measurement of a repository this one does not own, at one level, and the
+report made from it.
+_Avoid_: review, scan.
+
+**verdict**:
+The written answer an audit report leads with: can this be built on, and at
+what cost. Written by a person, never computed from the numbers.
+_Avoid_: grade, score, which are fallow's.
+
 ## Deprecated
 
 **snapshot**:
