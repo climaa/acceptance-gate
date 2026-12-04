@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 
-import { Badge, SegmentedControl } from '@gate/ui';
+import { Badge, SegmentedControl, Text } from '@gate/ui';
 import { filterHref, type HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
 import type { HomeView } from '@/lib/home.ts';
@@ -36,14 +36,20 @@ export function MeasurementBar({ view, filter }: MeasurementBarProps) {
       {band === 'filters' && (
         <>
           {/* One strip per width, the other `display: none`: the tile drops the
-          counts on a phone so the five segments keep to one row. */}
-          <SegmentedControl
-            className="census-bar__wide"
-            label="Dimension"
-            options={filters.dimensions}
-            value={filter.dimension ?? 'all'}
-            onChange={go('dimension')}
-          />
+          counts on a phone so the five segments keep to one row. The wide strip's
+          counts are gaps, and the word before it says so; the narrow one has no
+          counts to name. */}
+          <div className="census-bar__gaps">
+            <Text variant="label" className="census-bar__unit" aria-hidden="true">
+              Gaps
+            </Text>
+            <SegmentedControl
+              label="Gaps by dimension"
+              options={filters.dimensions}
+              value={filter.dimension ?? 'all'}
+              onChange={go('dimension')}
+            />
+          </div>
           <SegmentedControl
             className="census-bar__narrow"
             label="Dimension"
