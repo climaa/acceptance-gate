@@ -5,9 +5,10 @@
  *
  * One sentence per gap kind, because each kind is a different piece of work:
  * a test, a story and its tile, a route boundary, a board's exports, a coverage
- * run, and in an audit a refactor, a deletion, an extraction or a broken cycle. The two parts an agent may not finish alone say so in the prompt: a
- * baseline is accepted after a pixel review, and a `.feature` is a product
- * requirement the owner reviews before any step is written.
+ * run, and in an audit a refactor, a deletion, an extraction or a broken cycle.
+ * The two parts an agent may not finish alone say so in the prompt: a baseline
+ * is accepted after a pixel review, and a `.feature` is a product requirement
+ * the owner reviews before any step is written.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { GapKind } from './measurement.ts';

@@ -10,9 +10,9 @@
  * complexity-only `health` with the cognitive ceiling at 20 (the same functions
  * `scripts/complexity-gate.mjs` names), `dead-code`, and `dupes` in its mild and
  * semantic modes. `list` says whether boundaries are configured. A workspace's
- * score is its fallow group:
- * `--group-by package` for a workspace, `--group-by directory` for a
- * pseudo-workspace, which fallow cannot see as a package.
+ * score is its fallow group: `--group-by package` for a workspace,
+ * `--group-by directory` for a pseudo-workspace, which fallow cannot see as a
+ * package.
  */
 import type { RepositoryHealth, Workspace } from '../measurement.ts';
 
