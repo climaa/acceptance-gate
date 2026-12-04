@@ -82,7 +82,12 @@ apps/
                        tracked files alone and writes `<dir>/discovery.json`
                        (`census:measure --config <dir>/discovery.json --level 1`
                        then measures it running only git and the pinned fallow:
-                       Health and route states, Code and Visual unmeasured);
+                       Health and route states, Code and Visual unmeasured;
+                       `pnpm census:report --data <dir> --verdict <file.md>
+                       --out <file.md>` lays it out around a verdict a person
+                       wrote, priorities by theme and never a score, and the
+                       verdict, its limits and the report live outside this
+                       repository, which refuses either path inside it);
                        the Next app's shell, its home and one page per
                        workspace (port 3510), validating both files at build;
                        deployed to census.carloslima.dev with a sitemap,
