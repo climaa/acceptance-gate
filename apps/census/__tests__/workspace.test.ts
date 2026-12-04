@@ -761,7 +761,7 @@ describe('the inventory', () => {
       links: [
         {
           label: 'Storybook',
-          href: 'https://storybook.carloslima.dev/?path=/docs/atoms-badge--docs',
+          href: 'https://storybook.carloslima.dev/index.html?path=/docs/atoms-badge--docs',
         },
         { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
         {
@@ -783,7 +783,7 @@ describe('the inventory', () => {
     expect(links).toEqual([
       {
         label: 'Storybook',
-        href: 'https://storybook.carloslima.dev/?path=/story/atoms-badge--default',
+        href: 'https://storybook.carloslima.dev/index.html?path=/story/atoms-badge--default',
       },
       { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
       {
@@ -889,7 +889,7 @@ describe('the inventory', () => {
       links: [
         {
           label: 'Storybook',
-          href: 'https://storybook.carloslima.dev/?path=/story/screens-blog-about--default',
+          href: 'https://storybook.carloslima.dev/index.html?path=/story/screens-blog-about--default',
         },
         {
           label: 'set',

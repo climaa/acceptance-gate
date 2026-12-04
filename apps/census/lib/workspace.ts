@@ -27,7 +27,11 @@ import { DIMENSION_LABEL } from './trend.ts';
 
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
-const STORYBOOK = 'https://storybook.carloslima.dev';
+/**
+ * Storybook's app page. `/` answers a 307 to the welcome docs page that drops the
+ * query, so a `?path=` on it never lands: every deep link goes through `index.html`.
+ */
+const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
 const SET_VIEWER = 'https://visual-diff-ui.carloslima.dev/set/baselines';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
@@ -544,8 +548,8 @@ function screenName(ws: Workspace, story: string): string {
  */
 function storybookHref(story: string, docs: string | undefined): string {
   return docs === undefined
-    ? `${STORYBOOK}/?path=/story/${story}`
-    : `${STORYBOOK}/?path=/docs/${docs}`;
+    ? `${STORYBOOK}?path=/story/${story}`
+    : `${STORYBOOK}?path=/docs/${docs}`;
 }
 
 function setHref({ shot, tier }: InventoryItem): string {
