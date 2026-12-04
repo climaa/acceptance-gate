@@ -337,12 +337,19 @@ function workspaceDirs(input: DiscoveryInput): {
   return { source: 'none', dirs: ['.'] };
 }
 
-/** `turbo.json` → turbo, `nx.json` → nx; and where the workspace list is declared. */
+/** `turbo.json` (or `.jsonc`) → turbo, `nx.json` → nx, otherwise none. */
+function monorepoTool(files: readonly string[]): Monorepo['tool'] {
+  if (files.includes('turbo.json') || files.includes('turbo.jsonc')) return 'turbo';
+  if (files.includes('nx.json')) return 'nx';
+  return 'none';
+}
+
+/** The monorepo tool, and where the workspace list is declared. */
 export function monorepoOf(input: DiscoveryInput): Settled<Monorepo> {
-  const has = (file: string) => input.files.includes(file);
-  const tool =
-    has('turbo.json') || has('turbo.jsonc') ? 'turbo' : has('nx.json') ? 'nx' : 'none';
-  return settled({ tool, workspaces: workspaceDirs(input).source });
+  return settled({
+    tool: monorepoTool(input.files),
+    workspaces: workspaceDirs(input).source,
+  });
 }
 
 /** The framework a workspace's dependencies name; the most specific wins (Remix over the Vite it builds with). */
@@ -602,8 +609,8 @@ export function resolveAlias(
 
 function scaffoldAt(input: DiscoveryInput, dir: string): Settled<Scaffold | null> {
   const from = inside(dir, 'components.json');
-  const ui = readObject(input, from)?.aliases;
-  const alias = isObject(ui) ? ui.ui : undefined;
+  const aliases = readObject(input, from)?.aliases;
+  const alias = isObject(aliases) ? aliases.ui : undefined;
   if (typeof alias !== 'string')
     return settled(null, { field: 'scaffolding', why: `${from} has no aliases.ui` });
   const path = resolveAlias(alias, readObject(input, inside(dir, 'tsconfig.json')), dir);
