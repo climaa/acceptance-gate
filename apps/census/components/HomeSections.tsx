@@ -69,12 +69,27 @@ export function MetricsCard({ data }: Of<'metrics'>) {
   );
 }
 
-export function PyramidCard({ data }: Of<'pyramid'>) {
+/** What an integration test is, in the card's one line. */
+const TEST_KINDS_DESCRIPTION =
+  'Unit, integration and end-to-end tests. A test is integration when its file renders a component, starts a process, writes to disk, or opens a server, a database or a browser.';
+
+/**
+ * The home's pyramid counts tests per dimension. On the Code page the same
+ * figure counts them by kind (`kinds`): unit, integration, end to end.
+ */
+export function PyramidCard({
+  data,
+  kinds = false,
+}: Of<'pyramid'> & { kinds?: boolean }) {
   return (
     <SectionCard
       className="census-pyramid"
       title="Testing pyramid"
-      description="Tests per level, one unit each: cases, screenshots, scenarios."
+      description={
+        kinds
+          ? TEST_KINDS_DESCRIPTION
+          : 'Tests per level, one unit each: cases, screenshots, scenarios.'
+      }
     >
       <PyramidFigure bands={data.bands} />
       {data.caption !== undefined && <p className="census-caption">{data.caption}</p>}

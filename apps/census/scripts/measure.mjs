@@ -66,6 +66,7 @@ import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts'
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
+import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { routeStates, routeSummary } from '../lib/collect/routes.ts';
 import {
   appComponents,
@@ -297,6 +298,38 @@ function configOf(ws) {
   return name ? `${ws.path}/${name}` : undefined;
 }
 
+/** A test file's source, or nothing for a file the report names and the tree no longer has. */
+function sourceOf(file) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * A suite's tests as unit and integration tests, from vitest's per-file results
+ * and each file's source (`lib/collect/test-kinds.ts`). `undefined` for a report
+ * that lists no files, so the split is left out rather than written as zeros.
+ */
+function suiteKinds(report) {
+  if (!Array.isArray(report.testResults)) return undefined;
+  return testKinds(
+    report.testResults.map((file) => ({
+      tests: file.assertionResults?.length ?? 0,
+      source: sourceOf(file.name),
+    })),
+  );
+}
+
+/** The repository's split, when every suite that ran could say its own. */
+function vitestKinds(runs) {
+  const kinds = [...runs.values()].map((r) => r.kinds);
+  return kinds.length > 0 && kinds.every((k) => k !== undefined)
+    ? { vitest: sumKinds(kinds) }
+    : {};
+}
+
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
 function runSuite(config, dir) {
   const measured = hasCoverageBlock(readFileSync(join(ROOT, config), 'utf8'));
@@ -324,9 +357,11 @@ function runSuite(config, dir) {
     shared ? ROOT : join(ROOT, dirname(config)),
     { env: { NODE_V8_COVERAGE: CHILDREN } },
   );
+  const report = readJson(join(out, 'tests.json'));
   return {
     measured,
-    tests: readJson(join(out, 'tests.json')).numTotalTests,
+    tests: report.numTotalTests,
+    kinds: suiteKinds(report),
     dir: out,
     config,
   };
@@ -973,6 +1008,7 @@ export function main() {
       unit: [...runs.values()].reduce((sum, r) => sum + r.tests, 0),
       visual: sources.baselines.length,
       acceptance: acceptance.suite,
+      ...vitestKinds(runs),
     },
     health: repositoryHealth(reports),
     workspaces: measured.workspaces,

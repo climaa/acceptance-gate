@@ -15,6 +15,7 @@ import {
   HotspotsCard,
   MetricsCard,
   NotesCard,
+  PyramidCard,
   StatesCard,
   StoriesCard,
   StylingCard,
@@ -77,6 +78,9 @@ export function DimensionScreen({
       </div>
       <CoverageCard data={narrowed.coverage} />
       <MetricsCard data={narrowed.metrics} />
+      {own.has('testPyramid') && o.testPyramid !== null && (
+        <PyramidCard data={o.testPyramid} kinds />
+      )}
       {own.has('stories') && <StoriesCard data={o.stories} />}
       {own.has('states') && <StatesCard data={o.states} refreshable={refreshable} />}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
