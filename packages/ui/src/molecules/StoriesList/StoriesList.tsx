@@ -7,6 +7,8 @@ export interface StoriesWorkspace {
   total: number;
   /** The components without a story, by name. */
   missing: string[];
+  /** Where the missing count leads, such as a list of the workspace's gaps. */
+  href?: string;
 }
 
 export interface StoriesListProps {
@@ -64,7 +66,19 @@ export function StoriesList({ workspaces, className }: StoriesListProps) {
                 hue="chart-2"
                 className="ds-stories-list__meter"
               />
-              <p className="ds-stories-list__figure">{`${ws.missing.length} missing`}</p>
+              <p className="ds-stories-list__figure">
+                {ws.href === undefined ? (
+                  `${ws.missing.length} missing`
+                ) : (
+                  <a
+                    className="ds-stories-list__link"
+                    href={ws.href}
+                    aria-label={`${ws.name}: ${ws.missing.length} missing`}
+                  >
+                    {`${ws.missing.length} missing`}
+                  </a>
+                )}
+              </p>
             </div>
             {ws.missing.length > 0 && (
               <p className="ds-stories-list__missing">{listMissing(ws.missing)}</p>

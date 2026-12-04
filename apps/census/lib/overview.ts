@@ -8,7 +8,7 @@ import type { IcicleNode, IcicleTone } from '@gate/ui';
 
 import { utcDate } from './dates.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
-import { gapRows, type GapRow } from './filter.ts';
+import { gapRows, gapsOfWorkspace, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
   appShare,
@@ -97,7 +97,7 @@ export interface Overview {
   stories: {
     unstoried: number;
     total: number;
-    workspaces: { name: string; total: number; missing: string[] }[];
+    workspaces: { name: string; total: number; missing: string[]; href: string }[];
   };
   states: {
     caption: string;
@@ -337,7 +337,12 @@ function storiesOf(m: Measurement): Overview['stories'] {
     total: share.whole,
     workspaces: componentsOf(m)
       .filter((c) => c.unstoried > 0)
-      .map((c) => ({ name: c.ws.name, total: c.total, missing: missing(c.ws.name) })),
+      .map((c) => ({
+        name: c.ws.name,
+        total: c.total,
+        missing: missing(c.ws.name),
+        href: gapsOfWorkspace(c.ws.name),
+      })),
   };
 }
 

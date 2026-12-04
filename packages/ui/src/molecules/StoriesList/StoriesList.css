@@ -92,3 +92,17 @@
   line-height: var(--leading-normal);
   color: var(--color-danger-text);
 }
+
+/* The count as a link keeps the figure's look at rest: the underline is an
+   interaction state, as .ds-link has it, so the board draws no link of its own. */
+.ds-stories-list__link {
+  color: inherit;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ds-stories-list__link:hover,
+.ds-stories-list__link:focus-visible {
+  text-decoration: underline;
+}

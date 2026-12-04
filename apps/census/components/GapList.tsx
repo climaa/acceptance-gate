@@ -8,6 +8,7 @@ import {
   filterChips,
   filterGaps,
   foldGaps,
+  gapWorkspaceChoice,
   gapWorkspaceOptions,
   pickGaps,
   type GapRow,
@@ -46,6 +47,21 @@ function useAnchoredGap(gaps: readonly GapRow[], reveal: () => void) {
 }
 
 /**
+ * Starts the workspace filter on the workspace the address names (`?workspace=`), the
+ * Stories card's link to a workspace's gaps. Read in the browser: `/` is prerendered
+ * once, unfiltered, so the server never sees the query.
+ */
+function useAddressedWorkspace(choose: (workspace: string) => void) {
+  useEffect(() => {
+    const follow = () => {
+      const named = new URLSearchParams(window.location.search).get('workspace');
+      if (named !== null) choose(named);
+    };
+    follow();
+  }, [choose]);
+}
+
+/**
  * Every open gap, grouped by dimension. The address's filter narrows it and shows as
  * removable chips; the segmented control narrows it to a workspace in the browser.
  * Folded after its first rows until the button below the list shows the rest.
@@ -57,7 +73,7 @@ export function GapList({ gaps, filter }: GapListProps) {
   const [expanded, setExpanded] = useState(false);
   const filtered = filterGaps(gaps, filter);
   const options = gapWorkspaceOptions(filtered);
-  const choice = options?.some((o) => o.value === workspace) ? workspace : ALL_WORKSPACES;
+  const choice = gapWorkspaceChoice(workspace, filtered, options);
   const picked = pickGaps(filtered, choice, options).sort(byDimension);
   const { rows: shown, more } = foldGaps(picked, expanded);
   const chips = filterChips(filter);
@@ -66,14 +82,15 @@ export function GapList({ gaps, filter }: GapListProps) {
     count: picked.filter((g) => g.dimension === d).length,
     rows: shown.filter((g) => g.dimension === d),
   })).filter((group) => group.rows.length > 0);
-  const choose = (value: string) => {
+  const choose = useCallback((value: string) => {
     setWorkspace(value);
     setExpanded(false);
-  };
+  }, []);
   const revealAll = useCallback(() => {
     setWorkspace(ALL_WORKSPACES);
     setExpanded(true);
   }, []);
+  useAddressedWorkspace(choose);
   useAnchoredGap(gaps, revealAll);
 
   return (
