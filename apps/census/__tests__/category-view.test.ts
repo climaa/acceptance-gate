@@ -143,11 +143,12 @@ describe('categoryOverview', () => {
     expect(overview.summary.highlights.map((h) => h.tone)).not.toContain('health');
   });
 
-  it('roots the code-coverage figure at the category', () => {
+  it('roots the code-coverage and complexity figures at the category', () => {
     // Act
-    const { codeCoverage } = categoryOverview(measurement, 'packages');
+    const { codeCoverage, hotspots } = categoryOverview(measurement, 'packages');
 
     // Assert
+    expect(hotspots.complexity.label).toBe('packages');
     expect(codeCoverage.label).toBe('packages');
     expect(codeCoverage.children?.map((child) => child.label)).toEqual([
       '@gate/ui',

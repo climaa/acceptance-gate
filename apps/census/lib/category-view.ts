@@ -184,6 +184,10 @@ export function categoryOverview(
     health: null,
     dead: null,
     styling: null,
+    hotspots: {
+      ...overview.hotspots,
+      complexity: { ...overview.hotspots.complexity, label: category },
+    },
     codeCoverage: coverageFigure(overview.codeCoverage, category),
     exports: {
       ...overview.exports,
