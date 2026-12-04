@@ -17,7 +17,7 @@
  */
 import { boardComplete, boardMissing } from './board-checks.ts';
 import type { FallowReports } from './collect/health.ts';
-import { FEATURE_MAP, type FeatureMap } from './features.ts';
+import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
 
 /** What a component or screen story can lack. */
@@ -82,7 +82,20 @@ const STATES = [
   ['notFound', 'not-found'],
 ] as const;
 
-function visualGaps(ws: Workspace, subjects: VisualSubjects): Draft[] {
+/**
+ * Whether a route's missing state is a gap: always, except a loading state the
+ * map declares the route deliberately without (`FeatureMap.noLoading`).
+ */
+const isRouteGap =
+  (map: Pick<FeatureMap, 'noLoading'>, path: string, route: string) =>
+  ([key]: (typeof STATES)[number]) =>
+    key !== 'loading' || !exemptFromLoading(map, path, route);
+
+function visualGaps(
+  ws: Workspace,
+  subjects: VisualSubjects,
+  map: Pick<FeatureMap, 'noLoading'>,
+): Draft[] {
   const incomplete: Draft[] = subjects.incomplete
     .filter((story) => story.missing.length > 0)
     .map((story) => ({
@@ -100,13 +113,15 @@ function visualGaps(ws: Workspace, subjects: VisualSubjects): Draft[] {
     title: `${ws.name}: ${component} has no story`,
   }));
   const routes: Draft[] = subjects.routes.flatMap((route) =>
-    STATES.filter(([key]) => route[key] === 'none').map(([, state]) => ({
-      dimension: 'visual' as const,
-      kind: 'route-state-missing' as const,
-      subject: `${route.route}:${state}`,
-      idSubject: `${route.route}:${state}`,
-      title: `${ws.name}: ${route.route} has no ${state} state`,
-    })),
+    STATES.filter(([key]) => route[key] === 'none')
+      .filter(isRouteGap(map, ws.path, route.route))
+      .map(([, state]) => ({
+        dimension: 'visual' as const,
+        kind: 'route-state-missing' as const,
+        subject: `${route.route}:${state}`,
+        idSubject: `${route.route}:${state}`,
+        title: `${ws.name}: ${route.route} has no ${state} state`,
+      })),
   );
   return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws)];
 }
@@ -328,6 +343,7 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * Visual → Acceptance → Health. `subjects` is keyed by workspace path; a
  * workspace missing from it has no Visual subjects to judge. `map` says which
  * workspaces are deployed apps: this repository's unless another's is given.
+ * A loading state the map declares a route without on purpose is no gap.
  * `audit` brings the audit kinds, and only when its `level` is set.
  */
 export function deriveGaps(
@@ -342,7 +358,7 @@ export function deriveGaps(
   return workspaces.flatMap((ws) =>
     [
       ...codeGaps(ws),
-      ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS),
+      ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS, map),
       ...acceptanceGaps(ws, deployed, audited),
       ...(audited === undefined ? [] : healthGaps(audited.reports, ws, owner)),
     ].map(({ idSubject, ...draft }) => ({

@@ -7,7 +7,7 @@ import { getAllPosts, getAllTags, tagSlug } from '@/lib/posts';
  * miss with a 404.
  *
  * `/blog/[slug]` and `/tags/[tag]` both stream. Their App Shell — the header,
- * the footer, the segment's `loading.tsx` — goes out before the body renders,
+ * the footer, and for a tag its `loading.tsx` — goes out before the body renders,
  * so the status line is already on the wire by the time `notFound()` runs below
  * it. Next says so in as many words (`file-conventions/loading`, Status Codes):
  * a streamed response is a `200`, the miss is communicated inside the stream,

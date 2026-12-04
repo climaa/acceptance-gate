@@ -2,10 +2,7 @@ import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import AboutLoading from '../app/about/loading';
-import BlogLoading from '../app/blog/loading';
-import ChangelogLoading from '../app/changelog/loading';
-import HomeLoading from '../app/loading';
-import PostLoading from '../app/blog/[slug]/loading';
+import HomeLoading from '../app/(home)/loading';
 import TagLoading from '../app/tags/[tag]/loading';
 
 /**
@@ -35,25 +32,9 @@ const skeletonCount = (html: string) => countByClass(html, 'ds-skeleton');
 
 const cardCount = (html: string) => countByClass(html, 'ds-card');
 
-describe('/blog/[slug]/loading', () => {
-  it('renders a title, a meta line, a tag row and several body lines', () => {
-    const html = render(PostLoading);
-
-    // Title, meta line, three tags, six body lines.
-    expect(skeletonCount(html)).toBe(11);
-  });
-});
-
-describe('/blog/loading and /tags/[tag]/loading', () => {
-  it('renders the same BlogIndexTemplate-shaped skeleton on both routes', () => {
-    const blogHtml = render(BlogLoading);
-    const tagHtml = render(TagLoading);
-
-    expect(blogHtml).toBe(tagHtml);
-  });
-
+describe('/tags/[tag]/loading', () => {
   it('renders a heading block plus three card-shaped skeletons', () => {
-    const html = render(BlogLoading);
+    const html = render(TagLoading);
 
     expect(cardCount(html)).toBe(3);
     // The heading, plus six shapes per card: title, two description lines,
@@ -79,15 +60,5 @@ describe('/about/loading', () => {
 
     // Title plus eight body lines.
     expect(skeletonCount(html)).toBe(9);
-  });
-});
-
-describe('/changelog/loading', () => {
-  it('renders a title, the intro and two release-shaped skeletons', () => {
-    const html = render(ChangelogLoading);
-
-    // Title, three intro lines, then per release: tag, date, heading and four
-    // body lines.
-    expect(skeletonCount(html)).toBe(18);
   });
 });

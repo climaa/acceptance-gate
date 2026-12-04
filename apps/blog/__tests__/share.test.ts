@@ -7,7 +7,7 @@ import { generateMetadata as postMetadata } from '../app/blog/[slug]/page';
 import { metadata as blogMetadata } from '../app/blog/page';
 import { generateMetadata as laterPageMetadata } from '../app/blog/page/[n]/page';
 import { metadata as changelogMetadata } from '../app/changelog/page';
-import { metadata as homeMetadata } from '../app/page';
+import { metadata as homeMetadata } from '../app/(home)/page';
 import sitemap from '../app/sitemap';
 import { generateMetadata as tagMetadata } from '../app/tags/[tag]/page';
 import { getAllPosts } from '../lib/posts';

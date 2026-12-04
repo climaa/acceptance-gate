@@ -9,6 +9,7 @@ import {
   kilo,
   overviewOf,
   signed,
+  statesOf,
 } from '@/lib/overview.ts';
 import { sample } from './sample';
 
@@ -124,6 +125,32 @@ describe('overviewOf the sample: stories and screen states', () => {
       /^\/sc:implement add an own loading\.tsx to apps\/visual-diff-ui for \/, /,
     );
     expect(console_.prompt).toContain('/set/[label] and /set/[label]/shot/[key]:');
+  });
+});
+
+describe('statesOf with routes exempt from loading', () => {
+  it('lists no exempt route and keeps the pies as measured', () => {
+    const { measurement, map } = sample();
+    const blog = statesOf(measurement, map).withoutLoading.find((w) => w.app === 'blog')!;
+    const [exempt, ...rest] = blog.routes;
+    const exempting = { ...map, noLoading: { 'apps/blog': [exempt!] } };
+
+    const states = statesOf(measurement, exempting);
+
+    const row = states.withoutLoading.find((w) => w.app === 'blog')!;
+    expect(row.routes).toEqual(rest);
+    expect(row.prompt).toBe(loadingPrompt('apps/blog', rest));
+    expect(states.pies).toEqual(statesOf(measurement, map).pies);
+  });
+
+  it('drops the row of an app whose every route without loading is exempt', () => {
+    const { measurement, map } = sample();
+    const blog = statesOf(measurement, map).withoutLoading.find((w) => w.app === 'blog')!;
+    const exempting = { ...map, noLoading: { 'apps/blog': [...blog.routes] } };
+
+    const states = statesOf(measurement, exempting);
+
+    expect(states.withoutLoading.map((w) => w.app)).not.toContain('blog');
   });
 });
 

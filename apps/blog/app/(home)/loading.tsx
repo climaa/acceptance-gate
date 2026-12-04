@@ -5,6 +5,8 @@ import { PostCardSkeleton } from '@/lib/loading-skeletons';
  * Mirrors HomeScreen's shape: the hero (title, lead, thesis), then the latest
  * posts under their section heading, one card-shaped placeholder per post the
  * page lists. Prerendered today, so this shows only if `/` goes dynamic.
+ * In the `(home)` group so it wraps `/` alone: at the app's root it wrapped
+ * every route, and hid the posts' content from a reader without JavaScript.
  */
 export default function Loading() {
   return (

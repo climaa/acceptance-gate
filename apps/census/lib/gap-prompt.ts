@@ -21,10 +21,17 @@ export const listed = (names: readonly string[]) =>
 
 /**
  * The prompt one row of "routes without loading" copies, and a single route's
- * `loading` gap: every route it names gets its own loading.tsx.
+ * `loading` gap: every route it names gets its own loading.tsx. A route in
+ * `exempt` has no loading state on purpose (`FeatureMap.noLoading`), so the
+ * prompt never names it.
  */
-export function loadingPrompt(path: string, routes: readonly string[]): string {
-  return `/sc:implement add an own loading.tsx to ${path} for ${listed(routes)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
+export function loadingPrompt(
+  path: string,
+  routes: readonly string[],
+  exempt: readonly string[] = [],
+): string {
+  const named = routes.filter((route) => !exempt.includes(route));
+  return `/sc:implement add an own loading.tsx to ${path} for ${listed(named)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
 }
 
 /** What a gap row carries that its prompt needs. */

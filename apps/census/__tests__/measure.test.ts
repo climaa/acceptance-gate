@@ -39,7 +39,11 @@ const { fake, libs } = vi.hoisted(() => {
       readConfig: vi.fn(
         (
           value: unknown,
-          _checkout: { has: (p: string) => boolean; featureNames: string[] },
+          _checkout: {
+            has: (p: string) => boolean;
+            featureNames: string[];
+            routes: (workspace: string) => readonly string[];
+          },
         ): { config?: unknown; problems?: string[] } => ({ config: value }),
       ),
       validateMeasurement: vi.fn((_m: unknown, _map?: unknown): string[] => []),
@@ -778,6 +782,15 @@ describe('census:measure', () => {
       expect(checkout.featureNames).toEqual(['census', 'smoke']);
       expect(checkout.has('apps/census')).toBe(true);
       expect(checkout.has('apps/nowhere')).toBe(false);
+    });
+
+    it("tells the validator an app's routes, read from its app/ files", async () => {
+      fake.git.listed['apps/census/app'] = ['apps/census/app/page.tsx'];
+      await measure();
+
+      const [, checkout] = libs.readConfig.mock.calls[0]!;
+      expect(checkout.routes('apps/census')).toEqual(['/']);
+      expect(checkout.routes('apps/nowhere')).toEqual([]);
     });
 
     it('compares against the measurement already under --out, and extends its history', async () => {

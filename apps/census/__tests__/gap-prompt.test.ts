@@ -239,6 +239,21 @@ describe('gapPrompt', () => {
   });
 });
 
+describe('loadingPrompt', () => {
+  it('never names a route exempt from a loading state', () => {
+    const prompt = loadingPrompt(
+      'apps/blog',
+      ['/about', '/blog', '/blog/[slug]', '/tags/[tag]'],
+      ['/blog', '/blog/[slug]'],
+    );
+
+    expect(prompt).toMatch(
+      /^\/sc:implement add an own loading\.tsx to apps\/blog for \/about and \/tags\/\[tag\]: /,
+    );
+    expect(prompt).not.toMatch(/ \/blog\b/);
+  });
+});
+
 describe('listed', () => {
   it('joins one, two and three names as prose', () => {
     expect([listed(['/']), listed(['/', '/a']), listed(['/', '/a', '/b'])]).toEqual([

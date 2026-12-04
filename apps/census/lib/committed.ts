@@ -81,8 +81,12 @@ function mapOf(text: string | null | undefined): { map: FeatureMap; problems: st
       ),
     };
   }
-  const { apps, features, localFeatures } = parsed.config;
-  return { map: { apps, features, localFeatures }, problems: [] };
+  const { apps, features, localFeatures, noLoading } = parsed.config;
+  const map = { apps, features, localFeatures };
+  return {
+    map: noLoading === undefined ? map : { ...map, noLoading },
+    problems: [],
+  };
 }
 
 function fail(problems: readonly string[]): never {

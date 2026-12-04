@@ -41,6 +41,7 @@ function checkout(
   return {
     has: (path) => present.has(path),
     featureNames: over.featureNames ?? ['smoke', 'visual-diff-flow'],
+    routes: (path) => (path === 'apps/web' ? ['/', '/blog', '/blog/[slug]'] : []),
   };
 }
 
@@ -158,6 +159,32 @@ describe('readConfig', () => {
 
     expect(problems).toEqual(['localFeatures.0: ghost is not in features']);
   });
+
+  it('accepts routes declared without a loading state', () => {
+    const value = { ...VALID, noLoading: { 'apps/web': ['/blog', '/blog/[slug]'] } };
+
+    const read = readConfig(value, checkout());
+
+    expect(read).toEqual({ config: value });
+  });
+
+  it('refuses noLoading that is not a list of routes per app', () => {
+    const problems = problemsOf({ ...VALID, noLoading: { 'apps/web': '/blog' } });
+
+    expect(problems.map((p) => p.split(':')[0])).toEqual(['noLoading.apps/web']);
+  });
+
+  it('refuses a noLoading app that is not deployed, and a route its app does not have', () => {
+    const problems = problemsOf({
+      ...VALID,
+      noLoading: { 'apps/web': ['/blog', '/pricing'], 'apps/docs': ['/'] },
+    });
+
+    expect(problems).toEqual([
+      'noLoading.apps/web.1: /pricing is not a route of apps/web',
+      'noLoading.apps/docs: apps/docs is not in apps',
+    ]);
+  });
 });
 
 describe('DEFAULT_CONFIG', () => {
@@ -170,6 +197,9 @@ describe('DEFAULT_CONFIG', () => {
       apps: APP_WORKSPACES,
       features: FEATURE_APPS,
       localFeatures: [...LOCAL_FEATURES],
+      noLoading: {
+        'apps/blog': ['/blog', '/blog/[slug]', '/blog/page/[n]', '/changelog'],
+      },
     });
   });
 });
