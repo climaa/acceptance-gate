@@ -6,7 +6,7 @@
 import { execSync, spawn, spawnSync, type ExecSyncOptions } from 'node:child_process';
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import { withoutAmbientGit } from '../scripts/gate/git-env.mjs';
-import { BASE_BRANCH } from './sandcastle-config.mts';
+import { BASE_BRANCH, GATED_PUSH } from './sandcastle-config.mts';
 import { type Dirtiness, worktreeReapBlocker } from './sandcastle-worktree-safety.mts';
 import {
   parseBranchList,
@@ -388,9 +388,9 @@ function commentAndLabel(
 // is printed last, without holding a whole turbo log in memory.
 const PUSH_OUTPUT_KEEP = 200_000;
 
-// Push `branch` to origin from the host. The pre-push gate runs here, so its
-// output is echoed live for the operator AND kept, because a failure is held
-// with a comment that names the checks the gate printed (sandcastle-push-hold.mts).
+// Push `branch` to origin from the host. The gate runs here, so its output is
+// echoed live for the operator AND kept, because a failure is held with a
+// comment that names the checks the gate printed (sandcastle-push-hold.mts).
 // Never rejects: a push that cannot even start is a failed push.
 export function pushBranch(branch: string): Promise<PushResult> {
   return new Promise((resolve) => {
@@ -399,7 +399,7 @@ export function pushBranch(branch: string): Promise<PushResult> {
       sink.write(chunk);
       output = (output + chunk.toString()).slice(-PUSH_OUTPUT_KEEP);
     };
-    const child = spawn('git', ['push', 'origin', branch], {
+    const child = spawn(process.execPath, [GATED_PUSH, 'origin', branch], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     child.stdout.on('data', (chunk: Buffer) => keep(chunk, process.stdout));

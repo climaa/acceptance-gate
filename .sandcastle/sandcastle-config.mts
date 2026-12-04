@@ -103,3 +103,13 @@ export const MAX_ITERATIONS = 10;
 // choice of mount is visible next to the sandbox it configures. A single
 // undifferentiated `hooks` const here is what previously ran
 // `CI=true pnpm install` against the head-mounted HOST checkout.
+
+// `pnpm push`, as the host's two pushes run it: the gate first, then `git push`,
+// whose hook finds the receipt. A bare `git push` holds its connection open
+// while the hook's gate waits for the machine's lock, and over SSH GitHub closes
+// it after six idle minutes: a green gate, nothing pushed, and an issue held for
+// no fault of its branch (Issue #721). An HTTPS origin, like this repository's,
+// survives the wait; the children seeded from here push over SSH.
+export const GATED_PUSH = fileURLToPath(
+  new URL('../scripts/gate/push.mjs', import.meta.url),
+);

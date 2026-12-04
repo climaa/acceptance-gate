@@ -28,7 +28,7 @@ lint · typecheck · build · test · format · health · boards · sandcastle �
 One gate runs per machine, across checkouts: a second `pnpm gate`, in this
 checkout or another, waits for the first and says once whose turn it is
 (`pnpm gate --no-wait` refuses instead), because two at once share e2e ports
-and time out each other's suites. The gate is a hook, so a push with `--no-verify` skips it. `pr.yml` runs the
+and time out each other's suites. The gate is a hook, so a push with `--no-verify` skips it. `pnpm push` runs the same gate before git opens its connection and then pushes: inside the hook, a gate that waits minutes for its turn leaves an SSH connection idle until GitHub closes it, and a green gate then pushes nothing. `pr.yml` runs the
 same nine checks on GitHub for every pull request, and `main` requires its `gate`
 job, which aggregates them, so a red run there blocks the merge. `visual-diff` is not in the
 list above: it needs Docker and several minutes, so it runs as
