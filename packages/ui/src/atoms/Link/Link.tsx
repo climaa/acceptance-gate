@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 
 export type LinkTone = 'default' | 'muted';
@@ -44,10 +45,7 @@ export function Link<E extends ElementType = 'a'>({
   const Tag: ElementType = as ?? 'a';
 
   return (
-    <Tag
-      className={['ds-link', `ds-link--${tone}`, className].filter(Boolean).join(' ')}
-      {...rest}
-    >
+    <Tag className={clsx('ds-link', `ds-link--${tone}`, className)} {...rest}>
       {children}
     </Tag>
   );

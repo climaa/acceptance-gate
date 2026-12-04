@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { IconButton, ThemeToggle } from '../../atoms';
 import { Breadcrumb, type BreadcrumbItem } from '../../molecules';
 
@@ -68,7 +69,7 @@ export function TopBar({
   className,
 }: TopBarProps) {
   return (
-    <header className={['ds-topbar', className].filter(Boolean).join(' ')}>
+    <header className={clsx('ds-topbar', className)}>
       {onMenuClick && (
         <IconButton
           label="Open navigation"

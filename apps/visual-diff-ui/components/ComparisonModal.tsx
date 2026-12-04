@@ -5,6 +5,7 @@
    already `immutable`. A viewer whose whole purpose is one-pixel differences
    cannot show a re-encoded copy of the evidence. */
 
+import { clsx } from 'clsx';
 import NextLink from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, Link, SegmentedControl, Stack, Text } from '@gate/ui';
@@ -122,9 +123,10 @@ function Marks({
         <div
           // Marks carry no identity of their own, and the list is redrawn whole.
           key={index}
-          className={['vd-compare__mark', mark.emphasis && 'vd-compare__mark--emphasis']
-            .filter(Boolean)
-            .join(' ')}
+          className={clsx(
+            'vd-compare__mark',
+            mark.emphasis && 'vd-compare__mark--emphasis',
+          )}
           style={{
             left: share(mark.x, width),
             top: share(mark.y, height),
@@ -147,9 +149,7 @@ function Shot({ kind, shots, variant, actual = false, marks = [] }: ShotProps) {
 
   const image = (
     <img
-      className={['vd-compare__shot', actual && 'vd-compare__shot--actual']
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx('vd-compare__shot', actual && 'vd-compare__shot--actual')}
       src={src}
       alt={kind}
     />
@@ -160,11 +160,7 @@ function Shot({ kind, shots, variant, actual = false, marks = [] }: ShotProps) {
   if (kind !== 'candidate' || marks.length === 0 || !width || !height) return image;
 
   return (
-    <div
-      className={['vd-compare__marked', actual && 'vd-compare__marked--actual']
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <div className={clsx('vd-compare__marked', actual && 'vd-compare__marked--actual')}>
       {image}
       <Marks marks={marks} width={width} height={height} />
     </div>

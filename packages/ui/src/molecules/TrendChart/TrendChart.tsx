@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { Badge } from '../../atoms/Badge/Badge';
@@ -204,7 +205,7 @@ export function TrendChart({
   );
 
   return (
-    <section className={['ds-trend-chart', className].filter(Boolean).join(' ')}>
+    <section className={clsx('ds-trend-chart', className)}>
       <header className="ds-trend-chart__head">
         <div className="ds-trend-chart__heading">
           <p className="ds-trend-chart__title">{title}</p>

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 
 type Space = 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16;
@@ -26,7 +27,7 @@ export function Stack({
 }: StackProps) {
   return (
     <Tag
-      className={['ds-stack', className].filter(Boolean).join(' ')}
+      className={clsx('ds-stack', className)}
       style={{
         flexDirection: direction,
         gap: `var(--space-${gap})`,

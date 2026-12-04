@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { HTMLAttributes, ReactNode } from 'react';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -17,14 +18,12 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={[
+      className={clsx(
         'ds-card',
         padded && 'ds-card--padded',
         interactive && 'ds-card--interactive',
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
       {...rest}
     >
       {children}
@@ -39,11 +38,7 @@ export function CardHeader({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={['ds-card__header', className].filter(Boolean).join(' ')}>
-      {children}
-    </div>
-  );
+  return <div className={clsx('ds-card__header', className)}>{children}</div>;
 }
 
 export function CardTitle({
@@ -53,9 +48,5 @@ export function CardTitle({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <h3 className={['ds-card__title', className].filter(Boolean).join(' ')}>
-      {children}
-    </h3>
-  );
+  return <h3 className={clsx('ds-card__title', className)}>{children}</h3>;
 }

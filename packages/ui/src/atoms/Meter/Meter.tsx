@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export type MeterHue = 'chart' | 'chart-2' | 'chart-3' | 'chart-4';
 
 export interface MeterProps {
@@ -22,7 +24,7 @@ const clampPercent = (n: number) => (Number.isNaN(n) ? 0 : Math.min(100, Math.ma
  */
 export function Meter({ label, value, hue = 'chart', floor, className }: MeterProps) {
   const classes = (state?: string) =>
-    ['ds-meter', `ds-meter--${hue}`, state, className].filter(Boolean).join(' ');
+    clsx('ds-meter', `ds-meter--${hue}`, state, className);
 
   if (value === null) {
     return (

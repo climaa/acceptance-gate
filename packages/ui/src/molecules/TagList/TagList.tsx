@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ElementType } from 'react';
 
 import { Stack } from '../../atoms/Stack/Stack';
@@ -38,7 +39,7 @@ export function TagList({ tags, hrefFor = defaultHrefFor, as, className }: TagLi
       direction="row"
       gap={2}
       wrap
-      className={['ds-tag-list', className].filter(Boolean).join(' ')}
+      className={clsx('ds-tag-list', className)}
     >
       {tags.map((tag) => (
         <li key={tag}>

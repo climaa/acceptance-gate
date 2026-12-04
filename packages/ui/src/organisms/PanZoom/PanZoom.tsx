@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -200,9 +201,10 @@ function MarksOverlay({ marks, image, offset, scale }: MarksOverlayProps) {
         <div
           // Marks carry no identity of their own, and the list is redrawn whole.
           key={index}
-          className={['ds-panzoom__mark', mark.emphasis && 'ds-panzoom__mark--emphasis']
-            .filter(Boolean)
-            .join(' ')}
+          className={clsx(
+            'ds-panzoom__mark',
+            mark.emphasis && 'ds-panzoom__mark--emphasis',
+          )}
           style={{
             left: `${mark.x * scale}px`,
             top: `${mark.y * scale}px`,
@@ -686,7 +688,7 @@ export function PanZoom({
   const shown = shownCrop(cropDraft.draft, crop, offset, controls.scale);
 
   return (
-    <div className={['ds-panzoom', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-panzoom', className)}>
       <div className="ds-panzoom__bar">
         {lead}
         <ZoomControls

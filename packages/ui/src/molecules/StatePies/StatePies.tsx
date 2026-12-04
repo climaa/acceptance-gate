@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 /** Where a route's boundary comes from: its own file, a parent's, or nowhere. */
 export type BoundarySource = 'own' | 'inherited' | 'none';
 
@@ -84,14 +86,12 @@ function StatePie({ state }: { state: RouteState }) {
         {SOURCES.map((source) => (
           <li
             key={source}
-            className={[
+            className={clsx(
               'ds-state-pies__count',
               source === 'none' &&
                 count(state.none) > 0 &&
                 'ds-state-pies__count--missing',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            )}
           >
             {`${count(state[source])} ${source}`}
           </li>
@@ -129,7 +129,7 @@ function StateLegend() {
  */
 export function StatePies({ states, className }: StatePiesProps) {
   return (
-    <div className={['ds-state-pies', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-state-pies', className)}>
       <ul className="ds-state-pies__states">
         {states.map((state) => (
           <StatePie key={state.name} state={state} />

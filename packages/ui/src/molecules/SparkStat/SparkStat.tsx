@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
 
 import { Badge } from '../../atoms/Badge/Badge';
@@ -83,7 +84,7 @@ export function SparkStat({
   const end = points.at(-1);
 
   return (
-    <div className={['ds-spark-stat', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-spark-stat', className)}>
       <span className="ds-spark-stat__label">{label}</span>
       <p className="ds-spark-stat__value">{value}</p>
       {delta !== undefined && (

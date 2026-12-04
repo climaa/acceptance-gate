@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { isValidElement, type ReactNode } from 'react';
 
 export interface TableColumn {
@@ -75,13 +76,11 @@ const isTitled = (cell: TableCell): cell is TitledCell =>
 /** `ds-table__cell` plus whatever the column asks for. A header cell takes the same
  *  modifiers as the body cells under it, so the column reads as one. */
 const cellClass = (column: TableColumn | undefined) =>
-  [
+  clsx(
     'ds-table__cell',
     column?.numeric ? 'ds-table__cell--numeric' : undefined,
     column?.truncate ? 'ds-table__cell--truncate' : undefined,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  );
 
 /**
  * The design system's generic data table: a header row, ruled rows, numeric and
@@ -101,11 +100,7 @@ const cellClass = (column: TableColumn | undefined) =>
  */
 export function Table({ label, columns, rows, className }: TableProps) {
   return (
-    <table
-      role="table"
-      aria-label={label}
-      className={['ds-table', className].filter(Boolean).join(' ')}
-    >
+    <table role="table" aria-label={label} className={clsx('ds-table', className)}>
       {/* Only when a column asked for a width: an all-`<col>`-no-width colgroup
           would be markup that changes nothing. `<col>` carries no ARIA role and
           renders no box, so it is invisible to both the accessibility tree and

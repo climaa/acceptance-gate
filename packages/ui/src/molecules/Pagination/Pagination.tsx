@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ElementType } from 'react';
 
 import { IconButton } from '../../atoms/IconButton/IconButton';
@@ -130,10 +131,7 @@ export function Pagination({
   }
 
   return (
-    <nav
-      aria-label={label}
-      className={['ds-pagination', className].filter(Boolean).join(' ')}
-    >
+    <nav aria-label={label} className={clsx('ds-pagination', className)}>
       <Stack
         as="ul"
         direction="row"

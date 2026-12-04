@@ -37,6 +37,7 @@ findings, never from ambition.
   to. Verify `exports`/existing scripts first.
 - **No component hardcodes a visual value.** Everything resolves through a custom
   property in `packages/ui/src/tokens.css`; dark mode remaps semantic roles only.
+- **Class names are built with `clsx`** — `clsx('ds-x', cond && 'ds-x--on', className)`, never a ternary between two strings or `filter(Boolean).join(' ')`.
 - **A new story ships with its tile.** Every story the differ captures is drawn on its
   tier board (`designs/<stem>.pen`, one file per board), one tile per variant, named by its variant
   key (`designs/STANDARD.md`). `pnpm turbo run boards:check` fails on a story with no tile,

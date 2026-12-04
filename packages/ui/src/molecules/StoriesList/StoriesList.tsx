@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { Meter } from '../../atoms/Meter/Meter';
 import { Text } from '../../atoms/Text/Text';
 
@@ -48,7 +49,7 @@ export function StoriesList({ workspaces, className }: StoriesListProps) {
   const totals = storiesTotals(workspaces);
 
   return (
-    <div className={['ds-stories-list', className].filter(Boolean).join(' ')}>
+    <div className={clsx('ds-stories-list', className)}>
       <p className="ds-stories-list__headline">
         <span className="ds-stories-list__count">{totals.missing}</span>
         <span>{`of ${totals.total} components have no story`}</span>

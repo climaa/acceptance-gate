@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { type ReactNode, useState } from 'react';
 import {
   IconButton,
@@ -157,12 +158,10 @@ export function DesignStage({
   return (
     <>
       <div
-        className={[
+        className={clsx(
           'vd-compare__stage vd-compare__stage--design',
           tools?.overlay && 'vd-compare__stage--overlay',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        )}
       >
         {tools?.overlay ?? (
           <div className="vd-compare__design" data-split={split}>

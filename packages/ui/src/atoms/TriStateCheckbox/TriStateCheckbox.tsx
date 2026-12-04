@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { useEffect, useRef } from 'react';
 
 export interface TriStateCheckboxProps {
@@ -48,7 +49,7 @@ export function TriStateCheckbox({
   }, [indeterminate]);
 
   return (
-    <label className={['ds-tristate-checkbox', className].filter(Boolean).join(' ')}>
+    <label className={clsx('ds-tristate-checkbox', className)}>
       <input
         ref={inputRef}
         type="checkbox"

@@ -1,3 +1,5 @@
+import { clsx } from 'clsx';
+
 export interface SpinnerProps {
   className?: string;
 }
@@ -22,10 +24,5 @@ export interface SpinnerProps {
  * for `Skeleton` — an atom cannot know the bounds of the region it stands in.
  */
 export function Spinner({ className }: SpinnerProps) {
-  return (
-    <span
-      className={['ds-spinner', className].filter(Boolean).join(' ')}
-      aria-hidden="true"
-    />
-  );
+  return <span className={clsx('ds-spinner', className)} aria-hidden="true" />;
 }

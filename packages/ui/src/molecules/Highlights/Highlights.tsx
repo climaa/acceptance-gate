@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { type ReactNode, useId } from 'react';
 
 import { Badge } from '../../atoms/Badge/Badge';
@@ -58,9 +59,11 @@ export function Highlights({
   const listId = useId();
   return (
     <section
-      className={['ds-highlights', collapsed && 'ds-highlights--collapsed', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={clsx(
+        'ds-highlights',
+        collapsed && 'ds-highlights--collapsed',
+        className,
+      )}
     >
       <div className="ds-highlights__head">
         <header className="ds-highlights__heading">

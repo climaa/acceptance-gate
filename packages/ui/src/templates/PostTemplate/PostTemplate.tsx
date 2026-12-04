@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ElementType, ReactNode } from 'react';
 
 import { Prose, Stack, Text } from '../../atoms';
@@ -49,11 +50,7 @@ export function PostTemplate({
   className,
 }: PostTemplateProps) {
   return (
-    <Stack
-      as="article"
-      gap={8}
-      className={['ds-post-template', className].filter(Boolean).join(' ')}
-    >
+    <Stack as="article" gap={8} className={clsx('ds-post-template', className)}>
       <Stack as="header" gap={3}>
         <Text variant="heading-1" className="ds-post-template__title">
           {title}

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import type { ElementType } from 'react';
 
 import { Link } from '../../atoms/Link/Link';
@@ -65,7 +66,7 @@ export function PostCard({
   className,
 }: PostCardProps) {
   return (
-    <Card interactive className={['ds-post-card', className].filter(Boolean).join(' ')}>
+    <Card interactive className={clsx('ds-post-card', className)}>
       <Stack gap={2}>
         <Heading className="ds-post-card__title">
           <Link as={as} href={href} className="ds-post-card__link">
