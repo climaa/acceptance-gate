@@ -1,0 +1,43 @@
+import type { Metadata } from 'next';
+import NextLink from 'next/link';
+
+import { EmptyState, Link } from '@gate/ui';
+
+/**
+ * What every miss in census renders: an address no route matches, and the
+ * `notFound()` a workspace or a dimension page calls for a name it does not
+ * know. It sits inside the frame the root layout draws, like every page, and
+ * says the one thing to do next. The empty home's shape, since both are a page
+ * with nothing measured to show.
+ */
+
+export const NOT_FOUND_TITLE = 'Nothing at this address';
+export const NOT_FOUND_NOTE =
+  'No workspace or dimension of this census lives here. It may have been renamed since the link was made.';
+export const NOT_FOUND_ACTION = 'Back to the overview';
+
+export const metadata: Metadata = { title: NOT_FOUND_TITLE };
+
+export default function NotFound() {
+  return (
+    <main className="census-main">
+      <div className="census-intro">
+        <h1 className="census-title">Census</h1>
+      </div>
+      <EmptyState
+        className="census-empty"
+        message={
+          <>
+            <span className="census-empty__title">{NOT_FOUND_TITLE}</span>
+            <span className="census-empty__body">{NOT_FOUND_NOTE}</span>
+          </>
+        }
+        action={
+          <Link as={NextLink} href="/">
+            {NOT_FOUND_ACTION}
+          </Link>
+        }
+      />
+    </main>
+  );
+}
