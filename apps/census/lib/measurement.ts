@@ -108,6 +108,10 @@ const inventoryItem = z.object({
   tiled: z.boolean(),
   board: z.string().min(1).optional(),
   baselined: z.boolean(),
+  /** The Storybook docs entry id (`<component id>--docs`), when the built index has one. */
+  docs: z.string().min(1).optional(),
+  /** The variant key of one baselined screenshot of `story`, desktop and light first. */
+  shot: z.string().min(1).optional(),
 });
 
 const codeValue = z.discriminatedUnion('state', [

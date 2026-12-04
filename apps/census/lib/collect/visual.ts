@@ -40,22 +40,58 @@ const ROUTE_FILE =
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** A built Storybook `index.json`'s entries of one type. */
+function indexEntries(index: unknown, type: 'story' | 'docs') {
+  const entries = isRecord(index) ? index.entries : undefined;
+  if (!isRecord(entries)) throw new Error('Not a Storybook index: no `entries` object');
+  return Object.values(entries)
+    .filter(isRecord)
+    .filter((entry) => entry.type === type);
+}
+
 /**
  * Every story in a built Storybook's `index.json`, docs pages left out.
  * `storybookDir` is the workspace that built it, repo-relative.
  */
 export function indexStories(index: unknown, storybookDir = STORYBOOK_DIR): Story[] {
-  const entries = isRecord(index) ? index.entries : undefined;
-  if (!isRecord(entries)) throw new Error('Not a Storybook index: no `entries` object');
-  return Object.values(entries)
-    .filter(isRecord)
-    .filter((entry) => entry.type === 'story')
-    .map((entry) => ({
-      id: String(entry.id),
-      file: posix.normalize(posix.join(storybookDir, String(entry.importPath))),
-      skipped: Array.isArray(entry.tags) && entry.tags.includes(SKIP_TAG),
-    }));
+  return indexEntries(index, 'story').map((entry) => ({
+    id: String(entry.id),
+    file: posix.normalize(posix.join(storybookDir, String(entry.importPath))),
+    skipped: Array.isArray(entry.tags) && entry.tags.includes(SKIP_TAG),
+  }));
 }
+
+/** The docs page ids (`<component id>--docs`) in a built Storybook's `index.json`. */
+export function indexDocs(index: unknown): Set<string> {
+  return new Set(indexEntries(index, 'docs').map((entry) => String(entry.id)));
+}
+
+/**
+ * Story id → the variant key of one of its baselined screenshots, from the
+ * baseline file names (file name = variant key): desktop and light when there is
+ * one, else the first in sorted order.
+ */
+export function shotsOf(files: Iterable<string>): Map<string, string> {
+  const keys = [...files].map((file) => file.replace(/\.png$/, '')).sort();
+  const preferred = (key: string) => {
+    const [, viewport, theme] = key.split('__');
+    return viewport === 'desktop' && theme === 'light';
+  };
+  const shots = new Map<string, string>();
+  for (const key of [...keys.filter(preferred), ...keys]) {
+    const story = key.split('__').at(-1) ?? key;
+    if (!shots.has(story)) shots.set(story, key);
+  }
+  return shots;
+}
+
+/** What an inventory row's links open: the docs pages and each story's shot. */
+export interface Links {
+  docs: ReadonlySet<string>;
+  shots: ReadonlyMap<string, string>;
+}
+
+const NO_LINKS: Links = { docs: new Set(), shots: new Map() };
 
 /** The story ids in a list of variant keys or baseline file names. */
 export function storyIdsOf(keys: Iterable<string>): Set<string> {
@@ -128,13 +164,28 @@ function folderStories(
 /** Story id → the stem of the design board its tile is on. */
 export type Boards = ReadonlyMap<string, string>;
 
-/** One inventory row: the story its links open, and the board when every story is tiled. */
+/** The docs page and the shot a row's links open, each only when it exists. */
+function linksOf(story: string | undefined, links: Links) {
+  if (story === undefined) return {};
+  const docs = `${story.split('--')[0]}--docs`;
+  const shot = links.shots.get(story);
+  return {
+    ...(links.docs.has(docs) ? { docs } : {}),
+    ...(shot === undefined ? {} : { shot }),
+  };
+}
+
+/**
+ * One inventory row: the story its links open, the board when every story is
+ * tiled, and the story's docs page and shot when they exist.
+ */
 function inventoryItem(
   name: string,
   tier: string,
   stories: readonly Story[],
   judged: { tiled: boolean; baselined: boolean },
   boards: Boards,
+  links: Links,
 ): InventoryItem {
   const story = stories[0]?.id;
   const board = story === undefined || !judged.tiled ? undefined : boards.get(story);
@@ -145,6 +196,7 @@ function inventoryItem(
     tiled: judged.tiled,
     ...(board === undefined ? {} : { board }),
     baselined: judged.baselined,
+    ...linksOf(story, links),
   };
 }
 
@@ -159,6 +211,7 @@ export function uiVisual(
   baselined: ReadonlySet<string>,
   imports: ReadonlyMap<string, ReadonlySet<string>>,
   boards: Boards = new Map(),
+  links: Links = NO_LINKS,
 ) {
   const folders = [
     ...new Set(
@@ -177,7 +230,7 @@ export function uiVisual(
     return {
       name,
       ...verdict,
-      item: inventoryItem(name, folder.split('/')[3] ?? '', own, verdict, boards),
+      item: inventoryItem(name, folder.split('/')[3] ?? '', own, verdict, boards, links),
     };
   });
   const value: Workspace['dimensions']['visual'] = {
@@ -337,6 +390,8 @@ interface AppInputs {
   tiled: ReadonlySet<string>;
   baselined: ReadonlySet<string>;
   boards?: Boards;
+  /** The docs pages and shots the inventory's links open. */
+  links?: Links;
   routes?: NonNullable<
     Extract<Workspace['dimensions']['visual'], { state: 'measured' }>['routes']
   >;
@@ -390,6 +445,7 @@ export function appVisual(appPath: string, inputs: AppInputs) {
         [s],
         judge([s], tiled, baselined),
         inputs.boards ?? new Map(),
+        inputs.links ?? NO_LINKS,
       ),
     ),
   };

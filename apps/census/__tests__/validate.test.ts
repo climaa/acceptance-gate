@@ -40,6 +40,35 @@ describe('validateMeasurement', () => {
     ]);
   });
 
+  it('accepts an inventory item with and without the docs page and shot it opens', () => {
+    const measurement = fixture('measurement');
+    const bare = { name: 'Badge', tier: 'atoms', tiled: false, baselined: false };
+    measurement.workspaces[0].dimensions.visual.inventory = [
+      bare,
+      {
+        ...bare,
+        story: 'atoms-badge--neutral',
+        docs: 'atoms-badge--docs',
+        shot: 'atoms__desktop__light__atoms-badge--neutral',
+      },
+    ];
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([]);
+  });
+
+  it('refuses an inventory item whose shot is empty', () => {
+    const measurement = fixture('measurement');
+    measurement.workspaces[0].dimensions.visual.inventory = [
+      { name: 'Badge', tier: 'atoms', tiled: false, baselined: false, shot: '' },
+    ];
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([expect.stringMatching(/inventory\.0\.shot: /)]);
+  });
+
   it('refuses a level outside 1 to 4', () => {
     const measurement = { ...fixture('level-1/measurement'), level: 5 };
 

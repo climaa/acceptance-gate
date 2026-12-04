@@ -71,7 +71,9 @@ import {
   appComponents,
   appModules,
   appVisual,
+  indexDocs,
   indexStories,
+  shotsOf,
   storyIdsOf,
   storyImports,
   storyParts,
@@ -488,11 +490,12 @@ function storybookStories() {
     `--filter=${readJson(join(ROOT, CONFIG.storybook, 'package.json')).name}`,
     '--output-logs=errors-only',
   ]);
-  return indexStories(
-    readJson(join(ROOT, CONFIG.storybook, 'storybook-static', 'index.json')),
-    CONFIG.storybook,
-  );
+  return indexStories(storybookIndex(), CONFIG.storybook);
 }
+
+/** The built Storybook's `index.json`. */
+const storybookIndex = () =>
+  readJson(join(ROOT, CONFIG.storybook, 'storybook-static', 'index.json'));
 
 function visualSources() {
   const tileMaps = tracked('designs/exports/*.tiles.json').map((file) => ({
@@ -515,11 +518,13 @@ function visualSources() {
       storyImports(file, readFileSync(join(ROOT, file), 'utf8')),
     ]),
   );
+  const names = baselines.map((f) => f.split('/').at(-1));
   return {
     tiled: storyIdsOf(tileKeys),
     boards,
-    baselined: storyIdsOf(baselines.map((f) => f.split('/').at(-1))),
+    baselined: storyIdsOf(names),
     baselines,
+    links: { docs: indexDocs(storybookIndex()), shots: shotsOf(names) },
     imports,
   };
 }
@@ -676,6 +681,7 @@ function visualDimension(ws, stories, sources) {
       sources.baselined,
       sources.imports,
       sources.boards,
+      sources.links,
     );
     return {
       value: ui.value,
@@ -717,6 +723,7 @@ function visualDimension(ws, stories, sources) {
     stories,
     tiled: sources.tiled,
     boards: sources.boards,
+    links: sources.links,
     baselined: sources.baselined,
     ...(routes.length === 0 ? {} : { routes: routeSummary(routes) }),
   });
@@ -909,6 +916,7 @@ const NO_SOURCES = {
   boards: new Map(),
   baselined: new Set(),
   baselines: [],
+  links: { docs: new Set(), shots: new Map() },
   imports: new Map(),
 };
 

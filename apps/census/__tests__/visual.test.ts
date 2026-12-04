@@ -4,7 +4,9 @@ import {
   appComponents,
   appModules,
   appVisual,
+  indexDocs,
   indexStories,
+  shotsOf,
   storyIdsOf,
   storyImports,
   storyParts,
@@ -56,6 +58,51 @@ describe('indexStories', () => {
 
   it('refuses a file that is not a Storybook index', () => {
     expect(() => indexStories({ entries: 'none' })).toThrow(/index/);
+  });
+});
+
+describe('indexDocs', () => {
+  it('keeps the docs entry ids, and no story', () => {
+    const docs = indexDocs(INDEX);
+
+    expect([...docs]).toEqual(['atoms-badge--docs']);
+  });
+
+  it('refuses a file that is not a Storybook index', () => {
+    expect(() => indexDocs(null)).toThrow(/index/);
+  });
+});
+
+describe('shotsOf', () => {
+  it('picks the desktop light screenshot of each story', () => {
+    const shots = shotsOf([
+      'atoms__mobile__dark__atoms-badge--neutral.png',
+      'atoms__desktop__dark__atoms-badge--neutral.png',
+      'atoms__desktop__light__atoms-badge--neutral.png',
+    ]);
+
+    expect(shots).toEqual(
+      new Map([['atoms-badge--neutral', 'atoms__desktop__light__atoms-badge--neutral']]),
+    );
+  });
+
+  it('falls back to the first other baselined variant in sorted order', () => {
+    const shots = shotsOf([
+      'atoms__mobile__light__atoms-badge--neutral.png',
+      'atoms__desktop__dark__atoms-badge--neutral.png',
+    ]);
+
+    expect(shots.get('atoms-badge--neutral')).toBe(
+      'atoms__desktop__dark__atoms-badge--neutral',
+    );
+  });
+
+  it('names a screen story by its screens key', () => {
+    const shots = shotsOf(['screens__desktop__light__screens-blog-home--latest.png']);
+
+    expect(shots.get('screens-blog-home--latest')).toBe(
+      'screens__desktop__light__screens-blog-home--latest',
+    );
   });
 });
 
@@ -175,6 +222,60 @@ describe('uiVisual', () => {
       },
       { name: 'Shell', tier: 'organisms', tiled: false, baselined: false },
     ]);
+  });
+});
+
+describe('uiVisual docs and shot', () => {
+  const files = [
+    'packages/ui/src/atoms/Badge/Badge.tsx',
+    'packages/ui/src/molecules/Card/Card.tsx',
+  ];
+
+  it("records the component's docs page and its desktop light shot", () => {
+    const baselines = ['atoms__desktop__light__atoms-badge--neutral.png'];
+    const links = { docs: indexDocs(INDEX), shots: shotsOf(baselines) };
+
+    const visual = uiVisual(
+      files,
+      [badge],
+      new Set(),
+      storyIdsOf(baselines),
+      new Map(),
+      new Map(),
+      links,
+    );
+
+    expect(visual.value.state === 'measured' && visual.value.inventory?.[0]).toEqual({
+      name: 'Badge',
+      tier: 'atoms',
+      story: 'atoms-badge--neutral',
+      tiled: false,
+      baselined: true,
+      docs: 'atoms-badge--docs',
+      shot: 'atoms__desktop__light__atoms-badge--neutral',
+    });
+  });
+
+  it('records neither when the index has no docs page and the story no baseline', () => {
+    const links = { docs: indexDocs(INDEX), shots: shotsOf([]) };
+
+    const visual = uiVisual(
+      files,
+      [card],
+      new Set(),
+      new Set(),
+      new Map(),
+      new Map(),
+      links,
+    );
+
+    expect(visual.value.state === 'measured' && visual.value.inventory?.[1]).toEqual({
+      name: 'Card',
+      tier: 'molecules',
+      story: 'molecules-card--default',
+      tiled: false,
+      baselined: false,
+    });
   });
 });
 
@@ -313,6 +414,48 @@ describe('appVisual', () => {
         baselined: false,
       },
     ]);
+  });
+
+  it("records a screen's shot by its screens key, and no docs page it lacks", () => {
+    const baselines = [
+      'screens__mobile__light__screens-blog-home--latest.png',
+      'screens__desktop__light__screens-blog-home--latest.png',
+    ];
+
+    const visual = appVisual('apps/blog', {
+      components,
+      imports,
+      stories: [screen],
+      tiled: new Set(),
+      baselined: storyIdsOf(baselines),
+      links: { docs: indexDocs(INDEX), shots: shotsOf(baselines) },
+    });
+
+    expect(visual.value.state === 'measured' && visual.value.inventory).toEqual([
+      {
+        name: 'screens-blog-home--latest',
+        tier: 'screens',
+        story: 'screens-blog-home--latest',
+        tiled: false,
+        baselined: true,
+        shot: 'screens__desktop__light__screens-blog-home--latest',
+      },
+    ]);
+  });
+
+  it('records the docs page of a screen whose index has one', () => {
+    const visual = appVisual('apps/blog', {
+      components,
+      imports,
+      stories: [screen],
+      tiled: new Set(),
+      baselined: new Set(),
+      links: { docs: new Set(['screens-blog-home--docs']), shots: new Map() },
+    });
+
+    expect(visual.value.state === 'measured' && visual.value.inventory?.[0]?.docs).toBe(
+      'screens-blog-home--docs',
+    );
   });
 
   it('names each app component no story imports', () => {
