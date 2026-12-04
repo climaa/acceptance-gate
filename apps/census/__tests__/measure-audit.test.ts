@@ -94,10 +94,31 @@ const HEALTH = {
   crapSource: 'estimated',
 };
 
-/** What `fallow … --format json` prints: one report shape answers every call. */
+/**
+ * What `fallow … --format json` prints: one report shape answers every call, so
+ * it carries what the complexity, dead-code and dupes reports each say.
+ */
 const FALLOW_REPORT = {
   groups: [{ key: 'landing', health_score: { score: 74.2, grade: 'C', penalties: {} } }],
-  findings: [{ cognitive: 25 }, { cognitive: 5 }],
+  findings: [
+    { path: 'lib/a.ts', name: 'render', line: 3, cognitive: 25 },
+    { path: 'lib/a.ts', name: 'small', line: 40, cognitive: 5 },
+  ],
+  unused_files: [{ path: 'lib/old.ts' }],
+  unused_exports: [],
+  unused_dependencies: [{ package_name: 'lodash', path: 'package.json' }],
+  unused_dev_dependencies: [],
+  unused_optional_dependencies: [],
+  circular_dependencies: [{ files: ['lib/b.ts', 'lib/a.ts'] }],
+  clone_groups: [
+    {
+      line_count: 12,
+      instances: [
+        { file: 'lib/b.ts', start_line: 8 },
+        { file: 'lib/a.ts', start_line: 30 },
+      ],
+    },
+  ],
   vital_signs: { duplication_pct: 3.1 },
 };
 
@@ -278,10 +299,35 @@ describe('census:measure in audit mode', () => {
     it('still files a route with no loading state, read from the app’s file names', async () => {
       await measure();
 
-      expect(written().gaps.map((gap) => gap.id)).toEqual([
-        'unmeasured-workspace:.',
-        'route-state-missing:.:/:loading',
+      expect(
+        written()
+          .gaps.filter((gap) => gap.dimension !== 'health')
+          .map((gap) => gap.id),
+      ).toEqual(['unmeasured-workspace:.', 'route-state-missing:.:/:loading']);
+    });
+
+    it('files what fallow found as Health gaps, one per finding, by kind', async () => {
+      await measure();
+
+      expect(
+        written()
+          .gaps.filter((gap) => gap.dimension === 'health')
+          .map((gap) => gap.id),
+      ).toEqual([
+        'over-ceiling:.:lib/a.ts:render',
+        'dead-file:.:lib/old.ts',
+        'unused-dependency:.:package.json:lodash',
+        'duplicate-block:.:lib/a.ts:30',
+        'cycle:.:lib/a.ts>lib/b.ts',
       ]);
+    });
+
+    it('prints how many gaps of each kind it filed', async () => {
+      await measure();
+
+      expect(logged()).toMatch(/over-ceiling +1\n/);
+      expect(logged()).toMatch(/cycle +1\n/);
+      expect(logged()).toMatch(/acceptance-missing +0\n/);
     });
 
     it('records Code and Visual as null in the history, never 0', async () => {
@@ -322,6 +368,23 @@ describe('census:measure in audit mode', () => {
         state: 'unmeasured',
         reason: 'No acceptance suite',
       });
+    });
+
+    it('files the app as having no acceptance suite when the repository has none', async () => {
+      seedCheckout({ ...DISCOVERY, acceptance: { kind: 'none', specs: 0, paths: [] } });
+
+      await measure();
+
+      expect(written().gaps.filter((gap) => gap.dimension === 'acceptance')).toEqual([
+        {
+          id: 'acceptance-missing:.',
+          dimension: 'acceptance',
+          workspace: 'landing',
+          kind: 'acceptance-missing',
+          subject: '.',
+          title: 'landing: no acceptance suite',
+        },
+      ]);
     });
   });
 

@@ -3,15 +3,20 @@
  *
  * Pure functions over what the measure step collected. A gap is derived, never
  * typed by hand, and its id is stable across measurements while the thing stays
- * missing, so an issue body can cite it. Seven kinds and no more: an eighth is a
- * decision, not a code change.
+ * missing, so an issue body can cite it. The census kinds are derived for every
+ * measurement; the audit kinds (a function over the cognitive ceiling, a dead
+ * file, an unused dependency, a duplicate block, an import cycle, a repository
+ * with no acceptance suite) only for a measurement with a level. Any kind beyond
+ * these is a decision, not a code change.
  *
- * Deliberately never a gap: a `not-applicable` dimension, any Health value (shown,
- * never filed), a file under its floor but above zero (the floor already gates it),
- * and a file with no covered lines that its tests run as a child process
- * (`testedAsProcess`): it has a test, which vitest's own process cannot measure.
+ * Deliberately never a gap: a `not-applicable` dimension, any Health value outside
+ * an audit (shown, never filed), a file under its floor but above zero (the floor
+ * already gates it), and a file with no covered lines that its tests run as a
+ * child process (`testedAsProcess`): it has a test, which vitest's own process
+ * cannot measure.
  */
 import { boardComplete, boardMissing } from './board-checks.ts';
+import type { FallowReports } from './collect/health.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
 
@@ -132,9 +137,23 @@ function boardGaps(ws: Workspace): Draft[] {
     }));
 }
 
-function acceptanceGaps(ws: Workspace, deployed: ReadonlySet<string>): Draft[] {
+function acceptanceGaps(
+  ws: Workspace,
+  deployed: ReadonlySet<string>,
+  audit: AuditInputs | undefined,
+): Draft[] {
   const acceptance = ws.dimensions.acceptance;
   if (!deployed.has(ws.path)) return [];
+  if (audit !== undefined && !audit.suite) {
+    return [
+      {
+        dimension: 'acceptance',
+        kind: 'acceptance-missing',
+        subject: ws.path,
+        title: `${ws.name}: no acceptance suite`,
+      },
+    ];
+  }
   if (acceptance.state !== 'measured' || acceptance.scenarios > 0) return [];
   return [
     {
@@ -146,25 +165,186 @@ function acceptanceGaps(ws: Workspace, deployed: ReadonlySet<string>): Draft[] {
   ];
 }
 
+/** The fallow reports the audit kinds read (lib/collect/health.ts names each path). */
+export type HealthReports = Pick<FallowReports, 'complexity' | 'dead' | 'dupesMild'>;
+
+/**
+ * What the audit kinds need, passed by the measure step. `level` is the
+ * measurement's: without one, no audit kind is derived. `suite` says whether the
+ * repository has an acceptance suite at all.
+ */
+export interface AuditInputs {
+  level: number | undefined;
+  reports: HealthReports;
+  suite: boolean;
+}
+
+/** The cognitive complexity a function may reach (`scripts/complexity-gate.mjs`). */
+const CEILING = 20;
+
+/** A repo-relative path as its workspace names it. */
+type Local = (path: string) => string;
+
+/** One fallow finding: the repo-relative path that files it, and its gap in a workspace's words. */
+type Finding = { at: string; draft: (local: Local) => Draft };
+
+const health = (kind: GapKind, subject: string, title: string): Draft => ({
+  dimension: 'health',
+  kind,
+  subject,
+  idSubject: subject,
+  title,
+});
+
+function overCeiling(f: HealthReports['complexity']['findings'][number]): Finding {
+  return {
+    at: f.path,
+    draft: (local) =>
+      health(
+        'over-ceiling',
+        `${local(f.path)}:${f.name}`,
+        `${local(f.path)} ${f.name} is over the complexity ceiling (${f.cognitive})`,
+      ),
+  };
+}
+
+function deadFile({ path }: { path: string }): Finding {
+  return {
+    at: path,
+    draft: (local) =>
+      health('dead-file', local(path), `${local(path)} is never imported`),
+  };
+}
+
+/** Filed by the package.json that declares it: `package.json` in its own workspace. */
+function unusedDependency(d: { package_name: string; path: string }): Finding {
+  return {
+    at: d.path,
+    draft: (local) =>
+      health(
+        'unused-dependency',
+        `${local(d.path)}:${d.package_name}`,
+        `${d.package_name} is declared and never imported`,
+      ),
+  };
+}
+
+type CloneGroup = HealthReports['dupesMild']['clone_groups'][number];
+
+/** Filed at its first instance in reading order, by file and then line; none when it has no instance. */
+function duplicateBlock(group: CloneGroup): Finding[] {
+  const [first] = [...group.instances].sort(
+    (a, b) => a.file.localeCompare(b.file) || a.start_line - b.start_line,
+  );
+  if (first === undefined) return [];
+  const copies = `${group.instances.length} copies of ${group.line_count} lines`;
+  return [
+    {
+      at: first.file,
+      draft: (local) => {
+        const where = `${local(first.file)}:${first.start_line}`;
+        return health('duplicate-block', where, `${copies}, first at ${where}`);
+      },
+    },
+  ];
+}
+
+/** Read from its lexically smallest file, so one cycle has one id however fallow turns it. */
+function cycle({ files }: { files: readonly string[] }): Finding[] {
+  const smallest = [...files].sort()[0];
+  if (smallest === undefined) return [];
+  const start = files.indexOf(smallest);
+  const turned = [...files.slice(start), ...files.slice(0, start)];
+  return [
+    {
+      at: smallest,
+      draft: (local) => {
+        const shown = turned.map(local);
+        return health('cycle', shown.join('>'), `import cycle ${shown.join(' > ')}`);
+      },
+    },
+  ];
+}
+
+/** Every finding the audit kinds file, in kind order and, within one, fallow's. */
+function findingsOf({ complexity, dead, dupesMild }: HealthReports): Finding[] {
+  return [
+    ...complexity.findings.filter((f) => f.cognitive > CEILING).map(overCeiling),
+    ...dead.unused_files.map(deadFile),
+    ...[
+      ...dead.unused_dependencies,
+      ...dead.unused_dev_dependencies,
+      ...dead.unused_optional_dependencies,
+    ].map(unusedDependency),
+    ...dupesMild.clone_groups.flatMap(duplicateBlock),
+    ...dead.circular_dependencies.flatMap(cycle),
+  ];
+}
+
+const holds = (wsPath: string, path: string) =>
+  wsPath === '.' || path.startsWith(`${wsPath}/`);
+
+/** The workspace path a finding is filed under: the longest holding it, `.` holding the rest. */
+type Owner = (path: string) => string | undefined;
+
+function ownerAmong(workspaces: readonly Pick<Workspace, 'path'>[]): Owner {
+  const depth = (wsPath: string) => (wsPath === '.' ? 0 : wsPath.length);
+  const paths = workspaces.map((ws) => ws.path).sort((a, b) => depth(b) - depth(a));
+  return (path) => paths.find((wsPath) => holds(wsPath, path));
+}
+
+/** A repeated id gets `#2`, `#3`… in order, so two findings never share one. */
+function distinct(drafts: readonly Draft[]): Draft[] {
+  const seen = new Map<string, number>();
+  return drafts.map((draft) => {
+    const key = `${draft.kind}:${draft.idSubject}`;
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return n === 1 ? draft : { ...draft, idSubject: `${draft.idSubject}#${n}` };
+  });
+}
+
+/**
+ * The Health gaps fallow's reports file under one workspace: a function over the
+ * ceiling, a dead file, an unused dependency, a duplicate block and an import
+ * cycle, each filed under the workspace `owner` says holds it. A path the
+ * workspace holds is named relative to it; another, as the repository names it.
+ */
+function healthGaps(reports: HealthReports, ws: Workspace, owner: Owner): Draft[] {
+  const local: Local = (path) =>
+    ws.path === '.' || !holds(ws.path, path) ? path : path.slice(ws.path.length + 1);
+  return distinct(
+    findingsOf(reports)
+      .filter((finding) => owner(finding.at) === ws.path)
+      .map((finding) => finding.draft(local))
+      .map((draft) => ({ ...draft, title: `${ws.name}: ${draft.title}` })),
+  );
+}
+
 const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] };
 
 /**
  * Every gap in the given workspaces, in workspace order and, within one, Code →
- * Visual → Acceptance. `subjects` is keyed by workspace path; a workspace missing
- * from it has no Visual subjects to judge. `map` says which workspaces are
- * deployed apps: this repository's unless another's is given.
+ * Visual → Acceptance → Health. `subjects` is keyed by workspace path; a
+ * workspace missing from it has no Visual subjects to judge. `map` says which
+ * workspaces are deployed apps: this repository's unless another's is given.
+ * `audit` brings the audit kinds, and only when its `level` is set.
  */
 export function deriveGaps(
   workspaces: readonly Workspace[],
   subjects: Readonly<Record<string, VisualSubjects>>,
   map: FeatureMap = FEATURE_MAP,
+  audit?: AuditInputs,
 ): Gap[] {
   const deployed = new Set(Object.values(map.apps));
+  const audited = audit?.level === undefined ? undefined : audit;
+  const owner = ownerAmong(workspaces);
   return workspaces.flatMap((ws) =>
     [
       ...codeGaps(ws),
       ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS),
-      ...acceptanceGaps(ws, deployed),
+      ...acceptanceGaps(ws, deployed, audited),
+      ...(audited === undefined ? [] : healthGaps(audited.reports, ws, owner)),
     ].map(({ idSubject, ...draft }) => ({
       id: gapId(draft.kind, ws.path, idSubject),
       workspace: ws.name,

@@ -122,6 +122,111 @@ describe('gapPrompt', () => {
     );
   });
 
+  it('asks to bring a function over the ceiling under it, by its file in the repository', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'over-ceiling',
+        subject: 'src/app/page.tsx:Page',
+        title: 'web: src/app/page.tsx Page is over the complexity ceiling (34)',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement bring Page in apps/web/src/app/page.tsx under the cognitive complexity ceiling of 20: extract helpers, without changing its behaviour',
+    );
+  });
+
+  it('asks to delete a dead file once nothing loads it by name', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'dead-file',
+        subject: 'src/lib/old.ts',
+        title: 'web: src/lib/old.ts is never imported',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement delete apps/web/src/lib/old.ts: nothing imports it; first check that no script, config or entry point loads it by name',
+    );
+  });
+
+  it('asks to remove an unused dependency from the package.json declaring it', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'unused-dependency',
+        subject: 'package.json:@scope/lodash',
+        title: 'web: @scope/lodash is declared and never imported',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement remove @scope/lodash from apps/web/package.json: nothing imports it; first check that no script or config runs it by name',
+    );
+  });
+
+  it('asks to extract a duplicate block, at its first instance', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'duplicate-block',
+        subject: 'src/a.ts:10',
+        title: 'web: 3 copies of 41 lines, first at src/a.ts:10',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement extract the block duplicated at apps/web/src/a.ts:10 (3 copies of 41 lines) into one shared function every copy calls, without changing their behaviour',
+    );
+  });
+
+  it('asks to break an import cycle, naming each of its files', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'cycle',
+        subject: 'src/a.ts>src/b.ts',
+        title: 'web: import cycle src/a.ts > src/b.ts',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement break the import cycle apps/web/src/a.ts > apps/web/src/b.ts: move what they share into a module none of them imports back, without changing their behaviour',
+    );
+  });
+
+  it('asks for an acceptance suite and stops for review of its first .feature', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'acceptance-missing',
+        subject: 'apps/web',
+        title: 'web: no acceptance suite',
+      },
+      'apps/web',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement set up an acceptance suite that visits apps/web: draft its first scenario as a .feature, then stop for owner review before writing any step',
+    );
+  });
+
+  it('names a file in a workspace at the root by its own path', () => {
+    const prompt = gapPrompt(
+      {
+        kind: 'dead-file',
+        subject: 'lib/old.ts',
+        title: 'landing: lib/old.ts is never imported',
+      },
+      '.',
+    );
+
+    expect(prompt).toBe(
+      '/sc:implement delete lib/old.ts: nothing imports it; first check that no script, config or entry point loads it by name',
+    );
+  });
+
   it('still names the gap for a kind it does not know', () => {
     const prompt = gapPrompt(
       { kind: 'something-new', subject: 'x', title: '@gate/x: something new' },

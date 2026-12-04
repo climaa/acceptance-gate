@@ -2,11 +2,15 @@
  * The Health dimension, read from fallow 3.36.0's JSON (always run pinned with
  * `npx fallow@3.36.0`: the global binary is another major and another shape).
  *
- * Health is shown, never a gap. Its values come from four fallow reports the
- * measure step runs: `health` (score, vital signs, file scores, hotspots, targets,
- * coverage gaps, styling), a complexity-only `health` with the cognitive ceiling
- * at 20 (the same functions `scripts/complexity-gate.mjs` names), `dead-code`, and
- * `dupes` in its mild and semantic modes. `list` says whether boundaries are configured. A workspace's score is its fallow group:
+ * Health is shown, never a gap, outside an audit: the census kinds are filed for
+ * every measurement, and the audit kinds (lib/gaps.ts, `healthGaps`) only for one
+ * with a level, read from the complexity, dead-code and mild dupes reports. Its
+ * values come from four fallow reports the measure step runs: `health` (score,
+ * vital signs, file scores, hotspots, targets, coverage gaps, styling), a
+ * complexity-only `health` with the cognitive ceiling at 20 (the same functions
+ * `scripts/complexity-gate.mjs` names), `dead-code`, and `dupes` in its mild and
+ * semantic modes. `list` says whether boundaries are configured. A workspace's
+ * score is its fallow group:
  * `--group-by package` for a workspace, `--group-by directory` for a
  * pseudo-workspace, which fallow cannot see as a package.
  */
@@ -20,6 +24,7 @@ type Risk = {
   very_high_risk: number;
 };
 type Grade = 'A' | 'B' | 'C' | 'D' | 'F';
+type Dependency = Path & { package_name: string };
 type DupeStats = {
   duplication_percentage: number;
   duplicated_lines: number;
@@ -54,7 +59,8 @@ export interface FallowReports {
     styling_findings?: { code: string; sub_kind?: string }[];
     css_analytics?: { files: { analytics: { important_declarations: number } }[] };
   };
-  complexity: { findings: (Path & { cognitive: number })[] };
+  /** `findings[].name` and `findings[].line`: the function and where it starts. */
+  complexity: { findings: (Path & { name: string; line: number; cognitive: number })[] };
   dead: {
     summary: {
       unused_files: number;
@@ -65,10 +71,31 @@ export interface FallowReports {
     };
     unused_files: Path[];
     unused_exports: Path[];
+    /**
+     * `unused_dependencies[]`, `unused_dev_dependencies[]` and
+     * `unused_optional_dependencies[]`: `package_name` and the repo-relative `path`
+     * of the package.json declaring it. The summary's `unused_dependencies` counts
+     * all three lists.
+     */
+    unused_dependencies: Dependency[];
+    unused_dev_dependencies: Dependency[];
+    unused_optional_dependencies: Dependency[];
+    /** `circular_dependencies[].files`: one cycle's files, in import order. */
+    circular_dependencies: { files: string[] }[];
   };
   /** Whether any architecture boundary is configured for fallow to check. */
   boundaries: { boundaries: { configured: boolean } };
-  dupesMild: { stats: DupeStats };
+  /**
+   * `clone_groups[].line_count`, and each of `clone_groups[].instances[]` by its
+   * `file` and `start_line`.
+   */
+  dupesMild: {
+    stats: DupeStats;
+    clone_groups: {
+      line_count: number;
+      instances: { file: string; start_line: number }[];
+    }[];
+  };
   dupesSemantic: { stats: DupeStats };
   /** Score, grade and penalties by fallow group key: a package name, or a top directory. */
   groups: Readonly<

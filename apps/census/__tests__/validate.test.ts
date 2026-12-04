@@ -210,13 +210,37 @@ describe('validateMeasurement', () => {
     expect(problems).toEqual(['gaps.0.workspace: no workspace is named @gate/nowhere']);
   });
 
-  it('refuses a Health gap: Health is shown, never a gap', () => {
+  it('refuses a Health gap outside an audit: there Health is shown, never a gap', () => {
     const measurement = fixture('measurement');
     measurement.gaps[0].dimension = 'health';
 
     const problems = validateMeasurement(measurement);
 
-    expect(problems).toEqual([expect.stringMatching(/^gaps\.0\.dimension: /)]);
+    expect(problems).toEqual([
+      'gaps.0.dimension: health is filed only in an audit, and the measurement has no level',
+    ]);
+  });
+
+  it('refuses an audit kind in a measurement with no level', () => {
+    const measurement = fixture('measurement');
+    measurement.gaps[0].kind = 'acceptance-missing';
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([
+      'gaps.0.kind: acceptance-missing is filed only in an audit, and the measurement has no level',
+    ]);
+  });
+
+  it('accepts a Health gap of an audit kind in a measurement with a level', () => {
+    const measurement = fixture('measurement');
+    measurement.level = 1;
+    measurement.gaps[0].dimension = 'health';
+    measurement.gaps[0].kind = 'dead-file';
+
+    const problems = validateMeasurement(measurement);
+
+    expect(problems).toEqual([]);
   });
 
   it('refuses an acceptance feature the feature map does not know', () => {

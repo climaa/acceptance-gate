@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { deriveGaps, gapId, type VisualSubjects } from '@/lib/gaps.ts';
+import {
+  deriveGaps,
+  gapId,
+  type HealthReports,
+  type VisualSubjects,
+} from '@/lib/gaps.ts';
 import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
 const notApplicable = (dimension: DimensionValue['dimension']): DimensionValue =>
@@ -435,5 +440,313 @@ describe('deriveGaps', () => {
     const ids = deriveGaps([blog, manual], subjects).map((g) => g.id);
 
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+/** fallow's three reports the audit kinds read, each list empty; a test fills the one it needs. */
+function reports(
+  fill: Partial<{
+    findings: HealthReports['complexity']['findings'];
+    unusedFiles: string[];
+    dependencies: HealthReports['dead']['unused_dependencies'];
+    devDependencies: HealthReports['dead']['unused_dev_dependencies'];
+    cycles: string[][];
+    clones: HealthReports['dupesMild']['clone_groups'];
+  }> = {},
+): HealthReports {
+  return {
+    complexity: { findings: fill.findings ?? [] },
+    dead: {
+      summary: {
+        unused_files: 0,
+        unused_exports: 0,
+        unused_types: 0,
+        unlisted_dependencies: 0,
+        circular_dependencies: 0,
+      },
+      unused_files: (fill.unusedFiles ?? []).map((path) => ({ path })),
+      unused_exports: [],
+      unused_dependencies: fill.dependencies ?? [],
+      unused_dev_dependencies: fill.devDependencies ?? [],
+      unused_optional_dependencies: [],
+      circular_dependencies: (fill.cycles ?? []).map((files) => ({ files })),
+    },
+    dupesMild: {
+      stats: { duplication_percentage: 0, duplicated_lines: 0, clone_groups: 0 },
+      clone_groups: fill.clones ?? [],
+    },
+  };
+}
+
+const NO_APPS = { apps: {}, features: {}, localFeatures: [] };
+const WEB_APP = { apps: { web: 'apps/web' }, features: {}, localFeatures: [] };
+const web = () => workspace('web', 'apps/web');
+const audited = (fill: Parameters<typeof reports>[0], suite = true) => ({
+  level: 1,
+  reports: reports(fill),
+  suite,
+});
+
+describe('deriveGaps in an audit', () => {
+  describe('over-ceiling', () => {
+    it('is one gap per function over cognitive 20, by its file and name', () => {
+      const findings = [
+        { path: 'apps/web/src/app/page.tsx', name: 'Page', line: 4, cognitive: 34 },
+        { path: 'apps/web/src/lib/ok.ts', name: 'ok', line: 1, cognitive: 20 },
+      ];
+
+      const gaps = deriveGaps([web()], {}, NO_APPS, audited({ findings }));
+
+      expect(gaps).toEqual([
+        {
+          id: 'over-ceiling:apps/web:src/app/page.tsx:Page',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'over-ceiling',
+          subject: 'src/app/page.tsx:Page',
+          title: 'web: src/app/page.tsx Page is over the complexity ceiling (34)',
+        },
+      ]);
+    });
+
+    it('keeps two functions of one name in one file apart by their ids', () => {
+      const findings = [
+        { path: 'apps/web/a.ts', name: '<arrow>', line: 4, cognitive: 21 },
+        { path: 'apps/web/a.ts', name: '<arrow>', line: 40, cognitive: 25 },
+      ];
+
+      const gaps = deriveGaps([web()], {}, NO_APPS, audited({ findings }));
+
+      expect(gaps.map((g) => g.id)).toEqual([
+        'over-ceiling:apps/web:a.ts:<arrow>',
+        'over-ceiling:apps/web:a.ts:<arrow>#2',
+      ]);
+      expect(gaps.map((g) => g.subject)).toEqual(['a.ts:<arrow>', 'a.ts:<arrow>']);
+    });
+  });
+
+  describe('dead-file', () => {
+    it('is a gap for each file nothing imports', () => {
+      const gaps = deriveGaps(
+        [web()],
+        {},
+        NO_APPS,
+        audited({ unusedFiles: ['apps/web/src/lib/old.ts'] }),
+      );
+
+      expect(gaps).toEqual([
+        {
+          id: 'dead-file:apps/web:src/lib/old.ts',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'dead-file',
+          subject: 'src/lib/old.ts',
+          title: 'web: src/lib/old.ts is never imported',
+        },
+      ]);
+    });
+  });
+
+  describe('unused-dependency', () => {
+    it('is a gap for each dependency declared and never imported, dev ones too', () => {
+      const fill = {
+        dependencies: [{ package_name: 'lodash', path: 'apps/web/package.json' }],
+        devDependencies: [{ package_name: 'left-pad', path: 'apps/web/package.json' }],
+      };
+
+      const gaps = deriveGaps([web()], {}, NO_APPS, audited(fill));
+
+      expect(gaps).toEqual([
+        {
+          id: 'unused-dependency:apps/web:package.json:lodash',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'unused-dependency',
+          subject: 'package.json:lodash',
+          title: 'web: lodash is declared and never imported',
+        },
+        {
+          id: 'unused-dependency:apps/web:package.json:left-pad',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'unused-dependency',
+          subject: 'package.json:left-pad',
+          title: 'web: left-pad is declared and never imported',
+        },
+      ]);
+    });
+  });
+
+  describe('duplicate-block', () => {
+    it('is one gap per clone group, at its first instance', () => {
+      const clones = [
+        {
+          line_count: 41,
+          instances: [
+            { file: 'apps/web/src/b.ts', start_line: 3 },
+            { file: 'apps/web/src/a.ts', start_line: 10 },
+            { file: 'apps/web/src/c.ts', start_line: 7 },
+          ],
+        },
+      ];
+
+      const gaps = deriveGaps([web()], {}, NO_APPS, audited({ clones }));
+
+      expect(gaps).toEqual([
+        {
+          id: 'duplicate-block:apps/web:src/a.ts:10',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'duplicate-block',
+          subject: 'src/a.ts:10',
+          title: 'web: 3 copies of 41 lines, first at src/a.ts:10',
+        },
+      ]);
+    });
+
+    it('keeps two groups that start at one line apart by their ids', () => {
+      const instances = [
+        { file: 'apps/web/fonts.css', start_line: 77 },
+        { file: 'apps/web/fonts.css', start_line: 88 },
+      ];
+      const clones = [
+        { line_count: 5, instances },
+        { line_count: 10, instances },
+      ];
+
+      const ids = deriveGaps([web()], {}, NO_APPS, audited({ clones })).map((g) => g.id);
+
+      expect(ids).toEqual([
+        'duplicate-block:apps/web:fonts.css:77',
+        'duplicate-block:apps/web:fonts.css:77#2',
+      ]);
+    });
+  });
+
+  describe('cycle', () => {
+    it('is one gap per import cycle, read from its lexically smallest file', () => {
+      const cycles = [['apps/web/src/c.ts', 'apps/web/src/a.ts', 'apps/web/src/b.ts']];
+
+      const gaps = deriveGaps([web()], {}, NO_APPS, audited({ cycles }));
+
+      expect(gaps).toEqual([
+        {
+          id: 'cycle:apps/web:src/a.ts>src/b.ts>src/c.ts',
+          dimension: 'health',
+          workspace: 'web',
+          kind: 'cycle',
+          subject: 'src/a.ts>src/b.ts>src/c.ts',
+          title: 'web: import cycle src/a.ts > src/b.ts > src/c.ts',
+        },
+      ]);
+    });
+  });
+
+  describe('acceptance-missing', () => {
+    it('is a gap for each deployed app when the repository has no acceptance suite', () => {
+      const docs = workspace('docs', 'apps/docs');
+
+      const gaps = deriveGaps([web(), docs], {}, WEB_APP, audited({}, false));
+
+      expect(gaps).toEqual([
+        {
+          id: 'acceptance-missing:apps/web',
+          dimension: 'acceptance',
+          workspace: 'web',
+          kind: 'acceptance-missing',
+          subject: 'apps/web',
+          title: 'web: no acceptance suite',
+        },
+      ]);
+    });
+
+    it('is no gap when the repository has an acceptance suite', () => {
+      const gaps = deriveGaps([web()], {}, WEB_APP, audited({}, true));
+
+      expect(gaps).toEqual([]);
+    });
+  });
+
+  describe('which workspace a finding is filed under', () => {
+    it('is the one with the longest path holding it, the root holding the rest', () => {
+      const root = workspace('landing', '.');
+      const unusedFiles = ['apps/web/old.ts', 'scripts/old.mjs'];
+
+      const gaps = deriveGaps([root, web()], {}, NO_APPS, audited({ unusedFiles }));
+
+      expect(gaps.map((g) => [g.workspace, g.subject])).toEqual([
+        ['landing', 'scripts/old.mjs'],
+        ['web', 'old.ts'],
+      ]);
+    });
+
+    it('names a cycle’s file in another workspace by its path in the repository', () => {
+      const cycles = [['apps/web/a.ts', 'packages/ui/b.ts']];
+      const ui = workspace('ui', 'packages/ui');
+
+      const gaps = deriveGaps([web(), ui], {}, NO_APPS, audited({ cycles }));
+
+      expect(gaps.map((g) => [g.workspace, g.title])).toEqual([
+        ['web', 'web: import cycle a.ts > packages/ui/b.ts'],
+      ]);
+    });
+
+    it('is none for a finding outside every workspace', () => {
+      const gaps = deriveGaps(
+        [web()],
+        {},
+        NO_APPS,
+        audited({ unusedFiles: ['scripts/old.mjs'] }),
+      );
+
+      expect(gaps).toEqual([]);
+    });
+  });
+
+  it('files Code, Visual, Acceptance, then Health within a workspace', () => {
+    const app = workspace('web', 'apps/web', {
+      code: { dimension: 'code', state: 'unmeasured', reason: 'Level 1 runs no tests' },
+    });
+
+    const kinds = deriveGaps(
+      [app],
+      {},
+      WEB_APP,
+      audited({ unusedFiles: ['apps/web/old.ts'] }, false),
+    ).map((g) => g.kind);
+
+    expect(kinds).toEqual(['unmeasured-workspace', 'acceptance-missing', 'dead-file']);
+  });
+
+  it('derives the same ids twice from the same input', () => {
+    const fill = {
+      findings: [{ path: 'apps/web/a.ts', name: '<arrow>', line: 4, cognitive: 21 }],
+      unusedFiles: ['apps/web/old.ts'],
+      cycles: [['apps/web/b.ts', 'apps/web/a.ts']],
+      clones: [{ line_count: 9, instances: [{ file: 'apps/web/a.ts', start_line: 1 }] }],
+    };
+
+    const first = deriveGaps([web()], {}, WEB_APP, audited(fill, false));
+    const second = deriveGaps([web()], {}, WEB_APP, audited(fill, false));
+
+    expect(second.map((g) => g.id)).toEqual(first.map((g) => g.id));
+  });
+
+  it('derives no audit kind without a level, however much fallow found', () => {
+    const fill = {
+      findings: [{ path: 'apps/web/a.ts', name: 'a', line: 4, cognitive: 50 }],
+      unusedFiles: ['apps/web/old.ts'],
+      dependencies: [{ package_name: 'lodash', path: 'apps/web/package.json' }],
+      cycles: [['apps/web/b.ts', 'apps/web/a.ts']],
+      clones: [{ line_count: 9, instances: [{ file: 'apps/web/a.ts', start_line: 1 }] }],
+    };
+
+    const gaps = deriveGaps([web()], {}, WEB_APP, {
+      level: undefined,
+      reports: reports(fill),
+      suite: false,
+    });
+
+    expect(gaps).toEqual([]);
   });
 });
