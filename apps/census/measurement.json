@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "8036c647ac30f0646f56104f7447e7e0dcbeba7e",
-  "measuredAt": "2026-12-04T16:02:49.064Z",
+  "commit": "b6659612be2cec17ea9764a458972578b535ae70",
+  "measuredAt": "2026-12-04T20:34:15.430Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
     "storybook": "10.6.2",
-    "node": "22.23.4"
+    "node": "22.23.5"
   },
   "pyramid": {
-    "unit": 6856,
-    "visual": 388,
+    "unit": 6987,
+    "visual": 400,
     "acceptance": 94,
     "vitest": {
-      "unit": 3994,
-      "integration": 2862
+      "unit": 4094,
+      "integration": 2893
     }
   },
   "health": {
-    "score": 85.2,
+    "score": 85.9,
     "grade": "A",
     "penalties": [
       {
@@ -28,7 +28,7 @@
       },
       {
         "name": "coupling",
-        "points": 1.8
+        "points": 1.9
       },
       {
         "name": "dead files",
@@ -39,29 +39,25 @@
         "points": 0.8
       },
       {
-        "name": "hotspots",
-        "points": 0.8
-      },
-      {
         "name": "dead exports",
         "points": 0.6
       }
     ],
     "dead": {
       "files": 50,
-      "exports": 52,
+      "exports": 53,
       "types": 1,
       "unlistedDeps": 2,
       "cycles": 0,
-      "totalFiles": 1177,
-      "totalExports": 2622,
+      "totalFiles": 1185,
+      "totalExports": 2653,
       "boundaries": false
     },
     "duplication": {
-      "semanticPct": 8.2,
+      "semanticPct": 8.3,
       "mildPct": 1.7,
-      "lines": 1408,
-      "groups": 28
+      "lines": 1460,
+      "groups": 30
     },
     "styling": {
       "score": 96.4,
@@ -96,8 +92,13 @@
     "hotspots": [
       {
         "path": "apps/census/scripts/measure.mjs",
-        "churn": 18,
+        "churn": 19,
         "complexity": 128
+      },
+      {
+        "path": "apps/census/lib/overview.ts",
+        "churn": 17,
+        "complexity": 63
       },
       {
         "path": "scripts/board-scale-integrity.mjs",
@@ -110,11 +111,6 @@
         "complexity": 16
       },
       {
-        "path": "apps/census/lib/overview.ts",
-        "churn": 15,
-        "complexity": 62
-      },
-      {
         "path": "apps/census/lib/workspace.ts",
         "churn": 11,
         "complexity": 80
@@ -125,14 +121,24 @@
         "complexity": 17
       },
       {
+        "path": "apps/census/__tests__/overview.test.ts",
+        "churn": 14,
+        "complexity": 2
+      },
+      {
         "path": "apps/visual-diff-ui/components/BoardPane.tsx",
         "churn": 16,
         "complexity": 26
       },
       {
-        "path": "apps/census/__tests__/overview.test.ts",
-        "churn": 12,
-        "complexity": 2
+        "path": "apps/census/lib/collect/visual.ts",
+        "churn": 7,
+        "complexity": 55
+      },
+      {
+        "path": "apps/census/lib/filter.ts",
+        "churn": 7,
+        "complexity": 27
       },
       {
         "path": "packages/visual-diff/src/__tests__/policy.test.mjs",
@@ -140,9 +146,14 @@
         "complexity": 11
       },
       {
-        "path": "apps/census/lib/collect/visual.ts",
-        "churn": 6,
-        "complexity": 55
+        "path": "apps/census/__tests__/measure.test.ts",
+        "churn": 8,
+        "complexity": 37
+      },
+      {
+        "path": "apps/census/lib/gaps.ts",
+        "churn": 8,
+        "complexity": 24
       },
       {
         "path": "apps/visual-diff-ui/components/RunPanel.tsx",
@@ -150,9 +161,19 @@
         "complexity": 78
       },
       {
+        "path": "apps/census/__tests__/filter.test.ts",
+        "churn": 8,
+        "complexity": 1
+      },
+      {
         "path": "packages/visual-diff/src/policy.mjs",
         "churn": 22,
         "complexity": 25
+      },
+      {
+        "path": "apps/census/components/HomeSections.tsx",
+        "churn": 19,
+        "complexity": 13
       },
       {
         "path": "apps/visual-diff-ui/__tests__/runner.test.ts",
@@ -165,54 +186,23 @@
         "complexity": 49
       },
       {
-        "path": "apps/census/lib/gaps.ts",
-        "churn": 7,
-        "complexity": 23
-      },
-      {
         "path": "apps/visual-diff-ui/lib/runner.ts",
         "churn": 16,
         "complexity": 61
-      },
-      {
-        "path": "apps/census/__tests__/filter.test.ts",
-        "churn": 7,
-        "complexity": 1
-      },
-      {
-        "path": "apps/census/__tests__/measure.test.ts",
-        "churn": 7,
-        "complexity": 37
-      },
-      {
-        "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
-        "churn": 22,
-        "complexity": 13
-      },
-      {
-        "path": "apps/census/lib/filter.ts",
-        "churn": 6,
-        "complexity": 21
       }
     ],
     "refactorTargets": [
       {
         "path": "scripts/pen/place-tiles.js",
-        "priority": 35,
+        "priority": 37.8,
         "effort": "medium",
         "recommendation": "3 complex functions lack test coverage path, add tests before modifying"
       },
       {
         "path": "apps/e2e/steps/acceptance/fixtures.ts",
-        "priority": 51.7,
+        "priority": 51,
         "effort": "high",
         "recommendation": "Changes with suite-integrity.mjs in 9 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/census/components/HomeScreen.tsx",
-        "priority": 33.6,
-        "effort": "medium",
-        "recommendation": "Remove 2 unused exports to reduce surface area (50% dead)"
       },
       {
         "path": "apps/e2e/pages/link-preview.ts",
@@ -222,27 +212,33 @@
       },
       {
         "path": "apps/e2e/pages/console.ts",
-        "priority": 32,
+        "priority": 31.4,
         "effort": "medium",
         "recommendation": "Changes with visual-diff-console.steps.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/steps/local/fixtures.ts",
-        "priority": 29.3,
+        "priority": 29.2,
         "effort": "medium",
         "recommendation": "Remove 3 unused exports to reduce surface area (100% dead)"
       },
       {
+        "path": "apps/census/components/HomeScreen.tsx",
+        "priority": 41.7,
+        "effort": "high",
+        "recommendation": "Remove 2 unused exports to reduce surface area (50% dead)"
+      },
+      {
         "path": "apps/e2e/steps/acceptance/visual-diff-console.steps.ts",
-        "priority": 26.8,
+        "priority": 26.2,
         "effort": "medium",
         "recommendation": "Changes with console.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/components/HomeSections.tsx",
-        "priority": 26.7,
+        "priority": 26,
         "effort": "medium",
-        "recommendation": "Changes with globals.css in 13 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with globals.css in 14 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/about.ts",
@@ -252,15 +248,9 @@
       },
       {
         "path": "apps/census/components/WorkspaceScreen.tsx",
-        "priority": 25.2,
+        "priority": 24.7,
         "effort": "medium",
-        "recommendation": "Changes with workspace.test.ts in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": ".sandcastle/sandcastle-stranded-branches.mts",
-        "priority": 24.2,
-        "effort": "medium",
-        "recommendation": "Changes with sandcastle-run-issue.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with workspace.test.ts in 6 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/visual-diff-hosts.ts",
@@ -275,56 +265,62 @@
         "recommendation": "Split high-impact file (202 LOC), 3 dependents amplify every change"
       },
       {
+        "path": ".sandcastle/sandcastle-stranded-branches.mts",
+        "priority": 23.6,
+        "effort": "medium",
+        "recommendation": "Changes with sandcastle-run-issue.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/components/DesignStage.tsx",
-        "priority": 22.6,
+        "priority": 22.4,
         "effort": "medium",
         "recommendation": "Changes with modal.css in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/lib/collect/code.ts",
-        "priority": 22.2,
-        "effort": "medium",
-        "recommendation": "Split high-impact file (158 LOC), 4 dependents amplify every change"
-      },
-      {
         "path": "apps/visual-diff-ui/components/SetsTable.tsx",
-        "priority": 22,
+        "priority": 21.6,
         "effort": "medium",
         "recommendation": "Changes with console.test.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/lib/collect/code.ts",
+        "priority": 21.1,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (158 LOC), 4 dependents amplify every change"
+      },
+      {
         "path": "apps/census/scripts/measure.mjs",
-        "priority": 31.1,
+        "priority": 28.3,
         "effort": "high",
-        "recommendation": "Changes with measurement.ts in 9 commits (58% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with measurement.ts in 9 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": ".sandcastle/sandcastle-run-issue.mts",
+        "priority": 18.3,
+        "effort": "medium",
+        "recommendation": "Changes with sandcastle-stranded-branches.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/BoardPane.tsx",
-        "priority": 20.1,
+        "priority": 18.3,
         "effort": "medium",
         "recommendation": "Changes with board-sample.ts in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/CurrentJob.tsx",
-        "priority": 28.2,
+        "priority": 27.1,
         "effort": "high",
         "recommendation": "Changes with route.ts in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": ".sandcastle/sandcastle-run-issue.mts",
-        "priority": 18.6,
-        "effort": "medium",
-        "recommendation": "Changes with sandcastle-stranded-branches.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/manual/__tests__/pages.test.ts",
-        "priority": 15.8,
+        "priority": 15.4,
         "effort": "medium",
         "recommendation": "Changes with globals.css in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/StoryCard.tsx",
-        "priority": 15.5,
+        "priority": 15.3,
         "effort": "medium",
         "recommendation": "Changes with globals.css in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -336,121 +332,121 @@
       },
       {
         "path": "apps/visual-diff-ui/components/VariantRow.tsx",
-        "priority": 14.5,
+        "priority": 14.4,
         "effort": "medium",
         "recommendation": "Changes with story-card.test.tsx in 5 commits (91% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/__tests__/measure.test.ts",
+        "priority": 20.6,
+        "effort": "high",
+        "recommendation": "Changes with measure.mjs in 7 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/components/OverlayStage.tsx",
-        "priority": 14.4,
+        "priority": 13.7,
         "effort": "medium",
         "recommendation": "Changes with shot-tools.test.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/app/api/jobs/current/route.ts",
-        "priority": 13.8,
+        "priority": 13.5,
         "effort": "medium",
         "recommendation": "Changes with CurrentJob.tsx in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-        "priority": 20,
+        "priority": 19.2,
         "effort": "high",
         "recommendation": "Split high-impact file (594 LOC), 3 dependents amplify every change"
       },
       {
         "path": "apps/census/__tests__/workspace.test.ts",
-        "priority": 19.9,
+        "priority": 17.8,
         "effort": "high",
-        "recommendation": "Changes with WorkspaceScreen.tsx in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with WorkspaceScreen.tsx in 6 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/ReportsTable.tsx",
-        "priority": 12.3,
+        "priority": 11.8,
         "effort": "medium",
         "recommendation": "Changes with console.test.tsx in 7 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/app/api/designs/route.ts",
-        "priority": 12,
+        "priority": 11.5,
         "effort": "medium",
         "recommendation": "Changes with next.config.mjs in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/lib/measurement.ts",
+        "priority": 16.3,
+        "effort": "high",
+        "recommendation": "Changes with measure.mjs in 9 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
-        "priority": 11.5,
+        "priority": 10.8,
         "effort": "medium",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/__tests__/overview.test.ts",
-        "priority": 16.8,
-        "effort": "high",
-        "recommendation": "Changes with HomeSections.tsx in 7 commits (54% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/census/lib/measurement.ts",
-        "priority": 16.6,
-        "effort": "high",
-        "recommendation": "Changes with measure.mjs in 9 commits (58% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
-        "priority": 16.3,
-        "effort": "high",
-        "recommendation": "Changes with SetsTable.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/visual-diff-ui/app/_screens/board-sample.ts",
-        "priority": 10.6,
+        "priority": 10.4,
         "effort": "medium",
         "recommendation": "Changes with BoardPane.tsx in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
+        "priority": 15.1,
+        "effort": "high",
+        "recommendation": "Changes with SetsTable.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/next.config.mjs",
-        "priority": 9.8,
+        "priority": 9.3,
         "effort": "medium",
         "recommendation": "Changes with designs-route.test.ts in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/designs-route.test.ts",
-        "priority": 9.4,
+        "priority": 8.8,
         "effort": "medium",
         "recommendation": "Changes with next.config.mjs in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/shot-tools.test.tsx",
-        "priority": 13.2,
+        "priority": 12.1,
         "effort": "high",
         "recommendation": "Changes with OverlayStage.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/story-card.test.tsx",
-        "priority": 7.9,
+        "priority": 7.7,
         "effort": "medium",
         "recommendation": "Changes with VariantRow.tsx in 5 commits (91% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/capture-set.test.ts",
-        "priority": 11.2,
+        "priority": 10.6,
         "effort": "high",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/scripts/suite-integrity.mjs",
-        "priority": 6.4,
+        "priority": 5.9,
         "effort": "medium",
         "recommendation": "Changes with fixtures.ts in 9 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/__tests__/validate.test.ts",
-        "priority": 6.1,
+        "priority": 5.7,
         "effort": "medium",
         "recommendation": "Changes with measurement.ts in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/__tests__/health.test.ts",
-        "priority": 4.9,
+        "priority": 4.5,
         "effort": "medium",
         "recommendation": "Changes with measurement.ts in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
@@ -482,13 +478,35 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 647,
-            "total": 814,
-            "pct": 79.5
+            "covered": 643,
+            "total": 810,
+            "pct": 79.4
           },
           "floor": 77,
           "staticReachPct": 100,
           "files": [
+            {
+              "path": "app/(home)/loading.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              },
+              "maintainability": 95,
+              "crap": 1
+            },
+            {
+              "path": "app/(home)/page.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 93,
+              "crap": 1
+            },
             {
               "path": "app/about/loading.tsx",
               "group": "app",
@@ -512,17 +530,6 @@
               "crap": 1
             },
             {
-              "path": "app/blog/[slug]/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 1,
-                "total": 1,
-                "pct": 100
-              },
-              "maintainability": 96.6,
-              "crap": 1
-            },
-            {
               "path": "app/blog/[slug]/page.tsx",
               "group": "app",
               "lines": {
@@ -532,17 +539,6 @@
               },
               "maintainability": 90.6,
               "crap": 2
-            },
-            {
-              "path": "app/blog/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 1,
-                "total": 1,
-                "pct": 100
-              },
-              "maintainability": 96.6,
-              "crap": 1
             },
             {
               "path": "app/blog/page.tsx",
@@ -565,17 +561,6 @@
               },
               "maintainability": 89.4,
               "crap": 6
-            },
-            {
-              "path": "app/changelog/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
-                "pct": 100
-              },
-              "maintainability": 95.9,
-              "crap": 1
             },
             {
               "path": "app/changelog/page.tsx",
@@ -622,17 +607,6 @@
               "crap": 3
             },
             {
-              "path": "app/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 1,
-                "total": 1,
-                "pct": 100
-              },
-              "maintainability": 95.1,
-              "crap": 1
-            },
-            {
               "path": "app/not-found.tsx",
               "group": "app",
               "lines": {
@@ -663,17 +637,6 @@
                 "pct": 100
               },
               "maintainability": 96.6,
-              "crap": 1
-            },
-            {
-              "path": "app/page.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
-                "pct": 100
-              },
-              "maintainability": 93,
               "crap": 1
             },
             {
@@ -1115,7 +1078,7 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 14,
+            "total": 12,
             "storied": 10,
             "tiled": 0,
             "baselined": 10
@@ -1128,18 +1091,18 @@
           "routes": {
             "total": 7,
             "loading": {
-              "own": 6,
-              "inherited": 1,
-              "none": 0
+              "own": 3,
+              "inherited": 0,
+              "none": 4
             },
             "error": {
-              "own": 1,
-              "inherited": 6,
+              "own": 0,
+              "inherited": 7,
               "none": 0
             },
             "notFound": {
-              "own": 1,
-              "inherited": 6,
+              "own": 0,
+              "inherited": 7,
               "none": 0
             }
           },
@@ -1270,24 +1233,13 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 2487,
-            "total": 2575,
-            "pct": 96.6
+            "covered": 2633,
+            "total": 2705,
+            "pct": 97.3
           },
           "floor": 73,
-          "staticReachPct": 97.8,
+          "staticReachPct": 98.9,
           "files": [
-            {
-              "path": "app/[workspace]/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 1,
-                "total": 1,
-                "pct": 100
-              },
-              "maintainability": 96.6,
-              "crap": 1
-            },
             {
               "path": "app/[workspace]/page.tsx",
               "group": "app",
@@ -1318,7 +1270,7 @@
                 "total": 16,
                 "pct": 50
               },
-              "maintainability": 89.1,
+              "maintainability": 88.8,
               "crap": 6
             },
             {
@@ -1344,26 +1296,37 @@
               "crap": 5
             },
             {
-              "path": "app/dimension/[dimension]/loading.tsx",
+              "path": "app/category/[category]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 1,
-                "total": 1,
+                "covered": 10,
+                "total": 10,
                 "pct": 100
               },
-              "maintainability": 96.6,
-              "crap": 1
+              "maintainability": 88.2,
+              "crap": 2
+            },
+            {
+              "path": "app/dimension/[dimension]/category/[category]/page.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 15,
+                "total": 15,
+                "pct": 100
+              },
+              "maintainability": 85.7,
+              "crap": 3
             },
             {
               "path": "app/dimension/[dimension]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 0,
+                "covered": 10,
                 "total": 10,
-                "pct": 0
+                "pct": 100
               },
-              "maintainability": 87.5,
-              "crap": 6
+              "maintainability": 87.7,
+              "crap": 2
             },
             {
               "path": "app/error.tsx",
@@ -1373,7 +1336,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 94.4,
+              "maintainability": 94.5,
               "crap": 1
             },
             {
@@ -1395,7 +1358,7 @@
                 "total": 3,
                 "pct": 100
               },
-              "maintainability": 95,
+              "maintainability": 93.8,
               "crap": 1
             },
             {
@@ -1410,17 +1373,6 @@
               "crap": 3
             },
             {
-              "path": "app/loading.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 1,
-                "total": 1,
-                "pct": 100
-              },
-              "maintainability": 96.6,
-              "crap": 1
-            },
-            {
               "path": "app/look.ts",
               "group": "app",
               "lines": {
@@ -1429,6 +1381,17 @@
                 "pct": 100
               },
               "maintainability": 96.6,
+              "crap": 1
+            },
+            {
+              "path": "app/not-found.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 5,
+                "total": 5,
+                "pct": 100
+              },
+              "maintainability": 96.7,
               "crap": 1
             },
             {
@@ -1450,7 +1413,7 @@
                 "total": 4,
                 "pct": 25
               },
-              "maintainability": 91.6,
+              "maintainability": 92.3,
               "crap": 2
             },
             {
@@ -1479,11 +1442,11 @@
               "path": "app/sitemap.ts",
               "group": "app",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 6,
+                "total": 6,
                 "pct": 100
               },
-              "maintainability": 91.8,
+              "maintainability": 90.6,
               "crap": 1
             },
             {
@@ -1554,12 +1517,12 @@
               "path": "components/DimensionScreen.tsx",
               "group": "components",
               "lines": {
-                "covered": 7,
-                "total": 7,
+                "covered": 12,
+                "total": 12,
                 "pct": 100
               },
-              "maintainability": 85.5,
-              "crap": 14
+              "maintainability": 85,
+              "crap": 19
             },
             {
               "path": "components/FileViews.tsx",
@@ -1576,12 +1539,12 @@
               "path": "components/Filtered.tsx",
               "group": "components",
               "lines": {
-                "covered": 2,
-                "total": 8,
-                "pct": 25
+                "covered": 0,
+                "total": 2,
+                "pct": 0
               },
-              "maintainability": 90.7,
-              "crap": 2
+              "maintainability": 93.2,
+              "crap": 6
             },
             {
               "path": "components/GapList.tsx",
@@ -1598,23 +1561,23 @@
               "path": "components/HomeScreen.tsx",
               "group": "components",
               "lines": {
-                "covered": 5,
-                "total": 6,
-                "pct": 83.3
+                "covered": 9,
+                "total": 10,
+                "pct": 90
               },
-              "maintainability": 79.6,
-              "crap": 3.1
+              "maintainability": 76.8,
+              "crap": 16.5
             },
             {
               "path": "components/HomeSections.tsx",
               "group": "components",
               "lines": {
-                "covered": 26,
-                "total": 27,
-                "pct": 96.3
+                "covered": 30,
+                "total": 31,
+                "pct": 96.8
               },
-              "maintainability": 88.4,
-              "crap": 3
+              "maintainability": 87.7,
+              "crap": 4
             },
             {
               "path": "components/Legend.tsx",
@@ -1632,11 +1595,11 @@
               "group": "components",
               "lines": {
                 "covered": 7,
-                "total": 8,
-                "pct": 87.5
+                "total": 7,
+                "pct": 100
               },
               "maintainability": 88.9,
-              "crap": 8
+              "crap": 9
             },
             {
               "path": "components/RefactorTargets.tsx",
@@ -1690,7 +1653,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 93.9,
+              "maintainability": 93.8,
               "crap": 2
             },
             {
@@ -1745,7 +1708,7 @@
                 "total": 33,
                 "pct": 100
               },
-              "maintainability": 86.7,
+              "maintainability": 87,
               "crap": 4
             },
             {
@@ -1758,6 +1721,17 @@
               },
               "maintainability": 92.4,
               "crap": 5
+            },
+            {
+              "path": "lib/category-view.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 53,
+                "total": 53,
+                "pct": 100
+              },
+              "maintainability": 85.6,
+              "crap": 4
             },
             {
               "path": "lib/clipboard.ts",
@@ -1862,19 +1836,19 @@
               "path": "lib/collect/visual.ts",
               "group": "lib",
               "lines": {
-                "covered": 129,
-                "total": 129,
+                "covered": 130,
+                "total": 130,
                 "pct": 100
               },
-              "maintainability": 86.9,
+              "maintainability": 87.2,
               "crap": 7
             },
             {
               "path": "lib/committed.ts",
               "group": "lib",
               "lines": {
-                "covered": 36,
-                "total": 36,
+                "covered": 37,
+                "total": 37,
                 "pct": 100
               },
               "maintainability": 87.6,
@@ -1884,11 +1858,11 @@
               "path": "lib/config.ts",
               "group": "lib",
               "lines": {
-                "covered": 35,
-                "total": 35,
+                "covered": 42,
+                "total": 42,
                 "pct": 100
               },
-              "maintainability": 88.8,
+              "maintainability": 88.5,
               "crap": 4
             },
             {
@@ -1906,11 +1880,11 @@
               "path": "lib/dimension-view.ts",
               "group": "lib",
               "lines": {
-                "covered": 9,
-                "total": 9,
+                "covered": 13,
+                "total": 13,
                 "pct": 100
               },
-              "maintainability": 92,
+              "maintainability": 90.6,
               "crap": 3
             },
             {
@@ -1928,11 +1902,11 @@
               "path": "lib/features.ts",
               "group": "lib",
               "lines": {
-                "covered": 9,
-                "total": 9,
+                "covered": 12,
+                "total": 12,
                 "pct": 100
               },
-              "maintainability": 97.6,
+              "maintainability": 97.3,
               "crap": 4
             },
             {
@@ -1950,22 +1924,22 @@
               "path": "lib/filter.ts",
               "group": "lib",
               "lines": {
-                "covered": 45,
-                "total": 45,
+                "covered": 53,
+                "total": 53,
                 "pct": 100
               },
-              "maintainability": 86.4,
+              "maintainability": 85.5,
               "crap": 6
             },
             {
               "path": "lib/frame.ts",
               "group": "lib",
               "lines": {
-                "covered": 12,
-                "total": 12,
+                "covered": 23,
+                "total": 23,
                 "pct": 100
               },
-              "maintainability": 88.8,
+              "maintainability": 78.5,
               "crap": 4
             },
             {
@@ -1983,22 +1957,22 @@
               "path": "lib/gaps.ts",
               "group": "lib",
               "lines": {
-                "covered": 78,
-                "total": 78,
+                "covered": 82,
+                "total": 82,
                 "pct": 100
               },
-              "maintainability": 87.3,
+              "maintainability": 87.6,
               "crap": 6
             },
             {
               "path": "lib/home.ts",
               "group": "lib",
               "lines": {
-                "covered": 24,
-                "total": 24,
+                "covered": 29,
+                "total": 29,
                 "pct": 100
               },
-              "maintainability": 87.9,
+              "maintainability": 87.8,
               "crap": 3
             },
             {
@@ -2010,17 +1984,6 @@
                 "pct": 100
               },
               "maintainability": 98.8,
-              "crap": 1
-            },
-            {
-              "path": "lib/loading-skeletons.tsx",
-              "group": "lib",
-              "lines": {
-                "covered": 6,
-                "total": 6,
-                "pct": 100
-              },
-              "maintainability": 95.4,
               "crap": 1
             },
             {
@@ -2071,8 +2034,8 @@
               "path": "lib/overview.ts",
               "group": "lib",
               "lines": {
-                "covered": 156,
-                "total": 156,
+                "covered": 158,
+                "total": 158,
                 "pct": 100
               },
               "maintainability": 84.7,
@@ -2225,11 +2188,11 @@
               "path": "lib/workspace-address.ts",
               "group": "lib",
               "lines": {
-                "covered": 32,
-                "total": 32,
+                "covered": 33,
+                "total": 33,
                 "pct": 100
               },
-              "maintainability": 90,
+              "maintainability": 90.3,
               "crap": 3
             },
             {
@@ -2258,9 +2221,9 @@
               "path": "scripts/measure.mjs",
               "group": "scripts",
               "lines": {
-                "covered": 331,
-                "total": 341,
-                "pct": 97.1
+                "covered": 333,
+                "total": 342,
+                "pct": 97.4
               },
               "maintainability": 82.3,
               "crap": 8
@@ -2282,32 +2245,32 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 43,
+            "total": 38,
             "storied": 35,
             "tiled": 35,
             "baselined": 35
           },
           "screens": {
-            "stories": 8,
-            "tiled": 8,
-            "baselined": 8
+            "stories": 10,
+            "tiled": 10,
+            "baselined": 10
           },
           "routes": {
-            "total": 3,
+            "total": 5,
             "loading": {
-              "own": 3,
+              "own": 0,
               "inherited": 0,
-              "none": 0
+              "none": 5
             },
             "error": {
               "own": 1,
-              "inherited": 2,
+              "inherited": 4,
               "none": 0
             },
             "notFound": {
-              "own": 0,
-              "inherited": 0,
-              "none": 3
+              "own": 1,
+              "inherited": 4,
+              "none": 0
             }
           },
           "inventory": [
@@ -2342,6 +2305,16 @@
               "shot": "screens__desktop__light__screens-census-home--filtered"
             },
             {
+              "name": "screens-census-home--category",
+              "tier": "screens",
+              "story": "screens-census-home--category",
+              "tiled": true,
+              "board": "05-screens-census-7",
+              "baselined": true,
+              "docs": "screens-census-home--docs",
+              "shot": "screens__desktop__light__screens-census-home--category"
+            },
+            {
               "name": "screens-census-home--stale",
               "tier": "screens",
               "story": "screens-census-home--stale",
@@ -2360,6 +2333,16 @@
               "baselined": true,
               "docs": "screens-census-home--docs",
               "shot": "screens__desktop__light__screens-census-home--summary-open"
+            },
+            {
+              "name": "screens-census-notfound--default",
+              "tier": "screens",
+              "story": "screens-census-notfound--default",
+              "tiled": true,
+              "board": "05-screens-census-2",
+              "baselined": true,
+              "docs": "screens-census-notfound--docs",
+              "shot": "screens__desktop__light__screens-census-notfound--default"
             },
             {
               "name": "screens-census-workspace--sample",
@@ -2442,6 +2425,14 @@
               "screens": true
             },
             {
+              "stem": "05-screens-census-7",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": true
+            },
+            {
               "stem": "x-census-pages",
               "png": true,
               "json": true,
@@ -2462,11 +2453,11 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 87.7,
+          "score": 87.4,
           "grade": "A",
           "overCeiling": 0,
           "deadFiles": 0,
-          "deadExports": 3,
+          "deadExports": 4,
           "refactorTargets": 11,
           "penalties": [
             {
@@ -2475,11 +2466,11 @@
             },
             {
               "name": "coupling",
-              "points": 2.2
+              "points": 2.4
             },
             {
               "name": "dead exports",
-              "points": 0.1
+              "points": 0.2
             }
           ]
         }
@@ -2966,7 +2957,7 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 7,
+            "total": 5,
             "storied": 4,
             "tiled": 0,
             "baselined": 4
@@ -3242,9 +3233,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 3005,
-            "total": 3123,
-            "pct": 96.2
+            "covered": 3032,
+            "total": 3149,
+            "pct": 96.3
           },
           "floor": 93,
           "staticReachPct": 100,
@@ -3990,11 +3981,11 @@
               "path": "components/SetFilterBar.tsx",
               "group": "components",
               "lines": {
-                "covered": 18,
-                "total": 18,
+                "covered": 19,
+                "total": 19,
                 "pct": 100
               },
-              "maintainability": 87.4,
+              "maintainability": 86.5,
               "crap": 2
             },
             {
@@ -4007,6 +3998,17 @@
               },
               "maintainability": 91.3,
               "crap": 5.4
+            },
+            {
+              "path": "components/SetJumpLinks.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 25,
+                "total": 25,
+                "pct": 100
+              },
+              "maintainability": 89.1,
+              "crap": 6
             },
             {
               "path": "components/SetTemplate.tsx",
@@ -4446,9 +4448,9 @@
               "path": "lib/docker.ts",
               "group": "lib",
               "lines": {
-                "covered": 10,
+                "covered": 11,
                 "total": 11,
-                "pct": 90.9
+                "pct": 100
               },
               "maintainability": 96,
               "crap": 3
@@ -5008,10 +5010,10 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 57,
-            "storied": 49,
+            "total": 54,
+            "storied": 50,
             "tiled": 32,
-            "baselined": 49
+            "baselined": 50
           },
           "screens": {
             "stories": 7,
@@ -5403,7 +5405,7 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 98.1,
+              "maintainability": 98.2,
               "crap": 3
             },
             {
@@ -5436,7 +5438,7 @@
                 "total": 8,
                 "pct": 100
               },
-              "maintainability": 94.6,
+              "maintainability": 94.9,
               "crap": 7
             },
             {
@@ -5458,8 +5460,8 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 98.8,
-              "crap": 1
+              "maintainability": 98.2,
+              "crap": 3
             },
             {
               "path": "src/atoms/Skeleton/Skeleton.tsx",
@@ -5480,7 +5482,7 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 98.9,
+              "maintainability": 98.7,
               "crap": 2
             },
             {
@@ -5491,7 +5493,7 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 99.4,
+              "maintainability": 99.5,
               "crap": 1
             },
             {
@@ -5579,7 +5581,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 95.8,
+              "maintainability": 95.9,
               "crap": 5
             },
             {
@@ -5590,7 +5592,7 @@
                 "total": 3,
                 "pct": 100
               },
-              "maintainability": 97.6,
+              "maintainability": 97.3,
               "crap": 3
             },
             {
@@ -5634,7 +5636,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 91.8,
+              "maintainability": 92.1,
               "crap": 5
             },
             {
@@ -5689,7 +5691,7 @@
                 "total": 17,
                 "pct": 100
               },
-              "maintainability": 92.8,
+              "maintainability": 93.1,
               "crap": 3
             },
             {
@@ -5711,7 +5713,7 @@
                 "total": 2,
                 "pct": 100
               },
-              "maintainability": 96.1,
+              "maintainability": 96,
               "crap": 1
             },
             {
@@ -5722,7 +5724,7 @@
                 "total": 13,
                 "pct": 100
               },
-              "maintainability": 94.3,
+              "maintainability": 94.6,
               "crap": 3
             },
             {
@@ -5744,7 +5746,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 93.2,
+              "maintainability": 92.9,
               "crap": 4
             },
             {
@@ -5788,7 +5790,7 @@
                 "total": 5,
                 "pct": 100
               },
-              "maintainability": 93.2,
+              "maintainability": 93.5,
               "crap": 2
             },
             {
@@ -5964,7 +5966,7 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 95.3,
+              "maintainability": 95,
               "crap": 1
             }
           ]
@@ -7605,28 +7607,12 @@
       "title": "@gate/blog: MermaidDiagram has no story"
     },
     {
-      "id": "story-missing:apps/blog:PostCardSkeleton",
-      "workspace": "@gate/blog",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "PostCardSkeleton",
-      "title": "@gate/blog: PostCardSkeleton has no story"
-    },
-    {
-      "id": "story-missing:apps/blog:BlogIndexLoading",
-      "workspace": "@gate/blog",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "BlogIndexLoading",
-      "title": "@gate/blog: BlogIndexLoading has no story"
-    },
-    {
-      "id": "uncovered-file:apps/census:app/dimension/[dimension]/page.tsx",
+      "id": "uncovered-file:apps/census:components/Filtered.tsx",
       "workspace": "@gate/census",
       "dimension": "code",
       "kind": "uncovered-file",
-      "subject": "app/dimension/[dimension]/page.tsx",
-      "title": "@gate/census: app/dimension/[dimension]/page.tsx has no test"
+      "subject": "components/Filtered.tsx",
+      "title": "@gate/census: components/Filtered.tsx has no test"
     },
     {
       "id": "story-missing:apps/census:Scene",
@@ -7651,70 +7637,6 @@
       "kind": "story-missing",
       "subject": "FilteredFrame",
       "title": "@gate/census: FilteredFrame has no story"
-    },
-    {
-      "id": "story-missing:apps/census:FilteredHome",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "FilteredHome",
-      "title": "@gate/census: FilteredHome has no story"
-    },
-    {
-      "id": "story-missing:apps/census:FilteredDimension",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "FilteredDimension",
-      "title": "@gate/census: FilteredDimension has no story"
-    },
-    {
-      "id": "story-missing:apps/census:HomeLoading",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "HomeLoading",
-      "title": "@gate/census: HomeLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/census:DimensionLoading",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "DimensionLoading",
-      "title": "@gate/census: DimensionLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/census:WorkspaceLoading",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "WorkspaceLoading",
-      "title": "@gate/census: WorkspaceLoading has no story"
-    },
-    {
-      "id": "route-state-missing:apps/census:/:not-found",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "route-state-missing",
-      "subject": "/:not-found",
-      "title": "@gate/census: / has no not-found state"
-    },
-    {
-      "id": "route-state-missing:apps/census:/[workspace]:not-found",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "route-state-missing",
-      "subject": "/[workspace]:not-found",
-      "title": "@gate/census: /[workspace] has no not-found state"
-    },
-    {
-      "id": "route-state-missing:apps/census:/dimension/[dimension]:not-found",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "route-state-missing",
-      "subject": "/dimension/[dimension]:not-found",
-      "title": "@gate/census: /dimension/[dimension] has no not-found state"
     },
     {
       "id": "component-incomplete:apps/manual:screens-manual-index--default",
@@ -7747,22 +7669,6 @@
       "kind": "story-missing",
       "subject": "SiteAnalytics",
       "title": "@gate/manual: SiteAnalytics has no story"
-    },
-    {
-      "id": "story-missing:apps/manual:IndexLoading",
-      "workspace": "@gate/manual",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "IndexLoading",
-      "title": "@gate/manual: IndexLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/manual:ManualPageLoading",
-      "workspace": "@gate/manual",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ManualPageLoading",
-      "title": "@gate/manual: ManualPageLoading has no story"
     },
     {
       "id": "app-unvisited:apps/manual",
@@ -7819,38 +7725,6 @@
       "kind": "story-missing",
       "subject": "ShotContents",
       "title": "@gate/visual-diff-ui: ShotContents has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ConsoleLoading",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ConsoleLoading",
-      "title": "@gate/visual-diff-ui: ConsoleLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ReportLoading",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ReportLoading",
-      "title": "@gate/visual-diff-ui: ReportLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:SetLoading",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "SetLoading",
-      "title": "@gate/visual-diff-ui: SetLoading has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ShotLoading",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ShotLoading",
-      "title": "@gate/visual-diff-ui: ShotLoading has no story"
     }
   ]
 }
