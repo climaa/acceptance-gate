@@ -11,6 +11,7 @@ import {
 } from '@/lib/set-view';
 import type { SetFilter } from '@/lib/set-filter';
 import { SetFilterUrl } from './SetFilterUrl';
+import { SetJumpLinks } from './SetJumpLinks';
 
 /** Every cell of the filter matrix, in a stable order. */
 export const FILTER_KEYS: readonly FilterKey[] = THEME_CHOICES.flatMap((theme) =>
@@ -136,15 +137,20 @@ export interface SetFilterBarProps {
  * no JavaScript: the rules are rendered on the server with the page. The ids are
  * the sections' own anchors, never anything a URL carries.
  */
+/** A link `SetJumpLinks` jumped through. Its jump records the fragment with
+ *  `replaceState`, which moves no `:target`, so the link carries the mark itself
+ *  and a `:target` the page loaded with stands down. */
+const CURRENT = ".vd-set__jump[aria-current='location']";
+
 export function jumpMarkCss(sections: readonly ShotSection[]): string {
   if (sections.length === 0) return '';
 
   const selectors = sections.map(
     ({ section: { anchor } }) =>
-      `.vd-set-view:has(#${anchor}:target) .vd-set__jump[href='#${anchor}']`,
+      `.vd-set-view:not(:has(${CURRENT})):has(#${anchor}:target) .vd-set__jump[href='#${anchor}']`,
   );
 
-  return `${selectors.join(',\n')} {
+  return `${[...selectors, CURRENT].join(',\n')} {
   border-color: var(--color-accent);
   background: var(--color-accent-subtle);
 }`;
@@ -185,6 +191,7 @@ export function SetFilterBar({
       <Strip axis="theme" choices={THEME_SEGMENTS} checked={filter.theme} />
       <Strip axis="viewport" choices={VIEWPORT_SEGMENTS} checked={filter.viewport} />
       <SetFilterUrl />
+      <SetJumpLinks />
 
       {/* All nine answers, one revealed. CSS can hide a screenshot but it cannot
           count what is left, so the alternative to rendering these was a client
