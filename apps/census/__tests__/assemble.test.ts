@@ -155,6 +155,12 @@ describe('gapCounts', () => {
       'route-state-missing': 0,
       'app-unvisited': 1,
       'board-incomplete': 0,
+      'over-ceiling': 0,
+      'dead-file': 0,
+      'unused-dependency': 0,
+      'duplicate-block': 0,
+      cycle: 0,
+      'acceptance-missing': 0,
     });
   });
 });

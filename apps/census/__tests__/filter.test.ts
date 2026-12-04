@@ -102,7 +102,7 @@ describe('filterGaps', () => {
     expect(gaps).toEqual([]);
   });
 
-  it('leaves Health empty: a Health value is never a gap', () => {
+  it('leaves Health empty outside an audit, where a Health value is never a gap', () => {
     expect(filterGaps(rows, { dimension: 'health', category: null })).toEqual([]);
   });
 });

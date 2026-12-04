@@ -21,7 +21,8 @@ export type Dimension = (typeof DIMENSIONS)[number];
 export const CATEGORIES = ['packages', 'apps', 'scripts'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const GAP_KINDS = [
+/** What every measurement files (lib/gaps.ts). */
+const CENSUS_GAP_KINDS = [
   'unmeasured-workspace',
   'uncovered-file',
   'component-incomplete',
@@ -30,6 +31,20 @@ export const GAP_KINDS = [
   'app-unvisited',
   'board-incomplete',
 ] as const;
+
+/** What only a measurement with a level files: Health's findings and a missing suite. */
+export const AUDIT_GAP_KINDS = [
+  'over-ceiling',
+  'dead-file',
+  'unused-dependency',
+  'duplicate-block',
+  'cycle',
+  'acceptance-missing',
+] as const;
+
+// Appended, never inserted: a gap's id starts with its kind, and the measure
+// step prints the counts in this order.
+export const GAP_KINDS = [...CENSUS_GAP_KINDS, ...AUDIT_GAP_KINDS] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
 const count = z.number().int().nonnegative();
@@ -245,8 +260,8 @@ const repositoryHealth = z.object({
 
 const gap = z.object({
   id: z.string().min(1),
-  // A Health value is shown, never a gap.
-  dimension: z.enum(['code', 'visual', 'acceptance']),
+  // Health only in an audit: elsewhere a Health value is shown, never a gap.
+  dimension: z.enum(DIMENSIONS),
   workspace: z.string().min(1),
   kind: z.enum(GAP_KINDS),
   subject: z.string().min(1),

@@ -5,11 +5,13 @@
  *
  * One sentence per gap kind, because each kind is a different piece of work:
  * a test, a story and its tile, a route boundary, a board's exports, a coverage
- * run. The two parts an agent may not finish alone say so in the prompt: a
- * baseline is accepted after a pixel review, and a `.feature` is a product
- * requirement the owner reviews before any step is written.
+ * run, and in an audit a refactor, a deletion, an extraction or a broken cycle.
+ * The two parts an agent may not finish alone say so in the prompt: a baseline
+ * is accepted after a pixel review, and a `.feature` is a product requirement
+ * the owner reviews before any step is written.
  */
 import { BOARD_CHECK } from './gaps.ts';
+import type { GapKind } from './measurement.ts';
 
 /** `a`, `a and b`, `a, b and c`. */
 export const listed = (names: readonly string[]) =>
@@ -78,9 +80,38 @@ function routeStatePrompt(path: string, subject: string): string {
     : boundaryPrompt(path, route, state);
 }
 
+/** A workspace-relative path as the repository names it; a workspace at `.` adds nothing. */
+const inRepo = (path: string, file: string) => (path === '.' ? file : `${path}/${file}`);
+
+/** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */
+function split(subject: string, at: number): [string, string] {
+  return [subject.slice(0, at), subject.slice(at + 1)];
+}
+
+/** A duplicate-block title's `<n> copies of <m> lines`, as a parenthesis; nothing when it has none. */
+function copies(title: string): string {
+  const found = /\d+ copies of \d+ lines/.exec(title);
+  return found === null ? '' : ` (${found[0]})`;
+}
+
+function overCeilingPrompt(gap: PromptedGap, path: string): string {
+  const [file, name] = split(gap.subject, gap.subject.lastIndexOf(':'));
+  return `/sc:implement bring ${name} in ${inRepo(path, file)} under the cognitive complexity ceiling of 20: extract helpers, without changing its behaviour`;
+}
+
+function unusedDependencyPrompt(gap: PromptedGap, path: string): string {
+  const [manifest, name] = split(gap.subject, gap.subject.indexOf(':'));
+  return `/sc:implement remove ${name} from ${inRepo(path, manifest)}: nothing imports it; first check that no script or config runs it by name`;
+}
+
+function cyclePrompt(gap: PromptedGap, path: string): string {
+  const files = gap.subject.split('>').map((file) => inRepo(path, file));
+  return `/sc:implement break the import cycle ${files.join(' > ')}: move what they share into a module none of them imports back, without changing their behaviour`;
+}
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
-const PROMPTS: Readonly<Record<string, Prompter>> = {
+const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   'unmeasured-workspace': (_, path) =>
     `/sc:implement measure coverage in ${path}: a vitest coverage run whose summary the census reads, beside the workspace's existing tests`,
   'uncovered-file': (gap, path) =>
@@ -100,6 +131,15 @@ const PROMPTS: Readonly<Record<string, Prompter>> = {
     )}`,
   'app-unvisited': (_, path) =>
     `/sc:implement draft one acceptance scenario for ${path} in apps/e2e/features/acceptance: stop for owner review of the .feature before writing any step`,
+  'over-ceiling': overCeilingPrompt,
+  'dead-file': (gap, path) =>
+    `/sc:implement delete ${inRepo(path, gap.subject)}: nothing imports it; first check that no script, config or entry point loads it by name`,
+  'unused-dependency': unusedDependencyPrompt,
+  'duplicate-block': (gap, path) =>
+    `/sc:implement extract the block duplicated at ${inRepo(path, gap.subject)}${copies(gap.title)} into one shared function every copy calls, without changing their behaviour`,
+  cycle: cyclePrompt,
+  'acceptance-missing': (_, path) =>
+    `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
 };
 
 /**
@@ -107,7 +147,7 @@ const PROMPTS: Readonly<Record<string, Prompter>> = {
  * prompt that names the gap, so a new kind never leaves a row without one.
  */
 export function gapPrompt(gap: PromptedGap, path: string): string {
-  const prompter = PROMPTS[gap.kind];
+  const prompter = (PROMPTS as Readonly<Record<string, Prompter | undefined>>)[gap.kind];
   return prompter
     ? prompter(gap, path)
     : `/sc:implement close the census gap "${gap.title}" (${gap.kind}) in ${path}`;

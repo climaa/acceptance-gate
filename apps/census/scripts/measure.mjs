@@ -925,6 +925,13 @@ const auditFields = () =>
       }
     : {};
 
+/** What the audit gap kinds read; without a level, deriveGaps files none of them. */
+const auditGaps = (reports) => ({
+  level: DISCOVERY ? LEVEL : undefined,
+  reports,
+  suite: DISCOVERY?.acceptance.kind !== 'none',
+});
+
 export function main() {
   target();
   refuseDirtyTree();
@@ -961,7 +968,7 @@ export function main() {
     },
     health: repositoryHealth(reports),
     workspaces: measured.workspaces,
-    gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG),
+    gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(reports)),
     ...auditFields(),
   };
   const overCeiling = reports.complexity.findings.filter((f) => f.cognitive > 20).length;

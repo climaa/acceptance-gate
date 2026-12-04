@@ -77,7 +77,9 @@ const REPORTS: FallowReports = {
       ],
     },
   },
-  complexity: { findings: [{ path: 'scripts/board.mjs', cognitive: 32 }] },
+  complexity: {
+    findings: [{ path: 'scripts/board.mjs', name: 'draw', line: 12, cognitive: 32 }],
+  },
   dead: {
     summary: {
       unused_files: 2,
@@ -88,10 +90,15 @@ const REPORTS: FallowReports = {
     },
     unused_files: [{ path: 'scripts/old.mjs' }, { path: '.sandcastle/old.mts' }],
     unused_exports: [{ path: 'scripts/board.mjs' }, { path: 'packages/ui/src/index.ts' }],
+    unused_dependencies: [],
+    unused_dev_dependencies: [],
+    unused_optional_dependencies: [],
+    circular_dependencies: [],
   },
   boundaries: { boundaries: { configured: false } },
   dupesMild: {
     stats: { duplication_percentage: 1.5931, duplicated_lines: 958, clone_groups: 18 },
+    clone_groups: [],
   },
   dupesSemantic: {
     stats: { duplication_percentage: 6.8614, duplicated_lines: 4126, clone_groups: 133 },

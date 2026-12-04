@@ -16,6 +16,7 @@ import {
   type FeatureMap,
 } from './features.ts';
 import {
+  AUDIT_GAP_KINDS,
   historySchema,
   measurementSchema,
   type History,
@@ -118,6 +119,20 @@ function gapProblems(measurement: Measurement): string[] {
   return [...duplicates(measurement.gaps, (gap) => gap.id, 'gaps.#.id'), ...unknown];
 }
 
+const AUDIT_ONLY = ' is filed only in an audit, and the measurement has no level';
+const isAuditKind = (kind: string) =>
+  (AUDIT_GAP_KINDS as readonly string[]).includes(kind);
+
+/** Outside an audit, Health is shown and never filed, and no audit kind is either. */
+function auditGapProblems(measurement: Measurement): string[] {
+  if (measurement.level !== undefined) return [];
+  return measurement.gaps.flatMap((gap, g) => {
+    if (isAuditKind(gap.kind)) return [`gaps.${g}.kind: ${gap.kind}${AUDIT_ONLY}`];
+    if (gap.dimension === 'health') return [`gaps.${g}.dimension: health${AUDIT_ONLY}`];
+    return [];
+  });
+}
+
 /**
  * Every problem with a would-be `measurement.json`; empty when it is valid. `map`
  * is the feature map of the repository it measures: this one's unless given.
@@ -132,6 +147,7 @@ export function validateMeasurement(
     ...codeProblems(parsed.data),
     ...featureProblems(parsed.data, map),
     ...gapProblems(parsed.data),
+    ...auditGapProblems(parsed.data),
   ];
 }
 
