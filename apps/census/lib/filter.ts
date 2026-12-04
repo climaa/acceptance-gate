@@ -105,3 +105,74 @@ export function filterChips(filter: HomeFilter): FilterChip[] {
       : [{ label: `${key}: ${value}`, href: filterHref(filter, { [key]: null }) }];
   });
 }
+
+/** The gap list's workspace filter: one choice of the segmented control. */
+export interface GapWorkspaceOption {
+  value: string;
+  label: string;
+}
+
+/** The workspace filter's starting choice: every gap. */
+export const ALL_WORKSPACES = 'all';
+
+/** The choice that keeps the workspaces no segment names. Not a package name. */
+export const OTHER_WORKSPACES = '*other';
+
+/** The workspaces the filter names, by most gaps; past one more, the rest share `other`. */
+const NAMED_WORKSPACES = 4;
+
+/** The gap rows the list shows before it folds. */
+export const GAPS_SHOWN = 10;
+
+/** A workspace as a segment names it: without its scope, which every one repeats. */
+const segmentName = (workspace: string) => workspace.replace(/^@[^/]+\//, '');
+
+/**
+ * The workspace filter over these gaps: `All`, then the workspaces with the most
+ * gaps, ties by name, and `other` for the rest once more than one would share it.
+ * `null` when the gaps sit in one workspace: an empty choice is no choice.
+ */
+export function gapWorkspaceOptions(
+  rows: readonly Pick<GapRow, 'workspace'>[],
+): GapWorkspaceOption[] | null {
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(row.workspace, (counts.get(row.workspace) ?? 0) + 1);
+  if (counts.size < 2) return null;
+  const byName = (a: string, b: string) => {
+    const [x, y] = [segmentName(a), segmentName(b)];
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
+  const ranked = [...counts].sort((a, b) => b[1] - a[1] || byName(a[0], b[0]));
+  const named =
+    ranked.length > NAMED_WORKSPACES + 1 ? ranked.slice(0, NAMED_WORKSPACES) : ranked;
+  const rest = ranked.slice(named.length).reduce((sum, [, n]) => sum + n, 0);
+  return [
+    { value: ALL_WORKSPACES, label: 'All' },
+    ...named.map(([workspace, n]) => ({
+      value: workspace,
+      label: `${segmentName(workspace)} ${n}`,
+    })),
+    ...(rest > 0 ? [{ value: OTHER_WORKSPACES, label: `other ${rest}` }] : []),
+  ];
+}
+
+/** The gaps one choice of the workspace filter keeps. */
+export function pickGaps<T extends Pick<GapRow, 'workspace'>>(
+  rows: readonly T[],
+  choice: string,
+  options: readonly GapWorkspaceOption[] | null,
+): T[] {
+  if (options === null || choice === ALL_WORKSPACES) return [...rows];
+  if (choice !== OTHER_WORKSPACES) return rows.filter((row) => row.workspace === choice);
+  const named = new Set(options.map((option) => option.value));
+  return rows.filter((row) => !named.has(row.workspace));
+}
+
+/** The first {@link GAPS_SHOWN} gaps, and how many the fold hides; `expanded` shows all. */
+export function foldGaps<T>(
+  rows: readonly T[],
+  expanded: boolean,
+): { rows: T[]; more: number } {
+  const shown = expanded ? [...rows] : rows.slice(0, GAPS_SHOWN);
+  return { rows: shown, more: rows.length - shown.length };
+}

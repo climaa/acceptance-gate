@@ -940,6 +940,16 @@
   line-height: var(--leading-tight);
 }
 
+/* The heading row: the title and its count, then the workspace filter at the
+   row's end, as the Visual tables' heads set theirs; on a phone it wraps under. */
+.census-gaps__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .census-gaps__chips,
 .census-gaps__rows {
   margin: 0;

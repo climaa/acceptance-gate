@@ -1,5 +1,18 @@
-import { Badge } from '@gate/ui';
-import { filterChips, filterGaps, type GapRow, type HomeFilter } from '@/lib/filter.ts';
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+
+import { Badge, Button, SegmentedControl } from '@gate/ui';
+import {
+  ALL_WORKSPACES,
+  filterChips,
+  filterGaps,
+  foldGaps,
+  gapWorkspaceOptions,
+  pickGaps,
+  type GapRow,
+  type HomeFilter,
+} from '@/lib/filter.ts';
 import { DIMENSIONS } from '@/lib/measurement.ts';
 import { DIMENSION_LABEL } from '@/lib/trend.ts';
 import { CopyButton } from './CopyButton';
@@ -10,24 +23,74 @@ export interface GapListProps {
   filter: HomeFilter;
 }
 
+const byDimension = (a: GapRow, b: GapRow) =>
+  DIMENSIONS.indexOf(a.dimension) - DIMENSIONS.indexOf(b.dimension);
+
 /**
- * Every open gap, grouped by dimension; the filter narrows it and shows as removable chips.
+ * Unfolds the list when the address names a gap the fold or the workspace filter
+ * hides — the search palette links to a row by its anchor — and scrolls to it once
+ * it is drawn.
+ */
+function useAnchoredGap(gaps: readonly GapRow[], reveal: () => void) {
+  useEffect(() => {
+    const follow = () => {
+      const anchor = window.location.hash.slice(1);
+      if (!gaps.some((gap) => gap.anchor === anchor)) return;
+      reveal();
+      requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
+    };
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, [gaps, reveal]);
+}
+
+/**
+ * Every open gap, grouped by dimension. The address's filter narrows it and shows as
+ * removable chips; the segmented control narrows it to a workspace in the browser.
+ * Folded after its first rows until the button below the list shows the rest.
  * The title copies itself as an issue title; the icon closing the row copies the
  * `/sc:implement` prompt that fixes the gap.
  */
 export function GapList({ gaps, filter }: GapListProps) {
-  const shown = filterGaps(gaps, filter);
+  const [workspace, setWorkspace] = useState(ALL_WORKSPACES);
+  const [expanded, setExpanded] = useState(false);
+  const filtered = filterGaps(gaps, filter);
+  const options = gapWorkspaceOptions(filtered);
+  const choice = options?.some((o) => o.value === workspace) ? workspace : ALL_WORKSPACES;
+  const picked = pickGaps(filtered, choice, options).sort(byDimension);
+  const { rows: shown, more } = foldGaps(picked, expanded);
   const chips = filterChips(filter);
   const groups = DIMENSIONS.map((d) => ({
     d,
+    count: picked.filter((g) => g.dimension === d).length,
     rows: shown.filter((g) => g.dimension === d),
   })).filter((group) => group.rows.length > 0);
+  const choose = (value: string) => {
+    setWorkspace(value);
+    setExpanded(false);
+  };
+  const revealAll = useCallback(() => {
+    setWorkspace(ALL_WORKSPACES);
+    setExpanded(true);
+  }, []);
+  useAnchoredGap(gaps, revealAll);
 
   return (
     <section className="census-gaps" aria-labelledby="census-gaps-title">
-      <h2 id="census-gaps-title" className="census-gaps__title">
-        Gaps <Badge tone="danger">{shown.length}</Badge>
-      </h2>
+      <div className="census-gaps__head">
+        <h2 id="census-gaps-title" className="census-gaps__title">
+          Gaps <Badge tone="danger">{filtered.length}</Badge>
+        </h2>
+        {options !== null && (
+          <SegmentedControl
+            label="Show gaps of"
+            options={options}
+            value={choice}
+            onChange={choose}
+          />
+        )}
+      </div>
       {chips.length > 0 && (
         <ul className="census-gaps__chips" aria-label="Filters">
           {chips.map((chip) => (
@@ -43,10 +106,10 @@ export function GapList({ gaps, filter }: GapListProps) {
           ))}
         </ul>
       )}
-      {groups.map(({ d, rows }) => (
+      {groups.map(({ d, count, rows }) => (
         <div key={d} className="census-gaps__group">
           <h3 className="census-gaps__dimension">
-            {DIMENSION_LABEL[d]} <span>{rows.length}</span>
+            {DIMENSION_LABEL[d]} <span>{count}</span>
           </h3>
           <ul className="census-gaps__rows">
             {rows.map((gap) => (
@@ -73,6 +136,16 @@ export function GapList({ gaps, filter }: GapListProps) {
           </ul>
         </div>
       ))}
+      {more > 0 && (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="census-more-button"
+          onClick={() => setExpanded(true)}
+        >
+          {`Show ${more} more ${more === 1 ? 'gap' : 'gaps'}`}
+        </Button>
+      )}
     </section>
   );
 }
