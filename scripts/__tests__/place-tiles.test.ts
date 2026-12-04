@@ -237,4 +237,66 @@ describe('place-tiles', () => {
     expect(printed).toEqual([]);
     expect(exported).toEqual([]);
   });
+
+  it('gives the tile the height of the page it now holds', () => {
+    // Arrange
+    const pasted = { ...paste('F1', LIGHT), height: 2642 };
+    const tiles = board();
+    tiles.children![0]!.height = 7330;
+
+    // Act
+    const { node } = runSnippet([onPage(tiles, pasted)]);
+
+    // Assert
+    expect(node('L1').height).toBe(2642);
+  });
+
+  it('leaves the tile’s height alone when the paste carries none', () => {
+    // Arrange
+    const tiles = board();
+    tiles.children![0]!.height = 7330;
+
+    // Act
+    const { node } = runSnippet([onPage(tiles, paste('F1', LIGHT))]);
+
+    // Assert
+    expect(node('L1').height).toBe(7330);
+  });
+
+  it('decodes the entities Pen’s paste leaves in a text, in its content and its name', () => {
+    // Arrange
+    const text: FakeNode = {
+      id: 'F1-text',
+      type: 'text',
+      name: 'text',
+      content: 'What this repository&apos;s tests &amp; stories cover',
+      fill: '#000001',
+    };
+
+    // Act
+    const { node } = runSnippet([onPage(board(), paste('F1', LIGHT, [text]))]);
+
+    // Assert
+    expect(node('F1-text')).toMatchObject({
+      content: "What this repository's tests & stories cover",
+      name: "What this repository's tests & s",
+    });
+  });
+
+  it('leaves a text without entities as it was', () => {
+    // Arrange
+    const text: FakeNode = {
+      id: 'F1-text',
+      type: 'text',
+      name: 'text',
+      content: 'Plain words',
+      fill: '#000001',
+    };
+
+    // Act
+    const { node } = runSnippet([onPage(board(), paste('F1', LIGHT, [text]))]);
+
+    // Assert
+    expect(node('F1-text').content).toBe('Plain words');
+  });
 });
