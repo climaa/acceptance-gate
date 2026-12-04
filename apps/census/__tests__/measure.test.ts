@@ -179,7 +179,7 @@ type Workspace = { path: string; dimensions: Record<string, { state: string }> }
 type Measurement = {
   commit: string;
   tools: Record<string, string>;
-  pyramid: Record<string, number>;
+  pyramid: Record<string, number | Record<string, number>>;
   health: unknown;
   workspaces: Workspace[];
   gaps: unknown[];
@@ -265,6 +265,10 @@ const flag = (args: string[], name: string) =>
   args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1);
 
 /** The tools as they behave on a green tree: vitest leaves its reports, fallow prints JSON. */
+/** What every stand-in vitest run reports; a test may swap it. */
+const TOTAL_ONLY: object = { numTotalTests: 3 };
+let suiteReport: object = TOTAL_ONLY;
+
 function spawnTools(
   command: string,
   args: string[],
@@ -275,7 +279,7 @@ function spawnTools(
   if (args[1] === 'turbo')
     return { status: 0, stdout: args.includes('--dry=json') ? DRY_RUN : '', stderr: '' };
   if (args[0] !== 'exec') return { status: 0, stdout: '', stderr: '' };
-  fake.files.set(flag(args, '--outputFile')!, JSON.stringify({ numTotalTests: 3 }));
+  fake.files.set(flag(args, '--outputFile')!, JSON.stringify(suiteReport));
   const reports = flag(args, '--coverage.reportsDirectory');
   if (reports) {
     fake.files.set(
@@ -319,6 +323,7 @@ describe('census:measure', () => {
     fake.files.clear();
     fake.written.clear();
     fake.git.dirty = '';
+    suiteReport = TOTAL_ONLY;
     fake.spawn.mockReset().mockImplementation(spawnTools);
     Object.values(libs).forEach((fn) => fn.mockClear());
     seedRepository();
@@ -361,6 +366,34 @@ describe('census:measure', () => {
       await measure();
 
       expect(written().pyramid).toEqual({ unit: 12, visual: 1, acceptance: 2 });
+    });
+
+    it('splits the vitest cases by kind when every suite’s report lists its files', async () => {
+      // Arrange
+      fake.files.set(at('a.test.ts'), "import { add } from './add';");
+      fake.files.set(
+        at('b.test.tsx'),
+        "import { render } from '@testing-library/react';",
+      );
+      suiteReport = {
+        numTotalTests: 3,
+        testResults: [
+          { name: at('a.test.ts'), assertionResults: [{}, {}] },
+          { name: at('b.test.tsx'), assertionResults: [{}] },
+          { name: at('gone.test.ts'), assertionResults: [] },
+        ],
+      };
+
+      // Act
+      await measure();
+
+      // Assert: four suites ran, each reporting two unit tests and one integration test.
+      expect(written().pyramid).toEqual({
+        unit: 12,
+        visual: 1,
+        acceptance: 2,
+        vitest: { unit: 8, integration: 4 },
+      });
     });
 
     it('states each workspace’s code dimension from what its suite left behind', async () => {

@@ -222,6 +222,22 @@ One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
 
+**integration test**:
+A vitest case whose file reaches past the code under test into something real:
+it renders a component, starts a process, writes to a disk it made, or opens a
+server, a database or a browser. Decided per file, from its source.
+_Avoid_: component test as a third kind; the rule has two.
+
+**unit test**:
+A vitest case whose file reaches none of those. Reading a committed fixture is
+not reaching.
+_Avoid_: the word for every vitest case: the measurement's `pyramid.unit` is all
+of them, and `pyramid.vitest` is the split.
+
+**end-to-end test**:
+A scenario of the acceptance suite. The tip of the Code page's pyramid.
+_Avoid_: E2E for a vitest case that drives a browser, which is an integration test.
+
 ## Auditing
 
 **discovery**:

@@ -93,6 +93,11 @@ export interface Overview {
     }[];
     caption?: string;
   };
+  /**
+   * The vitest cases by kind under the scenarios: unit, integration, end to
+   * end. The Code page's pyramid. `null` until a measurement carries the split.
+   */
+  testPyramid: Overview['pyramid'] | null;
   gapPills: {
     gaps: { dimension: Dimension; label: string; count: number }[];
     caption: string;
@@ -316,6 +321,34 @@ function pyramidOf(m: Measurement): Overview['pyramid'] {
           caption: `Log scale · ${Math.round(unit / acceptance)}× more vitest cases than scenarios`,
         }
       : {}),
+  };
+}
+
+/** A share as a whole percentage, `0` of nothing. */
+const percentOf = (part: number, whole: number) =>
+  whole === 0 ? 0 : Math.round((part / whole) * 100);
+
+/**
+ * The pyramid as it is usually drawn: unit tests at the base, integration tests
+ * over them, end-to-end scenarios at the tip. Each band borrows a dimension's
+ * hue, base first, since the figure colours a band by one. When integration
+ * outnumbers unit the figure is not a pyramid, and that is the finding.
+ */
+function testPyramidOf(m: Measurement): Overview['testPyramid'] {
+  const { vitest, acceptance } = m.pyramid;
+  if (vitest === undefined) return null;
+  const cases = vitest.unit + vitest.integration;
+  return {
+    bands: [
+      { dimension: 'code', label: 'Unit · vitest cases', count: vitest.unit },
+      {
+        dimension: 'visual',
+        label: 'Integration · vitest cases',
+        count: vitest.integration,
+      },
+      { dimension: 'acceptance', label: 'End to end · scenarios', count: acceptance },
+    ],
+    caption: `Log scale · ${percentOf(vitest.unit, cases)}% of the ${kilo(cases)} vitest cases are unit tests`,
   };
 }
 
@@ -724,6 +757,7 @@ export function overviewOf(
     coverage: coverageRows(m, history, map),
     metrics: metricRows(m, history, map),
     pyramid: pyramidOf(m),
+    testPyramid: testPyramidOf(m),
     gapPills: gapPillsOf(m),
     stories: storiesOf(m),
     states: statesOf(m, map),

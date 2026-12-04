@@ -281,7 +281,18 @@ export const measurementSchema = z.object({
   commit,
   measuredAt: isoDate,
   tools: z.record(z.string(), z.string()),
-  pyramid: z.object({ unit: count, visual: count, acceptance: count }),
+  /**
+   * `unit` is every vitest case, as it has been since schema 1. `vitest` splits
+   * those cases into unit and integration tests (`lib/collect/test-kinds.ts`);
+   * it is absent from a measurement taken before the split, and from one whose
+   * suites did not run.
+   */
+  pyramid: z.object({
+    unit: count,
+    visual: count,
+    acceptance: count,
+    vitest: z.object({ unit: count, integration: count }).optional(),
+  }),
   health: repositoryHealth,
   workspaces: z.array(workspace).min(1),
   gaps: z.array(gap),
