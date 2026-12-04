@@ -14,7 +14,9 @@ describe('app/not-found', () => {
 
   it('keeps census’s title as the page’s one heading', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('<h1 class="census-title">Census</h1>');
+    expect(html).toContain(
+      '<h1 class="ds-text ds-text--heading-1 census-title">Census</h1>',
+    );
   });
 
   it('says nothing is here and what to do next', () => {

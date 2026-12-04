@@ -1,3 +1,4 @@
+import { Text } from '@gate/ui';
 import {
   DIMENSION_SUBTITLE,
   narrowMarkdown,
@@ -53,7 +54,9 @@ export function DimensionScreen({
     return (
       <main className="census-main">
         <div className="census-intro">
-          <h1 className="census-title">{title}</h1>
+          <Text variant="heading-1" className="census-title">
+            {title}
+          </Text>
         </div>
         <Empty />
       </main>
@@ -67,15 +70,19 @@ export function DimensionScreen({
     <main className="census-main">
       <div className="census-header">
         <div className="census-intro">
-          <h1 className="census-title">{title}</h1>
-          <p className="census-subtitle">{DIMENSION_SUBTITLE[dimension]}</p>
-          <p className="census-tools">{meta.tools.join(' · ')}</p>
+          <Text variant="heading-1" className="census-title">
+            {title}
+          </Text>
+          <Text className="census-subtitle">{DIMENSION_SUBTITLE[dimension]}</Text>
+          <Text as="p" variant="label" className="census-tools">
+            {meta.tools.join(' · ')}
+          </Text>
         </div>
         {meta.staleDays !== null && (
-          <p className="census-stale" role="status">
+          <Text variant="body-sm" className="census-stale" role="status">
             Measured {meta.staleDays} days ago; the limit is {STALE_AFTER_DAYS}. Run{' '}
             {MEASURE_COMMAND} and commit the file.
-          </p>
+          </Text>
         )}
         {narrowed.summary.highlights.length > 0 && (
           <SummaryCard data={narrowed.summary} />

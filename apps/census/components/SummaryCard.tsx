@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { Highlights } from '@gate/ui';
 import { useState } from 'react';
 import type { Overview } from '@/lib/overview.ts';
@@ -25,7 +26,7 @@ export function SummaryCard({ data, defaultOpen = false }: SummaryCardProps) {
       highlights={data.highlights}
       collapsed={!open}
       onToggle={() => setOpen(!open)}
-      className={open ? 'census-summary census-summary--open' : 'census-summary'}
+      className={clsx('census-summary', open && 'census-summary--open')}
     />
   );
 }

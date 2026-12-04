@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { Badge, SegmentedControl, Text } from '@gate/ui';
@@ -33,7 +34,7 @@ export function MeasurementBar({ view, filter }: MeasurementBarProps) {
     );
 
   return (
-    <div className={band === 'filters' ? 'census-bar census-bar--filters' : 'census-bar'}>
+    <div className={clsx('census-bar', band === 'filters' && 'census-bar--filters')}>
       {band === 'filters' && (
         <>
           {/* One strip per width, the other `display: none`: the tile drops the

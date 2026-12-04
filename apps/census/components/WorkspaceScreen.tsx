@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone, EmptyState, StatTile, Table } from '@gate/ui';
+import { Badge, EmptyState, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
 import type { IcicleTone } from '@gate/ui';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { MARK, PILL } from './columns';
@@ -23,11 +23,13 @@ const TONE: Partial<Record<IcicleTone, BadgeTone>> = {
 function Intro({ view }: { view: WorkspaceView }) {
   return (
     <div className="census-intro">
-      <h1 className="census-title census-workspace__title">
+      <Text variant="heading-1" className="census-title census-workspace__title">
         {view.name} <Badge>{view.category}</Badge>
-      </h1>
+      </Text>
       <p className="census-workspace__path">{view.path}</p>
-      <p className="census-tools">{view.tools}</p>
+      <Text as="p" variant="label" className="census-tools">
+        {view.tools}
+      </Text>
     </div>
   );
 }

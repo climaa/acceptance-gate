@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { Icicle, type IcicleNode } from '@gate/ui';
 
 import { FILES_HEIGHT, tallColumns } from '@/lib/tall-icicle.ts';
@@ -22,7 +23,7 @@ export function TallIcicle({
   className,
 }: TallIcicleProps) {
   return (
-    <div className={['census-icicle', className].filter(Boolean).join(' ')}>
+    <div className={clsx('census-icicle', className)}>
       <Icicle root={root} label={label} />
       <div
         className="census-icicle__columns"

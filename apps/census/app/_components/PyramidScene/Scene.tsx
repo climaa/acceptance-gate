@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, invalidate } from '@react-three/fiber';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
@@ -169,11 +170,7 @@ export default function Scene({ bands, still, onDrawn, onFallback }: SceneProps)
   return (
     <div
       ref={ref}
-      className={
-        still
-          ? 'census-pyramid-scene census-pyramid-scene--still'
-          : 'census-pyramid-scene'
-      }
+      className={clsx('census-pyramid-scene', still && 'census-pyramid-scene--still')}
       style={box}
       aria-hidden="true"
     >
