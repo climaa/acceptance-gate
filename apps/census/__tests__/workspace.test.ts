@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Measurement, Workspace } from '@/lib/measurement.ts';
+import type { InventoryItem, Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   ALL,
   foldInventory,
@@ -31,6 +31,19 @@ function withWorkspace(name: string, change: (ws: Workspace) => Workspace): Meas
     ...measurement,
     workspaces: measurement.workspaces.map((ws) => (ws.name === name ? change(ws) : ws)),
   };
+}
+
+/** The sample with one workspace's inventory items changed, everything else as committed. */
+function withInventory(
+  name: string,
+  change: (item: InventoryItem, index: number) => InventoryItem,
+): Measurement {
+  return withWorkspace(name, (ws) => {
+    const visual = ws.dimensions.visual;
+    if (visual.state !== 'measured') throw new Error(`${name} has no inventory`);
+    const inventory = visual.inventory?.map(change);
+    return { ...ws, dimensions: { ...ws.dimensions, visual: { ...visual, inventory } } };
+  });
 }
 
 describe('workspaceLeaf', () => {
@@ -748,15 +761,48 @@ describe('the inventory', () => {
       links: [
         {
           label: 'Storybook',
-          href: 'https://storybook.carloslima.dev/?path=/story/atoms-badge--default',
+          href: 'https://storybook.carloslima.dev/?path=/docs/atoms-badge--docs',
         },
         { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
         {
           label: 'set',
-          href: 'https://visual-diff-ui.carloslima.dev/set/baselines#vd-tier-atoms',
+          href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__atoms-badge--neutral',
         },
       ],
     });
+  });
+
+  it('opens the first story and the tier section where the measurement recorded no docs page or shot', () => {
+    const before = withInventory(
+      '@gate/ui',
+      ({ docs: _docs, shot: _shot, ...item }) => item,
+    );
+
+    const links = viewOf('ui', before).inventory?.rows[0]?.links;
+
+    expect(links).toEqual([
+      {
+        label: 'Storybook',
+        href: 'https://storybook.carloslima.dev/?path=/story/atoms-badge--default',
+      },
+      { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
+      {
+        label: 'set',
+        href: 'https://visual-diff-ui.carloslima.dev/set/baselines#vd-tier-atoms',
+      },
+    ]);
+  });
+
+  it("encodes a shot's variant key as one path segment", () => {
+    const odd = withInventory('@gate/ui', (item, i) =>
+      i === 0 ? { ...item, shot: 'atoms__desktop__light__a/b#c' } : item,
+    );
+
+    const set = viewOf('ui', odd).inventory?.rows[0]?.links.at(-1);
+
+    expect(set?.href).toBe(
+      'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__a%2Fb%23c',
+    );
   });
 
   it('shows the first ten and every incomplete one, and folds the rest', () => {
@@ -847,7 +893,7 @@ describe('the inventory', () => {
         },
         {
           label: 'set',
-          href: 'https://visual-diff-ui.carloslima.dev/set/baselines#vd-tier-screens',
+          href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/screens__desktop__light__screens-blog-about--default',
         },
       ],
     });

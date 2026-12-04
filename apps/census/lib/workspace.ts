@@ -538,6 +538,22 @@ function screenName(ws: Workspace, story: string): string {
   return own.replace('--', ' · ');
 }
 
+/**
+ * Storybook opens the component's docs page and the set its one shot; a measurement
+ * written before either was recorded falls back to the first story and the tier section.
+ */
+function storybookHref(story: string, docs: string | undefined): string {
+  return docs === undefined
+    ? `${STORYBOOK}/?path=/story/${story}`
+    : `${STORYBOOK}/?path=/docs/${docs}`;
+}
+
+function setHref({ shot, tier }: InventoryItem): string {
+  return shot === undefined
+    ? `${SET_VIEWER}#vd-tier-${tier}`
+    : `${SET_VIEWER}/shot/${encodeURIComponent(shot)}`;
+}
+
 function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): InventoryRow {
   const { story, board } = item;
   return {
@@ -551,13 +567,11 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
     links: [
       ...(story === undefined
         ? []
-        : [{ label: 'Storybook', href: `${STORYBOOK}/?path=/story/${story}` }]),
+        : [{ label: 'Storybook', href: storybookHref(story, item.docs) }]),
       ...(board === undefined
         ? []
         : [{ label: 'board', href: blobHref(m, `designs/exports/${board}.png`) }]),
-      ...(item.baselined
-        ? [{ label: 'set', href: `${SET_VIEWER}#vd-tier-${item.tier}` }]
-        : []),
+      ...(item.baselined ? [{ label: 'set', href: setHref(item) }] : []),
     ],
   };
 }

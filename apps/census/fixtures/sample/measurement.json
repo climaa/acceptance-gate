@@ -584,7 +584,9 @@
               "story": "atoms-badge--default",
               "tiled": true,
               "board": "01-atoms",
-              "baselined": true
+              "baselined": true,
+              "docs": "atoms-badge--docs",
+              "shot": "atoms__desktop__light__atoms-badge--neutral"
             },
             {
               "name": "BucketChip",
@@ -1150,7 +1152,8 @@
               "tier": "screens",
               "story": "screens-blog-about--default",
               "tiled": false,
-              "baselined": true
+              "baselined": true,
+              "shot": "screens__desktop__light__screens-blog-about--default"
             },
             {
               "name": "screens-blog-changelog--releases",
