@@ -1,4 +1,4 @@
-import { CodeBlock, EmptyState } from '@gate/ui';
+import { CodeBlock, EmptyState, Text } from '@gate/ui';
 import { NO_FILTER, type HomeFilter } from '@/lib/filter.ts';
 import type { HomeView } from '@/lib/home.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
@@ -67,7 +67,9 @@ export function HomeScreen({
     return (
       <main className="census-main">
         <div className="census-intro">
-          <h1 className="census-title">Census</h1>
+          <Text variant="heading-1" className="census-title">
+            Census
+          </Text>
         </div>
         <Empty />
       </main>
@@ -78,15 +80,19 @@ export function HomeScreen({
     <main className="census-main">
       <div className="census-header">
         <div className="census-intro">
-          <h1 className="census-title">Census</h1>
-          <p className="census-subtitle">{SUBTITLE}</p>
-          <p className="census-tools">{meta.tools.join(' · ')}</p>
+          <Text variant="heading-1" className="census-title">
+            Census
+          </Text>
+          <Text className="census-subtitle">{SUBTITLE}</Text>
+          <Text as="p" variant="label" className="census-tools">
+            {meta.tools.join(' · ')}
+          </Text>
         </div>
         {meta.staleDays !== null && (
-          <p className="census-stale" role="status">
+          <Text variant="body-sm" className="census-stale" role="status">
             Measured {meta.staleDays} days ago; the limit is {STALE_AFTER_DAYS}. Run{' '}
             {MEASURE_COMMAND} and commit the file.
-          </p>
+          </Text>
         )}
         <SummaryCard data={o.summary} defaultOpen={summaryOpen} />
       </div>

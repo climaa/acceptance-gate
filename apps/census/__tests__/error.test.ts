@@ -74,7 +74,9 @@ describe('app/error.tsx', () => {
     const html = render();
 
     expect(html).toContain('<main class="census-main">');
-    expect(html).toContain('<h1 class="census-title">Census</h1>');
+    expect(html).toContain(
+      '<h1 class="ds-text ds-text--heading-1 census-title">Census</h1>',
+    );
   });
 
   it('names the failure and offers the way on', () => {

@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
 import { Text } from '@gate/ui';
@@ -20,7 +21,7 @@ export function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <section className={['census-card', className].filter(Boolean).join(' ')}>
+    <section className={clsx('census-card', className)}>
       <div className="census-card__head">
         <header className="census-card__heading">
           <Text as="h2" variant="label" className="census-card__title">

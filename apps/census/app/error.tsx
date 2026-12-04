@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 
 import { logger } from '@gate/logger';
-import { Button, EmptyState } from '@gate/ui';
+import { Button, EmptyState, Text } from '@gate/ui';
 
 /**
  * The boundary for everything under the shell, so a failure renders inside
@@ -18,7 +18,9 @@ export default function Error({ error, retry }: { error: Error; retry: () => voi
 
   return (
     <main className="census-main">
-      <h1 className="census-title">Census</h1>
+      <Text variant="heading-1" className="census-title">
+        Census
+      </Text>
       <EmptyState
         message="This page could not be drawn."
         action={<Button onClick={retry}>Try again</Button>}
