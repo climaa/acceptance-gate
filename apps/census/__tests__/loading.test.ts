@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import HomeLoading from '../app/loading';
 import WorkspaceLoading from '../app/[workspace]/loading';
+import DimensionLoading from '../app/dimension/[dimension]/loading';
 
 /**
  * Shallow on purpose, as the blog's loading suite is: what a placeholder looks
@@ -37,5 +38,16 @@ describe('/[workspace]/loading', () => {
     expect(countByClass(html, 'ds-card')).toBe(6);
     // Three intro lines, plus three shapes per tile and per card.
     expect(countByClass(html, 'ds-skeleton')).toBe(21);
+  });
+});
+
+describe('/dimension/[dimension]/loading', () => {
+  it('renders the intro above three card-shaped skeletons', () => {
+    const html = render(DimensionLoading);
+
+    expect(countByClass(html, 'census-main')).toBe(1);
+    expect(countByClass(html, 'ds-card')).toBe(3);
+    // Three intro lines, plus three shapes per card.
+    expect(countByClass(html, 'ds-skeleton')).toBe(12);
   });
 });

@@ -13,7 +13,6 @@ import {
   Table,
 } from '@gate/ui';
 import { PyramidFigure } from '@/app/_components/PyramidScene';
-import type { HomeFilter } from '@/lib/filter.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
 import { CopyButton } from './CopyButton';
 import { RefactorTargets } from './RefactorTargets';
@@ -28,10 +27,10 @@ const CODE_COVERAGE_HEIGHT = 720;
 
 type Of<K extends keyof Overview> = { data: Overview[K] };
 
-/** The four dimensions' meters; a dimension filter lights its row and dims the rest. */
-export function CoverageCard({ data, filter }: Of<'coverage'> & { filter: HomeFilter }) {
+/** The dimensions' meters: all four on the home, one on a dimension's page. */
+export function CoverageCard({ data }: Of<'coverage'>) {
   return (
-    <div className="census-coverage" data-lit={filter.dimension ?? undefined}>
+    <div className="census-coverage">
       <CoverageList
         title="Repository coverage"
         description="How much of the repository each dimension covers. Gaps are what is left."
@@ -70,12 +69,10 @@ export function MetricsCard({ data }: Of<'metrics'>) {
   );
 }
 
-/** A dimension filter dims the other dimensions' bands, as the coverage rows. */
-export function PyramidCard({ data, filter }: Of<'pyramid'> & { filter: HomeFilter }) {
+export function PyramidCard({ data }: Of<'pyramid'>) {
   return (
     <SectionCard
       className="census-pyramid"
-      lit={filter.dimension}
       title="Testing pyramid"
       description="Tests per level, one unit each: cases, screenshots, scenarios."
     >
@@ -85,12 +82,10 @@ export function PyramidCard({ data, filter }: Of<'pyramid'> & { filter: HomeFilt
   );
 }
 
-/** A dimension filter dims the other dimensions' pills, as the coverage rows. */
-export function GapPillsCard({ data, filter }: Of<'gapPills'> & { filter: HomeFilter }) {
+export function GapPillsCard({ data }: Of<'gapPills'>) {
   return (
     <SectionCard
       className="census-gap-pills"
-      lit={filter.dimension}
       title="Gaps by dimension"
       description={data.caption}
     >

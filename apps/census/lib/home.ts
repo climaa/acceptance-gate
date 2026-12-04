@@ -12,6 +12,7 @@ import {
   type Workspace,
 } from './measurement.ts';
 import { utcDate } from './dates.ts';
+import { dimensionHref } from './filter.ts';
 import { overviewOf, type Overview } from './overview.ts';
 import { searchIndex, type SearchIndex } from './search.ts';
 import { ageInDays, isStale } from './stale.ts';
@@ -107,7 +108,7 @@ function shellDimensions(measurement: Measurement | null): ShellDimension[] {
     ...DIMENSIONS.map((dimension) => ({
       id: dimension,
       label: DIMENSION_LABEL[dimension],
-      href: `/?dimension=${dimension}`,
+      href: dimensionHref(dimension),
       count: gaps?.counts[dimension],
       current: false,
     })),

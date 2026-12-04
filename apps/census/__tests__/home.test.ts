@@ -25,10 +25,10 @@ describe('homeView with no measurement committed', () => {
   it('lists the overview and the four dimensions, the overview current', () => {
     expect(view.dimensions.map((d) => [d.id, d.label, d.href, d.current])).toEqual([
       ['overview', 'Overview', '/', true],
-      ['code', 'Code', '/?dimension=code', false],
-      ['visual', 'Visual', '/?dimension=visual', false],
-      ['acceptance', 'Acceptance', '/?dimension=acceptance', false],
-      ['health', 'Health', '/?dimension=health', false],
+      ['code', 'Code', '/dimension/code', false],
+      ['visual', 'Visual', '/dimension/visual', false],
+      ['acceptance', 'Acceptance', '/dimension/acceptance', false],
+      ['health', 'Health', '/dimension/health', false],
     ]);
   });
 
