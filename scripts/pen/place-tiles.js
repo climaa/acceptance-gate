@@ -69,6 +69,23 @@ const isMarker = (n) => n && n.type === 'text' && (n.content || '').startsWith('
 const ENTITIES = { apos: "'", quot: '"', amp: '&', lt: '<', gt: '>' };
 const decoded = (text) =>
   text.replace(/&(apos|quot|amp|lt|gt);/g, (_, name) => ENTITIES[name]);
+// What a node is called once placed, and a text's content when the paste left
+// entities in it. Out of the visitor below, which the CRAP gate holds to its value.
+const labelOf = (n) => {
+  if (n.type !== 'text') return { name: n.type };
+  const text = decoded(n.content);
+  const label = { name: text.slice(0, 32) };
+  if (text !== n.content) label.content = text;
+  return label;
+};
+// A text's family as the font variable holding it, and its style's letter spacing.
+const typeOf = (n, style) => {
+  const type = {};
+  if (n.type !== 'text') return type;
+  if (fontOf[n.fontFamily]) type.fontFamily = fontOf[n.fontFamily];
+  if (DATA.styles[style]) type.letterSpacing = DATA.styles[style];
+  return type;
+};
 
 // Since Pen's document version 2.26 `document` holds only pages and a board sits on
 // one, so a frame is top level when its parent is a page, or when it has none in a
@@ -121,16 +138,10 @@ for (const frame of pasted) {
     const s = read(n[prop]);
     const token = tokenOf[s.slot];
     if (!token) unmatched.add(DATA.palette[s.slot].join(' / '));
-    const text = n.type === 'text' ? decoded(n.content) : null;
-    const u = { name: text === null ? n.type : text.slice(0, 32) };
-    if (text !== null && text !== n.content) u.content = text;
+    const u = { ...labelOf(n), ...typeOf(n, s.style) };
     if (token) u[prop] = token;
     const opacity = (n.opacity ?? 1) * s.alpha;
     if (opacity < 0.999) u.opacity = +opacity.toFixed(3);
-    if (n.type === 'text') {
-      if (fontOf[n.fontFamily]) u.fontFamily = fontOf[n.fontFamily];
-      if (DATA.styles[s.style]) u.letterSpacing = DATA.styles[s.style];
-    }
     if (s.flag === 1) {
       u.name = 'light-only';
       swap[n.id] = { enabled: false };
