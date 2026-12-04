@@ -51,23 +51,37 @@ const STATUS: Record<CopyOutcome, string> = {
 };
 
 export interface CopyPromptProps {
-  /** The app the row names; it goes into the button's accessible name. */
+  /** What the row names; it goes into the button's accessible name. */
   app: string;
   /** The `/sc:implement` prompt the button copies. */
   prompt: string;
+  /** The button's accessible name, when "prompt for <app>" does not say it. */
+  label?: string;
   /** The route list the row shows between the button and its status. */
   children?: ReactNode;
+  /**
+   * The status's class. A route row shows its status; a gap row hides it
+   * visually (ds-visually-hidden), because the row has no column for it and the
+   * check glyph already says it to a sighted reader.
+   */
+  statusClassName?: string;
 }
 
 /**
- * One row of "routes without loading": a ghost IconButton that copies the
- * row's prompt, the routes, and a `role="status"` that says "Prompt copied",
+ * One row of "routes without loading", or the end of a gap row: a ghost
+ * IconButton that copies the row's prompt, the routes, and a `role="status"` that says "Prompt copied",
  * or that the copy failed, for two seconds. Status, never alert: a census page
  * keeps one alert rule.
  * The status is always in the DOM, empty until a copy, so the announcement
  * fires on the change rather than on a region appearing.
  */
-export function CopyPrompt({ app, prompt, children }: CopyPromptProps) {
+export function CopyPrompt({
+  app,
+  prompt,
+  label,
+  children,
+  statusClassName = 'census-routes__status',
+}: CopyPromptProps) {
   const [outcome, setOutcome] = useState<CopyOutcome>('idle');
   const copied = outcome === 'copied';
 
@@ -86,14 +100,16 @@ export function CopyPrompt({ app, prompt, children }: CopyPromptProps) {
       <IconButton
         variant="ghost"
         size="sm"
-        label={`Copy /sc:implement prompt for ${app}`}
+        label={label ?? `Copy /sc:implement prompt for ${app}`}
         className={copied ? 'census-copy-prompt--copied' : undefined}
         onClick={copy}
       >
         {copied ? <CheckGlyph /> : <ClipboardGlyph />}
       </IconButton>
-      <span className="census-routes__routes">{children}</span>
-      <span role="status" className="census-routes__status">
+      {children !== undefined && (
+        <span className="census-routes__routes">{children}</span>
+      )}
+      <span role="status" className={statusClassName}>
         {STATUS[outcome]}
       </span>
     </>

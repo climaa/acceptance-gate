@@ -706,6 +706,8 @@ describe('the gaps', () => {
       anchor: 'gap-unmeasured-workspace:apps/blog',
       title: '@gate/blog: measure coverage',
       kind: 'unmeasured-workspace',
+      prompt:
+        "/sc:implement measure coverage in apps/blog: a vitest coverage run whose summary the census reads, beside the workspace's existing tests",
     });
   });
 

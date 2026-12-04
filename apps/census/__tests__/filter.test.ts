@@ -45,6 +45,16 @@ describe('gapRows', () => {
     expect(rows[0]?.workspaceHref).toBe('/links');
   });
 
+  it("carries the prompt that fixes each gap, named by its workspace's path", () => {
+    // Act
+    const rows = gapRows(sample().measurement);
+
+    // Assert
+    expect(rows[0]?.prompt).toBe(
+      "/sc:implement measure coverage in packages/links: a vitest coverage run whose summary the census reads, beside the workspace's existing tests",
+    );
+  });
+
   it("links a gap to its workspace's whole-path address when another shares the folder name", () => {
     // Arrange
     const { measurement } = sample();
