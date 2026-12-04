@@ -14,17 +14,24 @@ import { sample, SAMPLE_DAY } from './sample';
  */
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
-  useRouter: () => ({ push: () => {} }),
 }));
 
 const measured = homeView(sample(), SAMPLE_DAY);
 const PAGE = createElement('main', { id: 'page' });
 
-/** The label of every pressed segment in the band, in DOM order. */
+/** The label of every selected segment in the band, in DOM order: each is a link to its page. */
 const pressed = (html: string) =>
-  [...html.matchAll(/aria-pressed="true"[^>]*>(.*?)<\/button>/g)].map(
-    ([, label]) => label,
-  );
+  [
+    ...html.matchAll(
+      /<a[^>]*ds-segmented__segment[^>]*aria-current="page"[^>]*>(.*?)<\/a>/g,
+    ),
+  ].map(([, label]) => label);
+
+/** Where every segment of the strip labelled `label` leads, in DOM order. */
+const hrefsOf = (html: string, label: string) => {
+  const strip = new RegExp(`aria-label="${label}"[^>]*>(.*?)</div>`).exec(html)?.[1];
+  return [...(strip ?? '').matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+};
 
 // Called rather than handed to `createElement`: it keeps no state of its own,
 // and its props type requires the `children` lint wants kept out of props.
@@ -110,6 +117,33 @@ describe('the frame around a page', () => {
 
     // Assert
     expect(pressed(html)).toEqual(['Visual 45', 'Visual', 'apps']);
+  });
+
+  it('links each segment to its page, keeping the other filter', () => {
+    // Arrange
+    const filter: HomeFilter = { dimension: 'code', category: 'apps' };
+
+    // Act
+    const html = frame(measured, filter);
+
+    // Assert
+    expect(hrefsOf(html, 'Category')).toEqual([
+      '/dimension/code',
+      '/dimension/code/category/packages',
+      '/dimension/code/category/apps',
+      '/dimension/code/category/scripts',
+    ]);
+    expect(hrefsOf(html, 'Gaps by dimension')).toEqual([
+      '/category/apps',
+      '/dimension/code/category/apps',
+      '/dimension/visual/category/apps',
+      '/dimension/acceptance/category/apps',
+      '/dimension/health/category/apps',
+    ]);
+  });
+
+  it('draws no button in the band: every choice is an address', () => {
+    expect(frame()).not.toMatch(/<div class="census-bar[^"]*">.*?<button/s);
   });
 
   it('keeps the band, empty, around the page when nothing is measured', () => {

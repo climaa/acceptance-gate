@@ -74,3 +74,22 @@ export const Wrapping: Story = {
     onChange: () => {},
   },
 };
+
+/**
+ * A strip whose choices are pages: every segment is a link, and the selected
+ * one is the page the reader is on. Census's filter band is this, so its
+ * dimensions and categories can be followed before any script runs. Drawn to
+ * the same pixels as `Default`: a link segment takes the button's box.
+ */
+export const Links: Story = {
+  args: {
+    label: 'Category',
+    options: [
+      { value: 'all', label: 'All', href: '/' },
+      { value: 'packages', label: 'packages', href: '/category/packages' },
+      { value: 'apps', label: 'apps', href: '/category/apps' },
+      { value: 'scripts', label: 'scripts', href: '/category/scripts' },
+    ],
+    value: 'apps',
+  },
+};

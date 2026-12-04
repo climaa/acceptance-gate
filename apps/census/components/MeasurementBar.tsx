@@ -1,12 +1,13 @@
 'use client';
 
 import clsx from 'clsx';
-import { usePathname, useRouter } from 'next/navigation';
+import NextLink from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import { Badge, SegmentedControl, Text } from '@gate/ui';
 import { filterHref, type HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
-import type { HomeView } from '@/lib/home.ts';
+import type { FilterOption, HomeView } from '@/lib/home.ts';
 import type { Category, Dimension } from '@/lib/measurement.ts';
 
 export interface MeasurementBarProps {
@@ -23,16 +24,18 @@ export interface MeasurementBarProps {
  * as the tile draws it: there is nothing to filter and nothing to date.
  */
 export function MeasurementBar({ view, filter }: MeasurementBarProps) {
-  const router = useRouter();
   const { band, filters } = frameAt(view, filter, usePathname());
   if (view.state === 'empty') return <div className="census-bar" />;
   const { meta } = view;
-  const go = (key: 'dimension' | 'category') => (value: string) =>
-    router.push(
-      filterHref(filter, {
-        [key]: value === 'all' ? null : (value as Dimension & Category),
+  // Each choice is a page of its own, so each segment is a link to it: the
+  // band can be followed before any script runs, and Next routes it after.
+  const linked = (key: 'dimension' | 'category', options: readonly FilterOption[]) =>
+    options.map((option) => ({
+      ...option,
+      href: filterHref(filter, {
+        [key]: option.value === 'all' ? null : (option.value as Dimension & Category),
       }),
-    );
+    }));
 
   return (
     <div className={clsx('census-bar', band === 'filters' && 'census-bar--filters')}>
@@ -48,23 +51,23 @@ export function MeasurementBar({ view, filter }: MeasurementBarProps) {
             </Text>
             <SegmentedControl
               label="Gaps by dimension"
-              options={filters.dimensions}
+              options={linked('dimension', filters.dimensions)}
               value={filter.dimension ?? 'all'}
-              onChange={go('dimension')}
+              linkAs={NextLink}
             />
           </div>
           <SegmentedControl
             className="census-bar__narrow"
             label="Dimension"
-            options={filters.dimensionsShort}
+            options={linked('dimension', filters.dimensionsShort)}
             value={filter.dimension ?? 'all'}
-            onChange={go('dimension')}
+            linkAs={NextLink}
           />
           <SegmentedControl
             label="Category"
-            options={filters.categories}
+            options={linked('category', filters.categories)}
             value={filter.category ?? 'all'}
-            onChange={go('category')}
+            linkAs={NextLink}
           />
         </>
       )}
