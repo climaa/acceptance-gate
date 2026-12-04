@@ -83,26 +83,29 @@
 }
 
 /* A state word on the page ground takes the -text role (tokens.css), as the
-   board draws it. */
-.ds-stories-list__figure {
+   board draws it. The `code` role sets the family, step and leading; the board
+   draws the figure bold, a mono face fonts.css commits. The family is stated
+   again beside the weight so the pairing reads whole in this rule. Qualified by
+   .ds-text so it wins over the role's own weight whatever order the sheets load in. */
+.ds-text.ds-stories-list__figure {
   justify-self: end;
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
   font-weight: var(--weight-bold);
-  line-height: var(--leading-normal);
   color: var(--color-danger-text);
 }
 
 /* The count as a link keeps the figure's look at rest: the underline is an
    interaction state, as .ds-link has it, so the board draws no link of its own. */
-.ds-stories-list__link {
+.ds-text.ds-stories-list__link {
   color: inherit;
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
   text-decoration: none;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-.ds-stories-list__link:hover,
-.ds-stories-list__link:focus-visible {
+.ds-text.ds-stories-list__link:hover,
+.ds-text.ds-stories-list__link:focus-visible {
   text-decoration: underline;
 }

@@ -1,4 +1,5 @@
 import { Meter } from '../../atoms/Meter/Meter';
+import { Text } from '../../atoms/Text/Text';
 
 export interface StoriesWorkspace {
   /** The workspace's package name: `@gate/ui`. */
@@ -66,19 +67,21 @@ export function StoriesList({ workspaces, className }: StoriesListProps) {
                 hue="chart-2"
                 className="ds-stories-list__meter"
               />
-              <p className="ds-stories-list__figure">
+              <Text as="p" variant="code" className="ds-stories-list__figure">
                 {ws.href === undefined ? (
                   `${ws.missing.length} missing`
                 ) : (
-                  <a
+                  <Text
+                    as="a"
+                    variant="code"
                     className="ds-stories-list__link"
                     href={ws.href}
                     aria-label={`${ws.name}: ${ws.missing.length} missing`}
                   >
                     {`${ws.missing.length} missing`}
-                  </a>
+                  </Text>
                 )}
-              </p>
+              </Text>
             </div>
             {ws.missing.length > 0 && (
               <p className="ds-stories-list__missing">{listMissing(ws.missing)}</p>
