@@ -43,6 +43,8 @@ describe('a category’s page', () => {
 
     // Assert
     expect(title(html)).toBe('apps');
+    expect(html).toContain('Coverage of apps');
+    expect(html).not.toContain('Repository coverage');
     expect(html).toContain('What this repository&#x27;s apps have covered');
   });
 
