@@ -36,6 +36,13 @@ const TIERS = new Set(['atoms', 'molecules', 'organisms', 'templates']);
 /** App Router special files, metadata image routes (`icon2.tsx`) included: none is a component. */
 const ROUTE_FILE =
   /^(page|layout|loading|error|not-found|global-error|global-not-found|template|default|route|(opengraph-image|twitter-image|icon|apple-icon)\d*)\.tsx$/;
+/**
+ * A module named `loading-skeletons` (`lib/loading-skeletons.tsx` in every app
+ * here) holds a route's loading placeholders: none of its exports is a component
+ * that owes a story. The Issues that asked for them ruled so: "No new Storybook
+ * story, screenshot, baseline or design tile. A loading state is not captured."
+ */
+const PLACEHOLDER_FILE = 'loading-skeletons.tsx';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -253,6 +260,7 @@ export interface AppComponent {
 const isComponentFile = (path: string) =>
   path.endsWith('.tsx') &&
   !ROUTE_FILE.test(posix.basename(path)) &&
+  posix.basename(path) !== PLACEHOLDER_FILE &&
   !/\.(stories|test)\.tsx$/.test(path) &&
   !path.includes('/_screens/') &&
   !path.includes('/__tests__/');
