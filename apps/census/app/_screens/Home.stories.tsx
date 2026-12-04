@@ -1,4 +1,4 @@
-import { DimensionScreen } from '@/components/DimensionScreen';
+import { FilteredDimension } from '@/components/Filtered';
 import { HomeScreen } from '@/components/HomeScreen';
 import { parseCommitted } from '@/lib/committed.ts';
 import { homeView } from '@/lib/home.ts';
@@ -49,14 +49,15 @@ export const Sample = {
 /**
  * `/dimension/code`: Code's own page. Its coverage row, its metrics and its
  * series, the one card that is Code's alone, and its gaps; nothing of another
- * dimension. The band shows Code pressed.
+ * dimension. The band shows Code pressed. Drawn through `FilteredDimension`,
+ * the wrapper the page renders, with no `?category=` in the address.
  */
 const CODE: HomeFilter = { dimension: 'code', category: null };
 
 export const Filtered = {
   ...inCensus(SAMPLE, dimensionHref('code'), CODE),
   args: { view: SAMPLE },
-  render: () => <DimensionScreen view={SAMPLE} dimension="code" />,
+  render: () => <FilteredDimension view={SAMPLE} dimension="code" />,
 };
 
 /** The same figures measured 21 days before the build, past the 14-day limit. The
