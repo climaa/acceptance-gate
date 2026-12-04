@@ -168,28 +168,6 @@ export function pickGaps<T extends Pick<GapRow, 'workspace'>>(
   return rows.filter((row) => !named.has(row.workspace));
 }
 
-/**
- * The segment a workspace choice lands on: itself when a segment names it, `other`
- * when the workspace is among the gaps `other` keeps, and `All` for one these gaps
- * do not hold — such as a workspace the address names that a dimension filter emptied.
- */
-export function gapWorkspaceChoice(
-  workspace: string,
-  rows: readonly Pick<GapRow, 'workspace'>[],
-  options: readonly GapWorkspaceOption[] | null,
-): string {
-  if (options === null) return ALL_WORKSPACES;
-  if (options.some((option) => option.value === workspace)) return workspace;
-  const other = options.some((option) => option.value === OTHER_WORKSPACES);
-  return other && rows.some((row) => row.workspace === workspace)
-    ? OTHER_WORKSPACES
-    : ALL_WORKSPACES;
-}
-
-/** The home's gap list narrowed to one workspace: where a Stories row's count leads. */
-export const gapsOfWorkspace = (workspace: string) =>
-  `/?workspace=${encodeURIComponent(workspace)}#census-gaps-title`;
-
 /** The first {@link GAPS_SHOWN} gaps, and how many the fold hides; `expanded` shows all. */
 export function foldGaps<T>(
   rows: readonly T[],

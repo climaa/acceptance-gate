@@ -94,12 +94,11 @@
   color: var(--color-danger-text);
 }
 
-/* The count as a link keeps the figure's look at rest: the underline is an
-   interaction state, as .ds-link has it, so the board draws no link of its own. */
+/* The name and the count as links keep their look at rest: the underline is an
+   interaction state, as .ds-link has it, so the board draws no link of its own.
+   The name leads to the workspace's page, the count to the detail behind it. */
 .ds-text.ds-stories-list__link {
   color: inherit;
-  font-family: var(--font-mono);
-  font-weight: var(--weight-bold);
   text-decoration: none;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
@@ -108,4 +107,10 @@
 .ds-text.ds-stories-list__link:hover,
 .ds-text.ds-stories-list__link:focus-visible {
   text-decoration: underline;
+}
+
+/* The count's link keeps the figure's bold over the `code` role's own weight. */
+.ds-stories-list__figure .ds-text.ds-stories-list__link {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
 }

@@ -29,7 +29,6 @@ describe('GapList', () => {
     act(() => root.unmount());
     host.remove();
     window.location.hash = '';
-    window.history.replaceState(null, '', '/');
   });
 
   const rows = () => [...host.querySelectorAll('.census-gap')];
@@ -113,17 +112,5 @@ describe('GapList', () => {
     expect(new Set(vi.mocked(Element.prototype.scrollIntoView).mock.contexts)).toEqual(
       new Set([document.getElementById(folded.anchor)]),
     );
-  });
-
-  it('starts on the workspace the address names, as a Stories row links it', () => {
-    // Arrange
-    window.history.replaceState(null, '', '/?workspace=%40gate%2Fmanual');
-
-    // Act
-    render();
-
-    // Assert
-    expect(button('manual 9')!.getAttribute('aria-pressed')).toBe('true');
-    expect(rows()).toHaveLength(9);
   });
 });

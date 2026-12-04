@@ -9,9 +9,7 @@ import {
   filterHref,
   foldGaps,
   gapRows,
-  gapWorkspaceChoice,
   gapWorkspaceOptions,
-  gapsOfWorkspace,
   parseFilter,
   pickGaps,
 } from '@/lib/filter.ts';
@@ -235,33 +233,5 @@ describe('foldGaps', () => {
   it('shows everything when expanded, or when ten or fewer', () => {
     expect(foldGaps(twelve, true)).toEqual({ rows: twelve, more: 0 });
     expect(foldGaps(twelve.slice(0, 10), false).more).toBe(0);
-  });
-});
-
-describe('gapWorkspaceChoice', () => {
-  const rows = ['a', 'a', 'a', 'b', 'b', 'c', 'd', 'e', 'f'].map((w) => ({
-    workspace: `@gate/${w}`,
-  }));
-  const options = gapWorkspaceOptions(rows);
-
-  it('lands on the segment that names the workspace', () => {
-    expect(gapWorkspaceChoice('@gate/b', rows, options)).toBe('@gate/b');
-  });
-
-  it('lands on other for a workspace only other keeps', () => {
-    expect(gapWorkspaceChoice('@gate/f', rows, options)).toBe(OTHER_WORKSPACES);
-  });
-
-  it('falls back to All for a workspace these gaps do not hold, or no filter', () => {
-    expect(gapWorkspaceChoice('@gate/zzz', rows, options)).toBe(ALL_WORKSPACES);
-    expect(gapWorkspaceChoice('@gate/a', rows.slice(0, 3), null)).toBe(ALL_WORKSPACES);
-  });
-});
-
-describe('gapsOfWorkspace', () => {
-  it("is the home's gap list narrowed to the workspace, its name encoded", () => {
-    expect(gapsOfWorkspace('@gate/blog')).toBe(
-      '/?workspace=%40gate%2Fblog#census-gaps-title',
-    );
   });
 });

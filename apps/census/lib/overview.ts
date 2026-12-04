@@ -8,7 +8,7 @@ import type { IcicleNode, IcicleTone } from '@gate/ui';
 
 import { utcDate } from './dates.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
-import { gapRows, gapsOfWorkspace, type GapRow } from './filter.ts';
+import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
   appShare,
@@ -28,6 +28,7 @@ import {
   type Measurement,
 } from './measurement.ts';
 import { summaryOf, type Summary } from './summary.ts';
+import { workspaceHref } from './workspace-address.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import {
   DIMENSION_LABEL,
@@ -97,7 +98,13 @@ export interface Overview {
   stories: {
     unstoried: number;
     total: number;
-    workspaces: { name: string; total: number; missing: string[]; href: string }[];
+    workspaces: {
+      name: string;
+      total: number;
+      missing: string[];
+      href: string;
+      missingHref: string;
+    }[];
   };
   states: {
     caption: string;
@@ -341,7 +348,8 @@ function storiesOf(m: Measurement): Overview['stories'] {
         name: c.ws.name,
         total: c.total,
         missing: missing(c.ws.name),
-        href: gapsOfWorkspace(c.ws.name),
+        href: workspaceHref(m, c.ws),
+        missingHref: `${workspaceHref(m, c.ws)}#census-gaps-title`,
       })),
   };
 }

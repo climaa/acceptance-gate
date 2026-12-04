@@ -76,6 +76,11 @@ describe('overviewOf the sample: stories and screen states', () => {
     ]);
   });
 
+  it("links each workspace to its page, and its missing count to that page's gaps", () => {
+    const blog = view.stories.workspaces.find((w) => w.name === '@gate/blog')!;
+    expect([blog.href, blog.missingHref]).toEqual(['/blog', '/blog#census-gaps-title']);
+  });
+
   it('sums the three route states and names the routes without loading', () => {
     expect(view.states.caption).toBe(
       "Next.js route files across 17 routes in console, blog and manual. error and not-found are inherited from each app's root.",
