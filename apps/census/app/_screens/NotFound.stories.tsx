@@ -1,9 +1,9 @@
-import { parseCommitted } from '@/lib/committed.ts';
 import { homeView } from '@/lib/home.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import NotFound from '../not-found';
 import { inCensus } from './frame';
+import { sampleOf } from './sample';
 
 /** The page an address no route answers gets (`app/not-found.tsx`). No route of
  *  its own to cover. Baselined, as a screen is, at both viewports. */
@@ -17,7 +17,7 @@ export default meta;
 
 /** The sample measurement, the evening it was taken, as the home's stories read it. */
 const SAMPLE = homeView(
-  parseCommitted({
+  sampleOf({
     measurement: JSON.stringify(measurement),
     history: JSON.stringify(history),
   }),
