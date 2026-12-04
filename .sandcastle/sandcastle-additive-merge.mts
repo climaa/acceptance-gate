@@ -38,7 +38,7 @@ import { basename, dirname, join } from 'node:path';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import { withoutAmbientGit } from '../scripts/gate/git-env.mjs';
-import { BASE_BRANCH } from './sandcastle-config.mts';
+import { BASE_BRANCH, GATED_PUSH } from './sandcastle-config.mts';
 
 /** Files whose conflicts may be resolved by keeping both sides. Each one only
  *  ever grows by insertion; `pnpm-workspace.yaml`'s `packages:` may join once
@@ -321,7 +321,8 @@ export function ungatedPush(
 }
 
 /** The IO against this host: a frozen install in the scratch worktree, and a
- *  push from the host checkout, so `pre-push` verifies the merge with `--at`.
+ *  gated push from the host checkout (`pnpm push`'s script), which verifies the
+ *  merge with `--at` before git connects, as `pre-push` would after.
  *  The push is never attempted where the gate would not run. */
 export function hostMergeIO(root: string): MergeIO {
   return {
@@ -338,11 +339,15 @@ export function hostMergeIO(root: string): MergeIO {
         return false;
       }
       return (
-        spawnSync('git', ['push', 'origin', `${sha}:refs/heads/${branch}`], {
-          cwd: root,
-          stdio: 'inherit',
-          env: withoutAmbientGit(),
-        }).status === 0
+        spawnSync(
+          process.execPath,
+          [GATED_PUSH, 'origin', `${sha}:refs/heads/${branch}`],
+          {
+            cwd: root,
+            stdio: 'inherit',
+            env: withoutAmbientGit(),
+          },
+        ).status === 0
       );
     },
   };
