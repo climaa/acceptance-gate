@@ -38,7 +38,7 @@ describe('the frame around a page', () => {
 
     // Assert
     const shell = html.indexOf('class="census-shell"');
-    const band = html.indexOf('class="census-bar"');
+    const band = html.indexOf('class="census-bar census-bar--filters"');
     const page = html.indexOf('<main id="page">');
     expect(shell).toBeGreaterThanOrEqual(0);
     expect(band).toBeGreaterThan(shell);

@@ -3,10 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { GapPillsCard, NotesCard, PyramidCard } from '@/components/HomeSections';
-import type { HomeFilter } from '@/lib/filter.ts';
-import { NO_FILTER } from '@/lib/filter.ts';
-
-const CODE: HomeFilter = { dimension: 'code', category: null };
 
 const PYRAMID = {
   bands: [
@@ -24,53 +20,34 @@ const GAP_PILLS = {
   ],
 } as const;
 
-const pyramid = (filter: HomeFilter) =>
+const pyramid = () =>
   renderToStaticMarkup(
-    createElement(PyramidCard, {
-      data: { bands: [...PYRAMID.bands] },
-      filter,
-    }),
+    createElement(PyramidCard, { data: { bands: [...PYRAMID.bands] } }),
   );
 
-const gapPills = (filter: HomeFilter) =>
+const gapPills = () =>
   renderToStaticMarkup(
     createElement(GapPillsCard, {
       data: { caption: GAP_PILLS.caption, gaps: [...GAP_PILLS.gaps] },
-      filter,
     }),
   );
 
-describe('the home cards a dimension filter dims', () => {
-  it('lights the filtered dimension on the testing pyramid', () => {
-    // Arrange
-    const filter = CODE;
-
+describe('the home cards that compare the dimensions', () => {
+  it('draws every band of the pyramid at full strength', () => {
     // Act
-    const html = pyramid(filter);
+    const html = pyramid();
 
     // Assert
-    expect(html).toContain('data-lit="code"');
+    expect(html.match(/ds-test-pyramid__band /g)).toHaveLength(3);
+    expect(html).not.toContain('data-lit');
   });
 
-  it('lights the filtered dimension on the gap pills', () => {
-    // Arrange
-    const filter = CODE;
-
+  it('draws every pill at full strength', () => {
     // Act
-    const html = gapPills(filter);
+    const html = gapPills();
 
     // Assert
-    expect(html).toContain('data-lit="code"');
-  });
-
-  it('lights nothing on either card when no dimension is filtered', () => {
-    // Arrange
-    const filter = NO_FILTER;
-
-    // Act
-    const html = pyramid(filter) + gapPills(filter);
-
-    // Assert
+    expect(html).toContain('ds-gap-pills');
     expect(html).not.toContain('data-lit');
   });
 });

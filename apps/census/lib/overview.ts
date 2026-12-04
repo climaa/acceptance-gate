@@ -52,6 +52,8 @@ export interface CoverageRowView {
 
 export interface MetricRow {
   key: string;
+  /** The dimension the row belongs to; `dimension` is its label, as the table prints it. */
+  of: Dimension;
   dimension: string;
   metric: string;
   value: string;
@@ -209,7 +211,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
   const code = latest(history)?.dimensions.code;
   const row = (
     key: string,
-    d: string,
+    d: Dimension,
     metric: string,
     value: string,
     unit: string,
@@ -217,7 +219,8 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     pts = true,
   ): MetricRow => ({
     key,
-    dimension: d,
+    of: d,
+    dimension: DIMENSION_LABEL[d],
     metric,
     value,
     unit,
@@ -226,13 +229,14 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
   });
   const now = (
     key: string,
-    d: string,
+    d: Dimension,
     metric: string,
     value: string,
     unit: string,
   ): MetricRow => ({
     key,
-    dimension: d,
+    of: d,
+    dimension: DIMENSION_LABEL[d],
     metric,
     value,
     unit,
@@ -242,7 +246,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
   return [
     row(
       'code',
-      'Code',
+      'code',
       'lines covered',
       code === undefined || code === null ? '—' : String(code),
       '%',
@@ -250,7 +254,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     ),
     row(
       'visual',
-      'Visual',
+      'visual',
       'story · tile · baseline',
       shareText(storyShare(m)),
       'components',
@@ -258,7 +262,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     ),
     row(
       'acceptance',
-      'Acceptance',
+      'acceptance',
       'apps visited',
       shareText(appShare(m, map)),
       'apps',
@@ -266,7 +270,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     ),
     row(
       'health',
-      'Health',
+      'health',
       'scopes under the ceiling',
       shareText(scopeShare(m)),
       'scopes',
@@ -274,7 +278,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     ),
     row(
       'score',
-      'Health',
+      'health',
       'fallow score',
       String(m.health.score),
       'of 100',
@@ -283,14 +287,14 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     ),
     now(
       'unstoried',
-      'Visual',
+      'visual',
       'components without a story',
       shareText(unstoriedShare(m)),
       'components',
     ),
     now(
       'loading',
-      'Visual',
+      'visual',
       'routes without loading',
       `${routes.loading.none} / ${routes.total}`,
       'routes',

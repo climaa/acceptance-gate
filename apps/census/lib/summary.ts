@@ -23,6 +23,8 @@ import { DIMENSION_LABEL, WINDOW_DAYS, deltaOf } from './trend.ts';
 export interface Highlight {
   /** `alert` leads with the alert badge; a dimension, with its key colour. */
   tone: 'alert' | Dimension;
+  /** The dimension an `alert` is about, so a dimension's page can keep its own. */
+  about?: Dimension;
   text: string;
 }
 
@@ -49,7 +51,11 @@ function widestGap(m: Measurement, map: FeatureMap): Highlight[] {
     (top.d === 'visual' ? storyDetail(m, map) : undefined) ??
     `${top.n} of the ${m.gaps.length} gaps`;
   return [
-    { tone: 'alert', text: `${DIMENSION_LABEL[top.d]} is the widest gap: ${detail}.` },
+    {
+      tone: 'alert',
+      about: top.d,
+      text: `${DIMENSION_LABEL[top.d]} is the widest gap: ${detail}.`,
+    },
   ];
 }
 

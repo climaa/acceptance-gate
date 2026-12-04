@@ -18,6 +18,7 @@ describe('summaryOf the sample', () => {
     expect(summary.highlights).toEqual([
       {
         tone: 'alert',
+        about: 'visual',
         text: 'Visual is the widest gap: 14 of 19 console components have no story.',
       },
       {

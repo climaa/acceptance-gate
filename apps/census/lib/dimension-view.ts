@@ -1,0 +1,60 @@
+/**
+ * What a dimension's page shows of the home's figures: the cards that are that
+ * dimension's alone, and each shared figure narrowed to its row. Pure, so the
+ * page only lays out what this says. The pyramid and the gap pills are not
+ * here: they exist to compare the dimensions, and a page of one has nothing to
+ * compare.
+ */
+import type { Dimension } from './measurement.ts';
+import type { Overview } from './overview.ts';
+
+/** A card that belongs to one dimension and to no other. */
+export type OwnSection =
+  'stories' | 'states' | 'health' | 'dead' | 'styling' | 'hotspots' | 'codeCoverage';
+
+const OWN: Record<Dimension, readonly OwnSection[]> = {
+  code: ['codeCoverage'],
+  visual: ['stories', 'states'],
+  acceptance: [],
+  health: ['health', 'dead', 'styling', 'hotspots'],
+};
+
+/** The cards that are this dimension's alone, in the home's order. */
+export const ownSections = (dimension: Dimension): readonly OwnSection[] =>
+  OWN[dimension];
+
+/** The line under a dimension page's title. */
+export const DIMENSION_SUBTITLE: Record<Dimension, string> = {
+  code: "What this repository's tests cover, and every Code gap left to file.",
+  visual:
+    "What this repository's stories, tiles and baselines cover, and every Visual gap left to file.",
+  acceptance:
+    "What this repository's scenarios cover, and every Acceptance gap left to file.",
+  health: "What this repository's code health covers, and every Health gap left to file.",
+};
+
+export type NarrowedOverview = Pick<
+  Overview,
+  'summary' | 'coverage' | 'metrics' | 'trend'
+>;
+
+/**
+ * The figures every dimension shares, kept to one: its coverage row, its metric
+ * rows, its series, and the summary lines that are about it.
+ */
+export function narrowOverview(
+  overview: Overview,
+  dimension: Dimension,
+): NarrowedOverview {
+  return {
+    summary: {
+      ...overview.summary,
+      highlights: overview.summary.highlights.filter(
+        (h) => h.tone === dimension || (h.tone === 'alert' && h.about === dimension),
+      ),
+    },
+    coverage: overview.coverage.filter((row) => row.dimension === dimension),
+    metrics: overview.metrics.filter((row) => row.of === dimension),
+    trend: overview.trend.filter((series) => series.dimension === dimension),
+  };
+}
