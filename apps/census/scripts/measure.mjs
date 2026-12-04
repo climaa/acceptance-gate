@@ -931,7 +931,7 @@ export function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const list = workspaces();
-  const features = acceptanceInputs();
+  const acceptance = acceptanceInputs();
   const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
   const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
@@ -946,7 +946,7 @@ export function main() {
     stories,
     sources,
     boards: STAGES.storybook ? boardInputs(stories) : null,
-    acceptance: features.values,
+    acceptance: acceptance.values,
   });
   const measurement = {
     schema: 1,
@@ -957,7 +957,7 @@ export function main() {
     pyramid: {
       unit: [...runs.values()].reduce((sum, r) => sum + r.tests, 0),
       visual: sources.baselines.length,
-      acceptance: features.suite,
+      acceptance: acceptance.suite,
     },
     health: repositoryHealth(reports),
     workspaces: measured.workspaces,
