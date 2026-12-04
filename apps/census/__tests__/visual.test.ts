@@ -327,6 +327,45 @@ describe('appComponents', () => {
 
     expect(components).toEqual([]);
   });
+
+  it('skips a loading-skeletons module, whose placeholders owe no story', () => {
+    const components = appComponents([
+      {
+        path: 'apps/census/lib/loading-skeletons.tsx',
+        source: 'export function HomeLoading() {}\nexport function WorkspaceLoading() {}',
+      },
+    ]);
+
+    expect(components).toEqual([]);
+  });
+
+  it('still lists the exports of a component file beside a loading-skeletons module', () => {
+    const components = appComponents([
+      {
+        path: 'apps/census/lib/loading-skeletons.tsx',
+        source: 'export function HomeLoading() {}',
+      },
+      {
+        path: 'apps/census/lib/Frame.tsx',
+        source: 'export function Frame() {}',
+      },
+    ]);
+
+    expect(components).toEqual([{ name: 'Frame', file: 'apps/census/lib/Frame.tsx' }]);
+  });
+
+  it('still lists a file only named like one, such as loading-skeletons-table', () => {
+    const components = appComponents([
+      {
+        path: 'apps/blog/components/loading-skeletons-table.tsx',
+        source: 'export function SkeletonTable() {}',
+      },
+    ]);
+
+    expect(components).toEqual([
+      { name: 'SkeletonTable', file: 'apps/blog/components/loading-skeletons-table.tsx' },
+    ]);
+  });
 });
 
 describe('storyImports', () => {

@@ -81,7 +81,9 @@ apps/
                        the Storybook build and writes the two files the pages
                        read (`--root` measures another checkout from its
                        `census.config.json`, and `CENSUS_DATA_DIR` shows that
-                       measurement beside the committed one), and
+                       measurement beside the committed one; a loading
+                       placeholder in an app's `lib/loading-skeletons.tsx`
+                       owes no story, `lib/collect/visual.ts`), and
                        `pnpm census:discover --root <checkout> --out <dir>`,
                        which reads a repository this one does not own from its
                        tracked files alone and writes `<dir>/discovery.json`
