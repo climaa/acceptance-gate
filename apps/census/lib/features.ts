@@ -87,10 +87,20 @@ export function exemptFromLoading(
   return routes?.includes(route) ?? false;
 }
 
+/**
+ * Census's own routes render without JavaScript, so none has a loading state
+ * (#1016). `__tests__/route-loading.test.ts` pins the same list against the
+ * file tree.
+ */
+export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
+  'apps/census': ['/', '/[workspace]', '/dimension/[dimension]'],
+};
+
 export const FEATURE_MAP: FeatureMap = {
   apps: APP_WORKSPACES,
   features: FEATURE_APPS,
   localFeatures: [...LOCAL_FEATURES],
+  noLoading: NO_LOADING,
 };
 
 /** `acceptance/visual-diff-shot.feature` → `visual-diff-shot`. */

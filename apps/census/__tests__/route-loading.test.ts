@@ -2,21 +2,47 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { exemptFromLoading, FEATURE_MAP } from '@/lib/features.ts';
+
 /**
- * Every route directory holds its own `loading.tsx`, rather than inheriting one
- * or having none (#933). The census counts a boundary in an ancestor as
- * `inherited`, so the file has to sit in the route's own directory, beside its
- * `page.tsx`.
+ * No census route has a loading state, read from the file tree.
+ *
+ * A `loading.tsx` wraps its page, and every page below it, in a Suspense
+ * boundary, and React's server renderer streams a large boundary's content
+ * hidden (`<div hidden id="S:0">`), swapped in by a script (#997, #1016). A
+ * census page is a report read by people and by tools that run no script, so
+ * no route has a `loading.tsx` in its directory or in any directory above it
+ * under `app/`, and each is declared in `noLoading` so census does not file its
+ * own routes as loading gaps.
  */
 const APP = path.resolve(import.meta.dirname, '..', 'app');
 
-const ROUTE_DIRECTORIES = ['.', '[workspace]', 'dimension/[dimension]'];
+/** Each route's directory under `app/`, and the route as `routeStates` writes it. */
+const ROUTES = [
+  ['.', '/'],
+  ['[workspace]', '/[workspace]'],
+  ['dimension/[dimension]', '/dimension/[dimension]'],
+] as const;
+
+/** `a/b` → `.`, `a`, `a/b`: the route's directory and each one above it. */
+const selfAndAncestors = (directory: string) => {
+  const segments = directory === '.' ? [] : directory.split('/');
+  return ['.', ...segments.map((_, i) => segments.slice(0, i + 1).join('/'))];
+};
 
 describe('route loading boundaries', () => {
-  it.each(ROUTE_DIRECTORIES)('%s holds its own loading.tsx', (directory) => {
-    const route = path.join(APP, directory);
+  it.each(ROUTES)('%s renders with no loading.tsx above it', (directory) => {
+    const wrapping = selfAndAncestors(directory).filter((dir) =>
+      existsSync(path.join(APP, dir, 'loading.tsx')),
+    );
 
-    expect(existsSync(path.join(route, 'page.tsx'))).toBe(true);
-    expect(existsSync(path.join(route, 'loading.tsx'))).toBe(true);
+    expect(existsSync(path.join(APP, directory, 'page.tsx'))).toBe(true);
+    expect(wrapping).toEqual([]);
+  });
+
+  it.each(ROUTES)('%s is declared exempt from a loading state', (_, route) => {
+    const exempt = exemptFromLoading(FEATURE_MAP, 'apps/census', route);
+
+    expect(exempt).toBe(true);
   });
 });
