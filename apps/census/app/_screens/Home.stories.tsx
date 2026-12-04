@@ -1,11 +1,11 @@
 import { DimensionScreen } from '@/components/DimensionScreen';
 import { HomeScreen } from '@/components/HomeScreen';
-import { parseCommitted } from '@/lib/committed.ts';
 import { homeView } from '@/lib/home.ts';
 import { categoryHref, dimensionHref, type HomeFilter } from '@/lib/filter.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
+import { sampleOf } from './sample';
 
 /**
  * `/`, census's front page; `/dimension/[dimension]`, the same page kept to one
@@ -41,7 +41,7 @@ export const Empty = {
 
 /** The sample measurement read as the build reads it, through the validators. */
 const committed = (over: { commit?: string; measuredAt?: string } = {}) =>
-  parseCommitted({
+  sampleOf({
     measurement: JSON.stringify({ ...measurement, ...over }),
     history: JSON.stringify(history),
   });
