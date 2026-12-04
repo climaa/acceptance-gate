@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
 
-import { EmptyState, Link } from '@gate/ui';
+import { EmptyState, Link, Text } from '@gate/ui';
 
 /**
  * What every miss in census renders: an address no route matches, and the
@@ -22,7 +22,9 @@ export default function NotFound() {
   return (
     <main className="census-main">
       <div className="census-intro">
-        <h1 className="census-title">Census</h1>
+        <Text variant="heading-1" className="census-title">
+          Census
+        </Text>
       </div>
       <EmptyState
         className="census-empty"

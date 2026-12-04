@@ -30,7 +30,9 @@ describe('a dimension’s page', () => {
     const html = screen('visual');
 
     // Assert
-    expect(html).toContain('<h1 class="census-title">Visual</h1>');
+    expect(html).toContain(
+      '<h1 class="ds-text ds-text--heading-1 census-title">Visual</h1>',
+    );
   });
 
   it.each([
@@ -134,7 +136,9 @@ describe('a dimension’s page', () => {
     );
 
     // Assert
-    expect(html).toContain('<h1 class="census-title">Health</h1>');
+    expect(html).toContain(
+      '<h1 class="ds-text ds-text--heading-1 census-title">Health</h1>',
+    );
     expect(html).toContain('No measurement yet');
   });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -51,11 +52,7 @@ export function PyramidFigure({ bands }: PyramidFigureProps) {
 
   return (
     <div
-      className={
-        drawn
-          ? 'census-pyramid-figure census-pyramid-figure--scene'
-          : 'census-pyramid-figure'
-      }
+      className={clsx('census-pyramid-figure', drawn && 'census-pyramid-figure--scene')}
     >
       <TestPyramid bands={bands} />
       {rendition !== 'flat' && (
