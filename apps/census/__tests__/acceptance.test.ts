@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { acceptanceValues, countScenarios } from '@/lib/collect/acceptance.ts';
+import {
+  acceptanceValues,
+  auditAcceptanceValues,
+  auditScenarios,
+  countScenarios,
+} from '@/lib/collect/acceptance.ts';
 
 const FEATURE = `Feature: Blog
   Scenario: The home lists posts
@@ -87,5 +92,72 @@ describe('acceptanceValues', () => {
 describe('countScenarios on an empty file', () => {
   it('counts nothing in a file with no Feature', () => {
     expect(countScenarios('')).toBe(0);
+  });
+});
+
+describe('auditScenarios', () => {
+  it('counts a Gherkin suite’s scenarios from its sources, not its files', () => {
+    const scenarios = auditScenarios({ kind: 'gherkin', specs: 2, paths: ['features'] }, [
+      FEATURE,
+      FEATURE,
+    ]);
+
+    expect(scenarios).toBe(2 * countScenarios(FEATURE));
+  });
+
+  it('counts a Playwright or Cypress suite one scenario per spec file', () => {
+    const scenarios = auditScenarios(
+      { kind: 'cypress', specs: 5, paths: ['cypress/e2e'] },
+      [FEATURE],
+    );
+
+    expect(scenarios).toBe(5);
+  });
+});
+
+describe('auditAcceptanceValues', () => {
+  const map = { apps: { web: 'apps/web', api: 'apps/api' } };
+
+  it('gives every deployed app every scenario counted, with no feature named', () => {
+    const values = auditAcceptanceValues(
+      { kind: 'playwright', specs: 4, paths: ['e2e'] },
+      4,
+      map,
+    );
+
+    expect(values).toEqual({
+      'apps/web': {
+        dimension: 'acceptance',
+        state: 'measured',
+        scenarios: 4,
+        features: [],
+      },
+      'apps/api': {
+        dimension: 'acceptance',
+        state: 'measured',
+        scenarios: 4,
+        features: [],
+      },
+    });
+  });
+
+  it('measures zero, which is the gap, when the suite holds no scenario', () => {
+    const values = auditAcceptanceValues(
+      { kind: 'gherkin', specs: 1, paths: [] },
+      0,
+      map,
+    );
+
+    expect(values['apps/web']).toMatchObject({ state: 'measured', scenarios: 0 });
+  });
+
+  it('leaves every deployed app unmeasured when the repository has no acceptance suite', () => {
+    const values = auditAcceptanceValues({ kind: 'none', specs: 0, paths: [] }, 0, map);
+
+    expect(values['apps/api']).toEqual({
+      dimension: 'acceptance',
+      state: 'unmeasured',
+      reason: 'No acceptance suite',
+    });
   });
 });

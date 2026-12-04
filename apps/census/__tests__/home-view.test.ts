@@ -1,9 +1,12 @@
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadHomeView } from '@/app/home-view.ts';
+import { HomeScreen } from '@/components/HomeScreen';
 
 /**
  * The home's cached view: the files committed in the app's directory, judged
@@ -36,12 +39,9 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function commitFixtures(): void {
-  copyFileSync(
-    path.join(FIXTURES, 'measurement.json'),
-    path.join(dir, 'measurement.json'),
-  );
-  copyFileSync(path.join(FIXTURES, 'history.json'), path.join(dir, 'history.json'));
+function commitFixtures(from = FIXTURES): void {
+  copyFileSync(path.join(from, 'measurement.json'), path.join(dir, 'measurement.json'));
+  copyFileSync(path.join(from, 'history.json'), path.join(dir, 'history.json'));
 }
 
 describe('loadHomeView', () => {
@@ -82,6 +82,16 @@ describe('loadHomeView', () => {
     const view = await loadHomeView();
 
     expect(view.state === 'measured' && view.meta.staleDays).toBe(20);
+  });
+
+  it('renders a level-1 audit: one workspace at the root, Code and Visual unmeasured', async () => {
+    commitFixtures(path.join(FIXTURES, 'level-1'));
+    vi.setSystemTime(Date.parse('2026-12-05T09:00:00.000Z'));
+    const view = await loadHomeView();
+
+    const html = renderToStaticMarkup(createElement(HomeScreen, { view }));
+
+    expect(html).toContain('landing: / has no loading state');
   });
 
   it('fails, naming the file, when what is committed does not validate', async () => {

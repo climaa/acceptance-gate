@@ -45,6 +45,12 @@ describe('workspaceLeaf', () => {
 
     expect(leaf).toBe('sandcastle');
   });
+
+  it('is root for the single package a repository is at its own root', () => {
+    const leaf = workspaceLeaf({ path: '.' });
+
+    expect(leaf).toBe('root');
+  });
 });
 
 describe('workspaceSlug', () => {
@@ -79,6 +85,15 @@ describe('workspaceSlug', () => {
 
     expect(slug).toBe('packages-variants-ui');
   });
+
+  it('is root for a workspace at the repository root', () => {
+    const atRoot = withWorkspace('@gate/blog', (ws) => ({ ...ws, path: '.' }));
+
+    const slug = workspaceSlug(atRoot, { path: '.' });
+
+    expect(slug).toBe('root');
+  });
+
   it('refuses a workspace the measurement does not list', () => {
     expect(() => workspaceSlug(measurement, { path: 'packages/nowhere' })).toThrow(
       'packages/nowhere',

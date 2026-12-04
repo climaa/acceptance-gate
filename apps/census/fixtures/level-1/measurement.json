@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "repo": "someone/landing",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "measuredAt": "2026-12-04T09:00:00.000Z",
+  "tools": { "fallow": "3.36.0", "node": "22.23.4" },
+  "pyramid": { "unit": 0, "visual": 0, "acceptance": 3 },
+  "health": {
+    "score": 74.2,
+    "grade": "C",
+    "penalties": [
+      { "name": "complexity", "points": 12.4 },
+      { "name": "dead code", "points": 6.1 }
+    ],
+    "dead": {
+      "files": 3,
+      "exports": 9,
+      "types": 2,
+      "unlistedDeps": 1,
+      "cycles": 0,
+      "totalFiles": 48,
+      "totalExports": 131,
+      "boundaries": false
+    },
+    "duplication": { "semanticPct": 3.1, "mildPct": 7.4, "lines": 412, "groups": 11 },
+    "hotspots": [],
+    "refactorTargets": [{ "path": "app/page.tsx", "priority": 0.71, "effort": "low" }],
+    "profiles": {
+      "unitSize": [64.2, 21.3, 10.1, 4.4],
+      "interfacing": [77.5, 15.8, 5.2, 1.5]
+    },
+    "crapOver30": 4,
+    "crapSource": "estimated"
+  },
+  "workspaces": [
+    {
+      "name": "landing",
+      "path": ".",
+      "category": "apps",
+      "dimensions": {
+        "code": {
+          "dimension": "code",
+          "state": "unmeasured",
+          "reason": "Level 1 runs no tests"
+        },
+        "visual": {
+          "dimension": "visual",
+          "state": "unmeasured",
+          "reason": "Level 1 builds no Storybook"
+        },
+        "acceptance": {
+          "dimension": "acceptance",
+          "state": "measured",
+          "scenarios": 3,
+          "features": []
+        },
+        "health": {
+          "dimension": "health",
+          "state": "measured",
+          "score": 74.2,
+          "grade": "C",
+          "overCeiling": 2,
+          "deadFiles": 3,
+          "deadExports": 9,
+          "refactorTargets": 1
+        }
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "id": "unmeasured-workspace:.",
+      "dimension": "code",
+      "workspace": "landing",
+      "kind": "unmeasured-workspace",
+      "subject": ".",
+      "title": "landing: measure coverage"
+    },
+    {
+      "id": "route-state-missing:.:/:loading",
+      "dimension": "visual",
+      "workspace": "landing",
+      "kind": "route-state-missing",
+      "subject": "/:loading",
+      "title": "landing: / has no loading state"
+    }
+  ],
+  "level": 1,
+  "audit": {
+    "repo": "someone/landing",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "missing": [
+      { "field": "node", "why": "No .nvmrc, .node-version or engines.node" },
+      {
+        "field": "storybook",
+        "why": "No workspace has a storybook dependency beside a tracked .storybook/"
+      }
+    ]
+  }
+}

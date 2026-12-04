@@ -11,13 +11,18 @@ import type { Measurement, Workspace } from './measurement.ts';
 /** A hidden directory's dot dropped: `.sandcastle` → `sandcastle`. */
 const unhidden = (segment: string) => segment.replace(/^\.+/, '');
 
-/** The path's last segment, unhidden. */
+/** Where a single-package repository's one workspace, at `.`, is addressed. */
+const ROOT_SEGMENT = 'root';
+
+/** The path's last segment, unhidden; `root` for the repository root. */
 export function workspaceLeaf(ws: Pick<Workspace, 'path'>): string {
+  if (ws.path === '.') return ROOT_SEGMENT;
   return unhidden(ws.path.slice(ws.path.lastIndexOf('/') + 1));
 }
 
 /** The whole path as one segment: `packages/variants/buildings` → `packages-variants-buildings`. */
-const wholePath = (ws: Pick<Workspace, 'path'>) => unhidden(ws.path).replaceAll('/', '-');
+const wholePath = (ws: Pick<Workspace, 'path'>) =>
+  ws.path === '.' ? ROOT_SEGMENT : unhidden(ws.path).replaceAll('/', '-');
 
 /**
  * Path → address segment: the leaf unless another workspace shares it, then the whole

@@ -266,6 +266,19 @@ export const measurementSchema = z.object({
   health: repositoryHealth,
   workspaces: z.array(workspace).min(1),
   gaps: z.array(gap),
+  /**
+   * The audit level it was measured at (CONTEXT.md, _level_), and for a
+   * repository this one does not own, what its discovery said it was. Optional:
+   * a measurement written before levels has neither, and was level 4.
+   */
+  level: z.number().int().min(1).max(4).optional(),
+  audit: z
+    .object({
+      repo: z.string().nullable(),
+      commit,
+      missing: z.array(z.object({ field: z.string().min(1), why: z.string().min(1) })),
+    })
+    .optional(),
 });
 
 const historyPoint = z.object({

@@ -79,7 +79,10 @@ apps/
                        measurement beside the committed one), and
                        `pnpm census:discover --root <checkout> --out <dir>`,
                        which reads a repository this one does not own from its
-                       tracked files alone and writes `<dir>/discovery.json`;
+                       tracked files alone and writes `<dir>/discovery.json`
+                       (`census:measure --config <dir>/discovery.json --level 1`
+                       then measures it running only git and the pinned fallow:
+                       Health and route states, Code and Visual unmeasured);
                        the Next app's shell, its home and one page per
                        workspace (port 3510), validating both files at build;
                        deployed to census.carloslima.dev with a sitemap,

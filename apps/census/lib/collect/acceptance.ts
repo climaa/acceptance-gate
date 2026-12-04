@@ -9,6 +9,7 @@
  */
 import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
 
+import type { DiscoveredAcceptance } from '../discover.ts';
 import { FEATURE_MAP, type FeatureMap } from '../features.ts';
 import type { Workspace } from '../measurement.ts';
 
@@ -62,4 +63,34 @@ export function acceptanceValues(
     };
   }
   return values;
+}
+
+/**
+ * The scenarios a level-1 audit counts: a Gherkin suite's from its `.feature`
+ * sources, as above; a Playwright or Cypress suite's one per spec file the
+ * discovery counted, since its tests cannot be counted without running it.
+ */
+export function auditScenarios(
+  acceptance: DiscoveredAcceptance,
+  featureSources: readonly string[],
+): number {
+  if (acceptance.kind !== 'gherkin') return acceptance.specs;
+  return featureSources.reduce((sum, source) => sum + countScenarios(source), 0);
+}
+
+/**
+ * Every deployed app's Acceptance value in a level-1 audit, where nothing says
+ * which app a scenario visits: each is credited with every scenario counted, or
+ * left unmeasured when the repository has no acceptance suite at all.
+ */
+export function auditAcceptanceValues(
+  acceptance: DiscoveredAcceptance,
+  scenarios: number,
+  map: Pick<FeatureMap, 'apps'>,
+): Record<string, AcceptanceValue> {
+  const value: AcceptanceValue =
+    acceptance.kind === 'none'
+      ? { dimension: 'acceptance', state: 'unmeasured', reason: 'No acceptance suite' }
+      : { dimension: 'acceptance', state: 'measured', scenarios, features: [] };
+  return Object.fromEntries(Object.values(map.apps).map((path) => [path, { ...value }]));
 }
