@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stagesFor } from '@/lib/stages.ts';
+import { fallowInvocation, stagesFor } from '@/lib/stages.ts';
 
 /**
  * The run plan: which of census:measure's stages run at an audit level. Level 1
@@ -45,6 +45,42 @@ describe('stagesFor', () => {
 
     expect(plan).toEqual({
       refusal: 'level 4 runs only inside the audit container, which does not exist yet',
+    });
+  });
+});
+
+/**
+ * How fallow is run. An audited checkout must be left as it was, ignored files
+ * included: without `--no-cache` fallow writes its `.fallow/` cache into it.
+ */
+describe('fallowInvocation', () => {
+  it('runs the named version without a cache on an audited checkout', () => {
+    const invocation = fallowInvocation('audit', '3.36.0');
+
+    expect(invocation).toEqual({
+      command: 'npx',
+      prefix: ['-y', 'fallow@3.36.0'],
+      suffix: ['--no-cache'],
+    });
+  });
+
+  it('runs the named version, cache kept, on this checkout', () => {
+    const invocation = fallowInvocation('own', '3.36.0');
+
+    expect(invocation).toEqual({
+      command: 'npx',
+      prefix: ['-y', 'fallow@3.36.0'],
+      suffix: [],
+    });
+  });
+
+  it("runs a seeded checkout's own pinned fallow", () => {
+    const invocation = fallowInvocation('elsewhere', '3.36.0');
+
+    expect(invocation).toEqual({
+      command: 'pnpm',
+      prefix: ['exec', 'fallow'],
+      suffix: [],
     });
   });
 });

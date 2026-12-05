@@ -89,7 +89,7 @@ import {
 } from '../lib/config.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
 import { deriveGaps } from '../lib/gaps.ts';
-import { LEVELS, stagesFor } from '../lib/stages.ts';
+import { LEVELS, fallowInvocation, stagesFor } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -445,14 +445,12 @@ function mergeCoverage(runs) {
 }
 
 function fallow(args) {
-  // Another checkout runs the fallow it pins; this one, and a checkout audited
-  // with nothing installed, the version named above.
-  const [command, prefix] =
-    ELSEWHERE && !DISCOVERY
-      ? ['pnpm', ['exec', 'fallow']]
-      : ['npx', ['-y', `fallow@${FALLOW_VERSION}`]];
+  const checkout = DISCOVERY ? 'audit' : ELSEWHERE ? 'elsewhere' : 'own';
+  const { command, prefix, suffix } = fallowInvocation(checkout, FALLOW_VERSION);
   const parsed = JSON.parse(
-    run(command, [...prefix, ...args, '--format', 'json'], ROOT, { allowExit: true }),
+    run(command, [...prefix, ...args, ...suffix, '--format', 'json'], ROOT, {
+      allowExit: true,
+    }),
   );
   if (parsed.error) fail(`fallow ${args.join(' ')}: ${parsed.message}`);
   return parsed;

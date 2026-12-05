@@ -42,3 +42,31 @@ export function stagesFor(level: number, audit: boolean): Stages | { refusal: st
     refusal: `level ${level} runs only inside the audit container, which does not exist yet`,
   };
 }
+
+/** Whose checkout census:measure reads: its own, a seeded child's, or an audited one. */
+export type Checkout = 'own' | 'elsewhere' | 'audit';
+
+export interface FallowInvocation {
+  command: string;
+  /** Before fallow's subcommand. */
+  prefix: string[];
+  /** After every call's own arguments. */
+  suffix: string[];
+}
+
+/**
+ * How census:measure runs fallow. A seeded checkout runs the fallow it pins; this
+ * one and an audited one run the version census names, through npx. An audit
+ * also passes `--no-cache`: fallow otherwise writes `.fallow/` into the
+ * directory it reads, and an audited checkout is left byte for byte as it was,
+ * ignored files included.
+ */
+export function fallowInvocation(checkout: Checkout, version: string): FallowInvocation {
+  if (checkout === 'elsewhere')
+    return { command: 'pnpm', prefix: ['exec', 'fallow'], suffix: [] };
+  return {
+    command: 'npx',
+    prefix: ['-y', `fallow@${version}`],
+    suffix: checkout === 'audit' ? ['--no-cache'] : [],
+  };
+}
