@@ -89,7 +89,7 @@ import {
 } from '../lib/config.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
 import { deriveGaps } from '../lib/gaps.ts';
-import { LEVELS, fallowInvocation, stagesFor } from '../lib/stages.ts';
+import { LEVELS, fallowGroupings, fallowInvocation, stagesFor } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -444,9 +444,13 @@ function mergeCoverage(runs) {
   return path;
 }
 
+/** Whose checkout this run reads (lib/stages.ts, `Checkout`). */
+function checkoutKind() {
+  return DISCOVERY ? 'audit' : ELSEWHERE ? 'elsewhere' : 'own';
+}
+
 function fallow(args) {
-  const checkout = DISCOVERY ? 'audit' : ELSEWHERE ? 'elsewhere' : 'own';
-  const { command, prefix, suffix } = fallowInvocation(checkout, FALLOW_VERSION);
+  const { command, prefix, suffix } = fallowInvocation(checkoutKind(), FALLOW_VERSION);
   const parsed = JSON.parse(
     run(command, [...prefix, ...args, ...suffix, '--format', 'json'], ROOT, {
       allowExit: true,
@@ -504,14 +508,13 @@ function fallowReports(coverage) {
     boundaries: fallow(['list', '--boundaries']),
     dupesMild: fallow(['dupes', '--mode', 'mild']),
     dupesSemantic: fallow(['dupes', '--mode', 'semantic']),
-    groups: {
-      ...groupsOf(
-        fallow(['health', '--score', '--report-only', '--group-by', 'directory']),
+    groups: Object.assign(
+      {},
+      ...fallowGroupings(checkoutKind(), DISCOVERY?.monorepo.workspaces !== 'none').map(
+        (by) =>
+          groupsOf(fallow(['health', '--score', '--report-only', '--group-by', by])),
       ),
-      ...groupsOf(
-        fallow(['health', '--score', '--report-only', '--group-by', 'package']),
-      ),
-    },
+    ),
   };
 }
 
