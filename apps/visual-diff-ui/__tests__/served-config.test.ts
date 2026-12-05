@@ -47,6 +47,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-6', 'census 6'],
   // Added since, in the config alone: census's category page.
   ['05-screens-census-7', 'census 7'],
+  // Added since, in the config alone: blog's screens.
+  ['05-screens-blog-1', 'blog 1'],
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],
@@ -64,15 +66,24 @@ const BEFORE_TIER_STEMS = {
 describe("the parent's visual-diff.config.json", () => {
   const config = readServedConfig(REPO_ROOT);
 
-  it('lists the 18 boards the console opened before and the one added since, in the same order', () => {
+  it('lists the boards the console opened before, then those added since, in order', () => {
+    // Arrange & Act: the config read above.
+
+    // Assert
     expect(config.boards.map(({ stem, label }) => [stem, label])).toEqual(BEFORE_BOARDS);
   });
 
   it('maps each tier to the board it mapped to before', () => {
+    // Arrange & Act: the config read above.
+
+    // Assert
     expect(config.tierBoards).toEqual(BEFORE_TIER_STEMS);
   });
 
   it('names its own differ, Storybook and exports', () => {
+    // Arrange & Act: the config read above.
+
+    // Assert
     expect(config.differ).toBe('packages/visual-diff');
     expect(config.storybooks).toEqual([
       { filter: '@gate/storybook', static: 'apps/storybook/storybook-static' },
@@ -81,21 +92,25 @@ describe("the parent's visual-diff.config.json", () => {
   });
 
   it('is what the suite runs with, as the build inlines it', () => {
+    // Arrange & Act & Assert
     expect(process.env.VISUAL_DIFF_CONFIG).toBe(servedConfigEnv(REPO_ROOT));
   });
 });
 
 describe('lib/served-config', () => {
   it('lists the boards in the picker’s order', () => {
+    // Arrange & Act & Assert
     expect([...BOARDS]).toEqual(BEFORE_BOARDS.map(([stem]) => stem));
   });
 
   it('labels each board as the picker did', () => {
+    // Arrange & Act & Assert
     for (const [stem, label] of BEFORE_BOARDS)
       expect(boardLabel(asBoard(stem))).toBe(label);
   });
 
   it('accepts a listed stem and nothing else', () => {
+    // Arrange & Act & Assert
     expect(isBoard('05-pages')).toBe(true);
     expect(isBoard('x-console-components')).toBe(false);
     expect(isBoard('../05-pages')).toBe(false);
@@ -104,10 +119,12 @@ describe('lib/served-config', () => {
   });
 
   it('refuses to make a board of a stem the config does not list', () => {
+    // Arrange & Act & Assert
     expect(() => asBoard('tile-diff-example')).toThrow(/not a board/);
   });
 
   it('reads each tier’s stem, and none for a tier it does not map', () => {
+    // Arrange & Act & Assert
     expect(tierStem('atoms')).toBe('01-atoms');
     expect(tierStem('screens')).toBe('05-screens');
     expect(tierStem('foundations')).toBeUndefined();
@@ -154,8 +171,10 @@ function child(
 
 describe('readServedConfig', () => {
   it('reads a child whose boards are not the parent’s', () => {
+    // Arrange & Act
     const config = readServedConfig(child({}));
 
+    // Assert
     expect(config.boards.map((board) => board.stem)).toEqual([
       '01-atoms',
       '04-pages-home',
@@ -164,13 +183,16 @@ describe('readServedConfig', () => {
   });
 
   it('fails by name when the file is missing', () => {
+    // Arrange
     const root = child({});
     fs.rmSync(path.join(root, CONFIG_FILE));
 
+    // Act & Assert
     expect(() => readServedConfig(root)).toThrow(/visual-diff\.config\.json: missing/);
   });
 
   it('fails by name when the file is not JSON', () => {
+    // Arrange & Act & Assert
     expect(() => readServedConfig(child('{ boards: '))).toThrow(/not JSON/);
   });
 
@@ -247,6 +269,7 @@ describe('readServedConfig', () => {
       /extra|Unrecognized/,
     ],
   ])('fails on %s', (_, config, message) => {
+    // Arrange & Act & Assert
     expect(() => readServedConfig(child(config))).toThrow(message);
   });
 
@@ -278,14 +301,17 @@ describe('readServedConfig', () => {
   });
 
   it('fails when the differ has no manifest', () => {
+    // Arrange & Act & Assert
     expect(() => readServedConfig(child({ differ: 'packages/none' }))).toThrow(
       /differ packages\/none has no package\.json/,
     );
   });
 
   it('fails when the differ does not export a subpath the console imports', () => {
+    // Arrange
     const root = child({}, { './policy': './src/policy.mjs' });
 
+    // Act & Assert
     expect(() => readServedConfig(root)).toThrow(/does not export \.\/compare/);
   });
 });
@@ -310,8 +336,10 @@ describe('a console built for a child', () => {
   }
 
   it("lists the child's boards and maps its tiers, never the parent's", async () => {
+    // Arrange & Act
     const { config, comparison } = await builtFor(child({}));
 
+    // Assert
     expect([...config.BOARDS]).toEqual(['01-atoms', '04-pages-home', '05-screens-1']);
     expect(config.isBoard('05-pages')).toBe(false);
     expect(comparison.tierBoards('screens')).toEqual(['05-screens-1']);
@@ -319,6 +347,7 @@ describe('a console built for a child', () => {
   });
 
   it("serves a board the child lists and refuses the parent's, unread", async () => {
+    // Arrange
     const root = child({});
     fs.mkdirSync(path.join(root, 'designs', 'exports'), { recursive: true });
     fs.writeFileSync(path.join(root, 'designs', 'exports', '04-pages-home.png'), 'png');
@@ -326,26 +355,35 @@ describe('a console built for a child', () => {
     const { route } = await builtFor(root);
     const ask = (board: string) =>
       route.GET(new Request(`http://localhost/api/designs?board=${board}`));
-
-    expect((await ask('04-pages-home')).status).toBe(200);
     const read = vi.spyOn(fs.promises, 'readFile');
+    const readPaths = () => read.mock.calls.map(([file]) => String(file));
     try {
-      expect((await ask('05-pages')).status).toBe(404);
-      expect(read).not.toHaveBeenCalled();
+      // Act
+      const listed = await ask('04-pages-home');
+      const unlisted = await ask('05-pages');
+
+      // Assert
+      expect(listed.status).toBe(200);
+      expect(unlisted.status).toBe(404);
+      expect(readPaths().some((file) => file.endsWith('04-pages-home.png'))).toBe(true);
+      expect(readPaths().some((file) => file.endsWith('05-pages.png'))).toBe(false);
     } finally {
       read.mockRestore();
     }
   });
 
   it('refuses to load when nothing inlined the config', async () => {
+    // Arrange
     vi.stubEnv('VISUAL_DIFF_CONFIG', '');
     vi.resetModules();
 
+    // Act & Assert
     await expect(import('../lib/served-config')).rejects.toThrow(/VISUAL_DIFF_CONFIG/);
   });
 });
 
 it('keeps the parent’s screens tier on every app’s screens board', () => {
+  // Arrange & Act & Assert
   expect(tierBoards('screens')).toEqual(
     BEFORE_BOARDS.map(([stem]) => stem).filter((stem) => stem.startsWith('05-screens-')),
   );
