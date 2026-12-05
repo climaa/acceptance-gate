@@ -5,8 +5,9 @@ import { deriveGaps, type VisualSubjects } from '@/lib/gaps.ts';
 import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
 /**
- * A component that draws no pixels is declared in `noStory`, and census files
- * no story-missing gap for it: a story would photograph an empty frame.
+ * A component that draws no pixels a capture can hold is declared in `noStory`,
+ * and census files no story-missing gap for it: a story would photograph an
+ * empty frame, or pixels that depend on the capturing machine's GPU.
  */
 const notApplicable = (dimension: DimensionValue['dimension']): DimensionValue =>
   ({ dimension, state: 'not-applicable', reason: 'n/a' }) as DimensionValue;
@@ -76,5 +77,17 @@ describe('deriveGaps with components exempt from a story', () => {
       'apps/visual-diff-ui',
     ]);
     expect(gaps).toEqual([]);
+  });
+
+  it("exempts census's WebGL Scene under this repository's map, and keeps its other gaps", () => {
+    // Arrange
+    const census = app('@gate/census', 'apps/census');
+    const subjects = { 'apps/census': unstoried('Scene', 'FilteredFrame') };
+
+    // Act
+    const gaps = deriveGaps([census], subjects);
+
+    // Assert
+    expect(gaps.map((g) => g.id)).toEqual(['story-missing:apps/census:FilteredFrame']);
   });
 });
