@@ -47,15 +47,12 @@ main {
   margin: 0;
 }
 
-/* /about's <h1>. Every other page takes its title from the template that draws
-   it — `.ds-blog-index__title` or `.ds-post-template__title` — and a page that
-   is neither an index nor an article has no template to take one from. */
+/* The title of /about and /changelog, set as `<Text variant="heading-1">`:
+   the role states family, step, weight and leading. Every other page takes its
+   title from the template that draws it — `.ds-blog-index__title` or
+   `.ds-post-template__title`. What stays here is the tracking the role does not
+   carry, so the title draws as its tiles and baselines do. */
 .page-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
   letter-spacing: -0.02em;
 }
 

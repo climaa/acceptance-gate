@@ -1,4 +1,4 @@
-import { Prose, Stack } from '@gate/ui';
+import { Prose, Stack, Text } from '@gate/ui';
 import { PORTFOLIO_LINK, SKILLS_LINK } from '@/lib/site';
 
 /** `/about`, the authorship page. Apart from the page so a screen story draws the
@@ -6,7 +6,9 @@ import { PORTFOLIO_LINK, SKILLS_LINK } from '@/lib/site';
 export function AboutScreen() {
   return (
     <Stack gap={8}>
-      <h1 className="page-title">About</h1>
+      <Text variant="heading-1" className="page-title">
+        About
+      </Text>
       <Prose>
         {/* For the reader who arrived from a CV or a job post rather than from
             the blog: this page is the long argument, and it says so before the

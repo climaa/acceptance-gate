@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Badge, Prose, Stack } from '@gate/ui';
+import { Badge, Prose, Stack, Text } from '@gate/ui';
 import { ChangelogSyncButton } from '@/components/ChangelogSyncButton';
 import { GISCUS_CONFIGURED } from '@/lib/giscus';
 import { RELEASES_PAGE_URL } from '@/lib/github';
@@ -159,7 +159,9 @@ export function ChangelogScreen({
 
   return (
     <div className="changelog-layout">
-      <h1 className="page-title changelog-layout__title">{CHANGELOG_TITLE}</h1>
+      <Text variant="heading-1" className="page-title changelog-layout__title">
+        {CHANGELOG_TITLE}
+      </Text>
 
       {showComments && (
         <aside className="changelog-layout__aside">
