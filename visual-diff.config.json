@@ -29,6 +29,7 @@
     { "stem": "05-screens-census-6", "label": "census 6" },
     { "stem": "05-screens-census-7", "label": "census 7" },
     { "stem": "05-screens-blog-1", "label": "blog 1" },
+    { "stem": "05-screens-blog-2", "label": "blog 2" },
     { "stem": "05-pages", "label": "pages" },
     { "stem": "x-visual-diff-pages", "label": "console" },
     { "stem": "x-census-pages", "label": "census pages" },
