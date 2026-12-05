@@ -1,7 +1,7 @@
 import { DimensionScreen } from '@/components/DimensionScreen';
 import { HomeScreen } from '@/components/HomeScreen';
 import { homeView } from '@/lib/home.ts';
-import { categoryHref, dimensionHref, type HomeFilter } from '@/lib/filter.ts';
+import { categoryHref, dimensionHref } from '@/lib/filter.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
@@ -62,10 +62,8 @@ export const Sample = {
  * series, the one card that is Code's alone, and its gaps; nothing of another
  * dimension. The band shows Code pressed.
  */
-const CODE: HomeFilter = { dimension: 'code', category: null };
-
 export const Filtered = {
-  ...inCensus(SAMPLE, dimensionHref('code'), CODE),
+  ...inCensus(SAMPLE, dimensionHref('code')),
   args: { view: SAMPLE },
   render: () => <DimensionScreen view={SAMPLE} dimension="code" />,
 };
@@ -76,10 +74,9 @@ export const Filtered = {
  * holds for the repository alone (the pyramid, the trend, code health) are gone.
  */
 const APPS_VIEW = homeView(committed(), BUILT, 'apps');
-const APPS: HomeFilter = { dimension: null, category: 'apps' };
 
 export const Category = {
-  ...inCensus(APPS_VIEW, categoryHref('apps'), APPS),
+  ...inCensus(APPS_VIEW, categoryHref('apps')),
   args: { view: APPS_VIEW, category: 'apps' },
 };
 

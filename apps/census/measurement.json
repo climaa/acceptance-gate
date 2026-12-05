@@ -2246,9 +2246,9 @@
           "state": "measured",
           "components": {
             "total": 38,
-            "storied": 35,
-            "tiled": 35,
-            "baselined": 35
+            "storied": 36,
+            "tiled": 36,
+            "baselined": 36
           },
           "screens": {
             "stories": 10,
@@ -7605,14 +7605,6 @@
       "kind": "uncovered-file",
       "subject": "components/Filtered.tsx",
       "title": "@gate/census: components/Filtered.tsx has no test"
-    },
-    {
-      "id": "story-missing:apps/census:FilteredFrame",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "FilteredFrame",
-      "title": "@gate/census: FilteredFrame has no story"
     },
     {
       "id": "component-incomplete:apps/manual:screens-manual-index--default",
