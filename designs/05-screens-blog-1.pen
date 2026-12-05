@@ -3912,7 +3912,8 @@
                               "fill": "$text-muted",
                               "content": "Blog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -3923,7 +3924,8 @@
                               "fill": "$text-muted",
                               "content": "Changelog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -3934,7 +3936,8 @@
                               "fill": "$text-muted",
                               "content": "About",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -4018,7 +4021,8 @@
                               "fill": "$text-muted",
                               "content": "Senior frontend engineer in Barcelona. Next.js, TypeScript and one specific",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4029,7 +4033,8 @@
                               "fill": "$text-muted",
                               "content": "obsession: that quality is a property of the pipeline, not a phase at the end. I",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4040,7 +4045,8 @@
                               "fill": "$text-muted",
                               "content": "write about Cypress with Gherkin, visual regression, and what changes when",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4051,7 +4057,8 @@
                               "fill": "$text-muted",
                               "content": "agents write part of the code.",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4122,7 +4129,8 @@
                               "fill": "$text-muted",
                               "content": "A dependency bot opened sixteen pull requests against this repo. Three merged themselves unattended. What makes that defensible is not the",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4133,7 +4141,8 @@
                               "fill": "$text-muted",
                               "content": "pipeline that said yes, but the three refusals that had to be written down first.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4144,7 +4153,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4155,7 +4165,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4166,7 +4177,8 @@
                               "fill": "$text-muted",
                               "content": "13",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4177,7 +4189,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -4292,7 +4305,8 @@
                               "fill": "$text-muted",
                               "content": "The autonomous orchestrator that lives in .sandcastle/ plans, implements, reviews and merges GitHub issues while I am away from the keyboard.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4303,7 +4317,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4314,7 +4329,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4325,7 +4341,8 @@
                               "fill": "$text-muted",
                               "content": "10",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4336,7 +4353,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -4474,7 +4492,8 @@
                               "fill": "$text-muted",
                               "content": "How to write Gherkin features that act as an executable contract instead of becoming a layer of indirection nobody reads.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4485,7 +4504,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4496,7 +4516,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4507,7 +4528,8 @@
                               "fill": "$text-muted",
                               "content": "15",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4518,7 +4540,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -4656,7 +4679,8 @@
                               "fill": "$text-muted",
                               "content": "A design-system major bump compiled cleanly, passed every unit test, and shipped a primary button at 1.06:1 contrast.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4667,7 +4691,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4678,7 +4703,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4689,7 +4715,8 @@
                               "fill": "$text-muted",
                               "content": "9",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4700,7 +4727,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -4813,7 +4841,8 @@
                               "fill": "$text-muted",
                               "content": "©",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4824,7 +4853,8 @@
                               "fill": "$text-muted",
                               "content": "2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4835,7 +4865,8 @@
                               "fill": "$text-muted",
                               "content": "Carlos Lima · Barcelona",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4846,7 +4877,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4857,7 +4889,8 @@
                               "fill": "$text-muted",
                               "content": "v1.8.0",
                               "fontFamily": "$font-mono",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4868,7 +4901,8 @@
                               "fill": "$text-muted",
                               "content": "RSS",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4879,7 +4913,8 @@
                               "fill": "$text-muted",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4890,7 +4925,8 @@
                               "fill": "$text-muted",
                               "content": "Storybook",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4901,7 +4937,8 @@
                               "fill": "$text-muted",
                               "content": "Visual diff",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -4912,7 +4949,8 @@
                               "fill": "$text-muted",
                               "content": "Portfolio",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -5052,7 +5090,8 @@
                               "fill": "$text-muted",
                               "content": "Blog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5063,7 +5102,8 @@
                               "fill": "$text-muted",
                               "content": "Changelog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5074,7 +5114,8 @@
                               "fill": "$text-muted",
                               "content": "About",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -5171,7 +5212,8 @@
                               "fill": "$text-muted",
                               "content": "Senior frontend engineer in Barcelona.",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5182,7 +5224,8 @@
                               "fill": "$text-muted",
                               "content": "Next.js, TypeScript and one specific",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5193,7 +5236,8 @@
                               "fill": "$text-muted",
                               "content": "obsession: that quality is a property of the",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5204,7 +5248,8 @@
                               "fill": "$text-muted",
                               "content": "pipeline, not a phase at the end. I write",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5215,7 +5260,8 @@
                               "fill": "$text-muted",
                               "content": "about Cypress with Gherkin, visual",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5226,7 +5272,8 @@
                               "fill": "$text-muted",
                               "content": "regression, and what changes when agents",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5237,7 +5284,8 @@
                               "fill": "$text-muted",
                               "content": "write part of the code.",
                               "fontFamily": "$font-body",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5332,7 +5380,8 @@
                               "fill": "$text-muted",
                               "content": "A dependency bot opened sixteen pull",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5343,7 +5392,8 @@
                               "fill": "$text-muted",
                               "content": "requests against this repo. Three merged",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5354,7 +5404,8 @@
                               "fill": "$text-muted",
                               "content": "themselves unattended. What makes that",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5365,7 +5416,8 @@
                               "fill": "$text-muted",
                               "content": "defensible is not the pipeline that said",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5376,7 +5428,8 @@
                               "fill": "$text-muted",
                               "content": "yes, but the three refusals that had to be",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5387,7 +5440,8 @@
                               "fill": "$text-muted",
                               "content": "written down first.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5398,7 +5452,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5409,7 +5464,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5420,7 +5476,8 @@
                               "fill": "$text-muted",
                               "content": "13",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5431,7 +5488,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -5558,7 +5616,8 @@
                               "fill": "$text-muted",
                               "content": "The autonomous orchestrator that lives in",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5569,7 +5628,8 @@
                               "fill": "$text-muted",
                               "content": ".sandcastle/ plans, implements, reviews",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5580,7 +5640,8 @@
                               "fill": "$text-muted",
                               "content": "and merges GitHub issues while I am",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5591,7 +5652,8 @@
                               "fill": "$text-muted",
                               "content": "away from the keyboard.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5602,7 +5664,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5613,7 +5676,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5624,7 +5688,8 @@
                               "fill": "$text-muted",
                               "content": "10",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5635,7 +5700,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -5785,7 +5851,8 @@
                               "fill": "$text-muted",
                               "content": "How to write Gherkin features that act as",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5796,7 +5863,8 @@
                               "fill": "$text-muted",
                               "content": "an executable contract instead of",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5807,7 +5875,8 @@
                               "fill": "$text-muted",
                               "content": "becoming a layer of indirection nobody",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5818,7 +5887,8 @@
                               "fill": "$text-muted",
                               "content": "reads.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5829,7 +5899,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5840,7 +5911,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5851,7 +5923,8 @@
                               "fill": "$text-muted",
                               "content": "15",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5862,7 +5935,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -6012,7 +6086,8 @@
                               "fill": "$text-muted",
                               "content": "A design-system major bump compiled",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6023,7 +6098,8 @@
                               "fill": "$text-muted",
                               "content": "cleanly, passed every unit test, and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6034,7 +6110,8 @@
                               "fill": "$text-muted",
                               "content": "shipped a primary button at 1.06:1",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6045,7 +6122,8 @@
                               "fill": "$text-muted",
                               "content": "contrast.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6056,7 +6134,8 @@
                               "fill": "$text-muted",
                               "content": "Aug 2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6067,7 +6146,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6078,7 +6158,8 @@
                               "fill": "$text-muted",
                               "content": "9",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6089,7 +6170,8 @@
                               "fill": "$text-muted",
                               "content": "min",
                               "fontFamily": "$font-body",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -6202,7 +6284,8 @@
                               "fill": "$text-muted",
                               "content": "©",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6213,7 +6296,8 @@
                               "fill": "$text-muted",
                               "content": "2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6224,7 +6308,8 @@
                               "fill": "$text-muted",
                               "content": "Carlos Lima · Barcelona",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6235,7 +6320,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6246,7 +6332,8 @@
                               "fill": "$text-muted",
                               "content": "v1.8.0",
                               "fontFamily": "$font-mono",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6257,7 +6344,8 @@
                               "fill": "$text-muted",
                               "content": "RSS",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6268,7 +6356,8 @@
                               "fill": "$text-muted",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6279,7 +6368,8 @@
                               "fill": "$text-muted",
                               "content": "Storybook",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6290,7 +6380,8 @@
                               "fill": "$text-muted",
                               "content": "Visual diff",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6301,7 +6392,8 @@
                               "fill": "$text-muted",
                               "content": "Portfolio",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -6359,6 +6451,1747 @@
                           "enabled": true
                         },
                         "r7tprm": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qZGh7",
+              "name": "screens-blog-index--later-page",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ajSzw",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "screens-blog-index--later-page",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "MYMgq",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iabvN",
+                      "name": "screens__desktop__light__screens-blog-index--later-page",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1280,
+                      "height": 741,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "USTpU",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1280,
+                          "height": 741,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "yyCxP",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 1280,
+                              "height": 61
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "lyeVF",
+                              "x": 0,
+                              "y": 60,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 1280,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "x527b",
+                              "x": 88,
+                              "y": 18.895999908447266,
+                              "name": "Carlos Lima",
+                              "fill": "$text",
+                              "content": "Carlos Lima",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zFolX",
+                              "x": 945.98,
+                              "y": 20.199999809265137,
+                              "name": "Blog",
+                              "fill": "$text-muted",
+                              "content": "Blog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "h5a11",
+                              "x": 993.58,
+                              "y": 20.199999809265137,
+                              "name": "Changelog",
+                              "fill": "$text-muted",
+                              "content": "Changelog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "YOkwb",
+                              "x": 1079.53,
+                              "y": 20.199999809265137,
+                              "name": "About",
+                              "fill": "$text-muted",
+                              "content": "About",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "D6GD0",
+                              "x": 1140,
+                              "y": 16,
+                              "name": "light-only",
+                              "fill": "$bg-muted",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "Luig8",
+                              "x": 1140,
+                              "y": 16,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$accent-subtle",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 13.5,
+                              "id": "OiPPF",
+                              "x": 1140.5,
+                              "y": 16.5,
+                              "name": "rectangle",
+                              "width": 51,
+                              "height": 27,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "XIf8v",
+                              "x": 1144,
+                              "y": 19,
+                              "name": "light-only",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "apo71",
+                              "x": 1150.130126953125,
+                              "y": 25.1299991607666,
+                              "name": "light-only",
+                              "geometry": "M4.86987 0l-0.34997 0.4-0.28003 0.46-0.20996 0.49-0.12 0.52-0.05005 0.54 0.04004 0.53 0.12 0.53 0.19995 0.49 0.27002 0.46 0.34997 0.41 0.40003 0.36 0.44995 0.29 0.48999 0.21 0.52002 0.14 0.53003 0.05 0.54004-0.03 0.52002-0.11 0.5-0.2 0.46997-0.26 0.41003-0.34 0.06006 0.37-0.07996 0.53-0.14001 0.52-0.18994 0.5-0.23999 0.48-0.30005 0.44-0.33997 0.41-0.39001 0.38-0.43005 0.32-0.44996 0.28-0.48999 0.23-0.51001 0.16999-0.52002 0.11-0.54003 0.06001-0.53003 0-0.53003-0.06001-0.53003-0.11999-0.5-0.18-0.48999-0.23-0.44995-0.28-0.43006-0.34-0.38-0.37-0.33997-0.42-0.29004-0.45-0.23999-0.48-0.18994-0.5-0.13-0.52-0.06995-0.53-0.01001-0.54 0.04004-0.53 0.10998-0.53 0.16004-0.51 0.20996-0.49 0.27002-0.46 0.31995-0.43 0.35998-0.4 0.41003-0.35 0.43995-0.31 0.46997-0.25 0.5-0.2 0.52002-0.15 0.52002-0.09 0.53991-0.02z",
+                              "width": 9.72998046875,
+                              "height": 9.739995956420898,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MRsWL",
+                              "x": 88,
+                              "y": 108.65999984741211,
+                              "name": "Blog",
+                              "fill": "$text",
+                              "content": "Blog",
+                              "fontFamily": "$font-display",
+                              "fontSize": 30,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tzPTg",
+                              "x": 88,
+                              "y": 156.30000019073486,
+                              "name": "Page 2 of 2",
+                              "fill": "$text-muted",
+                              "content": "Page 2 of 2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "T5q8bc",
+                              "x": 88,
+                              "y": 210.5,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 1104,
+                              "height": 159.8
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "xnS2c",
+                              "x": 88.5,
+                              "y": 211,
+                              "name": "rectangle",
+                              "width": 1103,
+                              "height": 158.8,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "lJbB5",
+                              "x": 109,
+                              "y": 233.89599990844727,
+                              "name": "The guardrail you can switch off",
+                              "fill": "$text",
+                              "content": "The guardrail you can switch off",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uVMst",
+                              "x": 109,
+                              "y": 268.30000019073486,
+                              "name": "A branch protection rule blocked",
+                              "fill": "$text-muted",
+                              "content": "A branch protection rule blocked two merges to main in one afternoon. Both times it caught the assistant, never the autonomous agent.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "PWUGP",
+                              "x": 109,
+                              "y": 299.1000003814697,
+                              "name": "Aug 2026",
+                              "fill": "$text-muted",
+                              "content": "Aug 2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "pxF80",
+                              "x": 172.64,
+                              "y": 299.1000003814697,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "D59AHi",
+                              "x": 187.47,
+                              "y": 299.1000003814697,
+                              "name": "8",
+                              "fill": "$text-muted",
+                              "content": "8",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "htP5Y",
+                              "x": 198.22,
+                              "y": 299.1000003814697,
+                              "name": "min",
+                              "fill": "$text-muted",
+                              "content": "min",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "W28GJ",
+                              "x": 109,
+                              "y": 328.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 54.42,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "kOP8J",
+                              "x": 117,
+                              "y": 330.1000003814697,
+                              "name": "agents",
+                              "fill": "$text-muted",
+                              "content": "agents",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "Q2EC4P",
+                              "x": 171.42,
+                              "y": 328.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 26.03,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "Rfy9F",
+                              "x": 179.42,
+                              "y": 330.1000003814697,
+                              "name": "ci",
+                              "fill": "$text-muted",
+                              "content": "ci",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "iUmow",
+                              "x": 205.45,
+                              "y": 328.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 31.5,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "b5ykN2",
+                              "x": 213.45,
+                              "y": 330.1000003814697,
+                              "name": "git",
+                              "fill": "$text-muted",
+                              "content": "git",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "KctK0",
+                              "x": 88,
+                              "y": 382.3,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 1104,
+                              "height": 159.8
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "jZlk0",
+                              "x": 88.5,
+                              "y": 382.8,
+                              "name": "rectangle",
+                              "width": 1103,
+                              "height": 158.8,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "O1yiP",
+                              "x": 109,
+                              "y": 405.6959999084473,
+                              "name": "Visual regression with agents: t",
+                              "fill": "$text",
+                              "content": "Visual regression with agents: the pixel diff is no longer enough",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "b81mC7",
+                              "x": 109,
+                              "y": 440.1000001907349,
+                              "name": "Why traditional snapshot testing",
+                              "fill": "$text-muted",
+                              "content": "Why traditional snapshot testing breaks down when part of the code is written by an agent, and what strategy replaces it.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q3MLp",
+                              "x": 109,
+                              "y": 470.90000038146974,
+                              "name": "Aug 2026",
+                              "fill": "$text-muted",
+                              "content": "Aug 2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y2zjX",
+                              "x": 172.64,
+                              "y": 470.90000038146974,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "Zr72I",
+                              "x": 187.47,
+                              "y": 470.90000038146974,
+                              "name": "6",
+                              "fill": "$text-muted",
+                              "content": "6",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "vKua0",
+                              "x": 198.02,
+                              "y": 470.90000038146974,
+                              "name": "min",
+                              "fill": "$text-muted",
+                              "content": "min",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "Kql7z",
+                              "x": 109,
+                              "y": 500.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 56.11,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "H33y1n",
+                              "x": 117,
+                              "y": 501.9000003814697,
+                              "name": "testing",
+                              "fill": "$text-muted",
+                              "content": "testing",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "t24gL",
+                              "x": 173.11,
+                              "y": 500.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 113.53,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "HQZsA",
+                              "x": 181.11,
+                              "y": 501.9000003814697,
+                              "name": "visual regression",
+                              "fill": "$text-muted",
+                              "content": "visual regression",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "f37vEg",
+                              "x": 294.64,
+                              "y": 500.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 54.42,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "SXlTF",
+                              "x": 302.64,
+                              "y": 501.9000003814697,
+                              "name": "agents",
+                              "fill": "$text-muted",
+                              "content": "agents",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "tYk0r",
+                              "x": 88,
+                              "y": 574.09,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "P39WXK",
+                              "x": 88.5,
+                              "y": 574.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "path",
+                              "id": "G7kOS",
+                              "x": 102.239990234375,
+                              "y": 586.0905151367188,
+                              "name": "path",
+                              "geometry": "M3.76001 7.99951l-0.47-0.46997-0.47-0.46997-0.47-0.46997-0.47001-0.46997-0.47-0.46997-0.47-0.46997-0.47-0.46997-0.47-0.46997 0-0.46997 0.47-0.46998 0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47001-0.46997 0.47-0.47998 0.47-0.46997 0.47-0.46997",
+                              "width": 3.760009765625,
+                              "height": 7.99951171875,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.33,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "L1oMhM",
+                              "x": 128,
+                              "y": 574.09,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "mqdJb",
+                              "x": 128.5,
+                              "y": 574.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "YdDew",
+                              "x": 139.52,
+                              "y": 580.2899998092652,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "uv46W",
+                              "x": 168,
+                              "y": 574.09,
+                              "name": "rectangle",
+                              "fill": "$accent",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "qRhUu",
+                              "x": 168.5,
+                              "y": 574.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$accent",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "X71tLJ",
+                              "x": 179.56,
+                              "y": 580.2899998092652,
+                              "name": "2",
+                              "fill": "$text-inverted",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "pfMGR",
+                              "x": 208,
+                              "y": 574.09,
+                              "name": "rectangle",
+                              "opacity": 0.451,
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "bwrHD",
+                              "x": 208.5,
+                              "y": 574.59,
+                              "name": "rectangle",
+                              "opacity": 0.451,
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "path",
+                              "id": "e2rlv",
+                              "x": 222,
+                              "y": 586.0905151367188,
+                              "name": "path",
+                              "opacity": 0.451,
+                              "geometry": "M0 7.99951l0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47001-0.46997 0.47-0.46997 0.47-0.46997 0.47-0.46997 0-0.46997-0.47-0.46998-0.47-0.46997-0.47-0.46997-0.47001-0.46997-0.47-0.46997-0.47-0.47998-0.47-0.46997-0.47-0.46997",
+                              "width": 3.760009765625,
+                              "height": 7.99951171875,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.33,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "ISCwR",
+                              "x": 64,
+                              "y": 654.09,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 1152,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "wpyjT",
+                              "x": 88,
+                              "y": 687.7899998092652,
+                              "name": "©",
+                              "fill": "$text-muted",
+                              "content": "©",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "sqmOx",
+                              "x": 103.09,
+                              "y": 687.7899998092652,
+                              "name": "2026",
+                              "fill": "$text-muted",
+                              "content": "2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "U4geF2",
+                              "x": 139.58,
+                              "y": 687.7899998092652,
+                              "name": "Carlos Lima · Barcelona",
+                              "fill": "$text-muted",
+                              "content": "Carlos Lima · Barcelona",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "dugLp",
+                              "x": 289.05,
+                              "y": 687.7899998092652,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "oAqva",
+                              "x": 296.28,
+                              "y": 688.8500002288819,
+                              "name": "v1.8.0",
+                              "fill": "$text-muted",
+                              "content": "v1.8.0",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "qt0Zr",
+                              "x": 883.67,
+                              "y": 687.7899998092652,
+                              "name": "RSS",
+                              "fill": "$text-muted",
+                              "content": "RSS",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "rWKZc",
+                              "x": 925.02,
+                              "y": 687.7899998092652,
+                              "name": "GitHub",
+                              "fill": "$text-muted",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "eb32D",
+                              "x": 984.48,
+                              "y": 687.7899998092652,
+                              "name": "Storybook",
+                              "fill": "$text-muted",
+                              "content": "Storybook",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "byayU",
+                              "x": 1062.47,
+                              "y": 687.7899998092652,
+                              "name": "Visual diff",
+                              "fill": "$text-muted",
+                              "content": "Visual diff",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "TaMba",
+                              "x": 1139.84,
+                              "y": 687.7899998092652,
+                              "name": "Portfolio",
+                              "fill": "$text-muted",
+                              "content": "Portfolio",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "a9CDz",
+                              "x": 1166,
+                              "y": 19,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "v61tax",
+                              "x": 1172.130126953125,
+                              "y": 25.1299991607666,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "geometry": "M4.86987 0l-0.34997 0.4-0.28003 0.46-0.20996 0.49-0.12 0.52-0.05005 0.54 0.04004 0.53 0.12 0.53 0.19995 0.49 0.27002 0.46 0.34997 0.41 0.40003 0.36 0.44995 0.29 0.48999 0.21 0.52002 0.14 0.53003 0.05 0.54004-0.03 0.52002-0.11 0.5-0.2 0.46997-0.26 0.41003-0.34 0.06006 0.37-0.07996 0.53-0.14001 0.52-0.18994 0.5-0.23999 0.48-0.30005 0.44-0.33997 0.41-0.39001 0.38-0.43005 0.32-0.44996 0.28-0.48999 0.23-0.51001 0.16999-0.52002 0.11-0.54003 0.06001-0.53003 0-0.53003-0.06001-0.53003-0.11999-0.5-0.18-0.48999-0.23-0.44995-0.28-0.43006-0.34-0.38-0.37-0.33997-0.42-0.29004-0.45-0.23999-0.48-0.18994-0.5-0.13-0.52-0.06995-0.53-0.01001-0.54 0.04004-0.53 0.10998-0.53 0.16004-0.51 0.20996-0.49 0.27002-0.46 0.31995-0.43 0.35998-0.4 0.41003-0.35 0.43995-0.31 0.46997-0.25 0.5-0.2 0.52002-0.15 0.52002-0.09 0.53991-0.02z",
+                              "width": 9.72998046875,
+                              "height": 9.739995956420898,
+                              "stroke": "$accent",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "d1PFRb",
+                      "type": "ref",
+                      "ref": "iabvN",
+                      "name": "screens__desktop__dark__screens-blog-index--later-page",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "D6GD0": {
+                          "enabled": false
+                        },
+                        "Luig8": {
+                          "enabled": true
+                        },
+                        "XIf8v": {
+                          "enabled": false
+                        },
+                        "apo71": {
+                          "enabled": false
+                        },
+                        "a9CDz": {
+                          "enabled": true
+                        },
+                        "v61tax": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hZOe6",
+                      "name": "screens__mobile__light__screens-blog-index--later-page",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 390,
+                      "height": 951,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "aR2RS",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 390,
+                          "height": 951,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "WSekD",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 390,
+                              "height": 87
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "jp4DA",
+                              "x": 0,
+                              "y": 86,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 390,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Fjb48",
+                              "x": 24,
+                              "y": 18.395999908447266,
+                              "name": "Carlos",
+                              "fill": "$text",
+                              "content": "Carlos",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ubPvn",
+                              "x": 24,
+                              "y": 45.395999908447266,
+                              "name": "Lima",
+                              "fill": "$text",
+                              "content": "Lima",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Kv4sn",
+                              "x": 119.98,
+                              "y": 33.19999980926514,
+                              "name": "Blog",
+                              "fill": "$text-muted",
+                              "content": "Blog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "XjtwD",
+                              "x": 167.58,
+                              "y": 33.19999980926514,
+                              "name": "Changelog",
+                              "fill": "$text-muted",
+                              "content": "Changelog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "De2dH",
+                              "x": 253.53,
+                              "y": 33.19999980926514,
+                              "name": "About",
+                              "fill": "$text-muted",
+                              "content": "About",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "mlP28",
+                              "x": 314,
+                              "y": 29,
+                              "name": "light-only",
+                              "fill": "$bg-muted",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "lIkUH",
+                              "x": 314,
+                              "y": 29,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$accent-subtle",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 13.5,
+                              "id": "AghzC",
+                              "x": 314.5,
+                              "y": 29.5,
+                              "name": "rectangle",
+                              "width": 51,
+                              "height": 27,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "esI5H",
+                              "x": 318,
+                              "y": 32,
+                              "name": "light-only",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "dfHrE",
+                              "x": 324.1300048828125,
+                              "y": 38.130001068115234,
+                              "name": "light-only",
+                              "geometry": "M4.87 0l-0.35001 0.4-0.28 0.46-0.20999 0.49-0.12 0.52-0.04998 0.54 0.04 0.53 0.12 0.53 0.20001 0.49 0.26999 0.46 0.35001 0.41 0.39999 0.36 0.45001 0.29 0.48999 0.21 0.51999 0.14 0.53 0.05 0.54001-0.03 0.51999-0.11 0.5-0.2 0.47-0.26 0.41-0.34 0.06 0.37-0.07999 0.53-0.14001 0.52-0.19 0.5-0.23999 0.48-0.29999 0.44-0.34 0.41-0.39001 0.38-0.42999 0.32-0.45002 0.28-0.48999 0.23-0.51001 0.17-0.51999 0.11-0.54 0.06-0.53 0-0.53-0.06-0.53-0.12-0.5-0.18-0.48999-0.23-0.45001-0.28-0.43-0.34-0.38-0.37-0.34-0.42-0.29001-0.45-0.23999-0.48-0.19-0.5-0.13-0.52-0.07001-0.53-0.01001-0.54 0.04001-0.53 0.10998-0.53 0.16001-0.50999 0.20999-0.49001 0.26999-0.46 0.32001-0.43 0.35998-0.4 0.41-0.35 0.44001-0.31 0.47-0.25 0.5-0.2 0.51999-0.15 0.51999-0.09 0.54004-0.02z",
+                              "width": 9.730010986328125,
+                              "height": 9.739997863769531,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "text",
+                              "id": "y0G1xb",
+                              "x": 24,
+                              "y": 134.6599998474121,
+                              "name": "Blog",
+                              "fill": "$text",
+                              "content": "Blog",
+                              "fontFamily": "$font-display",
+                              "fontSize": 30,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KXNXd",
+                              "x": 24,
+                              "y": 182.30000019073486,
+                              "name": "Page 2 of 2",
+                              "fill": "$text-muted",
+                              "content": "Page 2 of 2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "iWkS1",
+                              "x": 24,
+                              "y": 236.5,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 342,
+                              "height": 231.8
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "kgD3w",
+                              "x": 24.5,
+                              "y": 237,
+                              "name": "rectangle",
+                              "width": 341,
+                              "height": 230.8,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "KzJop",
+                              "x": 45,
+                              "y": 259.89599990844727,
+                              "name": "The guardrail you can switch off",
+                              "fill": "$text",
+                              "content": "The guardrail you can switch off",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "T1KsMy",
+                              "x": 45,
+                              "y": 294.30000019073486,
+                              "name": "A branch protection rule blocked",
+                              "fill": "$text-muted",
+                              "content": "A branch protection rule blocked two",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "mqruo",
+                              "x": 45,
+                              "y": 318.30000019073486,
+                              "name": "merges to main in one afternoon.",
+                              "fill": "$text-muted",
+                              "content": "merges to main in one afternoon. Both",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "DU14h",
+                              "x": 45,
+                              "y": 342.30000019073486,
+                              "name": "times it caught the assistant, n",
+                              "fill": "$text-muted",
+                              "content": "times it caught the assistant, never the",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "oXamz",
+                              "x": 45,
+                              "y": 366.30000019073486,
+                              "name": "autonomous agent.",
+                              "fill": "$text-muted",
+                              "content": "autonomous agent.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "BRJFO",
+                              "x": 45,
+                              "y": 397.1000003814697,
+                              "name": "Aug 2026",
+                              "fill": "$text-muted",
+                              "content": "Aug 2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "iKt4Y",
+                              "x": 108.64,
+                              "y": 397.1000003814697,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bf7f5",
+                              "x": 123.47,
+                              "y": 397.1000003814697,
+                              "name": "8",
+                              "fill": "$text-muted",
+                              "content": "8",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "L1q7g",
+                              "x": 134.22,
+                              "y": 397.1000003814697,
+                              "name": "min",
+                              "fill": "$text-muted",
+                              "content": "min",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "MgB0f",
+                              "x": 45,
+                              "y": 426.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 54.42,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "j2BRp",
+                              "x": 53,
+                              "y": 428.1000003814697,
+                              "name": "agents",
+                              "fill": "$text-muted",
+                              "content": "agents",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "Tv4dX",
+                              "x": 107.42,
+                              "y": 426.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 26.03,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "h8iNY3",
+                              "x": 115.42,
+                              "y": 428.1000003814697,
+                              "name": "ci",
+                              "fill": "$text-muted",
+                              "content": "ci",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "uWnaR",
+                              "x": 141.45,
+                              "y": 426.5,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 31.5,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "lvVwZ",
+                              "x": 149.45,
+                              "y": 428.1000003814697,
+                              "name": "git",
+                              "fill": "$text-muted",
+                              "content": "git",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "jefTG",
+                              "x": 24,
+                              "y": 480.3,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 342,
+                              "height": 234.8
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "y9UEF",
+                              "x": 24.5,
+                              "y": 480.8,
+                              "name": "rectangle",
+                              "width": 341,
+                              "height": 233.8,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "W1wNis",
+                              "x": 45,
+                              "y": 503.6959999084472,
+                              "name": "Visual regression with agents: t",
+                              "fill": "$text",
+                              "content": "Visual regression with agents: the",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BkaJZ",
+                              "x": 45,
+                              "y": 530.6959999084472,
+                              "name": "pixel diff is no longer enough",
+                              "fill": "$text",
+                              "content": "pixel diff is no longer enough",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "YUI0q",
+                              "x": 45,
+                              "y": 565.1000001907348,
+                              "name": "Why traditional snapshot testing",
+                              "fill": "$text-muted",
+                              "content": "Why traditional snapshot testing breaks",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "vtK9O",
+                              "x": 45,
+                              "y": 589.1000001907348,
+                              "name": "down when part of the code is wr",
+                              "fill": "$text-muted",
+                              "content": "down when part of the code is written by",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "bRrxR",
+                              "x": 45,
+                              "y": 613.1000001907348,
+                              "name": "an agent, and what strategy repl",
+                              "fill": "$text-muted",
+                              "content": "an agent, and what strategy replaces it.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16
+                            },
+                            {
+                              "type": "text",
+                              "id": "mBXri",
+                              "x": 45,
+                              "y": 643.9000003814697,
+                              "name": "Aug 2026",
+                              "fill": "$text-muted",
+                              "content": "Aug 2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "g0bCKR",
+                              "x": 108.64,
+                              "y": 643.9000003814697,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "SEYBV",
+                              "x": 123.47,
+                              "y": 643.9000003814697,
+                              "name": "6",
+                              "fill": "$text-muted",
+                              "content": "6",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "EWEhF",
+                              "x": 134.02,
+                              "y": 643.9000003814697,
+                              "name": "min",
+                              "fill": "$text-muted",
+                              "content": "min",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "eRuHY",
+                              "x": 45,
+                              "y": 673.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 56.11,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "N7Tbk",
+                              "x": 53,
+                              "y": 674.9000003814697,
+                              "name": "testing",
+                              "fill": "$text-muted",
+                              "content": "testing",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "nxsfm",
+                              "x": 109.11,
+                              "y": 673.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 113.53,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q5F6M",
+                              "x": 117.11,
+                              "y": 674.9000003814697,
+                              "name": "visual regression",
+                              "fill": "$text-muted",
+                              "content": "visual regression",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 10.4,
+                              "id": "VVzqW",
+                              "x": 230.64,
+                              "y": 673.3,
+                              "name": "rectangle",
+                              "fill": "$bg-muted",
+                              "width": 54.42,
+                              "height": 20.8
+                            },
+                            {
+                              "type": "text",
+                              "id": "a38rIZ",
+                              "x": 238.64,
+                              "y": 674.9000003814697,
+                              "name": "agents",
+                              "fill": "$text-muted",
+                              "content": "agents",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "mDEYP",
+                              "x": 24,
+                              "y": 747.09,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "kDQWr",
+                              "x": 24.5,
+                              "y": 747.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "path",
+                              "id": "EkRPs",
+                              "x": 38.239990234375,
+                              "y": 759.0905151367188,
+                              "name": "path",
+                              "geometry": "M3.76001 7.99951l-0.47-0.46997-0.47-0.46997-0.47-0.46997-0.47001-0.46997-0.47-0.46997-0.47-0.46997-0.47-0.46997-0.47-0.46997 0-0.46997 0.47-0.46998 0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47001-0.46997 0.47-0.47998 0.47-0.46997 0.47-0.46997",
+                              "width": 3.760009765625,
+                              "height": 7.99951171875,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.33,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "l9jBAa",
+                              "x": 64,
+                              "y": 747.09,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "v85dp",
+                              "x": 64.5,
+                              "y": 747.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "GP9Vd",
+                              "x": 75.52,
+                              "y": 753.2899998092652,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "r7CWug",
+                              "x": 104,
+                              "y": 747.09,
+                              "name": "rectangle",
+                              "fill": "$accent",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "pSj5A",
+                              "x": 104.5,
+                              "y": 747.59,
+                              "name": "rectangle",
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$accent",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "yXgUD",
+                              "x": 115.56,
+                              "y": 753.2899998092652,
+                              "name": "2",
+                              "fill": "$text-inverted",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 4,
+                              "id": "O9MQ5",
+                              "x": 144,
+                              "y": 747.09,
+                              "name": "rectangle",
+                              "opacity": 0.451,
+                              "fill": "$bg",
+                              "width": 32,
+                              "height": 32
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 3.5,
+                              "id": "UsCMb",
+                              "x": 144.5,
+                              "y": 747.59,
+                              "name": "rectangle",
+                              "opacity": 0.451,
+                              "width": 31,
+                              "height": 31,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "path",
+                              "id": "R5pJN",
+                              "x": 158,
+                              "y": 759.0905151367188,
+                              "name": "path",
+                              "opacity": 0.451,
+                              "geometry": "M0 7.99951l0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47-0.46997 0.47001-0.46997 0.47-0.46997 0.47-0.46997 0.47-0.46997 0-0.46997-0.47-0.46998-0.47-0.46997-0.47-0.46997-0.47001-0.46997-0.47-0.46997-0.47-0.47998-0.47-0.46997-0.47-0.46997",
+                              "width": 3.760009765625,
+                              "height": 7.99951171875,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.33,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "pTTGe",
+                              "x": 0,
+                              "y": 827.09,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 390,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "DkCi0",
+                              "x": 24,
+                              "y": 860.7899998092652,
+                              "name": "©",
+                              "fill": "$text-muted",
+                              "content": "©",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "SG1vx",
+                              "x": 39.09,
+                              "y": 860.7899998092652,
+                              "name": "2026",
+                              "fill": "$text-muted",
+                              "content": "2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "MERf4",
+                              "x": 75.58,
+                              "y": 860.7899998092652,
+                              "name": "Carlos Lima · Barcelona",
+                              "fill": "$text-muted",
+                              "content": "Carlos Lima · Barcelona",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "y97p1b",
+                              "x": 225.05,
+                              "y": 860.7899998092652,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "EdB9R",
+                              "x": 232.28,
+                              "y": 861.8500002288819,
+                              "name": "v1.8.0",
+                              "fill": "$text-muted",
+                              "content": "v1.8.0",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "tVydc",
+                              "x": 24,
+                              "y": 897.7899998092652,
+                              "name": "RSS",
+                              "fill": "$text-muted",
+                              "content": "RSS",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "kMT9x",
+                              "x": 65.34,
+                              "y": 897.7899998092652,
+                              "name": "GitHub",
+                              "fill": "$text-muted",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "NSNHA",
+                              "x": 124.81,
+                              "y": 897.7899998092652,
+                              "name": "Storybook",
+                              "fill": "$text-muted",
+                              "content": "Storybook",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "MDiIy",
+                              "x": 202.8,
+                              "y": 897.7899998092652,
+                              "name": "Visual diff",
+                              "fill": "$text-muted",
+                              "content": "Visual diff",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "aKk5T",
+                              "x": 280.17,
+                              "y": 897.7899998092652,
+                              "name": "Portfolio",
+                              "fill": "$text-muted",
+                              "content": "Portfolio",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "p9mnw",
+                              "x": 340,
+                              "y": 32,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "flNyz",
+                              "x": 346.1300048828125,
+                              "y": 38.130001068115234,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "geometry": "M4.87 0l-0.35001 0.4-0.28 0.46-0.20999 0.49-0.12 0.52-0.04998 0.54 0.04 0.53 0.12 0.53 0.20001 0.49 0.26999 0.46 0.35001 0.41 0.39999 0.36 0.45001 0.29 0.48999 0.21 0.51999 0.14 0.53 0.05 0.54001-0.03 0.51999-0.11 0.5-0.2 0.47-0.26 0.41-0.34 0.06 0.37-0.07999 0.53-0.14001 0.52-0.19 0.5-0.23999 0.48-0.29999 0.44-0.34 0.41-0.39001 0.38-0.42999 0.32-0.45002 0.28-0.48999 0.23-0.51001 0.17-0.51999 0.11-0.54 0.06-0.53 0-0.53-0.06-0.53-0.12-0.5-0.18-0.48999-0.23-0.45001-0.28-0.43-0.34-0.38-0.37-0.34-0.42-0.29001-0.45-0.23999-0.48-0.19-0.5-0.13-0.52-0.07001-0.53-0.01001-0.54 0.04001-0.53 0.10998-0.53 0.16001-0.50999 0.20999-0.49001 0.26999-0.46 0.32001-0.43 0.35998-0.4 0.41-0.35 0.44001-0.31 0.47-0.25 0.5-0.2 0.51999-0.15 0.51999-0.09 0.54004-0.02z",
+                              "width": 9.730010986328125,
+                              "height": 9.739997863769531,
+                              "stroke": "$accent",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "RUJo4",
+                      "type": "ref",
+                      "ref": "hZOe6",
+                      "name": "screens__mobile__dark__screens-blog-index--later-page",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "mlP28": {
+                          "enabled": false
+                        },
+                        "lIkUH": {
+                          "enabled": true
+                        },
+                        "esI5H": {
+                          "enabled": false
+                        },
+                        "dfHrE": {
+                          "enabled": false
+                        },
+                        "p9mnw": {
+                          "enabled": true
+                        },
+                        "flNyz": {
                           "enabled": true
                         }
                       }
