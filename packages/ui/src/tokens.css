@@ -230,9 +230,12 @@
   --leading-normal: 1.5;
   --leading-relaxed: 1.7;
 
-  /* The one tracking step: an uppercase run of the mono label, opened up so the
-   * capitals read as a word rather than a block. */
+  /* The tracking steps. Wide: an uppercase run of the mono label, opened up so
+   * the capitals read as a word rather than a block. Tight: a display-face title
+   * at 3xl and above (the blog's hero and page titles, the manual's title),
+   * closed in so the large Fraunces letters hold together as one word. */
   --tracking-wide: 0.08em;
+  --tracking-tight: -0.02em;
 
   /* Every step here has a face of its own in fonts.css. A weight with no face is
    * drawn as a synthesized bold, which each engine slants and thickens its own
