@@ -72,6 +72,13 @@ export interface FeatureMap {
    * loading gap; it still counts as `none` in the Screen states pies.
    */
   readonly noLoading?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Workspace path → the exported components that deliberately have no story,
+   * because they draw no pixels: a story of one would photograph an empty frame,
+   * and its tile would be an empty rectangle. Such a component is never a
+   * story-missing gap; it still counts as unstoried in the Visual figures.
+   */
+  readonly noStory?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** Whether `map` declares `route` of the app built from `workspace` exempt from a loading state. */
@@ -85,6 +92,19 @@ export function exemptFromLoading(
       ? map.noLoading[workspace]
       : undefined;
   return routes?.includes(route) ?? false;
+}
+
+/** Whether `map` declares `component` of `workspace` exempt from a story. */
+export function exemptFromStory(
+  map: Pick<FeatureMap, 'noStory'>,
+  workspace: string,
+  component: string,
+): boolean {
+  const components =
+    map.noStory !== undefined && Object.hasOwn(map.noStory, workspace)
+      ? map.noStory[workspace]
+      : undefined;
+  return components?.includes(component) ?? false;
 }
 
 /**
@@ -108,11 +128,26 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
   ],
 };
 
+/**
+ * This repository's components that draw nothing: each app's `SiteAnalytics`,
+ * which only mounts Vercel's page-view beacon. A story of it would load that
+ * third-party script inside a capture to photograph an empty frame. One list,
+ * read by `census:measure` through `DEFAULT_CONFIG` and by the app, as
+ * `NO_LOADING` is.
+ */
+export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
+  'apps/blog': ['SiteAnalytics'],
+  'apps/census': ['SiteAnalytics'],
+  'apps/manual': ['SiteAnalytics'],
+  'apps/visual-diff-ui': ['SiteAnalytics'],
+};
+
 export const FEATURE_MAP: FeatureMap = {
   apps: APP_WORKSPACES,
   features: FEATURE_APPS,
   localFeatures: [...LOCAL_FEATURES],
   noLoading: NO_LOADING,
+  noStory: NO_STORY,
 };
 
 /** `acceptance/visual-diff-shot.feature` → `visual-diff-shot`. */
