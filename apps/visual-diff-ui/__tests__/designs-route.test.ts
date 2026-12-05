@@ -31,8 +31,13 @@ const ask = (query: string) => GET(new Request(`http://localhost/api/designs${qu
 
 describe('GET /api/designs', () => {
   it.each(BOARDS)('serves the %s board as a PNG', async (board) => {
-    const response = await ask(designBoardUrl(board).slice('/api/designs'.length));
+    // Arrange
+    const query = designBoardUrl(board).slice('/api/designs'.length);
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/png');
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -42,8 +47,13 @@ describe('GET /api/designs', () => {
   });
 
   it.each(BOARDS)('serves the %s board’s export scale as JSON', async (board) => {
-    const response = await ask(designBoardScaleUrl(board).slice('/api/designs'.length));
+    // Arrange
+    const query = designBoardScaleUrl(board).slice('/api/designs'.length);
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('application/json');
     const { scale } = (await response.json()) as { scale: number };
@@ -51,27 +61,103 @@ describe('GET /api/designs', () => {
   });
 
   it('answers a scale for a name off the allowlist with a 404', async () => {
-    const response = await ask('?board=nope&format=json');
+    // Arrange
+    const query = '?board=nope&format=json';
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(404);
   });
 
-  it('lets the CDN keep a board, and a browser for an hour', async () => {
-    const response = await ask('?board=05-pages');
+  it('lets the CDN keep a board, and a browser revalidate it on every open', async () => {
+    // Arrange
+    const query = '?board=05-pages';
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.headers.get('cache-control')).toBe(BOARD_CACHE_CONTROL);
+    expect(BOARD_CACHE_CONTROL).toContain('max-age=0, must-revalidate');
+    expect(response.headers.get('etag')).toMatch(/^W\/"/);
+  });
+
+  it.each(['', '&format=json', '&format=tiles'])(
+    'answers a board file the browser already holds (%s) with a 304 and no body',
+    async (format) => {
+      // Arrange
+      const first = await ask(`?board=01-atoms${format}`);
+      const etag = first.headers.get('etag') ?? '';
+
+      // Act
+      const again = await GET(
+        new Request(`http://localhost/api/designs?board=01-atoms${format}`, {
+          headers: { 'If-None-Match': etag },
+        }),
+      );
+
+      // Assert
+      expect(again.status).toBe(304);
+      expect(await again.text()).toBe('');
+      expect(again.headers.get('etag')).toBe(etag);
+    },
+  );
+
+  // The bug this guards: a board re-exported into a local console was laid under
+  // a new tile's crop as the copy the browser had cached, an hour stale.
+  it('answers a re-exported board in full, under a new validator', async () => {
+    // Arrange
+    const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
+    temporaryDirs.push(served);
+    fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
+    const png = path.join(served, 'designs', 'exports', '01-atoms.png');
+    fs.mkdirSync(path.dirname(png), { recursive: true });
+    fs.writeFileSync(png, 'abc');
+    fs.utimesSync(png, 1, 1);
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
+
+    try {
+      const etag = (await ask('?board=01-atoms')).headers.get('etag') ?? '';
+      fs.writeFileSync(png, 'abcdef');
+
+      // Act
+      const response = await GET(
+        new Request('http://localhost/api/designs?board=01-atoms', {
+          headers: { 'If-None-Match': etag },
+        }),
+      );
+
+      // Assert
+      expect(response.status).toBe(200);
+      expect(new Uint8Array(await response.arrayBuffer()).byteLength).toBe(6);
+      expect(response.headers.get('etag')).not.toBe(etag);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('answers a name off the allowlist with a 404', async () => {
-    const response = await ask('?board=acceptance-gate');
+    // Arrange
+    const query = '?board=acceptance-gate';
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(404);
   });
 
   // The allowlist is the confinement: a climb is never turned into a path.
   it('answers a climb with a 404, without touching the disk', async () => {
-    const response = await ask(`?board=${encodeURIComponent('../../package')}`);
+    // Arrange
+    const query = `?board=${encodeURIComponent('../../package')}`;
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(404);
   });
 
@@ -93,28 +179,43 @@ describe('GET /api/designs', () => {
     ] as const;
 
     it.each(offTheList)('refuses %s without reading the disk', async (_, board) => {
+      // Arrange
       const read = vi.spyOn(fs.promises, 'readFile');
+      const stat = vi.spyOn(fs.promises, 'stat');
 
       try {
+        // Act
+        const statuses = [];
         for (const format of ['', '&format=json', '&format=tiles']) {
           const response = await ask(`?board=${encodeURIComponent(board)}${format}`);
-          expect(response.status).toBe(404);
+          statuses.push(response.status);
         }
+
+        // Assert
+        expect(statuses).toEqual([404, 404, 404]);
         expect(read).not.toHaveBeenCalled();
+        expect(stat).not.toHaveBeenCalled();
       } finally {
         read.mockRestore();
+        stat.mockRestore();
       }
     });
   });
 
   it('answers a request with no board with a 404', async () => {
-    const response = await ask('');
+    // Arrange
+    const query = '';
 
+    // Act
+    const response = await ask(query);
+
+    // Assert
     expect(response.status).toBe(404);
   });
 
   // A named repository's boards are the ones served, never the console's own.
   it('serves the board from the served repository when one is named', async () => {
+    // Arrange
     const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
     temporaryDirs.push(served);
     fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
@@ -123,8 +224,10 @@ describe('GET /api/designs', () => {
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
 
     try {
+      // Act
       const response = await ask('?board=01-atoms');
 
+      // Assert
       expect(response.status).toBe(200);
       expect(new Uint8Array(await response.arrayBuffer()).byteLength).toBe(3);
     } finally {
@@ -134,13 +237,16 @@ describe('GET /api/designs', () => {
 
   // A variable that names no checkout serves nothing rather than the console's own.
   it('answers a 404 when the named repository is not a checkout', async () => {
+    // Arrange
     const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
     temporaryDirs.push(notACheckout);
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', notACheckout);
 
     try {
+      // Act
       const response = await ask('?board=01-atoms');
 
+      // Assert
       expect(response.status).toBe(404);
     } finally {
       vi.unstubAllEnvs();
