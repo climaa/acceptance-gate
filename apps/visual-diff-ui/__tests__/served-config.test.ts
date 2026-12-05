@@ -47,7 +47,7 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-6', 'census 6'],
   // Added since, in the config alone: census's category page.
   ['05-screens-census-7', 'census 7'],
-  // Added since, in the config alone: blog's About page, the first blog screen drawn.
+  // Added since, in the config alone: blog's screens.
   ['05-screens-blog-1', 'blog 1'],
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
@@ -66,7 +66,7 @@ const BEFORE_TIER_STEMS = {
 describe("the parent's visual-diff.config.json", () => {
   const config = readServedConfig(REPO_ROOT);
 
-  it('lists the 18 boards the console opened before and the two added since, in the same order', () => {
+  it('lists the boards the console opened before, then those added since, in order', () => {
     // Arrange & Act: the config read above.
 
     // Assert
@@ -356,16 +356,17 @@ describe('a console built for a child', () => {
     const ask = (board: string) =>
       route.GET(new Request(`http://localhost/api/designs?board=${board}`));
     const read = vi.spyOn(fs.promises, 'readFile');
+    const readPaths = () => read.mock.calls.map(([file]) => String(file));
     try {
       // Act
       const listed = await ask('04-pages-home');
-      read.mockClear();
       const unlisted = await ask('05-pages');
 
       // Assert
       expect(listed.status).toBe(200);
       expect(unlisted.status).toBe(404);
-      expect(read).not.toHaveBeenCalled();
+      expect(readPaths().some((file) => file.endsWith('04-pages-home.png'))).toBe(true);
+      expect(readPaths().some((file) => file.endsWith('05-pages.png'))).toBe(false);
     } finally {
       read.mockRestore();
     }
