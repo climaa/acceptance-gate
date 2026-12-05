@@ -6,34 +6,57 @@ import { servedRepo } from '@/lib/served-repo';
 const notFound = () => new Response('Not found', { status: 404 });
 
 /**
- * Cacheable for an hour in a browser and a year on the CDN, whose copy is per
- * deployment. A board changes only by a commit, so a deployment can never serve
- * a stale one; a local console whose boards were just re-exported can, for an
- * hour, which is the cost of not re-sending megabytes on every open.
+ * Kept a year on the CDN, whose copy is per deployment: a board changes only by
+ * a commit, so a deployment can never serve a stale one. A browser keeps it too
+ * but asks again on every open, with the ETag it holds: an unchanged board costs
+ * a 304, and a board just re-exported into a local console is the new one at
+ * once. With an hour's `max-age` instead, the console laid a new tile's crop over
+ * the board it had cached, which did not reach that far down.
  */
-export const BOARD_CACHE_CONTROL = 'public, max-age=3600, s-maxage=31536000';
+export const BOARD_CACHE_CONTROL =
+  'public, max-age=0, must-revalidate, s-maxage=31536000';
+
+/** A weak validator off the file's size and modification time, so a 304 is
+ *  answered without reading the bytes. */
+const etagOf = (stat: fs.Stats) =>
+  `W/"${stat.size.toString(36)}-${Math.trunc(stat.mtimeMs).toString(36)}"`;
 
 /**
- * A board's export sidecar: the board's size in design pixels and the scale its
- * PNG was exported at, written beside it at export time and held to the PNG by
- * `scripts/board-scale-integrity.mjs`. The shot view needs it to lay a crop of
- * the board over a screenshot at the screenshot's own scale.
+ * A file beside a board: its PNG, its export sidecar (the board's size in design
+ * pixels and the scale its PNG was exported at, which the shot view needs to lay
+ * a crop over a screenshot at the screenshot's own scale) or its tile map.
  */
-/** A JSON file beside a board's PNG: its export sidecar, or its tile map. */
-async function sidecar(dir: string, file: string): Promise<Response> {
+async function boardFile(
+  request: Request,
+  file: string,
+  contentType: string,
+): Promise<Response> {
   try {
-    const text = await fs.promises.readFile(path.join(dir, file), 'utf8');
+    const stat = await fs.promises.stat(file);
+    const etag = etagOf(stat);
+    const headers = { 'Cache-Control': BOARD_CACHE_CONTROL, ETag: etag };
+    if (request.headers.get('if-none-match') === etag) {
+      return new Response(null, { status: 304, headers });
+    }
+    const bytes = await fs.promises.readFile(file);
 
-    return new Response(text, {
+    return new Response(bytes, {
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': BOARD_CACHE_CONTROL,
+        ...headers,
+        'Content-Type': contentType,
+        'Content-Length': String(bytes.byteLength),
       },
     });
   } catch {
     return notFound();
   }
 }
+
+const FORMATS: Readonly<Record<string, readonly [string, string]>> = {
+  json: ['.json', 'application/json'],
+  tiles: ['.tiles.json', 'application/json'],
+};
+const PNG: readonly [string, string] = ['.png', 'image/png'];
 
 /**
  * One design board, by name — `?board=` and nothing else.
@@ -54,20 +77,7 @@ export async function GET(request: Request): Promise<Response> {
   // boards, and says so with the same 404 as a board this checkout lacks.
   const dir = servedRepo().designsDir;
   if (!dir) return notFound();
-  if (params.get('format') === 'json') return sidecar(dir, `${board}.json`);
-  if (params.get('format') === 'tiles') return sidecar(dir, `${board}.tiles.json`);
+  const [suffix, contentType] = FORMATS[params.get('format') ?? ''] ?? PNG;
 
-  try {
-    const bytes = await fs.promises.readFile(path.join(dir, `${board}.png`));
-
-    return new Response(bytes, {
-      headers: {
-        'Content-Type': 'image/png',
-        'Content-Length': String(bytes.byteLength),
-        'Cache-Control': BOARD_CACHE_CONTROL,
-      },
-    });
-  } catch {
-    return notFound();
-  }
+  return boardFile(request, path.join(dir, `${board}${suffix}`), contentType);
 }
