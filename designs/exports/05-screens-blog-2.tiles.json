@@ -3,8 +3,12 @@
   "scale": 2,
   "tiles": {
     "screens__desktop__dark__screens-blog-post--article": [2784, 552, 2560, 1828],
+    "screens__desktop__dark__screens-blog-tag--tagged": [2784, 3250, 2560, 1696],
     "screens__desktop__light__screens-blog-post--article": [128, 552, 2560, 1828],
+    "screens__desktop__light__screens-blog-tag--tagged": [128, 3250, 2560, 1696],
     "screens__mobile__dark__screens-blog-post--article": [6316, 552, 780, 2540],
-    "screens__mobile__light__screens-blog-post--article": [5440, 552, 780, 2540]
+    "screens__mobile__dark__screens-blog-tag--tagged": [6316, 3250, 780, 2380],
+    "screens__mobile__light__screens-blog-post--article": [5440, 552, 780, 2540],
+    "screens__mobile__light__screens-blog-tag--tagged": [5440, 3250, 780, 2380]
   }
 }
