@@ -11,7 +11,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 _Released 2026-12-05._
 
-One PR since [v1.13.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.13.0) (#1031). v1.13.0's audit could not measure most of the repositories it was built for: every repository without workspaces stopped at fallow, and the counts filed under its one workspace read zero. This patch is what the GitHub Action that runs level 1 in a caller's own repository pins.
+Two PRs since [v1.13.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.13.0) (#1031, #1032). v1.13.0's audit could not measure most of the repositories it was built for: every repository without workspaces stopped at fallow, and the counts filed under its one workspace read zero. This patch is what the GitHub Action that runs level 1 in a caller's own repository pins.
 
 ### What earns the patch
 
@@ -19,17 +19,22 @@ One PR since [v1.13.0](https://github.com/climaa/acceptance-gate/releases/tag/v1
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | An audit of a repository with no workspaces asks fallow for the directory grouping alone, which fallow does not refuse; the root workspace takes the repository's own score; one prefix test, `holds`, knows that the root workspace `.` holds every path, so its Health counts are no longer zero; a fallow report with no refactoring target reads as none | #1031 |
 
+### Design
+
+The blog's About screen has its tile, on a first blog screens board, `05-screens-blog-1`, which the console opens (#1032).
+
 ### Twelve manifests
 
 All twelve move from 1.13.0 to 1.13.1 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
 
 ### The index, measured rather than adjusted
 
-| Claim                   | Corrected to  |
-| ----------------------- | ------------- |
-| `apps/census` 74 / 1143 | **75 / 1154** |
+| Claim                            | Corrected to                                                             |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `apps/census` 74 / 1143          | **75 / 1154**                                                            |
+| `apps/visual-diff-ui` 107 / 1630 | **107 / 1632**: #1032 added a board, which its board-list tests run over |
 
-Every other count is unchanged: no file outside `apps/census` changed since v1.13.0. The corpus stays at 400 baselines.
+Every other count is unchanged: outside `apps/census`, only the console's board list moved, by one board. The corpus stays at 400 baselines.
 
 ### Known gaps
 
