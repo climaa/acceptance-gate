@@ -1,0 +1,2526 @@
+{
+  "version": "2.26",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Page 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "gpAN6",
+          "x": 0,
+          "y": 0,
+          "name": "05-screens-blog-1 — Screens",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 3612,
+          "fill": "$paper",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": 64,
+          "children": [
+            {
+              "type": "frame",
+              "id": "nzGFb",
+              "name": "Board Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Z4ELZw",
+                  "name": "Stem",
+                  "fill": "$ink-muted",
+                  "content": "05-screens-blog-1",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "ruvyG",
+                  "name": "Title",
+                  "fill": "$ink",
+                  "content": "Screens",
+                  "fontFamily": "$font-body",
+                  "fontSize": 48,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "ED6Ij",
+                  "name": "Rule",
+                  "fill": "$ink-muted",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "One tile per screen story — apps/blog's pages, each route mounted in the blog's frame — desktop and mobile.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font-body",
+                  "fontSize": 20,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "VtP2J",
+              "name": "screens-blog-about--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZI7Ye",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "screens-blog-about--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "Pzjw4",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Z1Bb90",
+                      "name": "screens__desktop__light__screens-blog-about--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1280,
+                      "height": 1126,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "YLKsd",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1280,
+                          "height": 1126,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "KJGnq",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 1280,
+                              "height": 61
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "cLUfF",
+                              "x": 0,
+                              "y": 60,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 1280,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "kXAFW",
+                              "x": 88,
+                              "y": 18.895999908447266,
+                              "name": "Carlos Lima",
+                              "fill": "$text",
+                              "content": "Carlos Lima",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D48fe",
+                              "x": 945.98,
+                              "y": 20.199999809265137,
+                              "name": "Blog",
+                              "fill": "$text-muted",
+                              "content": "Blog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "N6cX2p",
+                              "x": 993.58,
+                              "y": 20.199999809265137,
+                              "name": "Changelog",
+                              "fill": "$text-muted",
+                              "content": "Changelog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "GtLQE",
+                              "x": 1079.53,
+                              "y": 20.199999809265137,
+                              "name": "About",
+                              "fill": "$text-muted",
+                              "content": "About",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "e1Qbj",
+                              "x": 1140,
+                              "y": 16,
+                              "name": "light-only",
+                              "fill": "$bg-muted",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "o9nqG",
+                              "x": 1140,
+                              "y": 16,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$accent-subtle",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 13.5,
+                              "id": "MOdIP",
+                              "x": 1140.5,
+                              "y": 16.5,
+                              "name": "rectangle",
+                              "width": 51,
+                              "height": 27,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "V88de",
+                              "x": 1144,
+                              "y": 19,
+                              "name": "light-only",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "IXMrQ",
+                              "x": 1150.130126953125,
+                              "y": 25.1299991607666,
+                              "name": "light-only",
+                              "geometry": "M4.86987 0l-0.34997 0.4-0.28003 0.46-0.20996 0.49-0.12 0.52-0.05005 0.54 0.04004 0.53 0.12 0.53 0.19995 0.49 0.27002 0.46 0.34997 0.41 0.40003 0.36 0.44995 0.29 0.48999 0.21 0.52002 0.14 0.53003 0.05 0.54004-0.03 0.52002-0.11 0.5-0.2 0.46997-0.26 0.41003-0.34 0.06006 0.37-0.07996 0.53-0.14001 0.52-0.18994 0.5-0.23999 0.48-0.30005 0.44-0.33997 0.41-0.39001 0.38-0.43005 0.32-0.44996 0.28-0.48999 0.23-0.51001 0.16999-0.52002 0.11-0.54003 0.06001-0.53003 0-0.53003-0.06001-0.53003-0.11999-0.5-0.18-0.48999-0.23-0.44995-0.28-0.43006-0.34-0.38-0.37-0.33997-0.42-0.29004-0.45-0.23999-0.48-0.18994-0.5-0.13-0.52-0.06995-0.53-0.01001-0.54 0.04004-0.53 0.10998-0.53 0.16004-0.51 0.20996-0.49 0.27002-0.46 0.31995-0.43 0.35998-0.4 0.41003-0.35 0.43995-0.31 0.46997-0.25 0.5-0.2 0.52002-0.15 0.52002-0.09 0.53991-0.02z",
+                              "width": 9.72998046875,
+                              "height": 9.739995956420898,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FvlNE",
+                              "x": 88,
+                              "y": 108.65999984741211,
+                              "name": "About",
+                              "fill": "$text",
+                              "content": "About",
+                              "fontFamily": "$font-display",
+                              "fontSize": 30,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6
+                            },
+                            {
+                              "type": "text",
+                              "id": "ikyNG",
+                              "x": 88,
+                              "y": 181.30000019073486,
+                              "name": "If you got here from a CV or a j",
+                              "fill": "$text-muted",
+                              "content": "If you got here from a CV or a job post, the 30-second version is at",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "X4o1JT",
+                              "x": 563.66,
+                              "y": 181.30000019073486,
+                              "name": "carloslima.dev",
+                              "fill": "$accent",
+                              "content": "carloslima.dev",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "vDzpu",
+                              "x": 663.53,
+                              "y": 181.30000019073486,
+                              "name": ". This page is the",
+                              "fill": "$text-muted",
+                              "content": ". This page is the",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "JlIjp",
+                              "x": 88,
+                              "y": 208.49000019073486,
+                              "name": "long one.",
+                              "fill": "$text-muted",
+                              "content": "long one.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "z9f1Y",
+                              "x": 88,
+                              "y": 255.68000019073486,
+                              "name": "I am Carlos Lima, a senior front",
+                              "fill": "$text",
+                              "content": "I am Carlos Lima, a senior frontend engineer in Barcelona. I work mostly with Next.js and",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "e3i3hY",
+                              "x": 88,
+                              "y": 282.86000019073487,
+                              "name": "TypeScript, on the part a lot of",
+                              "fill": "$text",
+                              "content": "TypeScript, on the part a lot of people find boring: making sure what gets built can be verified",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AS64G",
+                              "x": 88,
+                              "y": 310.05000019073486,
+                              "name": "automatically and repeatably.",
+                              "fill": "$text",
+                              "content": "automatically and repeatably.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "YOsjE",
+                              "x": 88,
+                              "y": 380.9679998779297,
+                              "name": "What I work on",
+                              "fill": "$text",
+                              "content": "What I work on",
+                              "fontFamily": "$font-display",
+                              "fontSize": 24,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rtfYg",
+                              "x": 88,
+                              "y": 435.24000019073486,
+                              "name": "End-to-end test suites with Cypr",
+                              "fill": "$text",
+                              "content": "End-to-end test suites with Cypress and Gherkin, visual regression for components, and designing",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "E6zTkM",
+                              "x": 88,
+                              "y": 462.43000019073486,
+                              "name": "CI pipelines that fail for the r",
+                              "fill": "$text",
+                              "content": "CI pipelines that fail for the right reasons. Lately, on how all of that changes when part of the code",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Gfuzn",
+                              "x": 88,
+                              "y": 489.61000019073487,
+                              "name": "is written by an agent.",
+                              "fill": "$text",
+                              "content": "is written by an agent.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D3iBVb",
+                              "x": 88,
+                              "y": 536.8000001907349,
+                              "name": "Most of this has happened in sta",
+                              "fill": "$text",
+                              "content": "Most of this has happened in startups, and that's where I like to be. HUB International's insurance",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QdA4x",
+                              "x": 88,
+                              "y": 563.9900001907349,
+                              "name": "quote wizard went from nothing t",
+                              "fill": "$text",
+                              "content": "quote wizard went from nothing to a shipped MVP in three months, with teams across Argentina,",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "PXf5R",
+                              "x": 88,
+                              "y": 591.1800001907349,
+                              "name": "Mexico and the US. acceptance-ga",
+                              "fill": "$text",
+                              "content": "Mexico and the US. acceptance-gate — this blog, its design system, its CI gate, a tagged v1.0.0 —",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "o4E5q1",
+                              "x": 88,
+                              "y": 618.3600001907348,
+                              "name": "took a week. Along the way I've ",
+                              "fill": "$text",
+                              "content": "took a week. Along the way I've built proofs of concept at several companies whose whole job was to",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "nPQsZ",
+                              "x": 88,
+                              "y": 645.5500001907349,
+                              "name": "answer a question fast enough th",
+                              "fill": "$text",
+                              "content": "answer a question fast enough that the answer still mattered.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "S4SJh",
+                              "x": 88,
+                              "y": 692.7400001907349,
+                              "name": "That's also where the interest i",
+                              "fill": "$text",
+                              "content": "That's also where the interest in verification comes from. Building fast is the easy half. The hard half",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tupfR",
+                              "x": 88,
+                              "y": 719.9300001907349,
+                              "name": "is knowing which of the things y",
+                              "fill": "$text",
+                              "content": "is knowing which of the things you built quickly you're allowed to trust — and that question gets",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Romjc",
+                              "x": 88,
+                              "y": 747.1100001907348,
+                              "name": "sharper, not softer, when an age",
+                              "fill": "$text",
+                              "content": "sharper, not softer, when an agent is writing the code.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "YD42F",
+                              "x": 88,
+                              "y": 818.0279998779297,
+                              "name": "Contact",
+                              "fill": "$text",
+                              "content": "Contact",
+                              "fontFamily": "$font-display",
+                              "fontSize": 24,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gK2hu",
+                              "x": 88,
+                              "y": 872.3000001907349,
+                              "name": "GitHub",
+                              "fill": "$accent",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BJwOw",
+                              "x": 142.14,
+                              "y": 872.3000001907349,
+                              "name": "·",
+                              "fill": "$text",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zkBqB",
+                              "x": 150.41,
+                              "y": 872.3000001907349,
+                              "name": "LinkedIn",
+                              "fill": "$accent",
+                              "content": "LinkedIn",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oSYoS",
+                              "x": 88,
+                              "y": 919.4900001907349,
+                              "name": "Portfolio →",
+                              "fill": "$text",
+                              "content": "Portfolio →",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ihT50",
+                              "x": 172.56,
+                              "y": 919.4900001907349,
+                              "name": "carloslima.dev",
+                              "fill": "$accent",
+                              "content": "carloslima.dev",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZX6Hf",
+                              "x": 276.91,
+                              "y": 919.4900001907349,
+                              "name": "— two projects, the proof for ea",
+                              "fill": "$text",
+                              "content": "— two projects, the proof for each, and the CV.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Lm9xq",
+                              "x": 88,
+                              "y": 966.6800001907349,
+                              "name": "Skills →",
+                              "fill": "$text",
+                              "content": "Skills →",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CgThv",
+                              "x": 149.97,
+                              "y": 966.6800001907349,
+                              "name": "carloslima.dev/skills",
+                              "fill": "$accent",
+                              "content": "carloslima.dev/skills",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gU3sp",
+                              "x": 295.36,
+                              "y": 966.6800001907349,
+                              "name": "— every skill, with the years I'",
+                              "fill": "$text",
+                              "content": "— every skill, with the years I've used it.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "a8RRLD",
+                              "x": 64,
+                              "y": 1039.06,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 1152,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "k03icd",
+                              "x": 88,
+                              "y": 1072.759999809265,
+                              "name": "©",
+                              "fill": "$text-muted",
+                              "content": "©",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hBW22",
+                              "x": 103.09,
+                              "y": 1072.759999809265,
+                              "name": "2026",
+                              "fill": "$text-muted",
+                              "content": "2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qzah5",
+                              "x": 139.58,
+                              "y": 1072.759999809265,
+                              "name": "Carlos Lima · Barcelona",
+                              "fill": "$text-muted",
+                              "content": "Carlos Lima · Barcelona",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hUwNE",
+                              "x": 289.05,
+                              "y": 1072.759999809265,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "yN2DV",
+                              "x": 296.28,
+                              "y": 1073.8200002288818,
+                              "name": "v1.8.0",
+                              "fill": "$text-muted",
+                              "content": "v1.8.0",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "mReev",
+                              "x": 883.67,
+                              "y": 1072.759999809265,
+                              "name": "RSS",
+                              "fill": "$text-muted",
+                              "content": "RSS",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "e033B",
+                              "x": 925.02,
+                              "y": 1072.759999809265,
+                              "name": "GitHub",
+                              "fill": "$text-muted",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "S6nHH",
+                              "x": 984.48,
+                              "y": 1072.759999809265,
+                              "name": "Storybook",
+                              "fill": "$text-muted",
+                              "content": "Storybook",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "E4pp0u",
+                              "x": 1062.47,
+                              "y": 1072.759999809265,
+                              "name": "Visual diff",
+                              "fill": "$text-muted",
+                              "content": "Visual diff",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "q6Ldsh",
+                              "x": 1139.84,
+                              "y": 1072.759999809265,
+                              "name": "Portfolio",
+                              "fill": "$text-muted",
+                              "content": "Portfolio",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "QnnBq",
+                              "x": 1166,
+                              "y": 19,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "LILUH",
+                              "x": 1172.130126953125,
+                              "y": 25.1299991607666,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "geometry": "M4.86987 0l-0.34997 0.4-0.28003 0.46-0.20996 0.49-0.12 0.52-0.05005 0.54 0.04004 0.53 0.12 0.53 0.19995 0.49 0.27002 0.46 0.34997 0.41 0.40003 0.36 0.44995 0.29 0.48999 0.21 0.52002 0.14 0.53003 0.05 0.54004-0.03 0.52002-0.11 0.5-0.2 0.46997-0.26 0.41003-0.34 0.06006 0.37-0.07996 0.53-0.14001 0.52-0.18994 0.5-0.23999 0.48-0.30005 0.44-0.33997 0.41-0.39001 0.38-0.43005 0.32-0.44996 0.28-0.48999 0.23-0.51001 0.16999-0.52002 0.11-0.54003 0.06001-0.53003 0-0.53003-0.06001-0.53003-0.11999-0.5-0.18-0.48999-0.23-0.44995-0.28-0.43006-0.34-0.38-0.37-0.33997-0.42-0.29004-0.45-0.23999-0.48-0.18994-0.5-0.13-0.52-0.06995-0.53-0.01001-0.54 0.04004-0.53 0.10998-0.53 0.16004-0.51 0.20996-0.49 0.27002-0.46 0.31995-0.43 0.35998-0.4 0.41003-0.35 0.43995-0.31 0.46997-0.25 0.5-0.2 0.52002-0.15 0.52002-0.09 0.53991-0.02z",
+                              "width": 9.72998046875,
+                              "height": 9.739995956420898,
+                              "stroke": "$accent",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "dfyLF",
+                              "x": 563,
+                              "y": 199,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "AsA9v",
+                              "x": 88,
+                              "y": 890,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 50,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "p9zMsD",
+                              "x": 150,
+                              "y": 890,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 63,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "AQutL",
+                              "x": 172,
+                              "y": 937,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "OIJlT",
+                              "x": 150,
+                              "y": 984,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 141,
+                              "height": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "h9EmW",
+                      "type": "ref",
+                      "ref": "Z1Bb90",
+                      "name": "screens__desktop__dark__screens-blog-about--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "e1Qbj": {
+                          "enabled": false
+                        },
+                        "o9nqG": {
+                          "enabled": true
+                        },
+                        "V88de": {
+                          "enabled": false
+                        },
+                        "IXMrQ": {
+                          "enabled": false
+                        },
+                        "QnnBq": {
+                          "enabled": true
+                        },
+                        "LILUH": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xndlv",
+                      "name": "screens__mobile__light__screens-blog-about--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 390,
+                      "height": 1624,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Wrh99",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 390,
+                          "height": 1624,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "IDBlu",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 390,
+                              "height": 87
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "tVyoT",
+                              "x": 0,
+                              "y": 86,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 390,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "XbnCh",
+                              "x": 24,
+                              "y": 18.395999908447266,
+                              "name": "Carlos",
+                              "fill": "$text",
+                              "content": "Carlos",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MTRV2",
+                              "x": 24,
+                              "y": 45.395999908447266,
+                              "name": "Lima",
+                              "fill": "$text",
+                              "content": "Lima",
+                              "fontFamily": "$font-display",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "LGJ1o",
+                              "x": 119.98,
+                              "y": 33.19999980926514,
+                              "name": "Blog",
+                              "fill": "$text-muted",
+                              "content": "Blog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "z0lZ6",
+                              "x": 167.58,
+                              "y": 33.19999980926514,
+                              "name": "Changelog",
+                              "fill": "$text-muted",
+                              "content": "Changelog",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MUTcJ",
+                              "x": 253.53,
+                              "y": 33.19999980926514,
+                              "name": "About",
+                              "fill": "$text-muted",
+                              "content": "About",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "JkeBN",
+                              "x": 314,
+                              "y": 29,
+                              "name": "light-only",
+                              "fill": "$bg-muted",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 14,
+                              "id": "f86V8S",
+                              "x": 314,
+                              "y": 29,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$accent-subtle",
+                              "width": 52,
+                              "height": 28
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 13.5,
+                              "id": "pwqBd",
+                              "x": 314.5,
+                              "y": 29.5,
+                              "name": "rectangle",
+                              "width": 51,
+                              "height": 27,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "a62ind",
+                              "x": 318,
+                              "y": 32,
+                              "name": "light-only",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "QbcgF",
+                              "x": 324.1300048828125,
+                              "y": 38.130001068115234,
+                              "name": "light-only",
+                              "geometry": "M4.87 0l-0.35001 0.4-0.28 0.46-0.20999 0.49-0.12 0.52-0.04998 0.54 0.04 0.53 0.12 0.53 0.20001 0.49 0.26999 0.46 0.35001 0.41 0.39999 0.36 0.45001 0.29 0.48999 0.21 0.51999 0.14 0.53 0.05 0.54001-0.03 0.51999-0.11 0.5-0.2 0.47-0.26 0.41-0.34 0.06 0.37-0.07999 0.53-0.14001 0.52-0.19 0.5-0.23999 0.48-0.29999 0.44-0.34 0.41-0.39001 0.38-0.42999 0.32-0.45002 0.28-0.48999 0.23-0.51001 0.17-0.51999 0.11-0.54 0.06-0.53 0-0.53-0.06-0.53-0.12-0.5-0.18-0.48999-0.23-0.45001-0.28-0.43-0.34-0.38-0.37-0.34-0.42-0.29001-0.45-0.23999-0.48-0.19-0.5-0.13-0.52-0.07001-0.53-0.01001-0.54 0.04001-0.53 0.10998-0.53 0.16001-0.50999 0.20999-0.49001 0.26999-0.46 0.32001-0.43 0.35998-0.4 0.41-0.35 0.44001-0.31 0.47-0.25 0.5-0.2 0.51999-0.15 0.51999-0.09 0.54004-0.02z",
+                              "width": 9.730010986328125,
+                              "height": 9.739997863769531,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dC4Lg",
+                              "x": 24,
+                              "y": 134.6599998474121,
+                              "name": "About",
+                              "fill": "$text",
+                              "content": "About",
+                              "fontFamily": "$font-display",
+                              "fontSize": 30,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.6
+                            },
+                            {
+                              "type": "text",
+                              "id": "odzMa",
+                              "x": 24,
+                              "y": 207.30000019073486,
+                              "name": "If you got here from a CV or a j",
+                              "fill": "$text-muted",
+                              "content": "If you got here from a CV or a job post, the 30-",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WIqPM",
+                              "x": 24,
+                              "y": 234.49000019073486,
+                              "name": "second version is at",
+                              "fill": "$text-muted",
+                              "content": "second version is at",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "I1Bi1",
+                              "x": 168.77,
+                              "y": 234.49000019073486,
+                              "name": "carloslima.dev",
+                              "fill": "$accent",
+                              "content": "carloslima.dev",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Ci85A",
+                              "x": 268.64,
+                              "y": 234.49000019073486,
+                              "name": ". This page is",
+                              "fill": "$text-muted",
+                              "content": ". This page is",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KaWWM",
+                              "x": 24,
+                              "y": 261.68000019073486,
+                              "name": "the long one.",
+                              "fill": "$text-muted",
+                              "content": "the long one.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WrTOI",
+                              "x": 24,
+                              "y": 308.86000019073487,
+                              "name": "I am Carlos Lima, a senior front",
+                              "fill": "$text",
+                              "content": "I am Carlos Lima, a senior frontend engineer in",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CLEA8",
+                              "x": 24,
+                              "y": 336.05000019073486,
+                              "name": "Barcelona. I work mostly with Ne",
+                              "fill": "$text",
+                              "content": "Barcelona. I work mostly with Next.js and",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NvI4I",
+                              "x": 24,
+                              "y": 363.24000019073486,
+                              "name": "TypeScript, on the part a lot of",
+                              "fill": "$text",
+                              "content": "TypeScript, on the part a lot of people find",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "nCq4a",
+                              "x": 24,
+                              "y": 390.43000019073486,
+                              "name": "boring: making sure what gets bu",
+                              "fill": "$text",
+                              "content": "boring: making sure what gets built can be",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "r8H7k1",
+                              "x": 24,
+                              "y": 417.61000019073487,
+                              "name": "verified automatically and repea",
+                              "fill": "$text",
+                              "content": "verified automatically and repeatably.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "imWLd",
+                              "x": 24,
+                              "y": 488.5279998779297,
+                              "name": "What I work on",
+                              "fill": "$text",
+                              "content": "What I work on",
+                              "fontFamily": "$font-display",
+                              "fontSize": 24,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Sw8hH",
+                              "x": 24,
+                              "y": 542.8000001907349,
+                              "name": "End-to-end test suites with Cypr",
+                              "fill": "$text",
+                              "content": "End-to-end test suites with Cypress and",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BEufA",
+                              "x": 24,
+                              "y": 569.9900001907349,
+                              "name": "Gherkin, visual regression for c",
+                              "fill": "$text",
+                              "content": "Gherkin, visual regression for components, and",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WZxIi",
+                              "x": 24,
+                              "y": 597.1800001907349,
+                              "name": "designing CI pipelines that fail",
+                              "fill": "$text",
+                              "content": "designing CI pipelines that fail for the right",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "avgE6",
+                              "x": 24,
+                              "y": 624.3600001907348,
+                              "name": "reasons. Lately, on how all of t",
+                              "fill": "$text",
+                              "content": "reasons. Lately, on how all of that changes when",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "YJWHZ",
+                              "x": 24,
+                              "y": 651.5500001907349,
+                              "name": "part of the code is written by a",
+                              "fill": "$text",
+                              "content": "part of the code is written by an agent.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y01Ipc",
+                              "x": 24,
+                              "y": 698.7400001907349,
+                              "name": "Most of this has happened in sta",
+                              "fill": "$text",
+                              "content": "Most of this has happened in startups, and",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Ukyxi",
+                              "x": 24,
+                              "y": 725.9300001907349,
+                              "name": "that's where I like to be. HUB I",
+                              "fill": "$text",
+                              "content": "that's where I like to be. HUB International's",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KvbqL",
+                              "x": 24,
+                              "y": 753.1100001907348,
+                              "name": "insurance quote wizard went from",
+                              "fill": "$text",
+                              "content": "insurance quote wizard went from nothing to a",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RP0uB",
+                              "x": 24,
+                              "y": 780.3000001907349,
+                              "name": "shipped MVP in three months, wit",
+                              "fill": "$text",
+                              "content": "shipped MVP in three months, with teams",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MtmMx",
+                              "x": 24,
+                              "y": 807.4900001907349,
+                              "name": "across Argentina, Mexico and the",
+                              "fill": "$text",
+                              "content": "across Argentina, Mexico and the US.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iwzig",
+                              "x": 24,
+                              "y": 834.6800001907349,
+                              "name": "acceptance-gate — this blog, its",
+                              "fill": "$text",
+                              "content": "acceptance-gate — this blog, its design system,",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SnvoZ",
+                              "x": 24,
+                              "y": 861.8600001907348,
+                              "name": "its CI gate, a tagged v1.0.0 — t",
+                              "fill": "$text",
+                              "content": "its CI gate, a tagged v1.0.0 — took a week.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cLpKT",
+                              "x": 24,
+                              "y": 889.0500001907349,
+                              "name": "Along the way I've built proofs ",
+                              "fill": "$text",
+                              "content": "Along the way I've built proofs of concept at",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "mk1rV",
+                              "x": 24,
+                              "y": 916.2400001907349,
+                              "name": "several companies whose whole jo",
+                              "fill": "$text",
+                              "content": "several companies whose whole job was to",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "xMZZP",
+                              "x": 24,
+                              "y": 943.4300001907349,
+                              "name": "answer a question fast enough th",
+                              "fill": "$text",
+                              "content": "answer a question fast enough that the answer",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "y3zz40",
+                              "x": 24,
+                              "y": 970.6100001907348,
+                              "name": "still mattered.",
+                              "fill": "$text",
+                              "content": "still mattered.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UiOEc",
+                              "x": 24,
+                              "y": 1017.8000001907349,
+                              "name": "That's also where the interest i",
+                              "fill": "$text",
+                              "content": "That's also where the interest in verification",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AkAha",
+                              "x": 24,
+                              "y": 1044.990000190735,
+                              "name": "comes from. Building fast is the",
+                              "fill": "$text",
+                              "content": "comes from. Building fast is the easy half. The",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qe04L",
+                              "x": 24,
+                              "y": 1072.180000190735,
+                              "name": "hard half is knowing which of th",
+                              "fill": "$text",
+                              "content": "hard half is knowing which of the things you",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fAG6T",
+                              "x": 24,
+                              "y": 1099.3600001907348,
+                              "name": "built quickly you're allowed to ",
+                              "fill": "$text",
+                              "content": "built quickly you're allowed to trust — and that",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "W3jMb",
+                              "x": 24,
+                              "y": 1126.5500001907349,
+                              "name": "question gets sharper, not softe",
+                              "fill": "$text",
+                              "content": "question gets sharper, not softer, when an agent",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iUtUv",
+                              "x": 24,
+                              "y": 1153.740000190735,
+                              "name": "is writing the code.",
+                              "fill": "$text",
+                              "content": "is writing the code.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "sddRx",
+                              "x": 24,
+                              "y": 1224.6579998779298,
+                              "name": "Contact",
+                              "fill": "$text",
+                              "content": "Contact",
+                              "fontFamily": "$font-display",
+                              "fontSize": 24,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RQUlQ",
+                              "x": 24,
+                              "y": 1278.930000190735,
+                              "name": "GitHub",
+                              "fill": "$accent",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qEpqi",
+                              "x": 78.14,
+                              "y": 1278.930000190735,
+                              "name": "·",
+                              "fill": "$text",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VFZTz",
+                              "x": 86.41,
+                              "y": 1278.930000190735,
+                              "name": "LinkedIn",
+                              "fill": "$accent",
+                              "content": "LinkedIn",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Cdtx7",
+                              "x": 24,
+                              "y": 1326.1100001907348,
+                              "name": "Portfolio →",
+                              "fill": "$text",
+                              "content": "Portfolio →",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iaJSb",
+                              "x": 108.56,
+                              "y": 1326.1100001907348,
+                              "name": "carloslima.dev",
+                              "fill": "$accent",
+                              "content": "carloslima.dev",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "i9wdU",
+                              "x": 212.91,
+                              "y": 1326.1100001907348,
+                              "name": "— two projects, the",
+                              "fill": "$text",
+                              "content": "— two projects, the",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OFCHf",
+                              "x": 24,
+                              "y": 1353.3000001907349,
+                              "name": "proof for each, and the CV.",
+                              "fill": "$text",
+                              "content": "proof for each, and the CV.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "C5SI5l",
+                              "x": 24,
+                              "y": 1400.490000190735,
+                              "name": "Skills →",
+                              "fill": "$text",
+                              "content": "Skills →",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ACDFk",
+                              "x": 85.97,
+                              "y": 1400.490000190735,
+                              "name": "carloslima.dev/skills",
+                              "fill": "$accent",
+                              "content": "carloslima.dev/skills",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BQFeD",
+                              "x": 231.36,
+                              "y": 1400.490000190735,
+                              "name": "— every skill, with",
+                              "fill": "$text",
+                              "content": "— every skill, with",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "H0IOc",
+                              "x": 24,
+                              "y": 1427.680000190735,
+                              "name": "the years I've used it.",
+                              "fill": "$text",
+                              "content": "the years I've used it.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "hx7sU",
+                              "x": 0,
+                              "y": 1500.06,
+                              "name": "rectangle",
+                              "fill": "$border",
+                              "width": 390,
+                              "height": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "tNii8",
+                              "x": 24,
+                              "y": 1533.759999809265,
+                              "name": "©",
+                              "fill": "$text-muted",
+                              "content": "©",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z3uJO",
+                              "x": 39.09,
+                              "y": 1533.759999809265,
+                              "name": "2026",
+                              "fill": "$text-muted",
+                              "content": "2026",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "V9zSrY",
+                              "x": 75.58,
+                              "y": 1533.759999809265,
+                              "name": "Carlos Lima · Barcelona",
+                              "fill": "$text-muted",
+                              "content": "Carlos Lima · Barcelona",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "m2wCa",
+                              "x": 225.05,
+                              "y": 1533.759999809265,
+                              "name": "·",
+                              "fill": "$text-muted",
+                              "content": "·",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "e5qUSC",
+                              "x": 232.28,
+                              "y": 1534.8200002288818,
+                              "name": "v1.8.0",
+                              "fill": "$text-muted",
+                              "content": "v1.8.0",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qTkYB",
+                              "x": 24,
+                              "y": 1570.759999809265,
+                              "name": "RSS",
+                              "fill": "$text-muted",
+                              "content": "RSS",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tzy2Z",
+                              "x": 65.34,
+                              "y": 1570.759999809265,
+                              "name": "GitHub",
+                              "fill": "$text-muted",
+                              "content": "GitHub",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zPmxJ",
+                              "x": 124.81,
+                              "y": 1570.759999809265,
+                              "name": "Storybook",
+                              "fill": "$text-muted",
+                              "content": "Storybook",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tImWW",
+                              "x": 202.8,
+                              "y": 1570.759999809265,
+                              "name": "Visual diff",
+                              "fill": "$text-muted",
+                              "content": "Visual diff",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HuhW4",
+                              "x": 280.17,
+                              "y": 1570.759999809265,
+                              "name": "Portfolio",
+                              "fill": "$text-muted",
+                              "content": "Portfolio",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11,
+                              "id": "QcWeJ",
+                              "x": 340,
+                              "y": 32,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 22
+                            },
+                            {
+                              "type": "path",
+                              "id": "plEB4",
+                              "x": 346.1300048828125,
+                              "y": 38.130001068115234,
+                              "name": "dark-only",
+                              "enabled": false,
+                              "geometry": "M4.87 0l-0.35001 0.4-0.28 0.46-0.20999 0.49-0.12 0.52-0.04998 0.54 0.04 0.53 0.12 0.53 0.20001 0.49 0.26999 0.46 0.35001 0.41 0.39999 0.36 0.45001 0.29 0.48999 0.21 0.51999 0.14 0.53 0.05 0.54001-0.03 0.51999-0.11 0.5-0.2 0.47-0.26 0.41-0.34 0.06 0.37-0.07999 0.53-0.14001 0.52-0.19 0.5-0.23999 0.48-0.29999 0.44-0.34 0.41-0.39001 0.38-0.42999 0.32-0.45002 0.28-0.48999 0.23-0.51001 0.17-0.51999 0.11-0.54 0.06-0.53 0-0.53-0.06-0.53-0.12-0.5-0.18-0.48999-0.23-0.45001-0.28-0.43-0.34-0.38-0.37-0.34-0.42-0.29001-0.45-0.23999-0.48-0.19-0.5-0.13-0.52-0.07001-0.53-0.01001-0.54 0.04001-0.53 0.10998-0.53 0.16001-0.50999 0.20999-0.49001 0.26999-0.46 0.32001-0.43 0.35998-0.4 0.41-0.35 0.44001-0.31 0.47-0.25 0.5-0.2 0.51999-0.15 0.51999-0.09 0.54004-0.02z",
+                              "width": 9.730010986328125,
+                              "height": 9.739997863769531,
+                              "stroke": "$accent",
+                              "strokeWidth": 1.08,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Q1lF1e",
+                              "x": 168,
+                              "y": 252,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "xE1Sv",
+                              "x": 24,
+                              "y": 1296,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 50,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "CHBh4",
+                              "x": 86,
+                              "y": 1296,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 63,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "ExHzv",
+                              "x": 108,
+                              "y": 1343,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "H8hyrY",
+                              "x": 86,
+                              "y": 1418,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 141,
+                              "height": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "TSDm8",
+                      "type": "ref",
+                      "ref": "xndlv",
+                      "name": "screens__mobile__dark__screens-blog-about--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "JkeBN": {
+                          "enabled": false
+                        },
+                        "f86V8S": {
+                          "enabled": true
+                        },
+                        "a62ind": {
+                          "enabled": false
+                        },
+                        "QbcgF": {
+                          "enabled": false
+                        },
+                        "QcWeJ": {
+                          "enabled": true
+                        },
+                        "plEB4": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "mode": [
+      "light",
+      "dark"
+    ]
+  },
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#EDE6D6",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E4DBC6",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#1B1E1B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D8CFBC",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#2E332E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "text-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#51483F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#A9C2A0",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#713520",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE64",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "paper": {
+      "type": "color",
+      "value": "#f5f2ec"
+    },
+    "ink": {
+      "type": "color",
+      "value": "#1c1917"
+    },
+    "ink-muted": {
+      "type": "color",
+      "value": "#78716c"
+    },
+    "font-body": {
+      "type": "string",
+      "value": "Atkinson Hyperlegible"
+    },
+    "font-mono": {
+      "type": "string",
+      "value": "JetBrains Mono"
+    },
+    "text-inverted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "bg-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCD2BA",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#212525",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C2B69E",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#3D423D",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#71352014",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE6424",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "note-border": {
+      "type": "color",
+      "value": "#e7e2d8"
+    },
+    "marker": {
+      "type": "color",
+      "value": "#b45309"
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Fraunces"
+    },
+    "success-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCFCE7",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#16301A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "success-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "warning-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FEF3C7",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#3B2C10",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "warning-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F2CF7C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FEE2E2",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#3D1A18",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-solid": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B4272C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-danger-solid": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent-hover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5D2B1A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "focus-ring": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B06A4A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE64",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-solid-hover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#991B1B",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#C93035",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "success-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#166534",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "warning-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#92400E",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F2CF7C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#991B1B",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "skeleton-base": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCD2BA",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#212525",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "skeleton-sheen": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#EDE6D6",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#2E332E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "code-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#1B1E1B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "code-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "dialog-scrim": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#2563EB",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4A8CEB",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1F4466",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B3D1EF",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-soft": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5F86AD",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4F86BD",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-2": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0E8A57",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#33A576",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-3": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45F06",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#C4842C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#BAC1CE",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#283D55",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-2-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B5C9AE",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#224434",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-3-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D9C09C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4A3B20",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-4": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#7C3AED",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#9B6BE8",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-4-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CDB8CF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#3F3454",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    }
+  },
+  "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"
+}

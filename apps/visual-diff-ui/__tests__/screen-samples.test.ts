@@ -46,24 +46,30 @@ afterEach(() => {
 
 describe('the report screens’ sample data', () => {
   it('is the report readReport returns', async () => {
+    // Arrange & Act
     const report = await readReport(FIXTURES, SAMPLE_REPORT_ID);
 
+    // Assert
     expect(SAMPLE_REPORT).toEqual(report);
   });
 
   it('walks the variants readComparison lists for its key', async () => {
+    // Arrange & Act
     const comparison = await readComparison(
       FIXTURES,
       SAMPLE_REPORT_ID,
       SAMPLE_COMPARISON_KEY,
     );
 
+    // Assert
     expect(SAMPLE_VARIANTS).toEqual(comparison?.variants);
   });
 
   it('carries the ledger report readLedgerReport finds for its key', async () => {
+    // Arrange & Act
     const ledger = await readLedgerReport(SAMPLE_REPORT_ID, SAMPLE_COMPARISON_KEY);
 
+    // Assert
     expect(ledger).not.toBeNull();
     expect(SAMPLE_LEDGER).toEqual(ledger);
   });
@@ -71,22 +77,29 @@ describe('the report screens’ sample data', () => {
 
 describe('the set screens’ sample data', () => {
   it('is the set readSetShots measures', async () => {
+    // Arrange & Act
     const shots = await readSetShots(FIXTURES, null, SAMPLE_SET_LABEL);
 
+    // Assert
     expect(SAMPLE_SET_SHOTS).toEqual(shots);
   });
 
   it('draws the shot the route would, from the set the route reads', async () => {
+    // Arrange
     const shots = await readSetShots(FIXTURES, null, SAMPLE_SET_LABEL);
 
+    // Act
     const props = shots && shotProps(SAMPLE_SET_LABEL, shots, SAMPLE_SHOT_KEY);
 
+    // Assert
     expect(SAMPLE_SHOT).toEqual(props);
   });
 
   it('carries the readings readSetLedger finds for its shot', async () => {
+    // Arrange & Act
     const readings = await readSetLedger(SAMPLE_SET_LABEL, SAMPLE_SHOT_KEY);
 
+    // Assert
     expect(readings).not.toBeNull();
     expect(SAMPLE_SHOT_READINGS).toEqual(readings);
   });
@@ -94,8 +107,10 @@ describe('the set screens’ sample data', () => {
 
 describe('the board homes every screen is handed', () => {
   it('are the homes readBoardHomes folds off the tile maps', async () => {
+    // Arrange & Act
     const homes = await readBoardHomes();
 
+    // Assert
     expect(SAMPLE_HOMES).toEqual(homes);
   });
 });
