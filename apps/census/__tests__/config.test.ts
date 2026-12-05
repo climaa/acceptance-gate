@@ -271,7 +271,7 @@ describe('DEFAULT_CONFIG', () => {
       },
       noStory: {
         'apps/blog': ['SiteAnalytics'],
-        'apps/census': ['SiteAnalytics'],
+        'apps/census': ['SiteAnalytics', 'Scene'],
         'apps/manual': ['SiteAnalytics'],
         'apps/visual-diff-ui': ['SiteAnalytics'],
       },

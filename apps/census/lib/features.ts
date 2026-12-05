@@ -74,8 +74,9 @@ export interface FeatureMap {
   readonly noLoading?: Readonly<Record<string, readonly string[]>>;
   /**
    * Workspace path → the exported components that deliberately have no story,
-   * because they draw no pixels: a story of one would photograph an empty frame,
-   * and its tile would be an empty rectangle. Such a component is never a
+   * because they draw no pixels a capture can hold: a story of one would
+   * photograph an empty frame, or pixels that depend on the capturing machine's
+   * GPU, and its tile would draw neither. Such a component is never a
    * story-missing gap; it still counts as unstoried in the Visual figures.
    */
   readonly noStory?: Readonly<Record<string, readonly string[]>>;
@@ -129,15 +130,23 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
 };
 
 /**
- * This repository's components that draw nothing: each app's `SiteAnalytics`,
- * which only mounts Vercel's page-view beacon. A story of it would load that
- * third-party script inside a capture to photograph an empty frame. One list,
+ * This repository's components that draw no pixels a capture can hold:
+ *
+ * - each app's `SiteAnalytics`, which only mounts Vercel's page-view beacon. A
+ *   story of it would load that third-party script inside a capture to
+ *   photograph an empty frame.
+ * - census's `Scene`, the WebGL pyramid laid over the flat `TestPyramid`. Its
+ *   pixels are the capturing machine's GPU's, so Storybook swaps it for the flat
+ *   figure (`apps/storybook/.storybook/census-pyramid.tsx`), whose pixels the
+ *   home's screen stories already capture.
+ *
+ * One list,
  * read by `census:measure` through `DEFAULT_CONFIG` and by the app, as
  * `NO_LOADING` is.
  */
 export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
   'apps/blog': ['SiteAnalytics'],
-  'apps/census': ['SiteAnalytics'],
+  'apps/census': ['SiteAnalytics', 'Scene'],
   'apps/manual': ['SiteAnalytics'],
   'apps/visual-diff-ui': ['SiteAnalytics'],
 };

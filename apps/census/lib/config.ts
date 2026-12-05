@@ -49,7 +49,7 @@ const configSchema = z.strictObject({
   noLoading: z.record(text, z.array(text)).optional(),
   /**
    * Workspace path → the components that deliberately have no story, because
-   * they draw no pixels (`FeatureMap.noStory`).
+   * they draw no pixels a capture can hold (`FeatureMap.noStory`).
    */
   noStory: z.record(text, z.array(text)).optional(),
 });

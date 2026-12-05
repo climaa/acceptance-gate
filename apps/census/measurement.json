@@ -7607,14 +7607,6 @@
       "title": "@gate/census: components/Filtered.tsx has no test"
     },
     {
-      "id": "story-missing:apps/census:Scene",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "Scene",
-      "title": "@gate/census: Scene has no story"
-    },
-    {
       "id": "story-missing:apps/census:FilteredFrame",
       "workspace": "@gate/census",
       "dimension": "visual",
