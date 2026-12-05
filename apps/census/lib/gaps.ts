@@ -17,7 +17,12 @@
  */
 import { boardComplete, boardMissing } from './board-checks.ts';
 import type { FallowReports } from './collect/health.ts';
-import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
+import {
+  exemptFromLoading,
+  exemptFromStory,
+  FEATURE_MAP,
+  type FeatureMap,
+} from './features.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
 import { holds } from './workspace-path.ts';
 
@@ -95,7 +100,7 @@ const isRouteGap =
 function visualGaps(
   ws: Workspace,
   subjects: VisualSubjects,
-  map: Pick<FeatureMap, 'noLoading'>,
+  map: Pick<FeatureMap, 'noLoading' | 'noStory'>,
 ): Draft[] {
   const incomplete: Draft[] = subjects.incomplete
     .filter((story) => story.missing.length > 0)
@@ -106,13 +111,15 @@ function visualGaps(
       idSubject: story.storyId,
       title: `${story.storyId}: ${story.missing.map((part) => `no ${part}`).join(', ')}`,
     }));
-  const unstoried: Draft[] = subjects.unstoried.map((component) => ({
-    dimension: 'visual',
-    kind: 'story-missing',
-    subject: component,
-    idSubject: component,
-    title: `${ws.name}: ${component} has no story`,
-  }));
+  const unstoried: Draft[] = subjects.unstoried
+    .filter((component) => !exemptFromStory(map, ws.path, component))
+    .map((component) => ({
+      dimension: 'visual',
+      kind: 'story-missing',
+      subject: component,
+      idSubject: component,
+      title: `${ws.name}: ${component} has no story`,
+    }));
   const routes: Draft[] = subjects.routes.flatMap((route) =>
     STATES.filter(([key]) => route[key] === 'none')
       .filter(isRouteGap(map, ws.path, route.route))
@@ -341,7 +348,8 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * Visual → Acceptance → Health. `subjects` is keyed by workspace path; a
  * workspace missing from it has no Visual subjects to judge. `map` says which
  * workspaces are deployed apps: this repository's unless another's is given.
- * A loading state the map declares a route without on purpose is no gap.
+ * A loading state the map declares a route without on purpose is no gap, nor is
+ * a story the map declares a component without.
  * `audit` brings the audit kinds, and only when its `level` is set.
  */
 export function deriveGaps(

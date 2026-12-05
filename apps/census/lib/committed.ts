@@ -81,10 +81,15 @@ function mapOf(text: string | null | undefined): { map: FeatureMap; problems: st
       ),
     };
   }
-  const { apps, features, localFeatures, noLoading } = parsed.config;
-  const map = { apps, features, localFeatures };
+  const { apps, features, localFeatures, noLoading, noStory } = parsed.config;
   return {
-    map: noLoading === undefined ? map : { ...map, noLoading },
+    map: {
+      apps,
+      features,
+      localFeatures,
+      ...(noLoading === undefined ? {} : { noLoading }),
+      ...(noStory === undefined ? {} : { noStory }),
+    },
     problems: [],
   };
 }

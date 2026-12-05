@@ -7591,14 +7591,6 @@
       "title": "screens-blog-tag--tagged: no tile"
     },
     {
-      "id": "story-missing:apps/blog:SiteAnalytics",
-      "workspace": "@gate/blog",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "SiteAnalytics",
-      "title": "@gate/blog: SiteAnalytics has no story"
-    },
-    {
       "id": "story-missing:apps/blog:MermaidDiagram",
       "workspace": "@gate/blog",
       "dimension": "visual",
@@ -7621,14 +7613,6 @@
       "kind": "story-missing",
       "subject": "Scene",
       "title": "@gate/census: Scene has no story"
-    },
-    {
-      "id": "story-missing:apps/census:SiteAnalytics",
-      "workspace": "@gate/census",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "SiteAnalytics",
-      "title": "@gate/census: SiteAnalytics has no story"
     },
     {
       "id": "story-missing:apps/census:FilteredFrame",
@@ -7663,14 +7647,6 @@
       "title": "screens-manual-start--default: no tile"
     },
     {
-      "id": "story-missing:apps/manual:SiteAnalytics",
-      "workspace": "@gate/manual",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "SiteAnalytics",
-      "title": "@gate/manual: SiteAnalytics has no story"
-    },
-    {
       "id": "app-unvisited:apps/manual",
       "workspace": "@gate/manual",
       "dimension": "acceptance",
@@ -7693,14 +7669,6 @@
       "kind": "component-incomplete",
       "subject": "screens-visual-diff-ui-shot--expanded",
       "title": "screens-visual-diff-ui-shot--expanded: no tile"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:SiteAnalytics",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "SiteAnalytics",
-      "title": "@gate/visual-diff-ui: SiteAnalytics has no story"
     },
     {
       "id": "story-missing:apps/visual-diff-ui:ComparisonContents",

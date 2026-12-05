@@ -59,33 +59,43 @@ const problemsOf = (value: unknown, where = checkout()) => {
 
 describe('readConfig', () => {
   it('returns the config when the file and the checkout agree', () => {
+    // Arrange & Act
     const read = readConfig(VALID, checkout());
 
+    // Assert
     expect(read).toEqual({ config: VALID });
   });
 
   it('accepts a checkout with no shared vitest config', () => {
+    // Arrange & Act
     const read = readConfig({ ...VALID, sharedVitestConfig: null }, checkout());
 
+    // Assert
     expect('config' in read).toBe(true);
   });
 
   it('refuses a value that is not an object, naming the file', () => {
+    // Arrange & Act
     const problems = problemsOf('nope');
 
+    // Assert
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/^census\.config\.json: /);
   });
 
   it('refuses an unknown key', () => {
+    // Arrange & Act
     const problems = problemsOf({ ...VALID, scope: '@lab' });
 
+    // Assert
     expect(problems.join('\n')).toContain('scope');
   });
 
   it('names every missing key at once', () => {
+    // Arrange & Act
     const problems = problemsOf({ repo: 'climaa/landing-lab' });
 
+    // Assert
     expect(problems.map((p) => p.split(':')[0])).toEqual([
       'storybook',
       'sharedVitestConfig',
@@ -97,26 +107,32 @@ describe('readConfig', () => {
   });
 
   it('refuses a repo that is not owner/name', () => {
+    // Arrange & Act
     const problems = problemsOf({ ...VALID, repo: 'landing-lab' });
 
+    // Assert
     expect(problems).toEqual(['repo: expected owner/name']);
   });
 
   it('accepts a checkout with no Storybook, and checks no workspace for it', () => {
+    // Arrange & Act
     const read = readConfig(
       { ...VALID, storybook: null },
       checkout({ missing: ['apps/storybook/package.json'] }),
     );
 
+    // Assert
     expect(read).toEqual({ config: { ...VALID, storybook: null } });
   });
 
   it('refuses an app, and a Storybook, that name no workspace', () => {
+    // Arrange & Act
     const problems = problemsOf(
       VALID,
       checkout({ missing: ['apps/web/package.json', 'apps/storybook/package.json'] }),
     );
 
+    // Assert
     expect(problems).toEqual([
       'storybook: apps/storybook is not a workspace',
       'apps.web: apps/web is not a workspace',
@@ -124,11 +140,13 @@ describe('readConfig', () => {
   });
 
   it('refuses a pseudo-workspace and a shared config that do not exist', () => {
+    // Arrange & Act
     const problems = problemsOf(
       VALID,
       checkout({ missing: ['scripts', 'vitest.sandcastle.config.mts'] }),
     );
 
+    // Assert
     expect(problems).toEqual([
       'pseudoWorkspaces.0.path: scripts does not exist',
       'sharedVitestConfig: vitest.sandcastle.config.mts does not exist',
@@ -136,66 +154,103 @@ describe('readConfig', () => {
   });
 
   it('refuses a feature that names no app', () => {
+    // Arrange & Act
     const problems = problemsOf({
       ...VALID,
       features: { ...VALID.features, smoke: 'blog' },
     });
 
+    // Assert
     expect(problems).toEqual(['features.smoke: blog is not in apps']);
   });
 
   it('refuses a .feature file the config does not map', () => {
+    // Arrange & Act
     const problems = problemsOf(
       VALID,
       checkout({ featureNames: ['smoke', 'visual-diff-flow', 'pricing'] }),
     );
 
+    // Assert
     expect(problems).toEqual(['features: pricing.feature is not mapped to an app']);
   });
 
   it('refuses a mapped feature whose file is gone', () => {
+    // Arrange & Act
     const problems = problemsOf(VALID, checkout({ featureNames: ['smoke'] }));
 
+    // Assert
     expect(problems).toEqual([
       'features.visual-diff-flow: no visual-diff-flow.feature under apps/e2e/features',
     ]);
   });
 
   it('refuses a local feature that is not in the map', () => {
+    // Arrange & Act
     const problems = problemsOf({ ...VALID, localFeatures: ['ghost'] });
 
+    // Assert
     expect(problems).toEqual(['localFeatures.0: ghost is not in features']);
   });
 
   it('accepts routes declared without a loading state', () => {
+    // Arrange
     const value = { ...VALID, noLoading: { 'apps/web': ['/blog', '/blog/[slug]'] } };
 
+    // Act
     const read = readConfig(value, checkout());
 
+    // Assert
     expect(read).toEqual({ config: value });
   });
 
   it('refuses noLoading that is not a list of routes per app', () => {
+    // Arrange & Act
     const problems = problemsOf({ ...VALID, noLoading: { 'apps/web': '/blog' } });
 
+    // Assert
     expect(problems.map((p) => p.split(':')[0])).toEqual(['noLoading.apps/web']);
   });
 
   it('refuses a noLoading app that is not deployed, and a route its app does not have', () => {
+    // Arrange & Act
     const problems = problemsOf({
       ...VALID,
       noLoading: { 'apps/web': ['/blog', '/pricing'], 'apps/docs': ['/'] },
     });
 
+    // Assert
     expect(problems).toEqual([
       'noLoading.apps/web.1: /pricing is not a route of apps/web',
       'noLoading.apps/docs: apps/docs is not in apps',
     ]);
   });
+  it('accepts components declared without a story', () => {
+    // Arrange
+    const value = { ...VALID, noStory: { 'apps/web': ['SiteAnalytics'] } };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it('refuses a noStory workspace that is not in the checkout', () => {
+    // Arrange & Act
+    const problems = problemsOf({
+      ...VALID,
+      noStory: { 'apps/docs': ['SiteAnalytics'] },
+    });
+
+    // Assert
+    expect(problems).toEqual(['noStory.apps/docs: apps/docs is not a workspace']);
+  });
 });
 
 describe('DEFAULT_CONFIG', () => {
   it('is this repository, from the constants the app reads', () => {
+    // Arrange & Act & Assert
     expect(DEFAULT_CONFIG).toEqual({
       repo: 'climaa/acceptance-gate',
       storybook: 'apps/storybook',
@@ -214,6 +269,12 @@ describe('DEFAULT_CONFIG', () => {
           '/dimension/[dimension]/category/[category]',
         ],
       },
+      noStory: {
+        'apps/blog': ['SiteAnalytics'],
+        'apps/census': ['SiteAnalytics'],
+        'apps/manual': ['SiteAnalytics'],
+        'apps/visual-diff-ui': ['SiteAnalytics'],
+      },
     });
   });
 
@@ -223,7 +284,13 @@ describe('DEFAULT_CONFIG', () => {
   // FEATURE_MAP, so a measurement of main (#1015) wrote 30 gaps and failed the
   // gate on reading back 25.
   it('declares the same routes without a loading state as the map the app reads', () => {
+    // Arrange & Act & Assert
     expect(DEFAULT_CONFIG.noLoading).toEqual(FEATURE_MAP.noLoading);
+  });
+
+  it('declares the same components without a story as the map the app reads', () => {
+    // Arrange & Act & Assert
+    expect(DEFAULT_CONFIG.noStory).toEqual(FEATURE_MAP.noStory);
   });
 
   it('gives the gaps the app derives again from the measurement', () => {
@@ -299,14 +366,18 @@ const DISCOVERY: Discovery = {
 
 describe('readDiscovery', () => {
   it('returns a discovery that passes its schema and names its repository', () => {
+    // Arrange & Act
     const read = readDiscovery(DISCOVERY);
 
+    // Assert
     expect(read).toEqual({ discovery: DISCOVERY });
   });
 
   it('refuses a value its schema refuses, naming every path', () => {
+    // Arrange & Act
     const read = readDiscovery({ ...DISCOVERY, commit: 'HEAD', workspaces: [] });
 
+    // Assert
     expect(read).toEqual({
       problems: [
         'commit: expected a 40-hex commit',
@@ -316,8 +387,10 @@ describe('readDiscovery', () => {
   });
 
   it('refuses a discovery with no GitHub repository: a measurement names one', () => {
+    // Arrange & Act
     const read = readDiscovery({ ...DISCOVERY, repo: null });
 
+    // Assert
     expect(read).toEqual({
       problems: [
         'repo: the discovery names no owner/name, and a measurement has to (origin is not on GitHub)',
@@ -328,8 +401,10 @@ describe('readDiscovery', () => {
 
 describe('configFromDiscovery', () => {
   it('is a config with no Storybook, no shared config, no pseudo-workspace and no feature', () => {
+    // Arrange & Act
     const config = configFromDiscovery({ ...DISCOVERY, repo: 'someone/landing' });
 
+    // Assert
     expect(config).toEqual({
       repo: 'someone/landing',
       storybook: null,
@@ -342,6 +417,7 @@ describe('configFromDiscovery', () => {
   });
 
   it('deploys every workspace with a framework, and none without', () => {
+    // Arrange & Act
     const config = configFromDiscovery({
       ...DISCOVERY,
       repo: 'someone/shop',
@@ -370,16 +446,19 @@ describe('configFromDiscovery', () => {
       ],
     });
 
+    // Assert
     expect(config.apps).toEqual({ web: 'apps/web', api: 'apps/api' });
   });
 
   it('keeps the Storybook workspace the discovery found', () => {
+    // Arrange & Act
     const config = configFromDiscovery({
       ...DISCOVERY,
       repo: 'someone/landing',
       storybook: { workspace: '.', version: '10.0.0' },
     });
 
+    // Assert
     expect(config.storybook).toBe('.');
   });
 });

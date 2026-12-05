@@ -20,7 +20,7 @@ import { z } from 'zod';
 
 import { PSEUDO_WORKSPACES } from './assemble.ts';
 import { discoverySchema, type Discovery } from './discover.ts';
-import { FEATURE_MAP, NO_LOADING, type FeatureMap } from './features.ts';
+import { FEATURE_MAP, NO_LOADING, NO_STORY, type FeatureMap } from './features.ts';
 
 /** The file a measured checkout keeps at its root. */
 export const CHECKOUT_CONFIG = 'census.config.json';
@@ -47,6 +47,11 @@ const configSchema = z.strictObject({
    * state, because they must render without JavaScript (`FeatureMap.noLoading`).
    */
   noLoading: z.record(text, z.array(text)).optional(),
+  /**
+   * Workspace path → the components that deliberately have no story, because
+   * they draw no pixels (`FeatureMap.noStory`).
+   */
+  noStory: z.record(text, z.array(text)).optional(),
 });
 
 export type CensusConfig = z.infer<typeof configSchema> & FeatureMap;
@@ -61,6 +66,9 @@ export const DEFAULT_CONFIG: CensusConfig = {
   localFeatures: [...FEATURE_MAP.localFeatures],
   noLoading: Object.fromEntries(
     Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
+  ),
+  noStory: Object.fromEntries(
+    Object.entries(NO_STORY).map(([path, components]) => [path, [...components]]),
   ),
 };
 
@@ -129,6 +137,15 @@ function noLoadingProblems(config: CensusConfig, checkout: Checkout): string[] {
   });
 }
 
+/** A `noStory` key that is no workspace of the checkout. */
+function noStoryProblems(config: CensusConfig, checkout: Checkout): string[] {
+  return Object.keys(config.noStory ?? {}).flatMap((path) =>
+    checkout.has(`${path}/package.json`)
+      ? []
+      : [`noStory.${path}: ${path} is not a workspace`],
+  );
+}
+
 /**
  * A checkout's parsed `census.config.json`, or every problem with it as
  * `<path>: <what is wrong>`. Shape first; only a file of the right shape goes on
@@ -144,6 +161,7 @@ export function readConfig(
     ...pathProblems(parsed.config, checkout),
     ...featureProblems(parsed.config, checkout),
     ...noLoadingProblems(parsed.config, checkout),
+    ...noStoryProblems(parsed.config, checkout),
   ];
   return problems.length > 0 ? { problems } : parsed;
 }
