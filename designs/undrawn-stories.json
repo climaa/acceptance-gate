@@ -1,6 +1,5 @@
 {
   "stories": [
-    "screens-blog-changelog--releases",
     "screens-blog-home--latest",
     "screens-blog-index--first-page",
     "screens-blog-index--later-page",
