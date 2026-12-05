@@ -15,6 +15,7 @@
  * package.
  */
 import type { RepositoryHealth, Workspace } from '../measurement.ts';
+import { holds } from '../workspace-path.ts';
 
 type Path = { path: string };
 type Risk = {
@@ -49,7 +50,8 @@ export interface FallowReports {
       total_cognitive: number;
     })[];
     hotspots: (Path & { score: number; commits: number })[];
-    targets: (Path & { priority: number; effort: string; recommendation: string })[];
+    /** Absent when fallow finds no refactoring target. */
+    targets?: (Path & { priority: number; effort: string; recommendation: string })[];
     coverage_gaps: { files: Path[] };
     styling_health?: {
       score: number;
@@ -178,7 +180,7 @@ export function repositoryHealth(reports: FallowReports): RepositoryHealth {
         churn: h.commits,
         complexity: cognitive.get(h.path) ?? 0,
       })),
-    refactorTargets: health.targets.map((t) => ({
+    refactorTargets: (health.targets ?? []).map((t) => ({
       path: t.path,
       priority: t.priority,
       effort: t.effort,
@@ -207,7 +209,13 @@ export function workspaceHealth(
   const key = workspace.name.endsWith('/')
     ? workspace.path.split('/')[0]
     : workspace.name;
-  const group = key === undefined ? undefined : reports.groups[key];
+  // The root workspace is the whole repository: fallow's repository score is its score.
+  const group =
+    workspace.path === '.'
+      ? reports.health.health_score
+      : key === undefined
+        ? undefined
+        : reports.groups[key];
   if (!group || !isGrade(group.grade)) {
     return {
       dimension: 'health',
@@ -216,7 +224,7 @@ export function workspaceHealth(
     };
   }
   const under = (items: readonly Path[]) =>
-    items.filter((item) => item.path.startsWith(`${workspace.path}/`)).length;
+    items.filter((item) => holds(workspace.path, item.path)).length;
   return {
     dimension: 'health',
     state: 'measured',
@@ -225,7 +233,7 @@ export function workspaceHealth(
     overCeiling: under(reports.complexity.findings.filter((f) => f.cognitive > 20)),
     deadFiles: under(reports.dead.unused_files),
     deadExports: under(reports.dead.unused_exports),
-    refactorTargets: under(reports.health.targets),
+    refactorTargets: under(reports.health.targets ?? []),
     penalties: charged(group.penalties),
   };
 }

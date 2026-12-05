@@ -24,6 +24,7 @@ import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
+import { holds } from './workspace-path.ts';
 
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
@@ -450,7 +451,7 @@ function healthSection(m: Measurement, ws: Workspace): HealthSection | null {
   if (health.state !== 'measured') return null;
   const targets = targetViews(
     m,
-    m.health.refactorTargets.filter((t) => t.path.startsWith(`${ws.path}/`)),
+    m.health.refactorTargets.filter((t) => holds(ws.path, t.path)),
   );
   const found = [
     counted(

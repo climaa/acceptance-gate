@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fallowInvocation, stagesFor } from '@/lib/stages.ts';
+import { fallowGroupings, fallowInvocation, stagesFor } from '@/lib/stages.ts';
 
 /**
  * The run plan: which of census:measure's stages run at an audit level. Level 1
@@ -83,4 +83,31 @@ describe('fallowInvocation', () => {
       suffix: [],
     });
   });
+});
+
+/**
+ * Which health groupings fallow is asked for. It refuses `--group-by package` on a
+ * repository with no workspace packages, which stopped every single-package audit.
+ */
+describe('fallowGroupings', () => {
+  it('scores an audited single-package repository by directory alone', () => {
+    const groupings = fallowGroupings('audit', false);
+
+    expect(groupings).toEqual(['directory']);
+  });
+
+  it('scores an audited monorepo by directory and by package', () => {
+    const groupings = fallowGroupings('audit', true);
+
+    expect(groupings).toEqual(['directory', 'package']);
+  });
+
+  it.each(['own', 'elsewhere'] as const)(
+    'keeps both groupings on a %s checkout',
+    (checkout) => {
+      const groupings = fallowGroupings(checkout, false);
+
+      expect(groupings).toEqual(['directory', 'package']);
+    },
+  );
 });

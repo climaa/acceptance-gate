@@ -70,3 +70,16 @@ export function fallowInvocation(checkout: Checkout, version: string): FallowInv
     suffix: checkout === 'audit' ? ['--no-cache'] : [],
   };
 }
+
+/**
+ * The `--group-by` modes census asks fallow's health score for. fallow refuses
+ * `package` on a repository with no workspace packages, so an audited
+ * single-package repository is scored by directory alone; its one workspace, the
+ * root, takes the repository's own score (lib/collect/health.ts).
+ */
+export function fallowGroupings(
+  checkout: Checkout,
+  monorepo: boolean,
+): ('directory' | 'package')[] {
+  return checkout === 'audit' && !monorepo ? ['directory'] : ['directory', 'package'];
+}
