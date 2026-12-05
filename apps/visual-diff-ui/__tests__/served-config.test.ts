@@ -47,6 +47,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-6', 'census 6'],
   // Added since, in the config alone: census's category page.
   ['05-screens-census-7', 'census 7'],
+  // Added since, in the config alone: blog's About page, the first blog screen drawn.
+  ['05-screens-blog-1', 'blog 1'],
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],
