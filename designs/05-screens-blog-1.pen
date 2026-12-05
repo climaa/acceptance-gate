@@ -154,7 +154,8 @@
                               "fill": "$text-muted",
                               "content": "Blog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -165,7 +166,8 @@
                               "fill": "$text-muted",
                               "content": "Changelog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -176,7 +178,8 @@
                               "fill": "$text-muted",
                               "content": "About",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -260,7 +263,8 @@
                               "fill": "$text-muted",
                               "content": "If you got here from a CV or a job post, the 30-second version is at",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -271,7 +275,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -282,7 +287,8 @@
                               "fill": "$text-muted",
                               "content": ". This page is the",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -293,7 +299,8 @@
                               "fill": "$text-muted",
                               "content": "long one.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -304,7 +311,8 @@
                               "fill": "$text",
                               "content": "I am Carlos Lima, a senior frontend engineer in Barcelona. I work mostly with Next.js and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -315,7 +323,8 @@
                               "fill": "$text",
                               "content": "TypeScript, on the part a lot of people find boring: making sure what gets built can be verified",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -326,7 +335,8 @@
                               "fill": "$text",
                               "content": "automatically and repeatably.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -349,7 +359,8 @@
                               "fill": "$text",
                               "content": "End-to-end test suites with Cypress and Gherkin, visual regression for components, and designing",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -360,7 +371,8 @@
                               "fill": "$text",
                               "content": "CI pipelines that fail for the right reasons. Lately, on how all of that changes when part of the code",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -371,7 +383,8 @@
                               "fill": "$text",
                               "content": "is written by an agent.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -382,7 +395,8 @@
                               "fill": "$text",
                               "content": "Most of this has happened in startups, and that's where I like to be. HUB International's insurance",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -393,7 +407,8 @@
                               "fill": "$text",
                               "content": "quote wizard went from nothing to a shipped MVP in three months, with teams across Argentina,",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -404,7 +419,8 @@
                               "fill": "$text",
                               "content": "Mexico and the US. acceptance-gate — this blog, its design system, its CI gate, a tagged v1.0.0 —",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -415,7 +431,8 @@
                               "fill": "$text",
                               "content": "took a week. Along the way I've built proofs of concept at several companies whose whole job was to",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -426,7 +443,8 @@
                               "fill": "$text",
                               "content": "answer a question fast enough that the answer still mattered.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -437,7 +455,8 @@
                               "fill": "$text",
                               "content": "That's also where the interest in verification comes from. Building fast is the easy half. The hard half",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -448,7 +467,8 @@
                               "fill": "$text",
                               "content": "is knowing which of the things you built quickly you're allowed to trust — and that question gets",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -459,7 +479,8 @@
                               "fill": "$text",
                               "content": "sharper, not softer, when an agent is writing the code.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -482,7 +503,8 @@
                               "fill": "$accent",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -493,7 +515,8 @@
                               "fill": "$text",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -504,7 +527,8 @@
                               "fill": "$accent",
                               "content": "LinkedIn",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -515,7 +539,8 @@
                               "fill": "$text",
                               "content": "Portfolio →",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -526,7 +551,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -537,7 +563,8 @@
                               "fill": "$text",
                               "content": "— two projects, the proof for each, and the CV.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -548,7 +575,8 @@
                               "fill": "$text",
                               "content": "Skills →",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -559,7 +587,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev/skills",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -570,7 +599,8 @@
                               "fill": "$text",
                               "content": "— every skill, with the years I've used it.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -591,7 +621,8 @@
                               "fill": "$text-muted",
                               "content": "©",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -602,7 +633,8 @@
                               "fill": "$text-muted",
                               "content": "2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -613,7 +645,8 @@
                               "fill": "$text-muted",
                               "content": "Carlos Lima · Barcelona",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -624,7 +657,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -635,7 +669,8 @@
                               "fill": "$text-muted",
                               "content": "v1.8.0",
                               "fontFamily": "$font-mono",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -646,7 +681,8 @@
                               "fill": "$text-muted",
                               "content": "RSS",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -657,7 +693,8 @@
                               "fill": "$text-muted",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -668,7 +705,8 @@
                               "fill": "$text-muted",
                               "content": "Storybook",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -679,7 +717,8 @@
                               "fill": "$text-muted",
                               "content": "Visual diff",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -690,7 +729,8 @@
                               "fill": "$text-muted",
                               "content": "Portfolio",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -718,6 +758,61 @@
                               "strokeWidth": 1.08,
                               "strokeLinejoin": "round",
                               "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "dfyLF",
+                              "x": 563,
+                              "y": 199,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "AsA9v",
+                              "x": 88,
+                              "y": 890,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 50,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "p9zMsD",
+                              "x": 150,
+                              "y": 890,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 63,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "AQutL",
+                              "x": 172,
+                              "y": 937,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "OIJlT",
+                              "x": 150,
+                              "y": 984,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 141,
+                              "height": 1
                             }
                           ]
                         }
@@ -830,7 +925,8 @@
                               "fill": "$text-muted",
                               "content": "Blog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -841,7 +937,8 @@
                               "fill": "$text-muted",
                               "content": "Changelog",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -852,7 +949,8 @@
                               "fill": "$text-muted",
                               "content": "About",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -936,7 +1034,8 @@
                               "fill": "$text-muted",
                               "content": "If you got here from a CV or a job post, the 30-",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -947,7 +1046,8 @@
                               "fill": "$text-muted",
                               "content": "second version is at",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -958,7 +1058,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -969,7 +1070,8 @@
                               "fill": "$text-muted",
                               "content": ". This page is",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -980,7 +1082,8 @@
                               "fill": "$text-muted",
                               "content": "the long one.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -991,7 +1094,8 @@
                               "fill": "$text",
                               "content": "I am Carlos Lima, a senior frontend engineer in",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1002,7 +1106,8 @@
                               "fill": "$text",
                               "content": "Barcelona. I work mostly with Next.js and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1013,7 +1118,8 @@
                               "fill": "$text",
                               "content": "TypeScript, on the part a lot of people find",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1024,7 +1130,8 @@
                               "fill": "$text",
                               "content": "boring: making sure what gets built can be",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1035,7 +1142,8 @@
                               "fill": "$text",
                               "content": "verified automatically and repeatably.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1058,7 +1166,8 @@
                               "fill": "$text",
                               "content": "End-to-end test suites with Cypress and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1069,7 +1178,8 @@
                               "fill": "$text",
                               "content": "Gherkin, visual regression for components, and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1080,7 +1190,8 @@
                               "fill": "$text",
                               "content": "designing CI pipelines that fail for the right",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1091,7 +1202,8 @@
                               "fill": "$text",
                               "content": "reasons. Lately, on how all of that changes when",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1102,7 +1214,8 @@
                               "fill": "$text",
                               "content": "part of the code is written by an agent.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1113,7 +1226,8 @@
                               "fill": "$text",
                               "content": "Most of this has happened in startups, and",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1124,7 +1238,8 @@
                               "fill": "$text",
                               "content": "that's where I like to be. HUB International's",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1135,7 +1250,8 @@
                               "fill": "$text",
                               "content": "insurance quote wizard went from nothing to a",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1146,7 +1262,8 @@
                               "fill": "$text",
                               "content": "shipped MVP in three months, with teams",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1157,7 +1274,8 @@
                               "fill": "$text",
                               "content": "across Argentina, Mexico and the US.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1168,7 +1286,8 @@
                               "fill": "$text",
                               "content": "acceptance-gate — this blog, its design system,",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1179,7 +1298,8 @@
                               "fill": "$text",
                               "content": "its CI gate, a tagged v1.0.0 — took a week.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1190,7 +1310,8 @@
                               "fill": "$text",
                               "content": "Along the way I've built proofs of concept at",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1201,7 +1322,8 @@
                               "fill": "$text",
                               "content": "several companies whose whole job was to",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1212,7 +1334,8 @@
                               "fill": "$text",
                               "content": "answer a question fast enough that the answer",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1223,7 +1346,8 @@
                               "fill": "$text",
                               "content": "still mattered.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1234,7 +1358,8 @@
                               "fill": "$text",
                               "content": "That's also where the interest in verification",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1245,7 +1370,8 @@
                               "fill": "$text",
                               "content": "comes from. Building fast is the easy half. The",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1256,7 +1382,8 @@
                               "fill": "$text",
                               "content": "hard half is knowing which of the things you",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1267,7 +1394,8 @@
                               "fill": "$text",
                               "content": "built quickly you're allowed to trust — and that",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1278,7 +1406,8 @@
                               "fill": "$text",
                               "content": "question gets sharper, not softer, when an agent",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1289,7 +1418,8 @@
                               "fill": "$text",
                               "content": "is writing the code.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1312,7 +1442,8 @@
                               "fill": "$accent",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1323,7 +1454,8 @@
                               "fill": "$text",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1334,7 +1466,8 @@
                               "fill": "$accent",
                               "content": "LinkedIn",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1345,7 +1478,8 @@
                               "fill": "$text",
                               "content": "Portfolio →",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1356,7 +1490,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1367,7 +1502,8 @@
                               "fill": "$text",
                               "content": "— two projects, the",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1378,7 +1514,8 @@
                               "fill": "$text",
                               "content": "proof for each, and the CV.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1389,7 +1526,8 @@
                               "fill": "$text",
                               "content": "Skills →",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1400,7 +1538,8 @@
                               "fill": "$accent",
                               "content": "carloslima.dev/skills",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1411,7 +1550,8 @@
                               "fill": "$text",
                               "content": "— every skill, with",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1422,7 +1562,8 @@
                               "fill": "$text",
                               "content": "the years I've used it.",
                               "fontFamily": "$font-body",
-                              "fontSize": 16
+                              "fontSize": 16,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -1443,7 +1584,8 @@
                               "fill": "$text-muted",
                               "content": "©",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1454,7 +1596,8 @@
                               "fill": "$text-muted",
                               "content": "2026",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1465,7 +1608,8 @@
                               "fill": "$text-muted",
                               "content": "Carlos Lima · Barcelona",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1476,7 +1620,8 @@
                               "fill": "$text-muted",
                               "content": "·",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1487,7 +1632,8 @@
                               "fill": "$text-muted",
                               "content": "v1.8.0",
                               "fontFamily": "$font-mono",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1498,7 +1644,8 @@
                               "fill": "$text-muted",
                               "content": "RSS",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1509,7 +1656,8 @@
                               "fill": "$text-muted",
                               "content": "GitHub",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1520,7 +1668,8 @@
                               "fill": "$text-muted",
                               "content": "Storybook",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1531,7 +1680,8 @@
                               "fill": "$text-muted",
                               "content": "Visual diff",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -1542,7 +1692,8 @@
                               "fill": "$text-muted",
                               "content": "Portfolio",
                               "fontFamily": "$font-body",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -1570,6 +1721,61 @@
                               "strokeWidth": 1.08,
                               "strokeLinejoin": "round",
                               "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Q1lF1e",
+                              "x": 168,
+                              "y": 252,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "xE1Sv",
+                              "x": 24,
+                              "y": 1296,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 50,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "CHBh4",
+                              "x": 86,
+                              "y": 1296,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 63,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "ExHzv",
+                              "x": 108,
+                              "y": 1343,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 101,
+                              "height": 1
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "H8hyrY",
+                              "x": 86,
+                              "y": 1418,
+                              "name": "Underline (drawn)",
+                              "context": "size-exempt: underline offset",
+                              "fill": "$accent",
+                              "width": 141,
+                              "height": 1
                             }
                           ]
                         }
