@@ -7,6 +7,62 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.13.0 — one console serves every repository, and census audits one it does not own
+
+_Released 2026-12-05._
+
+Fifty-two PRs since [v1.12.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.12.0) (#960 → #1029), telling two stories. **The parent now serves the visual-diff console for every repository it measures**: one console, run from this repository's worktree, opens a child's sets with that child's own differ, boards and look, so the children can stop carrying a drifting copy of it. **And census can now audit a repository it does not own without running any of it**: it reads the repository's files, measures it at level 1 with nothing installed, and lays the result out around a verdict a person wrote. Census also gained a page per dimension and per category, and the Code page draws the testing pyramid by kind.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                                                                                                                                                                     | PRs                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| The parent serves every repository's visual-diff console: the served repository is resolved in one place, its boards come from its own `visual-diff.config.json`, its sets run its own differ, its console wears its look, and a served worktree's capture label is named after `main`                                                                                                                    | #961, #962, #963, #965, #966, #968, #971                |
+| What only the children's consoles had, ported into the parent before they delete theirs: torn's and trucutru's inventory rows, five console scenarios, pension-imss's pixel tests in their own vitest project                                                                                                                                                                                             | #970, #974, #980, #984                                  |
+| Census audits a repository it does not own: `census:discover` reads it from its files alone, `census:measure --config --level 1` measures it with no install and nothing run, an audit files Health findings and a missing acceptance suite as gaps, and `census:report` lays the measurement out around a written verdict. An audit leaves the checkout byte for byte as it was, fallow's cache included | #989, #990, #991, #994, #1029                           |
+| Census pages: one per dimension and one per category, alone and under each dimension, behind a filter band that stays in view and whose segments are links; the Code page's testing pyramid split by unit, integration and end to end                                                                                                                                                                     | #1002, #1006, #1009, #1021, #1024, #1025                |
+| Census rows that lead somewhere: a gap row copies the `/sc:implement` prompt that closes it, a Stories row leads to its workspace and its count to that page's gaps, the home's gap list filters by workspace and folds after ten rows, the inventory records each item's docs page and first shot, Maintainability and CRAP sit beside Coverage, components carry a state badge                          | #978, #979, #983, #995, #996, #998, #1003, #1004, #1005 |
+| Every census page, and the blog's posts, list and changelog, render without JavaScript; a route's loading placeholder no longer owes a story, and the routes exempt from a loading state are one list                                                                                                                                                                                                     | #1012, #1018, #1019, #1023, #1027                       |
+| `pnpm push` runs the gate before git opens its connection, so a gate that waited for the machine's lock never ends as a green gate and a dropped push                                                                                                                                                                                                                                                     | #992                                                    |
+
+### Fixes and upkeep
+
+Census's Copy Markdown copies the page's dimension and a miss has its own frame (#1010). One close closes a shot opened after a section jump link (#1022). The console's loading placeholders frame with `vd-panel` and `vd-card` (#982). An open Dialog hydrates over the server's empty markup (#977). Turbo hashes the console's build on `VISUAL_DIFF_SERVED_ROOT` (#976). A placed tile takes its page's height, and a pasted apostrophe stays an apostrophe (#1007). `packages/ui` and census build their class names with `clsx` (#1011, #1020). The SIGINT test waits for the check, not its banner (#967). Docs say which repositories the parent's console serves, and how (#964); the blog gained five links for checking what the agents build (#960). Census's committed measurement was retaken twice (#1008, #1028). Dependencies: the minor-and-patch group of twelve, then cross-spawn 7.1.2 and ws 8.23.1 (#969, #993).
+
+### Twelve manifests
+
+All twelve move from 1.12.0 to 1.13.0 together. Every internal dependency is `workspace:*`, and `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+12 baselines joined and none left, so 388 becomes 400; 37 were re-accepted. The corpus is 32,165,665 bytes against a budget of 36,000,000: it shrank by 3.5 MB while growing by twelve shots.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch. These had moved:
+
+| Claim                             | Corrected to                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| The orchestrator's 92 / 1323      | **93 / 1338**                                                                                                               |
+| `packages/ui` 59 / 1010           | **59 / 1021**                                                                                                               |
+| `apps/blog` 31 / 656 (653 passed) | **31 / 646 (643 passed)**: #1012 removed the loading skeletons of pages that now render without JavaScript, and their tests |
+| `apps/storybook` 15 / 426         | **15 / 439**                                                                                                                |
+| `apps/visual-diff-ui` 97 / 1494   | **107 / 1630**, plus its new `pixel` project, 1 / 6                                                                         |
+| `apps/census` 54 / 659            | **74 / 1143**                                                                                                               |
+| 89 scenarios (166 tests)          | **94 scenarios (176 tests)**                                                                                                |
+
+Unchanged and checked: `packages/visual-diff` 11 / 519, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 4 / 53 and 2 local scenarios. The baseline count, 400, was already right: `index-integrity` holds it to the tree.
+
+### Known gaps
+
+**Five children deleted their consoles on 4 December, four of them before their parity checklist was recorded.** trucutru, torn, mape-tournament and jardinero-gerad went ahead of the week of shared use that was meant to come first; pension-imss, the pilot, had been compared page by page. All five are served by the parent. portafolio keeps its console until that check.
+
+**Some of the served console's buttons do not respond on a phone.** Found in manual use on 5 December; they will be filed as Issues after a QA pass.
+
+**An audit runs at level 1 only.** Levels 2 to 4 run the repository's code and refuse until the audit container exists. The GitHub Action that runs level 1 in a caller's own repository is the next step, pinned to this tag.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.12.0...v1.13.0
+
 ## v1.12.0 — the console shows an overlay that misses its tile and spacing that is off the token scale
 
 _Released 2026-12-02._
