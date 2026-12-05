@@ -38,6 +38,7 @@ import {
   trendSeries,
   type TrendSeries,
 } from './trend.ts';
+import { holds } from './workspace-path.ts';
 
 export const WINDOW = `${WINDOW_DAYS} d`;
 export const MEASURE_COMMAND = 'pnpm census:measure';
@@ -585,7 +586,7 @@ function stylingOf(m: Measurement): Overview['styling'] {
 
 /** The workspace a repository path belongs to: the longest workspace path it sits under. */
 export function ownerOf(m: Measurement, path: string) {
-  const owners = m.workspaces.filter((ws) => path.startsWith(`${ws.path}/`));
+  const owners = m.workspaces.filter((ws) => holds(ws.path, path));
   return [...owners].sort((a, b) => b.path.length - a.path.length)[0];
 }
 

@@ -345,6 +345,42 @@ describe('repositoryHealth edge cases', () => {
   });
 });
 
+describe('workspaceHealth at the root of a single-package repository', () => {
+  it("takes the repository's own score, as fallow has no group for it", () => {
+    const value = workspaceHealth(REPORTS, { name: 'app', path: '.' });
+
+    expect(value).toMatchObject({ state: 'measured', score: 84.8, grade: 'B' });
+  });
+
+  it('counts every finding, as the root holds every path', () => {
+    const value = workspaceHealth(REPORTS, { name: 'app', path: '.' });
+
+    expect(value).toMatchObject({
+      refactorTargets: REPORTS.health.targets?.length,
+      deadFiles: REPORTS.dead.unused_files.length,
+      deadExports: REPORTS.dead.unused_exports.length,
+    });
+  });
+});
+
+describe('a repository fallow finds no refactoring target in', () => {
+  it('has no targets, as fallow leaves the field out of its report', () => {
+    const { targets: _absent, ...health } = REPORTS.health;
+
+    const value = workspaceHealth({ ...REPORTS, health }, { name: 'app', path: '.' });
+
+    expect(value).toMatchObject({ state: 'measured', refactorTargets: 0 });
+  });
+
+  it('lists no repository refactor target', () => {
+    const { targets: _absent, ...health } = REPORTS.health;
+
+    const value = repositoryHealth({ ...REPORTS, health });
+
+    expect(value.refactorTargets).toEqual([]);
+  });
+});
+
 describe('workspaceHealth edge cases', () => {
   it('is not applicable when fallow grades outside A–F', () => {
     const value = workspaceHealth(

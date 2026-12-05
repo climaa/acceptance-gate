@@ -19,6 +19,7 @@ import { boardComplete, boardMissing } from './board-checks.ts';
 import type { FallowReports } from './collect/health.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
+import { holds } from './workspace-path.ts';
 
 /** What a component or screen story can lack. */
 export type StoryPart = 'story' | 'tile' | 'baseline';
@@ -295,9 +296,6 @@ function findingsOf({ complexity, dead, dupesMild }: HealthReports): Finding[] {
     ...dead.circular_dependencies.flatMap(cycle),
   ];
 }
-
-const holds = (wsPath: string, path: string) =>
-  wsPath === '.' || path.startsWith(`${wsPath}/`);
 
 /** The workspace path a finding is filed under: the longest holding it, `.` holding the rest. */
 type Owner = (path: string) => string | undefined;
