@@ -1,7 +1,6 @@
 {
   "stories": [
     "screens-blog-index--first-page",
-    "screens-blog-index--later-page",
     "screens-blog-notfound--default",
     "screens-blog-post--article",
     "screens-blog-tag--tagged",
