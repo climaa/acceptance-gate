@@ -16,7 +16,7 @@ main {
   font-size: var(--text-3xl);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
 }
 
 /* The precondition a Background states, drawn once above the scenarios rather
