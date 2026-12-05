@@ -1,14 +1,18 @@
 {
   "board": "05-screens-blog-1 — Screens",
-  "scale": 2,
+  "scale": 1.407802,
   "tiles": {
-    "screens__desktop__dark__screens-blog-about--default": [2784, 552, 2560, 2252],
-    "screens__desktop__dark__screens-blog-changelog--releases": [2784, 3958, 2560, 2256],
-    "screens__desktop__light__screens-blog-about--default": [128, 552, 2560, 2252],
-    "screens__desktop__light__screens-blog-changelog--releases": [128, 3958, 2560, 2256],
-    "screens__mobile__dark__screens-blog-about--default": [6316, 552, 780, 3248],
-    "screens__mobile__dark__screens-blog-changelog--releases": [6316, 3958, 780, 3512],
-    "screens__mobile__light__screens-blog-about--default": [5440, 552, 780, 3248],
-    "screens__mobile__light__screens-blog-changelog--releases": [5440, 3958, 780, 3512]
+    "screens__desktop__dark__screens-blog-about--default": [1960, 389, 1802, 1585],
+    "screens__desktop__dark__screens-blog-changelog--releases": [1960, 2786, 1802, 1588],
+    "screens__desktop__dark__screens-blog-home--latest": [1960, 5369, 1802, 1748],
+    "screens__desktop__light__screens-blog-about--default": [90, 389, 1802, 1585],
+    "screens__desktop__light__screens-blog-changelog--releases": [90, 2786, 1802, 1588],
+    "screens__desktop__light__screens-blog-home--latest": [90, 5369, 1802, 1748],
+    "screens__mobile__dark__screens-blog-about--default": [4446, 389, 549, 2286],
+    "screens__mobile__dark__screens-blog-changelog--releases": [4446, 2786, 549, 2472],
+    "screens__mobile__dark__screens-blog-home--latest": [4446, 5369, 549, 2733],
+    "screens__mobile__light__screens-blog-about--default": [3829, 389, 549, 2286],
+    "screens__mobile__light__screens-blog-changelog--releases": [3829, 2786, 549, 2472],
+    "screens__mobile__light__screens-blog-home--latest": [3829, 5369, 549, 2733]
   }
 }
