@@ -109,7 +109,7 @@ describe('a dimension’s page', () => {
     const html = screen('visual');
 
     // Assert
-    const pairs = html.split('<div class="ds-pair census-pair">').slice(1);
+    const pairs = html.split(/<div class="(?=[^"]*\bds-pair\b)[^"]*">/).slice(1);
     expect(pairs).toHaveLength(2);
     expect(cards(pairs[0] ?? '')[0]).toBe('Metrics');
     expect(cards(pairs[1] ?? '').slice(0, 2)).toEqual(['Stories', 'Screen states']);

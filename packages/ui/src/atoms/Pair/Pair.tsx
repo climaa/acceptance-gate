@@ -62,4 +62,8 @@ function PairRoot({ children, className }: PairProps) {
   );
 }
 
+Start.displayName = 'Pair.Start';
+End.displayName = 'Pair.End';
+PairRoot.displayName = 'Pair';
+
 export const Pair = Object.assign(PairRoot, { Start, End });
