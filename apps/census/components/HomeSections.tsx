@@ -162,7 +162,12 @@ export function FrameworkStatesCard({
   data: Overview['frameworkStates'][number];
 }) {
   return (
-    <SectionCard title={data.title} mark={data.mark} description={data.caption}>
+    <SectionCard
+      title={data.title}
+      mark={data.mark}
+      description={data.caption}
+      className="census-framework-states"
+    >
       {data.pies.length > 0 && <StatePies states={data.pies} />}
       {data.withoutError.length > 0 && (
         <div className="census-routes">
@@ -172,6 +177,19 @@ export function FrameworkStatesCard({
       )}
     </SectionCard>
   );
+}
+
+/** The framework cards two to a row from 1280 px, like the cards above them; an odd last one alone. */
+export function FrameworkStatesCards({ cards }: { cards: Overview['frameworkStates'] }) {
+  const pairs = cards.flatMap((card, i) => (i % 2 === 0 ? [cards.slice(i, i + 2)] : []));
+  return pairs.map(([start, end]) => (
+    <Pair key={start?.framework}>
+      <Pair.Start when={start}>
+        {(card) => <FrameworkStatesCard data={card} />}
+      </Pair.Start>
+      <Pair.End when={end}>{(card) => <FrameworkStatesCard data={card} />}</Pair.End>
+    </Pair>
+  ));
 }
 
 function Score({

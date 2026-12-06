@@ -23,7 +23,7 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
-  FrameworkStatesCard,
+  FrameworkStatesCards,
   StatesCard,
   StoriesCard,
 } from './HomeSections';
@@ -147,10 +147,7 @@ export function HomeScreen({
           <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
-      {!hidden.has('states') &&
-        o.frameworkStates.map((card) => (
-          <FrameworkStatesCard key={card.framework} data={card} />
-        ))}
+      {!hidden.has('states') && <FrameworkStatesCards cards={o.frameworkStates} />}
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
       <HealthPair dead={o.dead} styling={o.styling} />

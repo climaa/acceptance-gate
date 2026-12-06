@@ -29,7 +29,7 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
-  FrameworkStatesCard,
+  FrameworkStatesCards,
   StatesCard,
   StoriesCard,
 } from './HomeSections';
@@ -131,10 +131,7 @@ export function DimensionScreen({
           <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
-      {shown('states') &&
-        o.frameworkStates.map((card) => (
-          <FrameworkStatesCard key={card.framework} data={card} />
-        ))}
+      {shown('states') && <FrameworkStatesCards cards={o.frameworkStates} />}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}
       <HealthPair
