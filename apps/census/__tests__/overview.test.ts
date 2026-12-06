@@ -96,7 +96,7 @@ describe('overviewOf the sample: stories and screen states', () => {
   });
 
   it("links each workspace to its page, and its missing count to that page's gaps", () => {
-    // Act
+    // Arrange
     const blog = view.stories.workspaces.find((w) => w.name === '@gate/blog')!;
 
     // Assert
@@ -149,12 +149,11 @@ describe('statesOf with routes exempt from loading', () => {
     const [exempt, ...rest] = blog.routes;
     const exempting = { ...map, noLoading: { 'apps/blog': [exempt!] } };
 
+    // Act
     const states = statesOf(measurement, exempting);
 
-    // Act
-    const row = states.withoutLoading.find((w) => w.app === 'blog')!;
-
     // Assert
+    const row = states.withoutLoading.find((w) => w.app === 'blog')!;
     expect(row.routes).toEqual(rest);
     expect(row.prompt).toBe(loadingPrompt('apps/blog', rest));
     expect(states.pies).toEqual(statesOf(measurement, map).pies);
@@ -441,7 +440,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('folds the hotspots into workspace and folder, top-level files under (root)', () => {
-    // Act
+    // Arrange
     const tree = view.hotspots.complexity;
 
     // Assert
@@ -462,7 +461,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('keeps a hotspot outside every workspace under the repository root', () => {
-    // Act
+    // Arrange
     const stray: Measurement = {
       ...measurement,
       health: {
@@ -471,7 +470,7 @@ describe('overviewOf the sample: health', () => {
       },
     };
 
-    // Assert
+    // Act & Assert
     expect(complexityTree(stray).children).toEqual([
       {
         label: '(root)',

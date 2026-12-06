@@ -224,7 +224,6 @@ export function homeView(
     };
   }
   const { measurement, history, map } = committed;
-  const opts = { map };
   return {
     state: 'measured',
     dimensions: shellDimensions(measurement),
@@ -236,8 +235,8 @@ export function homeView(
     meta: metaOf(measurement, now),
     overview:
       category === null
-        ? overviewOf(measurement, history, opts)
-        : categoryOverview(measurement, category, opts),
+        ? overviewOf(measurement, history, { map })
+        : categoryOverview(measurement, category, { map }),
     search: searchIndex(measurement, map),
   };
 }

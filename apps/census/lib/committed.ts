@@ -9,8 +9,8 @@
  * `CENSUS_DATA_DIR` points the reader at another directory: the output of
  * `census:measure --root <checkout> --out <dir>`, which leaves the checkout's
  * `census.config.json` beside the two files. The measurement is then judged by
- * that repository's feature map, not this one's, and is `local`: nothing here
- * committed it. Unset, the app reads its own directory, as the build does.
+ * that repository's feature map, not this one's. Unset, the app reads its own
+ * directory, as the build does.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,9 +20,6 @@ import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { History, Measurement } from './measurement.ts';
 import { validateHistory, validateMeasurement } from './validate.ts';
 
-/** `committed` is this repository's own file; `local` came from `CENSUS_DATA_DIR`. */
-export type Source = 'committed' | 'local';
-
 export type Committed =
   | { state: 'empty' }
   | {
@@ -31,7 +28,6 @@ export type Committed =
       history: History;
       /** The feature map of the repository the measurement measures. */
       map: FeatureMap;
-      source: Source;
     };
 
 export interface CommittedText {
@@ -101,10 +97,7 @@ function fail(problems: readonly string[]): never {
 }
 
 /** The committed files' text as the app's state; throws listing every problem. */
-export function parseCommitted(
-  text: CommittedText,
-  source: Source = 'committed',
-): Committed {
+export function parseCommitted(text: CommittedText): Committed {
   if (text.measurement === null && text.history === null) return { state: 'empty' };
   if (text.measurement === null) fail(['measurement.json: missing beside history.json']);
   if (text.history === null) fail(['history.json: missing beside measurement.json']);
@@ -123,7 +116,6 @@ export function parseCommitted(
     measurement: measurement.value as Measurement,
     history: history.value as History,
     map,
-    source,
   };
 }
 
@@ -147,12 +139,9 @@ export function readCommitted(
 ): Committed {
   const local = dataDir !== undefined && dataDir !== '';
   const dir = local ? dataDir : appDir;
-  return parseCommitted(
-    {
-      measurement: readIfThere(path.join(dir, 'measurement.json')),
-      history: readIfThere(path.join(dir, 'history.json')),
-      config: local ? readIfThere(path.join(dir, CHECKOUT_CONFIG)) : null,
-    },
-    local ? 'local' : 'committed',
-  );
+  return parseCommitted({
+    measurement: readIfThere(path.join(dir, 'measurement.json')),
+    history: readIfThere(path.join(dir, 'history.json')),
+    config: local ? readIfThere(path.join(dir, CHECKOUT_CONFIG)) : null,
+  });
 }

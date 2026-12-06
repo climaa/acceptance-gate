@@ -230,21 +230,21 @@ describe('homeView with a measurement committed', () => {
   });
 });
 
-describe('homeView with a local measurement', () => {
-  const local = () => {
+describe('homeView with another repository’s measurement', () => {
+  const other = () => {
     const measurement = {
       ...JSON.parse(text('measurement')),
       repo: 'climaa/landing-lab',
     };
-    return parseCommitted(
-      { measurement: JSON.stringify(measurement), history: text('history') },
-      'local',
-    );
+    return parseCommitted({
+      measurement: JSON.stringify(measurement),
+      history: text('history'),
+    });
   };
 
   it('names and links the repository the measurement measures', () => {
     // Act
-    const view = homeView(local(), FIXTURE_DAY);
+    const view = homeView(other(), FIXTURE_DAY);
 
     // Assert
     expect([view.repoName, view.githubHref]).toEqual([

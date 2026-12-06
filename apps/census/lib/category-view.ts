@@ -178,7 +178,6 @@ function coverageFigure(figure: Overview['codeCoverage'], category: Category) {
   return { ...figure, label: category, children: only?.children ?? [] };
 }
 
-/** `# Census · repo · commit · date` → the same, naming the category the list is kept to. */
 /** The home's overview for one category; `opts` as `overviewOf` takes them. */
 export function categoryOverview(
   m: Measurement,
