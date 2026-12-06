@@ -321,7 +321,8 @@ node scripts/pen/tiles-from-dom.mjs --static apps/storybook/storybook-static \
 ```
 
 Then, for each board file: open it with `open -a Pen`, paste its tiles
-(`node scripts/pen/paste-tiles.mjs /tmp/tiles/<key>.svg…`, macOS), run `/tmp/tiles/place.js`
+(`node scripts/pen/paste-tiles.mjs --into designs/<stem>.pen /tmp/tiles/<key>.svg…`, macOS;
+it pastes nothing while another document is in front), run `/tmp/tiles/place.js`
 through the Pencil MCP, save, and compare what it exported with the baselines
 (`--verify /tmp/tiles/pen --out /tmp/tiles`). Export the board as usual afterwards.
 
