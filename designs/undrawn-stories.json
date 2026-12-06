@@ -3,7 +3,6 @@
     "screens-blog-index--first-page",
     "screens-manual-index--default",
     "screens-manual-page--console",
-    "screens-manual-start--default",
-    "screens-visual-diff-ui-shot--expanded"
+    "screens-manual-start--default"
   ]
 }

@@ -191,6 +191,7 @@ describe('variantBoards', () => {
       '05-screens-visual-diff-ui-2',
       '05-screens-visual-diff-ui-3',
       '05-screens-visual-diff-ui-4',
+      '05-screens-visual-diff-ui-5',
     ]);
   });
 
