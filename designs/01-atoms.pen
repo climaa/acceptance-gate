@@ -6356,6 +6356,116 @@
             },
             {
               "type": "frame",
+              "id": "YmfEp",
+              "name": "atoms-surface--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YhcEz",
+                  "fill": "$ink-muted",
+                  "content": "atoms-surface--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "e8rO1",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FSenF",
+                      "name": "atoms__desktop__light__atoms-surface--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 97,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Nntzi",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1248,
+                          "height": 97,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "zheVX",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 1248,
+                              "height": 97
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "qhp59",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 1247,
+                              "height": 96,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "LHQWk",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Surface",
+                              "fill": "$text",
+                              "content": "Surface",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "symja",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "A plain panel, a step apart from",
+                              "fill": "$text",
+                              "content": "A plain panel, a step apart from the page.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "X5fRG9",
+                      "type": "ref",
+                      "ref": "FSenF",
+                      "name": "atoms__desktop__dark__atoms-surface--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "W7Tftl",
               "name": "atoms-tag--default",
               "layout": "vertical",

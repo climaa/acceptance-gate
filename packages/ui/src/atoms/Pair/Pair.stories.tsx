@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import type { CSSProperties } from 'react';
 
 import { Stack } from '../Stack/Stack';
+import { Surface } from '../Surface/Surface';
 import { Text } from '../Text/Text';
 import { Pair } from './Pair';
 
@@ -17,18 +17,11 @@ export default meta;
 
 type Story = StoryObj<typeof Pair>;
 
-// A plain plate stands in for whatever the pair holds, so the atom's story draws
-// nothing from a tier above it.
-const plate: CSSProperties = {
-  padding: 'var(--space-6)',
-  border: '1px solid var(--color-border)',
-  borderRadius: 'var(--radius-lg)',
-  background: 'var(--color-bg-subtle)',
-};
-
+// A Surface with a few lines stands in for whatever the pair holds, so the atom's
+// story draws nothing from a tier above it.
 function Plate({ title, lines }: { title: string; lines: number }) {
   return (
-    <div style={plate}>
+    <Surface>
       <Stack gap={2}>
         <Text variant="label">{title}</Text>
         {Array.from({ length: lines }, (_, i) => (
@@ -37,7 +30,7 @@ function Plate({ title, lines }: { title: string; lines: number }) {
           </Text>
         ))}
       </Stack>
-    </div>
+    </Surface>
   );
 }
 

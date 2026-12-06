@@ -30,6 +30,7 @@ export {
 export { SkipLink, type SkipLinkProps } from './SkipLink/SkipLink';
 export { Spinner, type SpinnerProps } from './Spinner/Spinner';
 export { Stack, type StackProps } from './Stack/Stack';
+export { Surface, type SurfaceProps } from './Surface/Surface';
 export { Tag, type TagProps } from './Tag/Tag';
 export { Text, TEXT_VARIANTS, type TextProps, type TextVariant } from './Text/Text';
 export { ThemeToggle, type ThemeToggleProps } from './ThemeToggle/ThemeToggle';
