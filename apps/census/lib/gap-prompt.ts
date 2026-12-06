@@ -109,6 +109,13 @@ function cyclePrompt(gap: PromptedGap, path: string): string {
   return `/sc:implement break the import cycle ${files.join(' > ')}: move what they share into a module none of them imports back, without changing their behaviour`;
 }
 
+/** A tile-mismatch title ends `from its tile on <board>`; the board, or its board's generic name. */
+const tileBoard = (title: string) => title.match(/ on (\S+)$/)?.[1] ?? 'its board';
+
+function tileMismatchPrompt(gap: PromptedGap, path: string): string {
+  return `/sc:implement make the screenshot ${gap.subject} and its tile on designs/${tileBoard(gap.title)}.pen draw the same state in ${path}: read the two side by side with the pixel-perfect-session skill on that variant key, then fix the story when it renders another state, or redraw the tile per designs/STANDARD.md when the board drew another; a new baseline is accepted only after a pixel review`;
+}
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
 const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
@@ -140,6 +147,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   cycle: cyclePrompt,
   'acceptance-missing': (_, path) =>
     `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
+  'tile-mismatch': tileMismatchPrompt,
 };
 
 /**

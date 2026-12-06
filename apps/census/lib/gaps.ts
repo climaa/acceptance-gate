@@ -16,6 +16,7 @@
  * cannot measure.
  */
 import { boardComplete, boardMissing } from './board-checks.ts';
+import { mismatched } from './collect/tiles.ts';
 import type { FallowReports } from './collect/health.ts';
 import {
   exemptFromLoading,
@@ -131,7 +132,7 @@ function visualGaps(
         title: `${ws.name}: ${route.route} has no ${state} state`,
       })),
   );
-  return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws)];
+  return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws), ...tileGaps(ws)];
 }
 
 /** What a board lacks, as a gap title says it; gap-prompt.ts reads a title back through it. */
@@ -158,6 +159,19 @@ function boardGaps(ws: Workspace): Draft[] {
         .map((check) => BOARD_CHECK[check])
         .join(', ')}`,
     }));
+}
+
+/** One gap per baselined variant whose screenshot no longer draws what its tile does. */
+function tileGaps(ws: Workspace): Draft[] {
+  const visual = ws.dimensions.visual;
+  if (visual.state !== 'measured') return [];
+  return (visual.tileDistances ?? []).filter(mismatched).map((row) => ({
+    dimension: 'visual' as const,
+    kind: 'tile-mismatch' as const,
+    subject: row.key,
+    idSubject: row.key,
+    title: `${row.key}: ${row.distance} % from its tile on ${row.board}`,
+  }));
 }
 
 function acceptanceGaps(

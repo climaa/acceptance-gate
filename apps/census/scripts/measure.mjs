@@ -47,6 +47,8 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { cropToDesignPixels, decodePng, tileDistance } from '@gate/visual-diff/tile';
+
 import {
   categoryOf,
   gapCounts,
@@ -68,6 +70,7 @@ import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { routeStates, routeSummary } from '../lib/collect/routes.ts';
+import { tileRows } from '../lib/collect/tiles.ts';
 import {
   appComponents,
   appModules,
@@ -566,6 +569,64 @@ function visualSources() {
   };
 }
 
+/**
+ * Every baselined variant with a tile, scored against its tile: variant key → the
+ * board and how far apart the two draw (lib/collect/tiles.ts). Each board's export
+ * is decoded once, and a board with no export is left out. Reads only committed
+ * images, so it runs nothing of the checkout.
+ */
+function tileScores(baselines) {
+  log('tile distances');
+  const exported = (board) => existsSync(join(ROOT, 'designs/exports', `${board}.png`));
+  const tiles = new Map(
+    tracked('designs/exports/*.tiles.json').flatMap((file) => {
+      const board = file.slice('designs/exports/'.length, -'.tiles.json'.length);
+      // A tile map with no export is the board-incomplete gap's, not a distance.
+      if (!exported(board)) return [];
+      const map = readJson(join(ROOT, file));
+      return Object.entries(map.tiles).map(([key, rect]) => [
+        key,
+        { board, rect, scale: map.scale },
+      ]);
+    }),
+  );
+  const exports = new Map();
+  const exportOf = (board) => {
+    if (!exports.has(board))
+      exports.set(
+        board,
+        decodePng(readFileSync(join(ROOT, 'designs/exports', `${board}.png`))),
+      );
+    return exports.get(board);
+  };
+  const scores = new Map();
+  for (const file of baselines) {
+    const key = file
+      .split('/')
+      .at(-1)
+      .replace(/\.png$/, '');
+    const tile = tiles.get(key);
+    if (!tile) continue;
+    const drawn = cropToDesignPixels(exportOf(tile.board), tile.rect, tile.scale);
+    const { distance, sizeDelta } = tileDistance(
+      drawn,
+      decodePng(readFileSync(join(ROOT, file))),
+    );
+    scores.set(key, { board: tile.board, distance, sizeDelta });
+  }
+  return scores;
+}
+
+/** The value with the distances of the workspace's own variants, when it is measured and has any. */
+function withTileDistances(value, ws, stories, scores) {
+  if (value.state !== 'measured') return value;
+  const own = new Set(
+    stories.filter((s) => s.file.startsWith(`${ws.path}/`)).map((s) => s.id),
+  );
+  const rows = tileRows(scores, own);
+  return rows.length === 0 ? value : { ...value, tileDistances: rows };
+}
+
 /** The console's two board lists: the boards it opens, from the served repository's
  *  config, and the story sample's tile maps, read as text. `null` in a checkout with
  *  no console. */
@@ -816,7 +877,12 @@ function measureWorkspaces(list, inputs) {
     const visual = STAGES.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
-    visual.value = withBoards(visual.value, ws, inputs.boards);
+    visual.value = withTileDistances(
+      withBoards(visual.value, ws, inputs.boards),
+      ws,
+      inputs.stories,
+      inputs.tileScores,
+    );
     subjects[ws.path] = visual.subjects;
     parts.push(...visual.subjects.incomplete);
     return {
@@ -998,6 +1064,7 @@ export function main() {
     stories,
     sources,
     boards: STAGES.storybook ? boardInputs(stories) : null,
+    tileScores: STAGES.storybook ? tileScores(sources.baselines) : new Map(),
     acceptance: acceptance.values,
   });
   const measurement = {

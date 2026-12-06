@@ -11,9 +11,12 @@ const {
   formatRun,
   globalsOf,
   inkColumns,
+  locateTile,
   parseArgs,
   parseKey,
   parseTarget,
+  printImage,
+  printInkPairs,
   rowRuns,
   sourceSpan,
 } = rows;
@@ -286,5 +289,56 @@ describe('row reading', () => {
 
     // Assert
     expect(line).toBe('ink      2–3    (2)');
+  });
+});
+
+describe('locateTile', () => {
+  it('finds a committed tile on its board export', () => {
+    // Act
+    const tile = locateTile('atoms__desktop__light__atoms-badge--accent');
+
+    // Assert
+    expect(tile.stem).toBe('01-atoms');
+    expect(tile.rect).toHaveLength(4);
+  });
+
+  it('names the boards check for a key no board draws', () => {
+    // Act
+    const locate = () => locateTile('atoms__desktop__light__atoms-nothing--here');
+
+    // Assert
+    expect(locate).toThrow(/no tile on any board export/);
+  });
+});
+
+describe('printing', () => {
+  // Ink rows 2–3 on the tile, 3–4 on the shot: one row lower.
+  const tile = image(10, 7, (x, y) => ((y === 2 || y === 3) && x >= 3 ? INK : GROUND));
+  const shot = image(10, 7, (x, y) => ((y === 3 || y === 4) && x >= 3 ? INK : GROUND));
+
+  it("prints an image as its runs, with an ink run's columns", () => {
+    // Arrange
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+
+    // Act
+    printImage('tile', tile);
+
+    // Assert
+    const printed = stdout.mock.calls.map(([text]) => String(text)).join('');
+    expect(printed).toContain('tile — 10×7');
+    expect(printed).toContain('cols 3–9 (7)');
+  });
+
+  it("pairs the ink runs and prints the shot's offset", () => {
+    // Arrange
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+
+    // Act
+    printInkPairs(tile, shot);
+
+    // Assert
+    const printed = stdout.mock.calls.map(([text]) => String(text)).join('');
+    expect(printed).toContain('(1 vs 1 runs)');
+    expect(printed).toMatch(/2–3\s+3–4\s+\+1/);
   });
 });

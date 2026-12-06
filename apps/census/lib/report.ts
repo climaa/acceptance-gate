@@ -42,6 +42,7 @@ const THEME_OF_KIND: Record<GapKind, Theme> = {
   'component-incomplete': 'UI states',
   'story-missing': 'UI states',
   'board-incomplete': 'UI states',
+  'tile-mismatch': 'UI states',
   'acceptance-missing': 'Acceptance',
   'app-unvisited': 'Acceptance',
 };

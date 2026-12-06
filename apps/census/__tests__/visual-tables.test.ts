@@ -3,11 +3,12 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { Boards, Inventory } from '@/components/VisualTables';
+import { Boards, Inventory, TileDistances } from '@/components/VisualTables';
 import type { BoardViewRow, InventoryRow, WorkspaceView } from '@/lib/workspace.ts';
 
 type BoardsData = NonNullable<WorkspaceView['boards']>;
 type InventoryData = NonNullable<WorkspaceView['inventory']>;
+type TilesData = NonNullable<WorkspaceView['tileDistances']>;
 
 const board = (stem: string, overrides: Partial<BoardViewRow> = {}): BoardViewRow => ({
   stem,
@@ -77,6 +78,34 @@ const FOLDED: InventoryData = {
   tiers: null,
 };
 
+const tileRow = (key: string, distance: number, size: string | null = null) => ({
+  key,
+  board: '01-atoms',
+  distance: `${distance} %`,
+  far: distance > 50,
+  size,
+  href: `https://example.test/shot/${key}`,
+});
+
+const TILES: TilesData = {
+  count: 3,
+  far: 1,
+  limit: '50 %',
+  line: 'over 50 %',
+  bands: [
+    { label: '0–5 %', count: 1, far: false },
+    { label: '5–25 %', count: 0, far: false },
+    { label: '25–50 %', count: 1, far: false },
+    { label: 'over 50 %', count: 1, far: true },
+  ],
+  rows: [
+    tileRow('atoms__desktop__dark__atoms-meter--full', 100),
+    tileRow('atoms__desktop__light__atoms-card--x', 30, '10×10 → 10×12'),
+    tileRow('atoms__desktop__light__atoms-badge--accent', 0),
+  ],
+  foot: 'Every one of 3, farthest first.',
+};
+
 /**
  * The Visual tables filter in the browser: Boards by state, Components by tier.
  * A filter with nothing to choose is not drawn, and every mark says in words
@@ -104,7 +133,7 @@ describe('VisualTables', () => {
 
   describe('Boards', () => {
     it('says every board is complete and draws no filter', () => {
-      // Arrange / Act
+      // Arrange & Act
       act(() => root.render(createElement(Boards, { data: COMPLETE })));
 
       // Assert
@@ -114,7 +143,7 @@ describe('VisualTables', () => {
     });
 
     it('names the check that does not apply, and the one a board fails', () => {
-      // Arrange / Act
+      // Arrange & Act
       act(() => root.render(createElement(Boards, { data: ONE_OUT })));
 
       // Assert
@@ -139,7 +168,7 @@ describe('VisualTables', () => {
     });
 
     it('explains the screens column on a workspace of tier boards only', () => {
-      // Arrange / Act
+      // Arrange & Act
       act(() => root.render(createElement(Boards, { data: COMPLETE })));
 
       // Assert
@@ -193,7 +222,7 @@ describe('VisualTables', () => {
     });
 
     it('says every component is complete when none lacks a part', () => {
-      // Arrange / Act
+      // Arrange & Act
       act(() => root.render(createElement(Inventory, { data: FOLDED })));
 
       // Assert
@@ -216,13 +245,64 @@ describe('VisualTables', () => {
     });
 
     it('draws no tier filter when the rows are one tier', () => {
-      // Arrange / Act
+      // Arrange & Act
       act(() =>
         root.render(createElement(Inventory, { data: { ...INVENTORY, tiers: null } })),
       );
 
       // Assert
       expect(host.querySelector('[role="group"]')).toBeNull();
+    });
+  });
+  describe('TileDistances', () => {
+    it('counts the rows past the line and lists each with its shot', () => {
+      // Arrange & Act
+      act(() => root.render(createElement(TileDistances, { data: TILES })));
+
+      // Assert
+      expect(text()).toContain('1 over 50 %');
+      expect(text()).toContain('Past 50 % the screenshot no longer draws its tile');
+      expect(rows()).toHaveLength(3);
+      expect(
+        host
+          .querySelector('a[aria-label="atoms__desktop__dark__atoms-meter--full: shot"]')
+          ?.getAttribute('href'),
+      ).toBe('https://example.test/shot/atoms__desktop__dark__atoms-meter--full');
+    });
+
+    it('marks a far distance, and a missing size with a dash of its own', () => {
+      // Arrange & Act
+      act(() => root.render(createElement(TileDistances, { data: TILES })));
+
+      // Assert
+      const [far, near] = rows();
+      expect(far!.querySelector('.census-mark--no')?.textContent).toBe('100 %');
+      expect(far!.querySelector('.census-tile-none')?.textContent).toBe('—same size');
+      expect(near!.textContent).toContain('10×10 → 10×12');
+      expect(near!.querySelector('.census-mark--no')).toBeNull();
+    });
+
+    it('lets a key break after each __ and before its --variant, kept whole', () => {
+      // Arrange & Act
+      act(() => root.render(createElement(TileDistances, { data: TILES })));
+
+      // Assert
+      const key = host.querySelector('.census-tile-key')!;
+      expect(key.textContent).toBe('atoms__desktop__dark__atoms-meter--full');
+      expect(key.innerHTML).toBe(
+        'atoms__<wbr>desktop__<wbr>dark__<wbr>atoms-meter<wbr><span class="census-tile-key__variant">--full</span>',
+      );
+    });
+
+    it('says none is past the line when none is', () => {
+      // Arrange
+      const clean = { ...TILES, far: 0, rows: [TILES.rows[2]!] };
+
+      // Act
+      act(() => root.render(createElement(TileDistances, { data: clean })));
+
+      // Assert
+      expect(text()).toContain('none over 50 %');
     });
   });
 });

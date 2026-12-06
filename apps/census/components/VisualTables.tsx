@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 
-import { Badge, Button, SegmentedControl, Table } from '@gate/ui';
+import { Badge, Button, SegmentedControl, Table, Text } from '@gate/ui';
 import {
   ALL,
   type BoardViewRow,
@@ -233,6 +233,131 @@ export function Boards({ data }: Of<'boards'>) {
           in Components.
         </p>
       )}
+    </section>
+  );
+}
+
+/** 80px: a distance, `100 %` at its widest. */
+const DISTANCE = 'calc(var(--space-16) + var(--space-4))';
+/** 200px: a size change, `1248×62 → 1248×61`. */
+const SIZE = 'calc(var(--space-16) * 3 + var(--space-2))';
+/** 56px: the one link a row opens. */
+const SHOT = 'calc(var(--space-12) + var(--space-2))';
+
+const TILE_COLUMNS = [
+  { header: 'Variant' },
+  { header: 'Board', width: 'calc(var(--space-16) + var(--space-12) + var(--space-2))' },
+  { header: 'Distance', width: DISTANCE, numeric: true },
+  { header: 'Size', width: SIZE },
+  { header: 'Open', width: SHOT },
+] as const;
+
+/**
+ * A variant key, breakable where it is joined: after each `__` and before the `--`
+ * that opens the story's variant, which is kept whole, so no line of it starts with
+ * a hyphen. Where another part is still wider than the line, `overflow-wrap` breaks
+ * it anywhere.
+ */
+function VariantKey({ value }: { value: string }) {
+  const parts = value.split(/(?<=__)|(?=--)/);
+  return (
+    <span className="census-tile-key">
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {part.startsWith('--') ? (
+            <span className="census-tile-key__variant">{part}</span>
+          ) : (
+            part
+          )}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * How far each screenshot sits from its tile: every band counted, the farthest few
+ * listed with the shot view that sets the two side by side.
+ */
+export function TileDistances({ data }: Of<'tileDistances'>) {
+  return (
+    <section
+      className="census-section census-section--spaced"
+      aria-labelledby="census-tiles-title"
+    >
+      <Head
+        id="census-tiles-title"
+        title="Tiles"
+        badges={
+          <>
+            <Badge>{data.count}</Badge>
+            <Badge tone={data.far === 0 ? 'success' : 'danger'}>
+              {data.far === 0 ? (
+                <>
+                  <span aria-hidden="true">✓</span> none {data.line}
+                </>
+              ) : (
+                `${data.far} ${data.line}`
+              )}
+            </Badge>
+          </>
+        }
+        filter={null}
+      />
+      <Text variant="body-sm" className="census-more">
+        How far each screenshot sits from its tile: 0 % when the two put ink in the same
+        places, 100 % when they share none. Past {data.limit} the screenshot no longer
+        draws its tile, and the row is a gap.
+      </Text>
+      <ul
+        role="list"
+        className="census-tile-bands"
+        aria-label="Screenshots by distance from their tile"
+      >
+        {data.bands.map((band) => (
+          <li key={band.label}>
+            <Badge tone={band.far ? 'danger' : 'neutral'}>
+              {band.label} <strong>{band.count}</strong>
+            </Badge>
+          </li>
+        ))}
+      </ul>
+      <Table
+        label="Tile distances"
+        className="census-tile-distances"
+        columns={TILE_COLUMNS}
+        rows={data.rows.map((row) => ({
+          key: row.key,
+          cells: [
+            <VariantKey key="key" value={row.key} />,
+            <span key="board" className="census-board">
+              {row.board}
+            </span>,
+            <strong key="distance" className={row.far ? 'census-mark--no' : undefined}>
+              {row.distance}
+            </strong>,
+            row.size === null ? (
+              <span key="size" className="census-tile-none">
+                <span aria-hidden="true">—</span>
+                <span className="ds-visually-hidden">same size</span>
+              </span>
+            ) : (
+              <span key="size" className="census-board">
+                {row.size}
+              </span>
+            ),
+            <span key="open" className="census-open">
+              <a href={row.href} aria-label={`${row.key}: shot`}>
+                shot
+              </a>
+            </span>,
+          ],
+        }))}
+      />
+      <Text variant="body-sm" className="census-more">
+        {data.foot}
+      </Text>
     </section>
   );
 }

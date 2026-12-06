@@ -16,6 +16,7 @@
   "dependencies": {
     "@gate/logger": "workspace:*",
     "@gate/ui": "workspace:*",
+    "@gate/visual-diff": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@vercel/analytics": "^2.0.1",
