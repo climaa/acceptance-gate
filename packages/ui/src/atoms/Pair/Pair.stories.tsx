@@ -17,32 +17,29 @@ export default meta;
 
 type Story = StoryObj<typeof Pair>;
 
-// A Surface with a few lines stands in for whatever the pair holds, so the atom's
-// story draws nothing from a tier above it.
-function Plate({ title, lines }: { title: string; lines: number }) {
-  return (
-    <Surface>
-      <Stack gap={2}>
-        <Text variant="label">{title}</Text>
-        {Array.from({ length: lines }, (_, i) => (
-          <Text key={i} variant="body-sm">
-            Line {i + 1}
-          </Text>
-        ))}
-      </Stack>
-    </Surface>
-  );
-}
-
 /** Start holds two lines and End four: from 1280 px Start stretches to End's height. */
 export const Default: Story = {
   render: () => (
     <Pair>
       <Pair.Start>
-        <Plate title="Start" lines={2} />
+        <Surface>
+          <Stack gap={2}>
+            <Text variant="label">Start</Text>
+            <Text variant="body-sm">Line 1</Text>
+            <Text variant="body-sm">Line 2</Text>
+          </Stack>
+        </Surface>
       </Pair.Start>
       <Pair.End>
-        <Plate title="End" lines={4} />
+        <Surface>
+          <Stack gap={2}>
+            <Text variant="label">End</Text>
+            <Text variant="body-sm">Line 1</Text>
+            <Text variant="body-sm">Line 2</Text>
+            <Text variant="body-sm">Line 3</Text>
+            <Text variant="body-sm">Line 4</Text>
+          </Stack>
+        </Surface>
       </Pair.End>
     </Pair>
   ),
@@ -58,13 +55,32 @@ export const InAStack: Story = {
     <Stack gap={6}>
       <Pair>
         <Pair.Start>
-          <Plate title="Start" lines={2} />
+          <Surface>
+            <Stack gap={2}>
+              <Text variant="label">Start</Text>
+              <Text variant="body-sm">Line 1</Text>
+              <Text variant="body-sm">Line 2</Text>
+            </Stack>
+          </Surface>
         </Pair.Start>
         <Pair.End>
-          <Plate title="End" lines={4} />
+          <Surface>
+            <Stack gap={2}>
+              <Text variant="label">End</Text>
+              <Text variant="body-sm">Line 1</Text>
+              <Text variant="body-sm">Line 2</Text>
+              <Text variant="body-sm">Line 3</Text>
+              <Text variant="body-sm">Line 4</Text>
+            </Stack>
+          </Surface>
         </Pair.End>
       </Pair>
-      <Plate title="After the pair" lines={1} />
+      <Surface>
+        <Stack gap={2}>
+          <Text variant="label">After the pair</Text>
+          <Text variant="body-sm">Line 1</Text>
+        </Stack>
+      </Surface>
     </Stack>
   ),
 };
