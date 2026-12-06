@@ -59,6 +59,30 @@
   padding-block-start: var(--space-5);
 }
 
+/* The active dimension sits on a band that reaches --space-3 past the row's
+   sides and --space-1 past its content above and below, as the board draws it.
+   A pseudo-element, so the row's own box, and every row under it, holds still.
+   `isolation` keeps the band behind the row's content but above the card. A row
+   after the first starts at its rule, with --space-2 of its padding above the
+   content the band frames. */
+.ds-coverage-list__row[data-active] {
+  position: relative;
+  isolation: isolate;
+}
+
+.ds-coverage-list__row[data-active]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-3));
+  border-radius: var(--radius-md);
+  background: var(--color-bg-muted);
+}
+
+.ds-coverage-list__row + .ds-coverage-list__row[data-active]::before {
+  inset-block-start: var(--space-1);
+}
+
 .ds-coverage-list__name {
   display: flex;
   flex-direction: column;

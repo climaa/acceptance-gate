@@ -2673,7 +2673,7 @@
                           "children": [
                             {
                               "type": "rectangle",
-                              "cornerRadius": 6,
+                              "cornerRadius": 8,
                               "id": "BpgkR",
                               "x": 32,
                               "y": 0,

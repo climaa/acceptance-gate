@@ -26,6 +26,20 @@
   color: var(--color-text-muted);
 }
 
+/* Each column's band: the pointer's target, and the active dimension's tint.
+   Centred on its pill, the plot's full height, and narrower than a column so two
+   bands never touch. Drawn before the column's marks, so it sits behind them. */
+.ds-gap-pills__band {
+  inset-block: 0;
+  inline-size: 3.25rem;
+  border-radius: var(--radius-md);
+  transform: translateX(-50%);
+}
+
+.ds-gap-pills__band[data-active] {
+  background: var(--color-bg-muted);
+}
+
 .ds-gap-pills__pill {
   inline-size: 0.625rem;
   border-radius: var(--radius-full);

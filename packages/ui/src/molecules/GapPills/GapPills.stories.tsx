@@ -21,3 +21,9 @@ export const Default: Story = {
     ],
   },
 };
+
+/** Visual's column on its band: the dimension another chart or table is showing
+ *  (census links the three on its home). */
+export const Active: Story = {
+  args: { ...Default.args, active: 'visual' },
+};

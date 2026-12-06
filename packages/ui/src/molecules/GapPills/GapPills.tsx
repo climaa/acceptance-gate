@@ -13,6 +13,15 @@ export interface GapPillsProps {
   gaps: Gap[];
   /** What the chart counts, read before the figures. */
   label?: string;
+  /** The dimension whose column is drawn on its band. */
+  active?: CoverageDimension | null;
+  /**
+   * Called with a column's dimension when the pointer enters it, and with `null`
+   * when it leaves. Pointer only: the chart is one image to assistive tech, so its
+   * columns take no focus, and a keyboard reaches the same link through the
+   * coverage rows and the table rows it is linked to.
+   */
+  onActiveChange?: (dimension: CoverageDimension | null) => void;
   className?: string;
 }
 
@@ -73,6 +82,8 @@ const px = (n: number) => `${n}px`;
 export function GapPills({
   gaps,
   label = 'Gaps per dimension',
+  active = null,
+  onActiveChange,
   className,
 }: GapPillsProps) {
   const sorted = sortByCount(gaps);
@@ -98,6 +109,13 @@ export function GapPills({
         const hue: MeterHue = dimensionHue(gap.dimension);
         return (
           <span key={gap.dimension}>
+            <span
+              className="ds-gap-pills__band"
+              data-active={gap.dimension === active || undefined}
+              style={{ left: px(pill.x) }}
+              onPointerEnter={onActiveChange && (() => onActiveChange(gap.dimension))}
+              onPointerLeave={onActiveChange && (() => onActiveChange(null))}
+            />
             <span
               className={`ds-gap-pills__pill ds-gap-pills__pill--${hue}`}
               style={{ left: px(pill.x), top: px(pill.y), height: px(pill.height) }}

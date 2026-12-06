@@ -33,6 +33,14 @@ export const Default: Story = {
 };
 
 /**
+ * The middle row on the active band: what a row looks like while another chart on
+ * the page is showing it (census links its coverage, gaps and metrics this way).
+ */
+export const Active: Story = {
+  args: { ...Default.args, activeRows: ['wave-5-organisms'] },
+};
+
+/**
  * The two column kinds side by side. The story ids are long enough to ellipsize at
  * both captured widths, which is what makes this story the truncation baseline;
  * the object cell form puts each one back on `title`, so the value the ellipsis
