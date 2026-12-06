@@ -120,12 +120,12 @@ export function HomeScreen({
       </div>
       {nothing && <Text>{nothingMeasured(category)}</Text>}
       <Pair>
-        <Pair.Start>
-          {!hidden.has('coverage') && (
-            <CoverageCard data={o.coverage} category={category} />
-          )}
+        <Pair.Start when={!hidden.has('coverage')}>
+          <CoverageCard data={o.coverage} category={category} />
         </Pair.Start>
-        <Pair.End>{!hidden.has('metrics') && <MetricsCard data={o.metrics} />}</Pair.End>
+        <Pair.End when={!hidden.has('metrics')}>
+          <MetricsCard data={o.metrics} />
+        </Pair.End>
       </Pair>
       {o.pyramid === null ? (
         <GapPillsCard data={o.gapPills} />
@@ -136,13 +136,11 @@ export function HomeScreen({
         </div>
       )}
       <Pair>
-        <Pair.Start>
-          {!hidden.has('stories') && <StoriesCard data={o.stories} />}
+        <Pair.Start when={!hidden.has('stories')}>
+          <StoriesCard data={o.stories} />
         </Pair.Start>
-        <Pair.End>
-          {!hidden.has('states') && (
-            <StatesCard data={o.states} refreshable={refreshable} />
-          )}
+        <Pair.End when={!hidden.has('states')}>
+          <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
       {!hidden.has('trend') && <TrendCard series={o.trend} />}

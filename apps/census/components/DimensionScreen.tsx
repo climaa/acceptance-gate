@@ -113,20 +113,20 @@ export function DimensionScreen({
       </div>
       {nothing && <Text>{nothingMeasured(category, dimension)}</Text>}
       <Pair>
-        <Pair.Start>
-          {!hidden.has('coverage') && (
-            <CoverageCard data={narrowed.coverage} category={category} />
-          )}
+        <Pair.Start when={!hidden.has('coverage')}>
+          <CoverageCard data={narrowed.coverage} category={category} />
         </Pair.Start>
-        <Pair.End>
-          {!hidden.has('metrics') && <MetricsCard data={narrowed.metrics} />}
+        <Pair.End when={!hidden.has('metrics')}>
+          <MetricsCard data={narrowed.metrics} />
         </Pair.End>
       </Pair>
       {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
       <Pair>
-        <Pair.Start>{shown('stories') && <StoriesCard data={o.stories} />}</Pair.Start>
-        <Pair.End>
-          {shown('states') && <StatesCard data={o.states} refreshable={refreshable} />}
+        <Pair.Start when={shown('stories')}>
+          <StoriesCard data={o.stories} />
+        </Pair.Start>
+        <Pair.End when={shown('states')}>
+          <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}

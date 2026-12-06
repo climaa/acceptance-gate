@@ -104,4 +104,52 @@ describe('Pair', () => {
     // Assert
     expect(container.innerHTML).toBe('');
   });
+
+  it.each([
+    ['false', false],
+    ['null', null],
+    ['undefined', undefined],
+  ])('hides a slot whose when is %s, and the other renders alone', (_, when) => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.Start when={when}>
+          <p>start</p>
+        </Pair.Start>
+        <Pair.End>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.querySelector('.ds-pair')).toBeNull();
+    expect(container.textContent).toBe('end');
+  });
+
+  it('calls a function child with its when value', () => {
+    // Arrange
+    const value: { label: string } | null = { label: 'measured' };
+    const ui = (
+      <Pair>
+        <Pair.Start when={value}>{(data) => <p>{data.label}</p>}</Pair.Start>
+        <Pair.End when>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    const pair = container.querySelector('.ds-pair');
+    expect([...(pair?.children ?? [])].map((c) => c.textContent)).toEqual([
+      'measured',
+      'end',
+    ]);
+  });
 });

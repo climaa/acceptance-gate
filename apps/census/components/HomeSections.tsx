@@ -302,8 +302,8 @@ export function HealthPair({
 }) {
   return (
     <Pair>
-      <Pair.Start>{dead !== null && <DeadCodeCard data={dead} />}</Pair.Start>
-      <Pair.End>{styling !== null && <StylingCard data={styling} />}</Pair.End>
+      <Pair.Start when={dead}>{(data) => <DeadCodeCard data={data} />}</Pair.Start>
+      <Pair.End when={styling}>{(data) => <StylingCard data={data} />}</Pair.End>
     </Pair>
   );
 }

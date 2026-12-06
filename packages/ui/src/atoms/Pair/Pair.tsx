@@ -1,8 +1,17 @@
 import { clsx } from 'clsx';
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 
-export interface PairSlotProps {
-  children?: ReactNode;
+/** What a slot's `when` narrows to: the value, without what hides the slot. */
+export type PairShown<T> = Exclude<T, null | undefined | false>;
+
+export interface PairSlotProps<T = true> {
+  /**
+   * Shows the slot only when this is not `false`, `null` or `undefined`. Left out,
+   * the slot shows. A function child is called with it narrowed, so a nullable
+   * value reaches the component inside as present.
+   */
+  when?: T;
+  children?: ReactNode | ((value: PairShown<T>) => ReactNode);
 }
 
 export interface PairProps {
@@ -11,22 +20,30 @@ export interface PairProps {
   className?: string;
 }
 
+function slotNodes<T>(props: PairSlotProps<T>): ReactNode[] {
+  if ('when' in props && (props.when === false || props.when == null)) return [];
+  const { children } = props;
+  const content =
+    typeof children === 'function' ? children(props.when as PairShown<T>) : children;
+  return Children.toArray(content);
+}
+
 /** The left half from 1280 px; the first of the two below it. */
-function Start({ children }: PairSlotProps) {
-  return <>{children}</>;
+function Start<T>(props: PairSlotProps<T>) {
+  return <>{slotNodes(props)}</>;
 }
 
 /** The right half from 1280 px; the second of the two below it. */
-function End({ children }: PairSlotProps) {
-  return <>{children}</>;
+function End<T>(props: PairSlotProps<T>) {
+  return <>{slotNodes(props)}</>;
 }
 
 function slotContent(children: ReactNode, slot: typeof Start | typeof End): ReactNode[] {
   const element = Children.toArray(children).find(
-    (child): child is ReactElement<PairSlotProps> =>
+    (child): child is ReactElement<PairSlotProps<unknown>> =>
       isValidElement(child) && child.type === slot,
   );
-  return element ? Children.toArray(element.props.children) : [];
+  return element ? slotNodes(element.props) : [];
 }
 
 /**
@@ -34,9 +51,16 @@ function slotContent(children: ReactNode, slot: typeof Start | typeof End): Reac
  * below that width they stack in their parent's own flow, as if the pair were not
  * there (`display: contents`), so the parent's gap still spaces them.
  *
- * Each half stretches to the taller one's height. When one slot renders nothing
- * (`null`, `false`, no children) the other renders alone, with no wrapper, so a lone
- * component never sits in half a row.
+ * Each half stretches to the taller one's height. When one slot shows nothing (its
+ * `when` is `false`, `null` or `undefined`, or it has no children) the other renders
+ * alone, with no wrapper, so a lone component never sits in half a row.
+ *
+ * ```tsx
+ * <Pair>
+ *   <Pair.Start when={dead}>{(data) => <DeadCodeCard data={data} />}</Pair.Start>
+ *   <Pair.End when={!hidden.has('metrics')}><MetricsCard data={metrics} /></Pair.End>
+ * </Pair>
+ * ```
  *
  * Limits: `Pair.Start` and `Pair.End` must be direct children, not inside a fragment
  * or another component; a child that returns `null` from inside itself still counts
