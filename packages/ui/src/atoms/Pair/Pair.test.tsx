@@ -152,4 +152,23 @@ describe('Pair', () => {
       'end',
     ]);
   });
+
+  it('refuses at compile time a function child with no when to call it with', () => {
+    // Arrange
+    const ui = (
+      <Pair>
+        {/* @ts-expect-error a function child needs `when` */}
+        <Pair.Start>{(data: string) => <p>{data}</p>}</Pair.Start>
+        <Pair.End>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.textContent).toBe('end');
+  });
 });

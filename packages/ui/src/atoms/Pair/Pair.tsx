@@ -4,15 +4,16 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from 'rea
 /** What a slot's `when` narrows to: the value, without what hides the slot. */
 export type PairShown<T> = Exclude<T, null | undefined | false>;
 
-export interface PairSlotProps<T = true> {
-  /**
-   * Shows the slot only when this is not `false`, `null` or `undefined`. Left out,
-   * the slot shows. A function child is called with it narrowed, so a nullable
-   * value reaches the component inside as present.
-   */
-  when?: T;
-  children?: ReactNode | ((value: PairShown<T>) => ReactNode);
-}
+/**
+ * A slot's props. `when` shows the slot only when it is not `false`, `null` or
+ * `undefined`; left out, the slot shows. A function child is called with `when`
+ * narrowed, so a nullable value reaches the component inside as present, and so
+ * a function child without `when` does not compile: it would be called with
+ * nothing.
+ */
+export type PairSlotProps<T = true> =
+  | { when?: T; children?: ReactNode }
+  | { when: T; children: (value: PairShown<T>) => ReactNode };
 
 export interface PairProps {
   /** Exactly a `Pair.Start` and a `Pair.End`, as direct children. */
@@ -22,10 +23,10 @@ export interface PairProps {
 
 function slotNodes<T>(props: PairSlotProps<T>): ReactNode[] {
   if ('when' in props && (props.when === false || props.when == null)) return [];
-  const { children } = props;
-  const content =
-    typeof children === 'function' ? children(props.when as PairShown<T>) : children;
-  return Children.toArray(content);
+  if (typeof props.children === 'function') {
+    return Children.toArray(props.children(props.when as PairShown<T>));
+  }
+  return Children.toArray(props.children);
 }
 
 /** The left half from 1280 px; the first of the two below it. */
