@@ -13,6 +13,7 @@ import {
   appShare,
   appsByPath,
   componentsOf,
+  farFromTile,
   routeStates,
   scopeShare,
   staticReach,
@@ -187,12 +188,15 @@ export function coverageDetails(
   const stories = storyShare(m);
   const apps = appShare(m, map);
   const scopes = scopeShare(m);
+  const far = farFromTile(m);
   return {
     code:
       reach === null
         ? 'lines covered'
         : `lines covered · ${reach}% of files reached by a test`,
-    visual: `${stories.part} of ${stories.whole} with story · tile · baseline`,
+    visual:
+      `${stories.part} of ${stories.whole} with story · tile · baseline` +
+      (far === 0 ? '' : ` · ${far} far from their tile`),
     acceptance: `${apps.part} of ${apps.whole} apps a scenario visits`,
     health: `${scopes.part} of ${scopes.whole} scopes under the complexity ceiling`,
   };

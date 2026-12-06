@@ -3,12 +3,14 @@
  * else. Each is written only when its condition holds, so a repository with
  * nothing to say on a point says nothing rather than a zero.
  */
+import { TILE_MISMATCH } from './collect/tiles.ts';
 import { utcDate } from './dates.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import {
   appsByPath,
   appShare,
   componentsOf,
+  farFromTile,
   staticReach,
   unmeasuredCode,
 } from './figures.ts';
@@ -33,11 +35,28 @@ export interface Summary {
   highlights: Highlight[];
 }
 
+/**
+ * Visual's first detail: the workspace with the most components missing a story,
+ * counted from the story-missing gaps, so a component exempt from a story
+ * (`noStory`) is not counted here either.
+ */
 function storyDetail(m: Measurement, map: FeatureMap): string | undefined {
-  const [widest] = [...componentsOf(m)].sort((a, b) => b.unstoried - a.unstoried);
+  const missing = (name: string) =>
+    m.gaps.filter((g) => g.kind === 'story-missing' && g.workspace === name).length;
+  const [widest] = componentsOf(m)
+    .map((c) => ({ ...c, unstoried: missing(c.ws.name) }))
+    .sort((a, b) => b.unstoried - a.unstoried);
   if (widest === undefined || widest.unstoried === 0) return undefined;
   const owner = appsByPath(map)[widest.ws.path] ?? widest.ws.name;
   return `${widest.unstoried} of ${widest.total} ${owner} components have no story`;
+}
+
+/** Visual's other detail: screenshots that no longer draw their tile. */
+function tileDetail(m: Measurement): string | undefined {
+  const far = farFromTile(m);
+  if (far === 0) return undefined;
+  const one = far === 1;
+  return `${far} ${one ? 'screenshot sits' : 'screenshots sit'} over ${TILE_MISMATCH} % from ${one ? 'its tile' : 'their tiles'}`;
 }
 
 function widestGap(m: Measurement, map: FeatureMap): Highlight[] {
@@ -48,7 +67,7 @@ function widestGap(m: Measurement, map: FeatureMap): Highlight[] {
   const [top] = [...counts].sort((a, b) => b.n - a.n);
   if (top === undefined || top.n === 0) return [];
   const detail =
-    (top.d === 'visual' ? storyDetail(m, map) : undefined) ??
+    (top.d === 'visual' ? (storyDetail(m, map) ?? tileDetail(m)) : undefined) ??
     `${top.n} of the ${m.gaps.length} gaps`;
   return [
     {
