@@ -1,4 +1,4 @@
-import { CodeBlock, EmptyState, Text } from '@gate/ui';
+import { CodeBlock, EmptyState, Pair, Text } from '@gate/ui';
 import {
   CATEGORY_SECTIONS,
   categorySubtitle,
@@ -119,8 +119,14 @@ export function HomeScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category)}</Text>}
-      {!hidden.has('coverage') && <CoverageCard data={o.coverage} category={category} />}
-      {!hidden.has('metrics') && <MetricsCard data={o.metrics} />}
+      <Pair>
+        <Pair.Start when={!hidden.has('coverage')}>
+          <CoverageCard data={o.coverage} category={category} />
+        </Pair.Start>
+        <Pair.End when={!hidden.has('metrics')}>
+          <MetricsCard data={o.metrics} />
+        </Pair.End>
+      </Pair>
       {o.pyramid === null ? (
         <GapPillsCard data={o.gapPills} />
       ) : (
@@ -129,8 +135,14 @@ export function HomeScreen({
           <GapPillsCard data={o.gapPills} />
         </div>
       )}
-      {!hidden.has('stories') && <StoriesCard data={o.stories} />}
-      {!hidden.has('states') && <StatesCard data={o.states} refreshable={refreshable} />}
+      <Pair>
+        <Pair.Start when={!hidden.has('stories')}>
+          <StoriesCard data={o.stories} />
+        </Pair.Start>
+        <Pair.End when={!hidden.has('states')}>
+          <StatesCard data={o.states} refreshable={refreshable} />
+        </Pair.End>
+      </Pair>
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
       <HealthPair dead={o.dead} styling={o.styling} />

@@ -111,7 +111,7 @@ packages/
                        (18 atoms · 20 molecules · 8 organisms · 2 templates); every
                        one storied but Stack, the layout primitive with nothing
                        of its own to capture
-  visual-diff/         the self-built visual-regression CLI + 408 committed baselines;
+  visual-diff/         the self-built visual-regression CLI + 418 committed baselines;
                        a console capture records a token ledger beside every
                        screenshot, each spacing reading classified against the
                        design-token scale
@@ -184,7 +184,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - Workspace suites, all in the `test` gate job: `packages/ui` 59 files / 1021 tests (70% coverage floor), `apps/blog` 31 / 646 (643 passed, 3 skipped — one per draft post), `packages/visual-diff` 11 / 519, `apps/storybook` 15 / 439, `apps/visual-diff-ui` 107 / 1632, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 4 / 53 (the analytics guard and the suite-integrity checks), `apps/census` 75 / 1154
 - Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 2/3/4/2 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 70/58/64/73, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
 - `apps/e2e`: 94 acceptance scenarios (176 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
-- `packages/visual-diff`: 408 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
+- `packages/visual-diff`: 418 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
 ## 🔗 Key Dependencies
 

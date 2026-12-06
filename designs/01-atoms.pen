@@ -2555,6 +2555,1126 @@
             },
             {
               "type": "frame",
+              "id": "GQnXl",
+              "name": "atoms-pair--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "e0kIGa",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "atoms-pair--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "P3N1H",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "xs8QD",
+                      "name": "atoms__desktop__light__atoms-pair--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 184,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "aJs7w",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1248,
+                          "height": 184,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "b090A6",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 612,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "x4vQR",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 611,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Fi0ks",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Start",
+                              "fill": "$text",
+                              "content": "Start",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "UfDFn",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "L0sZj",
+                              "x": 55.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "BtsTv",
+                              "x": 25,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "tGP9A",
+                              "x": 55.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "R1kuz",
+                              "x": 636,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 612,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "awT1C",
+                              "x": 636.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 611,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "TJsob",
+                              "x": 661,
+                              "y": 25.760000228881836,
+                              "name": "End",
+                              "fill": "$text",
+                              "content": "End",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "vdeWq",
+                              "x": 661,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "KpFVR",
+                              "x": 691.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "LotvY",
+                              "x": 661,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "IerBy",
+                              "x": 691.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "xUio8",
+                              "x": 661,
+                              "y": 109.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "i1h7J",
+                              "x": 691.14,
+                              "y": 109.69999980926514,
+                              "name": "3",
+                              "fill": "$text",
+                              "content": "3",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "oJhMU",
+                              "x": 661,
+                              "y": 138.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "cHnz5",
+                              "x": 691.14,
+                              "y": 138.69999980926514,
+                              "name": "4",
+                              "fill": "$text",
+                              "content": "4",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "RT4VX",
+                      "type": "ref",
+                      "ref": "xs8QD",
+                      "name": "atoms__desktop__dark__atoms-pair--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v1rven",
+                      "name": "atoms__mobile__light__atoms-pair--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 358,
+                      "height": 310,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qu5Dc",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 358,
+                          "height": 310,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "O4Tzq",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 358,
+                              "height": 126
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "gTUQw",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 357,
+                              "height": 125,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "RyxBx",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Start",
+                              "fill": "$text",
+                              "content": "Start",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "kiDTh",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z9r0fC",
+                              "x": 55.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "c4rLJ",
+                              "x": 25,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "t5v6eY",
+                              "x": 55.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "cBL9e",
+                              "x": 0,
+                              "y": 126,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 358,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "iiqz3",
+                              "x": 0.5,
+                              "y": 126.5,
+                              "name": "rectangle",
+                              "width": 357,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "OD2Tu",
+                              "x": 25,
+                              "y": 151.76000022888184,
+                              "name": "End",
+                              "fill": "$text",
+                              "content": "End",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "MLMxM",
+                              "x": 25,
+                              "y": 177.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "cFeNk",
+                              "x": 55.14,
+                              "y": 177.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "TRExi",
+                              "x": 25,
+                              "y": 206.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "s4ysGq",
+                              "x": 55.14,
+                              "y": 206.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "bowci",
+                              "x": 25,
+                              "y": 235.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "f9ljd2",
+                              "x": 55.14,
+                              "y": 235.69999980926514,
+                              "name": "3",
+                              "fill": "$text",
+                              "content": "3",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZGnxT",
+                              "x": 25,
+                              "y": 264.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "hzddS",
+                              "x": 55.14,
+                              "y": 264.69999980926514,
+                              "name": "4",
+                              "fill": "$text",
+                              "content": "4",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "S0AFg",
+                      "type": "ref",
+                      "ref": "v1rven",
+                      "name": "atoms__mobile__dark__atoms-pair--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MqjqD",
+              "name": "atoms-pair--in-a-stack",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "JZCoh",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "atoms-pair--in-a-stack",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "bkYTw",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MfxbZ",
+                      "name": "atoms__desktop__light__atoms-pair--in-a-stack",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 305,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a55T3",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1248,
+                          "height": 305,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "sG4Ve",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 612,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "J8l2q",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 611,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y1PzPk",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Start",
+                              "fill": "$text",
+                              "content": "Start",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "f3XCUP",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "w7lW3",
+                              "x": 55.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "U1Y1dA",
+                              "x": 25,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "eArDO",
+                              "x": 55.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "O099s",
+                              "x": 636,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 612,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "ijHTH",
+                              "x": 636.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 611,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "ojPRN",
+                              "x": 661,
+                              "y": 25.760000228881836,
+                              "name": "End",
+                              "fill": "$text",
+                              "content": "End",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "VQlWd",
+                              "x": 661,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "t4geJ",
+                              "x": 691.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "P1PKNS",
+                              "x": 661,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "EpA8M",
+                              "x": 691.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "vSgT9",
+                              "x": 661,
+                              "y": 109.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "umwhZ",
+                              "x": 691.14,
+                              "y": 109.69999980926514,
+                              "name": "3",
+                              "fill": "$text",
+                              "content": "3",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "zGQer",
+                              "x": 661,
+                              "y": 138.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZbcZj",
+                              "x": 691.14,
+                              "y": 138.69999980926514,
+                              "name": "4",
+                              "fill": "$text",
+                              "content": "4",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "cnUMA",
+                              "x": 0,
+                              "y": 208,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 1248,
+                              "height": 97
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "GtcKF",
+                              "x": 0.5,
+                              "y": 208.5,
+                              "name": "rectangle",
+                              "width": 1247,
+                              "height": 96,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "cDzRi",
+                              "x": 25,
+                              "y": 233.76000022888184,
+                              "name": "After the pair",
+                              "fill": "$text",
+                              "content": "After the pair",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "DDGe9",
+                              "x": 25,
+                              "y": 259.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "V0ssp",
+                              "x": 55.14,
+                              "y": 259.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "zAdAo",
+                      "type": "ref",
+                      "ref": "MfxbZ",
+                      "name": "atoms__desktop__dark__atoms-pair--in-a-stack",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CHNkp",
+                      "name": "atoms__mobile__light__atoms-pair--in-a-stack",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 358,
+                      "height": 455,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "O9HrrZ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 358,
+                          "height": 455,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "A2Fdy",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 358,
+                              "height": 126
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "t5DXHc",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 357,
+                              "height": 125,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "AC0Xe",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Start",
+                              "fill": "$text",
+                              "content": "Start",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "MhqqA",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "vAzFG",
+                              "x": 55.14,
+                              "y": 51.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q39Gpb",
+                              "x": 25,
+                              "y": 80.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "sl17F",
+                              "x": 55.14,
+                              "y": 80.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "F6Lgb",
+                              "x": 0,
+                              "y": 150,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 358,
+                              "height": 184
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "GfyJ4",
+                              "x": 0.5,
+                              "y": 150.5,
+                              "name": "rectangle",
+                              "width": 357,
+                              "height": 183,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "iLhYf",
+                              "x": 25,
+                              "y": 175.76000022888184,
+                              "name": "End",
+                              "fill": "$text",
+                              "content": "End",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "LXMWL",
+                              "x": 25,
+                              "y": 201.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "y5X6zC",
+                              "x": 55.14,
+                              "y": 201.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "j1Ispq",
+                              "x": 25,
+                              "y": 230.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bz4xF",
+                              "x": 55.14,
+                              "y": 230.69999980926514,
+                              "name": "2",
+                              "fill": "$text",
+                              "content": "2",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "Jyyf1",
+                              "x": 25,
+                              "y": 259.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "VwEBC",
+                              "x": 55.14,
+                              "y": 259.69999980926514,
+                              "name": "3",
+                              "fill": "$text",
+                              "content": "3",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "yOWSI",
+                              "x": 25,
+                              "y": 288.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "NHP2Q",
+                              "x": 55.14,
+                              "y": 288.69999980926514,
+                              "name": "4",
+                              "fill": "$text",
+                              "content": "4",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "A4HWC",
+                              "x": 0,
+                              "y": 358,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 358,
+                              "height": 97
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "M7dG4",
+                              "x": 0.5,
+                              "y": 358.5,
+                              "name": "rectangle",
+                              "width": 357,
+                              "height": 96,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "N7npK",
+                              "x": 25,
+                              "y": 383.76000022888184,
+                              "name": "After the pair",
+                              "fill": "$text",
+                              "content": "After the pair",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "LCqyC",
+                              "x": 25,
+                              "y": 409.69999980926514,
+                              "name": "Line",
+                              "fill": "$text",
+                              "content": "Line",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            },
+                            {
+                              "type": "text",
+                              "id": "t3bKGA",
+                              "x": 55.14,
+                              "y": 409.69999980926514,
+                              "name": "1",
+                              "fill": "$text",
+                              "content": "1",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "E2iKg",
+                      "type": "ref",
+                      "ref": "CHNkp",
+                      "name": "atoms__mobile__dark__atoms-pair--in-a-stack",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "ZVxdA",
               "name": "atoms-prose--default",
               "layout": "vertical",
@@ -5226,6 +6346,116 @@
                       "type": "ref",
                       "ref": "Of1Cy",
                       "name": "atoms__desktop__dark__atoms-spinner--beside-text",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "YmfEp",
+              "name": "atoms-surface--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YhcEz",
+                  "fill": "$ink-muted",
+                  "content": "atoms-surface--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "e8rO1",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FSenF",
+                      "name": "atoms__desktop__light__atoms-surface--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 97,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Nntzi",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1248,
+                          "height": 97,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "zheVX",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg-subtle",
+                              "width": 1248,
+                              "height": 97
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "qhp59",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 1247,
+                              "height": 96,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "LHQWk",
+                              "x": 25,
+                              "y": 25.760000228881836,
+                              "name": "Surface",
+                              "fill": "$text",
+                              "content": "Surface",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "symja",
+                              "x": 25,
+                              "y": 51.69999980926514,
+                              "name": "A plain panel, a step apart from",
+                              "fill": "$text",
+                              "content": "A plain panel, a step apart from the page.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "X5fRG9",
+                      "type": "ref",
+                      "ref": "FSenF",
+                      "name": "atoms__desktop__dark__atoms-surface--default",
                       "theme": {
                         "mode": "dark"
                       }

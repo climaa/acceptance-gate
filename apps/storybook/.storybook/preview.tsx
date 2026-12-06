@@ -21,6 +21,7 @@ import '@gate/ui/styles.css';
 
 import { applyColorScheme, UNSET_THEME } from './color-scheme';
 import { applyLocale } from './locale';
+import { renderOnlySource } from './story-source';
 import { ThemedDocsContainer } from './ThemedDocsContainer';
 
 /** `data-theme` on `<html>`, never the OS colour-scheme media query: a media query
@@ -100,7 +101,11 @@ const preview: Preview = {
   parameters: {
     // Every Docs page under src/docs is pure MDX with no <Story>/<Canvas> embed, so
     // withColorScheme above never runs for one — this is the other half of the fix.
-    docs: { container: ThemedDocsContainer },
+    // "Show code" on a render-only story is its JSX, not the CSF object around it.
+    docs: {
+      container: ThemedDocsContainer,
+      source: { transform: renderOnlySource },
+    },
     viewport: { options: viewportOptions },
     // Default is alphabetical, which puts Docs last (after Templates) and
     // Diff Policy first within it — neither is the order a reader should

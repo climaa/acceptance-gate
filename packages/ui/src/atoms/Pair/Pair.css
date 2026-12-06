@@ -1,0 +1,15 @@
+/* Two components side by side from 1280 px (the desktop capture viewport). Below
+   it the pair is not a box at all: its two children sit in the parent's own flow,
+   spaced by the parent's gap, so a phone sees them stacked exactly as without it. */
+.ds-pair {
+  display: contents;
+}
+
+@media (width >= 1280px) {
+  .ds-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+    align-items: stretch;
+  }
+}

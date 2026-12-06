@@ -4,6 +4,7 @@ import {
   GapPills,
   Hotspots,
   Meter,
+  Pair,
   PenaltyBars,
   ProfileBar,
   SparkStat,
@@ -289,8 +290,8 @@ export function StylingCard({ data }: Of<'styling'>) {
 }
 
 /**
- * Dead code and styling health, a pair the desktop tile sets side by side
- * (`.census-pair`); with one of them unmeasured, the other stands alone.
+ * Dead code and styling health, a pair the desktop tile sets side by side; with one
+ * of them unmeasured, the other stands alone.
  */
 export function HealthPair({
   dead,
@@ -299,19 +300,11 @@ export function HealthPair({
   dead: Overview['dead'];
   styling: Overview['styling'];
 }) {
-  if (dead === null || styling === null) {
-    return (
-      <>
-        <DeadCodeCard data={dead} />
-        <StylingCard data={styling} />
-      </>
-    );
-  }
   return (
-    <div className="census-pair">
-      <DeadCodeCard data={dead} />
-      <StylingCard data={styling} />
-    </div>
+    <Pair>
+      <Pair.Start when={dead}>{(data) => <DeadCodeCard data={data} />}</Pair.Start>
+      <Pair.End when={styling}>{(data) => <StylingCard data={data} />}</Pair.End>
+    </Pair>
   );
 }
 

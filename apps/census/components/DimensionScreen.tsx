@@ -1,4 +1,4 @@
-import { Text } from '@gate/ui';
+import { Pair, Text } from '@gate/ui';
 import {
   DIMENSION_SUBTITLE,
   narrowOverview,
@@ -112,13 +112,23 @@ export function DimensionScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category, dimension)}</Text>}
-      {!hidden.has('coverage') && (
-        <CoverageCard data={narrowed.coverage} category={category} />
-      )}
-      {!hidden.has('metrics') && <MetricsCard data={narrowed.metrics} />}
+      <Pair>
+        <Pair.Start when={!hidden.has('coverage')}>
+          <CoverageCard data={narrowed.coverage} category={category} />
+        </Pair.Start>
+        <Pair.End when={!hidden.has('metrics')}>
+          <MetricsCard data={narrowed.metrics} />
+        </Pair.End>
+      </Pair>
       {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
-      {shown('stories') && <StoriesCard data={o.stories} />}
-      {shown('states') && <StatesCard data={o.states} refreshable={refreshable} />}
+      <Pair>
+        <Pair.Start when={shown('stories')}>
+          <StoriesCard data={o.stories} />
+        </Pair.Start>
+        <Pair.End when={shown('states')}>
+          <StatesCard data={o.states} refreshable={refreshable} />
+        </Pair.End>
+      </Pair>
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}
       <HealthPair
