@@ -48,66 +48,85 @@ function withInventory(
 
 describe('workspaceLeaf', () => {
   it("is the last segment of the workspace's path", () => {
+    // Act
     const leaf = workspaceLeaf({ path: 'packages/visual-diff' });
 
+    // Assert
     expect(leaf).toBe('visual-diff');
   });
 
   it('drops the leading dot of a hidden directory', () => {
+    // Act
     const leaf = workspaceLeaf({ path: '.sandcastle' });
 
+    // Assert
     expect(leaf).toBe('sandcastle');
   });
 
   it('is root for the single package a repository is at its own root', () => {
+    // Act
     const leaf = workspaceLeaf({ path: '.' });
 
+    // Assert
     expect(leaf).toBe('root');
   });
 });
 
 describe('workspaceSlug', () => {
   it('is the leaf when no other workspace shares it', () => {
+    // Arrange
     const ws = { path: 'packages/visual-diff' };
 
+    // Act
     const slug = workspaceSlug(measurement, ws);
 
+    // Assert
     expect(slug).toBe('visual-diff');
   });
 
   it('is the whole path when another workspace shares the leaf', () => {
+    // Arrange
     // Regression: trucutru's apps/dictation and packages/dictation both took /dictation,
     // and the throw took every workspace page down with it.
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
 
+    // Act
     const slugs = [
       workspaceSlug(twin, { path: 'packages/ui' }),
       workspaceSlug(twin, { path: 'apps/ui' }),
     ];
 
+    // Assert
     expect(slugs).toEqual(['packages-ui', 'apps-ui']);
   });
 
   it('joins every segment of a nested path', () => {
+    // Arrange
     const twin = withWorkspace('@gate/links', (ws) => ({
       ...ws,
       path: 'packages/variants/ui',
     }));
 
+    // Act
     const slug = workspaceSlug(twin, { path: 'packages/variants/ui' });
 
+    // Assert
     expect(slug).toBe('packages-variants-ui');
   });
 
   it('is root for a workspace at the repository root', () => {
+    // Arrange
     const atRoot = withWorkspace('@gate/blog', (ws) => ({ ...ws, path: '.' }));
 
+    // Act
     const slug = workspaceSlug(atRoot, { path: '.' });
 
+    // Assert
     expect(slug).toBe('root');
   });
 
   it('refuses a workspace the measurement does not list', () => {
+    // Act & Assert
     expect(() => workspaceSlug(measurement, { path: 'packages/nowhere' })).toThrow(
       'packages/nowhere',
     );
@@ -116,8 +135,10 @@ describe('workspaceSlug', () => {
 
 describe('workspaceParams', () => {
   it("is one param per workspace and pseudo-workspace in the measurement, in the file's order", () => {
+    // Act
     const params = workspaceParams(measurement);
 
+    // Assert
     expect(params).toEqual(
       measurement.workspaces.map((ws) => ({ workspace: workspaceSlug(measurement, ws) })),
     );
@@ -138,25 +159,32 @@ describe('workspaceParams', () => {
   });
 
   it('gives two workspaces sharing a leaf a page each', () => {
+    // Arrange
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
 
+    // Act
     const params = workspaceParams(twin).map((p) => p.workspace);
 
+    // Assert
     expect(params).toContain('packages-ui');
     expect(params).toContain('apps-ui');
     expect(params).not.toContain('ui');
   });
 
   it('gives two workspaces sharing a name a page each, since the address follows the path', () => {
+    // Arrange
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, name: '@gate/ui' }));
 
+    // Act
     const params = workspaceParams(twin).map((p) => p.workspace);
 
+    // Assert
     expect(params).toContain('ui');
     expect(params).toContain('links');
   });
 
   it('refuses a measurement where two workspaces would still share an address', () => {
+    // Arrange
     const twin = withWorkspace('@gate/links', (ws) => ({ ...ws, path: 'apps/ui' }));
     const clash = {
       ...twin,
@@ -165,24 +193,29 @@ describe('workspaceParams', () => {
       ),
     };
 
+    // Act & Assert
     expect(() => workspaceParams(clash)).toThrow('/apps-ui');
   });
 });
 
 describe('workspaceHref', () => {
   it('is the page at the slug', () => {
+    // Act & Assert
     expect(workspaceHref(measurement, { path: 'apps/blog' })).toBe('/blog');
   });
 });
 
 describe('workspaceView', () => {
   it('is null for a slug no workspace has', () => {
+    // Act & Assert
     expect(workspaceView(measurement, 'nowhere')).toBeNull();
   });
 
   it('names the workspace, its path, its category and the measuring tools', () => {
+    // Act
     const view = viewOf('ui');
 
+    // Assert
     expect(view).toMatchObject({
       name: '@gate/ui',
       path: 'packages/ui',
@@ -194,8 +227,10 @@ describe('workspaceView', () => {
 
 describe('the stat tiles', () => {
   it('draws one tile per dimension, in order, for a measured package', () => {
+    // Act
     const tiles = viewOf('ui').tiles;
 
+    // Assert
     expect(tiles).toEqual([
       {
         label: 'Code',
@@ -232,8 +267,10 @@ describe('the stat tiles', () => {
   });
 
   it('says the Code card is not measured, and why, with a dashed track', () => {
+    // Act
     const code = viewOf('blog').tiles[0];
 
+    // Assert
     expect(code).toEqual({
       label: 'Code',
       value: 'none',
@@ -244,8 +281,10 @@ describe('the stat tiles', () => {
   });
 
   it("counts an app's screens, not its components", () => {
+    // Act
     const visual = viewOf('blog').tiles[1];
 
+    // Assert
     expect(visual).toMatchObject({
       value: '0 / 8',
       detail: 'screens with a tile and a baseline',
@@ -255,6 +294,7 @@ describe('the stat tiles', () => {
   });
 
   it('reads a workspace with no component as 0 / 0, its bar empty', () => {
+    // Arrange
     const bare = withWorkspace('@gate/ui', (ws) => ({
       ...ws,
       dimensions: {
@@ -267,14 +307,18 @@ describe('the stat tiles', () => {
       },
     }));
 
+    // Act
     const visual = viewOf('ui', bare).tiles[1];
 
+    // Assert
     expect(visual).toMatchObject({ value: '0 / 0', meter: { value: 0 } });
   });
 
   it('counts scenarios and features for a visited app', () => {
+    // Act
     const acceptance = viewOf('blog').tiles[2];
 
+    // Assert
     expect(acceptance).toEqual({
       label: 'Acceptance',
       value: '27',
@@ -285,8 +329,10 @@ describe('the stat tiles', () => {
   });
 
   it('marks an app no scenario visits as a gap, with an empty bar', () => {
+    // Act
     const acceptance = viewOf('manual').tiles[2];
 
+    // Assert
     expect(acceptance).toMatchObject({
       value: '0',
       detail: 'scenarios in 0 features',
@@ -296,6 +342,7 @@ describe('the stat tiles', () => {
   });
 
   it('counts the functions over the ceiling, one or many', () => {
+    // Arrange
     const one = withWorkspace('scripts/', (ws) =>
       ws.dimensions.health.state === 'measured'
         ? {
@@ -308,6 +355,7 @@ describe('the stat tiles', () => {
         : ws,
     );
 
+    // Act & Assert
     expect(viewOf('scripts').tiles[3]).toMatchObject({
       value: '3 over 20',
       detail: '3 functions over the ceiling',
@@ -316,8 +364,10 @@ describe('the stat tiles', () => {
   });
 
   it('draws no Health bar over the ceiling, where no share was measured', () => {
+    // Act
     const health = viewOf('scripts').tiles[3];
 
+    // Assert
     expect(health).toEqual({
       label: 'Health',
       value: '3 over 20',
@@ -327,6 +377,7 @@ describe('the stat tiles', () => {
   });
 
   it('leaves the floor out of a Code card whose workspace sets none', () => {
+    // Arrange
     const floorless = withWorkspace('@gate/ui', (ws) => {
       const code = ws.dimensions.code;
       if (code.state !== 'measured') return ws;
@@ -334,8 +385,10 @@ describe('the stat tiles', () => {
       return { ...ws, dimensions: { ...ws.dimensions, code: rest } };
     });
 
+    // Act
     const code = viewOf('ui', floorless).tiles[0];
 
+    // Assert
     expect(code?.detail).toBe('3,254 of 3,290 lines');
     expect(code?.meter).toEqual({
       label: 'Code: lines covered',
@@ -347,9 +400,11 @@ describe('the stat tiles', () => {
 
 describe('the code section', () => {
   it('sizes one block per file under its tier, coloured by coverage', () => {
+    // Act
     const code = viewOf('ui').code;
     if (code.state !== 'measured') throw new Error('measured');
 
+    // Assert
     expect(code.files).toBe(33);
     expect(code.root).toMatchObject({
       label: '@gate/ui',
@@ -370,10 +425,12 @@ describe('the code section', () => {
   });
 
   it('tones a file under the floor as a warning and an untested one as danger', () => {
+    // Act
     const code = viewOf('ui').code;
     if (code.state !== 'measured') throw new Error('measured');
     const templates = code.root.children?.find((c) => c.label === 'templates');
 
+    // Assert
     expect(templates?.children?.map((c) => [c.label, c.tone])).toEqual([
       ['below-floor', 'warning'],
       ['PostTemplate', 'success'],
@@ -382,9 +439,11 @@ describe('the code section', () => {
   });
 
   it('names the legend after the floor', () => {
+    // Act
     const code = viewOf('ui').code;
     if (code.state !== 'measured') throw new Error('measured');
 
+    // Assert
     expect(code.legend).toEqual([
       { label: 'at or over the floor', tone: 'success' },
       { label: 'under the floor', tone: 'warning' },
@@ -393,6 +452,7 @@ describe('the code section', () => {
   });
 
   it('puts a file with no group under (root)', () => {
+    // Arrange
     const ungrouped = withWorkspace('@gate/visual-diff-ui', (ws) => {
       const code = ws.dimensions.code;
       if (code.state !== 'measured') return ws;
@@ -400,14 +460,17 @@ describe('the code section', () => {
       return { ...ws, dimensions: { ...ws.dimensions, code: { ...code, files } } };
     });
 
+    // Act
     const code = viewOf('visual-diff-ui', ungrouped).code;
 
+    // Assert
     expect(code.state === 'measured' && code.root.children?.map((c) => c.label)).toEqual([
       '(root)',
     ]);
   });
 
   it('says why nothing is drawn for an unmeasured workspace', () => {
+    // Act & Assert
     expect(viewOf('blog').code).toEqual({
       state: 'unmeasured',
       title: 'Not measured',
@@ -417,6 +480,7 @@ describe('the code section', () => {
   });
 
   it('says so for a workspace with no code', () => {
+    // Act & Assert
     expect(viewOf('tsconfig').code).toEqual({
       state: 'not-applicable',
       title: 'Nothing to measure',
@@ -427,8 +491,10 @@ describe('the code section', () => {
 
 describe('the health section', () => {
   it("gives the workspace's own score and what fallow found under it", () => {
+    // Act
     const health = viewOf('ui').health;
 
+    // Assert
     expect(health).toMatchObject({
       title: 'Health · @gate/ui',
       score: 88.2,
@@ -440,12 +506,15 @@ describe('the health section', () => {
   });
 
   it('is null for a workspace fallow does not score', () => {
+    // Act & Assert
     expect(viewOf('tsconfig').health).toBeNull();
   });
 
   it('draws the files three ways, CRAP first, each with its legend', () => {
+    // Act
     const views = viewOf('ui').health?.views;
 
+    // Assert
     expect(views?.map((v) => [v.value, v.label])).toEqual([
       ['crap', 'CRAP'],
       ['coverage', 'Coverage'],
@@ -465,11 +534,13 @@ describe('the health section', () => {
   });
 
   it('tones maintainability under 70 as low', () => {
+    // Act
     const maintainability = viewOf('ui').health?.views.find(
       (v) => v.value === 'maintainability',
     );
     const leaves = maintainability?.root.children?.flatMap((c) => c.children ?? []);
 
+    // Assert
     expect(leaves?.find((l) => l.label === 'PanZoom')).toMatchObject({
       detail: 'maintainability 71.3',
       tone: 'success',
@@ -478,6 +549,7 @@ describe('the health section', () => {
   });
 
   it('draws a file fallow did not score as neutral, without a figure', () => {
+    // Arrange
     const unscored = withWorkspace('@gate/ui', (ws) => {
       const code = ws.dimensions.code;
       if (code.state !== 'measured') return ws;
@@ -485,8 +557,10 @@ describe('the health section', () => {
       return { ...ws, dimensions: { ...ws.dimensions, code: { ...code, files } } };
     });
 
+    // Act
     const crap = viewOf('ui', unscored).health?.views[0];
 
+    // Assert
     expect(crap?.root.children?.[0]?.children?.[0]).toEqual({
       label: 'PanZoom',
       weight: 64,
@@ -495,10 +569,12 @@ describe('the health section', () => {
   });
 
   it('has no file views where coverage is unmeasured', () => {
+    // Act & Assert
     expect(viewOf('blog').health?.views).toEqual([]);
   });
 
   it('states the CRAP source in the note', () => {
+    // Act & Assert
     expect(viewOf('ui').health?.note).toBe(
       'CRAP is estimated until the measure step feeds coverage-final.json to fallow. Maintainability: under 70 is low.',
     );
@@ -520,14 +596,17 @@ describe('what costs the workspace points', () => {
     );
 
   it("labels the workspace's own penalties as the card reads them", () => {
+    // Arrange
     const measured = withPenalties([
       { name: 'unit size', points: 10 },
       { name: 'coupling', points: 0.6 },
       { name: 'dead exports', points: 0.1 },
     ]);
 
+    // Act
     const penalties = viewOf('ui', measured).health?.penalties;
 
+    // Assert
     expect(penalties).toEqual([
       { name: 'Function size', points: 10 },
       { name: 'Coupling', points: 0.6 },
@@ -536,14 +615,18 @@ describe('what costs the workspace points', () => {
   });
 
   it('is empty when nothing cost points', () => {
+    // Act
     const penalties = viewOf('ui', withPenalties([])).health?.penalties;
 
+    // Assert
     expect(penalties).toEqual([]);
   });
 
   it("is empty, never the repository's, when the measurement recorded none", () => {
+    // Act
     const penalties = viewOf('ui').health?.penalties;
 
+    // Assert
     expect(measurement.health.penalties.length).toBeGreaterThan(0);
     expect(penalties).toEqual([]);
   });
@@ -551,31 +634,39 @@ describe('what costs the workspace points', () => {
 
 describe('the health section, measured otherwise', () => {
   it('says CRAP is measured once the measure step feeds coverage to fallow', () => {
+    // Arrange
     const measured = {
       ...measurement,
       health: { ...measurement.health, crapSource: 'measured' as const },
     };
 
+    // Act
     const note = viewOf('ui', measured).health?.note;
 
+    // Assert
     expect(note).toBe(
       'CRAP is measured from coverage-final.json. Maintainability: under 70 is low.',
     );
   });
 
   it('leaves the version out of the source when fallow is not among the tools', () => {
+    // Arrange
     const { fallow: _fallow, ...tools } = measurement.tools;
 
+    // Act
     const source = viewOf('ui', { ...measurement, tools }).health?.source;
 
+    // Assert
     expect(source).toBe('of 100');
   });
 });
 
 describe('the refactor targets', () => {
   it("keeps the repository's targets under the workspace, costliest first, linked at the commit", () => {
+    // Act
     const targets = viewOf('scripts').health?.targets;
 
+    // Assert
     expect(targets).toEqual([
       {
         path: 'scripts/pen/place-tiles.js',
@@ -609,18 +700,22 @@ describe('the refactor targets', () => {
   });
 
   it('is empty where none falls under the workspace', () => {
+    // Act & Assert
     expect(viewOf('ui').health?.targets).toEqual([]);
   });
 
   it("does not take a sibling whose path only starts with the workspace's", () => {
+    // Act & Assert
     expect(viewOf('visual-diff').health?.targets).toEqual([]);
   });
 });
 
 describe('the files table', () => {
   it('lists the largest files first, each linked at the commit, with the shared src/ dropped', () => {
+    // Act
     const files = viewOf('ui').files;
 
+    // Assert
     expect(files?.total).toBe(33);
     expect(files?.rows.slice(0, 2)).toEqual([
       {
@@ -647,9 +742,11 @@ describe('the files table', () => {
   });
 
   it('tones Maintainability and CRAP as the icicle paints them', () => {
+    // Act
     const rows = viewOf('ui').files!.rows;
     const of = (path: string) => rows.find((r) => r.path === path)!;
 
+    // Assert
     expect(of('templates/sample/below-floor.ts').crap).toEqual({
       value: '16.2',
       tone: 'warning',
@@ -661,6 +758,7 @@ describe('the files table', () => {
   });
 
   it('gives no figure where fallow recorded none for the file', () => {
+    // Arrange
     const bare = withWorkspace('@gate/ui', (ws) => {
       const code = ws.dimensions.code;
       if (code.state !== 'measured') return ws;
@@ -668,15 +766,19 @@ describe('the files table', () => {
       return { ...ws, dimensions: { ...ws.dimensions, code: { ...code, files } } };
     });
 
+    // Act
     const row = viewOf('ui', bare).files!.rows[0];
 
+    // Assert
     expect(row?.maintainability).toBeNull();
     expect(row?.crap).toBeNull();
   });
 
   it('shows every file under 100%, and folds the rest into one line', () => {
+    // Act
     const files = viewOf('ui').files;
 
+    // Assert
     expect(files?.rows.map((r) => r.lines)).toEqual([
       64, 41, 33, 24, 22, 19, 18, 16, 14, 12, 11, 10, 8,
     ]);
@@ -689,8 +791,10 @@ describe('the files table', () => {
   });
 
   it('keeps paths whole when the files share no folder', () => {
+    // Act
     const rows = viewOf('visual-diff-ui').files?.rows;
 
+    // Assert
     expect(rows?.map((r) => r.path)).toEqual([
       'lib/jobs.ts',
       'lib/comparison.ts',
@@ -699,14 +803,17 @@ describe('the files table', () => {
   });
 
   it('folds nothing when every file fits', () => {
+    // Act & Assert
     expect(viewOf('visual-diff-ui').files?.more).toBeNull();
   });
 
   it('is null where coverage is unmeasured', () => {
+    // Act & Assert
     expect(viewOf('blog').files).toBeNull();
   });
 
   it('is empty, with nothing folded, for a measured workspace with no file', () => {
+    // Arrange
     const empty = withWorkspace('@gate/ui', (ws) =>
       ws.dimensions.code.state === 'measured'
         ? {
@@ -716,14 +823,17 @@ describe('the files table', () => {
         : ws,
     );
 
+    // Act & Assert
     expect(viewOf('ui', empty).files).toEqual({ total: 0, rows: [], more: null });
   });
 });
 
 describe('the gaps', () => {
   it("groups the workspace's gaps by dimension, in order", () => {
+    // Act
     const gaps = viewOf('blog').gaps;
 
+    // Assert
     expect(gaps.count).toBe(19);
     expect(gaps.groups.map((g) => [g.label, g.rows.length])).toEqual([
       ['Code', 1],
@@ -740,14 +850,17 @@ describe('the gaps', () => {
   });
 
   it('is empty for a workspace with none', () => {
+    // Act & Assert
     expect(viewOf('tsconfig').gaps).toEqual({ count: 0, groups: [] });
   });
 });
 
 describe('the inventory', () => {
   it("lists a package's components with what each has and where to open it", () => {
+    // Act
     const inventory = viewOf('ui').inventory;
 
+    // Assert
     expect(inventory?.heading).toBe('Components');
     expect(inventory?.count).toBe(31);
     expect(inventory?.rows[0]).toEqual({
@@ -773,13 +886,16 @@ describe('the inventory', () => {
   });
 
   it('opens the first story and the tier section where the measurement recorded no docs page or shot', () => {
+    // Arrange
     const before = withInventory(
       '@gate/ui',
       ({ docs: _docs, shot: _shot, ...item }) => item,
     );
 
+    // Act
     const links = viewOf('ui', before).inventory?.rows[0]?.links;
 
+    // Assert
     expect(links).toEqual([
       {
         label: 'Storybook',
@@ -794,22 +910,28 @@ describe('the inventory', () => {
   });
 
   it("encodes a shot's variant key as one path segment", () => {
+    // Arrange
     const odd = withInventory('@gate/ui', (item, i) =>
       i === 0 ? { ...item, shot: 'atoms__desktop__light__a/b#c' } : item,
     );
 
+    // Act
     const set = viewOf('ui', odd).inventory?.rows[0]?.links.at(-1);
 
+    // Assert
     expect(set?.href).toBe(
       'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__a%2Fb%23c',
     );
   });
 
   it('shows the first ten and every incomplete one, and folds the rest', () => {
+    // Arrange
     const inventory = viewOf('ui').inventory!;
 
+    // Act
     const folded = foldInventory(inventory.rows, ALL, inventory.noun);
 
+    // Assert
     expect(folded.rows).toHaveLength(11);
     expect(folded.rows.at(-1)).toEqual({
       key: 'Stack',
@@ -825,43 +947,56 @@ describe('the inventory', () => {
   });
 
   it('folds within the tier a filter picks', () => {
+    // Arrange
     const inventory = viewOf('ui').inventory!;
 
+    // Act
     const folded = foldInventory(inventory.rows, 'molecules', inventory.noun);
 
+    // Assert
     expect(folded.rows.every((row) => row.tier === 'molecules')).toBe(true);
     expect(folded.rows).toHaveLength(8);
     expect(folded.more).toBeNull();
   });
 
   it('counts the components with all three, the badge beside the heading', () => {
+    // Act
     const inventory = viewOf('ui').inventory!;
 
+    // Assert
     expect(inventory.complete).toBe(30);
   });
 
   it('lists only the incomplete ones when that filter is picked', () => {
+    // Arrange
     const inventory = viewOf('ui').inventory!;
 
+    // Act
     const folded = foldInventory(inventory.rows, INCOMPLETE, inventory.noun);
 
+    // Assert
     expect(folded.rows.map((row) => row.name)).toEqual(['Stack']);
     expect(folded.more).toBeNull();
   });
 
   it('shows every row a filter picks once expanded', () => {
+    // Arrange
     const inventory = viewOf('ui').inventory!;
 
+    // Act
     const expanded = foldInventory(inventory.rows, ALL, inventory.noun, true);
 
+    // Assert
     expect(expanded.rows).toHaveLength(31);
     expect(expanded.more).toBeNull();
   });
 
   it('offers All, the incomplete ones, and each tier with its count; no filter when no option narrows the rows', () => {
+    // Act
     const ui = viewOf('ui').inventory!;
     const blog = viewOf('blog').inventory!;
 
+    // Assert
     expect(ui.tiers).toEqual([
       { value: ALL, label: 'All' },
       { value: INCOMPLETE, label: 'Incomplete 1' },
@@ -873,8 +1008,10 @@ describe('the inventory', () => {
   });
 
   it("lists an app's screens by page and state, without a board where there is no tile", () => {
+    // Act
     const inventory = viewOf('blog').inventory;
 
+    // Assert
     expect(inventory?.heading).toBe('Screens');
     expect(inventory?.count).toBe(8);
     expect(foldInventory(inventory!.rows, ALL, inventory!.noun).more).toBeNull();
@@ -900,16 +1037,106 @@ describe('the inventory', () => {
   });
 
   it("strips the app's own story prefix literally, a dot in the folder name matching only a dot", () => {
+    // Arrange
     // Regression: the prefix was a RegExp, so `b.og` also matched `blog`.
     const dotted = withWorkspace('@gate/blog', (ws) => ({ ...ws, path: 'apps/b.og' }));
 
+    // Act
     const inventory = viewOf('b.og', dotted).inventory;
 
+    // Assert
     expect(inventory?.rows[0]?.name).toBe('screens-blog-about · default');
   });
 
   it('is null where the measurement lists nothing', () => {
+    // Act & Assert
     expect(viewOf('manual').inventory).toBeNull();
     expect(viewOf('tsconfig').inventory).toBeNull();
+  });
+});
+
+describe('the tile distances', () => {
+  const tiles = (distances: readonly number[]) =>
+    withWorkspace('@gate/ui', (ws) => {
+      const visual = ws.dimensions.visual;
+      if (visual.state !== 'measured') throw new Error('the sample measures @gate/ui');
+      const rows = distances.map((distance, i) => ({
+        key: `atoms__desktop__light__atoms-x--n${i}`,
+        board: '01-atoms',
+        distance,
+        ...(i === 0 ? { sizeDelta: '10×10 → 10×12' } : {}),
+      }));
+      return {
+        ...ws,
+        dimensions: { ...ws.dimensions, visual: { ...visual, tiles: rows } },
+      };
+    });
+
+  it('is null for a workspace with no distances', () => {
+    // Act
+    const view = viewOf('blog');
+
+    // Assert
+    expect(view.tileDistances).toBeNull();
+  });
+
+  it('counts every band and the rows past the line', () => {
+    // Arrange
+    const m = tiles([100, 60, 30, 10, 0, 0, 0]);
+
+    // Act
+    const view = viewOf('ui', m).tileDistances;
+
+    // Assert
+    expect(view?.count).toBe(7);
+    expect(view?.far).toBe(2);
+    expect(view?.bands).toEqual([
+      { label: '0–5 %', count: 3, far: false },
+      { label: '5–25 %', count: 1, far: false },
+      { label: '25–50 %', count: 1, far: false },
+      { label: 'over 50 %', count: 2, far: true },
+    ]);
+  });
+
+  it('lists the five farthest, each with its size change and shot view', () => {
+    // Arrange
+    const m = tiles([100, 60, 30, 10, 0, 0, 0]);
+
+    // Act
+    const view = viewOf('ui', m).tileDistances;
+
+    // Assert
+    expect(view?.rows).toHaveLength(5);
+    expect(view?.rows[0]).toEqual({
+      key: 'atoms__desktop__light__atoms-x--n0',
+      board: '01-atoms',
+      distance: '100 %',
+      far: true,
+      size: '10×10 → 10×12',
+      href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__atoms-x--n0',
+    });
+    expect(view?.rows[2]?.far).toBe(false);
+    expect(view?.foot).toBe('The 5 farthest of 7, farthest first.');
+  });
+
+  it('says every row is listed when there are five or fewer', () => {
+    // Arrange
+    const m = tiles([0, 0]);
+
+    // Act
+    const view = viewOf('ui', m).tileDistances;
+
+    // Assert
+    expect(view?.foot).toBe('Every one of 2, farthest first.');
+  });
+
+  it("reads the sample's own @gate/ui rows, farthest first", () => {
+    // Act
+    const view = viewOf('ui').tileDistances;
+
+    // Assert
+    expect(view?.count).toBe(288);
+    expect(view?.bands.map((band) => band.count)).toEqual([268, 15, 3, 2]);
+    expect(view?.rows[0]?.key).toBe('atoms__desktop__dark__atoms-meter--full');
   });
 });

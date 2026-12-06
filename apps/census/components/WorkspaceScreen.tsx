@@ -10,7 +10,7 @@ import { PenalisedScore } from './HomeSections';
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
-import { Boards, Inventory } from './VisualTables';
+import { Boards, Inventory, TileDistances } from './VisualTables';
 
 type Of<K extends keyof WorkspaceView> = { data: WorkspaceView[K] };
 
@@ -220,6 +220,7 @@ export function WorkspaceScreen({ view }: { view: WorkspaceView }) {
       <Gaps data={view.gaps} />
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}
+      {view.tileDistances !== null && <TileDistances data={view.tileDistances} />}
     </main>
   );
 }

@@ -6,6 +6,7 @@
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
+import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
 import { gapPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
@@ -36,6 +37,8 @@ const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
 const SET_VIEWER = 'https://visual-diff-ui.carloslima.dev/set/baselines';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
+/** The tile distances the workspace page lists: the farthest, as the board draws them. */
+const TILES_SHOWN = 5;
 
 type Code = Workspace['dimensions']['code'];
 type MeasuredCode = Extract<Code, { state: 'measured' }>;
@@ -133,6 +136,20 @@ export interface BoardViewRow extends BoardRow {
   links: { label: string; href: string }[];
 }
 
+/** One screenshot's distance from its tile, as a row of the Tiles section prints it. */
+export interface TileDistanceRow {
+  key: string;
+  board: string;
+  /** `31.8 %`. */
+  distance: string;
+  /** Past the gap's line: the row is a tile-mismatch gap too. */
+  far: boolean;
+  /** `tile → screenshot`, or `null` when the two are one size. */
+  size: string | null;
+  /** The shot view, where the screenshot sits beside its tile. */
+  href: string;
+}
+
 export interface WorkspaceView {
   name: string;
   path: string;
@@ -163,6 +180,17 @@ export interface WorkspaceView {
     rows: BoardViewRow[];
     /** The state filter, `null` while every board is complete: an empty choice is no choice. */
     states: FilterOption[] | null;
+  } | null;
+  tileDistances: {
+    count: number;
+    /** How many rows are past the gap's line. */
+    far: number;
+    /** `over 50 %`, the line the Status badge names. */
+    line: string;
+    bands: { label: string; count: number; far: boolean }[];
+    /** The farthest few, farthest first. */
+    rows: TileDistanceRow[];
+    foot: string;
   } | null;
 }
 
@@ -675,6 +703,34 @@ function boardsOf(m: Measurement, ws: Workspace): WorkspaceView['boards'] {
   };
 }
 
+const LAST_BAND = TILE_BANDS.length - 1;
+
+/** The workspace's tile distances: every band counted, the farthest few listed. */
+function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
+  const visual = ws.dimensions.visual;
+  if (visual.state !== 'measured' || !visual.tiles?.length) return null;
+  const all = visual.tiles;
+  const rows = all.slice(0, TILES_SHOWN).map((row) => ({
+    key: row.key,
+    board: row.board,
+    distance: `${row.distance} %`,
+    far: mismatched(row),
+    size: row.sizeDelta ?? null,
+    href: `${SET_VIEWER}/shot/${encodeURIComponent(row.key)}`,
+  }));
+  return {
+    count: all.length,
+    far: all.filter(mismatched).length,
+    line: `over ${TILE_MISMATCH} %`,
+    bands: tileBands(all).map((band, i) => ({ ...band, far: i === LAST_BAND })),
+    rows,
+    foot:
+      rows.length === all.length
+        ? `Every one of ${thousands(all.length)}, farthest first.`
+        : `The ${rows.length} farthest of ${thousands(all.length)}, farthest first.`,
+  };
+}
+
 /** The page at `/<slug>`, or `null` when no workspace lives there. */
 export function workspaceView(m: Measurement, slug: string): WorkspaceView | null {
   const ws = m.workspaces.find((w) => workspaceSlug(m, w) === slug);
@@ -691,5 +747,6 @@ export function workspaceView(m: Measurement, slug: string): WorkspaceView | nul
     gaps: gapsOf(m, ws),
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),
+    tileDistances: tileDistancesOf(ws),
   };
 }

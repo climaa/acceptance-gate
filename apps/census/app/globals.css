@@ -1649,3 +1649,124 @@
     color: var(--color-text-muted);
   }
 }
+
+/* A section of several blocks, its caption, pills, table and foot, spaced as the
+   board draws it: 16px apart on a phone, as every section is, and 24 from 768px,
+   where the heading row keeps no margin of its own and the gap spaces it. */
+@media (width >= 768px) {
+  .census-section--spaced {
+    gap: var(--space-6);
+  }
+
+  .census-section--spaced .census-section__head {
+    margin-block-end: 0;
+  }
+}
+
+/* The Tiles section (x-census-pages, the workspace page below Boards). Phone first:
+   the distance bands wrap as pills, each its range then its count; the variant key
+   is mono at the body's size and breaks anywhere, since a key has no spaces. */
+.census-tile-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A flex item, so the pill is its own height and not the body's line box. */
+.census-tile-bands > li {
+  display: flex;
+}
+
+.census-tile-bands .ds-badge {
+  gap: var(--space-2);
+  font-weight: var(--weight-normal);
+}
+
+.census-tile-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The `--variant` that ends a key: a break inside it would start a line with a
+   hyphen, so it moves to the next line whole. */
+.census-tile-key__variant {
+  white-space: nowrap;
+}
+
+/* The board and the size are smaller and muted at every width. */
+.census-tile-distances td.ds-table__cell:nth-child(2),
+.census-tile-distances td.ds-table__cell:nth-child(4) {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* The Table reflows to labelled cards below 768px, so the phone's own rows are
+   stated against that range rather than as this file's base: the key on its own
+   line, then the distance, board and size unlabelled, the shot link at the
+   line's end. */
+@media (width < 768px) {
+  .census-tile-distances .ds-table__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border: 0;
+    border-block-end: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+
+  .census-tile-distances .ds-table__row + .ds-table__row {
+    margin-top: 0;
+  }
+
+  .census-tile-distances td.ds-table__cell::before {
+    content: none;
+  }
+
+  .census-tile-distances td.ds-table__cell:first-child {
+    flex-basis: 100%;
+  }
+
+  /* The distance leads the line, as the board draws it. The reading order stays
+     the DOM's, which a reader follows with the column names; the one focusable
+     item, the shot link, is last either way. */
+  .census-tile-distances td.ds-table__cell:nth-child(3) {
+    order: 1;
+  }
+
+  .census-tile-distances td.ds-table__cell:nth-child(2),
+  .census-tile-distances td.ds-table__cell:nth-child(4) {
+    order: 2;
+  }
+
+  .census-tile-distances td.ds-table__cell:last-child {
+    order: 3;
+    margin-inline-start: auto;
+  }
+
+  /* No size change: the desktop column's dash says so; the phone's line says
+     nothing. The span goes, never its cell, which keeps its role. */
+  .census-tile-none {
+    display: none;
+  }
+}
+
+/* From 768px the Table is a table: its header in mono words over an 8px rule, as
+   the census's other Visual tables draw it, the board and size muted. */
+@media (width >= 768px) {
+  .census-tile-distances .ds-table__cell {
+    padding-inline: 0 var(--space-4);
+  }
+
+  .census-tile-distances .ds-table__cell--header {
+    padding-block: 0 var(--space-2);
+    border-block-end-color: var(--color-border);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-normal);
+  }
+}
