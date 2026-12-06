@@ -73,7 +73,7 @@ describe('summaryOf, each highlight on its own condition', () => {
   });
 
   it('names screenshots past the tile line when no story is missing', () => {
-    // Arrange
+    // Arrange: the sample's components still lack stories, as noStory leaves them
     const far = (key: string): Measurement['gaps'][number] => ({
       id: `tile-mismatch:apps/visual-diff-ui:${key}`,
       workspace: '@gate/visual-diff-ui',
@@ -82,34 +82,37 @@ describe('summaryOf, each highlight on its own condition', () => {
       subject: key,
       title: `${key}: 77.2 % from its tile on 05-screens-visual-diff-ui-1`,
     });
-    const storied: Measurement = {
-      ...base.measurement,
-      workspaces: base.measurement.workspaces.map((ws) =>
-        ws.dimensions.visual.state !== 'measured'
-          ? ws
-          : {
-              ...ws,
-              dimensions: {
-                ...ws.dimensions,
-                visual: {
-                  ...ws.dimensions.visual,
-                  components: {
-                    ...ws.dimensions.visual.components,
-                    storied: ws.dimensions.visual.components.total,
-                  },
-                },
-              },
-            },
-      ),
-      gaps: ['a--one', 'a--two', 'a--three'].map(far),
-    };
 
     // Act
-    const { highlights } = summaryOf(storied, base.history);
+    const { highlights } = summaryOf(
+      withGaps(['a--one', 'a--two', 'a--three'].map(far)),
+      base.history,
+    );
 
     // Assert
     expect(highlights[0]?.text).toBe(
       'Visual is the widest gap: 3 screenshots sit over 50 % from their tiles.',
+    );
+  });
+
+  it('says one screenshot in the singular', () => {
+    // Arrange
+    const one: Measurement['gaps'][number] = {
+      id: 'tile-mismatch:packages/ui:atoms__desktop__dark__atoms-themetoggle--default',
+      workspace: '@gate/ui',
+      dimension: 'visual',
+      kind: 'tile-mismatch',
+      subject: 'atoms__desktop__dark__atoms-themetoggle--default',
+      title:
+        'atoms__desktop__dark__atoms-themetoggle--default: 51 % from its tile on 01-atoms',
+    };
+
+    // Act
+    const { highlights } = summaryOf(withGaps([one]), base.history);
+
+    // Assert
+    expect(highlights[0]?.text).toBe(
+      'Visual is the widest gap: 1 screenshot sits over 50 % from its tile.',
     );
   });
 

@@ -35,8 +35,17 @@ export interface Summary {
   highlights: Highlight[];
 }
 
+/**
+ * Visual's first detail: the workspace with the most components missing a story,
+ * counted from the story-missing gaps, so a component exempt from a story
+ * (`noStory`) is not counted here either.
+ */
 function storyDetail(m: Measurement, map: FeatureMap): string | undefined {
-  const [widest] = [...componentsOf(m)].sort((a, b) => b.unstoried - a.unstoried);
+  const missing = (name: string) =>
+    m.gaps.filter((g) => g.kind === 'story-missing' && g.workspace === name).length;
+  const [widest] = componentsOf(m)
+    .map((c) => ({ ...c, unstoried: missing(c.ws.name) }))
+    .sort((a, b) => b.unstoried - a.unstoried);
   if (widest === undefined || widest.unstoried === 0) return undefined;
   const owner = appsByPath(map)[widest.ws.path] ?? widest.ws.name;
   return `${widest.unstoried} of ${widest.total} ${owner} components have no story`;
