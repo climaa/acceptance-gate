@@ -82,6 +82,7 @@ describe('a category’s page', () => {
 
 describe('a dimension’s page of a category', () => {
   it('titles the page with both', () => {
+    // Act & Assert
     expect(title(page('code', 'apps'))).toBe('Code · apps');
   });
 
@@ -90,7 +91,7 @@ describe('a dimension’s page of a category', () => {
     const drawn = cards(page('visual', 'apps'));
 
     // Assert
-    expect(drawn).toEqual(['Metrics', 'Stories', 'Screen states', 'Notes and caveats']);
+    expect(drawn).toEqual(['Metrics', 'Stories', 'Screen states']);
   });
 
   it('lists the gaps of both, each chip removing one', () => {
@@ -103,7 +104,7 @@ describe('a dimension’s page of a category', () => {
     expect(html).toContain('href="/dimension/code" aria-label="Remove category: apps"');
   });
 
-  it('says in one line that the dimension measures nothing there, above the notes alone', () => {
+  it('says in one line that the dimension measures nothing there, with no card under it', () => {
     // Act
     const html = page('acceptance', 'packages');
 
@@ -111,11 +112,12 @@ describe('a dimension’s page of a category', () => {
     expect(html).toContain(
       'Acceptance measures nothing in this repository&#x27;s packages.',
     );
-    expect(cards(html)).toEqual(['Notes and caveats']);
+    expect(cards(html)).toEqual([]);
     expect(gapCount(html)).toBe('0');
   });
 
   it('says no such line while a card or a gap is left', () => {
+    // Act & Assert
     expect(page('health', 'scripts')).not.toContain('measures nothing');
   });
 });

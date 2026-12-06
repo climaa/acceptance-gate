@@ -21,7 +21,6 @@ import {
   HealthCard,
   HotspotsCard,
   MetricsCard,
-  NotesCard,
   PyramidCard,
   StatesCard,
   StoriesCard,
@@ -142,7 +141,6 @@ export function HomeScreen({
         <CodeCoverageCard data={o.codeCoverage} category={category} />
       )}
       <GapList gaps={o.gaps} filter={filter} />
-      <NotesCard notes={o.notes} rerun={o.rerun} exports={o.exports} />
     </main>
   );
 }

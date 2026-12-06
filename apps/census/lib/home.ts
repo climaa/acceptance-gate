@@ -223,8 +223,8 @@ export function homeView(
       repoName: nameOf(REPOSITORY),
     };
   }
-  const { measurement, history, map, source } = committed;
-  const opts = { map, local: source === 'local' };
+  const { measurement, history, map } = committed;
+  const opts = { map };
   return {
     state: 'measured',
     dimensions: shellDimensions(measurement),

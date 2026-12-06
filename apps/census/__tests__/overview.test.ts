@@ -4,7 +4,6 @@ import { loadingPrompt } from '@/lib/gap-prompt.ts';
 import type { History, Measurement, Workspace } from '@/lib/measurement.ts';
 import {
   complexityTree,
-  gapsMarkdown,
   heat,
   kilo,
   overviewOf,
@@ -18,6 +17,7 @@ const view = overviewOf(measurement, history);
 
 describe('overviewOf the sample: the figures at the top', () => {
   it('rows each dimension at its latest history value, with its 30-day delta', () => {
+    // Act & Assert
     expect(view.coverage.map((r) => [r.name, r.value, r.delta, r.detail])).toEqual([
       ['Code', 31, 7, 'lines covered · 93.7% of files reached by a test'],
       ['Visual', 76, 7, '52 of 64 with story · tile · baseline'],
@@ -27,6 +27,7 @@ describe('overviewOf the sample: the figures at the top', () => {
   });
 
   it('tables the same figures, with the counts measured now', () => {
+    // Act & Assert
     expect(
       view.metrics.map((r) => [
         r.dimension,
@@ -48,6 +49,7 @@ describe('overviewOf the sample: the figures at the top', () => {
   });
 
   it('draws the pyramid base first, with the ratio of its ends', () => {
+    // Act & Assert
     expect(view.pyramid!.bands.map((b) => b.count)).toEqual([3550, 286, 88]);
     expect(view.pyramid!.caption).toBe(
       'Log scale · 40× more vitest cases than scenarios',
@@ -55,6 +57,7 @@ describe('overviewOf the sample: the figures at the top', () => {
   });
 
   it('draws the tests by kind for the Code page: unit, integration, end to end', () => {
+    // Act & Assert
     expect(view.testPyramid).toEqual({
       bands: [
         { dimension: 'code', label: 'Unit · vitest cases', count: 2060 },
@@ -66,6 +69,7 @@ describe('overviewOf the sample: the figures at the top', () => {
   });
 
   it('counts gaps per dimension, Health included at zero', () => {
+    // Act & Assert
     expect(view.gapPills.gaps.map((g) => [g.label, g.count])).toEqual([
       ['code', 9],
       ['visual', 46],
@@ -78,6 +82,7 @@ describe('overviewOf the sample: the figures at the top', () => {
 
 describe('overviewOf the sample: stories and screen states', () => {
   it('lists each workspace missing stories, named from its gaps', () => {
+    // Act & Assert
     expect(view.stories.unstoried).toBe(21);
     expect(view.stories.total).toBe(65);
     expect(
@@ -91,11 +96,15 @@ describe('overviewOf the sample: stories and screen states', () => {
   });
 
   it("links each workspace to its page, and its missing count to that page's gaps", () => {
+    // Act
     const blog = view.stories.workspaces.find((w) => w.name === '@gate/blog')!;
+
+    // Assert
     expect([blog.href, blog.missingHref]).toEqual(['/blog', '/blog#census-gaps-title']);
   });
 
   it('sums the three route states and names the routes without loading', () => {
+    // Act & Assert
     expect(view.states.caption).toBe(
       "Next.js route files across 17 routes in console, blog and manual. error and not-found are inherited from each app's root.",
     );
@@ -120,8 +129,10 @@ describe('overviewOf the sample: stories and screen states', () => {
   });
 
   it("gives each app's row a /sc:implement prompt for that app's routes alone", () => {
+    // Act
     const console_ = view.states.withoutLoading.find((w) => w.app === 'console')!;
 
+    // Assert
     expect(console_.prompt).toBe(loadingPrompt('apps/visual-diff-ui', console_.routes));
     expect(console_.prompt).toMatch(
       /^\/sc:implement add an own loading\.tsx to apps\/visual-diff-ui for \/, /,
@@ -132,6 +143,7 @@ describe('overviewOf the sample: stories and screen states', () => {
 
 describe('statesOf with routes exempt from loading', () => {
   it('lists no exempt route and keeps the pies as measured', () => {
+    // Arrange
     const { measurement, map } = sample();
     const blog = statesOf(measurement, map).withoutLoading.find((w) => w.app === 'blog')!;
     const [exempt, ...rest] = blog.routes;
@@ -139,25 +151,32 @@ describe('statesOf with routes exempt from loading', () => {
 
     const states = statesOf(measurement, exempting);
 
+    // Act
     const row = states.withoutLoading.find((w) => w.app === 'blog')!;
+
+    // Assert
     expect(row.routes).toEqual(rest);
     expect(row.prompt).toBe(loadingPrompt('apps/blog', rest));
     expect(states.pies).toEqual(statesOf(measurement, map).pies);
   });
 
   it('drops the row of an app whose every route without loading is exempt', () => {
+    // Arrange
     const { measurement, map } = sample();
     const blog = statesOf(measurement, map).withoutLoading.find((w) => w.app === 'blog')!;
     const exempting = { ...map, noLoading: { 'apps/blog': [...blog.routes] } };
 
+    // Act
     const states = statesOf(measurement, exempting);
 
+    // Assert
     expect(states.withoutLoading.map((w) => w.app)).not.toContain('blog');
   });
 });
 
 describe('overviewOf the sample: health', () => {
   it('scores the repository with its source and its 30-day delta', () => {
+    // Act & Assert
     expect(view.health).toMatchObject({
       score: 84.7,
       grade: 'B',
@@ -167,6 +186,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it("draws the tile's four panels, in its order", () => {
+    // Act & Assert
     expect(
       view.health!.sparks.map((s) => [
         s.label,
@@ -184,6 +204,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('reads the semantic duplication beside the mild figure, and nowhere else', () => {
+    // Act & Assert
     expect(view.health!.sparks.map((s) => s.aside)).toEqual([
       undefined,
       undefined,
@@ -193,6 +214,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('draws dead files over time from the points that recorded them', () => {
+    // Arrange
     const { measurement, history } = sample();
     const counts = new Map([
       [8, 53],
@@ -207,8 +229,10 @@ describe('overviewOf the sample: health', () => {
       })),
     };
 
+    // Act
     const dead = overviewOf(measurement, recorded).health!.sparks.at(-1);
 
+    // Assert
     expect(dead).toMatchObject({ value: '49', series: [53, 51, 49] });
     expect(dead?.delta).toBeUndefined();
   });
@@ -237,6 +261,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('compares dead files with the point 30 days back when it recorded them', () => {
+    // Arrange
     const { measurement, history } = sample();
     const recorded: History = {
       ...history,
@@ -246,18 +271,22 @@ describe('overviewOf the sample: health', () => {
       })),
     };
 
+    // Act
     const dead = overviewOf(measurement, recorded).health!.sparks.at(-1);
 
+    // Assert
     expect(dead?.delta).toBe(-4);
   });
 
   it('lists dead code and the styling findings', () => {
+    // Act & Assert
     expect(view.dead!.rows.map((d) => d.value)).toEqual(['49', '76', '2', '2', '0']);
     expect(view.styling?.findings.map((f) => f.value)).toEqual(['1', '4', '71', '1']);
     expect(view.styling?.source).toBe('of 100 · fallow 3.36.0');
   });
 
   it('labels what costs styling points, the free ones kept for the note', () => {
+    // Arrange
     const { measurement, history } = sample();
     Object.assign(measurement.health.styling!, {
       penalties: [
@@ -269,8 +298,10 @@ describe('overviewOf the sample: health', () => {
       ],
     });
 
+    // Act
     const styling = overviewOf(measurement, history).styling;
 
+    // Assert
     expect(styling?.penalties).toEqual([
       { name: 'Duplication', points: 1 },
       { name: 'Dead surface', points: 0.3 },
@@ -281,20 +312,26 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('has no styling penalties when the measurement recorded none', () => {
+    // Arrange
     const { measurement, history } = sample();
     delete measurement.health.styling!.penalties;
 
+    // Act
     const styling = overviewOf(measurement, history).styling;
 
+    // Assert
     expect(styling?.penalties).toEqual([]);
   });
 
   it('gives unused files and exports their share of what was measured', () => {
+    // Arrange
     const { measurement, history } = sample();
     Object.assign(measurement.health.dead, { totalFiles: 822, totalExports: 1752 });
 
+    // Act
     const rows = overviewOf(measurement, history).dead!.rows;
 
+    // Assert
     expect(rows.slice(0, 2)).toEqual([
       { name: 'Unused files', detail: '49 of 822', value: '6%', share: 6 },
       { name: 'Unused exports', detail: '76 of 1,752', value: '4.3%', share: 4.3 },
@@ -303,8 +340,10 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('keeps the plain count when the measurement recorded no total', () => {
+    // Act
     const rows = view.dead!.rows;
 
+    // Assert
     expect(rows[0]).toEqual({
       name: 'Unused files',
       detail: 'files nothing imports',
@@ -318,11 +357,14 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('keeps the plain count when there was nothing to take a share of', () => {
+    // Arrange
     const { measurement, history } = sample();
     Object.assign(measurement.health.dead, { files: 0, totalFiles: 0 });
 
+    // Act
     const row = overviewOf(measurement, history).dead!.rows[0];
 
+    // Assert
     expect(row).toEqual({
       name: 'Unused files',
       detail: 'files nothing imports',
@@ -335,15 +377,19 @@ describe('overviewOf the sample: health', () => {
     [false, false],
     [true, true],
   ])('reads boundaries recorded as %s as configured: %s', (recorded, configured) => {
+    // Arrange
     const { measurement, history } = sample();
     Object.assign(measurement.health.dead, { boundaries: recorded });
 
+    // Act
     const { dead } = overviewOf(measurement, history);
 
+    // Assert
     expect(dead?.boundariesConfigured).toBe(configured);
   });
 
   it('marks the hotspots that are refactor targets, and shows the top five targets', () => {
+    // Act & Assert
     expect(view.hotspots.dots.filter((d) => d.hot).map((d) => d.path)).toEqual([
       'board-scale-integrity.mjs',
       'policy.test.mjs',
@@ -359,17 +405,21 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('leaves the action empty when the measurement recorded no recommendation', () => {
+    // Act & Assert
     expect(view.hotspots.targets.map((t) => t.action)).toEqual(['', '', '', '', '']);
   });
 
   it('carries the action of a target whose recommendation was recorded', () => {
+    // Arrange
     const { measurement, history } = sample();
     Object.assign(measurement.health.refactorTargets[1]!, {
       recommendation: 'Remove 5 unused exports to reduce surface area (100% dead)',
     });
 
+    // Act
     const { targets } = overviewOf(measurement, history).hotspots;
 
+    // Assert
     expect(targets.map((t) => t.action)).toEqual([
       '',
       'remove 5 unused exports',
@@ -380,6 +430,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('labels a crowded dot on its left', () => {
+    // Act & Assert
     expect(view.hotspots.dots.filter((d) => d.hot).map((d) => [d.path, d.label])).toEqual(
       [
         ['board-scale-integrity.mjs', 'end'],
@@ -390,8 +441,10 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('folds the hotspots into workspace and folder, top-level files under (root)', () => {
+    // Act
     const tree = view.hotspots.complexity;
 
+    // Assert
     expect(tree.children?.map((c) => [c.label, c.children?.map((f) => f.label)])).toEqual(
       [
         ['scripts/', ['pen', '(root)']],
@@ -409,6 +462,7 @@ describe('overviewOf the sample: health', () => {
   });
 
   it('keeps a hotspot outside every workspace under the repository root', () => {
+    // Act
     const stray: Measurement = {
       ...measurement,
       health: {
@@ -417,6 +471,7 @@ describe('overviewOf the sample: health', () => {
       },
     };
 
+    // Assert
     expect(complexityTree(stray).children).toEqual([
       {
         label: '(root)',
@@ -428,8 +483,10 @@ describe('overviewOf the sample: health', () => {
 
 describe('overviewOf the sample: coverage by workspace and the rest', () => {
   it('sizes measured workspaces by lines and toned by their floor', () => {
+    // Act
     const root = view.codeCoverage;
 
+    // Assert
     expect(root.detail).toBe('15.3k lines · 2 of 11 workspaces measure');
     expect(root.children?.map((c) => [c.label, c.detail])).toEqual([
       ['apps', '12k lines'],
@@ -447,22 +504,9 @@ describe('overviewOf the sample: coverage by workspace and the rest', () => {
     });
   });
 
-  it('carries every gap, the notes, the rerun inputs and the exports', () => {
+  it('carries every gap', () => {
+    // Act & Assert
     expect(view.gaps).toHaveLength(57);
-    expect(view.notes[0]).toMatch(/^CRAP is estimated/);
-    expect(view.notes.slice(1)).toEqual([
-      'A component counts as storied when a story reaches it through its imports and renders it.',
-      'A script its tests run as a process is not an uncovered file: vitest cannot measure its lines.',
-    ]);
-    expect(view.rerun.split('\n')).toEqual([
-      'workflow: pnpm census:measure',
-      'commit: 0514dc9 · measured 20 Nov 2026',
-      'tools: vitest 5.0.5 · fallow 3.36.0 · storybook 10.6.2',
-      'output: apps/census/measurement.json · history.json',
-    ]);
-    expect(view.exports.jsonHref).toMatch(
-      /^https:\/\/github\.com\/climaa\/acceptance-gate\/raw\/0514dc9a[0-9a-f]+\/apps\/census\/measurement\.json$/,
-    );
   });
 });
 
@@ -522,6 +566,7 @@ describe('overviewOf a thin measurement', () => {
   const thinView = overviewOf(thin, oneDay);
 
   it('has no deltas, and a dash for a code value the history lacks', () => {
+    // Act & Assert
     expect(thinView.coverage.every((r) => r.delta === undefined && r.value === 0)).toBe(
       true,
     );
@@ -531,9 +576,9 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('leaves out what was not measured', () => {
+    // Act & Assert
     expect(thinView.pyramid!.caption).toBeUndefined();
     expect(thinView.styling).toBeNull();
-    expect(thinView.notes).toHaveLength(2);
     expect(thinView.health!.source).toBe('of 100');
     expect(thinView.stories.workspaces).toEqual([]);
     expect(thinView.states.caption).toBe('No Next.js route is measured.');
@@ -541,8 +586,10 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('tones a workspace under its floor, and prints one without a floor bare', () => {
+    // Act
     const leaves = thinView.codeCoverage.children?.[0]?.children;
 
+    // Assert
     expect(leaves?.map((l) => [l.detail, l.tone])).toEqual([
       ['98.9% · floor 99.5', 'warning'],
       ['50%', 'success'],
@@ -550,6 +597,7 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('gives a panel no delta when the history is shorter than the window', () => {
+    // Act & Assert
     expect(thinView.health!.sparks.map((s) => s.delta)).toEqual([
       undefined,
       undefined,
@@ -559,6 +607,7 @@ describe('overviewOf a thin measurement', () => {
   });
 
   it('draws no sparklines with no history', () => {
+    // Act & Assert
     expect(overviewOf(thin, { schema: 1, points: [] }).health!.sparks).toEqual([]);
   });
 
@@ -596,32 +645,23 @@ describe('overviewOf a thin measurement', () => {
 
 describe('the small formatters', () => {
   it('signs a number with a true minus', () => {
+    // Act & Assert
     expect([signed(7), signed(-3), signed(0)]).toEqual(['+7', '−3', '0']);
   });
 
   it('prints thousands as k', () => {
+    // Act & Assert
     expect([kilo(999), kilo(15290), kilo(12000)]).toEqual(['999', '15.3k', '12k']);
   });
 
   it('steps complexity density into four heats', () => {
+    // Act & Assert
     expect([heat(0.01), heat(0.05), heat(0.1), heat(0.2)]).toEqual([
       'heat-1',
       'heat-2',
       'heat-3',
       'heat-4',
     ]);
-  });
-
-  it('writes the gaps as a checklist, one section per dimension with any', () => {
-    const md = gapsMarkdown(measurement);
-
-    expect(
-      md.startsWith(
-        '# Census · climaa/acceptance-gate · 0514dc9 · 20 Nov 2026\n\n## Code (9)\n\n- [ ] @gate/links: measure coverage',
-      ),
-    ).toBe(true);
-    expect(md).toContain('## Acceptance (2)');
-    expect(md).not.toContain('## Health');
   });
 });
 

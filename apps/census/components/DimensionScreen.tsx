@@ -1,7 +1,6 @@
 import { Text } from '@gate/ui';
 import {
   DIMENSION_SUBTITLE,
-  narrowMarkdown,
   narrowOverview,
   ownSections,
   type OwnSection,
@@ -28,7 +27,6 @@ import {
   HealthCard,
   HotspotsCard,
   MetricsCard,
-  NotesCard,
   PyramidCard,
   StatesCard,
   StoriesCard,
@@ -131,14 +129,6 @@ export function DimensionScreen({
         <CodeCoverageCard data={o.codeCoverage} category={category} />
       )}
       <GapList gaps={o.gaps} filter={filter} />
-      <NotesCard
-        notes={o.notes}
-        rerun={o.rerun}
-        exports={{
-          ...o.exports,
-          markdown: narrowMarkdown(o.exports.markdown, dimension),
-        }}
-      />
     </main>
   );
 }

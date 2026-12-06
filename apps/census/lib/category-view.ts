@@ -179,19 +179,14 @@ function coverageFigure(figure: Overview['codeCoverage'], category: Category) {
 }
 
 /** `# Census · repo · commit · date` → the same, naming the category the list is kept to. */
-function markdownOf(markdown: string, category: Category): string {
-  const [head, ...rest] = markdown.split('\n');
-  return [`${head} · ${category}`, ...rest].join('\n');
-}
-
 /** The home's overview for one category; `opts` as `overviewOf` takes them. */
 export function categoryOverview(
   m: Measurement,
   category: Category,
-  { map = FEATURE_MAP, local = false }: { map?: FeatureMap; local?: boolean } = {},
+  { map = FEATURE_MAP }: { map?: FeatureMap } = {},
 ): Overview {
   const narrowed = narrowMeasurement(m, category);
-  const overview = overviewOf(narrowed, NO_HISTORY, { map, local });
+  const overview = overviewOf(narrowed, NO_HISTORY, { map });
   return {
     ...overview,
     summary: {
@@ -211,9 +206,5 @@ export function categoryOverview(
       complexity: { ...overview.hotspots.complexity, label: category },
     },
     codeCoverage: coverageFigure(overview.codeCoverage, category),
-    exports: {
-      ...overview.exports,
-      markdown: markdownOf(overview.exports.markdown, category),
-    },
   };
 }

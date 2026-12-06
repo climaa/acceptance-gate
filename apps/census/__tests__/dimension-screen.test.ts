@@ -43,7 +43,7 @@ describe('a dimension’s page', () => {
   ] as const)('draws for %s only its own cards', (dimension, expected) => {
     // Act
     const drawn = cards(screen(dimension)).filter(
-      (title) => title !== undefined && !['Gaps', 'Notes and caveats'].includes(title),
+      (title) => title !== undefined && title !== 'Gaps',
     );
 
     // Assert

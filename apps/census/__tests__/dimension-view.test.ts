@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  DIMENSION_SUBTITLE,
-  narrowMarkdown,
-  narrowOverview,
-  ownSections,
-} from '@/lib/dimension-view.ts';
+import { DIMENSION_SUBTITLE, narrowOverview, ownSections } from '@/lib/dimension-view.ts';
 import { DIMENSIONS } from '@/lib/measurement.ts';
 import { overviewOf } from '@/lib/overview.ts';
 import { sample } from './sample';
@@ -106,45 +101,9 @@ describe('narrowOverview', () => {
 
 describe('DIMENSION_SUBTITLE', () => {
   it('names its own dimension’s gaps on every page', () => {
+    // Act & Assert
     expect(
       DIMENSIONS.map((d) => DIMENSION_SUBTITLE[d].toLowerCase().includes(`${d} gap`)),
     ).toEqual([true, true, true, true]);
-  });
-});
-
-describe('narrowMarkdown', () => {
-  const HEAD = '# Census · climaa/acceptance-gate · 0514dc9 · 20 Nov 2026';
-  const markdown =
-    [HEAD, '## Code (2)\n\n- [ ] one\n- [ ] two', '## Visual (1)\n\n- [ ] three'].join(
-      '\n\n',
-    ) + '\n';
-
-  it('keeps the title and the dimension’s own section', () => {
-    expect(narrowMarkdown(markdown, 'visual')).toBe(
-      `${HEAD}\n\n## Visual (1)\n\n- [ ] three\n`,
-    );
-  });
-
-  it('keeps every line of a section with several gaps', () => {
-    expect(narrowMarkdown(markdown, 'code')).toBe(
-      `${HEAD}\n\n## Code (2)\n\n- [ ] one\n- [ ] two\n`,
-    );
-  });
-
-  it('is the title alone for a dimension with no gaps', () => {
-    expect(narrowMarkdown(markdown, 'health')).toBe(`${HEAD}\n`);
-  });
-
-  it('narrows the sample’s own checklist to as many lines as the dimension has gaps', () => {
-    // Arrange
-    const whole = overview();
-    const code = whole.gaps.filter((gap) => gap.dimension === 'code').length;
-
-    // Act
-    const narrowed = narrowMarkdown(whole.exports.markdown, 'code');
-
-    // Assert
-    expect(narrowed.match(/^- \[ \] /gm)).toHaveLength(code);
-    expect(narrowed).not.toContain('## Visual');
   });
 });
