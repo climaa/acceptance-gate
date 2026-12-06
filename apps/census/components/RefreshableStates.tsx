@@ -8,6 +8,9 @@ import type { RouteStatesResponse } from '@/lib/route-refresh.ts';
 import { RouteRows } from './RouteRows';
 import { SectionCard } from './SectionCard';
 
+/** The App Router's card title: the card every Next.js repository has. */
+export const NEXT_STATES_TITLE = 'Screen states · Next.js';
+
 type States = Overview['states'];
 
 /* A circular arrow in CopyPrompt's box: 24 units, `currentColor`, stroke 2.25. */
@@ -75,7 +78,7 @@ export function RefreshableStates({ data }: { data: States }) {
   };
 
   return (
-    <SectionCard title="Screen states" description={states.caption}>
+    <SectionCard title={NEXT_STATES_TITLE} mark="next" description={states.caption}>
       <StatePies states={states.pies} />
       <div className="census-routes">
         <div className="census-routes__head">

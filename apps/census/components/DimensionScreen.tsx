@@ -13,6 +13,7 @@ import {
   nothingMeasured,
 } from '@/lib/category-view.ts';
 import { filterGaps, type HomeFilter } from '@/lib/filter.ts';
+import { showsNextStates } from '@/lib/framework-states.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { Category, Dimension } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
@@ -28,6 +29,7 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
+  FrameworkStatesCard,
   StatesCard,
   StoriesCard,
 } from './HomeSections';
@@ -125,10 +127,14 @@ export function DimensionScreen({
         <Pair.Start when={shown('stories')}>
           <StoriesCard data={o.stories} />
         </Pair.Start>
-        <Pair.End when={shown('states')}>
+        <Pair.End when={shown('states') && showsNextStates(o.states, o.frameworkStates)}>
           <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
+      {shown('states') &&
+        o.frameworkStates.map((card) => (
+          <FrameworkStatesCard key={card.framework} data={card} />
+        ))}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}
       <HealthPair

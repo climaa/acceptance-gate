@@ -374,6 +374,20 @@
   gap: var(--space-1);
 }
 
+/* The framework's watermark keeps its own column at the head's right, so the
+   caption wraps beside it and never runs under it. Smaller on a phone's card. */
+.census-card__mark {
+  inline-size: var(--space-10);
+  block-size: var(--space-10);
+}
+
+@media (width >= 768px) {
+  .census-card__mark {
+    inline-size: var(--space-12);
+    block-size: var(--space-12);
+  }
+}
+
 /* The card title is Text's `label` role (mono, xs) set as the board's caps
    heading: bold, tracked, uppercase, tight. The in-card subheadings share it. */
 .census-card__title,

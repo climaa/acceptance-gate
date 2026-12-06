@@ -8,6 +8,7 @@ import type { IcicleNode, IcicleTone } from '@gate/ui';
 
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
+import { type FrameworkStatesView, frameworkStatesOf } from './framework-states.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
   appShare,
@@ -123,6 +124,8 @@ export interface Overview {
     heading: string;
     withoutLoading: { app: string; path: string; routes: string[]; prompt: string }[];
   };
+  /** The Screen states cards of the other frameworks (Pages Router, Expo Router, SPA). */
+  frameworkStates: FrameworkStatesView[];
   trend: TrendSeries[];
   /** `null` on a category's page, as `dead` and `styling` are: fallow scores the repository. */
   health: {
@@ -737,6 +740,7 @@ export function overviewOf(
     gapPills: gapPillsOf(m),
     stories: storiesOf(m),
     states: statesOf(m, map),
+    frameworkStates: frameworkStatesOf(m, map),
     trend: trendSeries(history),
     health: healthOf(m, history),
     dead: { rows: deadRows(m), boundariesConfigured: m.health.dead.boundaries === true },

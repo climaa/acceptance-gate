@@ -54,6 +54,7 @@
 @import './atoms/SegmentedControl/SegmentedControl.css';
 @import './atoms/IconButton/IconButton.css';
 @import './atoms/Spinner/Spinner.css';
+@import './atoms/FrameworkMark/FrameworkMark.css';
 @import './molecules/Pagination/Pagination.css';
 @import './atoms/Meter/Meter.css';
 @import './atoms/Pair/Pair.css';

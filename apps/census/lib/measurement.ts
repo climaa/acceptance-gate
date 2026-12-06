@@ -158,6 +158,9 @@ const tileDistance = z.object({
   sizeDelta: z.string().min(1).optional(),
 });
 
+/** A router's route counts where it has no loading file. */
+const errorRoutes = z.object({ total: count, error: stateCount, notFound: stateCount });
+
 const visualValue = z.discriminatedUnion('state', [
   z.object({
     dimension: z.literal('visual'),
@@ -177,6 +180,12 @@ const visualValue = z.discriminatedUnion('state', [
         notFound: stateCount,
       })
       .optional(),
+    /** A Pages Router app's routes: no loading file, error and not-found from the root. */
+    pagesRoutes: errorRoutes.optional(),
+    /** An Expo Router app's screens: no loading file. */
+    expoRoutes: errorRoutes.optional(),
+    /** A single-page app, by its build: screens declared in code, so no route is read. */
+    spa: z.enum(['vite', 'cra']).optional(),
     inventory: z.array(inventoryItem).optional(),
     boards: z.array(boardRow).optional(),
     /** Every baselined variant of the workspace's stories with a tile, farthest first. */

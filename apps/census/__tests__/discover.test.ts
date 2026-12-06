@@ -642,6 +642,7 @@ describe('monorepoOf', () => {
 describe('frameworkOf', () => {
   it.each([
     [{ next: '15', express: '4' }, 'next'],
+    [{ expo: '58', 'expo-router': '58', vite: '7' }, 'expo'],
     [{ '@remix-run/react': '2', vite: '5' }, 'remix'],
     [{ 'react-scripts': '5' }, 'cra'],
     [{ vite: '5' }, 'vite'],

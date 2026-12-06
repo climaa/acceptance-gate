@@ -74,13 +74,15 @@ export const codeCoverageWords = (category: Category | null) =>
 export type CategorySection =
   'coverage' | 'metrics' | 'stories' | 'states' | 'trend' | 'hotspots' | 'codeCoverage';
 
-type Sections = Pick<Overview, CategorySection>;
+type Sections = Pick<Overview, CategorySection | 'frameworkStates'>;
 
 const EMPTY: Record<CategorySection, (o: Sections) => boolean> = {
   coverage: (o) => o.coverage.length === 0,
   metrics: (o) => o.metrics.length === 0,
   stories: (o) => o.stories.total === 0,
-  states: (o) => o.states.pies.every((p) => p.own + p.inherited + p.none === 0),
+  states: (o) =>
+    o.states.pies.every((p) => p.own + p.inherited + p.none === 0) &&
+    o.frameworkStates.length === 0,
   trend: (o) => o.trend.length === 0,
   hotspots: (o) => o.hotspots.dots.length === 0,
   codeCoverage: (o) => (o.codeCoverage.children ?? []).length === 0,
