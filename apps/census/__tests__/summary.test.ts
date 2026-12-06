@@ -9,12 +9,14 @@ describe('summaryOf the sample', () => {
   const summary = summaryOf(measurement, history);
 
   it('dates the measurement and names its commit', () => {
+    // Act & Assert
     expect(summary.caption).toBe(
       'What changed and what to file first · measured 20 Nov 2026 at 0514dc9.',
     );
   });
 
   it('says what to file first, what moved and what health costs', () => {
+    // Act & Assert
     expect(summary.highlights).toEqual([
       {
         tone: 'alert',
@@ -52,8 +54,10 @@ describe('summaryOf, each highlight on its own condition', () => {
   };
 
   it('has no alert when nothing is a gap', () => {
+    // Act
     const { highlights } = summaryOf(withGaps([]), base.history);
 
+    // Assert
     expect(highlights.map((h) => h.tone)).not.toContain('alert');
   });
 
@@ -68,9 +72,52 @@ describe('summaryOf, each highlight on its own condition', () => {
     expect(highlights[0]?.text).toBe('Code is the widest gap: 9 of the 9 gaps.');
   });
 
+  it('names screenshots past the tile line when no story is missing', () => {
+    // Arrange
+    const far = (key: string): Measurement['gaps'][number] => ({
+      id: `tile-mismatch:apps/visual-diff-ui:${key}`,
+      workspace: '@gate/visual-diff-ui',
+      dimension: 'visual',
+      kind: 'tile-mismatch',
+      subject: key,
+      title: `${key}: 77.2 % from its tile on 05-screens-visual-diff-ui-1`,
+    });
+    const storied: Measurement = {
+      ...base.measurement,
+      workspaces: base.measurement.workspaces.map((ws) =>
+        ws.dimensions.visual.state !== 'measured'
+          ? ws
+          : {
+              ...ws,
+              dimensions: {
+                ...ws.dimensions,
+                visual: {
+                  ...ws.dimensions.visual,
+                  components: {
+                    ...ws.dimensions.visual.components,
+                    storied: ws.dimensions.visual.components.total,
+                  },
+                },
+              },
+            },
+      ),
+      gaps: ['a--one', 'a--two', 'a--three'].map(far),
+    };
+
+    // Act
+    const { highlights } = summaryOf(storied, base.history);
+
+    // Assert
+    expect(highlights[0]?.text).toBe(
+      'Visual is the widest gap: 3 screenshots sit over 50 % from their tiles.',
+    );
+  });
+
   it('says no dimension rose when every line is flat', () => {
+    // Act
     const { highlights } = summaryOf(base.measurement, flat);
 
+    // Assert
     expect(highlights.map((h) => h.tone)).toEqual(['alert', 'code', 'health']);
   });
 

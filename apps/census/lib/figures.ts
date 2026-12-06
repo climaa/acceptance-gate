@@ -44,6 +44,13 @@ const visualOf = (m: Measurement) =>
       : [],
   );
 
+/**
+ * Screenshots past the tile-distance line: the tile-mismatch gaps. The share
+ * above counts a tile that exists; this counts one the screenshot no longer draws.
+ */
+export const farFromTile = (m: Measurement): number =>
+  m.gaps.filter((g) => g.kind === 'tile-mismatch').length;
+
 /** Stories with a tile and a baseline, of every story: components' and screens'. */
 export function storyShare(m: Measurement): Share {
   const parts = visualOf(m).flatMap(({ visual }) => [

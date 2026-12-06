@@ -26,6 +26,27 @@ describe('overviewOf the sample: the figures at the top', () => {
     ]);
   });
 
+  it('counts the screenshots far from their tile beside the stories that have one', () => {
+    // Arrange
+    const far = (key: string): Measurement['gaps'][number] => ({
+      id: `tile-mismatch:apps/visual-diff-ui:${key}`,
+      workspace: '@gate/visual-diff-ui',
+      dimension: 'visual',
+      kind: 'tile-mismatch',
+      subject: key,
+      title: `${key}: 77.2 % from its tile on 05-screens-visual-diff-ui-1`,
+    });
+    const gaps = [...measurement.gaps, far('a--one'), far('a--two')];
+
+    // Act
+    const { coverage } = overviewOf({ ...measurement, gaps }, history);
+
+    // Assert
+    expect(coverage.find((r) => r.name === 'Visual')?.detail).toBe(
+      '52 of 64 with story · tile · baseline · 2 far from their tile',
+    );
+  });
+
   it('tables the same figures, with the counts measured now', () => {
     // Act & Assert
     expect(
