@@ -1,0 +1,107 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { Pair } from './Pair';
+
+// `globals` is off in vitest.config.ts, so Testing Library registers no automatic
+// cleanup.
+afterEach(cleanup);
+
+describe('Pair', () => {
+  it('wraps both slots once, Start before End', () => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.Start>
+          <p>start</p>
+        </Pair.Start>
+        <Pair.End>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    const pair = container.firstElementChild;
+    expect(pair?.className).toBe('ds-pair');
+    expect([...(pair?.children ?? [])].map((c) => c.textContent)).toEqual([
+      'start',
+      'end',
+    ]);
+  });
+
+  it('passes a className through beside its own', () => {
+    // Arrange
+    const ui = (
+      <Pair className="census-pair">
+        <Pair.Start>a</Pair.Start>
+        <Pair.End>b</Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.firstElementChild?.className).toBe('ds-pair census-pair');
+  });
+
+  it.each([
+    ['null', null],
+    ['false', false],
+  ])('renders Start alone, unwrapped, when End holds %s', (_, empty) => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.Start>
+          <p>start</p>
+        </Pair.Start>
+        <Pair.End>{empty}</Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.querySelector('.ds-pair')).toBeNull();
+    expect(container.firstElementChild?.textContent).toBe('start');
+  });
+
+  it('renders End alone, unwrapped, when Start is left out', () => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.End>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.querySelector('.ds-pair')).toBeNull();
+    expect(screen.getByText('end').tagName).toBe('P');
+  });
+
+  it('renders nothing when both slots are empty', () => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.Start>{false}</Pair.Start>
+        <Pair.End>{null}</Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.innerHTML).toBe('');
+  });
+});

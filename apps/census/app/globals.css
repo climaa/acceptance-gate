@@ -448,20 +448,10 @@
   align-items: start;
 }
 
-/* Narrower than the desktop tile the pair is no box: dead code and styling
-   health stack in the column like every other card. */
-.census-pair {
-  display: contents;
-}
-
+/* `.census-pair` is census's name for @gate/ui's Pair (`.ds-pair`), which sets two
+   cards side by side from 1280px and leaves them in the column below it. What
+   follows is only what half a card changes inside the cards it holds. */
 @media (width >= 1280px) {
-  /* The desktop tile sets them side by side, halves of the row, one height. */
-  .census-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
   /* Half a card cannot hold the name, a meter and the figure on one line: the
      meter takes a row of its own, 8px under them, as on a phone. */
   .census-pair .census-count:has(> .census-count__meter) {
@@ -478,6 +468,114 @@
   .census-pair .census-split {
     grid-template-columns: 1fr;
     gap: var(--space-5);
+  }
+
+  /* Beside the sidebar, half a card holds about 445px of content, too little for
+     the full-width layouts: every card a pair holds takes its phone layout, as
+     the x-census-pages tile draws it. Each rule restates one under
+     (width < 768px) below, scoped to the pair. Table's row-card mode only exists
+     under 768px, so the metrics take the phone's columns and none of its undoing. */
+  .census-pair .census-coverage .ds-coverage-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .census-pair .census-coverage .ds-coverage-list__name {
+    display: contents;
+  }
+
+  .census-pair .census-coverage .ds-coverage-list__dimension {
+    grid-area: 1 / 1;
+  }
+
+  .census-pair .census-coverage .ds-coverage-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .census-pair .census-coverage .ds-coverage-list__detail {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .census-pair .census-coverage .ds-coverage-list__row > .ds-meter {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  /* Three columns, dimension, metric and value, as on the phone tile: the
+     last three are left to a full-width card. */
+  .census-pair .census-metrics .ds-table__cell:nth-child(n + 4) {
+    display: none;
+  }
+
+  .census-pair .census-metrics .ds-table__cell {
+    padding-inline: 0 var(--space-3);
+    white-space: normal;
+  }
+
+  .census-pair .census-metrics th:nth-child(1) {
+    width: calc(var(--space-16) + var(--space-10) + var(--space-1));
+  }
+
+  .census-pair .census-metrics th:nth-child(2) {
+    width: auto;
+  }
+
+  .census-pair .census-metrics th:nth-child(3) {
+    width: calc(var(--space-16) + var(--space-2));
+  }
+
+  .census-pair .census-metrics .ds-table__cell:nth-child(3) {
+    padding-inline-end: 0;
+  }
+
+  .census-pair .census-card .ds-stories-list__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .census-pair .census-card .ds-stories-list__name {
+    grid-area: 1 / 1;
+  }
+
+  .census-pair .census-card .ds-stories-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .census-pair .census-card .ds-stories-list__meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .census-pair .census-card .ds-state-pies {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .census-pair .census-card .ds-state-pies__legend {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    block-size: auto;
+  }
+
+  .census-pair .census-card .ds-state-pies__word {
+    inline-size: auto;
+    font-weight: var(--weight-normal);
+  }
+
+  .census-pair .census-card .ds-state-pies__meaning {
+    display: none;
+  }
+
+  .census-pair .census-card .ds-state-pies__state {
+    flex: 1 1 0;
+    min-width: 0;
+    inline-size: auto;
+  }
+
+  .census-pair .census-card .ds-state-pies__pie {
+    inline-size: 100%;
+    max-inline-size: calc(var(--space-16) * 2);
+    block-size: auto;
+    aspect-ratio: 1;
   }
 }
 

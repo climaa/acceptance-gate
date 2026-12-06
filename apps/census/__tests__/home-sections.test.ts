@@ -77,7 +77,7 @@ describe('the dead code and styling health pair', () => {
 
     // Assert
     expect(html.match(/census-pair/g)).toHaveLength(1);
-    expect(html.startsWith('<div class="census-pair">')).toBe(true);
+    expect(html.startsWith('<div class="ds-pair census-pair">')).toBe(true);
     expect(html.indexOf('Dead code')).toBeLessThan(html.indexOf('Styling health'));
   });
 
@@ -86,7 +86,7 @@ describe('the dead code and styling health pair', () => {
     const html = pair(DEAD, null);
 
     // Assert
-    expect(html).not.toContain('census-pair');
+    expect(html).not.toContain('ds-pair');
     expect(html).toContain('Dead code');
     expect(html).not.toContain('Styling health');
   });
