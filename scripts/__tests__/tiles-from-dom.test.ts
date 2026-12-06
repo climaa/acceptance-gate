@@ -533,26 +533,40 @@ const glyph = (s: string, x: number, y: number) => ({
   c: [10, 20, 30, 1],
 });
 
+type Sibling = { data: string; tagName?: string; id?: string; className?: string };
+const textElement = (data: string, style: Style, extra: Partial<Sibling> = {}) => ({
+  tagName: 'DIV',
+  id: '',
+  className: '',
+  ...extra,
+  style: { ...TEXT_STYLE, ...style },
+  parentElement: null,
+  childNodes: [{ nodeType: 3, data }],
+  querySelectorAll: () => [],
+  contains: () => false,
+  getBoundingClientRect: () => ({
+    left: 10,
+    top: 20,
+    width: 100,
+    height: 50,
+    right: 110,
+    bottom: 70,
+  }),
+});
+
+/** `siblings` stand beside the root in `document.body`, as a portal does. */
 function extractText(
   data: string,
   at: (i: number) => CharRect | null = inRow,
   style: Style = {},
+  siblings?: Sibling[],
 ) {
-  const node = { nodeType: 3, data };
-  const root = {
-    tagName: 'DIV',
-    style: { ...TEXT_STYLE, ...style },
-    parentElement: null,
-    childNodes: [node],
-    querySelectorAll: () => [],
-    getBoundingClientRect: () => ({
-      left: 10,
-      top: 20,
-      width: 100,
-      height: 50,
-      right: 110,
-      bottom: 70,
-    }),
+  const root = textElement(data, style);
+  const body = siblings && {
+    children: [
+      root,
+      ...siblings.map(({ data: d, ...extra }) => textElement(d, {}, extra)),
+    ],
   };
   let index = 0;
   vi.stubGlobal('SVGElement', FakeSvgElement);
@@ -562,6 +576,7 @@ function extractText(
     documentElement: {},
     head: { append: () => {} },
     querySelector: () => root,
+    body,
     createElement: () => ({
       getContext: () => ({ measureText: () => ({ fontBoundingBoxAscent: 8 }) }),
     }),
@@ -665,5 +680,38 @@ describe('extractPage on text', () => {
 
     // Assert
     expect(ops).toEqual([]);
+  });
+});
+
+describe('extractPage beyond the capture target', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('draws what a portal paints into the body after the target, so a modal lands on top', () => {
+    // Arrange: a dialog portalled beside the root, Storybook's own sibling and a script.
+    const siblings: Sibling[] = [
+      { data: 'Over', className: 'ds-dialog' },
+      { data: 'Docs', id: 'storybook-docs' },
+      { data: 'Wrap', className: 'sb-wrapper' },
+      { data: 'code', tagName: 'SCRIPT' },
+    ];
+
+    // Act
+    const ops = extractText('Page', inRow, {}, siblings);
+
+    // Assert
+    expect(ops).toEqual([glyph('Page', 0, 8), glyph('Over', 0, 8)]);
+  });
+
+  it('reads a colour color-mix() computed, its 0–1 channels scaled to 0–255', () => {
+    // Arrange
+    const style = { color: 'color(srgb 0.5 0 1 / 0.87)' };
+
+    // Act
+    const ops = extractText('Hi', inRow, style);
+
+    // Assert
+    expect(ops).toEqual([{ ...glyph('Hi', 0, 8), c: [128, 0, 255, 0.87] }]);
   });
 });

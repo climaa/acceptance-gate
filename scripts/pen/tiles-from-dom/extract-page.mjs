@@ -19,31 +19,49 @@
 export function extractPage({ fullPage, target }) {
   const ops = [];
   const root = document.querySelector(target) || document.body;
+  // A modal renders through a portal into `document.body`, outside the capture
+  // target, yet the screenshot shows it over the page: each element body holds
+  // beside the target is walked after it, so it paints on top as it does on screen.
+  // Storybook's own siblings (`#storybook-*`, `.sb-*`) and non-painting tags are not.
+  const portals =
+    !document.body || root === document.body
+      ? []
+      : [...document.body.children].filter(
+          (el) =>
+            el !== root &&
+            !el.contains(root) &&
+            !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) &&
+            !/^storybook-/.test(el.id) &&
+            !/(^|\s)sb-/.test(el.className),
+        );
+  const layers = [root, ...portals];
   const hide = document.createElement('style');
   hide.textContent =
     '[data-pz-before]::before,[data-pz-after]::after{content:none!important}';
   const swaps = [];
-  root.querySelectorAll('*').forEach((el) => {
-    if (el instanceof SVGElement) return;
-    for (const p of ['before', 'after']) {
-      const s = getComputedStyle(el, `::${p}`);
-      if (
-        !s.content ||
-        s.content === 'none' ||
-        s.content === 'normal' ||
-        s.display === 'none'
-      )
-        continue;
-      const span = document.createElement('span');
-      for (const prop of s) span.style.setProperty(prop, s.getPropertyValue(prop));
-      const lit = s.content.match(/^"(.*)"$/);
-      if (lit)
-        span.textContent = lit[1].replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) =>
-          String.fromCodePoint(parseInt(h, 16)),
-        );
-      swaps.push([el, p, span]);
-    }
-  });
+  layers
+    .flatMap((layer) => [...layer.querySelectorAll('*')])
+    .forEach((el) => {
+      if (el instanceof SVGElement) return;
+      for (const p of ['before', 'after']) {
+        const s = getComputedStyle(el, `::${p}`);
+        if (
+          !s.content ||
+          s.content === 'none' ||
+          s.content === 'normal' ||
+          s.display === 'none'
+        )
+          continue;
+        const span = document.createElement('span');
+        for (const prop of s) span.style.setProperty(prop, s.getPropertyValue(prop));
+        const lit = s.content.match(/^"(.*)"$/);
+        if (lit)
+          span.textContent = lit[1].replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) =>
+            String.fromCodePoint(parseInt(h, 16)),
+          );
+        swaps.push([el, p, span]);
+      }
+    });
   for (const [el, p, span] of swaps) {
     el.setAttribute(`data-pz-${p}`, '');
     if (p === 'before') el.prepend(span);
@@ -52,14 +70,18 @@ export function extractPage({ fullPage, target }) {
   document.head.append(hide);
   const parseColor = (s) => {
     if (!s || s === 'transparent') return null;
-    const m = s.match(/rgba?\(([^)]+)\)/);
+    // `color-mix()` computes to `color(srgb r g b / a)`, its channels 0–1.
+    const m = s.match(/rgba?\(([^)]+)\)/) || s.match(/color\(srgb ([^)]+)\)/);
     if (!m) return null;
     const p = m[1]
       .split(/[ ,/]+/)
       .filter(Boolean)
       .map(Number);
+    const k = m[0].startsWith('color') ? 255 : 1;
     const a = p.length > 3 ? p[3] : 1;
-    return a > 0.001 ? [p[0], p[1], p[2], a] : null;
+    return a > 0.001
+      ? [p[0] * k, p[1] * k, p[2] * k, a].map((v, i) => (i < 3 ? Math.round(v) : v))
+      : null;
   };
   const ascentCache = new Map();
   const cv = document.createElement('canvas').getContext('2d');
@@ -585,7 +607,7 @@ export function extractPage({ fullPage, target }) {
       } else if (ch.nodeType === 1) walk(ch);
     }
   };
-  walk(root);
+  layers.forEach(walk);
   const size = fullPage
     ? [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
     : [rootBox.width, rootBox.height];
