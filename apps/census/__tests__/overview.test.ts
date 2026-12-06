@@ -71,12 +71,9 @@ describe('overviewOf the sample: the figures at the top', () => {
     ]);
   });
 
-  it('draws the pyramid base first, with the ratio of its ends', () => {
+  it('draws no pyramid of dimensions: its bands would count three units', () => {
     // Act & Assert
-    expect(view.pyramid!.bands.map((b) => b.count)).toEqual([3550, 286, 88]);
-    expect(view.pyramid!.caption).toBe(
-      'Log scale · 40× more vitest cases than scenarios',
-    );
+    expect(view).not.toHaveProperty('pyramid');
   });
 
   it('draws the tests by kind for the Code page: unit, integration, end to end', () => {
@@ -599,7 +596,6 @@ describe('overviewOf a thin measurement', () => {
 
   it('leaves out what was not measured', () => {
     // Act & Assert
-    expect(thinView.pyramid!.caption).toBeUndefined();
     expect(thinView.styling).toBeNull();
     expect(thinView.health!.source).toBe('of 100');
     expect(thinView.stories.workspaces).toEqual([]);

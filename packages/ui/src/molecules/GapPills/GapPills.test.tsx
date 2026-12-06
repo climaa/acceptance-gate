@@ -85,11 +85,16 @@ describe('gapPillLayout', () => {
   it('places the gridlines from the baseline up to the top of the plot', () => {
     // Assert (laid out once, above)
     expect(layout.ticks).toEqual([
-      { value: 0, y: 176 },
-      { value: 4, y: 176 - 160 / 3 },
-      { value: 8, y: 176 - 320 / 3 },
-      { value: 12, y: 16 },
+      { value: 0, y: 176, share: 0 },
+      { value: 4, y: 176 - 160 / 3, share: 1 / 3 },
+      { value: 8, y: 176 - 320 / 3, share: 2 / 3 },
+      { value: 12, y: 16, share: 1 },
     ]);
+  });
+
+  it('gives each pill its count as a share of the axis, for any plot height', () => {
+    // Assert (laid out once, above)
+    expect(layout.pills.map((pill) => pill.share)).toEqual([1, 0.75, 1 / 6, 0]);
   });
 });
 
@@ -125,6 +130,19 @@ describe('GapPills', () => {
       'ds-gap-pills__pill--chart-3',
       'ds-gap-pills__pill--chart-4',
     ]);
+  });
+
+  it('hands each pill and gridline its share for the CSS to scale', () => {
+    // Arrange & Act
+    const { container } = render(<GapPills gaps={[...GAPS]} />);
+
+    // Assert
+    const shareOf = (selector: string) =>
+      [...container.querySelectorAll<HTMLElement>(selector)].map((el) =>
+        el.style.getPropertyValue('--share'),
+      );
+    expect(shareOf('.ds-gap-pills__pill')).toEqual(['1', '0.75', `${1 / 6}`, '0']);
+    expect(shareOf('.ds-gap-pills__grid')).toEqual(['0', `${1 / 3}`, `${2 / 3}`, '1']);
   });
 
   it('marks only the active dimension’s band, centred on its pill', () => {

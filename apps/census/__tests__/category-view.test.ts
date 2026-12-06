@@ -135,7 +135,6 @@ describe('categoryOverview', () => {
 
     // Assert
     expect(overview).toMatchObject({
-      pyramid: null,
       testPyramid: null,
       trend: [],
       health: null,

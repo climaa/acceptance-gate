@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import type { CSSProperties } from 'react';
 import type { MeterHue } from '../../atoms/Meter/Meter';
 import { dimensionHue, type CoverageDimension } from '../CoverageList/CoverageList';
 
@@ -37,13 +38,19 @@ const STEPS = 3;
 export interface GapPill {
   /** The column's centre. */
   x: number;
+  /** Where the pill starts and how tall it is, on the board's 200px plot. */
   y: number;
   height: number;
+  /** The count as a share of the axis, 0–1: what the CSS scales to any plot height. */
+  share: number;
 }
 
 export interface GapTick {
   value: number;
+  /** The gridline's place on the board's 200px plot. */
   y: number;
+  /** The value as a share of the axis, 0–1. */
+  share: number;
 }
 
 export function sortByCount<T extends { count: number }>(gaps: T[]): T[] {
@@ -68,15 +75,23 @@ export function gapPillLayout(counts: number[]) {
   const toY = (value: number) => PLOT.base - (span * value) / max;
 
   return {
-    ticks: ticks.map((value): GapTick => ({ value, y: toY(value) })),
+    ticks: ticks.map((value): GapTick => ({ value, y: toY(value), share: value / max })),
     pills: counts.map((count, i): GapPill => {
       const height = Math.max(PILL_WIDTH, (span * count) / max);
-      return { x: PLOT.left + column * (i + 0.5), y: PLOT.base - height, height };
+      return {
+        x: PLOT.left + column * (i + 0.5),
+        y: PLOT.base - height,
+        height,
+        share: count / max,
+      };
     }),
   };
 }
 
 const px = (n: number) => `${n}px`;
+
+/** A mark's share of the axis, for the CSS to place it at the plot's height. */
+const share = (n: number) => ({ '--share': n }) as CSSProperties;
 
 /** The gap count per dimension, as pills in the dimensions' hues, largest first. */
 export function GapPills({
@@ -98,8 +113,8 @@ export function GapPills({
     >
       {ticks.map((tick) => (
         <span key={`grid-${tick.value}`}>
-          <span className="ds-gap-pills__grid" style={{ top: px(tick.y) }} />
-          <span className="ds-gap-pills__tick" style={{ top: px(tick.y) }}>
+          <span className="ds-gap-pills__grid" style={share(tick.share)} />
+          <span className="ds-gap-pills__tick" style={share(tick.share)}>
             {tick.value}
           </span>
         </span>
@@ -118,11 +133,11 @@ export function GapPills({
             />
             <span
               className={`ds-gap-pills__pill ds-gap-pills__pill--${hue}`}
-              style={{ left: px(pill.x), top: px(pill.y), height: px(pill.height) }}
+              style={{ ...share(pill.share), left: px(pill.x) }}
             />
             <span
               className="ds-gap-pills__count"
-              style={{ left: px(pill.x), top: px(pill.y) }}
+              style={{ ...share(pill.share), left: px(pill.x) }}
             >
               {gap.count}
             </span>

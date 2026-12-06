@@ -6,9 +6,9 @@ import { GapPillsCard, HealthPair, PyramidCard } from '@/components/HomeSections
 
 const PYRAMID = {
   bands: [
-    { dimension: 'code', label: 'Code · vitest cases', count: 3550 },
-    { dimension: 'visual', label: 'Visual · screenshots', count: 286 },
-    { dimension: 'acceptance', label: 'Acceptance · scenarios', count: 88 },
+    { dimension: 'code', label: 'Unit · vitest cases', count: 2060 },
+    { dimension: 'visual', label: 'Integration · vitest cases', count: 1490 },
+    { dimension: 'acceptance', label: 'End to end · scenarios', count: 88 },
   ],
 } as const;
 

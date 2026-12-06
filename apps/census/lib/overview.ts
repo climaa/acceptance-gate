@@ -95,8 +95,6 @@ export interface Overview {
   summary: Summary;
   coverage: CoverageRowView[];
   metrics: MetricRow[];
-  /** `null` on a category's page: the cases are counted for the repository alone. */
-  pyramid: PyramidView | null;
   /**
    * The vitest cases by kind under the scenarios: unit, integration, end to
    * end. The Code page's pyramid. `null` until a measurement carries the split.
@@ -311,23 +309,6 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
       'routes',
     ),
   ];
-}
-
-function pyramidOf(m: Measurement): PyramidView {
-  const { unit, visual, acceptance } = m.pyramid;
-  return {
-    bands: [
-      // Base first: TestPyramid stacks its bands from the bottom up.
-      { dimension: 'code', label: 'Code · vitest cases', count: unit },
-      { dimension: 'visual', label: 'Visual · screenshots', count: visual },
-      { dimension: 'acceptance', label: 'Acceptance · scenarios', count: acceptance },
-    ],
-    ...(acceptance > 0
-      ? {
-          caption: `Log scale · ${Math.round(unit / acceptance)}× more vitest cases than scenarios`,
-        }
-      : {}),
-  };
 }
 
 /** A share as a whole percentage, `0` of nothing. */
@@ -735,7 +716,6 @@ export function overviewOf(
     summary: summaryOf(m, history, map),
     coverage: coverageRows(m, history, map),
     metrics: metricRows(m, history, map),
-    pyramid: pyramidOf(m),
     testPyramid: testPyramidOf(m),
     gapPills: gapPillsOf(m),
     stories: storiesOf(m),

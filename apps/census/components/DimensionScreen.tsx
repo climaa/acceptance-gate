@@ -18,6 +18,7 @@ import type { Category, Dimension } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
 import { STALE_AFTER_DAYS } from '@/lib/stale.ts';
 import { DIMENSION_LABEL } from '@/lib/trend.ts';
+import { DimensionLinkProvider } from './DimensionLink';
 import { GapList } from './GapList';
 import { Empty } from './HomeScreen';
 import {
@@ -108,15 +109,17 @@ export function DimensionScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category, dimension)}</Text>}
-      <Pair>
-        <Pair.Start when={!hidden.has('coverage')}>
-          <CoverageCard data={narrowed.coverage} category={category} />
-        </Pair.Start>
-        <Pair.End when={!hidden.has('metrics')}>
-          <MetricsCard data={narrowed.metrics} />
-        </Pair.End>
-      </Pair>
-      {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
+      <DimensionLinkProvider>
+        <Pair>
+          <Pair.Start when={!hidden.has('coverage')}>
+            <CoverageCard data={narrowed.coverage} category={category} />
+          </Pair.Start>
+          <Pair.End when={!hidden.has('metrics')}>
+            <MetricsCard data={narrowed.metrics} />
+          </Pair.End>
+        </Pair>
+      </DimensionLinkProvider>
+      {own.has('testPyramid') && <PyramidCard data={o.testPyramid} />}
       {shown('stories') && <StoriesCard data={o.stories} />}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}

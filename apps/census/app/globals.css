@@ -452,14 +452,27 @@
   gap: var(--space-2);
 }
 
-/* The tile gives the gap pills 312px and the pyramid the rest. */
+/* The home's coverage and the gaps it leaves: one column on a phone, then side
+   by side from 1280px, the gaps 312px and the coverage the rest. Both cards take
+   the row's height, and the gaps chart grows to fill its card, so the two read as
+   one figure: its axis scales with the box (GapPills.css). */
 .census-bento {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    min(var(--space-16) * 4 + var(--space-12) + var(--space-2), 33%);
   gap: var(--space-6);
-  align-items: start;
+}
+
+@media (width >= 1280px) {
+  .census-bento {
+    grid-template-columns:
+      minmax(0, 1fr)
+      min(var(--space-16) * 4 + var(--space-12) + var(--space-2), 33%);
+  }
+
+  .census-bento .census-gap-pills .ds-gap-pills {
+    flex: 1 1 auto;
+    block-size: auto;
+    min-block-size: 12.5rem;
+  }
 }
 
 /* @gate/ui's Pair (`.ds-pair`) sets two cards side by side from 1280px and leaves
@@ -1220,6 +1233,31 @@
   }
 }
 
+/* The home's metrics, full width under the coverage and the gaps, keep the three
+   columns the phone shows: dimension 240px, the metric, the value 84px. The unit,
+   the change and the period are the dimension pages' to show. */
+@media (width >= 768px) {
+  .census-metrics--brief .ds-table__cell:nth-child(n + 4) {
+    display: none;
+  }
+
+  .census-metrics--brief th:nth-child(1) {
+    width: calc(var(--space-16) * 3 + var(--space-12));
+  }
+
+  .census-metrics--brief th:nth-child(2) {
+    width: auto;
+  }
+
+  .census-metrics--brief th:nth-child(3) {
+    width: calc(var(--space-16) + var(--space-5));
+  }
+
+  .census-metrics--brief .ds-table__cell:nth-child(3) {
+    padding-inline-end: 0;
+  }
+}
+
 @media (width < 768px) {
   .census-bar {
     padding-inline: var(--space-4);
@@ -1445,6 +1483,12 @@
     padding-inline-end: 0;
   }
 
+  /* The table display comes back here, so the active band goes back on the
+     cells, where Table.css's card layout took it off. */
+  .census-metrics .ds-table__row[data-active] > .ds-table__cell {
+    background: var(--color-bg-muted);
+  }
+
   /* StoriesList's head is three fixed columns (15rem, the meter, 8.75rem).
      The tile puts the count on the workspace's row and the meter full width
      under both. */
@@ -1545,7 +1589,6 @@
     margin-inline-start: 0;
   }
 
-  .census-bento,
   .census-split {
     grid-template-columns: 1fr;
   }
