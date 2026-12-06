@@ -16,15 +16,15 @@ describe('Card', () => {
 
     // Exact, not `toContain`: this pins both halves of the default at once — the
     // padded modifier present and the interactive one absent.
-    expect(card.className).toBe('ds-card ds-card--padded');
+    expect(card.className).toBe('ds-surface ds-surface--base ds-surface--pad-5 ds-card');
   });
 
-  it('drops the padded modifier when padding is turned off', () => {
+  it('drops the padding when padding is turned off', () => {
     render(<Card padded={false}>body</Card>);
 
     const card = screen.getByText('body');
 
-    expect(card.className).toBe('ds-card');
+    expect(card.className).toBe('ds-surface ds-surface--base ds-card');
   });
 
   it('adds the interactive modifier when interactive', () => {
@@ -32,7 +32,9 @@ describe('Card', () => {
 
     const card = screen.getByText('body');
 
-    expect(card.className).toBe('ds-card ds-card--padded ds-card--interactive');
+    expect(card.className).toBe(
+      'ds-surface ds-surface--base ds-surface--pad-5 ds-card ds-card--interactive',
+    );
   });
 
   it('appends a caller-supplied className after the modifiers', () => {
@@ -40,7 +42,9 @@ describe('Card', () => {
 
     const card = screen.getByText('body');
 
-    expect(card.className).toBe('ds-card ds-card--padded u-mt-2');
+    expect(card.className).toBe(
+      'ds-surface ds-surface--base ds-surface--pad-5 ds-card u-mt-2',
+    );
   });
 
   it('forwards the remaining props to the underlying div', () => {

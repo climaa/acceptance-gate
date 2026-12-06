@@ -1,14 +1,17 @@
 import { clsx } from 'clsx';
 import type { HTMLAttributes, ReactNode } from 'react';
 
+import { Surface } from '../../atoms/Surface/Surface';
+
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Adds the standard inner padding. */
   padded?: boolean;
-  /** Realza con sombra al hacer hover — para tarjetas clicables. */
+  /** Lifts with a shadow on hover, for a card that is clickable. */
   interactive?: boolean;
   children: ReactNode;
 }
 
+/** A Surface on the page's own background, with Card's hover and header parts. */
 export function Card({
   padded = true,
   interactive = false,
@@ -17,17 +20,14 @@ export function Card({
   ...rest
 }: CardProps) {
   return (
-    <div
-      className={clsx(
-        'ds-card',
-        padded && 'ds-card--padded',
-        interactive && 'ds-card--interactive',
-        className,
-      )}
+    <Surface
+      tone="base"
+      padding={padded ? 5 : 'none'}
+      className={clsx('ds-card', interactive && 'ds-card--interactive', className)}
       {...rest}
     >
       {children}
-    </div>
+    </Surface>
   );
 }
 

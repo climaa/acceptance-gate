@@ -20,7 +20,9 @@ describe('Surface', () => {
     const { container } = render(ui);
 
     // Assert
-    expect(container.firstElementChild?.className).toBe('ds-surface');
+    expect(container.firstElementChild?.className).toBe(
+      'ds-surface ds-surface--subtle ds-surface--pad-6',
+    );
     expect(screen.getByText('inside').parentElement).toBe(container.firstElementChild);
   });
 
@@ -37,6 +39,26 @@ describe('Surface', () => {
 
     // Assert
     const surface = screen.getByLabelText('Summary');
-    expect(surface.className).toBe('ds-surface app-panel');
+    expect(surface.className).toBe(
+      'ds-surface ds-surface--subtle ds-surface--pad-6 app-panel',
+    );
+  });
+
+  it.each([
+    ['base', 5, 'ds-surface ds-surface--base ds-surface--pad-5'],
+    ['subtle', 'none', 'ds-surface ds-surface--subtle'],
+  ] as const)('takes tone %s and padding %s', (tone, padding, classes) => {
+    // Arrange
+    const ui = (
+      <Surface tone={tone} padding={padding}>
+        x
+      </Surface>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    expect(container.firstElementChild?.className).toBe(classes);
   });
 });
