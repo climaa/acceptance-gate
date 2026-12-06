@@ -336,7 +336,7 @@
 /* Every card of the measured home: the same plate and heading CoverageList
    draws, so the hand-built cards and the design system's read as one set.
    20px between its parts is the tile's rhythm for most cards (pyramid, states,
-   trend, code health, styling, hotspots, coverage, notes); the cards the tile
+   trend, code health, styling, hotspots, coverage); the cards the tile
    packs tighter set their own below. */
 .census-card {
   display: flex;
@@ -695,48 +695,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.census-notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  border-block-end: 1px solid var(--color-border);
-  font-size: var(--text-sm);
-}
-
-/* Outranks `.census-card ul`, which zeroes a list's padding: the tile sets the
-   notes 20px above their rule. */
-.census-card .census-notes {
-  padding-block-end: var(--space-5);
-}
-
-/* The tile hangs the notes 8px from a mono dot. */
-.census-notes li {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.census-notes li::before {
-  content: '·';
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.census-exports {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.census-exports a {
-  text-decoration: none;
-}
-
-/* The tile's Download JSON is ink, not the brand colour. */
-.census-exports .ds-btn--primary {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-text-inverted);
 }
 
 .census-metrics td,
@@ -1192,14 +1150,6 @@
 
   .census-empty.ds-empty {
     padding: var(--space-6);
-  }
-
-  /* The phone tile wraps the rerun inputs inside the card; CodeBlock scrolls
-     sideways by design, so only this block wraps, and only here. pre-wrap keeps
-     the text's own line breaks and adds none to what is copied. */
-  .census-rerun .ds-code__pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
   }
 
   /* The phone tile pads every card 20px, but at 20px Table's columns and

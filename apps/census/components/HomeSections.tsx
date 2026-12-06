@@ -1,6 +1,5 @@
 import {
   Badge,
-  CodeBlock,
   CoverageList,
   GapPills,
   Hotspots,
@@ -16,7 +15,6 @@ import { PyramidFigure } from '@/app/_components/PyramidScene';
 import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
 import type { Category } from '@/lib/measurement.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
-import { CopyButton } from './CopyButton';
 import { RefactorTargets } from './RefactorTargets';
 import { RefreshableStates } from './RefreshableStates';
 import { RouteRows } from './RouteRows';
@@ -337,40 +335,6 @@ export function CodeCoverageCard({ data, category = null }: Of<'codeCoverage'> &
         label="Code coverage by workspace"
         height={CODE_COVERAGE_HEIGHT}
       />
-    </SectionCard>
-  );
-}
-
-export function NotesCard({
-  notes,
-  rerun,
-  exports,
-}: Pick<Overview, 'notes' | 'rerun' | 'exports'>) {
-  return (
-    <SectionCard
-      title="Notes and caveats"
-      description="What this page cannot tell you yet."
-    >
-      <ul className="census-notes">
-        {notes.map((note) => (
-          <li key={note}>{note}</li>
-        ))}
-      </ul>
-      <h3 className="census-subtitle-caps">Rerun inputs</h3>
-      <CodeBlock className="census-rerun">{rerun}</CodeBlock>
-      <div className="census-exports">
-        {exports.jsonHref === null ? null : (
-          <a className="ds-btn ds-btn--primary ds-btn--sm" href={exports.jsonHref}>
-            Download JSON
-          </a>
-        )}
-        <CopyButton
-          className="ds-btn ds-btn--secondary ds-btn--sm"
-          text={exports.markdown}
-        >
-          Copy Markdown
-        </CopyButton>
-      </div>
     </SectionCard>
   );
 }

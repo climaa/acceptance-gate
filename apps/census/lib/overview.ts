@@ -6,7 +6,6 @@
  */
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
-import { utcDate } from './dates.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
@@ -158,10 +157,6 @@ export interface Overview {
   };
   codeCoverage: IcicleNode;
   gaps: GapRow[];
-  notes: string[];
-  rerun: string;
-  /** `jsonHref` is `null` for a local measurement: no URL serves that file. */
-  exports: { jsonHref: string | null; markdown: string };
 }
 
 const sum = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
@@ -723,52 +718,11 @@ function codeCoverageOf(m: Measurement): IcicleNode {
   };
 }
 
-function notesOf(m: Measurement): string[] {
-  return [
-    ...(m.health.crapSource === 'estimated'
-      ? ['CRAP is estimated until the measure step passes coverage-final.json to fallow.']
-      : []),
-    'A component counts as storied when a story reaches it through its imports and renders it.',
-    'A script its tests run as a process is not an uncovered file: vitest cannot measure its lines.',
-  ];
-}
-
-const toolsLine = (m: Measurement) =>
-  Object.entries(m.tools)
-    .filter(([tool]) => tool !== 'node')
-    .map(([tool, version]) => `${tool} ${version}`)
-    .join(' · ');
-
-function rerunOf(m: Measurement): string {
-  return [
-    `workflow: ${MEASURE_COMMAND}`,
-    `commit: ${m.commit.slice(0, 7)} · measured ${utcDate(m.measuredAt)}`,
-    `tools: ${toolsLine(m)}`,
-    'output: apps/census/measurement.json · history.json',
-  ].join('\n');
-}
-
-/** The gaps as a Markdown checklist, one section per dimension with any. */
-export function gapsMarkdown(m: Measurement): string {
-  const sections = DIMENSIONS.flatMap((d) => {
-    const gaps = m.gaps.filter((g) => g.dimension === d);
-    if (gaps.length === 0) return [];
-    return [
-      `## ${DIMENSION_LABEL[d]} (${gaps.length})\n\n${gaps.map((g) => `- [ ] ${g.title}`).join('\n')}`,
-    ];
-  });
-  const head = `# Census · ${m.repo} · ${m.commit.slice(0, 7)} · ${utcDate(m.measuredAt)}`;
-  return [head, ...sections].join('\n\n') + '\n';
-}
-
-/**
- * `map` is the measured repository's feature map; `local` says the measurement
- * came from `CENSUS_DATA_DIR`, not from this repository's committed file.
- */
+/** `map` is the measured repository's feature map. */
 export function overviewOf(
   m: Measurement,
   history: History,
-  { map = FEATURE_MAP, local = false }: { map?: FeatureMap; local?: boolean } = {},
+  { map = FEATURE_MAP }: { map?: FeatureMap } = {},
 ): Overview {
   return {
     summary: summaryOf(m, history, map),
@@ -786,13 +740,5 @@ export function overviewOf(
     hotspots: hotspotsOf(m),
     codeCoverage: codeCoverageOf(m),
     gaps: gapRows(m),
-    notes: notesOf(m),
-    rerun: rerunOf(m),
-    exports: {
-      jsonHref: local
-        ? null
-        : `https://github.com/${m.repo}/raw/${m.commit}/apps/census/measurement.json`,
-      markdown: gapsMarkdown(m),
-    },
   };
 }

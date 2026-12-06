@@ -223,8 +223,7 @@ export function homeView(
       repoName: nameOf(REPOSITORY),
     };
   }
-  const { measurement, history, map, source } = committed;
-  const opts = { map, local: source === 'local' };
+  const { measurement, history, map } = committed;
   return {
     state: 'measured',
     dimensions: shellDimensions(measurement),
@@ -236,8 +235,8 @@ export function homeView(
     meta: metaOf(measurement, now),
     overview:
       category === null
-        ? overviewOf(measurement, history, opts)
-        : categoryOverview(measurement, category, opts),
+        ? overviewOf(measurement, history, { map })
+        : categoryOverview(measurement, category, { map }),
     search: searchIndex(measurement, map),
   };
 }

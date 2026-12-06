@@ -7,7 +7,6 @@
  */
 import type { Dimension } from './measurement.ts';
 import type { Overview } from './overview.ts';
-import { DIMENSION_LABEL } from './trend.ts';
 
 /** A card that belongs to one dimension and to no other. */
 export type OwnSection =
@@ -65,18 +64,4 @@ export function narrowOverview(
     metrics: overview.metrics.filter((row) => row.of === dimension),
     trend: overview.trend.filter((series) => series.dimension === dimension),
   };
-}
-
-/**
- * The gaps checklist `Copy Markdown` hands out, kept to one dimension: its
- * title line and that dimension's section. `gapsMarkdown` writes one `## Label
- * (n)` section per dimension with gaps, so a dimension with none keeps the
- * title alone.
- */
-export function narrowMarkdown(markdown: string, dimension: Dimension): string {
-  const [head, ...sections] = markdown.trimEnd().split('\n\n## ');
-  const own = sections.find((section) =>
-    section.startsWith(`${DIMENSION_LABEL[dimension]} (`),
-  );
-  return [head, ...(own === undefined ? [] : [`## ${own}`])].join('\n\n') + '\n';
 }

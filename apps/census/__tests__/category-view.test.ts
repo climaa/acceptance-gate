@@ -159,22 +159,11 @@ describe('categoryOverview', () => {
       '@gate/visual-diff',
     ]);
   });
-
-  it('names the category in the checklist Copy Markdown hands out', () => {
-    // Act
-    const { markdown } = categoryOverview(measurement, 'scripts').exports;
-
-    // Assert
-    expect(markdown.split('\n')[0]).toBe(
-      '# Census · climaa/acceptance-gate · 0514dc9 · 20 Nov 2026 · scripts',
-    );
-    expect(markdown).toContain('## Code (2)');
-    expect(markdown).not.toContain('## Visual');
-  });
 });
 
 describe('hiddenSections', () => {
   it('hides nothing on the repository’s own pages', () => {
+    // Act & Assert
     expect(hiddenSections(overviewOf(measurement, history), null).size).toBe(0);
   });
 
@@ -191,6 +180,7 @@ describe('drawsNothing', () => {
   const hidden = new Set(['coverage', 'metrics'] as const);
 
   it('is true when every card the page would draw is hidden and it has no gap', () => {
+    // Act & Assert
     expect(drawsNothing(hidden, ['coverage', 'metrics'], 0)).toBe(true);
   });
 
@@ -199,17 +189,20 @@ describe('drawsNothing', () => {
     ['a card is left', ['coverage', 'stories'], 0],
     ['a card of the dimension’s own is left', ['coverage', 'metrics', 'health'], 0],
   ])('is false when %s', (_, sections, gaps) => {
+    // Act & Assert
     expect(drawsNothing(hidden, sections, gaps)).toBe(false);
   });
 });
 
 describe('a category page’s words', () => {
   it('titles the page with the category, after its dimension on a dimension’s page', () => {
+    // Act & Assert
     expect(categoryTitle('apps')).toBe('apps');
     expect(categoryTitle('apps', 'code')).toBe('Code · apps');
   });
 
   it('says under the title what the page is kept to', () => {
+    // Act & Assert
     expect(categorySubtitle('scripts')).toBe(
       "What this repository's scripts have covered, and every gap left to file in them.",
     );
@@ -219,6 +212,7 @@ describe('a category page’s words', () => {
   });
 
   it('names the category in the coverage card, and the repository on its own pages', () => {
+    // Act & Assert
     expect(coverageWords(null).title).toBe('Repository coverage');
     expect(coverageWords('apps')).toEqual({
       title: 'Coverage of apps',
@@ -228,11 +222,13 @@ describe('a category page’s words', () => {
   });
 
   it('drops the repository level from the code-coverage line on a category’s page', () => {
+    // Act & Assert
     expect(codeCoverageWords(null)).toMatch(/^Repository, category, workspace: /);
     expect(codeCoverageWords('scripts')).toMatch(/^Category, workspace: /);
   });
 
   it('says in one line that a page has nothing to draw', () => {
+    // Act & Assert
     expect(nothingMeasured('packages')).toBe(
       "Nothing is measured in this repository's packages.",
     );
