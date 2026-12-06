@@ -25,7 +25,7 @@
   }
 }
 
-/* The tile runs the sidebar the page's full height, `Collapse` at its foot.
+/* The tile runs the sidebar the page's full height.
    The Sidebar is one viewport tall; at desktop width the shell stretches it to
    the column beside it. Below 768px it is the drawer and keeps its own height. */
 @media (width >= 768px) {

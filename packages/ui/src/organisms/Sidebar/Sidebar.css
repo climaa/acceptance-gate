@@ -68,20 +68,21 @@
   line-height: var(--leading-tight);
 }
 
-/* Drawer-only: the column and the rail have their own toggle at the foot. */
+/* Drawer-only: the column and the rail are toggled from the top bar. */
 .ds-sidebar__close {
   display: none;
   flex: none;
   margin: calc(-1 * var(--space-1));
 }
 
-/* The lists scroll under a foot that stays put, as the board's desktop tile
-   draws it: the scripts group runs on below the Collapse row. */
+/* The lists scroll in what the brand leaves, 20px clear of the bottom edge as the
+   board's tiles draw it. */
 .ds-sidebar__body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding-inline: var(--space-3);
+  padding-bottom: var(--space-5);
 }
 
 .ds-sidebar__section {
@@ -227,18 +228,6 @@
   background: var(--color-danger-text);
 }
 
-.ds-sidebar__foot {
-  padding: var(--space-2) var(--space-3) var(--space-5);
-}
-
-.ds-sidebar__toggle {
-  font-weight: var(--weight-normal);
-}
-
-.ds-sidebar__toggle:focus-visible {
-  outline-offset: 0;
-}
-
 /* The scrim is the nav's sibling, so it carries its own colour. */
 .ds-sidebar__scrim {
   --ds-sidebar-scrim: var(--color-text);
@@ -300,8 +289,7 @@
     padding-inline: 0;
   }
 
-  .ds-sidebar--collapsed .ds-sidebar__body,
-  .ds-sidebar--collapsed .ds-sidebar__foot {
+  .ds-sidebar--collapsed .ds-sidebar__body {
     padding-inline: var(--space-2);
   }
 
@@ -338,10 +326,5 @@
 
   .ds-sidebar--collapsed .ds-sidebar__badge {
     display: block;
-  }
-
-  /* The panel glyph points the way the toggle will move the edge. */
-  .ds-sidebar--collapsed .ds-sidebar__toggle svg {
-    transform: scaleX(-1);
   }
 }

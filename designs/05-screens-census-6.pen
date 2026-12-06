@@ -746,44 +746,6 @@
                             },
                             {
                               "type": "rectangle",
-                              "cornerRadius": 1.33,
-                              "id": "x5KtqK",
-                              "x": 22.33,
-                              "y": 3419.06,
-                              "name": "rectangle",
-                              "width": 11.33,
-                              "height": 10.67,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17
-                            },
-                            {
-                              "type": "path",
-                              "id": "dBIHA",
-                              "x": 26,
-                              "y": 3419.06005859375,
-                              "name": "path",
-                              "geometry": "M0 0l0 10.5m3.65-6.15991l-0.46 0.46997-0.46 0.45996 0.34 0.46997 0.47 0.45996 0.46 0.45996",
-                              "width": 4,
-                              "height": 10.5,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17,
-                              "strokeLinejoin": "round",
-                              "strokeLinecap": "round"
-                            },
-                            {
-                              "type": "text",
-                              "id": "QcmyX",
-                              "x": 44,
-                              "y": 3414.339999809265,
-                              "name": "Collapse",
-                              "fill": "$text-muted",
-                              "content": "Collapse",
-                              "fontFamily": "$font-body",
-                              "fontSize": 14,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "rectangle",
                               "id": "aLfHi",
                               "x": 201,
                               "y": 0,
@@ -795,7 +757,7 @@
                             {
                               "type": "text",
                               "id": "N38ek9",
-                              "x": 233,
+                              "x": 281,
                               "y": 17.22000026702881,
                               "name": "acceptance-gate",
                               "fill": "$accent",
@@ -807,7 +769,7 @@
                             {
                               "type": "text",
                               "id": "r8dk58",
-                              "x": 367,
+                              "x": 415,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -819,7 +781,7 @@
                             {
                               "type": "text",
                               "id": "yyY1d",
-                              "x": 383.41,
+                              "x": 431.41,
                               "y": 17.22000026702881,
                               "name": "census",
                               "fill": "$accent",
@@ -831,7 +793,7 @@
                             {
                               "type": "text",
                               "id": "uEBes",
-                              "x": 441.81,
+                              "x": 489.81,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -843,7 +805,7 @@
                             {
                               "type": "text",
                               "id": "qiNTF",
-                              "x": 458.22,
+                              "x": 506.22,
                               "y": 17.22000026702881,
                               "name": "packages",
                               "fill": "$accent",
@@ -855,7 +817,7 @@
                             {
                               "type": "text",
                               "id": "C6qF5m",
-                              "x": 533.42,
+                              "x": 581.42,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -867,7 +829,7 @@
                             {
                               "type": "text",
                               "id": "bS9ha",
-                              "x": 549.83,
+                              "x": 597.83,
                               "y": 17.22000026702881,
                               "name": "@gate/ui",
                               "fill": "$text",
@@ -8885,6 +8847,32 @@
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "KXPf4",
+                              "x": 233,
+                              "y": 12,
+                              "name": "SidebarButton",
+                              "width": 32,
+                              "height": 32,
+                              "cornerRadius": 4,
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "xxLPc",
+                                  "name": "icon panel-left-close",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "panel-left-close",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
                             }
                           ]
                         }

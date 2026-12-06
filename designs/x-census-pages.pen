@@ -1182,53 +1182,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": 8262
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "tymgL",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "T75ok",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "qbsVF",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "GFRqN",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -1266,9 +1219,33 @@
                                       "type": "frame",
                                       "id": "C31xfQ",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Vf2fy",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "IIVoP",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "sEh8u",
@@ -13508,53 +13485,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": 8262
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Hbs86",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "ug2y3",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "DjX9G",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "tWCu3",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -13592,9 +13522,33 @@
                                       "type": "frame",
                                       "id": "vicK0",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "NpTVA",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "MgopE",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "loGjl",
@@ -25834,53 +25788,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "I4Cc0",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "AfMUj",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "dcrmJ",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "MsABe",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -25918,9 +25825,33 @@
                                       "type": "frame",
                                       "id": "KHnd3",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "k7Fh1M",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "vYvNU",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "aYjoO",
@@ -37995,53 +37926,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "p7dzOT",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "QA909",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "MuG9T",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "AMdVb",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -38079,9 +37963,33 @@
                                       "type": "frame",
                                       "id": "QWOWp",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "EjDE9",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "doTBs",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "zHAyN",
@@ -50156,53 +50064,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "jk3JG",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "iDiy0",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "F93IfG",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "L4yWip",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -50240,9 +50101,33 @@
                                       "type": "frame",
                                       "id": "S659zn",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Gepuq",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "h8E3gM",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "txcoM",
@@ -62509,53 +62394,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "VEzvB",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "seo6A",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "iuCpA",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "pKYoN",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -62593,9 +62431,33 @@
                                       "type": "frame",
                                       "id": "uArOo",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "zrPfQ",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "z4GCf",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "uMKhp",
@@ -139526,53 +139388,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "QSZvg",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "fB17J",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "edJRq",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "ggBJO",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -139610,9 +139425,33 @@
                                       "type": "frame",
                                       "id": "nZswk",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "bc8iz",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "NpUDS",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "IrRbm",
@@ -149793,53 +149632,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "cgtfw",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "fftzg",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "gSo6i",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "d5OOZr",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -149877,9 +149669,33 @@
                                       "type": "frame",
                                       "id": "lDjds",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Bs9Nf",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "PdoMr",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "Vg9cb",
@@ -179801,52 +179617,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "nuGYz",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "cornerRadius": 6,
-                                  "gap": 10,
-                                  "padding": [
-                                    6,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "bZ2iL",
-                                      "name": "left",
-                                      "gap": 10,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "feXJE",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "vWaNv",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -179884,9 +179654,33 @@
                                       "type": "frame",
                                       "id": "RC1cx",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "GYjh4",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "Qw6N9",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "Yalyy",
@@ -184856,52 +184650,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "YeQ5m",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "cornerRadius": 6,
-                                  "gap": 10,
-                                  "padding": [
-                                    6,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "TVBeG",
-                                      "name": "left",
-                                      "gap": 10,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "kcSAg",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "qHVex",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -184939,9 +184687,33 @@
                                       "type": "frame",
                                       "id": "y0UsCT",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "nvtXf",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "Oe6hj",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "pYizD",
@@ -197104,52 +196876,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "qdIpY",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "cornerRadius": 6,
-                                  "gap": 10,
-                                  "padding": [
-                                    6,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "KaA3e",
-                                      "name": "left",
-                                      "gap": 10,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "GVGUc",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "PbLlm",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -197187,9 +196913,33 @@
                                       "type": "frame",
                                       "id": "EtvLY",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "U9ewBu",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "jQTMF",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "PYCTY",
@@ -197904,52 +197654,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": "fill_container"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "L1oS9P",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "cornerRadius": 6,
-                                  "gap": 10,
-                                  "padding": [
-                                    6,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "P6k4Gb",
-                                      "name": "left",
-                                      "gap": 10,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "APY2d",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "U8M8D0",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -197987,9 +197691,33 @@
                                       "type": "frame",
                                       "id": "J7DIW",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "m0vACX",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "dltzz",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "CNdvF",

@@ -34,24 +34,29 @@ const sidebarWith = (props: Partial<SidebarProps> = {}) => (
   </>
 );
 
-const toggle = () => screen.getByRole('button', { name: /sidebar$/ });
 const opener = () => screen.getByRole('button', { name: 'Open navigation' });
 const closeButton = () => screen.getByRole('button', { name: 'Close navigation' });
 
 describe('Sidebar', () => {
   it('is a named navigation landmark', () => {
+    // Arrange
     render(sidebarWith());
 
+    // Act
     const nav = screen.getByRole('navigation', { name: 'Sidebar' });
 
+    // Assert
     expect(nav).toBeTruthy();
   });
 
   it('links every dimension to its own href and marks the current one', () => {
+    // Arrange
     render(sidebarWith());
 
+    // Act
     const current = screen.getByRole('link', { name: /^Overview/ });
 
+    // Assert
     expect(screen.getByRole('link', { name: /^Unit/ }).getAttribute('href')).toBe(
       '/?dimension=code',
     );
@@ -59,10 +64,13 @@ describe('Sidebar', () => {
   });
 
   it('groups the workspaces under their category headings, in category order', () => {
+    // Arrange
     render(sidebarWith());
 
+    // Act
     const headings = screen.getAllByRole('heading', { level: 3 });
 
+    // Assert
     expect(headings.map((heading) => heading.textContent)).toEqual([
       'packages',
       'apps',
@@ -75,98 +83,86 @@ describe('Sidebar', () => {
     ['@gate/blog', 'code not measured'],
     ['scripts/', 'no code'],
   ])('says in text what the dot of %s means: %s', (name, text) => {
+    // Arrange
     render(sidebarWith());
 
+    // Act
     const link = screen.getByRole('link', { name: `${name}, ${text}` });
 
+    // Assert
     expect(link.textContent).toBe(`${name}, ${text}`);
   });
 
-  it('announces the expanded state on the collapse toggle', () => {
-    render(sidebarWith());
-
-    expect(toggle().getAttribute('aria-expanded')).toBe('true');
-    expect(toggle().getAttribute('aria-label')).toBe('Collapse sidebar');
-  });
-
-  it('announces the collapsed state on the same toggle', () => {
-    render(sidebarWith({ collapsed: true }));
-
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    expect(toggle().getAttribute('aria-label')).toBe('Expand sidebar');
-  });
-
-  it('points the toggle at the sidebar it controls', () => {
+  it('takes the id a toggle elsewhere names in aria-controls', () => {
+    // Arrange
     render(sidebarWith({ id: 'census-sidebar' }));
 
-    const controlled = document.getElementById(
-      toggle().getAttribute('aria-controls') ?? '',
-    );
+    // Act
+    const nav = screen.getByRole('navigation', { name: 'Sidebar' });
 
-    expect(controlled?.id).toBe('census-sidebar');
-  });
-
-  it('asks the caller for the opposite state when the toggle is pressed', () => {
-    const onCollapsedChange = vi.fn();
-    render(sidebarWith({ onCollapsedChange }));
-
-    fireEvent.click(toggle());
-
-    expect(onCollapsedChange).toHaveBeenCalledWith(true);
-  });
-
-  it('asks to expand when the collapsed rail’s toggle is pressed', () => {
-    const onCollapsedChange = vi.fn();
-    render(sidebarWith({ collapsed: true, onCollapsedChange }));
-
-    fireEvent.click(toggle());
-
-    expect(onCollapsedChange).toHaveBeenCalledWith(false);
+    // Assert
+    expect(nav.id).toBe('census-sidebar');
   });
 
   it('keeps every dimension’s name in the collapsed rail, where only its icon shows', () => {
+    // Arrange
     render(sidebarWith({ collapsed: true }));
 
+    // Act
     const link = screen.getByRole('link', { name: /^Unit/ });
 
+    // Assert
     expect(link).toBeTruthy();
   });
 
   it('drops the workspaces from the collapsed rail', () => {
+    // Arrange & Act
     render(sidebarWith({ collapsed: true }));
 
+    // Assert
     expect(screen.queryByRole('link', { name: /@gate\/ui/ })).toBeNull();
   });
 
   it('marks a dimension with gaps in the rail and leaves one with none bare', () => {
+    // Arrange
     const { container } = render(sidebarWith({ collapsed: true }));
 
+    // Act
     const badges = container.querySelectorAll('.ds-sidebar__badge');
 
+    // Assert
     expect(badges).toHaveLength(2);
   });
 
   it('closes the drawer from its close button', () => {
+    // Arrange
     const onCollapsedChange = vi.fn();
     render(sidebarWith({ onCollapsedChange }));
 
+    // Act
     fireEvent.click(closeButton());
 
+    // Assert
     expect(onCollapsedChange).toHaveBeenCalledWith(true);
   });
 
   it('closes the drawer from the scrim', () => {
+    // Arrange
     const onCollapsedChange = vi.fn();
     const { container } = render(sidebarWith({ onCollapsedChange }));
 
+    // Act
     fireEvent.click(container.querySelector('.ds-sidebar__scrim') as Element);
 
+    // Assert
     expect(onCollapsedChange).toHaveBeenCalledWith(true);
   });
 
   it('renders no scrim while collapsed', () => {
+    // Arrange & Act
     const { container } = render(sidebarWith({ collapsed: true }));
 
+    // Assert
     expect(container.querySelector('.ds-sidebar__scrim')).toBeNull();
   });
 
@@ -179,80 +175,113 @@ describe('Sidebar', () => {
     };
 
     it('moves focus into the drawer, onto its close button', () => {
+      // Arrange & Act
       openFromTrigger();
 
+      // Assert
       expect(document.activeElement).toBe(closeButton());
     });
 
     it('returns focus to the trigger when it closes', () => {
+      // Arrange
       const view = openFromTrigger();
 
+      // Act
       view.rerender(sidebarWith({ collapsed: true }));
 
+      // Assert
       expect(document.activeElement).toBe(opener());
     });
 
     it('closes on Escape', () => {
+      // Arrange
       const onCollapsedChange = vi.fn();
       openFromTrigger({ onCollapsedChange });
 
+      // Act
       fireEvent.keyDown(closeButton(), { key: 'Escape' });
 
+      // Assert
       expect(onCollapsedChange).toHaveBeenCalledWith(true);
     });
   });
 
-  describe('expanded from its own toggle, as the desktop rail does', () => {
-    it('leaves focus on the toggle rather than jumping into the list', () => {
-      const view = render(sidebarWith({ collapsed: true }));
-      toggle().focus();
+  describe('expanded from outside while its close button cannot take focus, as the desktop rail is', () => {
+    // At desktop width Sidebar.css hides the close button, and a browser will not
+    // focus a `display: none` element. jsdom computes no styles, so the stub
+    // stands in for that.
+    const expandFromTrigger = (props: Partial<SidebarProps> = {}) => {
+      const view = render(sidebarWith({ collapsed: true, ...props }));
+      vi.spyOn(closeButton(), 'focus').mockImplementation(() => {});
+      opener().focus();
+      view.rerender(sidebarWith({ collapsed: false, ...props }));
+      return view;
+    };
 
-      view.rerender(sidebarWith({ collapsed: false }));
+    it('leaves focus on the trigger rather than moving it into the sidebar', () => {
+      // Arrange
+      expandFromTrigger();
 
-      expect(document.activeElement).toBe(toggle());
+      // Act
+      const focused = document.activeElement;
+
+      // Assert
+      expect(focused).toBe(opener());
     });
 
     it('ignores Escape, which would otherwise collapse an inline sidebar', () => {
+      // Arrange
       const onCollapsedChange = vi.fn();
-      render(sidebarWith({ onCollapsedChange }));
+      expandFromTrigger({ onCollapsedChange });
 
-      fireEvent.keyDown(toggle(), { key: 'Escape' });
+      // Act
+      fireEvent.keyDown(screen.getByRole('link', { name: /^Unit/ }), { key: 'Escape' });
 
+      // Assert
       expect(onCollapsedChange).not.toHaveBeenCalled();
     });
 
-    it('leaves focus alone when it collapses again', () => {
-      const view = render(sidebarWith());
-      toggle().focus();
+    it('leaves focus on the trigger when it collapses again', () => {
+      // Arrange
+      const view = expandFromTrigger();
 
+      // Act
       view.rerender(sidebarWith({ collapsed: true }));
 
-      expect(document.activeElement).toBe(toggle());
+      // Assert
+      expect(document.activeElement).toBe(opener());
     });
   });
 
   it.each([false, true])(
     'renders with zero axe violations (collapsed: %s)',
     async (collapsed) => {
+      // Arrange
       const { container } = render(sidebarWith({ collapsed }));
 
+      // Act
       const results = await axe.run(container, {
         runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
       });
 
+      // Assert
       expect(results.violations).toEqual([]);
     },
   );
 
   it('is shot whole-page, the viewport its tiles are drawn at', () => {
+    // Arrange & Act & Assert
     expect(sidebarStories.tags).toEqual([FULLPAGE_TAG]);
   });
 
   it('labels its brand link with the repository and title', () => {
+    // Arrange
     render(sidebarWith());
 
+    // Act
     const nav = screen.getByRole('navigation', { name: 'Sidebar' });
 
+    // Assert
     expect(
       within(nav).getByRole('link', { name: /acceptance-gate.*pyramid/ }),
     ).toBeTruthy();

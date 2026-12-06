@@ -11,13 +11,14 @@ export interface TopBarProps {
   /** The repository on GitHub. No href, no link. */
   githubHref?: string;
   /**
-   * Opens the sidebar's drawer below 768px. No handler, no menu button: a page
-   * without a drawer has nothing for it to open.
+   * Toggles the sidebar: its drawer below 768px, its rail from 768px up. No
+   * handler, no sidebar button: a page without a sidebar has nothing for it to
+   * toggle.
    */
   onMenuClick?: () => void;
-  /** Whether the drawer the menu button controls is open. */
+  /** Whether the sidebar the button controls is expanded (the drawer open). */
   menuExpanded?: boolean;
-  /** The drawer's id, for `aria-controls`. */
+  /** The sidebar's id, for `aria-controls`. */
   menuControls?: string;
   className?: string;
 }
@@ -41,6 +42,14 @@ const MENU_ICON = (
   </svg>
 );
 
+// lucide `panel-left-close`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev
+const PANEL_ICON = (
+  <svg {...svgProps}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M9 3v18 M16 15l-3-3 3-3" />
+  </svg>
+);
+
 const SEARCH_ICON = (
   <svg {...svgProps}>
     <circle cx="11" cy="11" r="7" />
@@ -49,14 +58,18 @@ const SEARCH_ICON = (
 );
 
 /**
- * Census's top bar: the menu button that opens the sidebar's drawer (mobile
- * only), the breadcrumb, a ⌘K search trigger, the GitHub link and the theme
- * toggle. Presentational — what search opens and whether the drawer is open
- * are the caller's.
+ * Census's top bar: the button that toggles the sidebar, the breadcrumb, a ⌘K
+ * search trigger, the GitHub link and the theme toggle. Presentational — what
+ * search opens and whether the sidebar is expanded are the caller's.
+ *
+ * The sidebar button is one control with one name at every width; only its glyph
+ * follows Sidebar's breakpoint. Below 768px, where the sidebar is a drawer, it
+ * draws the menu; from 768px up, where it is a column or a rail, the panel, which
+ * points the way the button will move the edge. `aria-expanded` carries the state,
+ * so the name never repeats it.
  *
  * Below 768px the search trigger folds to its glyph, GitHub leaves and the
- * breadcrumb keeps its last two crumbs; Sidebar's breakpoint, so the menu button
- * shows exactly while the sidebar is a drawer.
+ * breadcrumb keeps its last two crumbs.
  */
 export function TopBar({
   breadcrumb,
@@ -72,14 +85,15 @@ export function TopBar({
     <header className={clsx('ds-topbar', className)}>
       {onMenuClick && (
         <IconButton
-          label="Open navigation"
+          label="Sidebar"
           size="sm"
           className="ds-topbar__menu"
           aria-expanded={menuExpanded}
           aria-controls={menuControls}
           onClick={onMenuClick}
         >
-          {MENU_ICON}
+          <span className="ds-topbar__glyph ds-topbar__glyph--menu">{MENU_ICON}</span>
+          <span className="ds-topbar__glyph ds-topbar__glyph--panel">{PANEL_ICON}</span>
         </IconButton>
       )}
 
