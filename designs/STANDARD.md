@@ -333,6 +333,11 @@ through the Pencil MCP, save, and compare what it exported with the baselines
 - It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient and native
   selects and radios. It reports an image or any other gradient instead of drawing it, and
   does not draw a dialog's backdrop.
+- It draws the numbers CSS counters generate: a `counter()` in `::before` or `::after`,
+  and a list's marker when it sits `inside` the item
+  (`tiles-from-dom/list-markers.mjs`). An `outside` marker is still not drawn. A number
+  set in `tabular-nums` draws at its proportional width in Pen, so its full stop can sit
+  a few pixels left of the screenshot's.
 
 ## Starting from the template
 

@@ -44,6 +44,7 @@ import {
   readIndex,
 } from '../../packages/visual-diff/src/storybook-index.mjs';
 import { extractPage } from './tiles-from-dom/extract-page.mjs';
+import { materializeMarkers } from './tiles-from-dom/list-markers.mjs';
 import {
   createTables,
   lightPreview,
@@ -104,6 +105,8 @@ async function render(page, url, fullPage) {
   // has not used yet would land after the walk and move every line below it.
   await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
   await page.evaluate(() => document.fonts.ready);
+  // Counter numbers and inside list markers, restated as literals extractPage can draw.
+  await page.evaluate(materializeMarkers);
   return page.evaluate(extractPage, { fullPage, target: CAPTURE_TARGET });
 }
 
