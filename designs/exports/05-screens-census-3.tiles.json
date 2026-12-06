@@ -3,9 +3,9 @@
   "scale": 0.514928,
   "tiles": {
     "screens__desktop__dark__screens-census-home--empty": [717, 7724, 659, 412],
-    "screens__desktop__dark__screens-census-home--stale": [717, 142, 659, 4734],
+    "screens__desktop__dark__screens-census-home--stale": [717, 142, 659, 4473],
     "screens__desktop__light__screens-census-home--empty": [33, 7724, 659, 412],
-    "screens__desktop__light__screens-census-home--stale": [33, 142, 659, 4734],
+    "screens__desktop__light__screens-census-home--stale": [33, 142, 659, 4473],
     "screens__mobile__dark__screens-census-home--empty": [1626, 7724, 201, 435],
     "screens__mobile__dark__screens-census-home--stale": [1626, 142, 201, 7542],
     "screens__mobile__light__screens-census-home--empty": [1401, 7724, 201, 435],

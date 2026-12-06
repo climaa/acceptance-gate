@@ -23,14 +23,13 @@ import { Empty } from './HomeScreen';
 import {
   CodeCoverageCard,
   CoverageCard,
-  DeadCodeCard,
   HealthCard,
+  HealthPair,
   HotspotsCard,
   MetricsCard,
   PyramidCard,
   StatesCard,
   StoriesCard,
-  StylingCard,
 } from './HomeSections';
 import { SummaryCard } from './SummaryCard';
 import { TrendCard } from './TrendCard';
@@ -122,8 +121,10 @@ export function DimensionScreen({
       {shown('states') && <StatesCard data={o.states} refreshable={refreshable} />}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}
-      {own.has('dead') && <DeadCodeCard data={o.dead} />}
-      {own.has('styling') && <StylingCard data={o.styling} />}
+      <HealthPair
+        dead={own.has('dead') ? o.dead : null}
+        styling={own.has('styling') ? o.styling : null}
+      />
       {shown('hotspots') && <HotspotsCard data={o.hotspots} />}
       {shown('codeCoverage') && (
         <CodeCoverageCard data={o.codeCoverage} category={category} />
