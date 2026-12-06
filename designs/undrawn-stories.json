@@ -1,7 +1,3 @@
 {
-  "stories": [
-    "screens-blog-index--first-page",
-    "screens-manual-page--console",
-    "screens-manual-start--default"
-  ]
+  "stories": ["screens-manual-page--console", "screens-manual-start--default"]
 }
