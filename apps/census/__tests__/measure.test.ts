@@ -158,6 +158,10 @@ vi.mock('../lib/collect/process.ts', () => ({
 vi.mock('../lib/collect/routes.ts', () => ({
   routeStates: (files: string[]) => (files.includes('page.tsx') ? [{ route: '/' }] : []),
   routeSummary: () => ({ routes: 1 }),
+  pagesRouteStates: () => [],
+  expoRouteStates: () => [],
+  errorSummary: () => ({ routes: 0 }),
+  exportsErrorBoundary: () => false,
 }));
 vi.mock('../lib/collect/visual.ts', () => ({
   appComponents: () => [],
@@ -227,7 +231,12 @@ function seedRepository(base = ROOT) {
   const at = (p: string) => path.join(base, p);
   const json = (p: string, value: unknown) =>
     fake.files.set(at(p), JSON.stringify(value));
-  for (const name of ['census', 'storybook', 'e2e', 'blank'])
+  // Census is a Next.js app: its framework picks the collector that reads its routes.
+  json('apps/census/package.json', {
+    name: '@gate/census',
+    dependencies: { next: '16' },
+  });
+  for (const name of ['storybook', 'e2e', 'blank'])
     json(`apps/${name}/package.json`, { name: `@gate/${name}` });
   json('packages/ui/package.json', { name: '@gate/ui' });
   fake.files.set(at('apps/census/vitest.config.mts'), 'coverage');

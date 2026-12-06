@@ -73,6 +73,20 @@ function splice(
   return [...kept.slice(0, at), ...fresh, ...kept.slice(at)];
 }
 
+/**
+ * Only an App Router read can be refreshed from `app/` alone: a workspace whose
+ * routes another collector read (Pages Router, Expo Router) keeps its measured
+ * states, or its other router's gaps would be dropped with the App Router's.
+ */
+function refreshable(ws: Workspace): boolean {
+  const visual = ws.dimensions.visual;
+  return (
+    visual.state === 'measured' &&
+    visual.pagesRoutes === undefined &&
+    visual.expoRoutes === undefined
+  );
+}
+
 /** `m` with the route states of each workspace in `files` read from its list. */
 export function refreshRoutes(
   m: Measurement,
@@ -83,7 +97,7 @@ export function refreshRoutes(
   let gaps = m.gaps;
   const workspaces = m.workspaces.map((ws) => {
     const list = files[ws.path];
-    if (list === undefined || ws.dimensions.visual.state !== 'measured') return ws;
+    if (list === undefined || !refreshable(ws)) return ws;
     const next = refreshed(ws, list, map);
     gaps = splice(gaps, next, order);
     return next.ws;

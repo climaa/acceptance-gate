@@ -1,13 +1,15 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
-import { Text } from '@gate/ui';
+import { type Framework, FrameworkMark, Text } from '@gate/ui';
 
 export interface SectionCardProps {
   title: string;
   description?: ReactNode;
   /** Beside the heading, on its right: a range control. */
   aside?: ReactNode;
+  /** The framework the card was measured in, drawn as a watermark at its top right. */
+  mark?: Framework;
   className?: string;
   children: ReactNode;
 }
@@ -17,6 +19,7 @@ export function SectionCard({
   title,
   description,
   aside,
+  mark,
   className,
   children,
 }: SectionCardProps) {
@@ -34,6 +37,9 @@ export function SectionCard({
           )}
         </header>
         {aside}
+        {mark !== undefined && (
+          <FrameworkMark framework={mark} className="census-card__mark" />
+        )}
       </div>
       {children}
     </section>

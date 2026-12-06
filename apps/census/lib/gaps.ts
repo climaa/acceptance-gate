@@ -39,10 +39,10 @@ export interface VisualSubjects {
   incomplete: readonly { storyId: string; missing: readonly StoryPart[] }[];
   /** Components no story renders, directly or through other components, by name. */
   unstoried: readonly string[];
-  /** Each App Router route and where its three boundaries come from. */
+  /** Each route and where its boundaries come from; no loading where the router has no loading file. */
   routes: readonly {
     route: string;
-    loading: BoundarySource;
+    loading?: BoundarySource;
     error: BoundarySource;
     notFound: BoundarySource;
   }[];

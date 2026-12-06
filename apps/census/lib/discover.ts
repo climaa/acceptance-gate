@@ -43,7 +43,7 @@ const workspaceSchema = z.strictObject({
   /** Repo-relative; `.` for a single package. */
   path: z.string().min(1),
   category: z.enum(['apps', 'packages', 'scripts']),
-  framework: z.enum(['next', 'vite', 'cra', 'remix', 'express', 'none']),
+  framework: z.enum(['next', 'expo', 'vite', 'cra', 'remix', 'express', 'none']),
   router: z.enum(['app', 'pages', 'none']),
 });
 export type DiscoveredWorkspace = z.infer<typeof workspaceSchema>;
@@ -357,6 +357,8 @@ export function frameworkOf(
   deps: Readonly<Record<string, string>>,
 ): DiscoveredWorkspace['framework'] {
   if ('next' in deps) return 'next';
+  // Before vite: an Expo app may list it for its web build, and stays an Expo app.
+  if ('expo' in deps) return 'expo';
   if (Object.keys(deps).some((name) => name.startsWith('@remix-run/'))) return 'remix';
   if ('react-scripts' in deps) return 'cra';
   if ('vite' in deps) return 'vite';

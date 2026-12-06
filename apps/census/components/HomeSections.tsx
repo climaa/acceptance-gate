@@ -17,7 +17,7 @@ import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
 import type { Category } from '@/lib/measurement.ts';
 import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
 import { RefactorTargets } from './RefactorTargets';
-import { RefreshableStates } from './RefreshableStates';
+import { NEXT_STATES_TITLE, RefreshableStates } from './RefreshableStates';
 import { RouteRows } from './RouteRows';
 import { SectionCard } from './SectionCard';
 import { TallIcicle } from './TallIcicle';
@@ -139,12 +139,35 @@ export function StatesCard({
 }: Of<'states'> & { refreshable?: boolean }) {
   if (refreshable) return <RefreshableStates data={data} />;
   return (
-    <SectionCard title="Screen states" description={data.caption}>
+    <SectionCard title={NEXT_STATES_TITLE} mark="next" description={data.caption}>
       <StatePies states={data.pies} />
       {data.withoutLoading.length > 0 && (
         <div className="census-routes">
           <h3 className="census-subtitle-caps">{data.heading}</h3>
           <RouteRows rows={data.withoutLoading} />
+        </div>
+      )}
+    </SectionCard>
+  );
+}
+
+/**
+ * A Screen states card of another collector: the Pages Router's and Expo
+ * Router's two pies (no loading file) and their routes without error, or a
+ * single-page app's line saying nothing could be read.
+ */
+export function FrameworkStatesCard({
+  data,
+}: {
+  data: Overview['frameworkStates'][number];
+}) {
+  return (
+    <SectionCard title={data.title} mark={data.mark} description={data.caption}>
+      {data.pies.length > 0 && <StatePies states={data.pies} />}
+      {data.withoutError.length > 0 && (
+        <div className="census-routes">
+          <h3 className="census-subtitle-caps">{data.heading}</h3>
+          <RouteRows rows={data.withoutError} />
         </div>
       )}
     </SectionCard>

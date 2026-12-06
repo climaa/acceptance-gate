@@ -69,7 +69,8 @@ import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/hea
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
-import { routeStates, routeSummary } from '../lib/collect/routes.ts';
+import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
+import { screenStates } from '../lib/collect/screen-states.ts';
 import { tileRows } from '../lib/collect/tiles.ts';
 import {
   appComponents,
@@ -91,6 +92,7 @@ import {
   readDiscovery,
 } from '../lib/config.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
+import { frameworkOf } from '../lib/discover.ts';
 import { deriveGaps } from '../lib/gaps.ts';
 import { LEVELS, fallowGroupings, fallowInvocation, stagesFor } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
@@ -806,7 +808,8 @@ function visualDimension(ws, stories, sources) {
       subjects: NO_SUBJECTS,
     };
   }
-  const routes = routeStates(appFiles);
+  const states = screenStatesOf(ws);
+  const { routes: appRoutes, ...otherRouters } = states.value;
   const read = (path) => ({ path, source: readFileSync(join(ROOT, path), 'utf8') });
   const components = appComponents(files.map(read));
   const modules = appModules(
@@ -823,31 +826,64 @@ function visualDimension(ws, stories, sources) {
     boards: sources.boards,
     links: sources.links,
     baselined: sources.baselined,
-    ...(routes.length === 0 ? {} : { routes: routeSummary(routes) }),
+    ...(appRoutes === undefined ? {} : { routes: appRoutes }),
   });
   return {
-    value: app.value,
-    subjects: { incomplete: parts, unstoried: app.unstoried, routes },
+    value: { ...app.value, ...otherRouters },
+    subjects: { incomplete: parts, unstoried: app.unstoried, routes: states.routes },
   };
 }
 
 /** A repo-relative path inside a workspace, where `.` is the root. */
 const within = (path, sub) => (path === '.' ? sub : `${path}/${sub}`);
 
-/** A Next App Router workspace's route files, relative to its `app/` (or `src/app/`). */
-function appRouteFiles(ws) {
-  for (const dir of ['app', 'src/app']) {
+/** A router's files, relative to its `<router>/` (or `src/<router>/`) directory. */
+function routerFiles(ws, router) {
+  for (const dir of [router, `src/${router}`]) {
     const at = within(ws.path, dir);
     const files = tracked(at).map((f) => f.slice(at.length + 1));
-    if (files.length > 0) return files;
+    if (files.length > 0) return { at, files };
   }
-  return [];
+  return { at: '', files: [] };
+}
+
+/** A Next App Router workspace's route files, relative to its `app/` (or `src/app/`). */
+function appRouteFiles(ws) {
+  return routerFiles(ws, 'app').files;
+}
+
+/** The framework a workspace serves: discovery's word, else its package.json's dependencies. */
+function frameworkOfWorkspace(ws) {
+  if (ws.framework) return ws.framework;
+  const file = join(ROOT, within(ws.path, 'package.json'));
+  if (!existsSync(file)) return 'none';
+  const pkg = readJson(file);
+  return frameworkOf({ ...pkg.dependencies, ...pkg.devDependencies });
+}
+
+/** The workspace's screen states, read by the collector its framework calls for. */
+function screenStatesOf(ws) {
+  const framework = frameworkOfWorkspace(ws);
+  const app = routerFiles(ws, 'app');
+  const errorBoundaries =
+    framework === 'expo'
+      ? new Set(
+          app.files.filter((f) =>
+            exportsErrorBoundary(readFileSync(join(ROOT, app.at, f), 'utf8')),
+          ),
+        )
+      : new Set();
+  return screenStates(framework, {
+    app: app.files,
+    pages: framework === 'next' ? routerFiles(ws, 'pages').files : [],
+    errorBoundaries,
+  });
 }
 
 /**
- * Visual where the level builds no Storybook: unmeasured, but an App Router
- * workspace's routes are still read from its file names, so a route with no
- * loading, error or not-found state is still a gap.
+ * Visual where the level builds no Storybook: unmeasured, but a workspace's
+ * routes are still read from its file names by its framework's collector, so a
+ * route with no loading, error or not-found state is still a gap.
  */
 function unbuiltVisual(ws) {
   return {
@@ -858,7 +894,7 @@ function unbuiltVisual(ws) {
     },
     subjects: {
       ...NO_SUBJECTS,
-      routes: ws.router === 'app' ? routeStates(appRouteFiles(ws)) : [],
+      routes: screenStatesOf(ws).routes,
     },
   };
 }

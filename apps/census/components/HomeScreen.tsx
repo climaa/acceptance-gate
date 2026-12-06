@@ -8,6 +8,7 @@ import {
   nothingMeasured,
 } from '@/lib/category-view.ts';
 import type { HomeFilter } from '@/lib/filter.ts';
+import { showsNextStates } from '@/lib/framework-states.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { Category } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
@@ -22,6 +23,7 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
+  FrameworkStatesCard,
   StatesCard,
   StoriesCard,
 } from './HomeSections';
@@ -139,10 +141,16 @@ export function HomeScreen({
         <Pair.Start when={!hidden.has('stories')}>
           <StoriesCard data={o.stories} />
         </Pair.Start>
-        <Pair.End when={!hidden.has('states')}>
+        <Pair.End
+          when={!hidden.has('states') && showsNextStates(o.states, o.frameworkStates)}
+        >
           <StatesCard data={o.states} refreshable={refreshable} />
         </Pair.End>
       </Pair>
+      {!hidden.has('states') &&
+        o.frameworkStates.map((card) => (
+          <FrameworkStatesCard key={card.framework} data={card} />
+        ))}
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
       <HealthPair dead={o.dead} styling={o.styling} />

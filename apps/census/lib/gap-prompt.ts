@@ -27,6 +27,21 @@ export function loadingPrompt(path: string, routes: readonly string[]): string {
   return `/sc:implement add an own loading.tsx to ${path} for ${listed(routes)}: one in each route's directory under app/, each mirroring its page template with the Skeleton and Stack atoms; token-only styling, no mount animation`;
 }
 
+/**
+ * The prompt one row of "routes without error" copies, for the routers whose
+ * error boundary is not a per-route file: the Pages Router has one error page
+ * for every route, an Expo Router screen exports its own or takes its layout's.
+ */
+export function errorPrompt(
+  router: 'next-pages' | 'expo-router',
+  path: string,
+  routes: readonly string[],
+): string {
+  return router === 'next-pages'
+    ? `/sc:implement add pages/_error.tsx to ${path}, the error page every route of its Pages Router falls back to (${listed(routes)}); token-only styling, no mount animation`
+    : `/sc:implement give ${listed(routes)} in ${path} an error boundary: export ErrorBoundary from each screen under app/, or from the _layout above them; token-only styling, no mount animation`;
+}
+
 /** What a gap row carries that its prompt needs. */
 export interface PromptedGap {
   kind: string;

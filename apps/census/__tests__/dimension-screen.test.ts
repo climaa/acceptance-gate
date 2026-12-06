@@ -37,7 +37,7 @@ describe('a dimension’s page', () => {
 
   it.each([
     ['code', ['Metrics', 'Testing pyramid', 'Code coverage by workspace']],
-    ['visual', ['Metrics', 'Stories', 'Screen states']],
+    ['visual', ['Metrics', 'Stories', 'Screen states · Next.js']],
     ['acceptance', ['Metrics']],
     ['health', ['Metrics', 'Code health', 'Dead code', 'Styling health', 'Hotspots']],
   ] as const)('draws for %s only its own cards', (dimension, expected) => {
@@ -112,7 +112,10 @@ describe('a dimension’s page', () => {
     const pairs = html.split(/<div class="(?=[^"]*\bds-pair\b)[^"]*">/).slice(1);
     expect(pairs).toHaveLength(2);
     expect(cards(pairs[0] ?? '')[0]).toBe('Metrics');
-    expect(cards(pairs[1] ?? '').slice(0, 2)).toEqual(['Stories', 'Screen states']);
+    expect(cards(pairs[1] ?? '').slice(0, 2)).toEqual([
+      'Stories',
+      'Screen states · Next.js',
+    ]);
   });
 
   it('draws one coverage row, the dimension’s own', () => {
