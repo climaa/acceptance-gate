@@ -1,6 +1,7 @@
-/* Census's top bar. Below 768px — Sidebar's breakpoint, so the menu button shows
-   exactly while the sidebar is a drawer — the search field folds to its glyph,
-   GitHub leaves and the breadcrumb keeps its last two crumbs. No `position:
+/* Census's top bar. Below 768px — Sidebar's breakpoint, so the sidebar button
+   draws the menu exactly while the sidebar is a drawer, and the panel while it is
+   a column or a rail — the search field folds to its glyph, GitHub leaves and the
+   breadcrumb keeps its last two crumbs. No `position:
    sticky`, for SiteHeader's reason: a bar that moves under the differ is a diff. */
 .ds-topbar {
   display: flex;
@@ -10,6 +11,15 @@
   min-height: 3.5rem;
   padding: var(--space-2) var(--space-4);
   background: var(--color-bg);
+}
+
+/* One glyph at a time, picked by the breakpoint below. */
+.ds-topbar__glyph {
+  display: inline-flex;
+}
+
+.ds-topbar__glyph--panel {
+  display: none;
 }
 
 .ds-topbar__breadcrumb {
@@ -135,8 +145,17 @@
     padding-inline: var(--space-8);
   }
 
-  .ds-topbar__menu {
+  .ds-topbar__glyph--menu {
     display: none;
+  }
+
+  .ds-topbar__glyph--panel {
+    display: inline-flex;
+  }
+
+  /* The panel glyph points the way the button will move the sidebar's edge. */
+  .ds-topbar__menu[aria-expanded='false'] .ds-topbar__glyph--panel {
+    transform: scaleX(-1);
   }
 
   /* The field draws a 14px glyph where the mobile button draws 16px. */

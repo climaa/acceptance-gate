@@ -746,44 +746,6 @@
                             },
                             {
                               "type": "rectangle",
-                              "cornerRadius": 1.33,
-                              "id": "QyYPj",
-                              "x": 22.33,
-                              "y": 3361.06,
-                              "name": "rectangle",
-                              "width": 11.33,
-                              "height": 10.67,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17
-                            },
-                            {
-                              "type": "path",
-                              "id": "wUZj3",
-                              "x": 26,
-                              "y": 3361.06005859375,
-                              "name": "path",
-                              "geometry": "M0 0l0 10.5m3.65-6.15991l-0.46 0.46997-0.46 0.45996 0.34 0.46997 0.47 0.45996 0.46 0.45996",
-                              "width": 4,
-                              "height": 10.5,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17,
-                              "strokeLinejoin": "round",
-                              "strokeLinecap": "round"
-                            },
-                            {
-                              "type": "text",
-                              "id": "Pxch2",
-                              "x": 44,
-                              "y": 3356.339999809265,
-                              "name": "Collapse",
-                              "fill": "$text-muted",
-                              "content": "Collapse",
-                              "fontFamily": "$font-body",
-                              "fontSize": 14,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "rectangle",
                               "id": "X4YTe",
                               "x": 201,
                               "y": 0,
@@ -795,7 +757,7 @@
                             {
                               "type": "text",
                               "id": "d1uP7v",
-                              "x": 233,
+                              "x": 281,
                               "y": 17.22000026702881,
                               "name": "acceptance-gate",
                               "fill": "$accent",
@@ -807,7 +769,7 @@
                             {
                               "type": "text",
                               "id": "XGwsj",
-                              "x": 367,
+                              "x": 415,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -819,7 +781,7 @@
                             {
                               "type": "text",
                               "id": "lA9b7",
-                              "x": 383.41,
+                              "x": 431.41,
                               "y": 17.22000026702881,
                               "name": "census",
                               "fill": "$accent",
@@ -831,7 +793,7 @@
                             {
                               "type": "text",
                               "id": "vCNlK",
-                              "x": 441.81,
+                              "x": 489.81,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -843,7 +805,7 @@
                             {
                               "type": "text",
                               "id": "Kzl6E",
-                              "x": 458.22,
+                              "x": 506.22,
                               "y": 17.22000026702881,
                               "name": "packages",
                               "fill": "$accent",
@@ -855,7 +817,7 @@
                             {
                               "type": "text",
                               "id": "w3AcYj",
-                              "x": 533.42,
+                              "x": 581.42,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -867,7 +829,7 @@
                             {
                               "type": "text",
                               "id": "rxeaU",
-                              "x": 549.83,
+                              "x": 597.83,
                               "y": 17.22000026702881,
                               "name": "@gate/ui",
                               "fill": "$text",
@@ -8818,6 +8780,32 @@
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "i0zW5",
+                              "x": 233,
+                              "y": 12,
+                              "name": "SidebarButton",
+                              "width": 32,
+                              "height": 32,
+                              "cornerRadius": 4,
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "aKsSU",
+                                  "name": "icon panel-left-close",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "panel-left-close",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -17153,44 +17141,6 @@
                             },
                             {
                               "type": "rectangle",
-                              "cornerRadius": 1.33,
-                              "id": "Q9My9j",
-                              "x": 22.33,
-                              "y": 2505.46,
-                              "name": "rectangle",
-                              "width": 11.33,
-                              "height": 10.67,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17
-                            },
-                            {
-                              "type": "path",
-                              "id": "txaTF",
-                              "x": 26,
-                              "y": 2505.4599609375,
-                              "name": "path",
-                              "geometry": "M0 0l0 10.5m3.65-6.1499l-0.46 0.45996-0.46 0.46997 0.34 0.45996 0.47 0.46997 0.46 0.45996",
-                              "width": 4,
-                              "height": 10.5,
-                              "stroke": "$text-muted",
-                              "strokeWidth": 1.17,
-                              "strokeLinejoin": "round",
-                              "strokeLinecap": "round"
-                            },
-                            {
-                              "type": "text",
-                              "id": "HME8t",
-                              "x": 44,
-                              "y": 2500.7499998092653,
-                              "name": "Collapse",
-                              "fill": "$text-muted",
-                              "content": "Collapse",
-                              "fontFamily": "$font-body",
-                              "fontSize": 14,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "rectangle",
                               "id": "Fp7um",
                               "x": 201,
                               "y": 0,
@@ -17202,7 +17152,7 @@
                             {
                               "type": "text",
                               "id": "iOjlV",
-                              "x": 233,
+                              "x": 281,
                               "y": 17.22000026702881,
                               "name": "acceptance-gate",
                               "fill": "$accent",
@@ -17214,7 +17164,7 @@
                             {
                               "type": "text",
                               "id": "cLXsO",
-                              "x": 367,
+                              "x": 415,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -17226,7 +17176,7 @@
                             {
                               "type": "text",
                               "id": "mnOtA",
-                              "x": 383.41,
+                              "x": 431.41,
                               "y": 17.22000026702881,
                               "name": "census",
                               "fill": "$accent",
@@ -17238,7 +17188,7 @@
                             {
                               "type": "text",
                               "id": "bPYEe",
-                              "x": 441.81,
+                              "x": 489.81,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -17250,7 +17200,7 @@
                             {
                               "type": "text",
                               "id": "Hpl6m",
-                              "x": 458.22,
+                              "x": 506.22,
                               "y": 17.22000026702881,
                               "name": "apps",
                               "fill": "$accent",
@@ -17262,7 +17212,7 @@
                             {
                               "type": "text",
                               "id": "X629yt",
-                              "x": 499.83,
+                              "x": 547.8299999999999,
                               "y": 17.22000026702881,
                               "name": "/",
                               "fill": "$text-muted",
@@ -17274,7 +17224,7 @@
                             {
                               "type": "text",
                               "id": "YUAzf",
-                              "x": 516.23,
+                              "x": 564.23,
                               "y": 17.22000026702881,
                               "name": "@gate/blog",
                               "fill": "$text",
@@ -20513,6 +20463,32 @@
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "700"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YxV7K",
+                              "x": 233,
+                              "y": 12,
+                              "name": "SidebarButton",
+                              "width": 32,
+                              "height": 32,
+                              "cornerRadius": 4,
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "thv0o",
+                                  "name": "icon panel-left-close",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "panel-left-close",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
                             }
                           ]
                         }

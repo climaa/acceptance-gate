@@ -57,7 +57,8 @@ export interface SidebarProps {
    * drawer and `true` is closed.
    */
   collapsed: boolean;
-  /** The toggle, the drawer's close button, its scrim and Escape all call it. */
+  /** The drawer's close button, its scrim and Escape call it; the toggle is the
+   *  top bar's, outside this landmark. */
   onCollapsedChange: (collapsed: boolean) => void;
   /** The landmark's id, for a menu button elsewhere to name in `aria-controls`. */
   id?: string;
@@ -116,13 +117,6 @@ const BRAND_ICON = (
   </svg>
 );
 
-const PANEL_ICON = (
-  <svg {...svgProps}>
-    <rect x="3.5" y="4" width="17" height="16" rx="2" />
-    <path d="M9 4v16 M15 10l-2 2 2 2" />
-  </svg>
-);
-
 const CLOSE_ICON = (
   <svg {...svgProps}>
     <path d="M6 6l12 12 M18 6L6 18" />
@@ -147,11 +141,12 @@ const hasGaps = (count: number | undefined) => count !== undefined && count > 0;
  * media query in Sidebar.css is the only switch, so the component needs no idea
  * of the viewport.
  *
- * Focus follows where the expansion came from rather than the viewport. Opened
- * from outside — the top bar's menu button — it behaves as a drawer: focus moves
- * to its close button, Escape closes it, and closing hands focus back to that
- * trigger. Expanded from its own toggle, as the desktop rail is, focus stays on
- * the toggle and Escape is left to the page.
+ * Its toggle is the top bar's, outside this landmark, at every width. Expanded
+ * from outside, it is a drawer only if its close button can take focus, and
+ * Sidebar.css shows that button only below 768px: there focus moves to it, Escape
+ * closes the drawer, and closing hands focus back to the trigger. At desktop
+ * width the close button is hidden, so focus stays on the trigger and Escape is
+ * left to the page.
  */
 export function Sidebar({
   repository,
@@ -213,22 +208,6 @@ export function Sidebar({
 
           {!collapsed && workspaces.length > 0 && <Workspaces workspaces={workspaces} />}
         </div>
-
-        <div className="ds-sidebar__foot">
-          <button
-            type="button"
-            className="ds-sidebar__row ds-sidebar__toggle"
-            aria-expanded={!collapsed}
-            aria-controls={sidebarId}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={() => onCollapsedChange(!collapsed)}
-          >
-            <span className="ds-sidebar__icon">{PANEL_ICON}</span>
-            <span className="ds-sidebar__label ds-sidebar__fold" aria-hidden="true">
-              Collapse
-            </span>
-          </button>
-        </div>
       </nav>
 
       {!collapsed && (
@@ -243,9 +222,11 @@ export function Sidebar({
 }
 
 /**
- * Records what had focus when the sidebar expanded, if it sat outside it, and
- * gives focus back to it on collapse. Returns that opener: its presence is what
- * makes the expanded sidebar a drawer rather than an inline column.
+ * Records what had focus when the sidebar expanded, if it sat outside it and the
+ * close button could take focus, and gives focus back to it on collapse. Returns
+ * that opener: its presence is what makes the expanded sidebar a drawer rather
+ * than an inline column. A hidden close button (desktop width) cannot take focus,
+ * so CSS stays the only switch between the two.
  */
 function useDrawerFocus(root: RefObject<HTMLElement | null>, collapsed: boolean) {
   const opener = useRef<HTMLElement | null>(null);
@@ -259,8 +240,9 @@ function useDrawerFocus(root: RefObject<HTMLElement | null>, collapsed: boolean)
     const active = nav.ownerDocument.activeElement;
     if (!collapsed) {
       if (!(active instanceof HTMLElement) || nav.contains(active)) return;
-      opener.current = active;
-      nav.querySelector<HTMLElement>('.ds-sidebar__close')?.focus();
+      const close = nav.querySelector<HTMLElement>('.ds-sidebar__close');
+      close?.focus();
+      opener.current = nav.ownerDocument.activeElement === close ? active : null;
       return;
     }
 

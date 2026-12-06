@@ -1156,53 +1156,6 @@
                                   "name": "spacer",
                                   "width": "fill_container",
                                   "height": 8262
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "ajPHs",
-                                  "name": "NavItem Collapse",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "BNsbY",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "b9Auo",
-                                          "name": "icon panel-left-close",
-                                          "width": 16,
-                                          "height": 16,
-                                          "icon": "panel-left-close",
-                                          "library": "lucide",
-                                          "fill": "$text-muted"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "luGDg",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "content": "Collapse",
-                                          "lineHeight": 1.5,
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal"
-                                        }
-                                      ]
-                                    }
-                                  ]
                                 }
                               ]
                             },
@@ -1240,9 +1193,33 @@
                                       "type": "frame",
                                       "id": "tVFbP",
                                       "name": "left",
-                                      "gap": 12,
+                                      "gap": 16,
                                       "alignItems": "center",
                                       "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "G6meqg",
+                                          "name": "SidebarButton",
+                                          "width": 32,
+                                          "height": 32,
+                                          "cornerRadius": 4,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "Y22Bf",
+                                              "name": "icon panel-left-close",
+                                              "width": 16,
+                                              "height": 16,
+                                              "icon": "panel-left-close",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
                                         {
                                           "type": "frame",
                                           "id": "FXwR0",

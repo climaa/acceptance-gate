@@ -98,7 +98,7 @@ export function CensusShell({ view, filter, children }: CensusShellProps) {
           breadcrumb={frame.breadcrumb}
           onSearch={() => setSearching(true)}
           githubHref={githubHref}
-          onMenuClick={() => setCollapsed(false)}
+          onMenuClick={() => setCollapsed(!collapsed)}
           menuExpanded={!collapsed}
           menuControls={SIDEBAR_ID}
         />

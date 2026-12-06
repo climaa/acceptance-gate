@@ -21,7 +21,7 @@ export const Default: Story = {
     githubHref: 'https://github.com/climaa/acceptance-gate',
     onSearch: () => {},
     onMenuClick: () => {},
-    menuExpanded: false,
+    menuExpanded: true,
     menuControls: 'census-sidebar',
   },
 };
