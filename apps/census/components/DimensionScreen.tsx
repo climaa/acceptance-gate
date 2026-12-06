@@ -112,7 +112,7 @@ export function DimensionScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category, dimension)}</Text>}
-      <Pair className="census-pair">
+      <Pair>
         <Pair.Start>
           {!hidden.has('coverage') && (
             <CoverageCard data={narrowed.coverage} category={category} />
@@ -123,7 +123,7 @@ export function DimensionScreen({
         </Pair.End>
       </Pair>
       {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
-      <Pair className="census-pair">
+      <Pair>
         <Pair.Start>{shown('stories') && <StoriesCard data={o.stories} />}</Pair.Start>
         <Pair.End>
           {shown('states') && <StatesCard data={o.states} refreshable={refreshable} />}

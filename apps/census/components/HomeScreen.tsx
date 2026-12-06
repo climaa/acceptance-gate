@@ -119,7 +119,7 @@ export function HomeScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category)}</Text>}
-      <Pair className="census-pair">
+      <Pair>
         <Pair.Start>
           {!hidden.has('coverage') && (
             <CoverageCard data={o.coverage} category={category} />
@@ -135,7 +135,7 @@ export function HomeScreen({
           <GapPillsCard data={o.gapPills} />
         </div>
       )}
-      <Pair className="census-pair">
+      <Pair>
         <Pair.Start>
           {!hidden.has('stories') && <StoriesCard data={o.stories} />}
         </Pair.Start>

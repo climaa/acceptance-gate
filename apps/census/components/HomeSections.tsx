@@ -301,7 +301,7 @@ export function HealthPair({
   styling: Overview['styling'];
 }) {
   return (
-    <Pair className="census-pair">
+    <Pair>
       <Pair.Start>{dead !== null && <DeadCodeCard data={dead} />}</Pair.Start>
       <Pair.End>{styling !== null && <StylingCard data={styling} />}</Pair.End>
     </Pair>

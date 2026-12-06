@@ -36,7 +36,7 @@ describe('Pair', () => {
   it('passes a className through beside its own', () => {
     // Arrange
     const ui = (
-      <Pair className="census-pair">
+      <Pair className="app-pair">
         <Pair.Start>a</Pair.Start>
         <Pair.End>b</Pair.End>
       </Pair>
@@ -46,7 +46,7 @@ describe('Pair', () => {
     const { container } = render(ui);
 
     // Assert
-    expect(container.firstElementChild?.className).toBe('ds-pair census-pair');
+    expect(container.firstElementChild?.className).toBe('ds-pair app-pair');
   });
 
   it.each([
