@@ -20,7 +20,9 @@
 // marked when any pixel in them stands far enough from the image's ground. The
 // distance is 1 minus the F1 of the two maps, a cell counting as matched when the
 // other map has ink within TOLERANCE cells of it. A line that moved a few pixels
-// still matches; a block of text the other side does not draw does not. Measured
+// still matches; a block of text the other side does not draw does not. Fewer than
+// MIN_UNMATCHED unmatched cells read as 0: on a strip a few pixels tall, two edge
+// cells would otherwise outweigh everything the two share. Measured
 // over the committed corpus, the median tile scores 0 and the mismatched screens
 // score 0.5 and above.
 //
@@ -41,6 +43,11 @@ export const TOLERANCE = 1;
 /** A pixel is ink when its summed RGB sits this far from the ground's: text in
  *  either theme clears it, a card's wash or a hairline border does not. */
 export const INK_DISTANCE = 300;
+/** The fewest ink cells, both sides together, without a counterpart near them that
+ *  a distance is read from. Fewer is a few pixels at an edge, not a layout: a 6px
+ *  meter whose rounded ends the tile's crop smooths away has two, and scored 100 %
+ *  on F1 alone, while a toggle whose knob sits on the other side has eight. */
+export const MIN_UNMATCHED = 4;
 /** Every this-many pixels is sampled when the ground is found. */
 const GROUND_STRIDE = 7;
 
@@ -181,9 +188,10 @@ function inkNear(map, column, row) {
   return false;
 }
 
-/** The share of `from`'s ink cells that `to` has ink near; 1 when `from` has none.
- *  @param {InkMap} from @param {InkMap} to @returns {number} */
-export function inkRecall(from, to) {
+/** How many of `from`'s cells are ink, and how many of those `to` has ink near.
+ *  @param {InkMap} from @param {InkMap} to
+ *  @returns {{ inked: number, matched: number }} */
+export function inkMatch(from, to) {
   let inked = 0;
   let matched = 0;
   for (let row = 0; row < from.rows; row += 1) {
@@ -193,8 +201,16 @@ export function inkRecall(from, to) {
       if (inkNear(to, column, row)) matched += 1;
     }
   }
-  return inked === 0 ? 1 : matched / inked;
+  return { inked, matched };
 }
+
+/** A recall from its counts; 1 when there is no ink to match.
+ *  @param {{ inked: number, matched: number }} match @returns {number} */
+const recallOf = ({ inked, matched }) => (inked === 0 ? 1 : matched / inked);
+
+/** The share of `from`'s ink cells that `to` has ink near; 1 when `from` has none.
+ *  @param {InkMap} from @param {InkMap} to @returns {number} */
+export const inkRecall = (from, to) => recallOf(inkMatch(from, to));
 
 /** @param {{ width: number, height: number }} size */
 const shape = ({ width, height }) => `${width}×${height}`;
@@ -202,7 +218,7 @@ const shape = ({ width, height }) => `${width}×${height}`;
 /** How far a screenshot sits from its tile, both at design pixels.
  *
  *  `distance` is 0 when every ink cell on each side has ink near it on the other,
- *  and 1 when none does. `sizeDelta` is `"tile → screenshot"` when the two are not
+ *  or when fewer than MIN_UNMATCHED do not, and 1 when none does. `sizeDelta` is `"tile → screenshot"` when the two are not
  *  the same size, and `null` when they are.
  *  @param {Image} tile @param {Image} shot
  *  @returns {{ distance: number, sizeDelta: string | null }} */
@@ -211,13 +227,16 @@ export function tileDistance(tile, shot) {
   const height = Math.min(tile.height, shot.height);
   const drawn = inkMap(tile, width, height);
   const captured = inkMap(shot, width, height);
-  const precision = inkRecall(drawn, captured);
-  const recall = inkRecall(captured, drawn);
+  const ofTile = inkMatch(drawn, captured);
+  const ofShot = inkMatch(captured, drawn);
+  const unmatched = ofTile.inked - ofTile.matched + (ofShot.inked - ofShot.matched);
+  const precision = recallOf(ofTile);
+  const recall = recallOf(ofShot);
   const f1 =
     precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
   const sameSize = tile.width === shot.width && tile.height === shot.height;
   return {
-    distance: 1 - f1,
+    distance: unmatched < MIN_UNMATCHED ? 0 : 1 - f1,
     sizeDelta: sameSize ? null : `${shape(tile)} → ${shape(shot)}`,
   };
 }

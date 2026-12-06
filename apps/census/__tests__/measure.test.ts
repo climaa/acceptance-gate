@@ -32,6 +32,8 @@ const { fake, libs } = vi.hoisted(() => {
       git: { dirty: '', listed: {} as Record<string, string[]> },
       /** Per-command overrides: `spawnSync` answers through this. */
       spawn: vi.fn(),
+      /** The state the app visual stand-in reports; `measured` lets tile rows attach. */
+      visualState: 'app',
     },
     libs: {
       testedAsProcess: vi.fn((_texts: string[], _code: string[]) => new Set<string>()),
@@ -55,6 +57,16 @@ const { fake, libs } = vi.hoisted(() => {
         points: [...(history?.points ?? []), point],
       })),
       testPrerequisites: vi.fn((_dry: unknown, _name: string): string[] => []),
+      decodePng: vi.fn((bytes: string) => ({ decoded: bytes })),
+      cropToDesignPixels: vi.fn((board: unknown, rect: unknown, scale: number) => ({
+        board,
+        rect,
+        scale,
+      })),
+      tileDistance: vi.fn((_tile: unknown, _shot: unknown) => ({
+        distance: 0.6,
+        sizeDelta: null as string | null,
+      })),
       codeValue: vi.fn((_summary: unknown, _dir: string, opts: unknown) => ({
         dimension: 'code',
         state: 'measured',
@@ -151,7 +163,12 @@ vi.mock('../lib/collect/visual.ts', () => ({
   appComponents: () => [],
   appModules: () => [],
   appVisual: (wsPath: string, inputs: { routes?: unknown }) => ({
-    value: { dimension: 'visual', state: 'app', wsPath, routes: inputs.routes ?? null },
+    value: {
+      dimension: 'visual',
+      state: fake.visualState,
+      wsPath,
+      routes: inputs.routes ?? null,
+    },
     unstoried: [],
   }),
   indexDocs: () => new Set(),
@@ -161,6 +178,11 @@ vi.mock('../lib/collect/visual.ts', () => ({
   storyImports: () => [],
   storyParts: () => [],
   uiVisual: () => ({ value: { dimension: 'visual', state: 'ui' }, unstoried: [] }),
+}));
+vi.mock('@gate/visual-diff/tile', () => ({
+  decodePng: libs.decodePng,
+  cropToDesignPixels: libs.cropToDesignPixels,
+  tileDistance: libs.tileDistance,
 }));
 vi.mock('../lib/features.ts', () => ({
   featureName: (file: string) => path.basename(file, '.feature'),
@@ -327,6 +349,7 @@ describe('census:measure', () => {
     fake.files.clear();
     fake.written.clear();
     fake.git.dirty = '';
+    fake.visualState = 'app';
     suiteReport = TOTAL_ONLY;
     fake.spawn.mockReset().mockImplementation(spawnTools);
     Object.values(libs).forEach((fn) => fn.mockClear());
@@ -345,17 +368,103 @@ describe('census:measure', () => {
 
   describe('importing it', () => {
     it('runs nothing', async () => {
+      // Act
       await import(SCRIPT);
 
+      // Assert
       expect(fake.spawn).not.toHaveBeenCalled();
       expect(fake.written.size).toBe(0);
     });
   });
 
-  describe('on a clean tree', () => {
-    it('writes both files, the measurement naming HEAD and the tools it ran', async () => {
+  describe('tile distances', () => {
+    /** Two of census's variants drawn on the census board, and one of another workspace's. */
+    function seedTiles() {
+      const SHOTS = 'packages/visual-diff/__baselines__';
+      fake.files.set(at('designs/exports/census.png'), 'BOARD');
+      fake.files.set(
+        at('designs/exports/census.tiles.json'),
+        JSON.stringify({
+          scale: 2,
+          tiles: {
+            'screens__desktop__light__census--home': [0, 0, 20, 20],
+            'screens__mobile__light__census--home': [20, 0, 10, 20],
+            'atoms__desktop__light__ui-button--primary': [40, 0, 10, 10],
+          },
+        }),
+      );
+      fake.files.set(
+        at('apps/storybook/storybook-static/index.json'),
+        JSON.stringify({
+          stories: [
+            { id: 'census--home', file: 'apps/census/app/_screens/home.stories.tsx' },
+            { id: 'ui-button--primary', file: 'packages/ui/src/Button.stories.tsx' },
+          ],
+        }),
+      );
+      const keys = [
+        'screens__desktop__light__census--home',
+        'screens__mobile__light__census--home',
+        'atoms__desktop__light__ui-button--primary',
+      ];
+      for (const key of keys) fake.files.set(at(`${SHOTS}/${key}.png`), `SHOT ${key}`);
+      fake.git.listed[SHOTS] = keys.map((key) => `${SHOTS}/${key}.png`);
+      fake.visualState = 'measured';
+    }
+
+    it('scores every baselined variant against its tile, decoding each board once', async () => {
+      // Arrange
+      seedTiles();
+
+      // Act
       await measure();
 
+      // Assert
+      expect(
+        libs.decodePng.mock.calls.filter(([bytes]) => bytes === 'BOARD'),
+      ).toHaveLength(1);
+      expect(libs.cropToDesignPixels).toHaveBeenCalledWith(
+        { decoded: 'BOARD' },
+        [0, 0, 20, 20],
+        2,
+      );
+      expect(libs.tileDistance).toHaveBeenCalledTimes(3);
+    });
+
+    it("records a workspace's own variants, in percent, and no other's", async () => {
+      // Arrange
+      seedTiles();
+
+      // Act
+      await measure();
+
+      // Assert
+      const visual = dimension('visual')['apps/census'] as unknown as { tiles: unknown };
+      expect(visual.tiles).toEqual([
+        { key: 'screens__desktop__light__census--home', board: 'census', distance: 60 },
+        { key: 'screens__mobile__light__census--home', board: 'census', distance: 60 },
+      ]);
+    });
+
+    it('scores nothing on a board with a tile map but no export', async () => {
+      // Arrange
+      seedTiles();
+      fake.files.delete(at('designs/exports/census.png'));
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(libs.tileDistance).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('on a clean tree', () => {
+    it('writes both files, the measurement naming HEAD and the tools it ran', async () => {
+      // Act
+      await measure();
+
+      // Assert
       expect([...fake.written.keys()]).toEqual([MEASUREMENT, HISTORY]);
       expect(written()).toMatchObject({
         commit: 'abc1234def',
@@ -367,8 +476,10 @@ describe('census:measure', () => {
     });
 
     it('counts the pyramid: every distinct suite once, PNG baselines, acceptance scenarios only', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(written().pyramid).toEqual({ unit: 12, visual: 1, acceptance: 2 });
     });
 
@@ -401,8 +512,10 @@ describe('census:measure', () => {
     });
 
     it('states each workspace’s code dimension from what its suite left behind', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(dimension('code')).toEqual({
         'apps/census': {
           dimension: 'code',
@@ -434,8 +547,10 @@ describe('census:measure', () => {
     });
 
     it('states each workspace’s visual dimension by what kind of workspace it is', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(dimension('visual')).toEqual({
         'apps/census': {
           dimension: 'visual',
@@ -469,8 +584,10 @@ describe('census:measure', () => {
     });
 
     it('gives the acceptance dimension only to a deployed app, naming why the others have none', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(dimension('acceptance')).toMatchObject({
         'apps/census': { state: 'measured' },
         'apps/e2e': { state: 'not-applicable', reason: 'The acceptance suite itself' },
@@ -479,8 +596,10 @@ describe('census:measure', () => {
     });
 
     it('runs coverage only where the config measures it, the shared config from the root', async () => {
+      // Act
       await measure();
 
+      // Assert
       const runs = Object.fromEntries(
         vitestRuns().map(([, args, opts]) => [opts.cwd, args as string[]]),
       );
@@ -498,8 +617,10 @@ describe('census:measure', () => {
     });
 
     it('hands the lib only the V8 coverage files the suites’ child processes wrote', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(libs.testedAsProcess).toHaveBeenCalledWith(
         ['v8', 'v8', 'v8', 'v8'],
         ['apps/census/lib/a.ts'],
@@ -507,8 +628,10 @@ describe('census:measure', () => {
     });
 
     it('merges every measured suite’s coverage map into the one file fallow reads', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(
         Object.keys(JSON.parse(fake.files.get(path.join(OUT, 'coverage-final.json'))!)),
       ).toEqual([
@@ -519,32 +642,40 @@ describe('census:measure', () => {
     });
 
     it('records the duplication and the functions over the cognitive ceiling in history', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(JSON.parse(fake.written.get(HISTORY)!)).toEqual({
         points: [{ point: { visual: 'visual-headline', dupPct: 1.5, overCeiling: 1 } }],
       });
     });
 
     it('reports the gaps opened and closed against the committed measurement', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(logged()).toContain('1 gaps at abc1234');
       expect(logged()).toContain('+ opened-gap');
       expect(logged()).toContain('- closed-gap');
     });
 
     it('starts a history when none is committed', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(libs.withPoint).toHaveBeenCalledWith(undefined, expect.anything());
     });
   });
 
   describe('this repository’s suites', () => {
     it('run with no turbo prerequisite before them', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(turboRuns()).toEqual([]);
       expect(libs.testPrerequisites).not.toHaveBeenCalled();
     });
@@ -552,31 +683,40 @@ describe('census:measure', () => {
 
   describe('on a dirty tree', () => {
     it('refuses before running anything', async () => {
+      // Arrange
       fake.git.dirty = ' M apps/census/lib/a.ts';
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('the tree is dirty');
       expect(fake.spawn).not.toHaveBeenCalled();
     });
 
     it('measures anyway with --allow-dirty', async () => {
+      // Arrange
       fake.git.dirty = ' M apps/census/lib/a.ts';
       process.argv.push('--allow-dirty');
 
+      // Act
       await measure();
 
+      // Assert
       expect(fake.written.has(MEASUREMENT)).toBe(true);
     });
   });
 
   describe('when something fails', () => {
     it('writes nothing when a file fails validation, and names every failing path', async () => {
+      // Arrange
       libs.validateMeasurement.mockReturnValueOnce(['workspaces[0].path: required']);
       libs.validateHistory.mockReturnValueOnce(['points: empty']);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(fake.written.size).toBe(0);
       expect(logged()).toContain('nothing was written; 2 problem(s)');
       expect(logged()).toContain('measurement.json workspaces[0].path: required');
@@ -584,36 +724,45 @@ describe('census:measure', () => {
     });
 
     it('exits with the tail of what a failing suite printed', async () => {
+      // Arrange
       fake.spawn.mockImplementation((command: string, args: string[], opts) =>
         args[0] === 'exec'
           ? { status: 1, stdout: '', stderr: 'FAIL lib/a.test.ts' }
           : spawnTools(command, args, opts),
       );
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toMatch(/pnpm exec vitest run .* exited 1\nFAIL lib\/a\.test\.ts/);
       expect(fake.written.size).toBe(0);
     });
 
     it('exits when fallow reports an error instead of a report', async () => {
+      // Arrange
       fake.spawn.mockImplementation((command: string, args: string[], opts) =>
         command === 'npx'
           ? { status: 2, stdout: JSON.stringify({ error: true, message: 'bad flag' }) }
           : spawnTools(command, args, opts),
       );
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('fallow health --score');
       expect(logged()).toContain(': bad flag');
     });
 
     it('refuses a feature file the feature → app map does not know', async () => {
+      // Arrange
       libs.unmappedFeatures.mockReturnValueOnce(['new-thing']);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain(
         'features missing from apps/census/lib/features.ts: new-thing',
       );
@@ -658,10 +807,13 @@ describe('census:measure', () => {
     });
 
     it('writes both files and the checkout’s config under --out, and nothing inside the checkout', async () => {
+      // Arrange
       const before = [...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`));
 
+      // Act
       await measure();
 
+      // Assert
       expect(writtenThere().repo).toBe('climaa/landing-lab');
       expect(fake.files.has(path.join(DATA, 'history.json'))).toBe(true);
       expect(JSON.parse(fake.files.get(path.join(DATA, 'census.config.json'))!)).toEqual(
@@ -674,14 +826,17 @@ describe('census:measure', () => {
     });
 
     it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {
+      // Arrange
       fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
       fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
       fake.files.set(there('packages/ui/src/fonts/manrope-400.woff2'), 'wOF2');
       fake.files.set(there('packages/ui/src/fonts/OFL-Manrope.txt'), 'licence');
       const before = [...fake.files.keys()].filter((k) => k.startsWith(`${OTHER}/`));
 
+      // Act
       await measure();
 
+      // Assert
       const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
       expect(look('tokens.css')).toBe(':root { --x: 1; }');
       expect(look('fonts.css')).toBe('@font-face {}');
@@ -693,19 +848,24 @@ describe('census:measure', () => {
     });
 
     it('takes the tokens from a packages/tokens workspace when packages/ui has none', async () => {
+      // Arrange
       fake.files.set(there('packages/tokens/tokens.css'), ':root { --y: 2; }');
       fake.files.set(there('packages/ui/src/fonts.css'), '@font-face {}');
 
+      // Act
       await measure();
 
+      // Assert
       const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
       expect(look('tokens.css')).toBe(':root { --y: 2; }');
       expect(look('fonts.css')).toBe('@font-face {}');
     });
 
     it('leaves no look for a checkout with no design system', async () => {
+      // Act
       await measure();
 
+      // Assert
       const look = [...fake.files.keys()].filter((k) =>
         k.startsWith(path.join(DATA, 'look')),
       );
@@ -713,8 +873,10 @@ describe('census:measure', () => {
     });
 
     it('runs every tool inside the checkout, its reports under --out', async () => {
+      // Act
       await measure();
 
+      // Assert
       for (const [, , opts] of fake.spawn.mock.calls)
         expect((opts as { cwd: string }).cwd.startsWith(OTHER)).toBe(true);
       for (const [, args, opts] of vitestRuns()) {
@@ -726,8 +888,10 @@ describe('census:measure', () => {
     });
 
     it('runs the fallow the checkout pins, and names its version', async () => {
+      // Act
       await measure();
 
+      // Assert
       const fallowRuns = fake.spawn.mock.calls.filter(([, args]) =>
         (args as string[]).includes('--format'),
       );
@@ -740,43 +904,55 @@ describe('census:measure', () => {
     });
 
     it('asks fallow for no snapshot: it refuses a path outside the checkout it analyses', async () => {
+      // Act
       await measure();
 
+      // Assert
       for (const [, args] of fake.spawn.mock.calls)
         expect(args).not.toContain('--save-snapshot');
     });
 
     it('reads vitest’s version from the first workspace that has it', async () => {
+      // Arrange
       fake.files.delete(there('apps/census/node_modules/vitest/package.json'));
       fake.files.set(
         there('packages/ui/node_modules/vitest/package.json'),
         JSON.stringify({ version: '5.9.9' }),
       );
 
+      // Act
       await measure();
 
+      // Assert
       expect(writtenThere().tools.vitest).toBe('5.9.9');
     });
 
     it('exits when a tool is installed nowhere it looked', async () => {
+      // Arrange
       fake.files.delete(there('node_modules/fallow/package.json'));
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('fallow is installed in none of: .');
     });
 
     it('hands the checkout’s config to every rule that reads the feature map', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(libs.unmappedFeatures.mock.calls[0]![1]).toEqual(CHILD_CONFIG);
       expect(libs.validateMeasurement.mock.calls[0]![1]).toEqual(CHILD_CONFIG);
       expect(libs.historyPoint.mock.calls[0]![2]).toEqual(CHILD_CONFIG);
     });
 
     it('tells the validator what the checkout holds', async () => {
+      // Act
       await measure();
 
+      // Assert
       const [value, checkout] = libs.readConfig.mock.calls[0]!;
       expect(value).toEqual(CHILD_CONFIG);
       expect(checkout.featureNames).toEqual(['census', 'smoke']);
@@ -785,23 +961,28 @@ describe('census:measure', () => {
     });
 
     it("tells the validator an app's routes, read from its app/ files", async () => {
+      // Act
       fake.git.listed['apps/census/app'] = ['apps/census/app/page.tsx'];
       await measure();
 
+      // Assert
       const [, checkout] = libs.readConfig.mock.calls[0]!;
       expect(checkout.routes('apps/census')).toEqual(['/']);
       expect(checkout.routes('apps/nowhere')).toEqual([]);
     });
 
     it('compares against the measurement already under --out, and extends its history', async () => {
+      // Arrange
       fake.files.set(path.join(DATA, 'measurement.json'), JSON.stringify({ gaps: [] }));
       fake.files.set(
         path.join(DATA, 'history.json'),
         JSON.stringify({ points: ['earlier'] }),
       );
 
+      // Act
       await measure();
 
+      // Assert
       const history = JSON.parse(fake.files.get(path.join(DATA, 'history.json'))!) as {
         points: unknown[];
       };
@@ -810,32 +991,42 @@ describe('census:measure', () => {
     });
 
     it('names census.config.json when a feature is not mapped', async () => {
+      // Arrange
       libs.unmappedFeatures.mockReturnValueOnce(['new-thing']);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('features missing from census.config.json: new-thing');
     });
 
     it('refuses a checkout with no census.config.json, before any suite runs', async () => {
+      // Arrange
       fake.files.delete(there('census.config.json'));
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain(`${there('census.config.json')} is missing`);
       expect(fake.spawn).not.toHaveBeenCalled();
     });
 
     it('refuses a config that is not JSON', async () => {
+      // Arrange
       fake.files.set(there('census.config.json'), '{ nope');
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('is not JSON');
       expect(fake.spawn).not.toHaveBeenCalled();
     });
 
     it('lists every problem the validator finds, before any suite runs', async () => {
+      // Arrange
       libs.readConfig.mockReturnValueOnce({
         problems: [
           'apps.web: apps/web is not a workspace',
@@ -843,8 +1034,10 @@ describe('census:measure', () => {
         ],
       });
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('has 2 problem(s)');
       expect(logged()).toContain('apps.web: apps/web is not a workspace');
       expect(logged()).toContain('features: x.feature is not mapped to an app');
@@ -852,28 +1045,36 @@ describe('census:measure', () => {
     });
 
     it('refuses --root without --out, and --out without --root', async () => {
+      // Act & Assert
       process.argv = [process.argv[0]!, 'vitest', '--root', OTHER];
       await expect(measure()).rejects.toThrow('exit 1');
       process.argv = [process.argv[0]!, 'vitest', '--out', DATA];
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged().match(/go together/g)).toHaveLength(2);
       expect(fake.spawn).not.toHaveBeenCalled();
     });
 
     it('refuses a flag with no directory after it', async () => {
+      // Arrange
       process.argv = [process.argv[0]!, 'vitest', '--root', '--out', DATA];
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('--root needs a directory');
     });
 
     it('refuses a --root that does not exist', async () => {
+      // Arrange
       process.argv = [process.argv[0]!, 'vitest', '--root', '/nowhere', '--out', DATA];
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
+      // Assert
       expect(logged()).toContain('--root /nowhere does not exist');
     });
 
@@ -895,8 +1096,10 @@ describe('census:measure', () => {
         );
 
       it('are read from one dry run of the checkout’s test task', async () => {
+        // Act
         await measure();
 
+        // Assert
         expect(turboRuns()).toEqual(['exec turbo run test --dry=json']);
         expect(libs.testPrerequisites.mock.calls[0]![0]).toEqual({
           tasks: ['the-dry-run'],
@@ -910,10 +1113,13 @@ describe('census:measure', () => {
       });
 
       it('run through turbo in the checkout, before any suite', async () => {
+        // Arrange
         answer({ '@gate/census': ['@gate/census#build', '@gate/census#build:postgres'] });
 
+        // Act
         await measure();
 
+        // Assert
         expect(turboRuns().slice(1)).toEqual([
           'exec turbo run @gate/census#build --output-logs=errors-only',
           'exec turbo run @gate/census#build:postgres --output-logs=errors-only',
@@ -929,21 +1135,27 @@ describe('census:measure', () => {
       });
 
       it('run once when two workspaces share one', async () => {
+        // Arrange
         answer({ '@gate/census': ['@gate/ui#build'], '@gate/e2e': ['@gate/ui#build'] });
 
+        // Act
         await measure();
 
+        // Assert
         expect(turboRuns().slice(1)).toEqual([
           'exec turbo run @gate/ui#build --output-logs=errors-only',
         ]);
       });
 
       it('leave a workspace unmeasured, naming the one that failed, and measure the rest', async () => {
+        // Arrange
         answer({ '@gate/census': ['@gate/census#build', '@gate/census#build:postgres'] });
         failing('@gate/census#build');
 
+        // Act
         await measure();
 
+        // Assert
         expect(
           writtenThere().workspaces.find((ws) => ws.path === 'apps/census')!.dimensions
             .code,
@@ -966,11 +1178,14 @@ describe('census:measure', () => {
       });
 
       it('leave every workspace that shares a failed one unmeasured, running it once', async () => {
+        // Arrange
         answer({ '@gate/census': ['@gate/ui#build'], '@gate/e2e': ['@gate/ui#build'] });
         failing('@gate/ui#build');
 
+        // Act
         await measure();
 
+        // Assert
         const code = Object.fromEntries(
           writtenThere().workspaces.map((ws) => [ws.path, ws.dimensions.code]),
         );
@@ -980,6 +1195,7 @@ describe('census:measure', () => {
       });
 
       it('stop the run when turbo cannot plan the checkout’s test task', async () => {
+        // Arrange
         fake.spawn.mockImplementation(
           (
             command: string,
@@ -991,21 +1207,26 @@ describe('census:measure', () => {
               : spawnTools(command, args, opts),
         );
 
+        // Act & Assert
         await expect(measure()).rejects.toThrow('exit 1');
 
+        // Assert
         expect(logged()).toContain('Could not find task `test`');
         expect(vitestRuns()).toEqual([]);
       });
     });
 
     it('measures a checkout with no shared vitest config: its pseudo-workspaces run no suite', async () => {
+      // Arrange
       fake.files.set(
         there('census.config.json'),
         JSON.stringify({ ...CHILD_CONFIG, sharedVitestConfig: null }),
       );
 
+      // Act
       await measure();
 
+      // Assert
       const scripts = writtenThere().workspaces.find((ws) => ws.path === 'scripts')!;
       expect(scripts.dimensions.code).toEqual({
         dimension: 'code',

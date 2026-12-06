@@ -132,6 +132,13 @@ board it sits on, it is reference beside a comparison and never a side of one.
 _Avoid_: card, cell, crop. A _crop_ is the region a reader cuts from a board, which may or
 may not be a tile.
 
+**tile distance**:
+How far one variant's screenshot sits from its tile: 0 % when the two put ink in the same
+places, 100 % when they share none. Measured per variant by census. Like the tile, it is
+reference beside a comparison: never a side, never a bucket, never a verdict. Past its line
+the variant is a gap.
+_Avoid_: diff, which is the generated image; comparison; score, which is fallow's.
+
 **token ledger**:
 The spacing one capture measured on one variant, each value named by the design
 token it matches or the one it is nearest to. Recorded per variant, beside its

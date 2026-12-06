@@ -572,7 +572,8 @@ function visualSources() {
 /**
  * Every baselined variant with a tile, scored against its tile: variant key → the
  * board and how far apart the two draw (lib/collect/tiles.ts). Each board's export
- * is decoded once, and a board with no export is left out. Reads only committed images, so it runs nothing of the checkout.
+ * is decoded once, and a board with no export is left out. Reads only committed
+ * images, so it runs nothing of the checkout.
  */
 function tileScores(baselines) {
   log('tile distances');

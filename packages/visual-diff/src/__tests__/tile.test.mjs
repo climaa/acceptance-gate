@@ -7,6 +7,7 @@ import {
   decodePng,
   groundOf,
   inkMap,
+  inkMatch,
   inkRecall,
   tileDistance,
 } from '../tile.mjs';
@@ -93,6 +94,20 @@ describe('inkRecall', () => {
   });
 });
 
+describe('inkMatch', () => {
+  it('counts the ink cells and those with ink near them on the other side', () => {
+    // Arrange
+    const from = inkMap(page(32, 16, [[0, 0, 32]]), 32, 16);
+    const to = inkMap(page(32, 16, [[0, 0, 8]]), 32, 16);
+
+    // Act
+    const match = inkMatch(from, to);
+
+    // Assert
+    expect(match).toEqual({ inked: 4, matched: 2 });
+  });
+});
+
 describe('tileDistance', () => {
   it('is 0 for a tile that draws the screenshot', () => {
     // Arrange
@@ -139,6 +154,34 @@ describe('tileDistance', () => {
       64,
       rows.map((top) => [top, 64, 96]),
     );
+
+    // Act
+    const { distance } = tileDistance(tile, shot);
+
+    // Assert
+    expect(distance).toBe(1);
+  });
+
+  it('reads a few unmatched edge cells as 0, not as a layout apart', () => {
+    // Arrange: a 6px strip, the screenshot's two end pixels off its ground and the
+    // tile's smoothed away, as the 01-atoms meter's rounded ends are.
+    const tile = page(64, 6, []);
+    const shot = image(64, 6, (x) => (x === 0 || x === 63 ? INK : GROUND));
+
+    // Act
+    const { distance } = tileDistance(tile, shot);
+
+    // Assert
+    expect(distance).toBe(0);
+  });
+
+  it('still reads a small part drawn on the other side as far', () => {
+    // Arrange: a knob two cells wide, left on the tile and right on the screenshot,
+    // as the dark theme toggle's tile drew the light one's.
+    const knob = (from) => (x, y) =>
+      x >= from && x < from + 16 && y >= 8 && y < 24 ? INK : GROUND;
+    const tile = image(64, 32, knob(8));
+    const shot = image(64, 32, knob(40));
 
     // Act
     const { distance } = tileDistance(tile, shot);
