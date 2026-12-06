@@ -44,7 +44,11 @@ export const AUDIT_GAP_KINDS = [
 
 // Appended, never inserted: a gap's id starts with its kind, and the measure
 // step prints the counts in this order.
-export const GAP_KINDS = [...CENSUS_GAP_KINDS, ...AUDIT_GAP_KINDS] as const;
+export const GAP_KINDS = [
+  ...CENSUS_GAP_KINDS,
+  ...AUDIT_GAP_KINDS,
+  'tile-mismatch',
+] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
 const count = z.number().int().nonnegative();
@@ -141,6 +145,19 @@ const boardRow = z.object({
   screens: z.boolean().nullable(),
 });
 
+/**
+ * How far one baselined screenshot sits from its tile (packages/visual-diff/src/tile.mjs):
+ * 0 when the two put ink in the same places, 100 when they share none. A tile is
+ * reference, never a side of a comparison, so this is a distance, not a verdict;
+ * `sizeDelta` (`tile → screenshot`) when the two are not the same size.
+ */
+const tileDistance = z.object({
+  key: z.string().min(1),
+  board: z.string().min(1),
+  distance: percent,
+  sizeDelta: z.string().min(1).optional(),
+});
+
 const visualValue = z.discriminatedUnion('state', [
   z.object({
     dimension: z.literal('visual'),
@@ -162,6 +179,8 @@ const visualValue = z.discriminatedUnion('state', [
       .optional(),
     inventory: z.array(inventoryItem).optional(),
     boards: z.array(boardRow).optional(),
+    /** Every baselined variant of the workspace's stories with a tile, farthest first. */
+    tiles: z.array(tileDistance).optional(),
   }),
   ...reasoned('visual'),
 ]);
@@ -342,6 +361,7 @@ export type DimensionValue = Workspace['dimensions'][Dimension];
 export type FileValue = z.infer<typeof fileValue>;
 export type InventoryItem = z.infer<typeof inventoryItem>;
 export type BoardRow = z.infer<typeof boardRow>;
+export type TileDistance = z.infer<typeof tileDistance>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;

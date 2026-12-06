@@ -9,6 +9,7 @@ import { gapPrompt, listed, loadingPrompt } from '@/lib/gap-prompt.ts';
  */
 describe('gapPrompt', () => {
   it('asks for a coverage run in an unmeasured workspace', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'unmeasured-workspace',
@@ -18,12 +19,14 @@ describe('gapPrompt', () => {
       'packages/links',
     );
 
+    // Assert
     expect(prompt).toBe(
       "/sc:implement measure coverage in packages/links: a vitest coverage run whose summary the census reads, beside the workspace's existing tests",
     );
   });
 
   it('asks for tests for an uncovered file, by its path in the repository', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'uncovered-file',
@@ -33,12 +36,14 @@ describe('gapPrompt', () => {
       'apps/storybook',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement add tests for apps/storybook/.storybook/ThemedDocsContainer.tsx: AAA unit tests that cover its lines, without changing its behaviour',
     );
   });
 
   it('asks for each part an incomplete story lacks, in the order its title names them', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'component-incomplete',
@@ -48,23 +53,27 @@ describe('gapPrompt', () => {
       'apps/blog',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement complete screens-blog-about--default in apps/blog: draw its tile on the design board, named by its variant key; have its baseline accepted through the accept-baselines workflow after a pixel review',
     );
   });
 
   it('asks for a story and its tile for a component no story renders', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       { kind: 'story-missing', subject: 'Stack', title: '@gate/ui: Stack has no story' },
       'packages/ui',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement add a story for Stack in packages/ui: one per variant, with its tile on the design board in the same PR',
     );
   });
 
   it("hands a route's missing loading state the routes card's own prompt", () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'route-state-missing',
@@ -74,10 +83,12 @@ describe('gapPrompt', () => {
       'apps/manual',
     );
 
+    // Assert
     expect(prompt).toBe(loadingPrompt('apps/manual', ['/[slug]']));
   });
 
   it("asks for a route's own not-found.tsx when that is what it lacks", () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'route-state-missing',
@@ -87,12 +98,14 @@ describe('gapPrompt', () => {
       'apps/census',
     );
 
+    // Assert
     expect(prompt).toBe(
       "/sc:implement add an own not-found.tsx to apps/census for /: in the route's directory under app/, built from the design system's atoms; token-only styling, no mount animation",
     );
   });
 
   it("asks for the work each of a board's failing checks names", () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'board-incomplete',
@@ -102,12 +115,32 @@ describe('gapPrompt', () => {
       'packages/ui',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement complete the design board 04-templates in packages/ui: export its PNG into designs/exports/; list it in visual-diff.config.json so the console opens it',
     );
   });
 
+  it('asks to make a screenshot and its tile draw the same state, on its board', () => {
+    // Arrange
+    const gap = {
+      kind: 'tile-mismatch',
+      subject: 'screens__mobile__light__screens-visual-diff-ui-comparison--sample',
+      title:
+        'screens__mobile__light__screens-visual-diff-ui-comparison--sample: 77.2 % from its tile on 05-screens-visual-diff-ui-1',
+    };
+
+    // Act
+    const prompt = gapPrompt(gap, 'apps/visual-diff-ui');
+
+    // Assert
+    expect(prompt).toBe(
+      '/sc:implement make the screenshot screens__mobile__light__screens-visual-diff-ui-comparison--sample and its tile on designs/05-screens-visual-diff-ui-1.pen draw the same state in apps/visual-diff-ui: read the two side by side with the pixel-perfect-session skill on that variant key, then fix the story when it renders another state, or redraw the tile per designs/STANDARD.md when the board drew another; a new baseline is accepted only after a pixel review',
+    );
+  });
+
   it('asks for a drafted scenario and stops for review of the .feature', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'app-unvisited',
@@ -117,12 +150,14 @@ describe('gapPrompt', () => {
       'apps/manual',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement draft one acceptance scenario for apps/manual in apps/e2e/features/acceptance: stop for owner review of the .feature before writing any step',
     );
   });
 
   it('asks to bring a function over the ceiling under it, by its file in the repository', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'over-ceiling',
@@ -132,12 +167,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement bring Page in apps/web/src/app/page.tsx under the cognitive complexity ceiling of 20: extract helpers, without changing its behaviour',
     );
   });
 
   it('asks to delete a dead file once nothing loads it by name', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'dead-file',
@@ -147,12 +184,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement delete apps/web/src/lib/old.ts: nothing imports it; first check that no script, config or entry point loads it by name',
     );
   });
 
   it('asks to remove an unused dependency from the package.json declaring it', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'unused-dependency',
@@ -162,12 +201,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement remove @scope/lodash from apps/web/package.json: nothing imports it; first check that no script or config runs it by name',
     );
   });
 
   it('asks to extract a duplicate block, at its first instance', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'duplicate-block',
@@ -177,12 +218,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement extract the block duplicated at apps/web/src/a.ts:10 (3 copies of 41 lines) into one shared function every copy calls, without changing their behaviour',
     );
   });
 
   it('asks to break an import cycle, naming each of its files', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'cycle',
@@ -192,12 +235,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement break the import cycle apps/web/src/a.ts > apps/web/src/b.ts: move what they share into a module none of them imports back, without changing their behaviour',
     );
   });
 
   it('asks for an acceptance suite and stops for review of its first .feature', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'acceptance-missing',
@@ -207,12 +252,14 @@ describe('gapPrompt', () => {
       'apps/web',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement set up an acceptance suite that visits apps/web: draft its first scenario as a .feature, then stop for owner review before writing any step',
     );
   });
 
   it('names a file in a workspace at the root by its own path', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       {
         kind: 'dead-file',
@@ -222,17 +269,20 @@ describe('gapPrompt', () => {
       '.',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement delete lib/old.ts: nothing imports it; first check that no script, config or entry point loads it by name',
     );
   });
 
   it('still names the gap for a kind it does not know', () => {
+    // Arrange & Act
     const prompt = gapPrompt(
       { kind: 'something-new', subject: 'x', title: '@gate/x: something new' },
       'packages/x',
     );
 
+    // Assert
     expect(prompt).toBe(
       '/sc:implement close the census gap "@gate/x: something new" (something-new) in packages/x',
     );
@@ -241,6 +291,7 @@ describe('gapPrompt', () => {
 
 describe('listed', () => {
   it('joins one, two and three names as prose', () => {
+    // Act & Assert
     expect([listed(['/']), listed(['/', '/a']), listed(['/', '/a', '/b'])]).toEqual([
       '/',
       '/ and /a',

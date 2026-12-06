@@ -50,6 +50,12 @@ const { PNG } = createRequire(join(REPO_ROOT, 'packages/visual-diff/package.json
 const { COLOR_SCHEME_GLOBAL, LOCALE_GLOBAL } = await import(
   join(REPO_ROOT, 'packages/visual-diff/src/policy.mjs')
 );
+// The crop is the differ's, shared with census's tile distance; re-exported so
+// this script's suite keeps reading it here.
+const { averageCell, cropToDesignPixels, sourceSpan } = await import(
+  join(REPO_ROOT, 'packages/visual-diff/src/tile.mjs')
+);
+export { averageCell, cropToDesignPixels, sourceSpan };
 
 const EXPORTS = join(REPO_ROOT, 'designs', 'exports');
 const BASELINES = join(REPO_ROOT, 'packages', 'visual-diff', '__baselines__');
@@ -139,7 +145,7 @@ const fetchLocal = (url) => fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEO
  *  and the scale it was exported at — read from the tile maps, which the export
  *  writes and nothing edits (designs/STANDARD.md, "Exports and sidecars").
  *  @param {string} key @returns {{ stem: string, png: string, rect: number[], scale: number }} */
-function locateTile(key) {
+export function locateTile(key) {
   for (const file of readdirSync(EXPORTS).filter((name) =>
     name.endsWith('.tiles.json'),
   )) {
@@ -239,72 +245,6 @@ async function printAddresses({ target, storybook }, variant, tile, shotFrom) {
     process.stdout.write(`  ${name.padEnd(11)} ${value}\n`);
 }
 
-/** The tile's crop, box-averaged from the export's scale down to design pixels.
- *
- *  The tile map rounds each frame's edges to whole export pixels, so the first and
- *  last export pixel on each side can be a blend of the tile and whatever the board
- *  draws next to it. A dark tile beside the light half of its board reads that
- *  seam as a column of ink on every row. The crop is therefore sampled one export
- *  pixel in from each edge: an edge cell takes its colour from its inner neighbour.
- *  @param {Image} board @param {number[]} rect @param {number} scale @returns {Image} */
-export function cropToDesignPixels(board, [x0, y0, w, h], scale) {
-  const width = Math.round(w / scale);
-  const height = Math.round(h / scale);
-  const data = new Uint8Array(width * height * 4);
-  /** @type {Inset} */
-  const inset = { x: [x0 + 1, x0 + w - 2], y: [y0 + 1, y0 + h - 2] };
-
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const [r, g, b] = averageCell(board, x0 + x * scale, y0 + y * scale, scale, inset);
-      const o = (y * width + x) * 4;
-      data[o] = r;
-      data[o + 1] = g;
-      data[o + 2] = b;
-      data[o + 3] = 255;
-    }
-  }
-  return { width, height, data };
-}
-
-/** @typedef {{ x: [number, number], y: [number, number] }} Inset
- *  The first and last export pixel, per axis, a cell may read: the tile's own,
- *  past the blended seam at each edge. */
-
-/** The export pixels one design pixel covers along an axis, kept inside the inset
- *  so an edge cell reads its inner neighbour rather than the seam.
- *  @param {number} start @param {number} scale @param {[number, number]} bounds
- *  @returns {[number, number]} first pixel, and one past the last */
-export function sourceSpan(start, scale, [first, last]) {
-  const from = Math.min(Math.max(Math.floor(start), first), last);
-  const to = Math.min(Math.max(from + 1, Math.floor(start + scale)), last + 1);
-  return [from, to];
-}
-
-/** One design pixel's colour: the mean of the export pixels it covers.
- *  @param {Image} board @param {number} left @param {number} top @param {number} scale
- *  @param {Inset} inset @returns {[number, number, number]} */
-export function averageCell(board, left, top, scale, inset) {
-  const sum = [0, 0, 0];
-  let count = 0;
-  const [sx0, sx1] = sourceSpan(left, scale, inset.x);
-  const [sy0, sy1] = sourceSpan(top, scale, inset.y);
-  for (let sy = sy0; sy < sy1; sy += 1) {
-    for (let sx = sx0; sx < sx1; sx += 1) {
-      const i = (sy * board.width + sx) * 4;
-      sum[0] += board.data[i];
-      sum[1] += board.data[i + 1];
-      sum[2] += board.data[i + 2];
-      count += 1;
-    }
-  }
-  return [
-    Math.round(sum[0] / count),
-    Math.round(sum[1] / count),
-    Math.round(sum[2] / count),
-  ];
-}
-
 /** @param {Image} image @param {number} x @param {number} y @returns {[number, number, number]} */
 function rgb(image, x, y) {
   const i = (y * image.width + x) * 4;
@@ -381,7 +321,7 @@ export const formatRun = (run) =>
   `${run.kind.padEnd(5)} ${String(run.from).padStart(4)}–${String(run.to).padEnd(4)} (${run.to - run.from + 1})`;
 
 /** @param {string} label @param {Image} image */
-function printImage(label, image) {
+export function printImage(label, image) {
   process.stdout.write(`\n${label} — ${image.width}×${image.height}\n`);
   for (const run of rowRuns(image)) {
     const cols = run.kind === 'ink' ? inkColumns(image, run) : null;
@@ -394,7 +334,7 @@ function printImage(label, image) {
  *  the tile. The pairing holds while both carry the same lines of text; once
  *  the counts differ, the list where they diverge is the finding.
  *  @param {Image} tile @param {Image} shot */
-function printInkPairs(tile, shot) {
+export function printInkPairs(tile, shot) {
   const a = rowRuns(tile).filter((run) => run.kind === 'ink');
   const b = rowRuns(shot).filter((run) => run.kind === 'ink');
   process.stdout.write(`\nink rows, tile → shot (${a.length} vs ${b.length} runs)\n`);

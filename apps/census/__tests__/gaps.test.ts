@@ -58,14 +58,18 @@ const acceptance = (scenarios: number): Workspace['dimensions']['acceptance'] =>
 
 describe('gapId', () => {
   it('omits the subject when it is the workspace itself', () => {
+    // Act
     const id = gapId('app-unvisited', 'apps/manual');
 
+    // Assert
     expect(id).toBe('app-unvisited:apps/manual');
   });
 
   it('appends the subject after the workspace path', () => {
+    // Act
     const id = gapId('uncovered-file', 'apps/manual', 'lib/sources.ts');
 
+    // Assert
     expect(id).toBe('uncovered-file:apps/manual:lib/sources.ts');
   });
 });
@@ -73,12 +77,15 @@ describe('gapId', () => {
 describe('deriveGaps', () => {
   describe('unmeasured-workspace', () => {
     it('is a gap when the Code dimension is unmeasured', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog', {
         code: { dimension: 'code', state: 'unmeasured', reason: 'No coverage block' },
       });
 
+      // Act
       const gaps = deriveGaps([blog], {});
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'unmeasured-workspace:apps/blog',
@@ -92,22 +99,28 @@ describe('deriveGaps', () => {
     });
 
     it('is no gap when the Code dimension is measured', () => {
+      // Arrange
       const ui = workspace('@gate/ui', 'packages/ui', { code: measuredCode([]) });
 
+      // Act
       const gaps = deriveGaps([ui], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('uncovered-file', () => {
     it('is a gap for a file with lines and none covered', () => {
+      // Arrange
       const manual = workspace('@gate/manual', 'apps/manual', {
         code: measuredCode([{ path: 'lib/sources.ts', covered: 0, total: 12 }]),
       });
 
+      // Act
       const gaps = deriveGaps([manual], {});
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'uncovered-file:apps/manual:lib/sources.ts',
@@ -121,18 +134,22 @@ describe('deriveGaps', () => {
     });
 
     it('is no gap for a file its tests run as a process', () => {
+      // Arrange
       const scripts = workspace('scripts', 'scripts', {
         code: measuredCode([
           { path: 'gate/run.mjs', covered: 0, total: 40, testedAsProcess: true },
         ]),
       });
 
+      // Act
       const gaps = deriveGaps([scripts], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
 
     it('is still a gap for an uncovered file beside one tested as a process', () => {
+      // Arrange
       const scripts = workspace('scripts', 'scripts', {
         code: measuredCode([
           { path: 'gate/run.mjs', covered: 0, total: 40, testedAsProcess: true },
@@ -140,36 +157,45 @@ describe('deriveGaps', () => {
         ]),
       });
 
+      // Act
       const gaps = deriveGaps([scripts], {});
 
+      // Assert
       expect(gaps.map((gap) => gap.id)).toEqual([
         'uncovered-file:scripts:gate/other.mjs',
       ]);
     });
 
     it('is no gap for a file under its floor but above zero', () => {
+      // Arrange
       const manual = workspace('@gate/manual', 'apps/manual', {
         code: measuredCode([{ path: 'lib/sources.ts', covered: 1, total: 12 }]),
       });
 
+      // Act
       const gaps = deriveGaps([manual], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
 
     it('is no gap for a file with no lines to cover', () => {
+      // Arrange
       const manual = workspace('@gate/manual', 'apps/manual', {
         code: measuredCode([{ path: 'lib/types.ts', covered: 0, total: 0 }]),
       });
 
+      // Act
       const gaps = deriveGaps([manual], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('component-incomplete', () => {
     it('is one gap per story, naming everything it lacks', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog');
       const subjects = {
         'apps/blog': {
@@ -180,8 +206,10 @@ describe('deriveGaps', () => {
         },
       };
 
+      // Act
       const gaps = deriveGaps([blog], subjects);
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'component-incomplete:apps/blog:screens-blog-about--default',
@@ -195,6 +223,7 @@ describe('deriveGaps', () => {
     });
 
     it('joins several missing parts into one title', () => {
+      // Arrange
       const ui = workspace('@gate/ui', 'packages/ui');
       const subjects = {
         'packages/ui': {
@@ -205,12 +234,15 @@ describe('deriveGaps', () => {
         },
       };
 
+      // Act
       const [gap] = deriveGaps([ui], subjects);
 
+      // Assert
       expect(gap?.title).toBe('atoms-meter--full: no tile, no baseline');
     });
 
     it('is no gap for a story with nothing missing', () => {
+      // Arrange
       const ui = workspace('@gate/ui', 'packages/ui');
       const subjects = {
         'packages/ui': {
@@ -219,19 +251,24 @@ describe('deriveGaps', () => {
         },
       };
 
+      // Act
       const gaps = deriveGaps([ui], subjects);
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('story-missing', () => {
     it('is a gap for each component no story imports', () => {
+      // Arrange
       const console_ = workspace('@gate/visual-diff-ui', 'apps/visual-diff-ui');
       const subjects = { 'apps/visual-diff-ui': { ...NONE, unstoried: ['JobRow'] } };
 
+      // Act
       const gaps = deriveGaps([console_], subjects);
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'story-missing:apps/visual-diff-ui:JobRow',
@@ -241,6 +278,38 @@ describe('deriveGaps', () => {
           subject: 'JobRow',
           title: '@gate/visual-diff-ui: JobRow has no story',
         },
+      ]);
+    });
+  });
+
+  describe('tile-mismatch', () => {
+    const visual = (tiles: unknown[]) =>
+      ({
+        dimension: 'visual',
+        state: 'measured',
+        components: { total: 0, storied: 0, tiled: 0, baselined: 0 },
+        tiles,
+      }) as Workspace['dimensions']['visual'];
+
+    it('is one gap per variant past the line, naming its distance and board', () => {
+      // Arrange
+      const ui = workspace('@gate/visual-diff-ui', 'apps/visual-diff-ui', {
+        visual: visual([
+          { key: 'screens__mobile__light__a--sample', board: '05-b-1', distance: 77.2 },
+          { key: 'screens__mobile__light__b--sample', board: '05-b-1', distance: 50 },
+          { key: 'screens__mobile__light__c--sample', board: '05-b-1', distance: 3.1 },
+        ]),
+      });
+
+      // Act
+      const gaps = deriveGaps([ui], { 'apps/visual-diff-ui': NONE });
+
+      // Assert
+      expect(gaps.map((g) => [g.id, g.title])).toEqual([
+        [
+          'tile-mismatch:apps/visual-diff-ui:screens__mobile__light__a--sample',
+          'screens__mobile__light__a--sample: 77.2 % from its tile on 05-b-1',
+        ],
       ]);
     });
   });
@@ -255,6 +324,7 @@ describe('deriveGaps', () => {
       }) as Workspace['dimensions']['visual'];
 
     it('is one gap per board that fails a check, naming each check', () => {
+      // Arrange
       const census = workspace('@gate/census', 'apps/census', {
         visual: visual([
           {
@@ -276,8 +346,10 @@ describe('deriveGaps', () => {
         ]),
       });
 
+      // Act
       const gaps = deriveGaps([census], { 'apps/census': NONE });
 
+      // Assert
       expect(gaps.map((g) => [g.id, g.title])).toEqual([
         [
           'board-incomplete:apps/census:05-screens-census-5',
@@ -287,6 +359,7 @@ describe('deriveGaps', () => {
     });
 
     it('is no gap for a check that does not apply', () => {
+      // Arrange
       const census = workspace('@gate/census', 'apps/census', {
         visual: visual([
           {
@@ -300,12 +373,14 @@ describe('deriveGaps', () => {
         ]),
       });
 
+      // Act & Assert
       expect(deriveGaps([census], { 'apps/census': NONE })).toEqual([]);
     });
   });
 
   describe('route-state-missing', () => {
     it('is one gap per state a route has neither own nor inherited', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog');
       const subjects = {
         'apps/blog': {
@@ -321,8 +396,10 @@ describe('deriveGaps', () => {
         },
       };
 
+      // Act
       const gaps = deriveGaps([blog], subjects);
 
+      // Assert
       expect(gaps.map((g) => [g.id, g.title])).toEqual([
         [
           'route-state-missing:apps/blog:/tag/[tag]:loading',
@@ -336,6 +413,7 @@ describe('deriveGaps', () => {
     });
 
     it('is no loading gap for a route the map exempts, but keeps its other gaps', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog');
       const subjects = {
         'apps/blog': {
@@ -353,8 +431,10 @@ describe('deriveGaps', () => {
       };
       const map = { ...FEATURE_MAP, noLoading: { 'apps/blog': ['/blog/[slug]'] } };
 
+      // Act
       const gaps = deriveGaps([blog], subjects, map);
 
+      // Assert
       expect(gaps.map((g) => g.id)).toEqual([
         'route-state-missing:apps/blog:/blog/[slug]:error',
         'route-state-missing:apps/blog:/blog/[slug]:not-found',
@@ -363,6 +443,7 @@ describe('deriveGaps', () => {
     });
 
     it('still files the loading gap of a route another app exempts', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog');
       const subjects = {
         'apps/blog': {
@@ -379,14 +460,17 @@ describe('deriveGaps', () => {
       };
       const map = { ...FEATURE_MAP, noLoading: { 'apps/web': ['/blog'] } };
 
+      // Act
       const gaps = deriveGaps([blog], subjects, map);
 
+      // Assert
       expect(gaps.map((g) => g.id)).toEqual([
         'route-state-missing:apps/blog:/blog:loading',
       ]);
     });
 
     it('is no gap for a route that inherits every state', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog');
       const subjects = {
         'apps/blog': {
@@ -397,20 +481,25 @@ describe('deriveGaps', () => {
         },
       };
 
+      // Act
       const gaps = deriveGaps([blog], subjects);
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('app-unvisited', () => {
     it('is a gap for a deployed app no scenario visits', () => {
+      // Arrange
       const manual = workspace('@gate/manual', 'apps/manual', {
         acceptance: acceptance(0),
       });
 
+      // Act
       const gaps = deriveGaps([manual], {});
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'app-unvisited:apps/manual',
@@ -424,32 +513,42 @@ describe('deriveGaps', () => {
     });
 
     it('is no gap for a workspace that is not a deployed app', () => {
+      // Arrange
       const e2e = workspace('@gate/e2e', 'apps/e2e', { acceptance: acceptance(0) });
 
+      // Act
       const gaps = deriveGaps([e2e], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
 
     it('is no gap for an app at least one scenario visits', () => {
+      // Arrange
       const blog = workspace('@gate/blog', 'apps/blog', { acceptance: acceptance(27) });
 
+      // Act
       const gaps = deriveGaps([blog], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('not-applicable and Health', () => {
     it('never yields a gap from a not-applicable dimension', () => {
+      // Arrange
       const tsconfig = workspace('@gate/tsconfig', 'packages/tsconfig');
 
+      // Act
       const gaps = deriveGaps([tsconfig], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
 
     it('never yields a gap from Health, however low', () => {
+      // Arrange
       const scripts = workspace('scripts/', 'scripts', {
         health: {
           dimension: 'health',
@@ -463,13 +562,16 @@ describe('deriveGaps', () => {
         },
       });
 
+      // Act
       const gaps = deriveGaps([scripts], {});
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   it('yields unique ids across every kind and workspace', () => {
+    // Arrange
     const blog = workspace('@gate/blog', 'apps/blog', {
       code: { dimension: 'code', state: 'unmeasured', reason: 'No coverage block' },
       acceptance: acceptance(0),
@@ -489,8 +591,10 @@ describe('deriveGaps', () => {
       },
     };
 
+    // Act
     const ids = deriveGaps([blog, manual], subjects).map((g) => g.id);
 
+    // Assert
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
@@ -542,13 +646,16 @@ const audited = (fill: Parameters<typeof reports>[0], suite = true) => ({
 describe('deriveGaps in an audit', () => {
   describe('over-ceiling', () => {
     it('is one gap per function over cognitive 20, by its file and name', () => {
+      // Arrange
       const findings = [
         { path: 'apps/web/src/app/page.tsx', name: 'Page', line: 4, cognitive: 34 },
         { path: 'apps/web/src/lib/ok.ts', name: 'ok', line: 1, cognitive: 20 },
       ];
 
+      // Act
       const gaps = deriveGaps([web()], {}, NO_APPS, audited({ findings }));
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'over-ceiling:apps/web:src/app/page.tsx:Page',
@@ -562,13 +669,16 @@ describe('deriveGaps in an audit', () => {
     });
 
     it('keeps two functions of one name in one file apart by their ids', () => {
+      // Arrange
       const findings = [
         { path: 'apps/web/a.ts', name: '<arrow>', line: 4, cognitive: 21 },
         { path: 'apps/web/a.ts', name: '<arrow>', line: 40, cognitive: 25 },
       ];
 
+      // Act
       const gaps = deriveGaps([web()], {}, NO_APPS, audited({ findings }));
 
+      // Assert
       expect(gaps.map((g) => g.id)).toEqual([
         'over-ceiling:apps/web:a.ts:<arrow>',
         'over-ceiling:apps/web:a.ts:<arrow>#2',
@@ -579,6 +689,7 @@ describe('deriveGaps in an audit', () => {
 
   describe('dead-file', () => {
     it('is a gap for each file nothing imports', () => {
+      // Arrange & Act
       const gaps = deriveGaps(
         [web()],
         {},
@@ -586,6 +697,7 @@ describe('deriveGaps in an audit', () => {
         audited({ unusedFiles: ['apps/web/src/lib/old.ts'] }),
       );
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'dead-file:apps/web:src/lib/old.ts',
@@ -601,13 +713,16 @@ describe('deriveGaps in an audit', () => {
 
   describe('unused-dependency', () => {
     it('is a gap for each dependency declared and never imported, dev ones too', () => {
+      // Arrange
       const fill = {
         dependencies: [{ package_name: 'lodash', path: 'apps/web/package.json' }],
         devDependencies: [{ package_name: 'left-pad', path: 'apps/web/package.json' }],
       };
 
+      // Act
       const gaps = deriveGaps([web()], {}, NO_APPS, audited(fill));
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'unused-dependency:apps/web:package.json:lodash',
@@ -631,6 +746,7 @@ describe('deriveGaps in an audit', () => {
 
   describe('duplicate-block', () => {
     it('is one gap per clone group, at its first instance', () => {
+      // Arrange
       const clones = [
         {
           line_count: 41,
@@ -642,8 +758,10 @@ describe('deriveGaps in an audit', () => {
         },
       ];
 
+      // Act
       const gaps = deriveGaps([web()], {}, NO_APPS, audited({ clones }));
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'duplicate-block:apps/web:src/a.ts:10',
@@ -657,6 +775,7 @@ describe('deriveGaps in an audit', () => {
     });
 
     it('keeps two groups that start at one line apart by their ids', () => {
+      // Arrange
       const instances = [
         { file: 'apps/web/fonts.css', start_line: 77 },
         { file: 'apps/web/fonts.css', start_line: 88 },
@@ -666,8 +785,10 @@ describe('deriveGaps in an audit', () => {
         { line_count: 10, instances },
       ];
 
+      // Act
       const ids = deriveGaps([web()], {}, NO_APPS, audited({ clones })).map((g) => g.id);
 
+      // Assert
       expect(ids).toEqual([
         'duplicate-block:apps/web:fonts.css:77',
         'duplicate-block:apps/web:fonts.css:77#2',
@@ -677,10 +798,13 @@ describe('deriveGaps in an audit', () => {
 
   describe('cycle', () => {
     it('is one gap per import cycle, read from its lexically smallest file', () => {
+      // Arrange
       const cycles = [['apps/web/src/c.ts', 'apps/web/src/a.ts', 'apps/web/src/b.ts']];
 
+      // Act
       const gaps = deriveGaps([web()], {}, NO_APPS, audited({ cycles }));
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'cycle:apps/web:src/a.ts>src/b.ts>src/c.ts',
@@ -696,10 +820,13 @@ describe('deriveGaps in an audit', () => {
 
   describe('acceptance-missing', () => {
     it('is a gap for each deployed app when the repository has no acceptance suite', () => {
+      // Arrange
       const docs = workspace('docs', 'apps/docs');
 
+      // Act
       const gaps = deriveGaps([web(), docs], {}, WEB_APP, audited({}, false));
 
+      // Assert
       expect(gaps).toEqual([
         {
           id: 'acceptance-missing:apps/web',
@@ -713,19 +840,24 @@ describe('deriveGaps in an audit', () => {
     });
 
     it('is no gap when the repository has an acceptance suite', () => {
+      // Arrange & Act
       const gaps = deriveGaps([web()], {}, WEB_APP, audited({}, true));
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   describe('which workspace a finding is filed under', () => {
     it('is the one with the longest path holding it, the root holding the rest', () => {
+      // Arrange
       const root = workspace('landing', '.');
       const unusedFiles = ['apps/web/old.ts', 'scripts/old.mjs'];
 
+      // Act
       const gaps = deriveGaps([root, web()], {}, NO_APPS, audited({ unusedFiles }));
 
+      // Assert
       expect(gaps.map((g) => [g.workspace, g.subject])).toEqual([
         ['landing', 'scripts/old.mjs'],
         ['web', 'old.ts'],
@@ -733,17 +865,21 @@ describe('deriveGaps in an audit', () => {
     });
 
     it('names a cycle’s file in another workspace by its path in the repository', () => {
+      // Arrange
       const cycles = [['apps/web/a.ts', 'packages/ui/b.ts']];
       const ui = workspace('ui', 'packages/ui');
 
+      // Act
       const gaps = deriveGaps([web(), ui], {}, NO_APPS, audited({ cycles }));
 
+      // Assert
       expect(gaps.map((g) => [g.workspace, g.title])).toEqual([
         ['web', 'web: import cycle a.ts > packages/ui/b.ts'],
       ]);
     });
 
     it('is none for a finding outside every workspace', () => {
+      // Arrange & Act
       const gaps = deriveGaps(
         [web()],
         {},
@@ -751,15 +887,18 @@ describe('deriveGaps in an audit', () => {
         audited({ unusedFiles: ['scripts/old.mjs'] }),
       );
 
+      // Assert
       expect(gaps).toEqual([]);
     });
   });
 
   it('files Code, Visual, Acceptance, then Health within a workspace', () => {
+    // Arrange
     const app = workspace('web', 'apps/web', {
       code: { dimension: 'code', state: 'unmeasured', reason: 'Level 1 runs no tests' },
     });
 
+    // Act
     const kinds = deriveGaps(
       [app],
       {},
@@ -767,10 +906,12 @@ describe('deriveGaps in an audit', () => {
       audited({ unusedFiles: ['apps/web/old.ts'] }, false),
     ).map((g) => g.kind);
 
+    // Assert
     expect(kinds).toEqual(['unmeasured-workspace', 'acceptance-missing', 'dead-file']);
   });
 
   it('derives the same ids twice from the same input', () => {
+    // Arrange
     const fill = {
       findings: [{ path: 'apps/web/a.ts', name: '<arrow>', line: 4, cognitive: 21 }],
       unusedFiles: ['apps/web/old.ts'],
@@ -778,13 +919,16 @@ describe('deriveGaps in an audit', () => {
       clones: [{ line_count: 9, instances: [{ file: 'apps/web/a.ts', start_line: 1 }] }],
     };
 
+    // Act
     const first = deriveGaps([web()], {}, WEB_APP, audited(fill, false));
     const second = deriveGaps([web()], {}, WEB_APP, audited(fill, false));
 
+    // Assert
     expect(second.map((g) => g.id)).toEqual(first.map((g) => g.id));
   });
 
   it('derives no audit kind without a level, however much fallow found', () => {
+    // Arrange
     const fill = {
       findings: [{ path: 'apps/web/a.ts', name: 'a', line: 4, cognitive: 50 }],
       unusedFiles: ['apps/web/old.ts'],
@@ -793,12 +937,14 @@ describe('deriveGaps in an audit', () => {
       clones: [{ line_count: 9, instances: [{ file: 'apps/web/a.ts', start_line: 1 }] }],
     };
 
+    // Act
     const gaps = deriveGaps([web()], {}, WEB_APP, {
       level: undefined,
       reports: reports(fill),
       suite: false,
     });
 
+    // Assert
     expect(gaps).toEqual([]);
   });
 });

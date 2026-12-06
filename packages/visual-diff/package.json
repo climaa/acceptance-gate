@@ -9,7 +9,8 @@
     "./capture": "./src/capture.mjs",
     "./commands": "./src/commands.mjs",
     "./compare": "./src/compare.mjs",
-    "./ledger": "./src/ledger.mjs"
+    "./ledger": "./src/ledger.mjs",
+    "./tile": "./src/tile.mjs"
   },
   "bin": {
     "visual-diff": "./src/cli.mjs"

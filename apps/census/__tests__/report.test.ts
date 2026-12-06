@@ -135,6 +135,7 @@ describe('themeOf', () => {
     ['component-incomplete', 'UI states'],
     ['story-missing', 'UI states'],
     ['board-incomplete', 'UI states'],
+    ['tile-mismatch', 'UI states'],
     ['acceptance-missing', 'Acceptance'],
     ['app-unvisited', 'Acceptance'],
   ] as const)('files %s under %s', (kind, theme) => {
@@ -149,7 +150,7 @@ describe('themeOf', () => {
   });
 
   it('gives every gap kind a theme', () => {
-    // Arrange, Act
+    // Arrange & Act
     const themes = GAP_KINDS.map((kind) =>
       themeOf(gap(kind, 'kit', 'src/x.ts'), DISCOVERY),
     );
@@ -292,7 +293,7 @@ describe('parseVerdict', () => {
     ['a scalar value', '---\ntop: one\nlimits:\n  - x\n---\nB\n', /line 2 is neither/],
     ['an empty body', '---\ntop: []\nlimits:\n  - x\n---\n\n', /no body/],
   ])('refuses %s', (_what, text, message) => {
-    // Arrange, Act
+    // Arrange & Act
     const parse = () => parseVerdict(text);
 
     // Assert
@@ -302,7 +303,7 @@ describe('parseVerdict', () => {
 
 describe('renderReport', () => {
   it('lays out the verdict, Priorities, Scope, the limits and the Appendix, in that order', () => {
-    // Arrange, Act
+    // Arrange & Act
     const report = render();
 
     // Assert
@@ -397,7 +398,7 @@ describe('renderReport', () => {
   });
 
   it('lists every other gap in the appendix, by theme and then path, and no priority', () => {
-    // Arrange, Act
+    // Arrange & Act
     const appendix = sectionOf(render(), 'Appendix');
 
     // Assert
@@ -456,7 +457,7 @@ describe('renderReport', () => {
   });
 
   it('copies the limits verbatim, one item each', () => {
-    // Arrange, Act
+    // Arrange & Act
     const limits = sectionOf(render(), 'What this does not detect');
 
     // Assert
@@ -466,7 +467,7 @@ describe('renderReport', () => {
   });
 
   it('states the level, commit, time, tools, what discovery missed and what each level not run would add', () => {
-    // Arrange, Act
+    // Arrange & Act
     const scope = sectionOf(render(), 'Scope');
 
     // Assert
@@ -497,7 +498,7 @@ describe('renderReport', () => {
     [3, [4]],
     [4, []],
   ])('at level %i, names what each of the levels %j would add', (level, notRun) => {
-    // Arrange, Act
+    // Arrange & Act
     const scope = sectionOf(render(VERDICT, GAPS, level), 'Scope');
 
     // Assert
