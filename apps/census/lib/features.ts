@@ -139,6 +139,12 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
  *   pixels are the capturing machine's GPU's, so Storybook swaps it for the flat
  *   figure (`apps/storybook/.storybook/census-pyramid.tsx`), whose pixels the
  *   home's screen stories already capture.
+ * - visual-diff-ui's `ReportContents`, `ComparisonContents` and `ShotContents`,
+ *   the async server components that read a report, a comparison or a shot off
+ *   the data directory and hand it to `ReportTemplate`, `ComparisonRoute` or
+ *   `ShotView`. Their reads open files and request headers, which Storybook's
+ *   browser cannot, and every pixel they draw is the component they hand to,
+ *   which the Report, Comparison and Shot screen stories already capture.
  *
  * One list,
  * read by `census:measure` through `DEFAULT_CONFIG` and by the app, as
@@ -148,7 +154,12 @@ export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
   'apps/blog': ['SiteAnalytics'],
   'apps/census': ['SiteAnalytics', 'Scene'],
   'apps/manual': ['SiteAnalytics'],
-  'apps/visual-diff-ui': ['SiteAnalytics'],
+  'apps/visual-diff-ui': [
+    'SiteAnalytics',
+    'ReportContents',
+    'ComparisonContents',
+    'ShotContents',
+  ],
 };
 
 export const FEATURE_MAP: FeatureMap = {

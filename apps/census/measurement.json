@@ -7653,30 +7653,6 @@
       "kind": "component-incomplete",
       "subject": "screens-visual-diff-ui-shot--expanded",
       "title": "screens-visual-diff-ui-shot--expanded: no tile"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ComparisonContents",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ComparisonContents",
-      "title": "@gate/visual-diff-ui: ComparisonContents has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ReportContents",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ReportContents",
-      "title": "@gate/visual-diff-ui: ReportContents has no story"
-    },
-    {
-      "id": "story-missing:apps/visual-diff-ui:ShotContents",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ShotContents",
-      "title": "@gate/visual-diff-ui: ShotContents has no story"
     }
   ]
 }

@@ -273,7 +273,12 @@ describe('DEFAULT_CONFIG', () => {
         'apps/blog': ['SiteAnalytics'],
         'apps/census': ['SiteAnalytics', 'Scene'],
         'apps/manual': ['SiteAnalytics'],
-        'apps/visual-diff-ui': ['SiteAnalytics'],
+        'apps/visual-diff-ui': [
+          'SiteAnalytics',
+          'ReportContents',
+          'ComparisonContents',
+          'ShotContents',
+        ],
       },
     });
   });
