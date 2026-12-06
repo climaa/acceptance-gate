@@ -185,6 +185,8 @@ export interface WorkspaceView {
     count: number;
     /** How many rows are past the gap's line. */
     far: number;
+    /** `50 %`, the distance past which a row is a gap (TILE_MISMATCH). */
+    limit: string;
     /** `over 50 %`, the line the Status badge names. */
     line: string;
     bands: { label: string; count: number; far: boolean }[];
@@ -708,8 +710,8 @@ const LAST_BAND = TILE_BANDS.length - 1;
 /** The workspace's tile distances: every band counted, the farthest few listed. */
 function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
   const visual = ws.dimensions.visual;
-  if (visual.state !== 'measured' || !visual.tiles?.length) return null;
-  const all = visual.tiles;
+  if (visual.state !== 'measured' || !visual.tileDistances?.length) return null;
+  const all = visual.tileDistances;
   const rows = all.slice(0, TILES_SHOWN).map((row) => ({
     key: row.key,
     board: row.board,
@@ -721,6 +723,7 @@ function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
   return {
     count: all.length,
     far: all.filter(mismatched).length,
+    limit: `${TILE_MISMATCH} %`,
     line: `over ${TILE_MISMATCH} %`,
     bands: tileBands(all).map((band, i) => ({ ...band, far: i === LAST_BAND })),
     rows,

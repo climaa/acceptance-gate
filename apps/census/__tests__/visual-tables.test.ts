@@ -90,6 +90,7 @@ const tileRow = (key: string, distance: number, size: string | null = null) => (
 const TILES: TilesData = {
   count: 3,
   far: 1,
+  limit: '50 %',
   line: 'over 50 %',
   bands: [
     { label: '0–5 %', count: 1, far: false },
@@ -260,6 +261,7 @@ describe('VisualTables', () => {
 
       // Assert
       expect(text()).toContain('1 over 50 %');
+      expect(text()).toContain('Past 50 % the screenshot no longer draws its tile');
       expect(rows()).toHaveLength(3);
       expect(
         host

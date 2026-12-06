@@ -618,13 +618,13 @@ function tileScores(baselines) {
 }
 
 /** The value with the distances of the workspace's own variants, when it is measured and has any. */
-function withTiles(value, ws, stories, scores) {
+function withTileDistances(value, ws, stories, scores) {
   if (value.state !== 'measured') return value;
   const own = new Set(
     stories.filter((s) => s.file.startsWith(`${ws.path}/`)).map((s) => s.id),
   );
   const rows = tileRows(scores, own);
-  return rows.length === 0 ? value : { ...value, tiles: rows };
+  return rows.length === 0 ? value : { ...value, tileDistances: rows };
 }
 
 /** The console's two board lists: the boards it opens, from the served repository's
@@ -877,7 +877,7 @@ function measureWorkspaces(list, inputs) {
     const visual = STAGES.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
-    visual.value = withTiles(
+    visual.value = withTileDistances(
       withBoards(visual.value, ws, inputs.boards),
       ws,
       inputs.stories,

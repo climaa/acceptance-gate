@@ -165,7 +165,7 @@ function boardGaps(ws: Workspace): Draft[] {
 function tileGaps(ws: Workspace): Draft[] {
   const visual = ws.dimensions.visual;
   if (visual.state !== 'measured') return [];
-  return (visual.tiles ?? []).filter(mismatched).map((row) => ({
+  return (visual.tileDistances ?? []).filter(mismatched).map((row) => ({
     dimension: 'visual' as const,
     kind: 'tile-mismatch' as const,
     subject: row.key,

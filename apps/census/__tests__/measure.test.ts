@@ -439,8 +439,10 @@ describe('census:measure', () => {
       await measure();
 
       // Assert
-      const visual = dimension('visual')['apps/census'] as unknown as { tiles: unknown };
-      expect(visual.tiles).toEqual([
+      const visual = dimension('visual')['apps/census'] as unknown as {
+        tileDistances: unknown;
+      };
+      expect(visual.tileDistances).toEqual([
         { key: 'screens__desktop__light__census--home', board: 'census', distance: 60 },
         { key: 'screens__mobile__light__census--home', board: 'census', distance: 60 },
       ]);

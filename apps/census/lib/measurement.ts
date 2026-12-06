@@ -180,7 +180,7 @@ const visualValue = z.discriminatedUnion('state', [
     inventory: z.array(inventoryItem).optional(),
     boards: z.array(boardRow).optional(),
     /** Every baselined variant of the workspace's stories with a tile, farthest first. */
-    tiles: z.array(tileDistance).optional(),
+    tileDistances: z.array(tileDistance).optional(),
   }),
   ...reasoned('visual'),
 ]);

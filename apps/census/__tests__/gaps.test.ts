@@ -283,12 +283,12 @@ describe('deriveGaps', () => {
   });
 
   describe('tile-mismatch', () => {
-    const visual = (tiles: unknown[]) =>
+    const visual = (tileDistances: unknown[]) =>
       ({
         dimension: 'visual',
         state: 'measured',
         components: { total: 0, storied: 0, tiled: 0, baselined: 0 },
-        tiles,
+        tileDistances,
       }) as Workspace['dimensions']['visual'];
 
     it('is one gap per variant past the line, naming its distance and board', () => {

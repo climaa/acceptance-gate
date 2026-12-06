@@ -1068,7 +1068,7 @@ describe('the tile distances', () => {
       }));
       return {
         ...ws,
-        dimensions: { ...ws.dimensions, visual: { ...visual, tiles: rows } },
+        dimensions: { ...ws.dimensions, visual: { ...visual, tileDistances: rows } },
       };
     });
 

@@ -865,7 +865,7 @@
               "screens": null
             }
           ],
-          "tiles": [
+          "tileDistances": [
             {
               "key": "atoms__desktop__dark__atoms-meter--full",
               "board": "01-atoms",

@@ -307,8 +307,8 @@ export function TileDistances({ data }: Of<'tileDistances'>) {
       />
       <Text variant="body-sm" className="census-more">
         How far each screenshot sits from its tile: 0 % when the two put ink in the same
-        places, 100 % when they share none. Past 50 % the screenshot no longer draws its
-        tile, and the row is a gap.
+        places, 100 % when they share none. Past {data.limit} the screenshot no longer
+        draws its tile, and the row is a gap.
       </Text>
       <ul
         role="list"
