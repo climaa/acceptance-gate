@@ -57,10 +57,17 @@ function slotContent(children: ReactNode, slot: typeof Start | typeof End): Reac
  *
  * ```tsx
  * <Pair>
- *   <Pair.Start when={dead}>{(data) => <DeadCodeCard data={data} />}</Pair.Start>
- *   <Pair.End when={!hidden.has('metrics')}><MetricsCard data={metrics} /></Pair.End>
+ *   <Pair.Start>
+ *     <Surface>Coverage</Surface>
+ *   </Pair.Start>
+ *   <Pair.End>
+ *     <Surface>Metrics</Surface>
+ *   </Pair.End>
  * </Pair>
  * ```
+ *
+ * To hide a half, give its slot `when={false}`; a function child receives a
+ * nullable `when` narrowed (see `PairSlotProps`).
  *
  * Limits: `Pair.Start` and `Pair.End` must be direct children, not inside a fragment
  * or another component; a child that returns `null` from inside itself still counts
