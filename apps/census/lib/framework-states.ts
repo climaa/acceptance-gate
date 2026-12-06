@@ -168,16 +168,3 @@ export function frameworkStatesOf(
   const appOf = (ws: Workspace) => apps[ws.path] ?? ws.name;
   return [...ROUTERS.flatMap((spec) => routerCard(m, spec, appOf)), ...spaCard(m, appOf)];
 }
-
-/**
- * Whether the App Router's card is drawn. A repository that serves another
- * framework and no App Router route has no Next.js card; one with no framework
- * card at all keeps it, empty, saying no Next.js route is measured.
- */
-export function showsNextStates(
-  states: { pies: readonly { own: number; inherited: number; none: number }[] },
-  others: readonly unknown[],
-): boolean {
-  const routes = states.pies.some((p) => p.own + p.inherited + p.none > 0);
-  return routes || others.length === 0;
-}

@@ -172,7 +172,7 @@ describe('hiddenSections', () => {
     const hidden = hiddenSections(categoryOverview(measurement, 'scripts'), 'scripts');
 
     // Assert
-    expect([...hidden]).toEqual(['coverage', 'stories', 'states', 'trend']);
+    expect([...hidden]).toEqual(['coverage', 'stories', 'trend']);
   });
 });
 

@@ -23,7 +23,7 @@ async function cachedWorkspaceView(slug: string): Promise<WorkspaceView | null> 
   cacheLife('days');
   const committed = readCommitted(process.cwd());
   return committed.state === 'measured'
-    ? workspaceView(committed.measurement, slug)
+    ? workspaceView(committed.measurement, slug, committed.map)
     : null;
 }
 

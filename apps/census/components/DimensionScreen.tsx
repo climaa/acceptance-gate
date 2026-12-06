@@ -13,7 +13,6 @@ import {
   nothingMeasured,
 } from '@/lib/category-view.ts';
 import { filterGaps, type HomeFilter } from '@/lib/filter.ts';
-import { showsNextStates } from '@/lib/framework-states.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { Category, Dimension } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
@@ -29,8 +28,6 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
-  FrameworkStatesCards,
-  StatesCard,
   StoriesCard,
 } from './HomeSections';
 import { SummaryCard } from './SummaryCard';
@@ -42,8 +39,6 @@ export interface DimensionScreenProps {
   dimension: Dimension;
   /** The category `view` is kept to, which the title and the gap list name; none by default. */
   category?: Category | null;
-  /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
-  refreshable?: boolean;
 }
 
 /**
@@ -57,7 +52,6 @@ export function DimensionScreen({
   view,
   dimension,
   category = null,
-  refreshable = false,
 }: DimensionScreenProps) {
   const title =
     category === null ? DIMENSION_LABEL[dimension] : categoryTitle(category, dimension);
@@ -123,15 +117,7 @@ export function DimensionScreen({
         </Pair.End>
       </Pair>
       {own.has('testPyramid') && <PyramidCard data={o.testPyramid} kinds />}
-      <Pair>
-        <Pair.Start when={shown('stories')}>
-          <StoriesCard data={o.stories} />
-        </Pair.Start>
-        <Pair.End when={shown('states') && showsNextStates(o.states, o.frameworkStates)}>
-          <StatesCard data={o.states} refreshable={refreshable} />
-        </Pair.End>
-      </Pair>
-      {shown('states') && <FrameworkStatesCards cards={o.frameworkStates} />}
+      {shown('stories') && <StoriesCard data={o.stories} />}
       {narrowed.trend.length > 0 && <TrendCard series={narrowed.trend} />}
       {own.has('health') && <HealthCard data={o.health} />}
       <HealthPair

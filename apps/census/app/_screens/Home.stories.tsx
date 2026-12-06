@@ -5,7 +5,6 @@ import { categoryHref, dimensionHref } from '@/lib/filter.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
-import { withFrameworks } from './frameworks';
 import { sampleOf } from './sample';
 
 /**
@@ -101,18 +100,4 @@ export const Stale = {
 export const SummaryOpen = {
   ...inCensus(SAMPLE, '/'),
   args: { view: SAMPLE, summaryOpen: true },
-};
-
-/**
- * `/dimension/visual` of a repository serving three frameworks besides the App
- * Router: a Pages Router app, an Expo Router app and a Vite single-page app. Each
- * framework has its own Screen states card, with its mark; the Pages Router and
- * Expo Router cards side by side from 1280 px, the SPA's alone under them.
- */
-const FRAMEWORKS = homeView(withFrameworks(committed()), BUILT);
-
-export const Frameworks = {
-  ...inCensus(FRAMEWORKS, dimensionHref('visual')),
-  args: { view: FRAMEWORKS },
-  render: () => <DimensionScreen view={FRAMEWORKS} dimension="visual" />,
 };

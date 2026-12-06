@@ -37,7 +37,7 @@ describe('a dimension’s page', () => {
 
   it.each([
     ['code', ['Metrics', 'Testing pyramid', 'Code coverage by workspace']],
-    ['visual', ['Metrics', 'Stories', 'Screen states · Next.js']],
+    ['visual', ['Metrics', 'Stories']],
     ['acceptance', ['Metrics']],
     ['health', ['Metrics', 'Code health', 'Dead code', 'Styling health', 'Hotspots']],
   ] as const)('draws for %s only its own cards', (dimension, expected) => {
@@ -104,18 +104,16 @@ describe('a dimension’s page', () => {
     expect(html).toContain('Code coverage by workspace');
   });
 
-  it('sets Stories beside Screen states, and Coverage beside Metrics, in one pair each', () => {
+  it('sets Coverage beside Metrics, and Stories alone: Screen states are an app’s', () => {
     // Act
     const html = screen('visual');
 
     // Assert
     const pairs = html.split(/<div class="(?=[^"]*\bds-pair\b)[^"]*">/).slice(1);
-    expect(pairs).toHaveLength(2);
+    expect(pairs).toHaveLength(1);
     expect(cards(pairs[0] ?? '')[0]).toBe('Metrics');
-    expect(cards(pairs[1] ?? '').slice(0, 2)).toEqual([
-      'Stories',
-      'Screen states · Next.js',
-    ]);
+    expect(cards(html)).toContain('Stories');
+    expect(html).not.toContain('Screen states');
   });
 
   it('draws one coverage row, the dimension’s own', () => {

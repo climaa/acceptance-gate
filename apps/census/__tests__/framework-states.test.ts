@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { FrameworkStatesCard } from '@/components/HomeSections';
-import { frameworkStatesOf, showsNextStates } from '@/lib/framework-states.ts';
+import { frameworkStatesOf } from '@/lib/framework-states.ts';
 import { errorPrompt } from '@/lib/gap-prompt.ts';
 import type { Gap, Measurement, Workspace } from '@/lib/measurement.ts';
 import { refreshRoutes } from '@/lib/route-refresh.ts';
@@ -159,26 +159,6 @@ describe('frameworkStatesOf', () => {
     // Assert
     expect(spa?.caption).toMatch(/^@x\/legacy and @x\/admin are single-page apps\. They/);
   });
-});
-
-describe('showsNextStates', () => {
-  const empty = { pies: [{ own: 0, inherited: 0, none: 0 }] };
-  const some = { pies: [{ own: 1, inherited: 0, none: 0 }] };
-
-  it.each([
-    ['has App Router routes', some, [{}], true],
-    ['has nothing at all', empty, [], true],
-    ['has only another framework', empty, [{}], false],
-  ] as const)(
-    'draws the Next.js card when the repository %s: %s',
-    (_, states, others, shown) => {
-      // Act
-      const drawn = showsNextStates(states, others);
-
-      // Assert
-      expect(drawn).toBe(shown);
-    },
-  );
 });
 
 describe('FrameworkStatesCard', () => {

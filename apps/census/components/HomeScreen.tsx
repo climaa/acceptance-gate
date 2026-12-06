@@ -8,7 +8,6 @@ import {
   nothingMeasured,
 } from '@/lib/category-view.ts';
 import type { HomeFilter } from '@/lib/filter.ts';
-import { showsNextStates } from '@/lib/framework-states.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { Category } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
@@ -23,8 +22,6 @@ import {
   HotspotsCard,
   MetricsCard,
   PyramidCard,
-  FrameworkStatesCards,
-  StatesCard,
   StoriesCard,
 } from './HomeSections';
 import { SummaryCard } from './SummaryCard';
@@ -41,8 +38,6 @@ export interface HomeScreenProps {
   view: HomeView;
   /** The category `view` is kept to, which the title and the gap list name; none by default. */
   category?: Category | null;
-  /** A local console with `CENSUS_REFRESH_REPO`: the Screen states card can re-read. */
-  refreshable?: boolean;
   /** The Summary opened at first, as `home--summary-open` draws it; collapsed by default. */
   summaryOpen?: boolean;
 }
@@ -75,7 +70,6 @@ export function Empty() {
 export function HomeScreen({
   view,
   category = null,
-  refreshable = false,
   summaryOpen = false,
 }: HomeScreenProps) {
   const title = category === null ? 'Census' : categoryTitle(category);
@@ -137,17 +131,7 @@ export function HomeScreen({
           <GapPillsCard data={o.gapPills} />
         </div>
       )}
-      <Pair>
-        <Pair.Start when={!hidden.has('stories')}>
-          <StoriesCard data={o.stories} />
-        </Pair.Start>
-        <Pair.End
-          when={!hidden.has('states') && showsNextStates(o.states, o.frameworkStates)}
-        >
-          <StatesCard data={o.states} refreshable={refreshable} />
-        </Pair.End>
-      </Pair>
-      {!hidden.has('states') && <FrameworkStatesCards cards={o.frameworkStates} />}
+      {!hidden.has('stories') && <StoriesCard data={o.stories} />}
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
       <HealthPair dead={o.dead} styling={o.styling} />

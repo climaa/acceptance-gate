@@ -35,7 +35,6 @@ export default async function CategoryPage({
   if (category === null) notFound();
   const view = await loadHomeView(category);
   // Only a local console sets it; the deployed build renders the card as measured.
-  const refreshable = Boolean(process.env.CENSUS_REFRESH_REPO);
 
-  return <HomeScreen view={view} category={category} refreshable={refreshable} />;
+  return <HomeScreen view={view} category={category} />;
 }

@@ -3,7 +3,7 @@
 import { IconButton, StatePies } from '@gate/ui';
 import { useState } from 'react';
 
-import type { Overview } from '@/lib/overview.ts';
+import type { StatesView } from '@/lib/overview.ts';
 import type { RouteStatesResponse } from '@/lib/route-refresh.ts';
 import { RouteRows } from './RouteRows';
 import { SectionCard } from './SectionCard';
@@ -11,7 +11,7 @@ import { SectionCard } from './SectionCard';
 /** The App Router's card title: the card every Next.js repository has. */
 export const NEXT_STATES_TITLE = 'Screen states · Next.js';
 
-type States = Overview['states'];
+type States = StatesView;
 
 /* A circular arrow in CopyPrompt's box: 24 units, `currentColor`, stroke 2.25. */
 function RefreshGlyph() {
@@ -41,9 +41,15 @@ function readLine(readAt: string, commit: string): string {
   return `Read at ${two(at.getHours())}:${two(at.getMinutes())} from ${commit.slice(0, 7)}`;
 }
 
-async function requestStates(): Promise<RouteStatesResponse> {
+/** The refresh's address: one workspace's routes when `workspace` is named. */
+const refreshUrl = (workspace?: string) =>
+  workspace === undefined
+    ? '/api/route-states'
+    : `/api/route-states?workspace=${encodeURIComponent(workspace)}`;
+
+async function requestStates(workspace?: string): Promise<RouteStatesResponse> {
   try {
-    const response = await fetch('/api/route-states', { method: 'POST' });
+    const response = await fetch(refreshUrl(workspace), { method: 'POST' });
     if (!response.ok) return { error: UNREACHABLE };
     return (await response.json()) as RouteStatesResponse;
   } catch {
@@ -55,11 +61,17 @@ async function requestStates(): Promise<RouteStatesResponse> {
  * The Screen states card of a local console (`CENSUS_REFRESH_REPO` set): the
  * measured card, plus a button beside the heading that re-reads the route
  * states from `origin/main` and redraws the pies, the heading and the rows from
- * the answer. Live, never saved: a reload shows the measured numbers again.
+ * the answer, `workspace`'s routes alone when one is named. Live, never saved: a reload shows the measured numbers again.
  * One `role="status"`, never an alert, empty until the first press; on a
  * failure it says why and the card keeps what it had.
  */
-export function RefreshableStates({ data }: { data: States }) {
+export function RefreshableStates({
+  data,
+  workspace,
+}: {
+  data: States;
+  workspace?: string;
+}) {
   const [states, setStates] = useState(data);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -67,7 +79,7 @@ export function RefreshableStates({ data }: { data: States }) {
   const refresh = async () => {
     setBusy(true);
     setStatus('Reading origin/main…');
-    const answer = await requestStates();
+    const answer = await requestStates(workspace);
     if ('error' in answer) {
       setStatus(answer.error);
     } else {

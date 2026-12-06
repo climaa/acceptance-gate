@@ -3,11 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { withFrameworks } from '@/app/_screens/frameworks.ts';
-import { DimensionScreen } from '@/components/DimensionScreen';
 import { FrameworkStatesCards } from '@/components/HomeSections';
 import { frameworkStatesOf } from '@/lib/framework-states.ts';
-import { homeView } from '@/lib/home.ts';
-import { sample, SAMPLE_DAY } from './sample.ts';
+import { sample } from './sample.ts';
 
 /** The caps headings of the cards drawn, in order. */
 const cards = (html: string) =>
@@ -44,27 +42,5 @@ describe('FrameworkStatesCards', () => {
 
     // Assert
     expect(html).toBe('');
-  });
-});
-
-describe('the Frameworks story’s page', () => {
-  it('draws every Screen states card on Visual, the App Router’s first', () => {
-    // Arrange
-    const view = homeView(withFrameworks(sample()), SAMPLE_DAY);
-
-    // Act
-    const html = renderToStaticMarkup(
-      createElement(DimensionScreen, { view, dimension: 'visual' }),
-    );
-
-    // Assert
-    expect(cards(html).filter((t) => t?.startsWith('Screen states'))).toEqual([
-      'Screen states · Next.js',
-      'Screen states · Next.js Pages',
-      'Screen states · Expo Router',
-      'Screen states · SPA',
-    ]);
-    expect(html).toContain('8 routes without error');
-    expect(html).toContain('mobile: /, /availability, /me');
   });
 });

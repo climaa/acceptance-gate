@@ -12,14 +12,14 @@ import { routeStates, routeSummary } from './collect/routes.ts';
 import type { FeatureMap } from './features.ts';
 import { deriveGaps } from './gaps.ts';
 import type { Gap, Measurement, Workspace } from './measurement.ts';
-import type { Overview } from './overview.ts';
+import type { StatesView } from './overview.ts';
 
 /** Per workspace path, every file under `<path>/app/`, relative to it. */
 export type AppFiles = Readonly<Record<string, readonly string[]>>;
 
 /** What `POST /api/route-states` answers: the card's states read again, or why not. */
 export type RouteStatesResponse =
-  { commit: string; readAt: string; states: Overview['states'] } | { error: string };
+  { commit: string; readAt: string; states: StatesView } | { error: string };
 
 const ROUTE_GAP = 'route-state-missing';
 
