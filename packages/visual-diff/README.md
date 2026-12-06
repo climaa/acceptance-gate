@@ -113,6 +113,36 @@ aren't held to an unreasonably tight ratio, and a ratio so a 1280×800 template 
 to the same 40px an icon is. `VISUAL_DIFF_STRICT=1` drops the allowance to zero for a
 nightly double-capture flake check; it is not meant for routine PR gating.
 
+### A screenshot against its tile
+
+`src/tile.mjs` (exported as `@gate/visual-diff/tile`) measures something the check never
+does: how far a baselined screenshot sits from the tile its design board draws for it. A
+tile is reference beside a comparison, never a side of one (`CONTEXT.md`, _tile_), so the
+result is a **tile distance**, never a bucket, a verdict or an exit code. Census records it
+per variant (`pnpm census:measure`) and files the far ones as `tile-mismatch` gaps; the
+`pixel-perfect-session` skill crops its tiles with the same `cropToDesignPixels`.
+
+pixelmatch does not answer this question. A tile is drawn, not captured: its glyphs come
+from another rasteriser and its export is box-averaged from another scale, so a well-drawn
+tile differs on every line of text. And two screens on one ground share most of their
+pixels: a tile of the report page beside a screenshot of a dialog over it differed by
+7.6 %, less than a well-drawn Prose tile.
+
+What tells them apart is where the ink is. Each image becomes a map of 8 px cells
+(`CELL`), a cell marked when one of its pixels stands `INK_DISTANCE` from the image's
+ground, its most common colour rather than a corner, which a scrim can cover. A cell
+matches when the other map has ink within one cell (`TOLERANCE`), so a line a few pixels
+off still matches. The distance is 1 minus the F1 of the two maps over the box they share
+from the top left, and a size change is reported beside it, never folded in. Fewer than
+`MIN_UNMATCHED` unmatched cells read as 0: on a strip a few pixels tall, two edge cells
+would otherwise outweigh everything the two share.
+
+Measured on the corpus of 6 December 2026 (408 variants), the median tile scores 0, and
+every variant past 50 % had a tile that drew placeholders, another state or overlapping
+text. Where the
+line sits is census's policy (`TILE_MISMATCH` in `apps/census/lib/collect/tiles.ts`), not
+this module's.
+
 ## Running it
 
 ```bash

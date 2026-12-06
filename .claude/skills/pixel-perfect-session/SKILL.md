@@ -28,6 +28,12 @@ Two rules hold throughout:
   tile disagrees with them, the tile is wrong and the code keeps the foundation.
 - **Nothing is decided by eye.** The overlay shows drift; the pixel rows say how much, and on
   which line.
+- **A tile-mismatch gap asks which side is wrong first.** Census files one when a
+  screenshot sits past 50 % from its tile (`@gate/visual-diff`'s README, "A screenshot
+  against its tile"). That far, the two draw different states, not the same layout a few
+  pixels apart. Read the pair, then fix the story when it renders another state, or redraw
+  the tile per `designs/STANDARD.md` when the board drew another. CSS is the fix only once
+  the two draw the same thing.
 
 ## What runs by default
 
