@@ -126,7 +126,7 @@ describe('PostCard', () => {
     // Exact, not `toContain`: an omitted `className` must be filtered out rather
     // than joined in as a trailing empty or `undefined` class.
     expect(card?.className).toBe(
-      'ds-card ds-card--padded ds-card--interactive ds-post-card',
+      'ds-surface ds-surface--base ds-surface--pad-5 ds-card ds-card--interactive ds-post-card',
     );
   });
 
@@ -136,7 +136,7 @@ describe('PostCard', () => {
     const card = container.firstElementChild;
 
     expect(card?.className).toBe(
-      'ds-card ds-card--padded ds-card--interactive ds-post-card u-mt-2',
+      'ds-surface ds-surface--base ds-surface--pad-5 ds-card ds-card--interactive ds-post-card u-mt-2',
     );
   });
 });

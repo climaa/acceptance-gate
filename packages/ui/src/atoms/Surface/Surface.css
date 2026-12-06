@@ -1,6 +1,20 @@
 .ds-surface {
-  padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.ds-surface--subtle {
   background: var(--color-bg-subtle);
+}
+
+.ds-surface--base {
+  background: var(--color-bg);
+}
+
+.ds-surface--pad-5 {
+  padding: var(--space-5);
+}
+
+.ds-surface--pad-6 {
+  padding: var(--space-6);
 }

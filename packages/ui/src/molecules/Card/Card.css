@@ -1,12 +1,6 @@
+/* Background, border, radius and padding are Surface's (tone="base", padding 5). */
 .ds-card {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   transition: box-shadow var(--duration-base) var(--ease-out);
-}
-
-.ds-card--padded {
-  padding: var(--space-5);
 }
 
 /* The header's margin-bottom is the separation between a title and the body. A

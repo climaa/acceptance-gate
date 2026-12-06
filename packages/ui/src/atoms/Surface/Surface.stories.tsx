@@ -23,3 +23,15 @@ export const Default: Story = {
     </Surface>
   ),
 };
+
+/** The page's own background and --space-5 inside: the panel a Card is drawn on. */
+export const Base: Story = {
+  render: () => (
+    <Surface tone="base" padding={5}>
+      <Stack gap={2}>
+        <Text variant="label">Surface</Text>
+        <Text variant="body-sm">On the page&apos;s own background, as a Card is.</Text>
+      </Stack>
+    </Surface>
+  ),
+};

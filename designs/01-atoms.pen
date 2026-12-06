@@ -6356,6 +6356,116 @@
             },
             {
               "type": "frame",
+              "id": "tR7CL",
+              "name": "atoms-surface--base",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "SI8u2",
+                  "fill": "$ink-muted",
+                  "content": "atoms-surface--base",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "c0tMa",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "tsBPH",
+                      "name": "atoms__desktop__light__atoms-surface--base",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 89,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VjsKd",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Page",
+                          "clip": true,
+                          "width": 1248,
+                          "height": 89,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 12,
+                              "id": "WqoL3",
+                              "x": 0,
+                              "y": 0,
+                              "name": "rectangle",
+                              "fill": "$bg",
+                              "width": 1248,
+                              "height": 89
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 11.5,
+                              "id": "DzbMe",
+                              "x": 0.5,
+                              "y": 0.5,
+                              "name": "rectangle",
+                              "width": 1247,
+                              "height": 88,
+                              "stroke": "$border",
+                              "strokeWidth": 1
+                            },
+                            {
+                              "type": "text",
+                              "id": "iUvKf",
+                              "x": 21,
+                              "y": 21.760000228881836,
+                              "name": "Surface",
+                              "fill": "$text",
+                              "content": "Surface",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12
+                            },
+                            {
+                              "type": "text",
+                              "id": "JUEkp",
+                              "x": 21,
+                              "y": 47.69999980926514,
+                              "name": "On the page's own background, as",
+                              "fill": "$text",
+                              "content": "On the page's own background, as a Card is.",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "nbvJ4",
+                      "type": "ref",
+                      "ref": "tsBPH",
+                      "name": "atoms__desktop__dark__atoms-surface--base",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "YmfEp",
               "name": "atoms-surface--default",
               "layout": "vertical",
