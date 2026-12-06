@@ -25,6 +25,14 @@ export interface CoverageListProps {
   rows: CoverageRow[];
   /** The window every delta spans, as read after it: `30 d`. */
   window?: string;
+  /** The dimension drawn on its band: the one another chart or table is showing. */
+  active?: CoverageDimension | null;
+  /**
+   * Called with a row's dimension when the pointer or focus enters it, and with
+   * `null` when it leaves. Given, each row takes a tab stop, so a keyboard reaches
+   * the same link a pointer does.
+   */
+  onActiveChange?: (dimension: CoverageDimension | null) => void;
   className?: string;
 }
 
@@ -48,12 +56,34 @@ export function formatPointsDelta(delta: number, window?: string): string {
   return window ? `${points} · ${window}` : points;
 }
 
+/**
+ * The handlers that report a row's dimension as active, and its tab stop. None
+ * without a listener: a row nothing is linked to is not a control.
+ */
+function linkHandlers(
+  dimension: CoverageDimension,
+  onActiveChange: CoverageListProps['onActiveChange'],
+) {
+  if (!onActiveChange) return {};
+  const enter = () => onActiveChange(dimension);
+  const leave = () => onActiveChange(null);
+  return {
+    tabIndex: 0,
+    onPointerEnter: enter,
+    onPointerLeave: leave,
+    onFocus: enter,
+    onBlur: leave,
+  };
+}
+
 /** The repository's coverage, one Meter row per dimension. */
 export function CoverageList({
   title,
   description,
   rows,
   window,
+  active = null,
+  onActiveChange,
   className,
 }: CoverageListProps) {
   return (
@@ -68,7 +98,12 @@ export function CoverageList({
         {rows.map((row) => {
           const hue = dimensionHue(row.dimension);
           return (
-            <li key={row.dimension} className="ds-coverage-list__row">
+            <li
+              key={row.dimension}
+              className="ds-coverage-list__row"
+              data-active={row.dimension === active || undefined}
+              {...linkHandlers(row.dimension, onActiveChange)}
+            >
               <div className="ds-coverage-list__name">
                 <p className="ds-coverage-list__dimension">
                   <span

@@ -86,6 +86,13 @@ td.ds-table__cell--numeric {
   border-bottom: 0;
 }
 
+/* The active band: the rows another chart on the page is showing. On the cells,
+   not the row, because a table row paints no background of its own under
+   `border-collapse`; below 768px the row is a card and takes it itself. */
+.ds-table__row[data-active] > .ds-table__cell {
+  background: var(--color-bg-muted);
+}
+
 /* ---------------------------------------------------------------------------
    Below 768px: each row becomes a card of labelled lines.
 
@@ -136,6 +143,14 @@ td.ds-table__cell--numeric {
 
   .ds-table__row + .ds-table__row {
     margin-top: var(--space-3);
+  }
+
+  .ds-table__row[data-active] {
+    background: var(--color-bg-muted);
+  }
+
+  .ds-table__row[data-active] > .ds-table__cell {
+    background: none;
   }
 
   /* Label beside value, not above it: stacking spends a line on a word that is

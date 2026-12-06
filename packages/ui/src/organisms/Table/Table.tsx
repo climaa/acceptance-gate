@@ -58,6 +58,14 @@ export interface TableProps {
   label: string;
   columns: readonly TableColumn[];
   rows: readonly TableRow[];
+  /** Keys of the rows drawn on the active band: the ones another chart is showing. */
+  activeRows?: readonly string[];
+  /**
+   * Called with a row's key when the pointer or focus enters it, and with `null`
+   * when it leaves. Given, each body row takes a tab stop, so a keyboard reaches
+   * the same link a pointer does.
+   */
+  onRowActive?: (key: string | null) => void;
   className?: string;
 }
 
@@ -82,6 +90,18 @@ const cellClass = (column: TableColumn | undefined) =>
     column?.truncate && 'ds-table__cell--truncate',
   );
 
+/** A body row's link handlers and tab stop; none when nothing listens. */
+const rowLink = (key: string, onRowActive: TableProps['onRowActive']) =>
+  onRowActive
+    ? {
+        tabIndex: 0,
+        onPointerEnter: () => onRowActive(key),
+        onPointerLeave: () => onRowActive(null),
+        onFocus: () => onRowActive(key),
+        onBlur: () => onRowActive(null),
+      }
+    : {};
+
 /**
  * The design system's generic data table: a header row, ruled rows, numeric and
  * truncating columns, and a reflow to cards below 768px. It knows nothing about
@@ -98,7 +118,14 @@ const cellClass = (column: TableColumn | undefined) =>
  * width. jsdom resolves implicit roles whatever the CSS says, so a unit test can
  * only see this as an attribute; Table.test.tsx asserts it that way.
  */
-export function Table({ label, columns, rows, className }: TableProps) {
+export function Table({
+  label,
+  columns,
+  rows,
+  activeRows = [],
+  onRowActive,
+  className,
+}: TableProps) {
   return (
     <table role="table" aria-label={label} className={clsx('ds-table', className)}>
       {/* Only when a column asked for a width: an all-`<col>`-no-width colgroup
@@ -133,7 +160,13 @@ export function Table({ label, columns, rows, className }: TableProps) {
       </thead>
       <tbody role="rowgroup" className="ds-table__body">
         {rows.map((row) => (
-          <tr key={row.key} role="row" className="ds-table__row">
+          <tr
+            key={row.key}
+            role="row"
+            className="ds-table__row"
+            data-active={activeRows.includes(row.key) || undefined}
+            {...rowLink(row.key, onRowActive)}
+          >
             {row.cells.map((cell, index) => {
               const column = columns[index];
               const titled = isTitled(cell);

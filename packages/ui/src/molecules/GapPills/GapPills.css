@@ -1,6 +1,12 @@
-/* A fixed plot, drawn at the board's size: the component places every mark
-   in px inside it (GapPills.tsx), so the box itself must not stretch. */
+/* The plot at the board's size, 200px tall: the top gridline 16px down, the
+   baseline 24px up, the axis between. Columns sit at fixed px (GapPills.tsx);
+   heights are each mark's share of the axis (`--share`), so a card that grows
+   the box, as census's home does beside its coverage, grows the axis with it
+   and keeps the 16px and 24px. */
 .ds-gap-pills {
+  --plot-top: var(--space-4);
+  --plot-foot: var(--space-6);
+  --plot-axis: calc(100% - var(--plot-top) - var(--plot-foot));
   position: relative;
   inline-size: 16.5rem;
   block-size: 12.5rem;
@@ -11,6 +17,18 @@
 
 .ds-gap-pills > span > span {
   position: absolute;
+}
+
+.ds-gap-pills__grid,
+.ds-gap-pills__tick {
+  top: calc(var(--plot-top) + var(--plot-axis) * (1 - var(--share)));
+}
+
+/* A pill is never shorter than it is wide: a zero is a dot, not nothing. */
+.ds-gap-pills__pill,
+.ds-gap-pills__count {
+  --pill: max(0.625rem, var(--plot-axis) * var(--share));
+  top: calc(100% - var(--plot-foot) - var(--pill));
 }
 
 .ds-gap-pills__grid {
@@ -26,8 +44,23 @@
   color: var(--color-text-muted);
 }
 
+/* Each column's band: the pointer's target, and the active dimension's tint.
+   Centred on its pill, the plot's full height, and narrower than a column so two
+   bands never touch. Drawn before the column's marks, so it sits behind them. */
+.ds-gap-pills__band {
+  inset-block: 0;
+  inline-size: 3.25rem;
+  border-radius: var(--radius-md);
+  transform: translateX(-50%);
+}
+
+.ds-gap-pills__band[data-active] {
+  background: var(--color-bg-muted);
+}
+
 .ds-gap-pills__pill {
   inline-size: 0.625rem;
+  block-size: var(--pill);
   border-radius: var(--radius-full);
   transform: translateX(-50%);
 }

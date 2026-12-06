@@ -193,7 +193,6 @@ export function categoryOverview(
     },
     coverage: coverageOf(narrowed, map),
     metrics: metricsOf(overview.metrics, codeHeadline(narrowed)),
-    pyramid: null,
     testPyramid: null,
     trend: [],
     health: null,

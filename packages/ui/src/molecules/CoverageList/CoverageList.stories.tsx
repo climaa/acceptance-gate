@@ -49,3 +49,9 @@ export const Default: Story = {
     ],
   },
 };
+
+/** Visual on its band: what the row looks like while another chart or table is
+ *  showing the same dimension (census links the three on its home). */
+export const Active: Story = {
+  args: { ...Default.args, active: 'visual' },
+};

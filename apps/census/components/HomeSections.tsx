@@ -1,7 +1,5 @@
 import {
   Badge,
-  CoverageList,
-  GapPills,
   Hotspots,
   Meter,
   Pair,
@@ -10,10 +8,10 @@ import {
   SparkStat,
   StatePies,
   StoriesList,
-  Table,
 } from '@gate/ui';
 import { PyramidFigure } from '@/app/_components/PyramidScene';
 import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
+import { LinkedCoverageList, LinkedGapPills, LinkedTable } from './DimensionLink';
 import type { Category } from '@/lib/measurement.ts';
 import type { FrameworkStatesView } from '@/lib/framework-states.ts';
 import {
@@ -45,7 +43,7 @@ export function CoverageCard({ data, category = null }: Of<'coverage'> & Kept) {
   const words = coverageWords(category);
   return (
     <div className="census-coverage">
-      <CoverageList
+      <LinkedCoverageList
         title={words.title}
         description={words.description}
         rows={data}
@@ -64,18 +62,26 @@ const METRIC_COLUMNS = [
   { header: 'Period' },
 ] as const;
 
-export function MetricsCard({ data }: Of<'metrics'>) {
+/**
+ * `brief`: the home's full-width card keeps the phone's three columns, dimension,
+ * metric and value; a dimension's page shows the unit, change and period too.
+ */
+export function MetricsCard({
+  data,
+  brief = false,
+}: Of<'metrics'> & { brief?: boolean }) {
   return (
     <SectionCard
       title="Metrics"
       description="The same figures as a table: what the bars and pies above show, readable without them."
     >
-      <Table
-        className="census-metrics"
+      <LinkedTable
+        className={brief ? 'census-metrics census-metrics--brief' : 'census-metrics'}
         label="Metrics"
         columns={METRIC_COLUMNS}
         rows={data.map((r) => ({
           key: r.key,
+          of: r.of,
           cells: [r.dimension, r.metric, r.value, r.unit, r.change, r.period],
         }))}
       />
@@ -88,23 +94,17 @@ const TEST_KINDS_DESCRIPTION =
   'Unit, integration and end-to-end tests. A test is integration when its file renders a component, starts a process, writes to disk, or opens a server, a database or a browser.';
 
 /**
- * The home's pyramid counts tests per dimension. On the Code page the same
- * figure counts them by kind (`kinds`): unit, integration, end to end.
+ * The Code page's pyramid: vitest cases by kind, unit and integration, under the
+ * acceptance suite's scenarios. The home draws none: a figure stacking cases,
+ * screenshots and scenarios counts three units, and so is not a pyramid.
  */
-export function PyramidCard({
-  data,
-  kinds = false,
-}: Of<'pyramid'> & { kinds?: boolean }) {
+export function PyramidCard({ data }: Of<'testPyramid'>) {
   if (data === null) return null;
   return (
     <SectionCard
       className="census-pyramid"
       title="Testing pyramid"
-      description={
-        kinds
-          ? TEST_KINDS_DESCRIPTION
-          : 'Tests per level, one unit each: cases, screenshots, scenarios.'
-      }
+      description={TEST_KINDS_DESCRIPTION}
     >
       <PyramidFigure bands={data.bands} />
       {data.caption !== undefined && <p className="census-caption">{data.caption}</p>}
@@ -119,7 +119,7 @@ export function GapPillsCard({ data }: Of<'gapPills'>) {
       title="Gaps by dimension"
       description={data.caption}
     >
-      <GapPills gaps={data.gaps} />
+      <LinkedGapPills gaps={data.gaps} />
     </SectionCard>
   );
 }

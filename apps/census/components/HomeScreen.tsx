@@ -1,4 +1,4 @@
-import { CodeBlock, EmptyState, Pair, Text } from '@gate/ui';
+import { CodeBlock, EmptyState, Text } from '@gate/ui';
 import {
   CATEGORY_SECTIONS,
   categorySubtitle,
@@ -12,6 +12,7 @@ import type { HomeView } from '@/lib/home.ts';
 import type { Category } from '@/lib/measurement.ts';
 import { MEASURE_COMMAND } from '@/lib/overview.ts';
 import { STALE_AFTER_DAYS } from '@/lib/stale.ts';
+import { DimensionLinkProvider } from './DimensionLink';
 import { GapList } from './GapList';
 import {
   CodeCoverageCard,
@@ -21,7 +22,6 @@ import {
   HealthPair,
   HotspotsCard,
   MetricsCard,
-  PyramidCard,
   StoriesCard,
 } from './HomeSections';
 import { SummaryCard } from './SummaryCard';
@@ -62,7 +62,9 @@ export function Empty() {
 }
 
 /**
- * `/`: the title, then the measured home in the board's order, or the one thing
+ * `/`: the title, then the measured home in the board's order: coverage beside
+ * the gaps it leaves, the metrics table under both, the three linked on one
+ * active dimension (`DimensionLink`), or the one thing
  * to do about nothing measured. `/category/<category>` is the same page built
  * from that category's workspaces, without the cards a category has nothing
  * for (`lib/category-view.ts`).
@@ -115,22 +117,17 @@ export function HomeScreen({
         )}
       </div>
       {nothing && <Text>{nothingMeasured(category)}</Text>}
-      <Pair>
-        <Pair.Start when={!hidden.has('coverage')}>
-          <CoverageCard data={o.coverage} category={category} />
-        </Pair.Start>
-        <Pair.End when={!hidden.has('metrics')}>
-          <MetricsCard data={o.metrics} />
-        </Pair.End>
-      </Pair>
-      {o.pyramid === null ? (
-        <GapPillsCard data={o.gapPills} />
-      ) : (
-        <div className="census-bento">
-          <PyramidCard data={o.pyramid} />
+      <DimensionLinkProvider>
+        {hidden.has('coverage') ? (
           <GapPillsCard data={o.gapPills} />
-        </div>
-      )}
+        ) : (
+          <div className="census-bento">
+            <CoverageCard data={o.coverage} category={category} />
+            <GapPillsCard data={o.gapPills} />
+          </div>
+        )}
+        {!hidden.has('metrics') && <MetricsCard data={o.metrics} brief />}
+      </DimensionLinkProvider>
       {!hidden.has('stories') && <StoriesCard data={o.stories} />}
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
