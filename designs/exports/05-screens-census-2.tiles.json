@@ -2,9 +2,9 @@
   "board": "05-screens-census-2 — Screens",
   "scale": 1.589445,
   "tiles": {
-    "screens__desktop__dark__screens-census-home--filtered": [2213, 439, 2034, 4206],
+    "screens__desktop__dark__screens-census-home--filtered": [2213, 439, 2034, 3921],
     "screens__desktop__dark__screens-census-notfound--default": [2213, 6706, 2034, 1384],
-    "screens__desktop__light__screens-census-home--filtered": [102, 439, 2034, 4206],
+    "screens__desktop__light__screens-census-home--filtered": [102, 439, 2034, 3921],
     "screens__desktop__light__screens-census-notfound--default": [102, 6706, 2034, 1384],
     "screens__mobile__dark__screens-census-home--filtered": [5019, 439, 620, 6142],
     "screens__mobile__dark__screens-census-notfound--default": [5019, 6706, 620, 1341],
