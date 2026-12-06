@@ -39,6 +39,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-visual-diff-ui-2', 'screens 2'],
   ['05-screens-visual-diff-ui-3', 'screens 3'],
   ['05-screens-visual-diff-ui-4', 'screens 4'],
+  // Added since, in the config alone: the shot view's expanded page.
+  ['05-screens-visual-diff-ui-5', 'screens 5'],
   ['05-screens-census-1', 'census 1'],
   ['05-screens-census-2', 'census 2'],
   ['05-screens-census-3', 'census 3'],
