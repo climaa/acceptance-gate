@@ -26,12 +26,12 @@ export class CensusPage {
   }
 
   /**
-   * One count of the testing pyramid, by the level its label names. The counts
-   * are the flat figure's list, which is in the page whether or not the 3D scene
-   * is drawn over the figure: the scene is decoration and hidden from roles.
+   * One bar of the home's coverage, by the dimension its label names. The bar is
+   * the Meter atom (`role="meter"`, labelled "<Dimension> coverage"), so the value
+   * is read from `aria-valuenow` rather than from the figure printed beside it.
    */
-  pyramidCount(level: 'Code' | 'Visual' | 'Acceptance'): Locator {
-    return this.page.getByRole('listitem').filter({ hasText: `${level} ·` });
+  coverageMeter(dimension: 'Code' | 'Visual' | 'Acceptance' | 'Health'): Locator {
+    return this.page.getByRole('meter', { name: `${dimension} coverage`, exact: true });
   }
 
   /** The first workspace a gap names: on an unfiltered home, the region's first link. */

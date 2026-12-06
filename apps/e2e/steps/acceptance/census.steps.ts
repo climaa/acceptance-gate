@@ -5,7 +5,7 @@ import { test } from './fixtures';
 
 const { When, Then } = createBdd(test);
 
-const LEVELS = ['Code', 'Visual', 'Acceptance'] as const;
+const DIMENSIONS = ['Code', 'Visual', 'Acceptance', 'Health'] as const;
 
 When('I visit the census home', async ({ census }) => {
   await census.openHome();
@@ -15,9 +15,12 @@ Then('the page has a main heading {string}', async ({ census }, name: string) =>
   await expect(census.mainHeading).toHaveText(name);
 });
 
-Then('the testing pyramid shows a count for each level', async ({ census }) => {
-  for (const level of LEVELS) {
-    await expect(census.pyramidCount(level)).toHaveText(/^\d[\d,]*/);
+Then('the coverage shows a value for each dimension', async ({ census }) => {
+  for (const dimension of DIMENSIONS) {
+    await expect(census.coverageMeter(dimension)).toHaveAttribute(
+      'aria-valuenow',
+      /^\d+(\.\d+)?$/,
+    );
   }
 });
 
