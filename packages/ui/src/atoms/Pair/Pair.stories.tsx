@@ -41,11 +41,26 @@ function Plate({ title, lines }: { title: string; lines: number }) {
   );
 }
 
-/**
- * Start holds two lines and End four: from 1280 px Start stretches to End's
- * height. The plate after the pair shows the parent's gap spacing all three.
- */
+/** Start holds two lines and End four: from 1280 px Start stretches to End's height. */
 export const Default: Story = {
+  render: () => (
+    <Pair>
+      <Pair.Start>
+        <Plate title="Start" lines={2} />
+      </Pair.Start>
+      <Pair.End>
+        <Plate title="End" lines={4} />
+      </Pair.End>
+    </Pair>
+  ),
+};
+
+/**
+ * The pair inside a parent with a gap, beside a sibling. Below 1280 px the pair adds
+ * no box of its own, so the parent's gap spaces Start, End and the sibling alike;
+ * from 1280 px the row is one item of the parent, the same gap away from the next.
+ */
+export const InAStack: Story = {
   render: () => (
     <Stack gap={6}>
       <Pair>
