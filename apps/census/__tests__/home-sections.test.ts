@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { GapPillsCard, PyramidCard } from '@/components/HomeSections';
+import { GapPillsCard, HealthPair, PyramidCard } from '@/components/HomeSections';
 
 const PYRAMID = {
   bands: [
@@ -49,5 +49,53 @@ describe('the home cards that compare the dimensions', () => {
     // Assert
     expect(html).toContain('ds-gap-pills');
     expect(html).not.toContain('data-lit');
+  });
+});
+
+const DEAD = {
+  rows: [{ name: 'Unused types', detail: 'types nothing references', value: '2' }],
+  boundariesConfigured: true,
+};
+
+const STYLING = {
+  score: 98.7,
+  grade: 'A',
+  source: 'of 100 · fallow 3.36.0',
+  penalties: [],
+  findings: [
+    { name: 'Token drift', detail: 'raw value where a design token exists', value: '1' },
+  ],
+};
+
+const pair = (dead: typeof DEAD | null, styling: typeof STYLING | null) =>
+  renderToStaticMarkup(createElement(HealthPair, { dead, styling }));
+
+describe('the dead code and styling health pair', () => {
+  it('wraps both cards in one pair, dead code first', () => {
+    // Act
+    const html = pair(DEAD, STYLING);
+
+    // Assert
+    expect(html.match(/census-pair/g)).toHaveLength(1);
+    expect(html.startsWith('<div class="census-pair">')).toBe(true);
+    expect(html.indexOf('Dead code')).toBeLessThan(html.indexOf('Styling health'));
+  });
+
+  it('draws dead code alone, unwrapped, when styling was not measured', () => {
+    // Act
+    const html = pair(DEAD, null);
+
+    // Assert
+    expect(html).not.toContain('census-pair');
+    expect(html).toContain('Dead code');
+    expect(html).not.toContain('Styling health');
+  });
+
+  it('draws nothing when neither was measured', () => {
+    // Act
+    const html = pair(null, null);
+
+    // Assert
+    expect(html).toBe('');
   });
 });

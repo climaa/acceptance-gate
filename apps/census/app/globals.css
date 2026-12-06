@@ -448,6 +448,39 @@
   align-items: start;
 }
 
+/* Narrower than the desktop tile the pair is no box: dead code and styling
+   health stack in the column like every other card. */
+.census-pair {
+  display: contents;
+}
+
+@media (width >= 1280px) {
+  /* The desktop tile sets them side by side, halves of the row, one height. */
+  .census-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  /* Half a card cannot hold the name, a meter and the figure on one line: the
+     meter takes a row of its own, 8px under them, as on a phone. */
+  .census-pair .census-count:has(> .census-count__meter) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  .census-pair .census-count__meter.ds-meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  /* In a half card the score sits 20px above what costs points. */
+  .census-pair .census-split {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}
+
 .census-routes {
   display: flex;
   flex-direction: column;

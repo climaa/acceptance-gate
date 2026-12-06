@@ -288,6 +288,33 @@ export function StylingCard({ data }: Of<'styling'>) {
   );
 }
 
+/**
+ * Dead code and styling health, a pair the desktop tile sets side by side
+ * (`.census-pair`); with one of them unmeasured, the other stands alone.
+ */
+export function HealthPair({
+  dead,
+  styling,
+}: {
+  dead: Overview['dead'];
+  styling: Overview['styling'];
+}) {
+  if (dead === null || styling === null) {
+    return (
+      <>
+        <DeadCodeCard data={dead} />
+        <StylingCard data={styling} />
+      </>
+    );
+  }
+  return (
+    <div className="census-pair">
+      <DeadCodeCard data={dead} />
+      <StylingCard data={styling} />
+    </div>
+  );
+}
+
 export function HotspotsCard({ data }: Of<'hotspots'>) {
   return (
     <SectionCard

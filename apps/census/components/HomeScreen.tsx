@@ -16,15 +16,14 @@ import { GapList } from './GapList';
 import {
   CodeCoverageCard,
   CoverageCard,
-  DeadCodeCard,
   GapPillsCard,
   HealthCard,
+  HealthPair,
   HotspotsCard,
   MetricsCard,
   PyramidCard,
   StatesCard,
   StoriesCard,
-  StylingCard,
 } from './HomeSections';
 import { SummaryCard } from './SummaryCard';
 import { TrendCard } from './TrendCard';
@@ -134,8 +133,7 @@ export function HomeScreen({
       {!hidden.has('states') && <StatesCard data={o.states} refreshable={refreshable} />}
       {!hidden.has('trend') && <TrendCard series={o.trend} />}
       <HealthCard data={o.health} />
-      <DeadCodeCard data={o.dead} />
-      <StylingCard data={o.styling} />
+      <HealthPair dead={o.dead} styling={o.styling} />
       {!hidden.has('hotspots') && <HotspotsCard data={o.hotspots} />}
       {!hidden.has('codeCoverage') && (
         <CodeCoverageCard data={o.codeCoverage} category={category} />

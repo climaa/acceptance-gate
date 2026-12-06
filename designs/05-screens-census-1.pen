@@ -98,7 +98,7 @@
                       "reusable": true,
                       "clip": true,
                       "width": 1280,
-                      "height": 9125,
+                      "height": 8617,
                       "fill": "$bg",
                       "layout": "none",
                       "children": [
@@ -1155,7 +1155,7 @@
                                   "id": "NSbGy",
                                   "name": "spacer",
                                   "width": "fill_container",
-                                  "height": 8262
+                                  "height": 7754
                                 }
                               ]
                             },
@@ -7579,600 +7579,45 @@
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "P0Prw",
-                                      "name": "Card dead code",
+                                      "id": "s58bxM",
+                                      "name": "pair dead code · styling health",
                                       "width": "fill_container",
-                                      "fill": "$bg-subtle",
-                                      "cornerRadius": 16,
-                                      "stroke": "$border",
-                                      "strokeWidth": 1,
-                                      "layout": "vertical",
-                                      "gap": 8,
-                                      "padding": 24,
+                                      "height": 522,
+                                      "gap": 24,
                                       "children": [
                                         {
                                           "type": "frame",
-                                          "id": "Nxo8G",
-                                          "name": "card heading",
+                                          "id": "P0Prw",
+                                          "name": "Card dead code",
                                           "width": "fill_container",
+                                          "height": "fill_container",
+                                          "fill": "$bg-subtle",
+                                          "cornerRadius": 16,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
                                           "layout": "vertical",
-                                          "gap": 4,
-                                          "padding": [
-                                            0,
-                                            0,
-                                            5,
-                                            0
-                                          ],
+                                          "gap": 8,
+                                          "padding": 24,
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "ElJLK",
-                                              "fill": "$text-muted",
-                                              "content": "DEAD CODE",
-                                              "lineHeight": 1.25,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "700",
-                                              "letterSpacing": 1
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "RUCUw",
-                                              "fill": "$text-muted",
-                                              "textGrowth": "fixed-width",
+                                              "type": "frame",
+                                              "id": "Nxo8G",
+                                              "name": "card heading",
                                               "width": "fill_container",
-                                              "content": "What nothing imports. Each one is a removal or an issue.",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-body",
-                                              "fontSize": 14,
-                                              "fontWeight": "normal"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "h46EOY",
-                                          "name": "row",
-                                          "width": "fill_container",
-                                          "gap": 24,
-                                          "padding": [
-                                            7,
-                                            0,
-                                            8,
-                                            0
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "CC36d",
-                                              "name": "name",
-                                              "width": 260,
                                               "layout": "vertical",
-                                              "gap": 5,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "Ohitw",
-                                                  "fill": "$text",
-                                                  "content": "Unused files",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "600"
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "leLWl",
-                                                  "fill": "$text-muted",
-                                                  "content": "files nothing imports",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "JI5Cg",
-                                              "name": "nobar",
-                                              "width": 539,
-                                              "height": 8
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "m4V03",
-                                              "name": "fig",
-                                              "width": 120,
+                                              "gap": 4,
                                               "padding": [
                                                 0,
                                                 0,
-                                                4,
+                                                5,
                                                 0
                                               ],
-                                              "justifyContent": "end",
                                               "children": [
                                                 {
                                                   "type": "text",
-                                                  "id": "WrDNe",
-                                                  "fill": "$text",
-                                                  "content": "49",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "rectangle",
-                                          "id": "vkTj3",
-                                          "name": "rule",
-                                          "fill": "$border",
-                                          "width": "fill_container",
-                                          "height": 1
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "t30cHo",
-                                          "name": "row",
-                                          "width": "fill_container",
-                                          "gap": 24,
-                                          "padding": [
-                                            7,
-                                            0,
-                                            8,
-                                            0
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "OKwdq",
-                                              "name": "name",
-                                              "width": 260,
-                                              "layout": "vertical",
-                                              "gap": 5,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "q4n2hx",
-                                                  "fill": "$text",
-                                                  "content": "Unused exports",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "600"
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "x8oDfw",
+                                                  "id": "ElJLK",
                                                   "fill": "$text-muted",
-                                                  "content": "exports nothing imports",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "e26MnF",
-                                              "name": "nobar",
-                                              "width": 539,
-                                              "height": 8
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "MIHN1",
-                                              "name": "fig",
-                                              "width": 120,
-                                              "padding": [
-                                                0,
-                                                0,
-                                                4,
-                                                0
-                                              ],
-                                              "justifyContent": "end",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "pTVRs",
-                                                  "fill": "$text",
-                                                  "content": "76",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "rectangle",
-                                          "id": "EOyRq",
-                                          "name": "rule",
-                                          "fill": "$border",
-                                          "width": "fill_container",
-                                          "height": 1
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "beyb9",
-                                          "name": "row",
-                                          "width": "fill_container",
-                                          "gap": 24,
-                                          "padding": [
-                                            7,
-                                            0,
-                                            8,
-                                            0
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "o69g6",
-                                              "name": "name",
-                                              "width": 260,
-                                              "layout": "vertical",
-                                              "gap": 5,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "r1gC4",
-                                                  "fill": "$text",
-                                                  "content": "Unused types",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "600"
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "yqgsX",
-                                                  "fill": "$text-muted",
-                                                  "content": "types nothing references",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "OVAQM",
-                                              "name": "nobar",
-                                              "width": 539,
-                                              "height": 8
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "MNpzC",
-                                              "name": "fig",
-                                              "width": 120,
-                                              "padding": [
-                                                0,
-                                                0,
-                                                4,
-                                                0
-                                              ],
-                                              "justifyContent": "end",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "ncFJW",
-                                                  "fill": "$text",
-                                                  "content": "2",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "rectangle",
-                                          "id": "zuOEl",
-                                          "name": "rule",
-                                          "fill": "$border",
-                                          "width": "fill_container",
-                                          "height": 1
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "H0wSx",
-                                          "name": "row",
-                                          "width": "fill_container",
-                                          "gap": 24,
-                                          "padding": [
-                                            7,
-                                            0,
-                                            8,
-                                            0
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "yRPXS",
-                                              "name": "name",
-                                              "width": 260,
-                                              "layout": "vertical",
-                                              "gap": 5,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "V72bkE",
-                                                  "fill": "$text",
-                                                  "content": "Unlisted dependencies",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "600"
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "IMvak",
-                                                  "fill": "$text-muted",
-                                                  "content": "imported, missing from package.json",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "fGg1Y",
-                                              "name": "nobar",
-                                              "width": 539,
-                                              "height": 8
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "n3fuy",
-                                              "name": "fig",
-                                              "width": 120,
-                                              "padding": [
-                                                0,
-                                                0,
-                                                4,
-                                                0
-                                              ],
-                                              "justifyContent": "end",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "L1d2f",
-                                                  "fill": "$text",
-                                                  "content": "2",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "rectangle",
-                                          "id": "wKC0p",
-                                          "name": "rule",
-                                          "fill": "$border",
-                                          "width": "fill_container",
-                                          "height": 1
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "P2TAQM",
-                                          "name": "row",
-                                          "width": "fill_container",
-                                          "gap": 24,
-                                          "padding": [
-                                            7,
-                                            0,
-                                            8,
-                                            0
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "BVUaV",
-                                              "name": "name",
-                                              "width": 260,
-                                              "layout": "vertical",
-                                              "gap": 5,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "eEu0m",
-                                                  "fill": "$text",
-                                                  "content": "Circular dependencies",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-body",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "600"
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "cIj1c",
-                                                  "fill": "$text-muted",
-                                                  "content": "import cycles between modules",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "i81iGI",
-                                              "name": "nobar",
-                                              "width": 539,
-                                              "height": 8
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "xhCL3",
-                                              "name": "fig",
-                                              "width": 120,
-                                              "padding": [
-                                                0,
-                                                0,
-                                                4,
-                                                0
-                                              ],
-                                              "justifyContent": "end",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "mL7YB",
-                                                  "fill": "$text",
-                                                  "content": "0",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 14,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "uawrC",
-                                          "name": "note",
-                                          "layout": "vertical",
-                                          "gap": 5,
-                                          "padding": [
-                                            5,
-                                            0,
-                                            1,
-                                            0
-                                          ],
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "ujxsq",
-                                              "name": "chip boundaries not configured",
-                                              "cornerRadius": 9999,
-                                              "stroke": "$border-strong",
-                                              "strokeWidth": 1,
-                                              "strokeDash": [
-                                                4,
-                                                4
-                                              ],
-                                              "padding": [
-                                                3,
-                                                8
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "dUQYu",
-                                                  "fill": "$text-muted",
-                                                  "content": "boundaries not configured",
-                                                  "lineHeight": 1.25,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "700"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "oa8UY",
-                                              "fill": "$text-muted",
-                                              "content": "architecture rules are not measured",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "normal"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "wnlhY",
-                                      "name": "Card styling health",
-                                      "width": "fill_container",
-                                      "fill": "$bg-subtle",
-                                      "cornerRadius": 16,
-                                      "stroke": "$border",
-                                      "strokeWidth": 1,
-                                      "layout": "vertical",
-                                      "gap": 20,
-                                      "padding": 24,
-                                      "children": [
-                                        {
-                                          "type": "frame",
-                                          "id": "WSque",
-                                          "name": "card heading",
-                                          "width": "fill_container",
-                                          "layout": "vertical",
-                                          "gap": 4,
-                                          "children": [
-                                            {
-                                              "type": "text",
-                                              "id": "nX5wY",
-                                              "fill": "$text-muted",
-                                              "content": "STYLING HEALTH",
-                                              "lineHeight": 1.25,
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "700",
-                                              "letterSpacing": 1
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "e16xer",
-                                              "fill": "$text-muted",
-                                              "textGrowth": "fixed-width",
-                                              "width": "fill_container",
-                                              "content": "fallow --css: how well the CSS keeps to the design tokens.",
-                                              "lineHeight": 1.5,
-                                              "fontFamily": "$font-body",
-                                              "fontSize": 14,
-                                              "fontWeight": "normal"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "L1WwD",
-                                          "name": "top",
-                                          "width": 967,
-                                          "gap": 48,
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "Nb5YQ",
-                                              "name": "score",
-                                              "width": 220,
-                                              "layout": "vertical",
-                                              "gap": 8,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "HypZM",
-                                                  "fill": "$text-muted",
-                                                  "content": "SCORE",
+                                                  "content": "DEAD CODE",
                                                   "lineHeight": 1.25,
                                                   "fontFamily": "$font-mono",
                                                   "fontSize": 12,
@@ -8180,197 +7625,498 @@
                                                   "letterSpacing": 1
                                                 },
                                                 {
-                                                  "type": "frame",
-                                                  "id": "MNG3I",
-                                                  "name": "value",
-                                                  "gap": 8,
-                                                  "padding": [
-                                                    0,
-                                                    0,
-                                                    3,
-                                                    0
-                                                  ],
-                                                  "alignItems": "end",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "v2EGge",
-                                                      "fill": "$text",
-                                                      "content": "98.7",
-                                                      "lineHeight": 1.2,
-                                                      "fontFamily": "$font-display",
-                                                      "fontSize": 36,
-                                                      "fontWeight": "600"
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "JZU10",
-                                                      "fill": "$text",
-                                                      "content": "A",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 16,
-                                                      "fontWeight": "700"
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   "type": "text",
-                                                  "id": "O7Jg7n",
-                                                  "fill": "$text-muted",
-                                                  "content": "of 100 · fallow 3.36.0",
-                                                  "lineHeight": 1.5,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "normal"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "xKuXc",
-                                              "x": 268,
-                                              "y": 0,
-                                              "name": "penalties",
-                                              "enabled": false,
-                                              "width": 699,
-                                              "layout": "vertical",
-                                              "gap": 8,
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "w4Ay6",
-                                                  "fill": "$text-muted",
-                                                  "content": "WHAT COSTS POINTS",
-                                                  "lineHeight": 1.25,
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
-                                                  "fontWeight": "700",
-                                                  "letterSpacing": 1
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "p0V5Gl",
-                                                  "name": "pen Duplication",
-                                                  "width": 699,
-                                                  "gap": 12,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "xOzha",
-                                                      "fill": "$text",
-                                                      "textGrowth": "fixed-width",
-                                                      "width": 150,
-                                                      "content": "Duplication",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "frame",
-                                                      "id": "Vt5MP",
-                                                      "name": "track",
-                                                      "width": 481,
-                                                      "height": 8,
-                                                      "children": [
-                                                        {
-                                                          "type": "frame",
-                                                          "id": "prZDO",
-                                                          "name": "Bar",
-                                                          "width": 48,
-                                                          "height": 8,
-                                                          "fill": "$text-muted",
-                                                          "cornerRadius": [
-                                                            0,
-                                                            4,
-                                                            4,
-                                                            0
-                                                          ]
-                                                        }
-                                                      ]
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "Aqp7Q",
-                                                      "fill": "$text",
-                                                      "textGrowth": "fixed-width",
-                                                      "width": 44,
-                                                      "content": "−1",
-                                                      "lineHeight": 1.5,
-                                                      "textAlign": "right",
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "700"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "frame",
-                                                  "id": "TPPCm",
-                                                  "name": "pen Dead surface",
-                                                  "width": 699,
-                                                  "gap": 12,
-                                                  "alignItems": "center",
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "p2yVl",
-                                                      "fill": "$text",
-                                                      "textGrowth": "fixed-width",
-                                                      "width": 150,
-                                                      "content": "Dead surface",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
-                                                    },
-                                                    {
-                                                      "type": "frame",
-                                                      "id": "xOM8Q",
-                                                      "name": "track",
-                                                      "width": 481,
-                                                      "height": 8,
-                                                      "children": [
-                                                        {
-                                                          "type": "frame",
-                                                          "id": "eiQvI",
-                                                          "name": "Bar",
-                                                          "width": 14,
-                                                          "height": 8,
-                                                          "fill": "$text-muted",
-                                                          "cornerRadius": [
-                                                            0,
-                                                            4,
-                                                            4,
-                                                            0
-                                                          ]
-                                                        }
-                                                      ]
-                                                    },
-                                                    {
-                                                      "type": "text",
-                                                      "id": "lmFG0",
-                                                      "fill": "$text",
-                                                      "textGrowth": "fixed-width",
-                                                      "width": 44,
-                                                      "content": "−0.3",
-                                                      "lineHeight": 1.5,
-                                                      "textAlign": "right",
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "700"
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "type": "text",
-                                                  "id": "NrZ1a",
+                                                  "id": "RUCUw",
                                                   "fill": "$text-muted",
                                                   "textGrowth": "fixed-width",
-                                                  "width": 699,
-                                                  "content": "0 for broken references, token erosion and structure",
+                                                  "width": "fill_container",
+                                                  "content": "What nothing imports. Each one is a removal or an issue.",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "h46EOY",
+                                              "name": "row",
+                                              "width": "fill_container",
+                                              "gap": 24,
+                                              "padding": [
+                                                7,
+                                                0,
+                                                8,
+                                                0
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "CC36d",
+                                                  "name": "name",
+                                                  "width": "fill_container",
+                                                  "layout": "vertical",
+                                                  "gap": 5,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "Ohitw",
+                                                      "fill": "$text",
+                                                      "content": "Unused files",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "leLWl",
+                                                      "fill": "$text-muted",
+                                                      "content": "files nothing imports",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "JI5Cg",
+                                                  "x": 284,
+                                                  "y": 25,
+                                                  "name": "nobar",
+                                                  "enabled": false,
+                                                  "width": 539,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "m4V03",
+                                                  "name": "fig",
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    4,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "WrDNe",
+                                                      "fill": "$text",
+                                                      "content": "49",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "vkTj3",
+                                              "name": "rule",
+                                              "fill": "$border",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "t30cHo",
+                                              "name": "row",
+                                              "width": "fill_container",
+                                              "gap": 24,
+                                              "padding": [
+                                                7,
+                                                0,
+                                                8,
+                                                0
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "OKwdq",
+                                                  "name": "name",
+                                                  "width": "fill_container",
+                                                  "layout": "vertical",
+                                                  "gap": 5,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "q4n2hx",
+                                                      "fill": "$text",
+                                                      "content": "Unused exports",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "x8oDfw",
+                                                      "fill": "$text-muted",
+                                                      "content": "exports nothing imports",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "e26MnF",
+                                                  "x": 284,
+                                                  "y": 25,
+                                                  "name": "nobar",
+                                                  "enabled": false,
+                                                  "width": 539,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "MIHN1",
+                                                  "name": "fig",
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    4,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "pTVRs",
+                                                      "fill": "$text",
+                                                      "content": "76",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "EOyRq",
+                                              "name": "rule",
+                                              "fill": "$border",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "beyb9",
+                                              "name": "row",
+                                              "width": "fill_container",
+                                              "gap": 24,
+                                              "padding": [
+                                                7,
+                                                0,
+                                                8,
+                                                0
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "o69g6",
+                                                  "name": "name",
+                                                  "width": "fill_container",
+                                                  "layout": "vertical",
+                                                  "gap": 5,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "r1gC4",
+                                                      "fill": "$text",
+                                                      "content": "Unused types",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "yqgsX",
+                                                      "fill": "$text-muted",
+                                                      "content": "types nothing references",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "OVAQM",
+                                                  "x": 284,
+                                                  "y": 25,
+                                                  "name": "nobar",
+                                                  "enabled": false,
+                                                  "width": 539,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "MNpzC",
+                                                  "name": "fig",
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    4,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "ncFJW",
+                                                      "fill": "$text",
+                                                      "content": "2",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "zuOEl",
+                                              "name": "rule",
+                                              "fill": "$border",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "H0wSx",
+                                              "name": "row",
+                                              "width": "fill_container",
+                                              "gap": 24,
+                                              "padding": [
+                                                7,
+                                                0,
+                                                8,
+                                                0
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "yRPXS",
+                                                  "name": "name",
+                                                  "width": "fill_container",
+                                                  "layout": "vertical",
+                                                  "gap": 5,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "V72bkE",
+                                                      "fill": "$text",
+                                                      "content": "Unlisted dependencies",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "IMvak",
+                                                      "fill": "$text-muted",
+                                                      "content": "imported, missing from package.json",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "fGg1Y",
+                                                  "x": 284,
+                                                  "y": 25,
+                                                  "name": "nobar",
+                                                  "enabled": false,
+                                                  "width": 539,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "n3fuy",
+                                                  "name": "fig",
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    4,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "L1d2f",
+                                                      "fill": "$text",
+                                                      "content": "2",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "wKC0p",
+                                              "name": "rule",
+                                              "fill": "$border",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "P2TAQM",
+                                              "name": "row",
+                                              "width": "fill_container",
+                                              "gap": 24,
+                                              "padding": [
+                                                7,
+                                                0,
+                                                8,
+                                                0
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "BVUaV",
+                                                  "name": "name",
+                                                  "width": "fill_container",
+                                                  "layout": "vertical",
+                                                  "gap": 5,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "eEu0m",
+                                                      "fill": "$text",
+                                                      "content": "Circular dependencies",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "cIj1c",
+                                                      "fill": "$text-muted",
+                                                      "content": "import cycles between modules",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "i81iGI",
+                                                  "x": 284,
+                                                  "y": 25,
+                                                  "name": "nobar",
+                                                  "enabled": false,
+                                                  "width": 539,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "xhCL3",
+                                                  "name": "fig",
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    4,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "mL7YB",
+                                                      "fill": "$text",
+                                                      "content": "0",
+                                                      "lineHeight": 1.5,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 14,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "uawrC",
+                                              "name": "note",
+                                              "layout": "vertical",
+                                              "gap": 5,
+                                              "padding": [
+                                                5,
+                                                0,
+                                                1,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "ujxsq",
+                                                  "name": "chip boundaries not configured",
+                                                  "cornerRadius": 9999,
+                                                  "stroke": "$border-strong",
+                                                  "strokeWidth": 1,
+                                                  "strokeDash": [
+                                                    4,
+                                                    4
+                                                  ],
+                                                  "padding": [
+                                                    3,
+                                                    8
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "dUQYu",
+                                                      "fill": "$text-muted",
+                                                      "content": "boundaries not configured",
+                                                      "lineHeight": 1.25,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "oa8UY",
+                                                  "fill": "$text-muted",
+                                                  "content": "architecture rules are not measured",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
                                                   "fontSize": 12,
@@ -8381,61 +8127,119 @@
                                           ]
                                         },
                                         {
-                                          "type": "rectangle",
-                                          "id": "VonI9",
-                                          "name": "rule",
-                                          "fill": "$border",
-                                          "width": "fill_container",
-                                          "height": 1
-                                        },
-                                        {
                                           "type": "frame",
-                                          "id": "j9Euj",
-                                          "name": "findings",
+                                          "id": "wnlhY",
+                                          "name": "Card styling health",
                                           "width": "fill_container",
+                                          "height": "fill_container",
+                                          "fill": "$bg-subtle",
+                                          "cornerRadius": 16,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
                                           "layout": "vertical",
-                                          "padding": [
-                                            0,
-                                            0,
-                                            1,
-                                            0
-                                          ],
+                                          "gap": 20,
+                                          "padding": 24,
                                           "children": [
                                             {
                                               "type": "frame",
-                                              "id": "byB8N",
-                                              "name": "row",
+                                              "id": "WSque",
+                                              "name": "card heading",
                                               "width": "fill_container",
-                                              "padding": [
-                                                7,
-                                                0,
-                                                8,
-                                                0
-                                              ],
-                                              "justifyContent": "space_between",
-                                              "alignItems": "center",
+                                              "layout": "vertical",
+                                              "gap": 4,
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "nX5wY",
+                                                  "fill": "$text-muted",
+                                                  "content": "STYLING HEALTH",
+                                                  "lineHeight": 1.25,
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "letterSpacing": 1
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "e16xer",
+                                                  "fill": "$text-muted",
+                                                  "textGrowth": "fixed-width",
+                                                  "width": "fill_container",
+                                                  "content": "fallow --css: how well the CSS keeps to the design tokens.",
+                                                  "lineHeight": 1.5,
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "L1WwD",
+                                              "name": "top",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "gap": 20,
                                               "children": [
                                                 {
                                                   "type": "frame",
-                                                  "id": "mVFjN",
+                                                  "id": "Nb5YQ",
+                                                  "name": "score",
+                                                  "width": "fill_container",
                                                   "layout": "vertical",
-                                                  "gap": 5,
+                                                  "gap": 8,
                                                   "children": [
                                                     {
                                                       "type": "text",
-                                                      "id": "hU0t1",
-                                                      "fill": "$text",
-                                                      "content": "Token drift",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "600"
+                                                      "id": "HypZM",
+                                                      "fill": "$text-muted",
+                                                      "content": "SCORE",
+                                                      "lineHeight": 1.25,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700",
+                                                      "letterSpacing": 1
+                                                    },
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "MNG3I",
+                                                      "name": "value",
+                                                      "gap": 8,
+                                                      "padding": [
+                                                        0,
+                                                        0,
+                                                        3,
+                                                        0
+                                                      ],
+                                                      "alignItems": "end",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "v2EGge",
+                                                          "fill": "$text",
+                                                          "content": "98.7",
+                                                          "lineHeight": 1.2,
+                                                          "fontFamily": "$font-display",
+                                                          "fontSize": 36,
+                                                          "fontWeight": "600"
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "JZU10",
+                                                          "fill": "$text",
+                                                          "content": "A",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 16,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
                                                     },
                                                     {
                                                       "type": "text",
-                                                      "id": "h3bOwH",
+                                                      "id": "O7Jg7n",
                                                       "fill": "$text-muted",
-                                                      "content": "raw value where a design token exists",
+                                                      "content": "of 100 · fallow 3.36.0",
                                                       "lineHeight": 1.5,
                                                       "fontFamily": "$font-mono",
                                                       "fontSize": 12,
@@ -8445,24 +8249,153 @@
                                                 },
                                                 {
                                                   "type": "frame",
-                                                  "id": "LUMMu",
-                                                  "name": "fig",
-                                                  "padding": [
-                                                    0,
-                                                    0,
-                                                    4,
-                                                    0
-                                                  ],
+                                                  "id": "xKuXc",
+                                                  "x": 268,
+                                                  "y": 0,
+                                                  "name": "penalties",
+                                                  "enabled": false,
+                                                  "width": "fill_container(0)",
+                                                  "layout": "vertical",
+                                                  "gap": 8,
                                                   "children": [
                                                     {
                                                       "type": "text",
-                                                      "id": "Oiafg",
-                                                      "fill": "$text",
-                                                      "content": "1",
+                                                      "id": "w4Ay6",
+                                                      "fill": "$text-muted",
+                                                      "content": "WHAT COSTS POINTS",
+                                                      "lineHeight": 1.25,
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "700",
+                                                      "letterSpacing": 1
+                                                    },
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "p0V5Gl",
+                                                      "name": "pen Duplication",
+                                                      "width": "fill_container",
+                                                      "gap": 12,
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "xOzha",
+                                                          "fill": "$text",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": 150,
+                                                          "content": "Duplication",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "Vt5MP",
+                                                          "name": "track",
+                                                          "width": 481,
+                                                          "height": 8,
+                                                          "children": [
+                                                            {
+                                                              "type": "frame",
+                                                              "id": "prZDO",
+                                                              "name": "Bar",
+                                                              "width": 48,
+                                                              "height": 8,
+                                                              "fill": "$text-muted",
+                                                              "cornerRadius": [
+                                                                0,
+                                                                4,
+                                                                4,
+                                                                0
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "Aqp7Q",
+                                                          "fill": "$text",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": 44,
+                                                          "content": "−1",
+                                                          "lineHeight": 1.5,
+                                                          "textAlign": "right",
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "TPPCm",
+                                                      "name": "pen Dead surface",
+                                                      "width": "fill_container",
+                                                      "gap": 12,
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "p2yVl",
+                                                          "fill": "$text",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": 150,
+                                                          "content": "Dead surface",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "xOM8Q",
+                                                          "name": "track",
+                                                          "width": 481,
+                                                          "height": 8,
+                                                          "children": [
+                                                            {
+                                                              "type": "frame",
+                                                              "id": "eiQvI",
+                                                              "name": "Bar",
+                                                              "width": 14,
+                                                              "height": 8,
+                                                              "fill": "$text-muted",
+                                                              "cornerRadius": [
+                                                                0,
+                                                                4,
+                                                                4,
+                                                                0
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "lmFG0",
+                                                          "fill": "$text",
+                                                          "textGrowth": "fixed-width",
+                                                          "width": 44,
+                                                          "content": "−0.3",
+                                                          "lineHeight": 1.5,
+                                                          "textAlign": "right",
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "NrZ1a",
+                                                      "fill": "$text-muted",
+                                                      "textGrowth": "fixed-width",
+                                                      "width": "fill_container",
+                                                      "content": "0 for broken references, token erosion and structure",
                                                       "lineHeight": 1.5,
                                                       "fontFamily": "$font-mono",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "700"
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal"
                                                     }
                                                   ]
                                                 }
@@ -8470,7 +8403,7 @@
                                             },
                                             {
                                               "type": "rectangle",
-                                              "id": "owAJ5",
+                                              "id": "VonI9",
                                               "name": "rule",
                                               "fill": "$border",
                                               "width": "fill_container",
@@ -8478,216 +8411,306 @@
                                             },
                                             {
                                               "type": "frame",
-                                              "id": "lUbHN",
-                                              "name": "row",
+                                              "id": "j9Euj",
+                                              "name": "findings",
                                               "width": "fill_container",
+                                              "layout": "vertical",
                                               "padding": [
-                                                7,
                                                 0,
-                                                8,
+                                                0,
+                                                1,
                                                 0
                                               ],
-                                              "justifyContent": "space_between",
-                                              "alignItems": "center",
                                               "children": [
                                                 {
                                                   "type": "frame",
-                                                  "id": "zrNrS",
-                                                  "layout": "vertical",
-                                                  "gap": 5,
+                                                  "id": "byB8N",
+                                                  "name": "row",
+                                                  "width": "fill_container",
+                                                  "padding": [
+                                                    7,
+                                                    0,
+                                                    8,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "space_between",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "zIkk0",
-                                                      "fill": "$text",
-                                                      "content": "Duplicate blocks",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "600"
+                                                      "type": "frame",
+                                                      "id": "mVFjN",
+                                                      "layout": "vertical",
+                                                      "gap": 5,
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "hU0t1",
+                                                          "fill": "$text",
+                                                          "content": "Token drift",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "600"
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "h3bOwH",
+                                                          "fill": "$text-muted",
+                                                          "content": "raw value where a design token exists",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        }
+                                                      ]
                                                     },
                                                     {
-                                                      "type": "text",
-                                                      "id": "kuGIY",
-                                                      "fill": "$text-muted",
-                                                      "content": "same declarations twice",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
+                                                      "type": "frame",
+                                                      "id": "LUMMu",
+                                                      "name": "fig",
+                                                      "padding": [
+                                                        0,
+                                                        0,
+                                                        4,
+                                                        0
+                                                      ],
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "Oiafg",
+                                                          "fill": "$text",
+                                                          "content": "1",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
                                                     }
                                                   ]
                                                 },
                                                 {
-                                                  "type": "frame",
-                                                  "id": "tXfvZ",
-                                                  "name": "fig",
-                                                  "padding": [
-                                                    0,
-                                                    0,
-                                                    4,
-                                                    0
-                                                  ],
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "MV7TW",
-                                                      "fill": "$text",
-                                                      "content": "4",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "700"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "rectangle",
-                                              "id": "NhILJ",
-                                              "name": "rule",
-                                              "fill": "$border",
-                                              "width": "fill_container",
-                                              "height": 1
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "V4f3AC",
-                                              "name": "row",
-                                              "width": "fill_container",
-                                              "padding": [
-                                                7,
-                                                0,
-                                                8,
-                                                0
-                                              ],
-                                              "justifyContent": "space_between",
-                                              "alignItems": "center",
-                                              "children": [
+                                                  "type": "rectangle",
+                                                  "id": "owAJ5",
+                                                  "name": "rule",
+                                                  "fill": "$border",
+                                                  "width": "fill_container",
+                                                  "height": 1
+                                                },
                                                 {
                                                   "type": "frame",
-                                                  "id": "AigQD",
-                                                  "layout": "vertical",
-                                                  "gap": 5,
+                                                  "id": "lUbHN",
+                                                  "name": "row",
+                                                  "width": "fill_container",
+                                                  "padding": [
+                                                    7,
+                                                    0,
+                                                    8,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "space_between",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "oMdjU",
-                                                      "fill": "$text",
-                                                      "content": "Complex selectors",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "600"
+                                                      "type": "frame",
+                                                      "id": "zrNrS",
+                                                      "layout": "vertical",
+                                                      "gap": 5,
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "zIkk0",
+                                                          "fill": "$text",
+                                                          "content": "Duplicate blocks",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "600"
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "kuGIY",
+                                                          "fill": "$text-muted",
+                                                          "content": "same declarations twice",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        }
+                                                      ]
                                                     },
                                                     {
-                                                      "type": "text",
-                                                      "id": "GvXLJ",
-                                                      "fill": "$text-muted",
-                                                      "content": "over fallow's selector complexity",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
+                                                      "type": "frame",
+                                                      "id": "tXfvZ",
+                                                      "name": "fig",
+                                                      "padding": [
+                                                        0,
+                                                        0,
+                                                        4,
+                                                        0
+                                                      ],
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "MV7TW",
+                                                          "fill": "$text",
+                                                          "content": "4",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
                                                     }
                                                   ]
                                                 },
                                                 {
-                                                  "type": "frame",
-                                                  "id": "WQKQ4",
-                                                  "name": "fig",
-                                                  "padding": [
-                                                    0,
-                                                    0,
-                                                    4,
-                                                    0
-                                                  ],
-                                                  "children": [
-                                                    {
-                                                      "type": "text",
-                                                      "id": "bC4P4",
-                                                      "fill": "$text",
-                                                      "content": "71",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "700"
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "rectangle",
-                                              "id": "v3IGwE",
-                                              "name": "rule",
-                                              "fill": "$border",
-                                              "width": "fill_container",
-                                              "height": 1
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "gzAf5",
-                                              "name": "row",
-                                              "width": "fill_container",
-                                              "padding": [
-                                                7,
-                                                0,
-                                                8,
-                                                0
-                                              ],
-                                              "justifyContent": "space_between",
-                                              "alignItems": "center",
-                                              "children": [
+                                                  "type": "rectangle",
+                                                  "id": "NhILJ",
+                                                  "name": "rule",
+                                                  "fill": "$border",
+                                                  "width": "fill_container",
+                                                  "height": 1
+                                                },
                                                 {
                                                   "type": "frame",
-                                                  "id": "bRHzt",
-                                                  "layout": "vertical",
-                                                  "gap": 5,
+                                                  "id": "V4f3AC",
+                                                  "name": "row",
+                                                  "width": "fill_container",
+                                                  "padding": [
+                                                    7,
+                                                    0,
+                                                    8,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "space_between",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "iz9sx",
-                                                      "fill": "$text",
-                                                      "content": "!important",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-body",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "600"
+                                                      "type": "frame",
+                                                      "id": "AigQD",
+                                                      "layout": "vertical",
+                                                      "gap": 5,
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "oMdjU",
+                                                          "fill": "$text",
+                                                          "content": "Complex selectors",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "600"
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "GvXLJ",
+                                                          "fill": "$text-muted",
+                                                          "content": "over fallow's selector complexity",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        }
+                                                      ]
                                                     },
                                                     {
-                                                      "type": "text",
-                                                      "id": "fFwAd",
-                                                      "fill": "$text-muted",
-                                                      "content": "declarations that force a win",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 12,
-                                                      "fontWeight": "normal"
+                                                      "type": "frame",
+                                                      "id": "WQKQ4",
+                                                      "name": "fig",
+                                                      "padding": [
+                                                        0,
+                                                        0,
+                                                        4,
+                                                        0
+                                                      ],
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "bC4P4",
+                                                          "fill": "$text",
+                                                          "content": "71",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
                                                     }
                                                   ]
                                                 },
                                                 {
+                                                  "type": "rectangle",
+                                                  "id": "v3IGwE",
+                                                  "name": "rule",
+                                                  "fill": "$border",
+                                                  "width": "fill_container",
+                                                  "height": 1
+                                                },
+                                                {
                                                   "type": "frame",
-                                                  "id": "oujaf",
-                                                  "name": "fig",
+                                                  "id": "gzAf5",
+                                                  "name": "row",
+                                                  "width": "fill_container",
                                                   "padding": [
+                                                    7,
                                                     0,
-                                                    0,
-                                                    4,
+                                                    8,
                                                     0
                                                   ],
+                                                  "justifyContent": "space_between",
+                                                  "alignItems": "center",
                                                   "children": [
                                                     {
-                                                      "type": "text",
-                                                      "id": "F6lIf",
-                                                      "fill": "$text",
-                                                      "content": "1",
-                                                      "lineHeight": 1.5,
-                                                      "fontFamily": "$font-mono",
-                                                      "fontSize": 14,
-                                                      "fontWeight": "700"
+                                                      "type": "frame",
+                                                      "id": "bRHzt",
+                                                      "layout": "vertical",
+                                                      "gap": 5,
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "iz9sx",
+                                                          "fill": "$text",
+                                                          "content": "!important",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-body",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "600"
+                                                        },
+                                                        {
+                                                          "type": "text",
+                                                          "id": "fFwAd",
+                                                          "fill": "$text-muted",
+                                                          "content": "declarations that force a win",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "normal"
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "oujaf",
+                                                      "name": "fig",
+                                                      "padding": [
+                                                        0,
+                                                        0,
+                                                        4,
+                                                        0
+                                                      ],
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "F6lIf",
+                                                          "fill": "$text",
+                                                          "content": "1",
+                                                          "lineHeight": 1.5,
+                                                          "fontFamily": "$font-mono",
+                                                          "fontSize": 14,
+                                                          "fontWeight": "700"
+                                                        }
+                                                      ]
                                                     }
                                                   ]
                                                 }
