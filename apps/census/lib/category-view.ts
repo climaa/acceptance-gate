@@ -72,17 +72,14 @@ export const codeCoverageWords = (category: Category | null) =>
 
 /** A card a category's page drops when the category has nothing for it. */
 export type CategorySection =
-  'coverage' | 'metrics' | 'stories' | 'states' | 'trend' | 'hotspots' | 'codeCoverage';
+  'coverage' | 'metrics' | 'stories' | 'trend' | 'hotspots' | 'codeCoverage';
 
-type Sections = Pick<Overview, CategorySection | 'frameworkStates'>;
+type Sections = Pick<Overview, CategorySection>;
 
 const EMPTY: Record<CategorySection, (o: Sections) => boolean> = {
   coverage: (o) => o.coverage.length === 0,
   metrics: (o) => o.metrics.length === 0,
   stories: (o) => o.stories.total === 0,
-  states: (o) =>
-    o.states.pies.every((p) => p.own + p.inherited + p.none === 0) &&
-    o.frameworkStates.length === 0,
   trend: (o) => o.trend.length === 0,
   hotspots: (o) => o.hotspots.dots.length === 0,
   codeCoverage: (o) => (o.codeCoverage.children ?? []).length === 0,

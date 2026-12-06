@@ -6,6 +6,7 @@
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
+import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
 import { gapPrompt } from './gap-prompt.ts';
@@ -22,6 +23,7 @@ import {
 import { kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
+import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
@@ -160,6 +162,8 @@ export interface WorkspaceView {
   health: HealthSection | null;
   files: { rows: FileRow[]; total: number; more: string | null } | null;
   gaps: { count: number; groups: GapGroup[] };
+  /** Its own Screen states cards, after its gaps: an app's routes, never the repository's. */
+  states: WorkspaceStates;
   inventory: {
     heading: 'Components' | 'Screens';
     count: number;
@@ -734,8 +738,15 @@ function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
   };
 }
 
-/** The page at `/<slug>`, or `null` when no workspace lives there. */
-export function workspaceView(m: Measurement, slug: string): WorkspaceView | null {
+/**
+ * The page at `/<slug>`, or `null` when no workspace lives there. `map` is the
+ * measured repository's feature map.
+ */
+export function workspaceView(
+  m: Measurement,
+  slug: string,
+  map: FeatureMap = FEATURE_MAP,
+): WorkspaceView | null {
   const ws = m.workspaces.find((w) => workspaceSlug(m, w) === slug);
   if (ws === undefined) return null;
   return {
@@ -748,6 +759,7 @@ export function workspaceView(m: Measurement, slug: string): WorkspaceView | nul
     health: healthSection(m, ws),
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
+    states: workspaceStatesOf(m, ws.name, map),
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),
     tileDistances: tileDistancesOf(ws),

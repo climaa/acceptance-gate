@@ -8,7 +8,6 @@ import type { IcicleNode, IcicleTone } from '@gate/ui';
 
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
-import { type FrameworkStatesView, frameworkStatesOf } from './framework-states.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
 import {
   appShare,
@@ -118,14 +117,6 @@ export interface Overview {
       missingHref: string;
     }[];
   };
-  states: {
-    caption: string;
-    pies: { name: string; own: number; inherited: number; none: number }[];
-    heading: string;
-    withoutLoading: { app: string; path: string; routes: string[]; prompt: string }[];
-  };
-  /** The Screen states cards of the other frameworks (Pages Router, Expo Router, SPA). */
-  frameworkStates: FrameworkStatesView[];
   trend: TrendSeries[];
   /** `null` on a category's page, as `dead` and `styling` are: fallow scores the repository. */
   health: {
@@ -406,12 +397,20 @@ function storiesOf(m: Measurement): Overview['stories'] {
   };
 }
 
+/** The App Router's Screen states card, as `statesOf` reads it. */
+export interface StatesView {
+  caption: string;
+  pies: { name: string; own: number; inherited: number; none: number }[];
+  heading: string;
+  withoutLoading: { app: string; path: string; routes: string[]; prompt: string }[];
+}
+
 /**
  * The Screen states card: the route pies, and each app's routes without loading,
  * from their gaps. A route the map exempts from loading is never listed, even
  * from a measurement written before the exemption.
  */
-export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
+export function statesOf(m: Measurement, map: FeatureMap): StatesView {
   const s = routeStates(m, map);
   const apps = appsByPath(map);
   const appOf = new Map(m.workspaces.map((ws) => [ws.name, apps[ws.path] ?? ws.name]));
@@ -428,10 +427,11 @@ export function statesOf(m: Measurement, map: FeatureMap): Overview['states'] {
     byApp.set(app, row);
   }
   const inherited = s.error.own + s.error.none + s.notFound.own + s.notFound.none === 0;
+  const root = s.apps.length === 1 ? "the app's root" : "each app's root";
   const caption =
     s.total === 0
       ? 'No Next.js route is measured.'
-      : `Next.js route files across ${s.total} routes in ${listed(s.apps)}.${inherited ? " error and not-found are inherited from each app's root." : ''}`;
+      : `Next.js route files across ${s.total} routes in ${listed(s.apps)}.${inherited ? ` error and not-found are inherited from ${root}.` : ''}`;
   return {
     caption,
     pies: [
@@ -739,8 +739,6 @@ export function overviewOf(
     testPyramid: testPyramidOf(m),
     gapPills: gapPillsOf(m),
     stories: storiesOf(m),
-    states: statesOf(m, map),
-    frameworkStates: frameworkStatesOf(m, map),
     trend: trendSeries(history),
     health: healthOf(m, history),
     dead: { rows: deadRows(m), boundariesConfigured: m.health.dead.boundaries === true },

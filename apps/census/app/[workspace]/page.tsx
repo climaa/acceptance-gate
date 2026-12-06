@@ -29,5 +29,6 @@ export async function generateMetadata({
 export default async function WorkspacePage({ params }: PageProps<'/[workspace]'>) {
   const view = await loadWorkspaceView((await params).workspace);
   if (view === null) notFound();
-  return <WorkspaceScreen view={view} />;
+  const refreshable = Boolean(process.env.CENSUS_REFRESH_REPO);
+  return <WorkspaceScreen view={view} refreshable={refreshable} />;
 }

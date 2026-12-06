@@ -35,7 +35,6 @@ export default async function DimensionPage({
   if (dimension === null) notFound();
   const view = await loadHomeView();
   // Only a local console sets it; the deployed build renders the card as measured.
-  const refreshable = Boolean(process.env.CENSUS_REFRESH_REPO);
 
-  return <DimensionScreen view={view} dimension={dimension} refreshable={refreshable} />;
+  return <DimensionScreen view={view} dimension={dimension} />;
 }

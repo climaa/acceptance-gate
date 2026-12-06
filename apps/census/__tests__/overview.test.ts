@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { FEATURE_MAP } from '@/lib/features.ts';
 import { loadingPrompt } from '@/lib/gap-prompt.ts';
 import type { History, Measurement, Workspace } from '@/lib/measurement.ts';
 import {
@@ -14,6 +15,7 @@ import { sample } from './sample';
 
 const { measurement, history } = sample();
 const view = overviewOf(measurement, history);
+const states = statesOf(measurement, FEATURE_MAP);
 
 describe('overviewOf the sample: the figures at the top', () => {
   it('rows each dimension at its latest history value, with its 30-day delta', () => {
@@ -126,17 +128,17 @@ describe('overviewOf the sample: stories and screen states', () => {
 
   it('sums the three route states and names the routes without loading', () => {
     // Act & Assert
-    expect(view.states.caption).toBe(
+    expect(states.caption).toBe(
       "Next.js route files across 17 routes in console, blog and manual. error and not-found are inherited from each app's root.",
     );
-    expect(view.states.pies[0]).toEqual({
+    expect(states.pies[0]).toEqual({
       name: 'loading',
       own: 3,
       inherited: 1,
       none: 13,
     });
-    expect(view.states.heading).toBe('13 routes without loading');
-    expect(view.states.withoutLoading.find((w) => w.app === 'console')).toMatchObject({
+    expect(states.heading).toBe('13 routes without loading');
+    expect(states.withoutLoading.find((w) => w.app === 'console')).toMatchObject({
       app: 'console',
       path: 'apps/visual-diff-ui',
       routes: [
@@ -151,7 +153,7 @@ describe('overviewOf the sample: stories and screen states', () => {
 
   it("gives each app's row a /sc:implement prompt for that app's routes alone", () => {
     // Act
-    const console_ = view.states.withoutLoading.find((w) => w.app === 'console')!;
+    const console_ = states.withoutLoading.find((w) => w.app === 'console')!;
 
     // Assert
     expect(console_.prompt).toBe(loadingPrompt('apps/visual-diff-ui', console_.routes));
@@ -601,8 +603,8 @@ describe('overviewOf a thin measurement', () => {
     expect(thinView.styling).toBeNull();
     expect(thinView.health!.source).toBe('of 100');
     expect(thinView.stories.workspaces).toEqual([]);
-    expect(thinView.states.caption).toBe('No Next.js route is measured.');
-    expect(thinView.states.withoutLoading).toEqual([]);
+    expect(statesOf(thin, FEATURE_MAP).caption).toBe('No Next.js route is measured.');
+    expect(statesOf(thin, FEATURE_MAP).withoutLoading).toEqual([]);
   });
 
   it('tones a workspace under its floor, and prints one without a floor bare', () => {
@@ -656,7 +658,7 @@ describe('overviewOf a thin measurement', () => {
     };
 
     // Act
-    const caption = overviewOf(own, history).states.caption;
+    const caption = statesOf(own, FEATURE_MAP).caption;
 
     // Assert
     expect(caption).toBe('Next.js route files across 7 routes in blog.');

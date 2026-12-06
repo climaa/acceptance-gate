@@ -1,18 +1,22 @@
 {
   "board": "05-screens-census-2 — Screens",
-  "scale": 0.764036,
+  "scale": 0.617658,
   "tiles": {
-    "screens__desktop__dark__screens-census-home--filtered": [1064, 211, 978, 1885],
-    "screens__desktop__dark__screens-census-home--frameworks": [1064, 3223, 978, 2652],
-    "screens__desktop__dark__screens-census-notfound--default": [1064, 7478, 978, 665],
-    "screens__desktop__light__screens-census-home--filtered": [49, 211, 978, 1885],
-    "screens__desktop__light__screens-census-home--frameworks": [49, 3223, 978, 2652],
-    "screens__desktop__light__screens-census-notfound--default": [49, 7478, 978, 665],
-    "screens__mobile__dark__screens-census-home--filtered": [2413, 211, 298, 2952],
-    "screens__mobile__dark__screens-census-home--frameworks": [2413, 3223, 298, 4194],
-    "screens__mobile__dark__screens-census-notfound--default": [2413, 7478, 298, 645],
-    "screens__mobile__light__screens-census-home--filtered": [2078, 211, 298, 2952],
-    "screens__mobile__light__screens-census-home--frameworks": [2078, 3223, 298, 4194],
-    "screens__mobile__light__screens-census-notfound--default": [2078, 7478, 298, 645]
+    "screens__desktop__dark__screens-census-home--filtered": [860, 170, 791, 1524],
+    "screens__desktop__dark__screens-census-notfound--default": [860, 2606, 791, 538],
+    "screens__desktop__dark__screens-census-workspace--expo-router": [860, 3193, 791, 1531],
+    "screens__desktop__dark__screens-census-workspace--spa": [860, 5867, 791, 1204],
+    "screens__desktop__light__screens-census-home--filtered": [40, 170, 791, 1524],
+    "screens__desktop__light__screens-census-notfound--default": [40, 2606, 791, 538],
+    "screens__desktop__light__screens-census-workspace--expo-router": [40, 3193, 791, 1531],
+    "screens__desktop__light__screens-census-workspace--spa": [40, 5867, 791, 1204],
+    "screens__mobile__dark__screens-census-home--filtered": [1951, 170, 241, 2387],
+    "screens__mobile__dark__screens-census-notfound--default": [1951, 2606, 241, 521],
+    "screens__mobile__dark__screens-census-workspace--expo-router": [1951, 3193, 241, 2625],
+    "screens__mobile__dark__screens-census-workspace--spa": [1951, 5867, 241, 2286],
+    "screens__mobile__light__screens-census-home--filtered": [1680, 170, 241, 2387],
+    "screens__mobile__light__screens-census-notfound--default": [1680, 2606, 241, 521],
+    "screens__mobile__light__screens-census-workspace--expo-router": [1680, 3193, 241, 2625],
+    "screens__mobile__light__screens-census-workspace--spa": [1680, 5867, 241, 2286]
   }
 }

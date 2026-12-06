@@ -53,15 +53,14 @@ describe('a category’s page', () => {
     const drawn = cards(home('apps'));
 
     // Assert
-    expect(drawn).toEqual(
-      expect.arrayContaining([
-        'Metrics',
-        'Stories',
-        'Screen states · Next.js',
-        'Hotspots',
-      ]),
-    );
-    for (const whole of ['Testing pyramid', 'Code health', 'Dead code', 'Styling health'])
+    expect(drawn).toEqual(expect.arrayContaining(['Metrics', 'Stories', 'Hotspots']));
+    for (const whole of [
+      'Testing pyramid',
+      'Code health',
+      'Dead code',
+      'Styling health',
+      'Screen states · Next.js',
+    ])
       expect(drawn).not.toContain(whole);
   });
 
@@ -71,7 +70,6 @@ describe('a category’s page', () => {
 
     // Assert
     expect(drawn).not.toContain('Stories');
-    expect(drawn).not.toContain('Screen states · Next.js');
     expect(drawn).toContain('Hotspots');
   });
 
@@ -96,7 +94,7 @@ describe('a dimension’s page of a category', () => {
     const drawn = cards(page('visual', 'apps'));
 
     // Assert
-    expect(drawn).toEqual(['Metrics', 'Stories', 'Screen states · Next.js']);
+    expect(drawn).toEqual(['Metrics', 'Stories']);
   });
 
   it('lists the gaps of both, each chip removing one', () => {

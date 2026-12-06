@@ -4,14 +4,14 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { StatesCard } from '@/components/HomeSections';
-import type { Overview } from '@/lib/overview.ts';
+import type { StatesView } from '@/lib/overview.ts';
 
 /**
  * The Screen states card: with `refreshable`, a button beside "N routes without
  * loading" re-reads the states from the local console's endpoint, and the one
  * status says what it is doing; without it, no button.
  */
-const MEASURED: Overview['states'] = {
+const MEASURED: StatesView = {
   caption: 'Next.js route files across 4 routes in blog and manual.',
   pies: [
     { name: 'loading', own: 1, inherited: 0, none: 3 },
@@ -25,7 +25,7 @@ const MEASURED: Overview['states'] = {
   ],
 };
 
-const FRESH: Overview['states'] = {
+const FRESH: StatesView = {
   ...MEASURED,
   pies: [{ name: 'loading', own: 2, inherited: 0, none: 2 }, ...MEASURED.pies.slice(1)],
   heading: '2 routes without loading',

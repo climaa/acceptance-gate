@@ -127,6 +127,26 @@ describe('POST /api/route-states', () => {
     expect(git(clone, 'ls-files', 'apps/blog/app/(site)/about')).not.toContain('loading');
   });
 
+  it("keeps the answer to one workspace's routes when its page asks", async () => {
+    // Arrange
+    process.env.CENSUS_REFRESH_REPO = clone;
+    const blog = new Request(
+      `http://localhost/api/route-states?workspace=${encodeURIComponent('@gate/blog')}`,
+      { method: 'POST' },
+    );
+
+    // Act
+    const body = await (await POST(blog)).json();
+
+    // Assert
+    expect(body.states.caption).toMatch(
+      /^Next\.js route files across 7 routes in blog\./,
+    );
+    expect(body.states.withoutLoading.map((row: { app: string }) => row.app)).toEqual([
+      'blog',
+    ]);
+  });
+
   it('answers with one sentence when the origin cannot be read', async () => {
     const lost = path.join(root, 'lost');
     git(root, 'clone', '-q', origin, lost);

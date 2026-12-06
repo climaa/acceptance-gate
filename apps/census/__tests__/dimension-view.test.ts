@@ -18,7 +18,7 @@ describe('ownSections', () => {
     // Assert
     expect(own).toEqual({
       code: ['testPyramid', 'codeCoverage'],
-      visual: ['stories', 'states'],
+      visual: ['stories'],
       acceptance: [],
       health: ['health', 'dead', 'styling', 'hotspots'],
     });

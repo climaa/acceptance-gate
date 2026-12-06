@@ -10,18 +10,11 @@ import type { Overview } from './overview.ts';
 
 /** A card that belongs to one dimension and to no other. */
 export type OwnSection =
-  | 'testPyramid'
-  | 'stories'
-  | 'states'
-  | 'health'
-  | 'dead'
-  | 'styling'
-  | 'hotspots'
-  | 'codeCoverage';
+  'testPyramid' | 'stories' | 'health' | 'dead' | 'styling' | 'hotspots' | 'codeCoverage';
 
 const OWN: Record<Dimension, readonly OwnSection[]> = {
   code: ['testPyramid', 'codeCoverage'],
-  visual: ['stories', 'states'],
+  visual: ['stories'],
   acceptance: [],
   health: ['health', 'dead', 'styling', 'hotspots'],
 };

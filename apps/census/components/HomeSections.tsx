@@ -15,7 +15,13 @@ import {
 import { PyramidFigure } from '@/app/_components/PyramidScene';
 import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
 import type { Category } from '@/lib/measurement.ts';
-import { WINDOW, type NamedCount, type Overview } from '@/lib/overview.ts';
+import type { FrameworkStatesView } from '@/lib/framework-states.ts';
+import {
+  WINDOW,
+  type NamedCount,
+  type Overview,
+  type StatesView,
+} from '@/lib/overview.ts';
 import { RefactorTargets } from './RefactorTargets';
 import { NEXT_STATES_TITLE, RefreshableStates } from './RefreshableStates';
 import { RouteRows } from './RouteRows';
@@ -130,14 +136,27 @@ export function StoriesCard({ data }: Of<'stories'>) {
 }
 
 /**
- * `refreshable` only in a local console (`CENSUS_REFRESH_REPO` set): the card
- * then re-reads its route states from origin/main. Without it, as built.
+ * An app's App Router card, on its own page. `refreshable` only in a local
+ * console (`CENSUS_REFRESH_REPO` set): the card then re-reads `workspace`'s route
+ * states from origin/main. Without it, as built.
  */
 export function StatesCard({
   data,
   refreshable = false,
-}: Of<'states'> & { refreshable?: boolean }) {
-  if (refreshable) return <RefreshableStates data={data} />;
+  workspace,
+}: {
+  data: StatesView;
+  refreshable?: boolean;
+  workspace?: string;
+}) {
+  if (refreshable) {
+    return (
+      <RefreshableStates
+        data={data}
+        {...(workspace === undefined ? {} : { workspace })}
+      />
+    );
+  }
   return (
     <SectionCard title={NEXT_STATES_TITLE} mark="next" description={data.caption}>
       <StatePies states={data.pies} />
@@ -156,11 +175,7 @@ export function StatesCard({
  * Router's two pies (no loading file) and their routes without error, or a
  * single-page app's line saying nothing could be read.
  */
-export function FrameworkStatesCard({
-  data,
-}: {
-  data: Overview['frameworkStates'][number];
-}) {
+export function FrameworkStatesCard({ data }: { data: FrameworkStatesView }) {
   return (
     <SectionCard
       title={data.title}
@@ -180,7 +195,11 @@ export function FrameworkStatesCard({
 }
 
 /** The framework cards two to a row from 1280 px, like the cards above them; an odd last one alone. */
-export function FrameworkStatesCards({ cards }: { cards: Overview['frameworkStates'] }) {
+export function FrameworkStatesCards({
+  cards,
+}: {
+  cards: readonly FrameworkStatesView[];
+}) {
   const pairs = cards.flatMap((card, i) => (i % 2 === 0 ? [cards.slice(i, i + 2)] : []));
   return pairs.map(([start, end]) => (
     <Pair key={start?.framework}>

@@ -6,7 +6,7 @@ import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
-import { PenalisedScore } from './HomeSections';
+import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections';
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
@@ -207,8 +207,17 @@ function Gaps({ data }: Of<'gaps'>) {
   );
 }
 
-/** `/[workspace]`: one workspace, detailed, in the board's order. */
-export function WorkspaceScreen({ view }: { view: WorkspaceView }) {
+/**
+ * `/[workspace]`: one workspace, detailed, in the board's order. `refreshable` in
+ * a local console (`CENSUS_REFRESH_REPO` set): its Screen states card re-reads.
+ */
+export function WorkspaceScreen({
+  view,
+  refreshable = false,
+}: {
+  view: WorkspaceView;
+  refreshable?: boolean;
+}) {
   const files = view.code.state === 'measured' ? view.code.files : 0;
   return (
     <main className="census-main census-workspace">
@@ -218,6 +227,14 @@ export function WorkspaceScreen({ view }: { view: WorkspaceView }) {
       <HealthCard data={view.health} files={files} />
       <FilesTable data={view.files} />
       <Gaps data={view.gaps} />
+      {view.states.next !== null && (
+        <StatesCard
+          data={view.states.next}
+          refreshable={refreshable}
+          workspace={view.name}
+        />
+      )}
+      <FrameworkStatesCards cards={view.states.frameworks} />
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}
       {view.tileDistances !== null && <TileDistances data={view.tileDistances} />}

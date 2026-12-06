@@ -5,6 +5,7 @@ import { workspaceView } from '@/lib/workspace.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
+import { withFrameworks } from './frameworks';
 import { sampleOf } from './sample';
 
 /** `/[workspace]`: one workspace, detailed. Baselined, as a screen is, at both viewports. */
@@ -26,7 +27,7 @@ const committed = sampleOf({
 const FRAME = homeView(committed, Date.parse('2026-11-20T20:00:00.000Z'));
 
 const pageOf = (slug: string, m: Measurement = committed.measurement) => {
-  const view = workspaceView(m, slug);
+  const view = workspaceView(m, slug, committed.map);
   if (view === null) throw new Error(`the sample has no workspace at /${slug}`);
   return view;
 };
@@ -77,4 +78,30 @@ function withBoardOutOfConsole(m: Measurement): Measurement {
 export const BoardsIncomplete = {
   ...inCensus(FRAME, '/ui'),
   args: { view: pageOf('ui', withBoardOutOfConsole(committed.measurement)) },
+};
+
+/**
+ * The sample with three apps that are not on the App Router (`frameworks.ts`):
+ * each one's page carries its own framework's Screen states card after its gaps,
+ * with its own routes alone.
+ */
+const FRAMEWORKS = withFrameworks(committed);
+const FRAMEWORKS_FRAME = homeView(FRAMEWORKS, Date.parse('2026-11-20T20:00:00.000Z'));
+
+/** `web`, a Pages Router app: its card, 8 routes, and the 8 without an error page. */
+export const PagesRouter = {
+  ...inCensus(FRAMEWORKS_FRAME, '/web'),
+  args: { view: pageOf('web', FRAMEWORKS.measurement) },
+};
+
+/** `mobile`, an Expo Router app: its card, 4 screens, one with its own error boundary. */
+export const ExpoRouter = {
+  ...inCensus(FRAMEWORKS_FRAME, '/mobile'),
+  args: { view: pageOf('mobile', FRAMEWORKS.measurement) },
+};
+
+/** `legacy`, a Vite single-page app: its card, saying nothing could be read. */
+export const Spa = {
+  ...inCensus(FRAMEWORKS_FRAME, '/legacy'),
+  args: { view: pageOf('legacy', FRAMEWORKS.measurement) },
 };
