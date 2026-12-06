@@ -90,4 +90,25 @@ describe('deriveGaps with components exempt from a story', () => {
     // Assert
     expect(gaps.map((g) => g.id)).toEqual(['story-missing:apps/census:FilteredFrame']);
   });
+
+  it("exempts visual-diff-ui's data readers under this repository's map, and keeps its other gaps", () => {
+    // Arrange
+    const consoleApp = app('@gate/visual-diff-ui', 'apps/visual-diff-ui');
+    const subjects = {
+      'apps/visual-diff-ui': unstoried(
+        'ReportContents',
+        'ComparisonContents',
+        'ShotContents',
+        'ReportTemplate',
+      ),
+    };
+
+    // Act
+    const gaps = deriveGaps([consoleApp], subjects);
+
+    // Assert
+    expect(gaps.map((g) => g.id)).toEqual([
+      'story-missing:apps/visual-diff-ui:ReportTemplate',
+    ]);
+  });
 });
