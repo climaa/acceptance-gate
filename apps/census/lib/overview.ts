@@ -308,6 +308,9 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
       `${routes.loading.none} / ${routes.total}`,
       'routes',
     ),
+    ...DIMENSIONS.map((d) =>
+      now(`gaps-${d}`, d, 'gaps left to file', String(gapCount(m, d)), 'gaps'),
+    ),
   ];
 }
 
@@ -346,12 +349,16 @@ const PILL_LABEL: Record<Dimension, string> = {
   health: 'health',
 };
 
+/** The gaps a dimension left to file: one bar of the pills, one row of the metrics. */
+const gapCount = (m: Measurement, dimension: Dimension) =>
+  m.gaps.filter((g) => g.dimension === dimension).length;
+
 function gapPillsOf(m: Measurement): Overview['gapPills'] {
   return {
     gaps: DIMENSIONS.map((dimension) => ({
       dimension,
       label: PILL_LABEL[dimension],
-      count: m.gaps.filter((g) => g.dimension === dimension).length,
+      count: gapCount(m, dimension),
     })),
     caption: `${m.gaps.length} gaps, each one an issue to file.`,
   };

@@ -68,7 +68,21 @@ describe('overviewOf the sample: the figures at the top', () => {
       ['Health', 'fallow score', '84.7', 'of 100', '+2.1', '30 d'],
       ['Visual', 'components without a story', '21 / 65', 'components', '—', 'now'],
       ['Visual', 'routes without loading', '13 / 17', 'routes', '—', 'now'],
+      ['Code', 'gaps left to file', '9', 'gaps', '—', 'now'],
+      ['Visual', 'gaps left to file', '46', 'gaps', '—', 'now'],
+      ['Acceptance', 'gaps left to file', '2', 'gaps', '—', 'now'],
+      ['Health', 'gaps left to file', '0', 'gaps', '—', 'now'],
     ]);
+  });
+
+  it('counts the same gaps in the metrics as in the gap pills, dimension by dimension', () => {
+    // Act
+    const rows = view.metrics.filter((r) => r.key.startsWith('gaps-'));
+
+    // Assert
+    expect(rows.map((r) => [r.of, Number(r.value)])).toEqual(
+      view.gapPills.gaps.map((g) => [g.dimension, g.count]),
+    );
   });
 
   it('draws no pyramid of dimensions: its bands would count three units', () => {
