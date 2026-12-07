@@ -11,6 +11,7 @@ import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
+import { SectionHeading } from './SectionHeading';
 import { Boards, Inventory, TileDistances } from './VisualTables';
 
 type Of<K extends keyof WorkspaceView> = { data: WorkspaceView[K] };
@@ -104,24 +105,6 @@ function HealthCard({ data, files }: Of<'health'> & { files: number }) {
   );
 }
 
-function Heading({
-  id,
-  title,
-  count,
-  tone,
-}: {
-  id: string;
-  title: string;
-  count: number;
-  tone?: BadgeTone;
-}) {
-  return (
-    <Text variant="heading-2" id={id} tabIndex={-1} className="census-section__title">
-      {title} <Badge {...(tone === undefined ? {} : { tone })}>{count}</Badge>
-    </Text>
-  );
-}
-
 /** Lines, Covered and CRAP take a mark's width, so the longest path keeps its line. */
 const FILE_COLUMNS = [
   { header: 'File' },
@@ -149,11 +132,9 @@ function FilesTable({ data }: Of<'files'>) {
   if (data === null) return null;
   return (
     <section className="census-section" aria-labelledby={WORKSPACE_SECTION.files.id}>
-      <Heading
-        id={WORKSPACE_SECTION.files.id}
-        title="Files, largest first"
-        count={data.total}
-      />
+      <SectionHeading section="files">
+        Files, largest first <Badge>{data.total}</Badge>
+      </SectionHeading>
       <Table
         label="Files, largest first"
         className="census-files"
@@ -182,14 +163,9 @@ function FilesTable({ data }: Of<'files'>) {
 function Gaps({ data }: Of<'gaps'>) {
   return (
     <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
-      <Text
-        variant="heading-2"
-        id={WORKSPACE_SECTION.gaps.id}
-        tabIndex={-1}
-        className="census-gaps__title"
-      >
+      <SectionHeading section="gaps" className="census-gaps__title">
         Gaps <Badge tone={data.count === 0 ? 'success' : 'danger'}>{data.count}</Badge>
-      </Text>
+      </SectionHeading>
       {data.count === 0 && (
         <p className="census-more">
           No gaps. Every layer that applies to this workspace is measured and complete.

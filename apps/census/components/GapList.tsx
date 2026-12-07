@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { Badge, Button, SegmentedControl, Text } from '@gate/ui';
+import { Badge, Button, SegmentedControl } from '@gate/ui';
 import {
   ALL_WORKSPACES,
   filterChips,
@@ -18,6 +18,7 @@ import { DIMENSION_LABEL } from '@/lib/trend.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
+import { SectionHeading } from './SectionHeading';
 
 export interface GapListProps {
   gaps: readonly GapRow[];
@@ -80,14 +81,9 @@ export function GapList({ gaps, filter }: GapListProps) {
   return (
     <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
       <div className="census-gaps__head">
-        <Text
-          variant="heading-2"
-          id={WORKSPACE_SECTION.gaps.id}
-          tabIndex={-1}
-          className="census-gaps__title"
-        >
+        <SectionHeading section="gaps" className="census-gaps__title">
           Gaps <Badge tone="danger">{filtered.length}</Badge>
-        </Text>
+        </SectionHeading>
         {options !== null && (
           <SegmentedControl
             label="Show gaps of"

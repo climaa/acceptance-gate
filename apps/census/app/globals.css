@@ -886,14 +886,6 @@
   padding-block-start: var(--space-6);
 }
 
-/* A section's title: `<Text variant="heading-2">` draws its face; this lays the
-   badge beside it. */
-.census-gaps__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 /* The heading row: the title and its count, then the workspace filter at the
    row's end, as the Visual tables' heads set theirs; on a phone it wraps under. */
 .census-gaps__head {
@@ -1032,8 +1024,9 @@
   padding-block-start: var(--space-6);
 }
 
-/* A section's title: `<Text variant="heading-2">` draws its face; this lays the
-   badge beside it. */
+/* A section's title (`SectionHeading`): `<Text variant="heading-2">` draws its
+   face; this lays the badge beside it. */
+.census-gaps__title,
 .census-section__title {
   display: flex;
   align-items: center;
