@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
 import { NO_FILTER, type HomeFilter } from '@/lib/filter.ts';
-import type { HomeView } from '@/lib/home.ts';
+import type { ShellView } from '@/lib/home.ts';
 import type { VersionLink } from '@/lib/version.ts';
 import { CensusShell } from './CensusShell';
 import { MeasurementBar } from './MeasurementBar';
 
 export interface CensusFrameProps {
-  view: HomeView;
+  view: ShellView;
   filter?: HomeFilter;
   /** Census's release and where its notes are for the served repository, for the sidebar's foot. */
   release: VersionLink;

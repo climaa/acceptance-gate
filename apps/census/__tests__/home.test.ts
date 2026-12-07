@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { parseCommitted } from '@/lib/committed.ts';
-import { homeView } from '@/lib/home.ts';
+import { homeView, shellViewOf } from '@/lib/home.ts';
 
 const FIXTURES = path.resolve(import.meta.dirname, '..', 'fixtures');
 const text = (name: 'measurement' | 'history') =>
@@ -251,5 +251,34 @@ describe('homeView with another repository’s measurement', () => {
       'landing-lab',
       'https://github.com/climaa/landing-lab',
     ]);
+  });
+});
+
+describe('shellViewOf', () => {
+  it('leaves the overview behind and keeps all the frame reads', () => {
+    // Arrange
+    const view = homeView(measured(), FIXTURE_DAY);
+
+    // Act
+    const shell = shellViewOf(view);
+
+    // Assert
+    expect('overview' in shell).toBe(false);
+    const { overview: _overview, ...rest } = view as Extract<
+      typeof view,
+      { state: 'measured' }
+    >;
+    expect(shell).toEqual(rest);
+  });
+
+  it('passes the empty view through as it is', () => {
+    // Arrange
+    const view = homeView({ state: 'empty' }, FIXTURE_DAY);
+
+    // Act
+    const shell = shellViewOf(view);
+
+    // Assert
+    expect(shell).toBe(view);
   });
 });

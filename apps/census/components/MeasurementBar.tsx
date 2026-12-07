@@ -7,11 +7,11 @@ import { usePathname } from 'next/navigation';
 import { Badge, SegmentedControl, Text } from '@gate/ui';
 import { filterHref, type HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
-import type { FilterOption, HomeView } from '@/lib/home.ts';
+import type { FilterOption, ShellView } from '@/lib/home.ts';
 import type { Category, Dimension } from '@/lib/measurement.ts';
 
 export interface MeasurementBarProps {
-  view: HomeView;
+  view: ShellView;
   filter: HomeFilter;
 }
 
