@@ -328,6 +328,17 @@ describe('Sidebar', () => {
     expect(link.getAttribute('href')).toBe(VERSION.versionHref);
   });
 
+  it('keeps the link’s description out of the version a reader copies', () => {
+    // Arrange
+    render(sidebarWith(VERSION));
+
+    // Act
+    const link = screen.getByRole('link', { name: 'v1.0.0, release notes' });
+
+    // Assert
+    expect(link.textContent).toBe('v1.0.0');
+  });
+
   it('shows the version as plain text when it leads nowhere', () => {
     // Arrange
     render(sidebarWith({ version: '1.0.0' }));

@@ -283,8 +283,9 @@ function useDrawerFocus(root: RefObject<HTMLElement | null>, collapsed: boolean)
 
 /**
  * The column's foot: the release, as selectable text a bug report can quote, and
- * the way to its notes. The arrow says the link leaves the console; the hidden
- * words say what it leads to, after the visible text the name starts with.
+ * the way to its notes. The arrow says the link leaves the console; the label
+ * says what it leads to, after the visible text the name starts with. A label,
+ * not hidden text, so a reader who copies the version copies the version alone.
  */
 function SidebarVersion({
   version,
@@ -302,9 +303,13 @@ function SidebarVersion({
       {href === undefined ? (
         <span className="ds-sidebar__version">{label}</span>
       ) : (
-        <Link href={href} tone="muted" className="ds-sidebar__version">
+        <Link
+          href={href}
+          tone="muted"
+          className="ds-sidebar__version"
+          aria-label={`${label}, ${notes}`}
+        >
           {label}
-          <span className="ds-visually-hidden">, {notes}</span>
           {OUT_ICON}
         </Link>
       )}
