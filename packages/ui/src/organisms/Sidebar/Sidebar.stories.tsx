@@ -9,6 +9,9 @@ import { Sidebar } from './Sidebar';
  * drawer on mobile; `Collapsed` is the rail on desktop and a closed drawer —
  * an empty page — on mobile. Sidebar.test.tsx holds the tag equal to
  * `FULLPAGE_TAG`; it is a literal because Storybook indexes CSF statically.
+ * `Collapsed` carries `visual-diff:absent-mobile` (`MOBILE_ABSENT_TAG`) for the
+ * same reason: its mobile shot is the closed drawer, and drawing nothing there is
+ * the answer its empty token ledger records.
  */
 const meta = {
   title: 'Organisms/Sidebar',
@@ -94,5 +97,6 @@ type Story = StoryObj<typeof meta>;
 export const Expanded: Story = {};
 
 export const Collapsed: Story = {
+  tags: ['visual-diff:absent-mobile'],
   args: { collapsed: true },
 };

@@ -78,6 +78,13 @@ export const FULLPAGE_TAG = 'visual-diff:fullpage';
  *  an element has started drawing, and the tag has gone stale: that one warns. */
 export const ABSENT_TAG = 'visual-diff:absent';
 
+/** {@link ABSENT_TAG} for the mobile viewport alone, on a story that draws at desktop
+ *  and nothing on a phone — a drawer that is closed below its breakpoint, where the
+ *  closed state is `display: none` and the shot is the assertion that it leaves no ink.
+ *  Its desktop variants are expected to draw, as an untagged story's are; its mobile
+ *  variants are read exactly as {@link ABSENT_TAG}'s, stale warning included. */
+export const MOBILE_ABSENT_TAG = 'visual-diff:absent-mobile';
+
 /** Per-story override of {@link TIER_VIEWPORTS}: capture at every viewport in
  *  {@link VIEWPORTS} whatever the tier says. For the component that does reflow with
  *  width — a molecule carrying a container query — without promoting its whole tier. */
@@ -519,10 +526,16 @@ export function assertWithinBudget(shots, retainedBytes) {
  *    `ceilingMs`. Measured on the 2026-10-30 set, a screen costs about 13.5 ms a node
  *    (the report screen walked 223 elements, and a flat 1000 ms reached the 74th); a
  *    component story, 37–64 ms for 8–12. 50 ms is over three times the screen's
- *    rate, so the largest storied page — 223 elements, 11.15 s — is traced whole,
- *    and 20 s still stops a trace that has gone wrong. The floor keeps a small walk
- *    from being cut by a cold first call. A walk cut short reads the rest from the
- *    page alone, and its ledger says how far the trace reached.
+ *    rate, so the largest storied page — 223 elements, 11.15 s — is traced whole.
+ *    Census's screens have since grown to 850–1000 elements, and on the 2026-12-07
+ *    set a screen cost 25–40 ms a node under a four-worker capture, nearly all of it
+ *    in `CSS.getMatchedStylesForNode` (the accessibility half traced 849 nodes in
+ *    half a second, and pipelining the calls bought nothing: the renderer is the
+ *    bottleneck). A 20 s ceiling cut those walks at 500–800 elements. 60 s keeps
+ *    50 ms a node up to 1200 elements and still stops a trace that has gone wrong.
+ *    The floor keeps a small walk from being cut by a cold first call. A walk cut
+ *    short reads the rest from the page alone, and its ledger says how far the trace
+ *    reached.
  *  @type {Readonly<{ scalePrefix: string, properties: readonly string[],
  *    tolerancePx: number, decimals: number, nearestTie: 'lower' | 'upper',
  *    relativeUnits: readonly string[], exempt: readonly LedgerExemption[],
@@ -567,7 +580,7 @@ export const LEDGER = Object.freeze({
       reason: 'track inset',
     },
   ]),
-  trace: Object.freeze({ floorMs: 1000, perNodeMs: 50, ceilingMs: 20_000 }),
+  trace: Object.freeze({ floorMs: 1000, perNodeMs: 50, ceilingMs: 60_000 }),
   fileSuffix: '.ledger.json',
   reportDir: 'ledger',
 });

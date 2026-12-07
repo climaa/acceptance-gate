@@ -48,7 +48,9 @@ target, `visual-diff:all-viewports` widens an atom/molecule to both viewports, a
 `visual-diff:mobile-only` narrows a story to the mobile viewport alone, for a component
 that only exists on a phone; a story carrying both is refused. `visual-diff:absent` changes
 nothing about the shot: it declares a story that draws nothing on purpose, so its token
-ledger is recorded empty rather than warned about.
+ledger is recorded empty rather than warned about. `visual-diff:absent-mobile` declares the
+same of the mobile viewport alone, for a story that draws at desktop and nothing on a phone
+(a drawer closed below its breakpoint).
 
 The stories come from every Storybook build in `PATHS.storybookStatics`, each read from
 its own `index.json` and served on its own for its own stories, since Storybook refs never

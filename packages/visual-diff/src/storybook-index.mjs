@@ -15,6 +15,7 @@ import {
   FULLPAGE_TAG,
   LOCALES,
   LOCALES_TAG,
+  MOBILE_ABSENT_TAG,
   MOBILE_ONLY_TAG,
   MODES,
   SKIP_TAG,
@@ -37,9 +38,11 @@ import {
 /** One cell of the capture matrix for one story: everything `capture.mjs` needs to
  *  take the shot and name the file it writes. `locale` only on a {@link LOCALES_TAG}
  *  story; `root` is the build that serves it, when its entry named one; `absent` is
- *  {@link ABSENT_TAG}, read by the ledger and never by the shot.
+ *  the tag declaring that this cell draws nothing ({@link ABSENT_TAG}, or
+ *  {@link MOBILE_ABSENT_TAG} on a mobile cell) or null, read by the ledger and never
+ *  by the shot.
  *  @typedef {{ id: string, tier: Tier, viewport: ViewportName, theme: Theme,
- *              locale?: string, fullPage: boolean, absent: boolean, key: string,
+ *              locale?: string, fullPage: boolean, absent: string | null, key: string,
  *              root?: string }} PlannedVariant */
 
 /** The gate is broken: the corpus could not be enumerated at all. Its own class because
@@ -177,6 +180,15 @@ function localesFor(modes, listed) {
   return modes.flatMap((mode) => LOCALES.map((locale) => ({ ...mode, locale })));
 }
 
+/** The tag declaring that a story draws nothing at `viewport`, or null.
+ *  @param {readonly string[]} tags @param {ViewportName} viewport
+ *  @returns {string | null} */
+function absenceTag(tags, viewport) {
+  if (tags.includes(ABSENT_TAG)) return ABSENT_TAG;
+  if (viewport === 'mobile' && tags.includes(MOBILE_ABSENT_TAG)) return MOBILE_ABSENT_TAG;
+  return null;
+}
+
 /** @param {IndexEntry} entry @returns {PlannedVariant[]} */
 function variantsOf(entry) {
   const tier = tierOf(entry.importPath);
@@ -190,14 +202,13 @@ function variantsOf(entry) {
   }
 
   const fullPage = entry.tags.includes(FULLPAGE_TAG);
-  const absent = entry.tags.includes(ABSENT_TAG);
   const modes = modesFor(tier, viewportOverride(entry));
   const root = entry.root === undefined ? {} : { root: entry.root };
   return localesFor(modes, entry.tags.includes(LOCALES_TAG)).map((mode) => ({
     ...mode,
     id: entry.id,
     fullPage,
-    absent,
+    absent: absenceTag(entry.tags, mode.viewport),
     key: variantKey({ ...mode, id: entry.id }),
     ...root,
   }));
