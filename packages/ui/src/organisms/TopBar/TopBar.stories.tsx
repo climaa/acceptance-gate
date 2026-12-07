@@ -22,6 +22,5 @@ export const Default: Story = {
     onSearch: () => {},
     onMenuClick: () => {},
     menuExpanded: true,
-    menuControls: 'census-sidebar',
   },
 };
