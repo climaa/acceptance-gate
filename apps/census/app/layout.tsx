@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { FilteredFrame } from '@/components/Filtered';
 import { SITE_SHARE_IMAGES } from '@/lib/share.ts';
 import { SITE_DESCRIPTION, SITE_OPEN_GRAPH, SITE_URL, siteTitle } from '@/lib/site.ts';
+import { releaseOf } from '@/lib/version.ts';
 import { loadHomeView } from './home-view';
 import { loadLook } from './look';
 import { SiteAnalytics } from './site-analytics';
@@ -42,7 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* One frame for every page, which reads the address to know which:
             the prerendered frame already names the page's dimension and its
             category (`components/Filtered.tsx`). */}
-        <FilteredFrame view={view}>{children}</FilteredFrame>
+        <FilteredFrame view={view} release={releaseOf(view.githubHref)}>
+          {children}
+        </FilteredFrame>
 
         {/* Production deployments only. The package's own detection keys off
             NODE_ENV, which reads "production" on every preview build too — so

@@ -8,6 +8,7 @@ import type { HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { SearchIndex } from '@/lib/search.ts';
+import type { VersionLink } from '@/lib/version.ts';
 
 /** Sidebar's breakpoint: below it the sidebar is a drawer, closed until asked. */
 const DRAWER_QUERY = '(width < 768px)';
@@ -25,6 +26,11 @@ const noSubscription = () => () => {};
 export interface CensusShellProps {
   view: HomeView;
   filter: HomeFilter;
+  /**
+   * Census's release, shown at the sidebar's foot, and where its notes are for
+   * the served repository (`lib/version.ts`).
+   */
+  release: VersionLink;
   children: ReactNode;
 }
 
@@ -47,7 +53,7 @@ function follow(href: string | undefined) {
  * server renders the desktop column; until hydration `globals.css` keeps the
  * drawer shut below 768px (`[data-ready]`), and after it the media query picks.
  */
-export function CensusShell({ view, filter, children }: CensusShellProps) {
+export function CensusShell({ view, filter, release, children }: CensusShellProps) {
   const { githubHref, repoName } = view;
   const search = view.state === 'measured' ? view.search : NO_SEARCH;
   const frame = frameAt(view, filter, usePathname());
@@ -92,6 +98,9 @@ export function CensusShell({ view, filter, children }: CensusShellProps) {
         workspaces={frame.workspaces}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        version={release.version}
+        versionHref={release.href}
+        versionNotes={release.notes}
       />
       <div className="census-shell__column">
         <TopBar

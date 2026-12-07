@@ -10,7 +10,7 @@ import {
   useRef,
 } from 'react';
 
-import { IconButton } from '../../atoms';
+import { IconButton, Link } from '../../atoms';
 import { groupWorkspaces } from './groups';
 
 /** Census's dimensions, plus the overview of all four. Picks the row's icon. */
@@ -62,6 +62,15 @@ export interface SidebarProps {
   onCollapsedChange: (collapsed: boolean) => void;
   /** The landmark's id, for a menu button elsewhere to name in `aria-controls`. */
   id?: string;
+  /**
+   * The app's own release, shown at the column's foot as `v<version>`. Absent on
+   * the rail: folded, it would be a tab stop nobody can see.
+   */
+  version?: string;
+  /** Where the version leads, if anywhere: the release notes that name it. */
+  versionHref?: string;
+  /** What the link opens, read after the version in its name. */
+  versionNotes?: string;
   className?: string;
 }
 
@@ -117,6 +126,13 @@ const BRAND_ICON = (
   </svg>
 );
 
+// lucide `arrow-up-right`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev
+const OUT_ICON = (
+  <svg {...svgProps} width={12} height={12}>
+    <path d="M7 7h10v10 M7 17 17 7" />
+  </svg>
+);
+
 const CLOSE_ICON = (
   <svg {...svgProps}>
     <path d="M6 6l12 12 M18 6L6 18" />
@@ -158,6 +174,9 @@ export function Sidebar({
   collapsed,
   onCollapsedChange,
   id,
+  version,
+  versionHref,
+  versionNotes = 'release notes',
   className,
 }: SidebarProps) {
   const fallbackId = useId();
@@ -208,6 +227,10 @@ export function Sidebar({
 
           {!collapsed && workspaces.length > 0 && <Workspaces workspaces={workspaces} />}
         </div>
+
+        {!collapsed && version !== undefined && (
+          <SidebarVersion version={version} href={versionHref} notes={versionNotes} />
+        )}
       </nav>
 
       {!collapsed && (
@@ -256,6 +279,42 @@ function useDrawerFocus(root: RefObject<HTMLElement | null>, collapsed: boolean)
   }, [root, collapsed]);
 
   return opener;
+}
+
+/**
+ * The column's foot: the release, as selectable text a bug report can quote, and
+ * the way to its notes. The arrow says the link leaves the console; the label
+ * says what it leads to, after the visible text the name starts with. A label,
+ * not hidden text, so a reader who copies the version copies the version alone.
+ */
+function SidebarVersion({
+  version,
+  href,
+  notes,
+}: {
+  version: string;
+  href?: string;
+  notes: string;
+}) {
+  const label = `v${version}`;
+
+  return (
+    <div className="ds-sidebar__foot">
+      {href === undefined ? (
+        <span className="ds-sidebar__version">{label}</span>
+      ) : (
+        <Link
+          href={href}
+          tone="muted"
+          className="ds-sidebar__version"
+          aria-label={`${label}, ${notes}`}
+        >
+          {label}
+          {OUT_ICON}
+        </Link>
+      )}
+    </div>
+  );
 }
 
 function DimensionRow({ dimension }: { dimension: SidebarDimension }) {

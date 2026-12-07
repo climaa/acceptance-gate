@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { cacheLife } from 'next/cache';
 import * as path from 'node:path';
 import { ImageResponse } from 'next/og';
-import { REPOSITORY } from './home.ts';
+import { REPOSITORY } from './repository.ts';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site.ts';
 
 /**

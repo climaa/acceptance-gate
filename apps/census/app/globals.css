@@ -65,6 +65,14 @@
   html:has(.census-bar--filters) {
     scroll-padding-block-start: var(--space-16);
   }
+
+  /* The sidebar runs the page's full height here and its foot sticks to the
+     window's bottom, 50px tall (its padding, the 24px link and the rule): a row
+     tabbed to at the bottom of the window lands above it, not under it (WCAG
+     2.4.11). One step over the foot, since 48 left a row 2px under it. */
+  html:has(.census-shell .ds-sidebar__foot) {
+    scroll-padding-block-end: calc(var(--space-12) + var(--space-1));
+  }
 }
 
 /* The tile draws the band's filters a step smaller than the control's default,

@@ -2,9 +2,13 @@ import type { ComponentType } from 'react';
 
 import { FilteredFrame } from '@/components/Filtered';
 import type { HomeView } from '@/lib/home.ts';
+import { releaseOf } from '@/lib/version.ts';
 // census's own sheet, which the root layout imports. The design system's arrives
 // with Storybook's preview and again through this one; Vite loads a module once.
 import '../globals.css';
+
+/** Pinned, so a release never moves a screen's baseline. */
+const STORY_VERSION = '1.0.0';
 
 /**
  * A screen's story, drawn as a reader sees the page: inside the frame the root
@@ -16,7 +20,7 @@ export function inCensus(view: HomeView, pathname: string) {
   return {
     decorators: [
       (Story: ComponentType) => (
-        <FilteredFrame view={view}>
+        <FilteredFrame view={view} release={releaseOf(view.githubHref, STORY_VERSION)}>
           <Story />
         </FilteredFrame>
       ),

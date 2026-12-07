@@ -146,6 +146,9 @@ importers:
 
   apps/census:
     dependencies:
+      '@gate/links':
+        specifier: workspace:*
+        version: link:../../packages/links
       '@gate/logger':
         specifier: workspace:*
         version: link:../../packages/logger

@@ -3787,6 +3787,70 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bQLrJ",
+                              "x": 0,
+                              "y": 750,
+                              "name": "version foot",
+                              "width": 200,
+                              "height": 50,
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "a8SUCz",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ib6ih",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "DWKeU",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "G1hJkz",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "YdoUM",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -6898,7 +6962,7 @@
                       "reusable": true,
                       "clip": true,
                       "width": 1280,
-                      "height": 871,
+                      "height": 881,
                       "fill": "$bg",
                       "layout": "none",
                       "children": [
@@ -6910,7 +6974,7 @@
                           "name": "Page",
                           "clip": true,
                           "width": 1280,
-                          "height": 871,
+                          "height": 881,
                           "layout": "none",
                           "children": [
                             {
@@ -6921,7 +6985,7 @@
                               "name": "rectangle",
                               "fill": "$bg-subtle",
                               "width": 201,
-                              "height": 870.5
+                              "height": 881
                             },
                             {
                               "type": "rectangle",
@@ -6931,7 +6995,7 @@
                               "name": "rectangle",
                               "fill": "$border",
                               "width": 1,
-                              "height": 870.5
+                              "height": 881
                             },
                             {
                               "type": "path",
@@ -7897,6 +7961,70 @@
                                   "icon": "panel-left-close",
                                   "library": "lucide",
                                   "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XkZZM",
+                              "x": 0,
+                              "y": 750,
+                              "name": "version foot",
+                              "width": 200,
+                              "height": 50,
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "QMYCF",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "mf4GT",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "A53cB",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "NQUKV",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "N8VWfD",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -12057,6 +12185,70 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Qzbbp",
+                              "x": 0,
+                              "y": 750,
+                              "name": "version foot",
+                              "width": 200,
+                              "height": 50,
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "I3EhO",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lJkAW",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "lNAN4",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "oOvL0",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "PN7e6",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -18122,6 +18314,70 @@
                               "fill": "$border",
                               "width": 47.9698486328125,
                               "height": 42.659912109375
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Zvm1f",
+                              "x": 0,
+                              "y": 750,
+                              "name": "version foot",
+                              "width": 200,
+                              "height": 50,
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "D5rXlL",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "k70Ppo",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Ov3pM",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ckkwY",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "drJQJ",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }

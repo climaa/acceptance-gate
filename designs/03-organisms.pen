@@ -7456,7 +7456,9 @@
                           "layout": "vertical",
                           "padding": [
                             20,
-                            12
+                            0,
+                            0,
+                            0
                           ],
                           "children": [
                             {
@@ -7467,9 +7469,9 @@
                               "gap": 8,
                               "padding": [
                                 0,
-                                8,
                                 20,
-                                8
+                                20,
+                                20
                               ],
                               "alignItems": "center",
                               "children": [
@@ -7523,6 +7525,12 @@
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "padding": [
+                                0,
+                                12,
+                                20,
+                                12
+                              ],
                               "children": [
                                 {
                                   "type": "frame",
@@ -8495,6 +8503,67 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "myCIU",
+                              "name": "foot",
+                              "width": "fill_container",
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "H3Z39c",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Yhefs",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "w1Cru",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "BMe6j",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "U1Q4gc",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
@@ -8574,7 +8643,9 @@
                           "layout": "vertical",
                           "padding": [
                             20,
-                            12
+                            0,
+                            0,
+                            0
                           ],
                           "children": [
                             {
@@ -8585,9 +8656,9 @@
                               "gap": 8,
                               "padding": [
                                 0,
-                                8,
                                 20,
-                                8
+                                20,
+                                20
                               ],
                               "alignItems": "center",
                               "children": [
@@ -8641,6 +8712,12 @@
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "padding": [
+                                0,
+                                12,
+                                20,
+                                12
+                              ],
                               "children": [
                                 {
                                   "type": "frame",
@@ -9607,6 +9684,67 @@
                                           "fontFamily": "$font-mono",
                                           "fontSize": 12,
                                           "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M8ZXit",
+                              "name": "foot",
+                              "width": "fill_container",
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "ttwD9",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lrXqf",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "QPUfp",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "fJXHi",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "xqgt3",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
                                         }
                                       ]
                                     }
