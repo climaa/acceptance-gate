@@ -2,11 +2,11 @@
   "board": "05-screens-census-2 — Screens",
   "scale": 0.615662,
   "tiles": {
-    "screens__desktop__dark__screens-census-home--filtered": [857, 170, 788, 1545],
+    "screens__desktop__dark__screens-census-home--filtered": [857, 170, 788, 1540],
     "screens__desktop__dark__screens-census-notfound--default": [857, 2624, 788, 536],
     "screens__desktop__dark__screens-census-workspace--expo-router": [857, 3209, 788, 1526],
     "screens__desktop__dark__screens-census-workspace--spa": [857, 5874, 788, 1201],
-    "screens__desktop__light__screens-census-home--filtered": [39, 170, 788, 1545],
+    "screens__desktop__light__screens-census-home--filtered": [39, 170, 788, 1540],
     "screens__desktop__light__screens-census-notfound--default": [39, 2624, 788, 536],
     "screens__desktop__light__screens-census-workspace--expo-router": [39, 3209, 788, 1526],
     "screens__desktop__light__screens-census-workspace--spa": [39, 5874, 788, 1201],
