@@ -50,6 +50,7 @@ export interface SidebarWorkspace {
 
 /** One section of the page a workspace row opens: a jump within that page. */
 export interface SidebarSection {
+  /** A short lower-case name, drawn after a `#` as an anchor is. */
   label: string;
   /** The section's fragment, `#…`. */
   href: string;
@@ -477,6 +478,7 @@ function SectionedRow({
               className="ds-sidebar__section-link"
               onClick={onSection}
             >
+              <span aria-hidden="true">#</span>
               {section.label}
             </a>
           </li>

@@ -151,7 +151,7 @@ function FilesTable({ data }: Of<'files'>) {
     <section className="census-section" aria-labelledby={WORKSPACE_SECTION.files.id}>
       <Heading
         id={WORKSPACE_SECTION.files.id}
-        title={WORKSPACE_SECTION.files.label}
+        title="Files, largest first"
         count={data.total}
       />
       <Table

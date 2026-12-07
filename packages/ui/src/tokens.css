@@ -217,6 +217,8 @@
   --font-sans: 'Atkinson Hyperlegible', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
+  /* The sidebar's section anchors alone: a machine's small print under a row. */
+  --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;

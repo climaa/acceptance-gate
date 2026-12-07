@@ -373,8 +373,8 @@ describe('Sidebar', () => {
   });
   describe('the current workspace’s sections', () => {
     const SECTIONS = [
-      { label: 'Overview', href: '#census-overview' },
-      { label: 'Gaps', href: '#census-gaps-title' },
+      { label: 'overview', href: '#census-overview' },
+      { label: 'gaps', href: '#census-gaps-title' },
     ];
     const blogWith = (current: boolean): SidebarProps['workspaces'] =>
       PROPS.workspaces.map((ws) =>
@@ -393,8 +393,8 @@ describe('Sidebar', () => {
       // Assert
       expect(toggle().getAttribute('aria-expanded')).toBe('true');
       expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-        ['Overview', '#census-overview'],
-        ['Gaps', '#census-gaps-title'],
+        ['#overview', '#census-overview'],
+        ['#gaps', '#census-gaps-title'],
       ]);
     });
 
@@ -420,7 +420,7 @@ describe('Sidebar', () => {
 
       // Assert
       expect(chevron).toBeNull();
-      expect(screen.queryByRole('link', { name: 'Gaps' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'gaps' })).toBeNull();
     });
 
     it('leaves the desktop column open when a section is followed', () => {
@@ -429,7 +429,7 @@ describe('Sidebar', () => {
       render(sidebarWith({ workspaces: blogWith(true), onCollapsedChange }));
 
       // Act
-      fireEvent.click(screen.getByRole('link', { name: 'Gaps' }));
+      fireEvent.click(screen.getByRole('link', { name: 'gaps' }));
 
       // Assert
       expect(onCollapsedChange).not.toHaveBeenCalled();
@@ -444,7 +444,7 @@ describe('Sidebar', () => {
       view.rerender(sidebarWith({ collapsed: false, ...props }));
 
       // Act
-      fireEvent.click(screen.getByRole('link', { name: 'Gaps' }));
+      fireEvent.click(screen.getByRole('link', { name: 'gaps' }));
       view.rerender(sidebarWith({ collapsed: true, ...props }));
 
       // Assert

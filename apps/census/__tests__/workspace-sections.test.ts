@@ -68,7 +68,7 @@ describe('frameAt on a workspace’s page', () => {
         href: `#${WORKSPACE_SECTION[key].id}`,
       })),
     );
-    expect(current.sections[0]).toEqual({ label: 'Overview', href: '#census-overview' });
+    expect(current.sections[0]).toEqual({ label: 'overview', href: '#census-overview' });
     expect(frame.workspaces.filter((ws) => ws.sections.length > 0)).toHaveLength(1);
   });
 

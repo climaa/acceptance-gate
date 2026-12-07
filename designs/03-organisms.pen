@@ -10984,9 +10984,9 @@
                                             {
                                               "type": "frame",
                                               "id": "wuL62",
-                                              "name": "section Overview",
+                                              "name": "section overview",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -10998,10 +10998,10 @@
                                                   "id": "oG2HF",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Overview",
+                                                  "content": "#overview",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -11009,9 +11009,9 @@
                                             {
                                               "type": "frame",
                                               "id": "InGJ1",
-                                              "name": "section Files, largest first",
+                                              "name": "section files",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -11023,10 +11023,10 @@
                                                   "id": "J7NB0Q",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Files, largest first",
+                                                  "content": "#files",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -11034,9 +11034,9 @@
                                             {
                                               "type": "frame",
                                               "id": "ZDYNU",
-                                              "name": "section Gaps",
+                                              "name": "section gaps",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -11048,10 +11048,10 @@
                                                   "id": "n7wYn",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Gaps",
+                                                  "content": "#gaps",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -11059,9 +11059,9 @@
                                             {
                                               "type": "frame",
                                               "id": "QtNjT",
-                                              "name": "section Screens",
+                                              "name": "section screens",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -11073,10 +11073,10 @@
                                                   "id": "L81DUd",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Screens",
+                                                  "content": "#screens",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -12334,9 +12334,9 @@
                                             {
                                               "type": "frame",
                                               "id": "OvHxO",
-                                              "name": "section Overview",
+                                              "name": "section overview",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -12348,10 +12348,10 @@
                                                   "id": "y2Qge9",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Overview",
+                                                  "content": "#overview",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -12359,9 +12359,9 @@
                                             {
                                               "type": "frame",
                                               "id": "ExjL9",
-                                              "name": "section Files, largest first",
+                                              "name": "section files",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -12373,10 +12373,10 @@
                                                   "id": "xOKAN",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Files, largest first",
+                                                  "content": "#files",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -12384,9 +12384,9 @@
                                             {
                                               "type": "frame",
                                               "id": "wDR6f",
-                                              "name": "section Gaps",
+                                              "name": "section gaps",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -12398,10 +12398,10 @@
                                                   "id": "QRCQN",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Gaps",
+                                                  "content": "#gaps",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]
@@ -12409,9 +12409,9 @@
                                             {
                                               "type": "frame",
                                               "id": "rgNzk",
-                                              "name": "section Screens",
+                                              "name": "section screens",
                                               "width": "fill_container",
-                                              "height": 32,
+                                              "height": 28,
                                               "padding": [
                                                 0,
                                                 12
@@ -12423,10 +12423,10 @@
                                                   "id": "GlTEW",
                                                   "name": "section label",
                                                   "fill": "$text-muted",
-                                                  "content": "Screens",
+                                                  "content": "#screens",
                                                   "lineHeight": 1.5,
                                                   "fontFamily": "$font-mono",
-                                                  "fontSize": 12,
+                                                  "fontSize": 11,
                                                   "fontWeight": "normal"
                                                 }
                                               ]

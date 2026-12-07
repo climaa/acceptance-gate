@@ -17,17 +17,17 @@ export type SectionKey =
   | 'boards'
   | 'tiles';
 
-/** Each section's heading id and its label, in the page's order. */
+/** Each section's heading id and its sidebar anchor name, in the page's order. */
 export const WORKSPACE_SECTION: Record<SectionKey, { id: string; label: string }> = {
-  overview: { id: 'census-overview', label: 'Overview' },
-  health: { id: 'census-health-title', label: 'Health' },
-  files: { id: 'census-files-title', label: 'Files, largest first' },
-  gaps: { id: 'census-gaps-title', label: 'Gaps' },
-  states: { id: 'census-states-title', label: 'Screen states' },
-  screens: { id: 'census-inventory-title', label: 'Screens' },
-  components: { id: 'census-inventory-title', label: 'Components' },
-  boards: { id: 'census-boards-title', label: 'Boards' },
-  tiles: { id: 'census-tiles-title', label: 'Tiles' },
+  overview: { id: 'census-overview', label: 'overview' },
+  health: { id: 'census-health-title', label: 'health' },
+  files: { id: 'census-files-title', label: 'files' },
+  gaps: { id: 'census-gaps-title', label: 'gaps' },
+  states: { id: 'census-states-title', label: 'states' },
+  screens: { id: 'census-inventory-title', label: 'screens' },
+  components: { id: 'census-inventory-title', label: 'components' },
+  boards: { id: 'census-boards-title', label: 'boards' },
+  tiles: { id: 'census-tiles-title', label: 'tiles' },
 };
 
 /** The sections `view` draws, in the page's order. */

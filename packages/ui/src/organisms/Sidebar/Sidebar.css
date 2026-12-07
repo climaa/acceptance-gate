@@ -290,10 +290,10 @@
 .ds-sidebar__section-link {
   display: flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: 1.75rem;
   padding-inline: var(--space-3) var(--space-2);
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-2xs);
   line-height: var(--leading-tight);
   color: var(--color-text-muted);
   text-decoration: none;
