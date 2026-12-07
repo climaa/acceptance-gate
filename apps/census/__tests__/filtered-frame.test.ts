@@ -45,8 +45,11 @@ const frameAt = (pathname: string) => {
   return renderToStaticMarkup(
     FilteredFrame({
       view: measured,
-      version: '1.0.0',
-      versionHref: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
+      release: {
+        version: '1.0.0',
+        href: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
+        notes: 'release notes',
+      },
       children: PAGE,
     }),
   );

@@ -2,15 +2,15 @@ import type { ReactNode } from 'react';
 
 import { NO_FILTER, type HomeFilter } from '@/lib/filter.ts';
 import type { HomeView } from '@/lib/home.ts';
+import type { Release } from '@/lib/version.ts';
 import { CensusShell } from './CensusShell';
 import { MeasurementBar } from './MeasurementBar';
 
 export interface CensusFrameProps {
   view: HomeView;
   filter?: HomeFilter;
-  /** Census's release and its changelog entry, for the sidebar's foot. */
-  version: string;
-  versionHref: string;
+  /** Census's release and where its notes are for the served repository, for the sidebar's foot. */
+  release: Release;
   children: ReactNode;
 }
 
@@ -18,12 +18,11 @@ export interface CensusFrameProps {
 export function CensusFrame({
   view,
   filter = NO_FILTER,
-  version,
-  versionHref,
+  release,
   children,
 }: CensusFrameProps) {
   return (
-    <CensusShell view={view} filter={filter} version={version} versionHref={versionHref}>
+    <CensusShell view={view} filter={filter} release={release}>
       <MeasurementBar view={view} filter={filter} />
       {children}
     </CensusShell>

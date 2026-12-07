@@ -1,7 +1,7 @@
 import { tagOutbound } from '@gate/links';
 
 import manifest from '../package.json';
-import { REPOSITORY } from './home.ts';
+import { githubOf, REPOSITORY } from './home.ts';
 
 /**
  * The release this build was cut from: census's own manifest version, which
@@ -18,17 +18,30 @@ export const CENSUS_VERSION: string = manifest.version;
 /** The blog's changelog: each release there is an article whose id is its tag. */
 const CHANGELOG = 'https://blog.carloslima.dev/changelog';
 
+/** What the sidebar's foot shows, where it leads, and what a screen reader hears it lead to. */
+export interface Release {
+  version: string;
+  href: string;
+  /** Read after the version, in the link's name: what the link opens. */
+  notes: string;
+}
+
 /**
- * Where the sidebar's version leads, which depends on the repository the console
- * serves. This one publishes its releases on the blog, so the link lands on the
- * running release's article there. Any other repository is the served one only
- * on a console of its own; its notes are its GitHub releases, untagged, since
- * GitHub shows its owner no `utm_source`.
+ * Census's release as the console serving `repoHref` shows it. This repository
+ * publishes its releases on the blog, so the link lands on the running release's
+ * article there. Any other repository is the served one only on a console of its
+ * own: the link opens its GitHub releases, untagged since GitHub shows its owner
+ * no `utm_source`, and says so, because the number beside it is census's and
+ * none of those releases carries it.
  *
  * `repoHref` is the served repository's GitHub address, as the view names it.
  */
-export function changelogHref(version: string, repoHref: string): string {
-  return repoHref === `https://github.com/${REPOSITORY}`
-    ? tagOutbound(`${CHANGELOG}#v${version}`, 'census')
-    : `${repoHref}/releases`;
+export function releaseOf(repoHref: string, version: string = CENSUS_VERSION): Release {
+  return repoHref === githubOf(REPOSITORY)
+    ? {
+        version,
+        href: tagOutbound(`${CHANGELOG}#v${version}`, 'census'),
+        notes: 'release notes',
+      }
+    : { version, href: `${repoHref}/releases`, notes: 'this repository’s releases' };
 }

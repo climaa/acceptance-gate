@@ -317,6 +317,17 @@ describe('Sidebar', () => {
     expect(link.getAttribute('target')).toBeNull();
   });
 
+  it('names what the version leads to when the host says', () => {
+    // Arrange
+    render(sidebarWith({ ...VERSION, versionNotes: 'this repository’s releases' }));
+
+    // Act
+    const link = screen.getByRole('link', { name: 'v1.0.0, this repository’s releases' });
+
+    // Assert
+    expect(link.getAttribute('href')).toBe(VERSION.versionHref);
+  });
+
   it('shows the version as plain text when it leads nowhere', () => {
     // Arrange
     render(sidebarWith({ version: '1.0.0' }));

@@ -37,11 +37,12 @@ const hrefsOf = (html: string, label: string) => {
 // and its props type requires the `children` lint wants kept out of props.
 const RELEASE = {
   version: '1.0.0',
-  versionHref: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
+  href: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
+  notes: 'release notes',
 };
 const frame = (view = measured, filter?: HomeFilter) =>
   renderToStaticMarkup(
-    CensusFrame({ view, ...(filter && { filter }), ...RELEASE, children: PAGE }),
+    CensusFrame({ view, ...(filter && { filter }), release: RELEASE, children: PAGE }),
   );
 
 describe('the frame around a page', () => {
@@ -51,7 +52,7 @@ describe('the frame around a page', () => {
 
     // Assert
     const nav = html.indexOf('aria-label="Sidebar"');
-    const link = html.indexOf(`href="${RELEASE.versionHref}"`);
+    const link = html.indexOf(`href="${RELEASE.href}"`);
     expect(link).toBeGreaterThan(nav);
     expect(html).toContain('v1.0.0');
   });

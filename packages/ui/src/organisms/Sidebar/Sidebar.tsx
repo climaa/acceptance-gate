@@ -69,6 +69,8 @@ export interface SidebarProps {
   version?: string;
   /** Where the version leads, if anywhere: the release notes that name it. */
   versionHref?: string;
+  /** What the link opens, read after the version in its name. */
+  versionNotes?: string;
   className?: string;
 }
 
@@ -174,6 +176,7 @@ export function Sidebar({
   id,
   version,
   versionHref,
+  versionNotes = 'release notes',
   className,
 }: SidebarProps) {
   const fallbackId = useId();
@@ -226,7 +229,7 @@ export function Sidebar({
         </div>
 
         {!collapsed && version !== undefined && (
-          <SidebarVersion version={version} href={versionHref} />
+          <SidebarVersion version={version} href={versionHref} notes={versionNotes} />
         )}
       </nav>
 
@@ -283,7 +286,15 @@ function useDrawerFocus(root: RefObject<HTMLElement | null>, collapsed: boolean)
  * the way to its notes. The arrow says the link leaves the console; the hidden
  * words say what it leads to, after the visible text the name starts with.
  */
-function SidebarVersion({ version, href }: { version: string; href?: string }) {
+function SidebarVersion({
+  version,
+  href,
+  notes,
+}: {
+  version: string;
+  href?: string;
+  notes: string;
+}) {
   const label = `v${version}`;
 
   return (
@@ -293,7 +304,7 @@ function SidebarVersion({ version, href }: { version: string; href?: string }) {
       ) : (
         <Link href={href} tone="muted" className="ds-sidebar__version">
           {label}
-          <span className="ds-visually-hidden">, release notes</span>
+          <span className="ds-visually-hidden">, {notes}</span>
           {OUT_ICON}
         </Link>
       )}

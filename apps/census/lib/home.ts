@@ -105,7 +105,8 @@ export type HomeView =
       search: SearchIndex;
     });
 
-const githubOf = (repo: string) => `https://github.com/${repo}`;
+/** A repository's address on GitHub, from its `owner/name`. */
+export const githubOf = (repo: string) => `https://github.com/${repo}`;
 /** `climaa/acceptance-gate` → `acceptance-gate`. */
 const nameOf = (repo: string) => String(repo.split('/').at(-1));
 
