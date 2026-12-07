@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import matter from 'gray-matter';
+import { splitFrontmatter } from '../lib/frontmatter';
 import { NextRequest } from 'next/server';
 // Imported explicitly rather than relying on `globals: true` — same reason as
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
@@ -49,7 +49,9 @@ const rawPosts = fs
   .readdirSync(POSTS_DIR)
   .filter((file) => /\.mdx?$/.test(file))
   .map((file) => {
-    const { data } = matter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'));
+    const { data } = splitFrontmatter(
+      fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'),
+    );
     return {
       slug: file.replace(/\.mdx?$/, ''),
       tags: (data.tags ?? []) as string[],
@@ -75,38 +77,49 @@ function statusOf(pathname: string): number | null {
 
 describe('proxy', () => {
   it('lets every published post through', () => {
+    // Act
     const refused = published.filter((post) => statusOf(`/blog/${post.slug}`) !== null);
 
+    // Assert
     expect(refused.map((post) => post.slug)).toEqual([]);
   });
 
   it('refuses a draft at its own address', () => {
+    // Arrange
     // The fixture guarantees there is one; a suite that silently tested nothing
     // here is the failure mode e2e-draft-fixture.test.ts exists to prevent.
     expect(drafts.length).toBeGreaterThan(0);
 
+    // Act
     const allowed = drafts.filter((post) => statusOf(`/blog/${post.slug}`) === null);
 
+    // Assert
     expect(allowed.map((post) => post.slug)).toEqual([]);
   });
 
   it('refuses a slug that never existed', () => {
+    // Act
     const status = statusOf('/blog/esto-no-existe-jamas-12345');
 
+    // Assert
     expect(status).toBe(404);
   });
 
   it('lets every tag a published post carries through', () => {
+    // Act
     const refused = publishedTagSlugs.filter(
       (slug) => statusOf(`/tags/${slug}`) !== null,
     );
 
+    // Assert
     expect(refused).toEqual([]);
   });
 
   it('refuses a tag no published post carries', () => {
+    // Act
     const status = statusOf('/tags/no-such-tag');
 
+    // Assert
     expect(status).toBe(404);
   });
 
@@ -115,31 +128,39 @@ describe('proxy', () => {
   // rather than on the frontmatter's writing — so a proxy comparing the raw
   // param against a set of slugs would 404 addresses that have always worked.
   it('lets a tag through in any casing, as the page does', () => {
+    // Arrange
     const shouted = publishedTagSlugs.map((slug) => slug.toUpperCase());
 
+    // Act
     const refused = shouted.filter((slug) => statusOf(`/tags/${slug}`) !== null);
 
+    // Assert
     expect(refused).toEqual([]);
   });
 
   it('lets a multi-word tag through under its percent-encoded display text', () => {
+    // Arrange
     const spaced = published.flatMap((post) => post.tags).filter((tag) => /\s/.test(tag));
     // Asserted rather than assumed: with no multi-word tag on any published post
     // the filter below is empty and this case would pass having tried nothing.
     expect(spaced.length).toBeGreaterThan(0);
 
+    // Act
     const refused = spaced.filter(
       (tag) => statusOf(`/tags/${encodeURIComponent(tag)}`) !== null,
     );
 
+    // Assert
     expect(refused).toEqual([]);
   });
 
   // The error path. `decodeURIComponent('%')` throws, and an uncaught throw here
   // is a 500 in front of every article rather than a 404 on one address.
   it('refuses a malformed address instead of throwing', () => {
+    // Act
     const status = statusOf('/blog/%');
 
+    // Assert
     expect(status).toBe(404);
   });
 
@@ -153,8 +174,10 @@ describe('proxy', () => {
   // would be visible to every other suite reading that directory, and vitest
   // runs test files in parallel.
   it('lets the request through when the content cannot be read', () => {
+    // Arrange
     content.broken = true;
 
+    // Act & Assert
     try {
       expect(statusOf('/blog/this-post-does-not-exist')).toBeNull();
     } finally {
@@ -168,18 +191,23 @@ describe('proxy', () => {
     // The cases below need a second page to exist; with four or fewer published
     // posts they would pass having tried nothing.
     it('finds more than one page of published posts', () => {
+      // Act & Assert
       expect(lastPage).toBeGreaterThan(1);
     });
 
     it('lets every later page through', () => {
+      // Arrange
       const pages = Array.from({ length: lastPage - 1 }, (_, index) => index + 2);
 
+      // Act
       const refused = pages.filter((page) => statusOf(`/blog/page/${page}`) !== null);
 
+      // Assert
       expect(refused).toEqual([]);
     });
 
     it('refuses the page past the last', () => {
+      // Act & Assert
       expect(statusOf(`/blog/page/${lastPage + 1}`)).toBe(404);
     });
 
@@ -188,6 +216,7 @@ describe('proxy', () => {
     // `/blog/page/1` there before this file ever sees it, so the refusal below
     // is what a request would meet only with that redirect gone.
     it('refuses a spelling the sitemap never writes', () => {
+      // Act & Assert
       for (const n of ['0', '1', '02', 'two']) {
         expect(statusOf(`/blog/page/${n}`)).toBe(404);
       }
@@ -196,6 +225,7 @@ describe('proxy', () => {
     // The two-segment shape must not have widened the one-segment one: a post
     // whose slug happened to be "page" would be a post, and there is none.
     it('still refuses /blog/page as a post address', () => {
+      // Act & Assert
       expect(statusOf('/blog/page')).toBe(404);
     });
   });
@@ -205,11 +235,14 @@ describe('proxy', () => {
   // an unknown one is refused by any implementation, so it would pass against a
   // proxy that measured every segment against the post set and prove nothing.
   it('refuses a segment the matcher does not cover, even under a real slug', () => {
+    // Arrange
     const [post] = published;
     expect(post).toBeDefined();
 
+    // Act
     const status = statusOf(`/drafts/${published[0]?.slug}`);
 
+    // Assert
     expect(status).toBe(404);
   });
 });

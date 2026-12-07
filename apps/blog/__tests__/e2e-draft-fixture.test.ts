@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import matter from 'gray-matter';
+import { splitFrontmatter } from '../lib/frontmatter';
 // Imported explicitly rather than relying on `globals: true` — same reason as
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import { describe, expect, it } from 'vitest';
@@ -52,18 +52,23 @@ const DRAFT_FIXTURE_SLUG = path.basename(FIXTURE).replace(/\.mdx?$/, '');
 
 describe('e2e draft fixture', () => {
   it('exists', () => {
+    // Act & Assert
     expect(fs.existsSync(FIXTURE)).toBe(true);
   });
 
   it('is a draft', () => {
-    const { data } = matter(fs.readFileSync(FIXTURE, 'utf8'));
+    // Arrange & Act
+    const { data } = splitFrontmatter(fs.readFileSync(FIXTURE, 'utf8'));
 
+    // Assert
     expect(data.draft).toBe(true);
   });
 
   it('carries the title the e2e scenario asserts against', () => {
-    const { data } = matter(fs.readFileSync(FIXTURE, 'utf8'));
+    // Arrange & Act
+    const { data } = splitFrontmatter(fs.readFileSync(FIXTURE, 'utf8'));
 
+    // Assert
     expect(data.title).toBe(DRAFT_FIXTURE_TITLE);
   });
 
@@ -73,12 +78,15 @@ describe('e2e draft fixture', () => {
   // without this the scenario would go green having proved nothing, with no diff
   // anywhere near apps/e2e/.
   it('matches DRAFT_FIXTURE_SLUG exported by the e2e step definition', () => {
+    // Arrange
     const source = fs.readFileSync(E2E_STEPS, 'utf8');
 
+    // Act
     const exported = source.match(
       /export const DRAFT_FIXTURE_SLUG\s*=\s*(['"])(.*?)\1/,
     )?.[2];
 
+    // Assert
     expect(exported, `no exported DRAFT_FIXTURE_SLUG in ${E2E_STEPS}`).toBe(
       DRAFT_FIXTURE_SLUG,
     );
@@ -88,12 +96,15 @@ describe('e2e draft fixture', () => {
   // exported literal is the whole coupling — it fails loudly if the constant is
   // renamed or inlined again, which is the point.
   it('matches DRAFT_FIXTURE_TITLE exported by the e2e step definition', () => {
+    // Arrange
     const source = fs.readFileSync(E2E_STEPS, 'utf8');
 
+    // Act
     const exported = source.match(
       /export const DRAFT_FIXTURE_TITLE\s*=\s*(['"])(.*?)\1/,
     )?.[2];
 
+    // Assert
     expect(exported, `no exported DRAFT_FIXTURE_TITLE in ${E2E_STEPS}`).toBe(
       DRAFT_FIXTURE_TITLE,
     );
