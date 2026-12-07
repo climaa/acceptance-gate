@@ -18,7 +18,9 @@ import { filterHref } from './filter.ts';
 import { overviewOf, type Overview } from './overview.ts';
 import { searchIndex, type SearchIndex } from './search.ts';
 import { ageInDays, isStale } from './stale.ts';
-import { workspaceHref } from './workspace-address.ts';
+import { workspaceHref, workspaceSlug } from './workspace-address.ts';
+import { type SectionKey, workspaceSections } from './workspace-sections.ts';
+import { workspaceView } from './workspace.ts';
 
 import { githubOf, REPOSITORY } from './repository.ts';
 
@@ -49,6 +51,8 @@ export interface ShellWorkspace {
   category: Workspace['category'];
   /** Its Code dimension's state: gaps and the coverage floor never change it. */
   status: Workspace['dimensions']['code']['state'];
+  /** Its page's sections, which the sidebar lists while that page is open. */
+  sections: SectionKey[];
 }
 
 export interface FilterOption {
@@ -156,13 +160,23 @@ function metaOf(measurement: Measurement, now: number): MeasurementMeta {
   };
 }
 
-function shellWorkspaces(measurement: Measurement): ShellWorkspace[] {
-  return measurement.workspaces.map((ws) => ({
-    name: ws.name,
-    href: workspaceHref(measurement, ws),
-    category: ws.category,
-    status: ws.dimensions.code.state,
-  }));
+/**
+ * The sidebar's rows. Only the repository's frame carries each page's sections:
+ * a category's frame lights no workspace, so its rows carry none.
+ */
+function shellWorkspaces(measurement: Measurement, sectioned: boolean): ShellWorkspace[] {
+  return measurement.workspaces.map((ws) => {
+    const view = sectioned
+      ? workspaceView(measurement, workspaceSlug(measurement, ws))
+      : null;
+    return {
+      name: ws.name,
+      href: workspaceHref(measurement, ws),
+      category: ws.category,
+      status: ws.dimensions.code.state,
+      sections: view === null ? [] : workspaceSections(view),
+    };
+  });
 }
 
 function filtersOf(measurement: Measurement): BandFilters {
@@ -191,7 +205,7 @@ function categoryFrames(measurement: Measurement): Record<Category, CategoryFram
     const narrowed = narrowMeasurement(measurement, category);
     return {
       dimensions: shellDimensions(narrowed, category),
-      workspaces: shellWorkspaces(narrowed),
+      workspaces: shellWorkspaces(narrowed, false),
       filters: filtersOf(narrowed),
     };
   };
@@ -225,7 +239,7 @@ export function homeView(
   return {
     state: 'measured',
     dimensions: shellDimensions(measurement),
-    workspaces: shellWorkspaces(measurement),
+    workspaces: shellWorkspaces(measurement, true),
     githubHref: githubOf(measurement.repo),
     repoName: nameOf(measurement.repo),
     filters: filtersOf(measurement),

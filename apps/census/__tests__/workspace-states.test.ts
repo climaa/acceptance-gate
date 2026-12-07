@@ -10,7 +10,7 @@ import { sample } from './sample.ts';
 
 /** The caps headings of the cards drawn, in order. */
 const cards = (html: string) =>
-  [...html.matchAll(/census-card__title">([^<]+)</g)].map(([, title]) => title);
+  [...html.matchAll(/census-card__title"[^>]*>([^<]+)</g)].map(([, title]) => title);
 
 describe('workspaceStatesOf', () => {
   it("counts an App Router app's own routes alone", () => {

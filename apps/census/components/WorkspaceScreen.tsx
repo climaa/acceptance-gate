@@ -1,6 +1,7 @@
 import { Badge, EmptyState, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
 import type { IcicleTone } from '@gate/ui';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
+import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { MARK, PILL } from './columns';
 import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
@@ -23,7 +24,12 @@ const TONE: Partial<Record<IcicleTone, BadgeTone>> = {
 function Intro({ view }: { view: WorkspaceView }) {
   return (
     <div className="census-intro">
-      <Text variant="heading-1" className="census-title census-workspace__title">
+      <Text
+        variant="heading-1"
+        id={WORKSPACE_SECTION.overview.id}
+        tabIndex={-1}
+        className="census-title census-workspace__title"
+      >
         {view.name} <Badge>{view.category}</Badge>
       </Text>
       <p className="census-workspace__path">{view.path}</p>
@@ -82,7 +88,11 @@ function CodeCard({ data }: Of<'code'>) {
 function HealthCard({ data, files }: Of<'health'> & { files: number }) {
   if (data === null) return null;
   return (
-    <SectionCard title={data.title} description={data.caption}>
+    <SectionCard
+      title={data.title}
+      titleId={WORKSPACE_SECTION.health.id}
+      description={data.caption}
+    >
       <PenalisedScore data={data} />
       {data.targets.length > 0 && (
         <RefactorTargets targets={data.targets} count={data.targets.length} />
@@ -106,9 +116,9 @@ function Heading({
   tone?: BadgeTone;
 }) {
   return (
-    <h2 id={id} className="census-section__title">
+    <Text variant="heading-2" id={id} tabIndex={-1} className="census-section__title">
       {title} <Badge {...(tone === undefined ? {} : { tone })}>{count}</Badge>
-    </h2>
+    </Text>
   );
 }
 
@@ -138,8 +148,12 @@ function Figure({ data }: { data: FileFigure | null }) {
 function FilesTable({ data }: Of<'files'>) {
   if (data === null) return null;
   return (
-    <section className="census-section" aria-labelledby="census-files-title">
-      <Heading id="census-files-title" title="Files, largest first" count={data.total} />
+    <section className="census-section" aria-labelledby={WORKSPACE_SECTION.files.id}>
+      <Heading
+        id={WORKSPACE_SECTION.files.id}
+        title={WORKSPACE_SECTION.files.label}
+        count={data.total}
+      />
       <Table
         label="Files, largest first"
         className="census-files"
@@ -167,10 +181,15 @@ function FilesTable({ data }: Of<'files'>) {
 
 function Gaps({ data }: Of<'gaps'>) {
   return (
-    <section className="census-gaps" aria-labelledby="census-gaps-title">
-      <h2 id="census-gaps-title" className="census-gaps__title">
+    <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
+      <Text
+        variant="heading-2"
+        id={WORKSPACE_SECTION.gaps.id}
+        tabIndex={-1}
+        className="census-gaps__title"
+      >
         Gaps <Badge tone={data.count === 0 ? 'success' : 'danger'}>{data.count}</Badge>
-      </h2>
+      </Text>
       {data.count === 0 && (
         <p className="census-more">
           No gaps. Every layer that applies to this workspace is measured and complete.
@@ -232,9 +251,13 @@ export function WorkspaceScreen({
           data={view.states.next}
           refreshable={refreshable}
           workspace={view.name}
+          titleId={WORKSPACE_SECTION.states.id}
         />
       )}
-      <FrameworkStatesCards cards={view.states.frameworks} />
+      <FrameworkStatesCards
+        cards={view.states.frameworks}
+        {...(view.states.next === null ? { titleId: WORKSPACE_SECTION.states.id } : {})}
+      />
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}
       {view.tileDistances !== null && <TileDistances data={view.tileDistances} />}

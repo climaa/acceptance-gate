@@ -68,9 +68,12 @@ async function requestStates(workspace?: string): Promise<RouteStatesResponse> {
 export function RefreshableStates({
   data,
   workspace,
+  titleId,
 }: {
   data: States;
   workspace?: string;
+  /** The title's id, where a link jumps to the card. */
+  titleId?: string;
 }) {
   const [states, setStates] = useState(data);
   const [busy, setBusy] = useState(false);
@@ -90,7 +93,12 @@ export function RefreshableStates({
   };
 
   return (
-    <SectionCard title={NEXT_STATES_TITLE} mark="next" description={states.caption}>
+    <SectionCard
+      title={NEXT_STATES_TITLE}
+      mark="next"
+      description={states.caption}
+      {...(titleId === undefined ? {} : { titleId })}
+    >
       <StatePies states={states.pies} />
       <div className="census-routes">
         <div className="census-routes__head">

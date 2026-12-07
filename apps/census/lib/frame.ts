@@ -9,16 +9,24 @@
 import { categoryHref, filterAt, filterHref, type HomeFilter } from './filter.ts';
 import type { BandFilters, HomeView, ShellDimension, ShellWorkspace } from './home.ts';
 import { DIMENSION_LABEL } from './trend.ts';
+import { sectionLinks } from './workspace-sections.ts';
 
 export interface Crumb {
   label: string;
   href?: string;
 }
 
+/** A sidebar row as the frame draws it: lit or not, with the lit page's sections. */
+export type FrameWorkspace = Omit<ShellWorkspace, 'sections'> & {
+  current: boolean;
+  /** The current row's page sections, as links; none on every other row. */
+  sections: { label: string; href: string }[];
+};
+
 export interface FrameView {
   breadcrumb: Crumb[];
   dimensions: ShellDimension[];
-  workspaces: (ShellWorkspace & { current: boolean })[];
+  workspaces: FrameWorkspace[];
   /** `filters` on the home and each filter page; `meta` where there is nothing to filter. */
   band: 'filters' | 'meta';
   /** The band's strips, counted over what the page shows; `null` with nothing measured. */
@@ -27,6 +35,13 @@ export interface FrameView {
 
 /** The last crumb at an address that is no page of the census. */
 export const MISS_LABEL = 'Not found';
+
+/** A row unlit, or lit with its page's sections. */
+const rowOf = (ws: ShellWorkspace, current: boolean): FrameWorkspace => ({
+  ...ws,
+  current,
+  sections: current ? sectionLinks(ws.sections) : [],
+});
 
 const trimmed = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -65,14 +80,14 @@ export function frameAt(view: HomeView, filter: HomeFilter, pathname: string): F
         { label: here.category, href: categoryHref(here.category) },
         { label: here.name },
       ],
-      workspaces: view.workspaces.map((ws) => ({ ...ws, current: ws === here })),
+      workspaces: view.workspaces.map((ws) => rowOf(ws, ws === here)),
     };
   }
   if (filterAt(at) === null) {
     return {
       ...unlit,
       breadcrumb: [...root, { label: MISS_LABEL }],
-      workspaces: view.workspaces.map((ws) => ({ ...ws, current: false })),
+      workspaces: view.workspaces.map((ws) => rowOf(ws, false)),
     };
   }
   const part = partOf(view, filter);
@@ -80,7 +95,7 @@ export function frameAt(view: HomeView, filter: HomeFilter, pathname: string): F
   return {
     breadcrumb: [...root, ...filterCrumbs(filter)],
     dimensions: part.dimensions.map((d) => ({ ...d, current: d.id === lit })),
-    workspaces: part.workspaces.map((ws) => ({ ...ws, current: false })),
+    workspaces: part.workspaces.map((ws) => rowOf(ws, false)),
     band: 'filters',
     filters: part.filters,
   };

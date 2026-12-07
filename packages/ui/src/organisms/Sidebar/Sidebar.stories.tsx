@@ -103,3 +103,26 @@ export const Collapsed: Story = {
   tags: ['visual-diff:absent-mobile'],
   args: { collapsed: true },
 };
+
+/**
+ * On a workspace's page its row is current and lists the page's sections, open,
+ * under a chevron that folds them. Only the current row has one.
+ */
+export const WorkspaceSections: Story = {
+  args: {
+    workspaces: meta.args.workspaces.map((workspace) =>
+      workspace.name === '@gate/blog'
+        ? {
+            ...workspace,
+            current: true,
+            sections: [
+              { label: 'Overview', href: '#census-overview' },
+              { label: 'Files, largest first', href: '#census-files-title' },
+              { label: 'Gaps', href: '#census-gaps-title' },
+              { label: 'Screens', href: '#census-inventory-title' },
+            ],
+          }
+        : workspace,
+    ),
+  },
+};

@@ -886,15 +886,12 @@
   padding-block-start: var(--space-6);
 }
 
+/* A section's title: `<Text variant="heading-2">` draws its face; this lays the
+   badge beside it. */
 .census-gaps__title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
 }
 
 /* The heading row: the title and its count, then the workspace filter at the
@@ -1035,15 +1032,12 @@
   padding-block-start: var(--space-6);
 }
 
+/* A section's title: `<Text variant="heading-2">` draws its face; this lays the
+   badge beside it. */
 .census-section__title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
 }
 
 .census-more {

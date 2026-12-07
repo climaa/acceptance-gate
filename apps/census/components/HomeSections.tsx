@@ -144,21 +144,26 @@ export function StatesCard({
   data,
   refreshable = false,
   workspace,
+  titleId,
 }: {
   data: StatesView;
   refreshable?: boolean;
   workspace?: string;
+  /** The title's id, where a link jumps to the card. */
+  titleId?: string;
 }) {
+  const id = titleId === undefined ? {} : { titleId };
   if (refreshable) {
     return (
       <RefreshableStates
         data={data}
         {...(workspace === undefined ? {} : { workspace })}
+        {...id}
       />
     );
   }
   return (
-    <SectionCard title={NEXT_STATES_TITLE} mark="next" description={data.caption}>
+    <SectionCard title={NEXT_STATES_TITLE} mark="next" description={data.caption} {...id}>
       <StatePies states={data.pies} />
       {data.withoutLoading.length > 0 && (
         <div className="census-routes">
@@ -175,10 +180,18 @@ export function StatesCard({
  * Router's two pies (no loading file) and their routes without error, or a
  * single-page app's line saying nothing could be read.
  */
-export function FrameworkStatesCard({ data }: { data: FrameworkStatesView }) {
+export function FrameworkStatesCard({
+  data,
+  titleId,
+}: {
+  data: FrameworkStatesView;
+  /** The title's id, where a link jumps to the card. */
+  titleId?: string;
+}) {
   return (
     <SectionCard
       title={data.title}
+      {...(titleId === undefined ? {} : { titleId })}
       mark={data.mark}
       description={data.caption}
       className="census-framework-states"
@@ -197,14 +210,18 @@ export function FrameworkStatesCard({ data }: { data: FrameworkStatesView }) {
 /** The framework cards two to a row from 1280 px, like the cards above them; an odd last one alone. */
 export function FrameworkStatesCards({
   cards,
+  titleId,
 }: {
   cards: readonly FrameworkStatesView[];
+  /** The first card's title id, where a link jumps to the cards. */
+  titleId?: string;
 }) {
   const pairs = cards.flatMap((card, i) => (i % 2 === 0 ? [cards.slice(i, i + 2)] : []));
-  return pairs.map(([start, end]) => (
+  const first = titleId === undefined ? {} : { titleId };
+  return pairs.map(([start, end], i) => (
     <Pair key={start?.framework}>
       <Pair.Start when={start}>
-        {(card) => <FrameworkStatesCard data={card} />}
+        {(card) => <FrameworkStatesCard data={card} {...(i === 0 ? first : {})} />}
       </Pair.Start>
       <Pair.End when={end}>{(card) => <FrameworkStatesCard data={card} />}</Pair.End>
     </Pair>
