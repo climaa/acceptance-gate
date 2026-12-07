@@ -23,7 +23,7 @@ export function inCensus(view: HomeView, pathname: string) {
         <FilteredFrame
           view={view}
           version={STORY_VERSION}
-          versionHref={changelogHref(STORY_VERSION)}
+          versionHref={changelogHref(STORY_VERSION, view.githubHref)}
         >
           <Story />
         </FilteredFrame>

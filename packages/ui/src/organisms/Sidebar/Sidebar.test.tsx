@@ -29,7 +29,7 @@ const PROPS: SidebarProps = {
 
 const VERSION = {
   version: '1.0.0',
-  versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
+  versionHref: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
 } satisfies Partial<SidebarProps>;
 
 const sidebarWith = (props: Partial<SidebarProps> = {}) => (

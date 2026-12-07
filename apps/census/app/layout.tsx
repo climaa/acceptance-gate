@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FilteredFrame
           view={view}
           version={CENSUS_VERSION}
-          versionHref={changelogHref(CENSUS_VERSION)}
+          versionHref={changelogHref(CENSUS_VERSION, view.githubHref)}
         >
           {children}
         </FilteredFrame>

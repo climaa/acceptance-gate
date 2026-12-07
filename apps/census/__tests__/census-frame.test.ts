@@ -37,7 +37,7 @@ const hrefsOf = (html: string, label: string) => {
 // and its props type requires the `children` lint wants kept out of props.
 const RELEASE = {
   version: '1.0.0',
-  versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
+  versionHref: 'https://blog.carloslima.dev/changelog?utm_source=census#v1.0.0',
 };
 const frame = (view = measured, filter?: HomeFilter) =>
   renderToStaticMarkup(

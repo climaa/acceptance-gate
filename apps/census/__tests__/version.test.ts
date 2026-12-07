@@ -12,15 +12,26 @@ describe('census’s release', () => {
     expect(version).toBe(manifest.version);
   });
 
-  it('leads to its own article on the changelog, tagged once as having left census', () => {
+  it('leads, on this repository’s console, to its article on the blog’s changelog, tagged once', () => {
     // Arrange
-    const version = '1.13.1';
+    const repoHref = 'https://github.com/climaa/acceptance-gate';
 
     // Act
-    const href = changelogHref(version);
+    const href = changelogHref('1.13.1', repoHref);
 
     // Assert
-    expect(href).toBe('https://carloslima.dev/changelog?utm_source=census#v1.13.1');
+    expect(href).toBe('https://blog.carloslima.dev/changelog?utm_source=census#v1.13.1');
     expect(href.match(/utm_source=/g)).toHaveLength(1);
+  });
+
+  it('leads, on another repository’s console, to that repository’s releases, untagged', () => {
+    // Arrange
+    const repoHref = 'https://github.com/climaa/portafolio';
+
+    // Act
+    const href = changelogHref('1.13.1', repoHref);
+
+    // Assert
+    expect(href).toBe('https://github.com/climaa/portafolio/releases');
   });
 });
