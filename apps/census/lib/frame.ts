@@ -7,7 +7,7 @@
  * address no page answers lights nothing and offers no filter.
  */
 import { categoryHref, filterAt, filterHref, type HomeFilter } from './filter.ts';
-import type { BandFilters, HomeView, ShellDimension, ShellWorkspace } from './home.ts';
+import type { BandFilters, ShellDimension, ShellView, ShellWorkspace } from './home.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 import { sectionLinks } from './workspace-sections.ts';
 
@@ -55,12 +55,16 @@ function filterCrumbs({ dimension, category }: HomeFilter): Crumb[] {
 }
 
 /** What the frame draws of the repository, or of the filter's category on its pages. */
-function partOf(view: HomeView, { category }: HomeFilter) {
+function partOf(view: ShellView, { category }: HomeFilter) {
   if (view.state === 'empty') return { ...view, filters: null };
   return category === null ? view : view.byCategory[category];
 }
 
-export function frameAt(view: HomeView, filter: HomeFilter, pathname: string): FrameView {
+export function frameAt(
+  view: ShellView,
+  filter: HomeFilter,
+  pathname: string,
+): FrameView {
   const root: Crumb[] = [
     { label: view.repoName, href: view.githubHref },
     { label: 'census', href: '/' },

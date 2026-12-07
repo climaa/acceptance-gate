@@ -108,6 +108,22 @@ export type HomeView =
       search: SearchIndex;
     });
 
+/**
+ * The view the frame's client components are given: the home's view without its
+ * overview, which only the home page draws, on the server. Every page's HTML
+ * carries what crosses to the browser, so the overview stays behind.
+ */
+export type ShellView =
+  | Extract<HomeView, { state: 'empty' }>
+  | Omit<Extract<HomeView, { state: 'measured' }>, 'overview'>;
+
+/** `view` as the frame's client components take it. */
+export function shellViewOf(view: HomeView): ShellView {
+  if (view.state === 'empty') return view;
+  const { overview: _drawnByTheHome, ...shell } = view;
+  return shell;
+}
+
 /** `climaa/acceptance-gate` → `acceptance-gate`. */
 const nameOf = (repo: string) => String(repo.split('/').at(-1));
 

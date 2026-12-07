@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { filterAt, NO_FILTER } from '@/lib/filter.ts';
-import type { HomeView } from '@/lib/home.ts';
+import type { ShellView } from '@/lib/home.ts';
 import type { VersionLink } from '@/lib/version.ts';
 import { CensusFrame } from './CensusFrame';
 
@@ -20,7 +20,7 @@ export function FilteredFrame({
   release,
   children,
 }: {
-  view: HomeView;
+  view: ShellView;
   release: VersionLink;
   children: ReactNode;
 }) {

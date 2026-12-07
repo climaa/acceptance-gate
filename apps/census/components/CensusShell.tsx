@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { SearchPalette, Sidebar, TopBar, type SearchEntry } from '@gate/ui';
 import type { HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
-import type { HomeView } from '@/lib/home.ts';
+import type { ShellView } from '@/lib/home.ts';
 import type { SearchIndex } from '@/lib/search.ts';
 import type { VersionLink } from '@/lib/version.ts';
 
@@ -24,7 +24,7 @@ const isDrawerWidth = () => window.matchMedia(DRAWER_QUERY).matches;
 const noSubscription = () => () => {};
 
 export interface CensusShellProps {
-  view: HomeView;
+  view: ShellView;
   filter: HomeFilter;
   /**
    * Census's release, shown at the sidebar's foot, and where its notes are for
