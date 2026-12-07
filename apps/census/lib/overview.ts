@@ -29,6 +29,7 @@ import {
 } from './measurement.ts';
 import { summaryOf, type Summary } from './summary.ts';
 import { workspaceHref } from './workspace-address.ts';
+import { WORKSPACE_SECTION } from './workspace-sections.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import {
   DIMENSION_LABEL,
@@ -380,7 +381,7 @@ function storiesOf(m: Measurement): Overview['stories'] {
         total: c.total,
         missing: missing(c.ws.name),
         href: workspaceHref(m, c.ws),
-        missingHref: `${workspaceHref(m, c.ws)}#census-gaps-title`,
+        missingHref: `${workspaceHref(m, c.ws)}#${WORKSPACE_SECTION.gaps.id}`,
       })),
   };
 }

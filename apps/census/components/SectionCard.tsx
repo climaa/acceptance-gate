@@ -5,6 +5,8 @@ import { type Framework, FrameworkMark, Text } from '@gate/ui';
 
 export interface SectionCardProps {
   title: string;
+  /** The title's id, for a link to jump to it: focusable, so the jump lands on it. */
+  titleId?: string;
   description?: ReactNode;
   /** Beside the heading, on its right: a range control. */
   aside?: ReactNode;
@@ -17,6 +19,7 @@ export interface SectionCardProps {
 /** One card of the home: a mono caps heading, its line, then the figure. */
 export function SectionCard({
   title,
+  titleId,
   description,
   aside,
   mark,
@@ -27,7 +30,12 @@ export function SectionCard({
     <section className={clsx('census-card', className)}>
       <div className="census-card__head">
         <header className="census-card__heading">
-          <Text as="h2" variant="label" className="census-card__title">
+          <Text
+            as="h2"
+            variant="label"
+            className="census-card__title"
+            {...(titleId === undefined ? {} : { id: titleId, tabIndex: -1 })}
+          >
             {title}
           </Text>
           {description !== undefined && (

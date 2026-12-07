@@ -12,6 +12,7 @@ import {
   type InventoryRow,
   type WorkspaceView,
 } from '@/lib/workspace.ts';
+import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { FIGURE, MARK, OPEN } from './columns';
 
 type Of<K extends keyof WorkspaceView> = { data: NonNullable<WorkspaceView[K]> };
@@ -59,9 +60,9 @@ function Head({
 }) {
   return (
     <div className="census-section__head">
-      <h2 id={id} className="census-section__title">
+      <Text variant="heading-2" id={id} tabIndex={-1} className="census-section__title">
         {title} {badges}
-      </h2>
+      </Text>
       {filter}
     </div>
   );
@@ -122,9 +123,9 @@ export function Inventory({ data }: Of<'inventory'>) {
     setExpanded(false);
   };
   return (
-    <section className="census-section" aria-labelledby="census-inventory-title">
+    <section className="census-section" aria-labelledby={WORKSPACE_SECTION.screens.id}>
       <Head
-        id="census-inventory-title"
+        id={WORKSPACE_SECTION.screens.id}
         title={data.heading}
         badges={
           <>
@@ -202,9 +203,9 @@ export function Boards({ data }: Of<'boards'>) {
     state === INCOMPLETE ? data.rows.filter((row) => !row.complete) : data.rows;
   const tiered = data.rows.every((row) => row.screens === null);
   return (
-    <section className="census-section" aria-labelledby="census-boards-title">
+    <section className="census-section" aria-labelledby={WORKSPACE_SECTION.boards.id}>
       <Head
-        id="census-boards-title"
+        id={WORKSPACE_SECTION.boards.id}
         title="Boards"
         badges={
           <>
@@ -284,10 +285,10 @@ export function TileDistances({ data }: Of<'tileDistances'>) {
   return (
     <section
       className="census-section census-section--spaced"
-      aria-labelledby="census-tiles-title"
+      aria-labelledby={WORKSPACE_SECTION.tiles.id}
     >
       <Head
-        id="census-tiles-title"
+        id={WORKSPACE_SECTION.tiles.id}
         title="Tiles"
         badges={
           <>

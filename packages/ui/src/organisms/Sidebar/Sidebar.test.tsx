@@ -371,4 +371,85 @@ describe('Sidebar', () => {
     // Assert
     expect(foot).toBeNull();
   });
+  describe('the current workspace’s sections', () => {
+    const SECTIONS = [
+      { label: 'overview', href: '#census-overview' },
+      { label: 'gaps', href: '#census-gaps-title' },
+    ];
+    const blogWith = (current: boolean): SidebarProps['workspaces'] =>
+      PROPS.workspaces.map((ws) =>
+        ws.name === '@gate/blog' ? { ...ws, current, sections: SECTIONS } : ws,
+      );
+    const toggle = () => screen.getByRole('button', { name: 'Sections of @gate/blog' });
+
+    it('lists them open under the current row, beside a chevron that says so', () => {
+      // Arrange
+      render(sidebarWith({ workspaces: blogWith(true) }));
+
+      // Act
+      const list = document.getElementById(toggle().getAttribute('aria-controls') ?? '');
+      const links = within(list as HTMLElement).getAllByRole('link');
+
+      // Assert
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+        ['#overview', '#census-overview'],
+        ['#gaps', '#census-gaps-title'],
+      ]);
+    });
+
+    it('folds them from the chevron', () => {
+      // Arrange
+      render(sidebarWith({ workspaces: blogWith(true) }));
+
+      // Act
+      fireEvent.click(toggle());
+
+      // Assert
+      const list = document.getElementById(toggle().getAttribute('aria-controls') ?? '');
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(list?.hidden).toBe(true);
+    });
+
+    it('draws no chevron on a row that is not current', () => {
+      // Arrange
+      render(sidebarWith({ workspaces: blogWith(false) }));
+
+      // Act
+      const chevron = screen.queryByRole('button', { name: 'Sections of @gate/blog' });
+
+      // Assert
+      expect(chevron).toBeNull();
+      expect(screen.queryByRole('link', { name: 'gaps' })).toBeNull();
+    });
+
+    it('leaves the desktop column open when a section is followed', () => {
+      // Arrange
+      const onCollapsedChange = vi.fn();
+      render(sidebarWith({ workspaces: blogWith(true), onCollapsedChange }));
+
+      // Act
+      fireEvent.click(screen.getByRole('link', { name: 'gaps' }));
+
+      // Assert
+      expect(onCollapsedChange).not.toHaveBeenCalled();
+    });
+
+    it('closes the drawer on a section, and leaves focus with the jump, not the trigger', () => {
+      // Arrange
+      const onCollapsedChange = vi.fn();
+      const props = { workspaces: blogWith(true), onCollapsedChange };
+      const view = render(sidebarWith({ collapsed: true, ...props }));
+      opener().focus();
+      view.rerender(sidebarWith({ collapsed: false, ...props }));
+
+      // Act
+      fireEvent.click(screen.getByRole('link', { name: 'gaps' }));
+      view.rerender(sidebarWith({ collapsed: true, ...props }));
+
+      // Assert
+      expect(onCollapsedChange).toHaveBeenCalledWith(true);
+      expect(document.activeElement).not.toBe(opener());
+    });
+  });
 });

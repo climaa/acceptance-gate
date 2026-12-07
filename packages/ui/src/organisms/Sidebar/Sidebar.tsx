@@ -8,9 +8,11 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
 } from 'react';
 
 import { IconButton, Link } from '../../atoms';
+import { ChevronGlyph } from '../../atoms/IconButton/ChevronGlyph';
 import { groupWorkspaces } from './groups';
 
 /** Census's dimensions, plus the overview of all four. Picks the row's icon. */
@@ -39,6 +41,19 @@ export interface SidebarWorkspace {
   category: SidebarCategory;
   status: SidebarWorkspaceStatus;
   current?: boolean;
+  /**
+   * The current page's sections, listed under the current row, which a chevron
+   * folds. Read only on the row with `current`.
+   */
+  sections?: readonly SidebarSection[];
+}
+
+/** One section of the page a workspace row opens: a jump within that page. */
+export interface SidebarSection {
+  /** A short lower-case name, drawn after a `#` as an anchor is. */
+  label: string;
+  /** The section's fragment, `#…`. */
+  href: string;
 }
 
 export interface SidebarProps {
@@ -184,6 +199,14 @@ export function Sidebar({
   const root = useRef<HTMLElement>(null);
   const opener = useDrawerFocus(root, collapsed);
 
+  // A section link jumps within the page: in the drawer it closes it, and the
+  // jump, not the menu button, keeps focus.
+  const closeDrawer = () => {
+    if (!opener.current) return;
+    opener.current = null;
+    onCollapsedChange(true);
+  };
+
   const onKeyDown = (event: ReactKeyboardEvent) => {
     if (event.key === 'Escape' && !collapsed && opener.current) onCollapsedChange(true);
   };
@@ -225,7 +248,9 @@ export function Sidebar({
             </ul>
           </section>
 
-          {!collapsed && workspaces.length > 0 && <Workspaces workspaces={workspaces} />}
+          {!collapsed && workspaces.length > 0 && (
+            <Workspaces workspaces={workspaces} onSection={closeDrawer} />
+          )}
         </div>
 
         {!collapsed && version !== undefined && (
@@ -350,7 +375,13 @@ function DimensionRow({ dimension }: { dimension: SidebarDimension }) {
   );
 }
 
-function Workspaces({ workspaces }: { workspaces: readonly SidebarWorkspace[] }) {
+function Workspaces({
+  workspaces,
+  onSection,
+}: {
+  workspaces: readonly SidebarWorkspace[];
+  onSection: () => void;
+}) {
   return (
     <section className="ds-sidebar__section">
       <h2 className="ds-sidebar__heading">Workspaces</h2>
@@ -359,27 +390,100 @@ function Workspaces({ workspaces }: { workspaces: readonly SidebarWorkspace[] })
           <h3 className="ds-sidebar__category">{group.category}</h3>
           <ul className="ds-sidebar__list">
             {group.workspaces.map((workspace) => (
-              <li key={workspace.href}>
-                <a
-                  href={workspace.href}
-                  className="ds-sidebar__row ds-sidebar__workspace"
-                  aria-current={workspace.current ? 'page' : undefined}
-                >
-                  <span
-                    className="ds-sidebar__dot"
-                    data-status={workspace.status}
-                    aria-hidden="true"
-                  />
-                  <span className="ds-sidebar__label">{workspace.name}</span>
-                  <span className="ds-visually-hidden">
-                    , {STATUS_TEXT[workspace.status]}
-                  </span>
-                </a>
-              </li>
+              <WorkspaceRow
+                key={workspace.href}
+                workspace={workspace}
+                onSection={onSection}
+              />
             ))}
           </ul>
         </div>
       ))}
     </section>
+  );
+}
+
+function WorkspaceLink({ workspace }: { workspace: SidebarWorkspace }) {
+  return (
+    <a
+      href={workspace.href}
+      className="ds-sidebar__row ds-sidebar__workspace"
+      aria-current={workspace.current ? 'page' : undefined}
+    >
+      <span
+        className="ds-sidebar__dot"
+        data-status={workspace.status}
+        aria-hidden="true"
+      />
+      <span className="ds-sidebar__label">{workspace.name}</span>
+      <span className="ds-visually-hidden">, {STATUS_TEXT[workspace.status]}</span>
+    </a>
+  );
+}
+
+/**
+ * A workspace's row. The current one, given sections, adds a chevron that folds
+ * the list of them beneath it; it starts open, since the reader is on that page.
+ */
+function WorkspaceRow({
+  workspace,
+  onSection,
+}: {
+  workspace: SidebarWorkspace;
+  onSection: () => void;
+}) {
+  const sections = workspace.current ? (workspace.sections ?? []) : [];
+  if (sections.length === 0) {
+    return (
+      <li>
+        <WorkspaceLink workspace={workspace} />
+      </li>
+    );
+  }
+  return <SectionedRow workspace={workspace} sections={sections} onSection={onSection} />;
+}
+
+function SectionedRow({
+  workspace,
+  sections,
+  onSection,
+}: {
+  workspace: SidebarWorkspace;
+  sections: readonly SidebarSection[];
+  onSection: () => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const listId = useId();
+  return (
+    <li>
+      <div className="ds-sidebar__current">
+        <WorkspaceLink workspace={workspace} />
+        <IconButton
+          variant="ghost"
+          size="sm"
+          label={`Sections of ${workspace.name}`}
+          className="ds-sidebar__toggle"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((was) => !was)}
+        >
+          <ChevronGlyph up={open} />
+        </IconButton>
+      </div>
+      <ul id={listId} className="ds-sidebar__sections" hidden={!open}>
+        {sections.map((section) => (
+          <li key={section.href}>
+            <a
+              href={section.href}
+              className="ds-sidebar__section-link"
+              onClick={onSection}
+            >
+              <span aria-hidden="true">#</span>
+              {section.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </li>
   );
 }

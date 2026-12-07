@@ -260,6 +260,54 @@
   background: var(--color-danger-text);
 }
 
+/* The current row with sections: its link, then the chevron that folds them. The
+   link's highlight stops before the chevron, as the board draws it. */
+.ds-sidebar__current {
+  display: flex;
+  align-items: center;
+}
+
+.ds-sidebar__current .ds-sidebar__row {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.ds-sidebar__toggle {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* The sections hang from a hairline under the row's dot. */
+.ds-sidebar__sections {
+  margin: 0;
+  margin-inline-start: calc(var(--space-3) - 1px);
+  padding: 0;
+  border-inline-start: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.ds-sidebar__section-link {
+  display: flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding-inline: var(--space-3) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-tight);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ds-sidebar__section-link:hover {
+  color: var(--color-text);
+}
+
+.ds-sidebar__section-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
 /* The scrim is the nav's sibling, so it carries its own colour. */
 .ds-sidebar__scrim {
   --ds-sidebar-scrim: var(--color-text);

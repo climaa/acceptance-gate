@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { type ReactNode, useId } from 'react';
 
 import { Badge } from '../../atoms/Badge/Badge';
+import { ChevronGlyph } from '../../atoms/IconButton/ChevronGlyph';
 import { IconButton } from '../../atoms/IconButton/IconButton';
 import { type CoverageDimension, dimensionHue } from '../CoverageList/CoverageList';
 
@@ -23,21 +24,6 @@ export interface HighlightsProps {
   /** The title's level in the page's outline: structure, not size, as PostCard's. */
   headingLevel?: 'h2' | 'h3';
   className?: string;
-}
-
-function ChevronGlyph({ up }: { up: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={up ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'} />
-    </svg>
-  );
 }
 
 /**
