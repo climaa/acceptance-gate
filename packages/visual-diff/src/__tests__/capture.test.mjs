@@ -1059,6 +1059,17 @@ describe('traceNodes', () => {
     expect(traced).toHaveLength(250);
   });
 
+  // The 2026-12-07 set: census's workspace screen walked 857 elements, at up to 40 ms
+  // a node under a four-worker capture, and a 20 s ceiling cut it near the 500th.
+  it("traces the whole walk of census's largest screen at the cost it measured", async () => {
+    const nodeIds = Array.from({ length: 857 }, (_, at) => at + 1);
+    const cdp = fakeCdp(nodeIds);
+
+    const traced = await traceNodes(cdp, LEDGER.trace, ticking(40));
+
+    expect(traced).toHaveLength(857);
+  });
+
   it('still stops a runaway trace at the ceiling', async () => {
     const nodeIds = Array.from({ length: 250 }, (_, at) => at + 1);
     const cdp = fakeCdp(nodeIds);
