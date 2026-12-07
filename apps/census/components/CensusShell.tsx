@@ -25,6 +25,10 @@ const noSubscription = () => () => {};
 export interface CensusShellProps {
   view: HomeView;
   filter: HomeFilter;
+  /** Census's release, shown at the sidebar's foot (`lib/version.ts`). */
+  version: string;
+  /** Its entry in the changelog. */
+  versionHref: string;
   children: ReactNode;
 }
 
@@ -47,7 +51,13 @@ function follow(href: string | undefined) {
  * server renders the desktop column; until hydration `globals.css` keeps the
  * drawer shut below 768px (`[data-ready]`), and after it the media query picks.
  */
-export function CensusShell({ view, filter, children }: CensusShellProps) {
+export function CensusShell({
+  view,
+  filter,
+  version,
+  versionHref,
+  children,
+}: CensusShellProps) {
   const { githubHref, repoName } = view;
   const search = view.state === 'measured' ? view.search : NO_SEARCH;
   const frame = frameAt(view, filter, usePathname());
@@ -92,6 +102,8 @@ export function CensusShell({ view, filter, children }: CensusShellProps) {
         workspaces={frame.workspaces}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        version={version}
+        versionHref={versionHref}
       />
       <div className="census-shell__column">
         <TopBar

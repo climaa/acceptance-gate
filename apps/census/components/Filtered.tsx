@@ -16,13 +16,22 @@ import { CensusFrame } from './CensusFrame';
  */
 export function FilteredFrame({
   view,
+  version,
+  versionHref,
   children,
 }: {
   view: HomeView;
+  version: string;
+  versionHref: string;
   children: ReactNode;
 }) {
   return (
-    <CensusFrame view={view} filter={filterAt(usePathname()) ?? NO_FILTER}>
+    <CensusFrame
+      view={view}
+      filter={filterAt(usePathname()) ?? NO_FILTER}
+      version={version}
+      versionHref={versionHref}
+    >
       {children}
     </CensusFrame>
   );

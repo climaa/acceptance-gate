@@ -27,6 +27,9 @@ const meta = {
     title: 'pyramid',
     collapsed: false,
     onCollapsedChange: () => {},
+    // Pinned, so a release never moves a baseline.
+    version: '1.0.0',
+    versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
     dimensions: [
       { id: 'overview', label: 'Overview', href: '/', count: 23, current: true },
       { id: 'code', label: 'Unit', href: '/?dimension=code', count: 9 },

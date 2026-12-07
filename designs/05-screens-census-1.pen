@@ -7221,6 +7221,70 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "OENJE",
+                              "x": 0,
+                              "y": 750,
+                              "name": "version foot",
+                              "width": 200,
+                              "height": 50,
+                              "fill": "$bg-subtle",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "zgHx3",
+                                  "name": "foot rule",
+                                  "fill": "$border",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "u7KoV",
+                                  "name": "foot inset",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    12,
+                                    20
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "kZshV",
+                                      "name": "version link",
+                                      "height": 24,
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "QhWoT",
+                                          "name": "version",
+                                          "fill": "$text-muted",
+                                          "content": "v1.0.0",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "n8U6p5",
+                                          "name": "icon arrow-up-right",
+                                          "width": 12,
+                                          "height": 12,
+                                          "icon": "arrow-up-right",
+                                          "library": "lucide",
+                                          "fill": "$text-muted"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }

@@ -42,7 +42,14 @@ const pressed = (html: string) =>
 // it keeps no state of its own, and its props type requires `children`.
 const frameAt = (pathname: string) => {
   address.pathname = pathname;
-  return renderToStaticMarkup(FilteredFrame({ view: measured, children: PAGE }));
+  return renderToStaticMarkup(
+    FilteredFrame({
+      view: measured,
+      version: '1.0.0',
+      versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
+      children: PAGE,
+    }),
+  );
 };
 
 describe('the frame at the reader’s address', () => {

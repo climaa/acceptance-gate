@@ -27,6 +27,11 @@ const PROPS: SidebarProps = {
   onCollapsedChange: () => {},
 };
 
+const VERSION = {
+  version: '1.0.0',
+  versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
+} satisfies Partial<SidebarProps>;
+
 const sidebarWith = (props: Partial<SidebarProps> = {}) => (
   <>
     <button type="button">Open navigation</button>
@@ -257,7 +262,7 @@ describe('Sidebar', () => {
     'renders with zero axe violations (collapsed: %s)',
     async (collapsed) => {
       // Arrange
-      const { container } = render(sidebarWith({ collapsed }));
+      const { container } = render(sidebarWith({ collapsed, ...VERSION }));
 
       // Act
       const results = await axe.run(container, {
@@ -298,5 +303,50 @@ describe('Sidebar', () => {
     expect(
       within(nav).getByRole('link', { name: /acceptance-gate.*pyramid/ }),
     ).toBeTruthy();
+  });
+
+  it('links the version at its foot to its release notes, the visible text first', () => {
+    // Arrange
+    render(sidebarWith(VERSION));
+
+    // Act
+    const link = screen.getByRole('link', { name: 'v1.0.0, release notes' });
+
+    // Assert
+    expect(link.getAttribute('href')).toBe(VERSION.versionHref);
+    expect(link.getAttribute('target')).toBeNull();
+  });
+
+  it('shows the version as plain text when it leads nowhere', () => {
+    // Arrange
+    render(sidebarWith({ version: '1.0.0' }));
+
+    // Act
+    const text = screen.getByText('v1.0.0');
+
+    // Assert
+    expect(text.closest('a')).toBeNull();
+  });
+
+  it('drops the version from the collapsed rail, where it would be a hidden tab stop', () => {
+    // Arrange
+    render(sidebarWith({ ...VERSION, collapsed: true }));
+
+    // Act
+    const version = screen.queryByText('v1.0.0');
+
+    // Assert
+    expect(version).toBeNull();
+  });
+
+  it('draws no foot without a version', () => {
+    // Arrange
+    const { container } = render(sidebarWith());
+
+    // Act
+    const foot = container.querySelector('.ds-sidebar__foot');
+
+    // Assert
+    expect(foot).toBeNull();
   });
 });

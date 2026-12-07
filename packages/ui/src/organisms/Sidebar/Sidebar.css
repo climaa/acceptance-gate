@@ -85,6 +85,35 @@
   padding-bottom: var(--space-5);
 }
 
+/* The release, under a rule at the column's foot. Sticky, because a host may let
+   the column run the page's full height (census does): the foot then stays at
+   the bottom of the window rather than the bottom of the document. In the drawer
+   the column is one viewport tall and the body's flex already holds it there; the
+   home indicator of a phone takes the bottom padding when it needs more. The
+   text starts 20px in, on the brand's and the rows' left edge. */
+.ds-sidebar__foot {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-3) var(--space-5);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+/* Mono marks it as an identifier, as on SiteFooter. 24px tall, the smallest
+   target WCAG 2.2 allows, though its text is 12. */
+.ds-sidebar__version {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
 .ds-sidebar__section {
   padding-top: var(--space-3);
 }

@@ -44,6 +44,9 @@ const nextConfig = {
   // `CENSUS_DATA_DIR=<dir>` serves another checkout's measurement on another
   // port (`lib/committed.ts`). Unset, as on every build, it is Next's default.
   distDir: process.env.CENSUS_DIST_DIR || '.next',
+  // The dev server's badge sits bottom-left by default, on top of the version at
+  // the sidebar's foot. `next dev` only; a build draws no badge.
+  devIndicators: { position: 'bottom-right' },
   // Next 16 blocks dev resources (chunks, HMR) requested from any host but
   // localhost, so a console opened from another machine on the network renders
   // its HTML and never hydrates. `CENSUS_DEV_ORIGINS` is a comma-separated list

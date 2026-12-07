@@ -35,10 +35,27 @@ const hrefsOf = (html: string, label: string) => {
 
 // Called rather than handed to `createElement`: it keeps no state of its own,
 // and its props type requires the `children` lint wants kept out of props.
+const RELEASE = {
+  version: '1.0.0',
+  versionHref: 'https://carloslima.dev/changelog?utm_source=census#v1.0.0',
+};
 const frame = (view = measured, filter?: HomeFilter) =>
-  renderToStaticMarkup(CensusFrame({ view, ...(filter && { filter }), children: PAGE }));
+  renderToStaticMarkup(
+    CensusFrame({ view, ...(filter && { filter }), ...RELEASE, children: PAGE }),
+  );
 
 describe('the frame around a page', () => {
+  it('names its release at the sidebar’s foot, linked to the changelog', () => {
+    // Arrange · Act
+    const html = frame();
+
+    // Assert
+    const nav = html.indexOf('aria-label="Sidebar"');
+    const link = html.indexOf(`href="${RELEASE.versionHref}"`);
+    expect(link).toBeGreaterThan(nav);
+    expect(html).toContain('v1.0.0');
+  });
+
   it('draws the band inside the shell, between the top bar and the page', () => {
     // Arrange · Act
     const html = frame();
