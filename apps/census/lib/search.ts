@@ -6,7 +6,7 @@
 import type { SearchEntry } from '@gate/ui';
 
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
-import { gapAnchor } from './filter.ts';
+import { dimensionHref, gapAnchor } from './filter.ts';
 import { blobHref } from './links.ts';
 import type { Measurement, Workspace } from './measurement.ts';
 import { workspaceHref } from './workspace-address.ts';
@@ -67,13 +67,14 @@ function componentEntries(m: Measurement): Indexed[] {
   );
 }
 
+/** A gap leads to its row on its dimension's page: the home lists none. */
 function gapEntries(m: Measurement): Indexed[] {
   return m.gaps.map((gap) => ({
     id: `gap:${gap.id}`,
     kind: 'gap',
     title: gap.title,
     meta: gap.kind,
-    href: `#${encodeURIComponent(gapAnchor(gap.id))}`,
+    href: `${dimensionHref(gap.dimension)}#${encodeURIComponent(gapAnchor(gap.id))}`,
   }));
 }
 
