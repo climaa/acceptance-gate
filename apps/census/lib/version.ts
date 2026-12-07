@@ -1,7 +1,7 @@
 import { tagOutbound } from '@gate/links';
 
 import manifest from '../package.json';
-import { githubOf, REPOSITORY } from './home.ts';
+import { githubOf, REPOSITORY } from './repository.ts';
 
 /**
  * The release this build was cut from: census's own manifest version, which
@@ -19,7 +19,7 @@ export const CENSUS_VERSION: string = manifest.version;
 const CHANGELOG = 'https://blog.carloslima.dev/changelog';
 
 /** What the sidebar's foot shows, where it leads, and what a screen reader hears it lead to. */
-export interface Release {
+export interface VersionLink {
   version: string;
   href: string;
   /** Read after the version, in the link's name: what the link opens. */
@@ -36,7 +36,10 @@ export interface Release {
  *
  * `repoHref` is the served repository's GitHub address, as the view names it.
  */
-export function releaseOf(repoHref: string, version: string = CENSUS_VERSION): Release {
+export function releaseOf(
+  repoHref: string,
+  version: string = CENSUS_VERSION,
+): VersionLink {
   return repoHref === githubOf(REPOSITORY)
     ? {
         version,

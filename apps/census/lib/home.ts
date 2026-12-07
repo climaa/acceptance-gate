@@ -20,8 +20,7 @@ import { searchIndex, type SearchIndex } from './search.ts';
 import { ageInDays, isStale } from './stale.ts';
 import { workspaceHref } from './workspace-address.ts';
 
-/** The repository census measures, for the GitHub link before any measurement. */
-export const REPOSITORY = 'climaa/acceptance-gate';
+import { githubOf, REPOSITORY } from './repository.ts';
 
 const DIMENSION_LABEL: Record<Dimension, string> = {
   code: 'Code',
@@ -105,8 +104,6 @@ export type HomeView =
       search: SearchIndex;
     });
 
-/** A repository's address on GitHub, from its `owner/name`. */
-export const githubOf = (repo: string) => `https://github.com/${repo}`;
 /** `climaa/acceptance-gate` → `acceptance-gate`. */
 const nameOf = (repo: string) => String(repo.split('/').at(-1));
 

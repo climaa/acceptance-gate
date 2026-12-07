@@ -8,7 +8,7 @@ import type { HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
 import type { HomeView } from '@/lib/home.ts';
 import type { SearchIndex } from '@/lib/search.ts';
-import type { Release } from '@/lib/version.ts';
+import type { VersionLink } from '@/lib/version.ts';
 
 /** Sidebar's breakpoint: below it the sidebar is a drawer, closed until asked. */
 const DRAWER_QUERY = '(width < 768px)';
@@ -30,7 +30,7 @@ export interface CensusShellProps {
    * Census's release, shown at the sidebar's foot, and where its notes are for
    * the served repository (`lib/version.ts`).
    */
-  release: Release;
+  release: VersionLink;
   children: ReactNode;
 }
 

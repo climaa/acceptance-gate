@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { filterAt, NO_FILTER } from '@/lib/filter.ts';
 import type { HomeView } from '@/lib/home.ts';
-import type { Release } from '@/lib/version.ts';
+import type { VersionLink } from '@/lib/version.ts';
 import { CensusFrame } from './CensusFrame';
 
 /**
@@ -21,7 +21,7 @@ export function FilteredFrame({
   children,
 }: {
   view: HomeView;
-  release: Release;
+  release: VersionLink;
   children: ReactNode;
 }) {
   return (
