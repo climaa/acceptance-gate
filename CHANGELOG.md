@@ -7,6 +7,68 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.14.0 — census measures how far each screenshot sits from its tile, and each app counts its own screen states
+
+_Released 2026-12-07._
+
+Forty-four PRs since [v1.13.1](https://github.com/climaa/acceptance-gate/releases/tag/v1.13.1) (#1034 → #1082), telling one story: **census now reads a repository one app at a time.** A screenshot is measured against the tile drawn for it, so a shot that shows the wrong screen no longer passes for a small diff. Screen states are read by each framework's own rules and counted on the page of the app that owns them. The Overview leads with its gaps, and a workspace's sidebar row lists its page's sections and names census's release. Beside the code, every blog and manual screen now has its tile.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                        | PRs                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| Tile distance: `@gate/visual-diff/tile` measures how far each variant's screenshot sits from its tile, 0 % when the two put ink in the same places and 100 % when they share none, and census records it per variant and says so on the Overview             | #1057, #1058                     |
+| Screen states per framework and per app: one collector each for the Next.js App and Pages Routers, Expo Router and a single-page app, each card with its `FrameworkMark`, counted on the app's own page and never summed on the home                         | #1068, #1069, #1070, #1071       |
+| The Overview leads with its gaps: Metrics counts them per dimension and each dimension's page lists them; coverage sits beside the gaps, without the mixed pyramid; Styling health sits beside Dead code; the Notes and caveats card is gone from every page | #1054, #1056, #1072–#1074, #1076 |
+| `Pair`, two components side by side from 1280 px, and `Card` as a `Surface` that takes a tone and a padding; census pairs its cards with them                                                                                                                | #1065, #1066, #1067              |
+| Census's sidebar: the toggle moves into the top bar, the foot names census's release and links to its changelog entry, and the current workspace's row lists its page's sections                                                                             | #1055, #1078, #1079              |
+
+### Gaps that were not gaps
+
+Census stopped asking for a story where none can be drawn: a component that draws no pixels, such as `SiteAnalytics` (#1043), the WebGL `Scene` (#1046) and the console's data readers (#1050). `FilteredFrame`, the frame at the reader's address, is covered, and the screen stories draw through it (#1045, #1047).
+
+### Design
+
+Every blog screen has its tile, on two blog screens boards: Changelog, Home, Index in its first and later pages, not-found, Post and Tag (#1036–#1041, #1053). `MermaidDiagram` has a story in both its states (#1044). The manual's Index, Start and Console screens are drawn on two manual screens boards (#1051, #1052). The visual-diff console's shot view is drawn as a modal over the set page and as an expanded page (#1048, #1049). A pasted tile lands only on the board it was drawn for (#1064).
+
+### Fixes and upkeep
+
+The browser revalidates a design board on every open, so a re-export is seen at once (#1042). The 2026-12-07 ledger warnings are cleared at their causes: census screens are traced whole and the closed mobile drawer is declared absent (#1075). The TopBar story no longer points `aria-controls` at a sidebar it does not render (#1077). A `--tracking-tight` design token replaces three hand-set `-0.02em` (#1035), and the About and Changelog titles are set through the `Text` atom (#1034). One `SectionHeading` draws every section title a jump lands on (#1081), the inventory test reads the heading the page draws (#1080), and the frame's client components no longer receive the overview (#1082).
+
+### Twelve manifests
+
+All twelve move from 1.13.1 to 1.14.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+46 baselines joined and none left, so 400 becomes 446; 44 were re-accepted. The corpus is 32,979,943 bytes against a budget of 36,000,000.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. These had moved:
+
+| Claim                             | Corrected to              |
+| --------------------------------- | ------------------------- |
+| The orchestrator's 93 / 1338      | **93 / 1348**             |
+| `packages/ui` 59 / 1021           | **62 / 1070**             |
+| `apps/blog` 31 / 646 (643 passed) | **31 / 651 (648 passed)** |
+| `packages/visual-diff` 11 / 519   | **12 / 536**              |
+| `apps/storybook` 15 / 439         | **16 / 467**              |
+| `apps/visual-diff-ui` 107 / 1632  | **107 / 1644**            |
+| `apps/census` 75 / 1154           | **84 / 1246**             |
+
+Unchanged and checked: `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 4 / 53, the console's `pixel` project 1 / 6, 94 scenarios (176 tests) and 2 local scenarios. The baseline count, 446, was already right: `index-integrity` holds it to the tree.
+
+### Known gaps
+
+**Census's search index loads with every page.** It is about 210 KB raw, most of what the frame sends, and is needed only when search opens.
+
+**The sidebar's drawer does not trap focus on a phone.** Tab leaves it for the top bar behind the scrim. This predates the cycle.
+
+**Four console tiles are still owed** (Issues #1060–#1063): the open comparison, the changed report's and the sample set's screenshots, and the dark `ThemeToggle` pressed. `x-census-pages` has not been redrawn for the new Overview.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.13.1...v1.14.0
+
 ## v1.13.1 — census audits a repository that is one package
 
 _Released 2026-12-05._
