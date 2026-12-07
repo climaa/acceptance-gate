@@ -25,8 +25,10 @@ Then('the coverage shows a value for each dimension', async ({ census }) => {
 });
 
 When('I open a workspace from the home', async ({ census, scenarioState }) => {
-  const link = census.firstGapWorkspace();
-  scenarioState.workspaceName = (await link.textContent())?.trim();
+  await census.showWorkspaces();
+  const link = census.firstWorkspace();
+  // The link's text ends in its status, read out after a comma: "@gate/ui, measured".
+  scenarioState.workspaceName = (await link.textContent())?.split(',')[0]?.trim();
   await link.click();
 });
 

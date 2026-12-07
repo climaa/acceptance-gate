@@ -51,10 +51,10 @@ describe('narrowOverview', () => {
 
     // Assert
     expect(keys).toEqual({
-      code: ['code'],
-      visual: ['visual', 'unstoried', 'loading'],
-      acceptance: ['acceptance'],
-      health: ['health', 'score'],
+      code: ['code', 'gaps-code'],
+      visual: ['visual', 'unstoried', 'loading', 'gaps-visual'],
+      acceptance: ['acceptance', 'gaps-acceptance'],
+      health: ['health', 'score', 'gaps-health'],
     });
   });
 

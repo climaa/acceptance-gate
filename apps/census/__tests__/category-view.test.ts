@@ -115,18 +115,25 @@ describe('categoryOverview', () => {
       ['health', '5 / 5'],
       ['unstoried', '20 / 34'],
       ['loading', '13 / 17'],
+      ['gaps-code', '4'],
+      ['gaps-visual', '45'],
+      ['gaps-acceptance', '2'],
+      ['gaps-health', '0'],
     ]);
     expect(new Set(metrics.map((m) => `${m.change} ${m.period}`))).toEqual(
       new Set(['— now']),
     );
   });
 
-  it('drops a metric that counts nothing in the category, and fallow’s score', () => {
+  it('drops a metric that counts nothing in the category, fallow’s score, and the gaps of a dimension it does not measure', () => {
     // Act
     const { metrics } = categoryOverview(measurement, 'scripts');
 
     // Assert
-    expect(metrics.map((m) => [m.key, m.value])).toEqual([['health', '1 / 2']]);
+    expect(metrics.map((m) => [m.key, m.value])).toEqual([
+      ['health', '1 / 2'],
+      ['gaps-health', '0'],
+    ]);
   });
 
   it('leaves out what the measurement holds for the repository alone', () => {

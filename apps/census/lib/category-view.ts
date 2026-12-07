@@ -157,17 +157,25 @@ function coverageOf(m: Measurement, map: FeatureMap): CoverageRowView[] {
 /** A count of nothing: `0 / 0` says no workspace of the category has the thing counted. */
 const OF_NOTHING = / \/ 0$/;
 
+/** A row that counts a dimension's gaps rather than measuring it. */
+const countsGaps = (row: MetricRow) => row.key.startsWith('gaps-');
+
 /**
  * The metric rows that are sums over workspaces, as of now: fallow's score is
- * the repository's, and no row has a change, since nothing here has a past.
+ * the repository's, and no row has a change, since nothing here has a past. A
+ * dimension's gap count stays only beside a figure of that dimension: one the
+ * category measures nothing of has no gaps to count, only nothing to show.
  */
 function metricsOf(rows: readonly MetricRow[], code: number | null): MetricRow[] {
-  return rows
+  const kept = rows
     .filter((row) => row.key !== 'score' && !OF_NOTHING.test(row.value))
     .flatMap((row) => {
       if (row.key !== 'code') return [row];
       return code === null ? [] : [{ ...row, value: String(code) }];
-    })
+    });
+  const measured = new Set(kept.filter((row) => !countsGaps(row)).map((row) => row.of));
+  return kept
+    .filter((row) => !countsGaps(row) || measured.has(row.of))
     .map((row) => ({ ...row, change: '—', period: 'now' }));
 }
 

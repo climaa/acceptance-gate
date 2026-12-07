@@ -46,20 +46,26 @@ function commitFixtures(from = FIXTURES): void {
 
 describe('loadHomeView', () => {
   it('is the empty view when the app directory has nothing committed', async () => {
+    // Arrange
     vi.setSystemTime(MEASURED_AT);
 
+    // Act
     const view = await loadHomeView();
 
+    // Assert
     expect(view.state).toBe('empty');
     expect(view.workspaces).toEqual([]);
   });
 
   it('reads the measurement committed in the app directory', async () => {
+    // Arrange
     commitFixtures();
     vi.setSystemTime(MEASURED_AT + DAY_MS);
 
+    // Act
     const view = await loadHomeView();
 
+    // Assert
     expect(view.state).toBe('measured');
     if (view.state !== 'measured') return;
     expect(view.meta.date).toBe('21 Nov 2026');
@@ -67,37 +73,50 @@ describe('loadHomeView', () => {
   });
 
   it('is fresh while the clock is within fourteen days of the measurement', async () => {
+    // Arrange
     commitFixtures();
     vi.setSystemTime(MEASURED_AT + 14 * DAY_MS);
 
+    // Act
     const view = await loadHomeView();
 
+    // Assert
     expect(view.state === 'measured' && view.meta.staleDays).toBeNull();
   });
 
   it('turns stale by the clock alone, with no new measurement', async () => {
+    // Arrange
     commitFixtures();
     vi.setSystemTime(MEASURED_AT + 20 * DAY_MS);
 
+    // Act
     const view = await loadHomeView();
 
+    // Assert
     expect(view.state === 'measured' && view.meta.staleDays).toBe(20);
   });
 
-  it('renders a level-1 audit: one workspace at the root, Code and Visual unmeasured', async () => {
+  it('renders a level-1 audit: one workspace at the root, its gaps counted and listed on their pages', async () => {
+    // Arrange
     commitFixtures(path.join(FIXTURES, 'level-1'));
     vi.setSystemTime(Date.parse('2026-12-05T09:00:00.000Z'));
     const view = await loadHomeView();
 
+    // Act
     const html = renderToStaticMarkup(createElement(HomeScreen, { view }));
 
-    expect(html).toContain('landing: / has no loading state');
+    // Assert
+    expect(html).toContain('gaps left to file');
+    expect(html).not.toContain('landing: / has no loading state');
+    expect(html).not.toContain('id="census-gaps-title"');
   });
 
   it('fails, naming the file, when what is committed does not validate', async () => {
+    // Arrange
     writeFileSync(path.join(dir, 'measurement.json'), '{');
     copyFileSync(path.join(FIXTURES, 'history.json'), path.join(dir, 'history.json'));
 
+    // Act & Assert
     await expect(loadHomeView()).rejects.toThrow(/measurement\.json: not JSON/);
   });
 });

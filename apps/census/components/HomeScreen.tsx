@@ -36,7 +36,7 @@ export { MEASURE_COMMAND };
 export interface HomeScreenProps {
   /** The repository's view, or a category's (`homeView` with one) on `/category/<category>`. */
   view: HomeView;
-  /** The category `view` is kept to, which the title and the gap list name; none by default. */
+  /** The category `view` is kept to, which the title and the gap list name; none by default, which lists no gaps. */
   category?: Category | null;
   /** The Summary opened at first, as `home--summary-open` draws it; collapsed by default. */
   summaryOpen?: boolean;
@@ -65,9 +65,11 @@ export function Empty() {
  * `/`: the title, then the measured home in the board's order: coverage beside
  * the gaps it leaves, the metrics table under both, the three linked on one
  * active dimension (`DimensionLink`), or the one thing
- * to do about nothing measured. `/category/<category>` is the same page built
- * from that category's workspaces, without the cards a category has nothing
- * for (`lib/category-view.ts`).
+ * to do about nothing measured. The home counts its gaps, one metrics row per
+ * dimension, and lists none: each dimension's page lists its own.
+ * `/category/<category>` is the same page built from that category's
+ * workspaces, without the cards a category has nothing for
+ * (`lib/category-view.ts`), and lists the category's gaps.
  */
 export function HomeScreen({
   view,
@@ -136,7 +138,7 @@ export function HomeScreen({
       {!hidden.has('codeCoverage') && (
         <CodeCoverageCard data={o.codeCoverage} category={category} />
       )}
-      <GapList gaps={o.gaps} filter={filter} />
+      {category !== null && <GapList gaps={o.gaps} filter={filter} />}
     </main>
   );
 }
