@@ -33,21 +33,25 @@ describe('workspaceSections', () => {
     );
   });
 
-  it('names the inventory by the page’s own heading', () => {
-    // Arrange
-    const ui = workspaceView(measurement, 'ui')!;
+  it.each([
+    ['ui', 'components', 'Components'],
+    ['blog', 'screens', 'Screens'],
+  ] as const)(
+    'names %s’s inventory %s, as its page’s heading reads %s',
+    (slug, key, heading) => {
+      // Arrange
+      const view = workspaceView(measurement, slug)!;
+      const html = renderToStaticMarkup(createElement(WorkspaceScreen, { view }));
 
-    // Act
-    const keys = workspaceSections(ui);
+      // Act
+      const keys = workspaceSections(view);
 
-    // Assert
-    expect(keys).toContain(
-      ui.inventory?.heading === 'Screens' ? 'screens' : 'components',
-    );
-    expect(keys).not.toContain(
-      ui.inventory?.heading === 'Screens' ? 'components' : 'screens',
-    );
-  });
+      // Assert
+      expect(html).toMatch(new RegExp(`id="census-inventory-title"[^>]*>${heading}\\b`));
+      expect(keys).toContain(key);
+      expect(keys).not.toContain(key === 'screens' ? 'components' : 'screens');
+    },
+  );
 });
 
 describe('frameAt on a workspace’s page', () => {
