@@ -12,8 +12,9 @@ import {
   type InventoryRow,
   type WorkspaceView,
 } from '@/lib/workspace.ts';
-import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
+import { type SectionKey, WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { FIGURE, MARK, OPEN } from './columns';
+import { SectionHeading } from './SectionHeading';
 
 type Of<K extends keyof WorkspaceView> = { data: NonNullable<WorkspaceView[K]> };
 
@@ -48,21 +49,21 @@ function Links({ name, links }: { name: string; links: InventoryRow['links'] }) 
 
 /** A section's heading row: the title and its badges, and the filter at the end. */
 function Head({
-  id,
+  section,
   title,
   badges,
   filter,
 }: {
-  id: string;
+  section: SectionKey;
   title: string;
   badges: ReactNode;
   filter: ReactNode;
 }) {
   return (
     <div className="census-section__head">
-      <Text variant="heading-2" id={id} tabIndex={-1} className="census-section__title">
+      <SectionHeading section={section}>
         {title} {badges}
-      </Text>
+      </SectionHeading>
       {filter}
     </div>
   );
@@ -118,14 +119,15 @@ export function Inventory({ data }: Of<'inventory'>) {
   const [filter, setFilter] = useState(ALL);
   const [expanded, setExpanded] = useState(false);
   const { rows, more } = foldInventory(data.rows, filter, data.noun, expanded);
+  const inventory: SectionKey = data.heading === 'Screens' ? 'screens' : 'components';
   const choose = (value: string) => {
     setFilter(value);
     setExpanded(false);
   };
   return (
-    <section className="census-section" aria-labelledby={WORKSPACE_SECTION.screens.id}>
+    <section className="census-section" aria-labelledby={WORKSPACE_SECTION[inventory].id}>
       <Head
-        id={WORKSPACE_SECTION.screens.id}
+        section={inventory}
         title={data.heading}
         badges={
           <>
@@ -205,7 +207,7 @@ export function Boards({ data }: Of<'boards'>) {
   return (
     <section className="census-section" aria-labelledby={WORKSPACE_SECTION.boards.id}>
       <Head
-        id={WORKSPACE_SECTION.boards.id}
+        section="boards"
         title="Boards"
         badges={
           <>
@@ -288,7 +290,7 @@ export function TileDistances({ data }: Of<'tileDistances'>) {
       aria-labelledby={WORKSPACE_SECTION.tiles.id}
     >
       <Head
-        id={WORKSPACE_SECTION.tiles.id}
+        section="tiles"
         title="Tiles"
         badges={
           <>
