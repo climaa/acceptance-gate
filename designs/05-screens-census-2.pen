@@ -9044,7 +9044,7 @@
                               "y": 748.5,
                               "name": "rectangle",
                               "fill": "$bg",
-                              "width": 176,
+                              "width": 144,
                               "height": 32
                             },
                             {
@@ -9069,87 +9069,6 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700"
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": 4,
-                              "id": "zxTkC",
-                              "x": 20,
-                              "y": 792.5,
-                              "name": "rectangle",
-                              "fill": "$chart",
-                              "width": 8,
-                              "height": 8
-                            },
-                            {
-                              "type": "text",
-                              "id": "y4mHFV",
-                              "x": 36,
-                              "y": 787.7600002288818,
-                              "name": "legacy",
-                              "fill": "$text-muted",
-                              "content": "legacy",
-                              "fontFamily": "$font-mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "text",
-                              "id": "Kcgi8",
-                              "x": 20,
-                              "y": 821.1000003814697,
-                              "name": "scripts",
-                              "fill": "$text-muted",
-                              "content": "scripts",
-                              "fontFamily": "$font-body",
-                              "fontSize": 12,
-                              "fontWeight": "700"
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": 4,
-                              "id": "nINkf",
-                              "x": 20,
-                              "y": 854.5,
-                              "name": "rectangle",
-                              "fill": "$danger-text",
-                              "width": 8,
-                              "height": 8
-                            },
-                            {
-                              "type": "text",
-                              "id": "c0ji4",
-                              "x": 36,
-                              "y": 849.7600002288818,
-                              "name": "scripts/",
-                              "fill": "$text-muted",
-                              "content": "scripts/",
-                              "fontFamily": "$font-mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": 4,
-                              "id": "xyMja",
-                              "x": 20,
-                              "y": 886.5,
-                              "name": "rectangle",
-                              "fill": "$danger-text",
-                              "width": 8,
-                              "height": 8
-                            },
-                            {
-                              "type": "text",
-                              "id": "ZKCpJ",
-                              "x": 36,
-                              "y": 881.7600002288818,
-                              "name": ".sandcastle/",
-                              "fill": "$text-muted",
-                              "content": ".sandcastle/",
-                              "fontFamily": "$font-mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -15737,7 +15656,7 @@
                               "y": 780.5,
                               "name": "rectangle",
                               "fill": "$bg",
-                              "width": 176,
+                              "width": 144,
                               "height": 32
                             },
                             {
@@ -15762,64 +15681,6 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700"
-                            },
-                            {
-                              "type": "text",
-                              "id": "bwAdi",
-                              "x": 20,
-                              "y": 821.1000003814697,
-                              "name": "scripts",
-                              "fill": "$text-muted",
-                              "content": "scripts",
-                              "fontFamily": "$font-body",
-                              "fontSize": 12,
-                              "fontWeight": "700"
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": 4,
-                              "id": "FMgOK",
-                              "x": 20,
-                              "y": 854.5,
-                              "name": "rectangle",
-                              "fill": "$danger-text",
-                              "width": 8,
-                              "height": 8
-                            },
-                            {
-                              "type": "text",
-                              "id": "qUnxy",
-                              "x": 36,
-                              "y": 849.7600002288818,
-                              "name": "scripts/",
-                              "fill": "$text-muted",
-                              "content": "scripts/",
-                              "fontFamily": "$font-mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "rectangle",
-                              "cornerRadius": 4,
-                              "id": "Swqmb",
-                              "x": 20,
-                              "y": 886.5,
-                              "name": "rectangle",
-                              "fill": "$danger-text",
-                              "width": 8,
-                              "height": 8
-                            },
-                            {
-                              "type": "text",
-                              "id": "yQKbx",
-                              "x": 36,
-                              "y": 881.7600002288818,
-                              "name": ".sandcastle/",
-                              "fill": "$text-muted",
-                              "content": ".sandcastle/",
-                              "fontFamily": "$font-mono",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
