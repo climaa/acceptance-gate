@@ -29,6 +29,7 @@ import {
 import { axOf, buildLedger, ledgerExpression } from './ledger.mjs';
 import {
   ABSENT_TAG,
+  MOBILE_ABSENT_TAG,
   CAPTURE_TARGET,
   COLOR_SCHEME_GLOBAL,
   LOCALE_GLOBAL,
@@ -646,8 +647,9 @@ export async function traceNodes(cdp, budget, now = () => performance.now()) {
  *  the pure core names every value. Throws when the walk found nothing — a story with
  *  visible content always has something to measure, so an empty walk is a walk that
  *  looked in the wrong place, and a ledger that silently says "no spacing" would pass.
- *  The one exception is a story that declares {@link ABSENT_TAG}: drawing nothing is
- *  its answer, so its empty walk is recorded as a ledger with no elements.
+ *  The one exception is a variant whose story declares it draws nothing there
+ *  ({@link ABSENT_TAG}, or {@link MOBILE_ABSENT_TAG} at mobile): drawing nothing is its
+ *  answer, so its empty walk is recorded as a ledger with no elements.
  *  @param {Page} page @param {PlannedVariant} variant
  *  @returns {Promise<import('./ledger.mjs').Ledger>} */
 export async function collectLedger(page, variant) {
@@ -675,15 +677,15 @@ export async function collectLedger(page, variant) {
   }
 }
 
-/** The warning a {@link ABSENT_TAG} story earns once its walk finds something: the
- *  story has started drawing, so the tag no longer says what it renders. The ledger is
+/** The warning a variant declared absent earns once its walk finds something: the
+ *  story has started drawing there, so the tag no longer says what it renders. The ledger is
  *  still kept — it measured real elements — and the tag is the thing to fix.
  *  @param {PlannedVariant} variant @param {import('./ledger.mjs').Ledger} ledger
  *  @returns {string | null} */
 function staleAbsence(variant, ledger) {
   const measured = ledger.elements.length;
   if (!variant.absent || measured === 0) return null;
-  return `${ABSENT_TAG} is stale: the walk measured ${measured} element(s) on a story that declares it draws nothing`;
+  return `${variant.absent} is stale: the walk measured ${measured} element(s) on a story that declares it draws nothing`;
 }
 
 /** The two steps after the shot. A seam for the bulkhead's test, never for a caller. */

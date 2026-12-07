@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PINNED_NOW_ISO, PINNED_TIMEZONE } from '../determinism.mjs';
 import {
   ABSENT_TAG,
+  MOBILE_ABSENT_TAG,
   COLOR_SCHEME_GLOBAL,
   DETERMINISM,
   LEDGER,
@@ -907,7 +908,7 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
       theme: 'light',
       id: 'molecules-taglist--empty',
       fullPage: false,
-      absent: tagged,
+      absent: tagged ? ABSENT_TAG : null,
     });
   const SCALE = Object.freeze({ '--space-4': 16 });
   const ELEMENT = Object.freeze({
@@ -967,6 +968,16 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
       elements: 1,
       warning: `${ABSENT_TAG} is stale: the walk measured 1 element(s) on a story that declares it draws nothing`,
     });
+  });
+
+  it(`names ${MOBILE_ABSENT_TAG} as the stale tag when that is what declared the variant absent`, async () => {
+    const variant = { ...absent(true), viewport: 'mobile', absent: MOBILE_ABSENT_TAG };
+
+    const after = await afterShot(fakePage([ELEMENT]), variant, { ledger: true }, steps);
+
+    expect(after.ledgerWarning).toBe(
+      `${MOBILE_ABSENT_TAG} is stale: the walk measured 1 element(s) on a story that declares it draws nothing`,
+    );
   });
 });
 

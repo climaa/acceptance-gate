@@ -6,6 +6,7 @@ import {
   FULLPAGE_TAG,
   LOCALES,
   LOCALES_TAG,
+  MOBILE_ABSENT_TAG,
   MOBILE_ONLY_TAG,
   SKIP_TAG,
   THEMES,
@@ -367,6 +368,27 @@ describe('planCaptures', () => {
     const { variants } = planCaptures(entries);
 
     expect(variants.every((variant) => variant.absent)).toBe(true);
+  });
+
+  it(`marks only the mobile variants of a ${MOBILE_ABSENT_TAG} story as drawing nothing`, () => {
+    const entries = readIndex(
+      indexJson(
+        storyEntry({
+          id: 'organisms-sidebar--collapsed',
+          importPath: '../../packages/ui/src/organisms/Sidebar/Sidebar.stories.tsx',
+          tags: [MOBILE_ABSENT_TAG],
+        }),
+      ),
+    );
+
+    const { variants } = planCaptures(entries);
+
+    expect(variants.map((variant) => [variant.viewport, variant.absent])).toEqual([
+      ['desktop', null],
+      ['desktop', null],
+      ['mobile', MOBILE_ABSENT_TAG],
+      ['mobile', MOBILE_ABSENT_TAG],
+    ]);
   });
 
   it('expects an untagged story to draw something', () => {

@@ -78,6 +78,13 @@ export const FULLPAGE_TAG = 'visual-diff:fullpage';
  *  an element has started drawing, and the tag has gone stale: that one warns. */
 export const ABSENT_TAG = 'visual-diff:absent';
 
+/** {@link ABSENT_TAG} for the mobile viewport alone, on a story that draws at desktop
+ *  and nothing on a phone — a drawer that is closed below its breakpoint, where the
+ *  closed state is `display: none` and the shot is the assertion that it leaves no ink.
+ *  Its desktop variants are expected to draw, as an untagged story's are; its mobile
+ *  variants are read exactly as {@link ABSENT_TAG}'s, stale warning included. */
+export const MOBILE_ABSENT_TAG = 'visual-diff:absent-mobile';
+
 /** Per-story override of {@link TIER_VIEWPORTS}: capture at every viewport in
  *  {@link VIEWPORTS} whatever the tier says. For the component that does reflow with
  *  width — a molecule carrying a container query — without promoting its whole tier. */

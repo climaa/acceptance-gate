@@ -1,10 +1,10 @@
-import { FULLPAGE_TAG } from '@gate/visual-diff/policy';
+import { FULLPAGE_TAG, MOBILE_ABSENT_TAG } from '@gate/visual-diff/policy';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Sidebar, type SidebarProps } from './Sidebar';
-import sidebarStories from './Sidebar.stories';
+import sidebarStories, * as sidebarStoryModule from './Sidebar.stories';
 
 // `globals` is off in vitest.config.ts, so Testing Library registers no automatic
 // cleanup — without this every render stacks in the same document.
@@ -272,6 +272,19 @@ describe('Sidebar', () => {
   it('is shot whole-page, the viewport its tiles are drawn at', () => {
     // Arrange & Act & Assert
     expect(sidebarStories.tags).toEqual([FULLPAGE_TAG]);
+  });
+
+  it('declares the closed drawer, and only it, as drawing nothing on mobile', () => {
+    // Arrange
+    const stories: Record<string, { tags?: readonly string[] }> = sidebarStoryModule;
+
+    // Act
+    const tagged = Object.entries(stories)
+      .filter(([, story]) => story?.tags?.includes(MOBILE_ABSENT_TAG))
+      .map(([name]) => name);
+
+    // Assert
+    expect(tagged).toEqual(['Collapsed']);
   });
 
   it('labels its brand link with the repository and title', () => {
