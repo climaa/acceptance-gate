@@ -54,7 +54,6 @@ import {
   gapCounts,
   gapDiff,
   historyPoint,
-  visualHeadline,
   withPoint,
 } from '../lib/assemble.ts';
 import {
@@ -71,7 +70,7 @@ import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
 import { screenStates } from '../lib/collect/screen-states.ts';
-import { tileRows } from '../lib/collect/tiles.ts';
+import { driftedStories, tileRows } from '../lib/collect/tiles.ts';
 import {
   appComponents,
   appModules,
@@ -782,6 +781,7 @@ function visualDimension(ws, stories, sources) {
       sources.imports,
       sources.boards,
       sources.links,
+      sources.drifted,
     );
     return {
       value: ui.value,
@@ -826,6 +826,7 @@ function visualDimension(ws, stories, sources) {
     boards: sources.boards,
     links: sources.links,
     baselined: sources.baselined,
+    drifted: sources.drifted,
     ...(appRoutes === undefined ? {} : { routes: appRoutes }),
   });
   return {
@@ -908,7 +909,6 @@ function acceptanceDimension(ws, values) {
 
 function measureWorkspaces(list, inputs) {
   const subjects = {};
-  const parts = [];
   const measured = list.map((ws) => {
     const visual = STAGES.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
@@ -920,7 +920,6 @@ function measureWorkspaces(list, inputs) {
       inputs.tileScores,
     );
     subjects[ws.path] = visual.subjects;
-    parts.push(...visual.subjects.incomplete);
     return {
       name: ws.name,
       path: ws.path,
@@ -933,7 +932,7 @@ function measureWorkspaces(list, inputs) {
       },
     };
   });
-  return { workspaces: measured, subjects, parts };
+  return { workspaces: measured, subjects };
 }
 
 /** The installed version of a package, read from the first of `froms` that depends on it. */
@@ -1091,7 +1090,9 @@ export function main() {
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
   const reports = fallowReports(STAGES.fallowCoverage ? mergeCoverage(runs) : undefined);
   const stories = STAGES.storybook ? storybookStories() : [];
-  const sources = STAGES.storybook ? visualSources() : NO_SOURCES;
+  const visual = STAGES.storybook ? visualSources() : NO_SOURCES;
+  const scores = STAGES.storybook ? tileScores(visual.baselines) : new Map();
+  const sources = { ...visual, drifted: driftedStories(scores) };
   const measured = measureWorkspaces(list, {
     runs,
     blocked,
@@ -1100,7 +1101,7 @@ export function main() {
     stories,
     sources,
     boards: STAGES.storybook ? boardInputs(stories) : null,
-    tileScores: STAGES.storybook ? tileScores(sources.baselines) : new Map(),
+    tileScores: scores,
     acceptance: acceptance.values,
   });
   const measurement = {
@@ -1124,7 +1125,6 @@ export function main() {
   const point = historyPoint(
     measurement,
     {
-      visual: visualHeadline(measured.parts),
       dupPct: reports.health.vital_signs.duplication_pct,
       overCeiling,
     },

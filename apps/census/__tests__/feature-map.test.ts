@@ -55,19 +55,23 @@ function childMeasurement(scenarios: number) {
 
 describe('the feature map of another repository', () => {
   it('this repository’s map is the three constants', () => {
+    // Act & Assert
     expect(Object.keys(FEATURE_MAP.apps)).toContain('census');
     expect(FEATURE_MAP.features.census).toBe('census');
     expect(FEATURE_MAP.localFeatures).toContain('visual-diff-flow');
   });
 
   it('unmappedFeatures reads the map it is given', () => {
+    // Arrange
     const names = ['smoke', 'pricing', 'census'];
 
+    // Act & Assert
     expect(unmappedFeatures(names, CHILD)).toEqual(['census']);
     expect(unmappedFeatures(names)).toEqual(['pricing']);
   });
 
   it('featureWorkspace resolves through the given apps, and knows no app it does not list', () => {
+    // Act & Assert
     expect(featureWorkspace('smoke', CHILD)).toBe('apps/web');
     expect(featureWorkspace('smoke')).toBe('apps/blog');
     expect(featureWorkspace('smoke', { ...CHILD, features: { smoke: 'blog' } })).toBe(
@@ -76,11 +80,13 @@ describe('the feature map of another repository', () => {
   });
 
   it('acceptanceValues gives a value to each app of the given map, local features left out', () => {
+    // Act
     const values = acceptanceValues(
       { smoke: 2, pricing: 3, 'visual-diff-flow': 4 },
       CHILD,
     );
 
+    // Assert
     expect(values).toEqual({
       'apps/web': {
         dimension: 'acceptance',
@@ -98,18 +104,23 @@ describe('the feature map of another repository', () => {
   });
 
   it('deriveGaps calls an app unvisited only when the given map deploys it', () => {
+    // Arrange
     const { workspaces } = childMeasurement(0);
 
+    // Act
     const child = deriveGaps(workspaces, {}, CHILD);
     const home = deriveGaps(workspaces, {});
 
+    // Assert
     expect(child.map((gap) => gap.kind)).toEqual(['app-unvisited']);
     expect(home).toEqual([]);
   });
 
   it('historyPoint’s acceptance headline counts the given map’s apps', () => {
-    const extra = { visual: null, dupPct: 0, overCeiling: 0 };
+    // Arrange
+    const extra = { dupPct: 0, overCeiling: 0 };
 
+    // Act & Assert
     expect(historyPoint(childMeasurement(2), extra, CHILD).dimensions.acceptance).toBe(
       100,
     );
@@ -118,8 +129,10 @@ describe('the feature map of another repository', () => {
   });
 
   it('validateMeasurement checks a feature against the given map', () => {
+    // Arrange
     const measurement = childMeasurement(2);
 
+    // Act & Assert
     expect(validateMeasurement(measurement, CHILD)).toEqual([]);
     expect(validateMeasurement(measurement)).toEqual([
       'workspaces.0.dimensions.acceptance.features.0: smoke visits apps/blog, not apps/web',
@@ -127,12 +140,14 @@ describe('the feature map of another repository', () => {
   });
 
   it('indexStories places a story under the Storybook workspace it is told', () => {
+    // Arrange
     const index = {
       entries: {
         a: { type: 'story', id: 'a', importPath: '../../packages/ui/a.stories.tsx' },
       },
     };
 
+    // Act & Assert
     expect(indexStories(index, 'tools/sb')[0]!.file).toBe('packages/ui/a.stories.tsx');
     expect(indexStories(index, 'sb')[0]!.file).toBe('../packages/ui/a.stories.tsx');
     expect(indexStories(index)[0]!.file).toBe('packages/ui/a.stories.tsx');

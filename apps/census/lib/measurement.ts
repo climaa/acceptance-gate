@@ -170,8 +170,17 @@ const visualValue = z.discriminatedUnion('state', [
       storied: count,
       tiled: count,
       baselined: count,
+      /** Tiled and baselined, with no story carrying a tile-mismatch gap. */
+      matched: count.optional(),
     }),
-    screens: z.object({ stories: count, tiled: count, baselined: count }).optional(),
+    screens: z
+      .object({
+        stories: count,
+        tiled: count,
+        baselined: count,
+        matched: count.optional(),
+      })
+      .optional(),
     routes: z
       .object({
         total: count,

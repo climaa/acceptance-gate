@@ -13,7 +13,7 @@ import {
   type HistoryPoint,
   type Measurement,
 } from './measurement.ts';
-import type { StoryPart } from './gaps.ts';
+import { storyShare } from './figures.ts';
 
 /** Code fallow and the gate measure by path, never a package: named by the path and a slash. */
 export const PSEUDO_WORKSPACES = [
@@ -33,13 +33,14 @@ export function categoryOf(path: string): Category {
 
 const percent = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
 
-/** Visual's headline: the share of stories lacking neither tile nor baseline. */
-export function visualHeadline(
-  parts: readonly { storyId: string; missing: readonly StoryPart[] }[],
-): number | null {
-  return parts.length === 0
-    ? null
-    : percent(parts.filter((p) => p.missing.length === 0).length, parts.length);
+/**
+ * Visual's headline: the share of storied components and screen stories that are
+ * tiled, baselined and free of a tile-mismatch gap (`storyShare`), so the bar,
+ * its detail line and the metrics row read one count.
+ */
+export function visualHeadline(measurement: Measurement): number | null {
+  const { part, whole } = storyShare(measurement);
+  return whole === 0 ? null : percent(part, whole);
 }
 
 /** Code's headline: the share of lines a test covers, over the measured workspaces. */
@@ -73,7 +74,7 @@ export function acceptanceHeadline(
 /** What the measurement adds to the history; the rest the caller measured beside it. */
 export function historyPoint(
   measurement: Measurement,
-  extra: { visual: number | null; dupPct: number; overCeiling: number },
+  extra: { dupPct: number; overCeiling: number },
   map: FeatureMap = FEATURE_MAP,
 ): HistoryPoint {
   return {
@@ -81,7 +82,7 @@ export function historyPoint(
     measuredAt: measurement.measuredAt,
     dimensions: {
       code: codeHeadline(measurement),
-      visual: extra.visual,
+      visual: visualHeadline(measurement),
       acceptance: acceptanceHeadline(measurement, map),
       health: measurement.health.score,
     },

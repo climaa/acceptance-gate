@@ -19,6 +19,7 @@
 import { posix } from 'node:path';
 
 import type { StoryPart } from '../gaps.ts';
+import { storyOf } from './tiles.ts';
 import type { InventoryItem, Workspace } from '../measurement.ts';
 
 export interface Story {
@@ -86,7 +87,7 @@ export function shotsOf(files: Iterable<string>): Map<string, string> {
   };
   const shots = new Map<string, string>();
   for (const key of [...keys.filter(preferred), ...keys]) {
-    const story = key.split('__').at(-1) ?? key;
+    const story = storyOf(key);
     if (!shots.has(story)) shots.set(story, key);
   }
   return shots;
@@ -102,10 +103,10 @@ const NO_LINKS: Links = { docs: new Set(), shots: new Map() };
 
 /** The story ids in a list of variant keys or baseline file names. */
 export function storyIdsOf(keys: Iterable<string>): Set<string> {
-  return new Set(
-    [...keys].map((key) => (key.split('__').at(-1) ?? key).replace(/\.png$/, '')),
-  );
+  return new Set([...keys].map((key) => storyOf(key).replace(/\.png$/, '')));
 }
+
+const NONE: ReadonlySet<string> = new Set();
 
 const hasBaseline = (story: Story, baselined: ReadonlySet<string>) =>
   story.skipped || baselined.has(story.id);
@@ -125,17 +126,25 @@ export function storyParts(
   }));
 }
 
-/** How many of a component's stories exist, and whether all of them are tiled and baselined. */
+/**
+ * How many of a component's stories exist, whether all of them are tiled and
+ * baselined, and whether all of them are also free of a tile-mismatch gap
+ * (`drifted`, from `driftedStories`): the one count the Visual figures read.
+ */
 function judge(
   stories: readonly Story[],
   tiled: ReadonlySet<string>,
   baselined: ReadonlySet<string>,
+  drifted: ReadonlySet<string> = NONE,
 ) {
   const storied = stories.length > 0;
+  const isTiled = storied && stories.every((s) => tiled.has(s.id));
+  const isBaselined = storied && stories.every((s) => hasBaseline(s, baselined));
   return {
     storied,
-    tiled: storied && stories.every((s) => tiled.has(s.id)),
-    baselined: storied && stories.every((s) => hasBaseline(s, baselined)),
+    tiled: isTiled,
+    baselined: isBaselined,
+    matched: isTiled && isBaselined && !stories.some((s) => drifted.has(s.id)),
   };
 }
 
@@ -145,6 +154,7 @@ function counts(judged: readonly ReturnType<typeof judge>[]) {
     storied: judged.filter((j) => j.storied).length,
     tiled: judged.filter((j) => j.tiled).length,
     baselined: judged.filter((j) => j.baselined).length,
+    matched: judged.filter((j) => j.matched).length,
   };
 }
 
@@ -219,6 +229,7 @@ export function uiVisual(
   imports: ReadonlyMap<string, ReadonlySet<string>>,
   boards: Boards = new Map(),
   links: Links = NO_LINKS,
+  drifted: ReadonlySet<string> = NONE,
 ) {
   const folders = [
     ...new Set(
@@ -233,7 +244,7 @@ export function uiVisual(
   const judged = folders.map((folder) => {
     const own = folderStories(folder, stories, imports);
     const name = folder.split('/').at(-1) ?? folder;
-    const verdict = judge(own, tiled, baselined);
+    const verdict = judge(own, tiled, baselined, drifted);
     return {
       name,
       ...verdict,
@@ -397,6 +408,8 @@ interface AppInputs {
   stories: readonly Story[];
   tiled: ReadonlySet<string>;
   baselined: ReadonlySet<string>;
+  /** The stories with a tile-mismatch gap (`driftedStories`). */
+  drifted?: ReadonlySet<string>;
   boards?: Boards;
   /** The docs pages and shots the inventory's links open. */
   links?: Links;
@@ -407,7 +420,7 @@ interface AppInputs {
 
 /** An app: its components by the stories rendering them, its screen stories, its routes. */
 export function appVisual(appPath: string, inputs: AppInputs) {
-  const { stories, tiled, baselined } = inputs;
+  const { stories, tiled, baselined, drifted = NONE } = inputs;
   const modules = inputs.modules ?? new Map<string, AppModule>();
   const walks = new Map(
     [...new Set(stories.map((s) => s.file))]
@@ -428,6 +441,7 @@ export function appVisual(appPath: string, inputs: AppInputs) {
         stories.filter((s) => files.has(s.file)),
         tiled,
         baselined,
+        drifted,
       ),
     };
   });
@@ -443,6 +457,8 @@ export function appVisual(appPath: string, inputs: AppInputs) {
             stories: screens.length,
             tiled: screens.filter((s) => tiled.has(s.id)).length,
             baselined: screens.filter((s) => hasBaseline(s, baselined)).length,
+            matched: screens.filter((s) => judge([s], tiled, baselined, drifted).matched)
+              .length,
           },
         }),
     ...(inputs.routes === undefined ? {} : { routes: inputs.routes }),

@@ -30,7 +30,7 @@ export const asPercent = (distance: number) =>
   Math.round(Math.min(Math.max(distance, 0), 1) * 1000) / 10;
 
 /** The story id a variant key ends with. */
-const storyOf = (key: string) => key.split('__').at(-1) ?? key;
+export const storyOf = (key: string) => key.split('__').at(-1) ?? key;
 
 /**
  * The rows of the variants whose story is one of `storyIds`, farthest first and,
@@ -54,6 +54,19 @@ export function tileRows(
 /** Whether a row's screenshot no longer draws what its tile does. */
 export const mismatched = (row: Pick<TileDistance, 'distance'>) =>
   row.distance > TILE_MISMATCH;
+
+/**
+ * The stories with a screenshot past the line: each one is a tile-mismatch gap,
+ * so the Visual counts take its component or screen as not complete. The gap
+ * lowers the count, never the distance itself.
+ */
+export function driftedStories(scores: ReadonlyMap<string, TileScore>): Set<string> {
+  return new Set(
+    [...scores]
+      .filter(([, score]) => mismatched({ distance: asPercent(score.distance) }))
+      .map(([key]) => storyOf(key)),
+  );
+}
 
 /** The bands the Visual page counts rows into, upper bound inclusive. */
 export const TILE_BANDS = [
