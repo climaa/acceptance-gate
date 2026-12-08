@@ -32,10 +32,15 @@ allowBuilds:
 # @typescript-eslint/typescript-estree 8.72.x for minimatch ^10. Remove each entry once
 # its parent resolves to a release on the patched major (typescript-estree 8.73 already
 # asks for minimatch ^11; it is younger than minimumReleaseAge today).
+# minimatch <=11.0.9 carries GHSA-3924-r96c-gp9w (a `__proto__` key in `options` poisons
+# the shared matcher cache). glob 14 asks for ^11.0.5, so the lockfile kept 11.0.9 under
+# @sentry/bundler-plugins and Storybook's docgen; an in-range refresh is not reliable.
+# Remove `glob>minimatch` once no glob in the lockfile resolves to a minimatch below it.
 overrides:
   handlebars: 4.7.10
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': ^14.0.5
-  '@typescript-eslint/typescript-estree>minimatch': ^11.0.8
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.10
+  'glob>minimatch': ^11.0.10
 # Next 16.4's useRouter() reads parentRenderTree off the router context Storybook
 # mounts, and @storybook/nextjs-vite 10.5–10.6 does not set it, so every screen story
 # (apps/visual-diff-ui/app/_screens) failed to render. Remove this entry once a
