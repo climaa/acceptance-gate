@@ -2,7 +2,15 @@
 
 import { Fragment, useState, type ReactNode } from 'react';
 
-import { Badge, Button, SegmentedControl, Table, Text } from '@gate/ui';
+import {
+  Badge,
+  Button,
+  IconButton,
+  OutGlyph,
+  SegmentedControl,
+  Table,
+  Text,
+} from '@gate/ui';
 import {
   ALL,
   type BoardViewRow,
@@ -244,8 +252,8 @@ export function Boards({ data }: Of<'boards'>) {
 const DISTANCE = 'calc(var(--space-16) + var(--space-4))';
 /** 200px: a size change, `1248×62 → 1248×61`. */
 const SIZE = 'calc(var(--space-16) * 3 + var(--space-2))';
-/** 56px: the one link a row opens. */
-const SHOT = 'calc(var(--space-12) + var(--space-2))';
+/** 96px: the shot link and its new-tab glyph, a 32px square. */
+const SHOT = 'calc(var(--space-16) + var(--space-8))';
 
 const TILE_COLUMNS = [
   { header: 'Variant' },
@@ -281,7 +289,7 @@ function VariantKey({ value }: { value: string }) {
 
 /**
  * How far each screenshot sits from its tile: every band counted, the farthest few
- * listed with the shot view that sets the two side by side.
+ * listed with the shot view that sets the two side by side, here or in a new tab.
  */
 export function TileDistances({ data }: Of<'tileDistances'>) {
   return (
@@ -354,6 +362,17 @@ export function TileDistances({ data }: Of<'tileDistances'>) {
               <a href={row.href} aria-label={`${row.key}: shot`}>
                 shot
               </a>
+              <IconButton
+                as="a"
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                size="sm"
+                label={`${row.key}: shot, new tab`}
+              >
+                <OutGlyph />
+              </IconButton>
             </span>,
           ],
         }))}

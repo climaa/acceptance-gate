@@ -2065,6 +2065,81 @@
             },
             {
               "type": "frame",
+              "id": "rzgr0",
+              "name": "atoms-iconbutton--ghost-small-new-tab",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "quWaS",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "content": "atoms-iconbutton--ghost-small-new-tab",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "HF3AZ",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "TcZZ9",
+                      "name": "atoms__desktop__light__atoms-iconbutton--ghost-small-new-tab",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Gn6vS",
+                          "name": "IconButton",
+                          "width": 32,
+                          "height": 32,
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cHd2f",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "square-arrow-out-up-right",
+                              "library": "lucide",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "VkFJi",
+                      "type": "ref",
+                      "ref": "TcZZ9",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--ghost-small-new-tab",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "K8BBIh",
               "name": "atoms-iconbutton--danger",
               "layout": "vertical",

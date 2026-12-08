@@ -17,6 +17,7 @@ export {
   type IconButtonSize,
   type IconButtonVariant,
 } from './IconButton/IconButton';
+export { OutGlyph } from './IconButton/OutGlyph';
 export { Link, type LinkProps, type LinkTone } from './Link/Link';
 export { Meter, type MeterHue, type MeterProps } from './Meter/Meter';
 export { Pair, type PairProps, type PairSlotProps } from './Pair/Pair';
