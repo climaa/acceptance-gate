@@ -21,7 +21,8 @@ export function visualDiffConsole(
 /**
  * The console's address for a census link's path below `/api/visual-diff/`. Each segment
  * is encoded again, so a variant key never reaches the console as more than one
- * segment, and the console's host is always the one named, never the path's.
+ * segment, and the console's host is always the one named, never the path's. The
+ * route's catch-all always hands it at least one segment.
  */
 export function consoleAddress(
   consoleUrl: string,

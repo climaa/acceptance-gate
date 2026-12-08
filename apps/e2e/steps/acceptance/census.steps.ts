@@ -53,11 +53,19 @@ When('I visit the census page of {string}', async ({ census }, workspace: string
 
 // Read off the page, never pinned: which variant sits farthest from its tile moves
 // with every measurement. The link's name carries the key whole; the cell's text
-// breaks it for the line.
+// breaks it for the line. The row comes from the committed measurement and its shot
+// from packages/visual-diff/__baselines__: a story renamed or dropped and accepted
+// without measuring again fails here, because census would link a shot that is gone.
+// The href is census's own redirect, so the Then below proves the redirect ran.
 When(
   'I read the first variant the tile distances list',
   async ({ census, scenarioState }) => {
-    const name = await census.firstShotLink().getAttribute('aria-label');
+    const link = census.firstShotLink();
+    await expect(link).toHaveAttribute(
+      'href',
+      /^\/api\/visual-diff\/set\/baselines\/shot\//,
+    );
+    const name = await link.getAttribute('aria-label');
     expect(name, 'the first tile distance row has a shot link').toMatch(/: shot$/);
     scenarioState.variantKey = name!.replace(/: shot$/, '');
   },
