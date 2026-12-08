@@ -87,8 +87,8 @@ file and its exports are one name. The boards, in order:
   they resolve on the library's own axis: a frame must set `"comp:mode"` beside `mode`, or
   the imported colours stay light. So every board file carries the same variables and
   themes itself, and a dark tile stays one `theme: {mode: "dark"}` ref.
-  `00-foundations.pen` is the source: change a variable there and copy it to every other
-  board file. The `boards` check hashes each file's own variables and themes and fails on
+  `00-foundations.pen` is the source: change a variable there, quit Pen, and run
+  `pnpm boards:sync` to copy it into every other board file. The `boards` check hashes each file's own variables and themes and fails on
   a copy that differs from `00-foundations.pen`'s.
 - **Components a board instances live in that board's file.** A board that draws instances
   of reusable components (`05-pages`, `06-flows-decisions` and `x-visual-diff-pages` here)
@@ -352,5 +352,5 @@ Copy [`template/`](template/) into the new project's `designs/`, one file per bo
 - Delete the example tiles on `01`–`04` (`*-example--default`): they draw no story, so the
   `boards` check fails on each until they are gone.
 - Set the variables in `00-foundations.pen` to the project's `tokens.css` and copy them to
-  every other file. Declare the size scale with them, so the `boards` check holds sizes as
+  every other file with `pnpm boards:sync`. Declare the size scale with them, so the `boards` check holds sizes as
   well as colours (§ Sizes).
