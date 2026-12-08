@@ -129,7 +129,6 @@ vi.mock('../lib/assemble.ts', () => ({
   gapCounts: () => ({ 'uncovered-file': 1 }),
   gapDiff: () => ({ opened: ['opened-gap'], closed: ['closed-gap'] }),
   historyPoint: libs.historyPoint,
-  visualHeadline: () => 'visual-headline',
   withPoint: libs.withPoint,
 }));
 vi.mock('../lib/collect/acceptance.ts', () => ({
@@ -658,7 +657,7 @@ describe('census:measure', () => {
 
       // Assert
       expect(JSON.parse(fake.written.get(HISTORY)!)).toEqual({
-        points: [{ point: { visual: 'visual-headline', dupPct: 1.5, overCeiling: 1 } }],
+        points: [{ point: { dupPct: 1.5, overCeiling: 1 } }],
       });
     });
 

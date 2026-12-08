@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "b56befe3d059c656ee7a2a913d7e04a6ff4566be",
-  "measuredAt": "2026-12-06T16:42:59.054Z",
+  "commit": "c7b4a25e18952293c4ce192ada1b2a2f25ae1bdf",
+  "measuredAt": "2026-12-08T12:17:26.175Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
     "storybook": "10.6.2",
-    "node": "22.23.4"
+    "node": "26.14.0"
   },
   "pyramid": {
-    "unit": 7084,
-    "visual": 408,
-    "acceptance": 94,
+    "unit": 7235,
+    "visual": 446,
+    "acceptance": 95,
     "vitest": {
-      "unit": 4172,
-      "integration": 2912
+      "unit": 4237,
+      "integration": 2998
     }
   },
   "health": {
@@ -49,31 +49,31 @@
       "types": 1,
       "unlistedDeps": 2,
       "cycles": 0,
-      "totalFiles": 1194,
-      "totalExports": 2688,
+      "totalFiles": 1232,
+      "totalExports": 2774,
       "boundaries": false
     },
     "duplication": {
-      "semanticPct": 8.1,
+      "semanticPct": 8,
       "mildPct": 1.7,
-      "lines": 1474,
-      "groups": 30
+      "lines": 1504,
+      "groups": 31
     },
     "styling": {
-      "score": 96.3,
+      "score": 96.5,
       "grade": "A",
       "tokenDrift": 1,
-      "duplicateBlocks": 16,
-      "complexSelectors": 115,
+      "duplicateBlocks": 17,
+      "complexSelectors": 141,
       "important": 2,
       "penalties": [
         {
           "name": "duplication",
-          "points": 2.7
+          "points": 2.6
         },
         {
           "name": "dead surface",
-          "points": 1
+          "points": 0.9
         },
         {
           "name": "broken references",
@@ -92,13 +92,28 @@
     "hotspots": [
       {
         "path": "apps/census/scripts/measure.mjs",
-        "churn": 22,
-        "complexity": 137
+        "churn": 24,
+        "complexity": 140
       },
       {
         "path": "apps/census/lib/overview.ts",
-        "churn": 20,
+        "churn": 25,
         "complexity": 61
+      },
+      {
+        "path": "apps/census/lib/workspace.ts",
+        "churn": 17,
+        "complexity": 84
+      },
+      {
+        "path": "apps/census/components/HomeSections.tsx",
+        "churn": 27,
+        "complexity": 21
+      },
+      {
+        "path": "apps/census/__tests__/overview.test.ts",
+        "churn": 19,
+        "complexity": 2
       },
       {
         "path": "scripts/board-scale-integrity.mjs",
@@ -111,39 +126,34 @@
         "complexity": 16
       },
       {
-        "path": "apps/census/lib/workspace.ts",
-        "churn": 13,
-        "complexity": 84
-      },
-      {
-        "path": "apps/census/__tests__/overview.test.ts",
-        "churn": 16,
-        "complexity": 2
-      },
-      {
         "path": "apps/census/__tests__/workspace.test.ts",
-        "churn": 13,
+        "churn": 15,
         "complexity": 19
       },
       {
         "path": "apps/census/lib/gaps.ts",
-        "churn": 11,
+        "churn": 12,
         "complexity": 25
+      },
+      {
+        "path": "apps/census/lib/collect/visual.ts",
+        "churn": 8,
+        "complexity": 54
+      },
+      {
+        "path": "apps/census/components/HomeScreen.tsx",
+        "churn": 19,
+        "complexity": 14
+      },
+      {
+        "path": "apps/census/__tests__/measure.test.ts",
+        "churn": 11,
+        "complexity": 38
       },
       {
         "path": "apps/visual-diff-ui/components/BoardPane.tsx",
         "churn": 16,
         "complexity": 26
-      },
-      {
-        "path": "apps/census/lib/collect/visual.ts",
-        "churn": 7,
-        "complexity": 55
-      },
-      {
-        "path": "apps/census/components/HomeSections.tsx",
-        "churn": 21,
-        "complexity": 14
       },
       {
         "path": "apps/census/lib/filter.ts",
@@ -156,59 +166,55 @@
         "complexity": 11
       },
       {
+        "path": "apps/census/components/DimensionScreen.tsx",
+        "churn": 13,
+        "complexity": 16
+      },
+      {
+        "path": "apps/census/lib/category-view.ts",
+        "churn": 7,
+        "complexity": 15
+      },
+      {
         "path": "apps/visual-diff-ui/components/RunPanel.tsx",
         "churn": 27,
         "complexity": 78
       },
       {
-        "path": "apps/census/components/HomeScreen.tsx",
+        "path": "apps/census/components/WorkspaceScreen.tsx",
         "churn": 13,
-        "complexity": 15
+        "complexity": 18
       },
       {
-        "path": "apps/census/__tests__/measure.test.ts",
-        "churn": 9,
-        "complexity": 38
-      },
-      {
-        "path": "apps/census/__tests__/filter.test.ts",
-        "churn": 8,
-        "complexity": 1
-      },
-      {
-        "path": "apps/census/lib/config.ts",
-        "churn": 7,
-        "complexity": 22
-      },
-      {
-        "path": "packages/visual-diff/src/policy.mjs",
-        "churn": 22,
-        "complexity": 25
-      },
-      {
-        "path": "apps/visual-diff-ui/__tests__/runner.test.ts",
-        "churn": 17,
-        "complexity": 12
+        "path": "apps/census/lib/figures.ts",
+        "churn": 4,
+        "complexity": 10
       }
     ],
     "refactorTargets": [
       {
         "path": "apps/census/components/HomeScreen.tsx",
-        "priority": 40.5,
+        "priority": 40.6,
         "effort": "medium",
         "recommendation": "Remove 2 unused exports to reduce surface area (50% dead)"
       },
       {
         "path": "scripts/pen/place-tiles.js",
-        "priority": 37.3,
+        "priority": 36.7,
         "effort": "medium",
         "recommendation": "3 complex functions lack test coverage path, add tests before modifying"
       },
       {
+        "path": "apps/census/components/HomeSections.tsx",
+        "priority": 34.9,
+        "effort": "medium",
+        "recommendation": "Changes with globals.css in 21 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/e2e/steps/acceptance/fixtures.ts",
-        "priority": 50.6,
+        "priority": 50.5,
         "effort": "high",
-        "recommendation": "Changes with suite-integrity.mjs in 9 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with suite-integrity.mjs in 10 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/link-preview.ts",
@@ -218,15 +224,9 @@
       },
       {
         "path": "apps/e2e/pages/console.ts",
-        "priority": 31.2,
+        "priority": 30.9,
         "effort": "medium",
         "recommendation": "Changes with visual-diff-console.steps.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/census/components/HomeSections.tsx",
-        "priority": 29.6,
-        "effort": "medium",
-        "recommendation": "Changes with globals.css in 16 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/steps/local/fixtures.ts",
@@ -235,8 +235,26 @@
         "recommendation": "Remove 3 unused exports to reduce surface area (100% dead)"
       },
       {
+        "path": "apps/census/components/WorkspaceScreen.tsx",
+        "priority": 27.9,
+        "effort": "medium",
+        "recommendation": "Changes with workspace.test.ts in 7 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/components/DimensionScreen.tsx",
+        "priority": 26.8,
+        "effort": "medium",
+        "recommendation": "Changes with home-sections.test.ts in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/lib/figures.ts",
+        "priority": 26.3,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (137 LOC), 5 dependents amplify every change"
+      },
+      {
         "path": "apps/e2e/steps/acceptance/visual-diff-console.steps.ts",
-        "priority": 26,
+        "priority": 25.7,
         "effort": "medium",
         "recommendation": "Changes with console.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -247,18 +265,6 @@
         "recommendation": "Remove 3 unused exports to reduce surface area (100% dead)"
       },
       {
-        "path": "apps/census/components/WorkspaceScreen.tsx",
-        "priority": 24.5,
-        "effort": "medium",
-        "recommendation": "Changes with workspace.test.ts in 7 commits (61% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/e2e/pages/visual-diff-hosts.ts",
-        "priority": 23.8,
-        "effort": "medium",
-        "recommendation": "Remove 2 unused exports to reduce surface area (50% dead)"
-      },
-      {
         "path": "scripts/pen/tiles-from-dom/svg.mjs",
         "priority": 23.8,
         "effort": "medium",
@@ -266,55 +272,73 @@
       },
       {
         "path": ".sandcastle/sandcastle-stranded-branches.mts",
-        "priority": 23.4,
+        "priority": 23.1,
         "effort": "medium",
         "recommendation": "Changes with sandcastle-run-issue.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/DesignStage.tsx",
-        "priority": 22.1,
+        "priority": 21.9,
         "effort": "medium",
         "recommendation": "Changes with modal.css in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/lib/collect/routes.ts",
+        "priority": 21.8,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (206 LOC), 6 dependents amplify every change"
+      },
+      {
         "path": "apps/visual-diff-ui/components/SetsTable.tsx",
-        "priority": 21.4,
+        "priority": 21.2,
         "effort": "medium",
         "recommendation": "Changes with console.test.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/lib/home.ts",
+        "priority": 30.4,
+        "effort": "high",
+        "recommendation": "Changes with next.config.mjs in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/census/lib/collect/code.ts",
-        "priority": 20.5,
+        "priority": 19.9,
         "effort": "medium",
         "recommendation": "Split high-impact file (158 LOC), 4 dependents amplify every change"
       },
       {
         "path": "apps/census/scripts/measure.mjs",
-        "priority": 28.3,
+        "priority": 27,
         "effort": "high",
-        "recommendation": "Changes with measurement.ts in 10 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with measurement.ts in 12 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": ".sandcastle/sandcastle-run-issue.mts",
-        "priority": 18.2,
+        "priority": 18,
         "effort": "medium",
         "recommendation": "Changes with sandcastle-stranded-branches.mts in 5 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "packages/ui/src/organisms/Sidebar/Sidebar.tsx",
+        "priority": 17.5,
+        "effort": "medium",
+        "recommendation": "Changes with Sidebar.css in 5 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/components/CurrentJob.tsx",
-        "priority": 26.7,
+        "priority": 26.1,
         "effort": "high",
         "recommendation": "Changes with route.ts in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/manual/__tests__/pages.test.ts",
-        "priority": 15.2,
-        "effort": "medium",
-        "recommendation": "Changes with globals.css in 5 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "path": "apps/e2e/pages/visual-diff-hosts.ts",
+        "priority": 25.7,
+        "effort": "high",
+        "recommendation": "Remove 2 unused exports to reduce surface area (50% dead)"
       },
       {
         "path": "apps/visual-diff-ui/components/StoryCard.tsx",
-        "priority": 15.2,
+        "priority": 15.1,
         "effort": "medium",
         "recommendation": "Changes with globals.css in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -325,6 +349,12 @@
         "recommendation": "Split high-impact file (81 LOC), 3 dependents amplify every change"
       },
       {
+        "path": "apps/manual/__tests__/pages.test.ts",
+        "priority": 14.9,
+        "effort": "medium",
+        "recommendation": "Changes with globals.css in 5 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/components/VariantRow.tsx",
         "priority": 14.3,
         "effort": "medium",
@@ -332,129 +362,141 @@
       },
       {
         "path": "apps/visual-diff-ui/app/api/jobs/current/route.ts",
-        "priority": 13.4,
+        "priority": 13.3,
         "effort": "medium",
         "recommendation": "Changes with CurrentJob.tsx in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/__tests__/measure.test.ts",
+        "priority": 19.4,
+        "effort": "high",
+        "recommendation": "Changes with measure.mjs in 10 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/components/OverlayStage.tsx",
-        "priority": 13.4,
+        "priority": 13,
         "effort": "medium",
         "recommendation": "Changes with shot-tools.test.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-        "priority": 19.7,
+        "priority": 19.1,
         "effort": "high",
         "recommendation": "Split high-impact file (616 LOC), 3 dependents amplify every change"
       },
       {
-        "path": "apps/census/__tests__/measure.test.ts",
-        "priority": 18.9,
-        "effort": "high",
-        "recommendation": "Changes with measure.mjs in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/visual-diff-ui/app/api/designs/route.ts",
-        "priority": 11.6,
+        "priority": 11.3,
         "effort": "medium",
         "recommendation": "Changes with next.config.mjs in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/ReportsTable.tsx",
-        "priority": 11.6,
+        "priority": 11.3,
         "effort": "medium",
         "recommendation": "Changes with console.test.tsx in 7 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/lib/measurement.ts",
+        "priority": 16.2,
+        "effort": "high",
+        "recommendation": "Changes with measure.mjs in 12 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/__tests__/served-config.test.ts",
-        "priority": 11,
+        "priority": 10.6,
         "effort": "medium",
         "recommendation": "Changes with board-sample.ts in 6 commits (67% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/lib/measurement.ts",
-        "priority": 16.3,
+        "path": "apps/census/__tests__/workspace.test.ts",
+        "priority": 15.2,
         "effort": "high",
-        "recommendation": "Changes with measure.mjs in 10 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with WorkspaceScreen.tsx in 7 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/app/_screens/board-sample.ts",
-        "priority": 10.5,
+        "priority": 10.1,
         "effort": "medium",
         "recommendation": "Changes with served-config.test.ts in 6 commits (67% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
-        "priority": 10.5,
+        "priority": 10.1,
         "effort": "medium",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/__tests__/workspace.test.ts",
-        "priority": 15.5,
-        "effort": "high",
-        "recommendation": "Changes with WorkspaceScreen.tsx in 7 commits (61% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
-        "priority": 14.5,
+        "priority": 13.9,
         "effort": "high",
         "recommendation": "Changes with SetsTable.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/next.config.mjs",
-        "priority": 9.1,
+        "priority": 8.8,
         "effort": "medium",
         "recommendation": "Changes with designs-route.test.ts in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/visual-diff-ui/__tests__/shot-tools.test.tsx",
-        "priority": 11.6,
-        "effort": "high",
-        "recommendation": "Changes with OverlayStage.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "path": "packages/ui/src/organisms/Sidebar/Sidebar.test.tsx",
+        "priority": 8.8,
+        "effort": "medium",
+        "recommendation": "Changes with Sidebar.css in 5 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/story-card.test.tsx",
-        "priority": 7.7,
+        "priority": 7.6,
         "effort": "medium",
         "recommendation": "Changes with VariantRow.tsx in 5 commits (91% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/visual-diff-ui/__tests__/shot-tools.test.tsx",
+        "priority": 11,
+        "effort": "high",
+        "recommendation": "Changes with OverlayStage.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/__tests__/designs-route.test.ts",
-        "priority": 7.5,
+        "priority": 7.2,
         "effort": "medium",
         "recommendation": "Changes with next.config.mjs in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/capture-set.test.ts",
-        "priority": 10.3,
+        "priority": 10,
         "effort": "high",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/e2e/scripts/suite-integrity.mjs",
-        "priority": 5.7,
+        "path": "apps/census/next.config.mjs",
+        "priority": 6.1,
         "effort": "medium",
-        "recommendation": "Changes with fixtures.ts in 9 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with home.ts in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/__tests__/validate.test.ts",
+        "path": "apps/census/__tests__/home-sections.test.ts",
+        "priority": 5.9,
+        "effort": "medium",
+        "recommendation": "Changes with DimensionScreen.tsx in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/e2e/scripts/suite-integrity.mjs",
         "priority": 5.5,
         "effort": "medium",
-        "recommendation": "Changes with measurement.ts in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with fixtures.ts in 10 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
     ],
     "profiles": {
       "unitSize": [
-        82.9,
-        10.1,
+        82.7,
+        10.2,
         4.3,
-        2.7
+        2.8
       ],
       "interfacing": [
         97.5,
-        2.3,
+        2.4,
         0.1,
         0
       ]
@@ -472,9 +514,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 643,
-            "total": 810,
-            "pct": 79.4
+            "covered": 649,
+            "total": 816,
+            "pct": 79.5
           },
           "floor": 77,
           "staticReachPct": 100,
@@ -874,6 +916,17 @@
               "crap": 2
             },
             {
+              "path": "lib/frontmatter.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 6,
+                "total": 6,
+                "pct": 100
+              },
+              "maintainability": 95.8,
+              "crap": 4
+            },
+            {
               "path": "lib/giscus.ts",
               "group": "lib",
               "lines": {
@@ -967,7 +1020,7 @@
                 "total": 38,
                 "pct": 100
               },
-              "maintainability": 90.9,
+              "maintainability": 89.3,
               "crap": 4
             },
             {
@@ -1075,12 +1128,14 @@
             "total": 12,
             "storied": 11,
             "tiled": 11,
-            "baselined": 11
+            "baselined": 11,
+            "matched": 11
           },
           "screens": {
             "stories": 10,
             "tiled": 10,
-            "baselined": 10
+            "baselined": 10,
+            "matched": 10
           },
           "routes": {
             "total": 7,
@@ -1475,22 +1530,22 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 2707,
-            "total": 2774,
-            "pct": 97.6
+            "covered": 2878,
+            "total": 2946,
+            "pct": 97.7
           },
           "floor": 73,
-          "staticReachPct": 98.9,
+          "staticReachPct": 99,
           "files": [
             {
               "path": "app/[workspace]/page.tsx",
               "group": "app",
               "lines": {
                 "covered": 6,
-                "total": 9,
-                "pct": 66.7
+                "total": 10,
+                "pct": 60
               },
-              "maintainability": 89.8,
+              "maintainability": 89.9,
               "crap": 6
             },
             {
@@ -1530,44 +1585,55 @@
               "path": "app/api/route-states/route.ts",
               "group": "app",
               "lines": {
-                "covered": 13,
-                "total": 13,
+                "covered": 15,
+                "total": 15,
                 "pct": 100
               },
-              "maintainability": 88.6,
-              "crap": 5
+              "maintainability": 87.4,
+              "crap": 6
+            },
+            {
+              "path": "app/api/visual-diff/[...path]/route.ts",
+              "group": "app",
+              "lines": {
+                "covered": 3,
+                "total": 3,
+                "pct": 100
+              },
+              "maintainability": 96.6,
+              "crap": 1
             },
             {
               "path": "app/category/[category]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 10,
-                "total": 10,
+                "covered": 9,
+                "total": 9,
                 "pct": 100
               },
-              "maintainability": 88.2,
+              "maintainability": 88,
               "crap": 2
             },
             {
               "path": "app/dimension/[dimension]/category/[category]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 15,
-                "total": 15,
+                "covered": 14,
+                "total": 14,
                 "pct": 100
               },
-              "maintainability": 85.7,
+              "maintainability": 85.8,
               "crap": 3
             },
             {
               "path": "app/dimension/[dimension]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 10,
-                "total": 10,
+                "covered": 9,
+                "total": 9,
                 "pct": 100
               },
-              "maintainability": 87.7,
+              "maintainability": 87.5,
               "crap": 2
             },
             {
@@ -1611,7 +1677,7 @@
                 "total": 3,
                 "pct": 100
               },
-              "maintainability": 89.4,
+              "maintainability": 88.6,
               "crap": 3
             },
             {
@@ -1652,10 +1718,10 @@
               "group": "app",
               "lines": {
                 "covered": 1,
-                "total": 4,
-                "pct": 25
+                "total": 3,
+                "pct": 33.3
               },
-              "maintainability": 92.3,
+              "maintainability": 92.4,
               "crap": 2
             },
             {
@@ -1719,7 +1785,7 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 93,
+              "maintainability": 92.3,
               "crap": 1
             },
             {
@@ -1730,7 +1796,7 @@
                 "total": 40,
                 "pct": 50
               },
-              "maintainability": 86.2,
+              "maintainability": 85.9,
               "crap": 20
             },
             {
@@ -1756,6 +1822,17 @@
               "crap": 5
             },
             {
+              "path": "components/DimensionLink.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 17,
+                "total": 17,
+                "pct": 100
+              },
+              "maintainability": 88.7,
+              "crap": 4
+            },
+            {
               "path": "components/DimensionScreen.tsx",
               "group": "components",
               "lines": {
@@ -1763,8 +1840,8 @@
                 "total": 12,
                 "pct": 100
               },
-              "maintainability": 84.7,
-              "crap": 19
+              "maintainability": 85,
+              "crap": 16
             },
             {
               "path": "components/FileViews.tsx",
@@ -1785,7 +1862,7 @@
                 "total": 2,
                 "pct": 100
               },
-              "maintainability": 93.2,
+              "maintainability": 92.5,
               "crap": 2
             },
             {
@@ -1796,7 +1873,7 @@
                 "total": 36,
                 "pct": 100
               },
-              "maintainability": 87.4,
+              "maintainability": 86.4,
               "crap": 6
             },
             {
@@ -1807,19 +1884,19 @@
                 "total": 10,
                 "pct": 90
               },
-              "maintainability": 76.5,
-              "crap": 16.5
+              "maintainability": 76.4,
+              "crap": 15.4
             },
             {
               "path": "components/HomeSections.tsx",
               "group": "components",
               "lines": {
-                "covered": 31,
-                "total": 32,
-                "pct": 96.9
+                "covered": 40,
+                "total": 41,
+                "pct": 97.6
               },
-              "maintainability": 84.7,
-              "crap": 4
+              "maintainability": 83.8,
+              "crap": 5
             },
             {
               "path": "components/Legend.tsx",
@@ -1858,8 +1935,8 @@
               "path": "components/RefreshableStates.tsx",
               "group": "components",
               "lines": {
-                "covered": 25,
-                "total": 25,
+                "covered": 28,
+                "total": 28,
                 "pct": 100
               },
               "maintainability": 89.5,
@@ -1884,8 +1961,19 @@
                 "total": 1,
                 "pct": 100
               },
-              "maintainability": 96,
-              "crap": 2
+              "maintainability": 95.1,
+              "crap": 4
+            },
+            {
+              "path": "components/SectionHeading.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              },
+              "maintainability": 95,
+              "crap": 1
             },
             {
               "path": "components/SummaryCard.tsx",
@@ -1924,23 +2012,23 @@
               "path": "components/VisualTables.tsx",
               "group": "components",
               "lines": {
-                "covered": 38,
-                "total": 38,
+                "covered": 39,
+                "total": 39,
                 "pct": 100
               },
-              "maintainability": 91.5,
+              "maintainability": 89.8,
               "crap": 5
             },
             {
               "path": "components/WorkspaceScreen.tsx",
               "group": "components",
               "lines": {
-                "covered": 22,
-                "total": 22,
+                "covered": 21,
+                "total": 21,
                 "pct": 100
               },
-              "maintainability": 85.8,
-              "crap": 5
+              "maintainability": 85.6,
+              "crap": 7
             },
             {
               "path": "lib/assemble.ts",
@@ -1950,7 +2038,7 @@
                 "total": 33,
                 "pct": 100
               },
-              "maintainability": 87,
+              "maintainability": 87.3,
               "crap": 4
             },
             {
@@ -1968,11 +2056,11 @@
               "path": "lib/category-view.ts",
               "group": "lib",
               "lines": {
-                "covered": 51,
-                "total": 51,
+                "covered": 54,
+                "total": 54,
                 "pct": 100
               },
-              "maintainability": 85.6,
+              "maintainability": 85.3,
               "crap": 4
             },
             {
@@ -2056,11 +2144,22 @@
               "path": "lib/collect/routes.ts",
               "group": "lib",
               "lines": {
-                "covered": 24,
-                "total": 24,
+                "covered": 60,
+                "total": 60,
                 "pct": 100
               },
-              "maintainability": 89.7,
+              "maintainability": 87.9,
+              "crap": 4
+            },
+            {
+              "path": "lib/collect/screen-states.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 11,
+                "total": 11,
+                "pct": 100
+              },
+              "maintainability": 92.7,
               "crap": 4
             },
             {
@@ -2078,8 +2177,8 @@
               "path": "lib/collect/tiles.ts",
               "group": "lib",
               "lines": {
-                "covered": 15,
-                "total": 15,
+                "covered": 18,
+                "total": 18,
                 "pct": 100
               },
               "maintainability": 90.9,
@@ -2089,11 +2188,11 @@
               "path": "lib/collect/visual.ts",
               "group": "lib",
               "lines": {
-                "covered": 130,
-                "total": 130,
+                "covered": 133,
+                "total": 133,
                 "pct": 100
               },
-              "maintainability": 87.2,
+              "maintainability": 86.1,
               "crap": 7
             },
             {
@@ -2119,6 +2218,17 @@
               "crap": 4
             },
             {
+              "path": "lib/console-url.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 6,
+                "total": 6,
+                "pct": 100
+              },
+              "maintainability": 97.6,
+              "crap": 3
+            },
+            {
               "path": "lib/dates.ts",
               "group": "lib",
               "lines": {
@@ -2137,15 +2247,15 @@
                 "total": 9,
                 "pct": 100
               },
-              "maintainability": 92,
+              "maintainability": 91.7,
               "crap": 3
             },
             {
               "path": "lib/discover.ts",
               "group": "lib",
               "lines": {
-                "covered": 212,
-                "total": 213,
+                "covered": 213,
+                "total": 214,
                 "pct": 99.5
               },
               "maintainability": 88.2,
@@ -2166,11 +2276,11 @@
               "path": "lib/figures.ts",
               "group": "lib",
               "lines": {
-                "covered": 46,
-                "total": 46,
+                "covered": 48,
+                "total": 48,
                 "pct": 100
               },
-              "maintainability": 84.5,
+              "maintainability": 84.2,
               "crap": 2
             },
             {
@@ -2188,22 +2298,33 @@
               "path": "lib/frame.ts",
               "group": "lib",
               "lines": {
-                "covered": 23,
-                "total": 23,
+                "covered": 24,
+                "total": 24,
                 "pct": 100
               },
-              "maintainability": 78.5,
+              "maintainability": 77.9,
               "crap": 4
+            },
+            {
+              "path": "lib/framework-states.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 36,
+                "total": 36,
+                "pct": 100
+              },
+              "maintainability": 86.8,
+              "crap": 3
             },
             {
               "path": "lib/gap-prompt.ts",
               "group": "lib",
               "lines": {
-                "covered": 41,
-                "total": 41,
+                "covered": 42,
+                "total": 42,
                 "pct": 100
               },
-              "maintainability": 88.4,
+              "maintainability": 88.7,
               "crap": 3
             },
             {
@@ -2221,11 +2342,11 @@
               "path": "lib/home.ts",
               "group": "lib",
               "lines": {
-                "covered": 28,
-                "total": 28,
+                "covered": 31,
+                "total": 31,
                 "pct": 100
               },
-              "maintainability": 87.8,
+              "maintainability": 86.7,
               "crap": 3
             },
             {
@@ -2254,8 +2375,8 @@
               "path": "lib/measurement.ts",
               "group": "lib",
               "lines": {
-                "covered": 31,
-                "total": 31,
+                "covered": 32,
+                "total": 32,
                 "pct": 100
               },
               "maintainability": 99.4,
@@ -2287,12 +2408,12 @@
               "path": "lib/overview.ts",
               "group": "lib",
               "lines": {
-                "covered": 146,
-                "total": 146,
+                "covered": 147,
+                "total": 147,
                 "pct": 100
               },
-              "maintainability": 84.7,
-              "crap": 9
+              "maintainability": 84.3,
+              "crap": 10
             },
             {
               "path": "lib/rendition.ts",
@@ -2317,14 +2438,25 @@
               "crap": 9
             },
             {
+              "path": "lib/repository.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 99.4,
+              "crap": 1
+            },
+            {
               "path": "lib/route-refresh.ts",
               "group": "lib",
               "lines": {
-                "covered": 31,
-                "total": 31,
+                "covered": 33,
+                "total": 33,
                 "pct": 100
               },
-              "maintainability": 85.6,
+              "maintainability": 85.9,
               "crap": 4
             },
             {
@@ -2335,7 +2467,7 @@
                 "total": 24,
                 "pct": 100
               },
-              "maintainability": 85.3,
+              "maintainability": 85.6,
               "crap": 3
             },
             {
@@ -2438,6 +2570,17 @@
               "crap": 3
             },
             {
+              "path": "lib/version.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 94.4,
+              "crap": 2
+            },
+            {
               "path": "lib/workspace-address.ts",
               "group": "lib",
               "lines": {
@@ -2460,6 +2603,28 @@
               "crap": 2
             },
             {
+              "path": "lib/workspace-sections.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 7,
+                "total": 7,
+                "pct": 100
+              },
+              "maintainability": 93,
+              "crap": 4
+            },
+            {
+              "path": "lib/workspace-states.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 7,
+                "total": 7,
+                "pct": 100
+              },
+              "maintainability": 89.9,
+              "crap": 2
+            },
+            {
               "path": "lib/workspace.ts",
               "group": "lib",
               "lines": {
@@ -2467,7 +2632,7 @@
                 "total": 161,
                 "pct": 100
               },
-              "maintainability": 83.4,
+              "maintainability": 82.6,
               "crap": 9
             },
             {
@@ -2485,11 +2650,11 @@
               "path": "scripts/measure.mjs",
               "group": "scripts",
               "lines": {
-                "covered": 364,
-                "total": 370,
-                "pct": 98.4
+                "covered": 375,
+                "total": 382,
+                "pct": 98.2
               },
-              "maintainability": 81.8,
+              "maintainability": 81.4,
               "crap": 9
             },
             {
@@ -2509,15 +2674,17 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 39,
-            "storied": 37,
-            "tiled": 37,
-            "baselined": 37
+            "total": 46,
+            "storied": 44,
+            "tiled": 44,
+            "baselined": 44,
+            "matched": 44
           },
           "screens": {
-            "stories": 10,
-            "tiled": 10,
-            "baselined": 10
+            "stories": 13,
+            "tiled": 13,
+            "baselined": 13,
+            "matched": 13
           },
           "routes": {
             "total": 5,
@@ -2637,6 +2804,36 @@
               "baselined": true,
               "docs": "screens-census-workspace--docs",
               "shot": "screens__desktop__light__screens-census-workspace--boards-incomplete"
+            },
+            {
+              "name": "screens-census-workspace--pages-router",
+              "tier": "screens",
+              "story": "screens-census-workspace--pages-router",
+              "tiled": true,
+              "board": "05-screens-census-6",
+              "baselined": true,
+              "docs": "screens-census-workspace--docs",
+              "shot": "screens__desktop__light__screens-census-workspace--pages-router"
+            },
+            {
+              "name": "screens-census-workspace--expo-router",
+              "tier": "screens",
+              "story": "screens-census-workspace--expo-router",
+              "tiled": true,
+              "board": "05-screens-census-2",
+              "baselined": true,
+              "docs": "screens-census-workspace--docs",
+              "shot": "screens__desktop__light__screens-census-workspace--expo-router"
+            },
+            {
+              "name": "screens-census-workspace--spa",
+              "tier": "screens",
+              "story": "screens-census-workspace--spa",
+              "tiled": true,
+              "board": "05-screens-census-2",
+              "baselined": true,
+              "docs": "screens-census-workspace--docs",
+              "shot": "screens__desktop__light__screens-census-workspace--spa"
             }
           ],
           "boards": [
@@ -2707,121 +2904,143 @@
           ],
           "tileDistances": [
             {
-              "key": "screens__desktop__light__screens-census-workspace--unmeasured",
-              "board": "05-screens-census-4",
-              "distance": 32.2,
-              "sizeDelta": "1280×2547 → 1280×2756"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-workspace--unmeasured",
-              "board": "05-screens-census-4",
-              "distance": 31.7,
-              "sizeDelta": "1280×2547 → 1280×2756"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-workspace--unmeasured",
-              "board": "05-screens-census-4",
-              "distance": 23.5,
-              "sizeDelta": "390×3309 → 390×3456"
-            },
-            {
-              "key": "screens__mobile__dark__screens-census-workspace--unmeasured",
-              "board": "05-screens-census-4",
-              "distance": 23,
-              "sizeDelta": "390×3309 → 390×3456"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 9.9,
-              "sizeDelta": "1279×8875 → 1280×6841"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-home--stale",
-              "board": "05-screens-census-3",
-              "distance": 9.8,
-              "sizeDelta": "1280×8687 → 1280×6652"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-home--sample",
-              "board": "05-screens-census-1",
-              "distance": 8.9,
-              "sizeDelta": "1279×8617 → 1280×6583"
-            },
-            {
               "key": "screens__desktop__light__screens-census-home--stale",
               "board": "05-screens-census-3",
-              "distance": 8.4,
-              "sizeDelta": "1280×8687 → 1280×6652"
+              "distance": 17.2,
+              "sizeDelta": "1281×5041 → 1280×5055"
             },
             {
               "key": "screens__desktop__light__screens-census-home--summary-open",
               "board": "05-screens-census-5",
-              "distance": 8.3,
-              "sizeDelta": "1279×8875 → 1280×6841"
+              "distance": 16.9,
+              "sizeDelta": "1280×5230 → 1280×5244"
             },
             {
-              "key": "screens__mobile__light__screens-census-home--stale",
+              "key": "screens__desktop__dark__screens-census-home--stale",
               "board": "05-screens-census-3",
-              "distance": 8,
-              "sizeDelta": "390×14647 → 390×10274"
+              "distance": 16.3,
+              "sizeDelta": "1281×5041 → 1280×5055"
             },
             {
-              "key": "screens__mobile__dark__screens-census-home--stale",
-              "board": "05-screens-census-3",
-              "distance": 7.7,
-              "sizeDelta": "390×14647 → 390×10274"
+              "key": "screens__desktop__dark__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 16.3,
+              "sizeDelta": "1280×5230 → 1280×5244"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-home--sample",
+              "board": "05-screens-census-1",
+              "distance": 14.9,
+              "sizeDelta": "1280×4972 → 1280×4986"
             },
             {
               "key": "screens__desktop__light__screens-census-home--sample",
               "board": "05-screens-census-1",
-              "distance": 7.4,
-              "sizeDelta": "1279×8617 → 1280×6583"
+              "distance": 14.4,
+              "sizeDelta": "1280×4972 → 1280×4986"
             },
             {
-              "key": "screens__mobile__light__screens-census-home--sample",
-              "board": "05-screens-census-1",
-              "distance": 7,
-              "sizeDelta": "389×14568 → 390×10196"
+              "key": "screens__desktop__dark__screens-census-home--filtered",
+              "board": "05-screens-census-2",
+              "distance": 2.9,
+              "sizeDelta": "1279×2502 → 1280×2501"
             },
             {
-              "key": "screens__mobile__light__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 7,
-              "sizeDelta": "389×14568 → 390×10196"
+              "key": "screens__desktop__dark__screens-census-workspace--spa",
+              "board": "05-screens-census-2",
+              "distance": 2.3,
+              "sizeDelta": "1279×1951 → 1280×1950"
             },
             {
-              "key": "screens__mobile__dark__screens-census-home--sample",
-              "board": "05-screens-census-1",
-              "distance": 6.6,
-              "sizeDelta": "389×14568 → 390×10196"
+              "key": "screens__desktop__light__screens-census-workspace--spa",
+              "board": "05-screens-census-2",
+              "distance": 2.1,
+              "sizeDelta": "1279×1951 → 1280×1950"
             },
             {
-              "key": "screens__mobile__dark__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 6.6,
-              "sizeDelta": "389×14568 → 390×10196"
+              "key": "screens__mobile__light__screens-census-home--filtered",
+              "board": "05-screens-census-2",
+              "distance": 2.1,
+              "sizeDelta": "390×3908 → 390×3907"
             },
             {
-              "key": "screens__mobile__light__screens-census-home--empty",
-              "board": "05-screens-census-3",
-              "distance": 1.6,
-              "sizeDelta": "390×845 → 390×844"
+              "key": "screens__desktop__dark__screens-census-workspace--expo-router",
+              "board": "05-screens-census-2",
+              "distance": 2,
+              "sizeDelta": "1279×2479 → 1280×2479"
             },
             {
-              "key": "screens__desktop__light__screens-census-home--empty",
-              "board": "05-screens-census-3",
-              "distance": 0.9
+              "key": "screens__desktop__light__screens-census-workspace--expo-router",
+              "board": "05-screens-census-2",
+              "distance": 1.7,
+              "sizeDelta": "1279×2479 → 1280×2479"
             },
             {
-              "key": "screens__mobile__light__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 0.3
-            },
-            {
-              "key": "screens__mobile__dark__screens-census-workspace--boards-incomplete",
+              "key": "screens__desktop__dark__screens-census-workspace--pages-router",
               "board": "05-screens-census-6",
-              "distance": 0.2
+              "distance": 1.6
+            },
+            {
+              "key": "screens__desktop__light__screens-census-home--filtered",
+              "board": "05-screens-census-2",
+              "distance": 1.5,
+              "sizeDelta": "1279×2502 → 1280×2501"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--pages-router",
+              "board": "05-screens-census-6",
+              "distance": 1.5
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-workspace--expo-router",
+              "board": "05-screens-census-2",
+              "distance": 1.3,
+              "sizeDelta": "390×4251 → 390×4250"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 1.1,
+              "sizeDelta": "1280×3997 → 1280×3998"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 1.1,
+              "sizeDelta": "1280×3928 → 1280×3929"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-workspace--unmeasured",
+              "board": "05-screens-census-4",
+              "distance": 1.1
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 1.1,
+              "sizeDelta": "1280×3997 → 1280×3998"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 1.1,
+              "sizeDelta": "1280×3928 → 1280×3929"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--unmeasured",
+              "board": "05-screens-census-4",
+              "distance": 1.1
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--expo-router",
+              "board": "05-screens-census-2",
+              "distance": 0.7,
+              "sizeDelta": "390×4251 → 390×4250"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--spa",
+              "board": "05-screens-census-2",
+              "distance": 0.5
             },
             {
               "key": "screens__mobile__dark__screens-census-workspace--sample",
@@ -2829,9 +3048,62 @@
               "distance": 0.2
             },
             {
+              "key": "screens__mobile__light__screens-census-home--category",
+              "board": "05-screens-census-7",
+              "distance": 0.2,
+              "sizeDelta": "390×6294 → 390×6302"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 0.2
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--category",
+              "board": "05-screens-census-7",
+              "distance": 0.1,
+              "sizeDelta": "390×6294 → 390×6302"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--filtered",
+              "board": "05-screens-census-2",
+              "distance": 0.1,
+              "sizeDelta": "390×3908 → 390×3907"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--stale",
+              "board": "05-screens-census-3",
+              "distance": 0.1,
+              "sizeDelta": "390×8361 → 390×8369"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 0.1,
+              "sizeDelta": "391×6994 → 390×6995"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-workspace--spa",
+              "board": "05-screens-census-2",
+              "distance": 0.1
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--stale",
+              "board": "05-screens-census-3",
+              "distance": 0.1,
+              "sizeDelta": "390×8361 → 390×8369"
+            },
+            {
               "key": "screens__mobile__light__screens-census-workspace--boards-incomplete",
               "board": "05-screens-census-6",
-              "distance": 0.2
+              "distance": 0.1,
+              "sizeDelta": "391×6994 → 390×6995"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--pages-router",
+              "board": "05-screens-census-6",
+              "distance": 0.1,
+              "sizeDelta": "391×4568 → 390×4568"
             },
             {
               "key": "screens__desktop__dark__screens-census-home--category",
@@ -2841,28 +3113,14 @@
             {
               "key": "screens__desktop__dark__screens-census-home--empty",
               "board": "05-screens-census-3",
-              "distance": 0
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-home--filtered",
-              "board": "05-screens-census-2",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "screens__desktop__dark__screens-census-notfound--default",
               "board": "05-screens-census-2",
               "distance": 0,
-              "sizeDelta": "1280×871 → 1280×831"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 0
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 0
+              "sizeDelta": "1279×881 → 1280×881"
             },
             {
               "key": "screens__desktop__light__screens-census-home--category",
@@ -2870,41 +3128,33 @@
               "distance": 0
             },
             {
-              "key": "screens__desktop__light__screens-census-home--filtered",
-              "board": "05-screens-census-2",
-              "distance": 0
+              "key": "screens__desktop__light__screens-census-home--empty",
+              "board": "05-screens-census-3",
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "screens__desktop__light__screens-census-notfound--default",
               "board": "05-screens-census-2",
               "distance": 0,
-              "sizeDelta": "1280×871 → 1280×831"
-            },
-            {
-              "key": "screens__desktop__light__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 0
-            },
-            {
-              "key": "screens__desktop__light__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 0
-            },
-            {
-              "key": "screens__mobile__dark__screens-census-home--category",
-              "board": "05-screens-census-7",
-              "distance": 0
+              "sizeDelta": "1279×881 → 1280×881"
             },
             {
               "key": "screens__mobile__dark__screens-census-home--empty",
               "board": "05-screens-census-3",
-              "distance": 0,
-              "sizeDelta": "390×845 → 390×844"
+              "distance": 0
             },
             {
-              "key": "screens__mobile__dark__screens-census-home--filtered",
-              "board": "05-screens-census-2",
-              "distance": 0
+              "key": "screens__mobile__dark__screens-census-home--sample",
+              "board": "05-screens-census-1",
+              "distance": 0,
+              "sizeDelta": "391×8283 → 390×8291"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 0,
+              "sizeDelta": "391×8283 → 390×8291"
             },
             {
               "key": "screens__mobile__dark__screens-census-notfound--default",
@@ -2912,18 +3162,41 @@
               "distance": 0
             },
             {
-              "key": "screens__mobile__light__screens-census-home--category",
-              "board": "05-screens-census-7",
+              "key": "screens__mobile__dark__screens-census-workspace--pages-router",
+              "board": "05-screens-census-6",
+              "distance": 0,
+              "sizeDelta": "391×4568 → 390×4568"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-workspace--unmeasured",
+              "board": "05-screens-census-4",
               "distance": 0
             },
             {
-              "key": "screens__mobile__light__screens-census-home--filtered",
-              "board": "05-screens-census-2",
+              "key": "screens__mobile__light__screens-census-home--empty",
+              "board": "05-screens-census-3",
               "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--sample",
+              "board": "05-screens-census-1",
+              "distance": 0,
+              "sizeDelta": "391×8283 → 390×8291"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 0,
+              "sizeDelta": "391×8283 → 390×8291"
             },
             {
               "key": "screens__mobile__light__screens-census-notfound--default",
               "board": "05-screens-census-2",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--unmeasured",
+              "board": "05-screens-census-4",
               "distance": 0
             }
           ]
@@ -2931,7 +3204,7 @@
         "acceptance": {
           "dimension": "acceptance",
           "state": "measured",
-          "scenarios": 1,
+          "scenarios": 2,
           "features": [
             "census"
           ]
@@ -2939,12 +3212,12 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 87.4,
+          "score": 87.5,
           "grade": "A",
           "overCeiling": 0,
           "deadFiles": 0,
           "deadExports": 6,
-          "refactorTargets": 10,
+          "refactorTargets": 15,
           "penalties": [
             {
               "name": "unit size",
@@ -2956,7 +3229,7 @@
             },
             {
               "name": "dead exports",
-              "points": 0.3
+              "points": 0.2
             }
           ]
         }
@@ -3049,7 +3322,7 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 62.8,
+          "score": 63.6,
           "grade": "C",
           "overCeiling": 0,
           "deadFiles": 31,
@@ -3058,19 +3331,19 @@
           "penalties": [
             {
               "name": "dead files",
-              "points": 12.4
+              "points": 12.2
             },
             {
               "name": "dead exports",
-              "points": 11.2
+              "points": 11
             },
             {
               "name": "maintainability",
-              "points": 10.1
+              "points": 9.8
             },
             {
               "name": "unit size",
-              "points": 2.4
+              "points": 2.3
             },
             {
               "name": "coupling",
@@ -3446,12 +3719,14 @@
             "total": 5,
             "storied": 4,
             "tiled": 4,
-            "baselined": 4
+            "baselined": 4,
+            "matched": 4
           },
           "screens": {
             "stories": 3,
             "tiled": 3,
-            "baselined": 3
+            "baselined": 3,
+            "matched": 3
           },
           "routes": {
             "total": 3,
@@ -3625,9 +3900,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 175,
-            "total": 188,
-            "pct": 93.1
+            "covered": 189,
+            "total": 202,
+            "pct": 93.6
           },
           "floor": 73,
           "staticReachPct": 100,
@@ -3737,8 +4012,19 @@
                 "total": 15,
                 "pct": 100
               },
-              "maintainability": 91.9,
+              "maintainability": 91.3,
               "crap": 2
+            },
+            {
+              "path": ".storybook/story-source.ts",
+              "group": ".storybook",
+              "lines": {
+                "covered": 14,
+                "total": 14,
+                "pct": 100
+              },
+              "maintainability": 92.9,
+              "crap": 5
             },
             {
               "path": "src/docs/Mermaid.tsx",
@@ -3802,7 +4088,7 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 3037,
+            "covered": 3038,
             "total": 3154,
             "pct": 96.3
           },
@@ -5017,9 +5303,9 @@
               "path": "lib/docker.ts",
               "group": "lib",
               "lines": {
-                "covered": 10,
+                "covered": 11,
                 "total": 11,
-                "pct": 90.9
+                "pct": 100
               },
               "maintainability": 96,
               "crap": 3
@@ -5582,12 +5868,14 @@
             "total": 54,
             "storied": 50,
             "tiled": 50,
-            "baselined": 50
+            "baselined": 50,
+            "matched": 25
           },
           "screens": {
             "stories": 7,
             "tiled": 7,
-            "baselined": 7
+            "baselined": 7,
+            "matched": 4
           },
           "routes": {
             "total": 5,
@@ -6081,9 +6369,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 828,
-            "total": 833,
-            "pct": 99.4
+            "covered": 877,
+            "total": 884,
+            "pct": 99.2
           },
           "floor": 70,
           "staticReachPct": 100,
@@ -6133,6 +6421,28 @@
               "crap": 3
             },
             {
+              "path": "src/atoms/FrameworkMark/FrameworkMark.tsx",
+              "group": "atoms",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 99.5,
+              "crap": 1
+            },
+            {
+              "path": "src/atoms/IconButton/ChevronGlyph.tsx",
+              "group": "atoms",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              },
+              "maintainability": 98.8,
+              "crap": 2
+            },
+            {
               "path": "src/atoms/IconButton/IconButton.tsx",
               "group": "atoms",
               "lines": {
@@ -6164,6 +6474,17 @@
               },
               "maintainability": 94.9,
               "crap": 7
+            },
+            {
+              "path": "src/atoms/Pair/Pair.tsx",
+              "group": "atoms",
+              "lines": {
+                "covered": 16,
+                "total": 18,
+                "pct": 88.9
+              },
+              "maintainability": 95.8,
+              "crap": 5
             },
             {
               "path": "src/atoms/Prose/Prose.tsx",
@@ -6222,6 +6543,17 @@
             },
             {
               "path": "src/atoms/Stack/Stack.tsx",
+              "group": "atoms",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              },
+              "maintainability": 98.7,
+              "crap": 2
+            },
+            {
+              "path": "src/atoms/Surface/Surface.tsx",
               "group": "atoms",
               "lines": {
                 "covered": 1,
@@ -6316,7 +6648,7 @@
                 "total": 3,
                 "pct": 100
               },
-              "maintainability": 97.3,
+              "maintainability": 94.5,
               "crap": 3
             },
             {
@@ -6334,33 +6666,33 @@
               "path": "src/molecules/CoverageList/CoverageList.tsx",
               "group": "molecules",
               "lines": {
-                "covered": 8,
-                "total": 8,
+                "covered": 12,
+                "total": 12,
                 "pct": 100
               },
-              "maintainability": 91.8,
-              "crap": 3
+              "maintainability": 91.5,
+              "crap": 4
             },
             {
               "path": "src/molecules/GapPills/GapPills.tsx",
               "group": "molecules",
               "lines": {
-                "covered": 24,
-                "total": 24,
+                "covered": 27,
+                "total": 27,
                 "pct": 100
               },
-              "maintainability": 91.7,
-              "crap": 2
+              "maintainability": 91.4,
+              "crap": 4
             },
             {
               "path": "src/molecules/Highlights/Highlights.tsx",
               "group": "molecules",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 3,
+                "total": 3,
                 "pct": 100
               },
-              "maintainability": 92.1,
+              "maintainability": 91.2,
               "crap": 5
             },
             {
@@ -6609,11 +6941,11 @@
               "path": "src/organisms/Sidebar/Sidebar.tsx",
               "group": "organisms",
               "lines": {
-                "covered": 40,
-                "total": 40,
+                "covered": 57,
+                "total": 57,
                 "pct": 100
               },
-              "maintainability": 92.3,
+              "maintainability": 91.5,
               "crap": 10
             },
             {
@@ -6653,11 +6985,11 @@
               "path": "src/organisms/Table/Table.tsx",
               "group": "organisms",
               "lines": {
-                "covered": 12,
-                "total": 12,
+                "covered": 18,
+                "total": 18,
                 "pct": 100
               },
-              "maintainability": 95.5,
+              "maintainability": 95.2,
               "crap": 6
             },
             {
@@ -6699,10 +7031,11 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 49,
-            "storied": 49,
-            "tiled": 49,
-            "baselined": 49
+            "total": 52,
+            "storied": 52,
+            "tiled": 52,
+            "baselined": 52,
+            "matched": 52
           },
           "inventory": [
             {
@@ -6746,6 +7079,16 @@
               "shot": "atoms__desktop__light__atoms-emptystate--message-only"
             },
             {
+              "name": "FrameworkMark",
+              "tier": "atoms",
+              "story": "atoms-frameworkmark--marks",
+              "tiled": true,
+              "board": "01-atoms",
+              "baselined": true,
+              "docs": "atoms-frameworkmark--docs",
+              "shot": "atoms__desktop__light__atoms-frameworkmark--marks"
+            },
+            {
               "name": "IconButton",
               "tier": "atoms",
               "story": "atoms-iconbutton--secondary",
@@ -6774,6 +7117,16 @@
               "baselined": true,
               "docs": "atoms-meter--docs",
               "shot": "atoms__desktop__light__atoms-meter--partial"
+            },
+            {
+              "name": "Pair",
+              "tier": "atoms",
+              "story": "atoms-pair--default",
+              "tiled": true,
+              "board": "01-atoms",
+              "baselined": true,
+              "docs": "atoms-pair--docs",
+              "shot": "atoms__desktop__light__atoms-pair--default"
             },
             {
               "name": "Prose",
@@ -6834,6 +7187,16 @@
               "baselined": true,
               "docs": "atoms-bucketchip--docs",
               "shot": "atoms__desktop__light__atoms-bucketchip--tones"
+            },
+            {
+              "name": "Surface",
+              "tier": "atoms",
+              "story": "atoms-surface--default",
+              "tiled": true,
+              "board": "01-atoms",
+              "baselined": true,
+              "docs": "atoms-surface--docs",
+              "shot": "atoms__desktop__light__atoms-surface--default"
             },
             {
               "name": "Tag",
@@ -7232,147 +7595,164 @@
           ],
           "tileDistances": [
             {
-              "key": "atoms__desktop__dark__atoms-themetoggle--default",
-              "board": "01-atoms",
-              "distance": 100
-            },
-            {
               "key": "organisms__mobile__dark__organisms-dialog--long-content",
               "board": "03-organisms",
-              "distance": 31.8
-            },
-            {
-              "key": "organisms__desktop__dark__organisms-siteheader--empty-nav",
-              "board": "03-organisms",
-              "distance": 28.6,
-              "sizeDelta": "1248×62 → 1248×61"
+              "distance": 33.3,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__dark__organisms-siteheader--empty-nav",
               "board": "03-organisms",
-              "distance": 26.8,
-              "sizeDelta": "358×62 → 358×61"
+              "distance": 28.6,
+              "sizeDelta": "359×61 → 358×61"
             },
             {
-              "key": "atoms__desktop__dark__atoms-emptystate--with-icon",
-              "board": "01-atoms",
-              "distance": 17.9
+              "key": "organisms__desktop__dark__organisms-siteheader--empty-nav",
+              "board": "03-organisms",
+              "distance": 25.9,
+              "sizeDelta": "1249×61 → 1248×61"
             },
             {
               "key": "organisms__mobile__light__organisms-dialog--long-content",
               "board": "03-organisms",
-              "distance": 17.6
+              "distance": 17.9,
+              "sizeDelta": "391×844 → 390×844"
+            },
+            {
+              "key": "atoms__desktop__dark__atoms-emptystate--with-icon",
+              "board": "01-atoms",
+              "distance": 17.3
             },
             {
               "key": "atoms__desktop__dark__atoms-emptystate--with-icon-and-action",
               "board": "01-atoms",
-              "distance": 11.9
+              "distance": 12.5
             },
             {
               "key": "organisms__desktop__dark__organisms-siteheader--default",
               "board": "03-organisms",
-              "distance": 9.5,
-              "sizeDelta": "1248×62 → 1248×61"
+              "distance": 9.6,
+              "sizeDelta": "1249×61 → 1248×61"
             },
             {
-              "key": "organisms__mobile__dark__organisms-siteheader--default",
+              "key": "organisms__desktop__dark__organisms-sidebar--collapsed",
               "board": "03-organisms",
-              "distance": 9,
-              "sizeDelta": "358×62 → 358×61"
+              "distance": 8.8,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--fitted",
               "board": "03-organisms",
-              "distance": 8.7
+              "distance": 8.8,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--with-crop",
               "board": "03-organisms",
-              "distance": 8.7
+              "distance": 8.8,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--with-marks",
               "board": "03-organisms",
-              "distance": 8.7
+              "distance": 8.7,
+              "sizeDelta": "359×424 → 358×424"
+            },
+            {
+              "key": "organisms__mobile__light__organisms-panzoom--with-crop",
+              "board": "03-organisms",
+              "distance": 8.6,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--with-crop",
               "board": "03-organisms",
-              "distance": 8.3
+              "distance": 8.5,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--following-a-view",
               "board": "03-organisms",
               "distance": 7.9,
-              "sizeDelta": "358×857 → 358×856"
-            },
-            {
-              "key": "organisms__mobile__light__organisms-panzoom--with-crop",
-              "board": "03-organisms",
-              "distance": 7.5
+              "sizeDelta": "359×857 → 358×856"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--at-cap",
               "board": "03-organisms",
-              "distance": 7.1
+              "distance": 7.1,
+              "sizeDelta": "359×424 → 358×424"
+            },
+            {
+              "key": "organisms__mobile__dark__organisms-siteheader--default",
+              "board": "03-organisms",
+              "distance": 7.1,
+              "sizeDelta": "359×61 → 358×61"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--zoomed",
               "board": "03-organisms",
-              "distance": 7
-            },
-            {
-              "key": "molecules__desktop__light__molecules-pagination--first-page",
-              "board": "02-molecules",
-              "distance": 5.9
+              "distance": 7,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--magnified",
               "board": "03-organisms",
-              "distance": 5.4
+              "distance": 5.4,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "molecules__desktop__dark__molecules-steplist--scenario",
               "board": "02-molecules",
-              "distance": 3
+              "distance": 3,
+              "sizeDelta": "1249×118 → 1248×118"
             },
             {
               "key": "molecules__desktop__light__molecules-steplist--scenario",
               "board": "02-molecules",
-              "distance": 3
+              "distance": 3,
+              "sizeDelta": "1249×118 → 1248×118"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--with-marks",
               "board": "03-organisms",
-              "distance": 1.7
+              "distance": 1.7,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__mobile__dark__organisms-sidebar--expanded",
               "board": "03-organisms",
-              "distance": 1.5
+              "distance": 1.2,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
-              "key": "molecules__desktop__light__molecules-icicle--files",
+              "key": "molecules__desktop__light__molecules-icicle--repository",
               "board": "02-molecules",
-              "distance": 1.2,
-              "sizeDelta": "1248×171 → 1248×172"
+              "distance": 1.1,
+              "sizeDelta": "1249×172 → 1248×172"
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-trendchart--default",
+              "board": "02-molecules",
+              "distance": 0.8,
+              "sizeDelta": "1249×393 → 1248×393"
             },
             {
               "key": "molecules__desktop__dark__molecules-icicle--complexity",
               "board": "02-molecules",
               "distance": 0.5,
-              "sizeDelta": "1248×171 → 1248×172"
+              "sizeDelta": "1249×172 → 1248×172"
             },
             {
               "key": "molecules__desktop__light__molecules-icicle--complexity",
               "board": "02-molecules",
               "distance": 0.5,
-              "sizeDelta": "1248×171 → 1248×172"
+              "sizeDelta": "1249×172 → 1248×172"
             },
             {
               "key": "organisms__mobile__light__organisms-sidebar--expanded",
               "board": "03-organisms",
-              "distance": 0.4
+              "distance": 0.2,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "atoms__desktop__dark__atoms-badge--accent",
@@ -7451,6 +7831,11 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__dark__atoms-frameworkmark--marks",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__dark__atoms-iconbutton--danger",
               "board": "01-atoms",
               "distance": 0
@@ -7516,6 +7901,16 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__dark__atoms-pair--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__dark__atoms-pair--in-a-stack",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__dark__atoms-prose--default",
               "board": "01-atoms",
               "distance": 0,
@@ -7572,6 +7967,16 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__dark__atoms-surface--base",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__dark__atoms-surface--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__dark__atoms-tag--default",
               "board": "01-atoms",
               "distance": 0
@@ -7583,6 +7988,11 @@
             },
             {
               "key": "atoms__desktop__dark__atoms-text--roles",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__dark__atoms-themetoggle--default",
               "board": "01-atoms",
               "distance": 0
             },
@@ -7683,6 +8093,11 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__light__atoms-frameworkmark--marks",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__light__atoms-iconbutton--danger",
               "board": "01-atoms",
               "distance": 0
@@ -7748,6 +8163,16 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__light__atoms-pair--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__light__atoms-pair--in-a-stack",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__light__atoms-prose--default",
               "board": "01-atoms",
               "distance": 0,
@@ -7804,6 +8229,16 @@
               "distance": 0
             },
             {
+              "key": "atoms__desktop__light__atoms-surface--base",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__light__atoms-surface--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__desktop__light__atoms-tag--default",
               "board": "01-atoms",
               "distance": 0
@@ -7834,6 +8269,16 @@
               "distance": 0
             },
             {
+              "key": "atoms__mobile__dark__atoms-pair--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__mobile__dark__atoms-pair--in-a-stack",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
               "key": "atoms__mobile__dark__atoms-prose--default",
               "board": "01-atoms",
               "distance": 0,
@@ -7851,6 +8296,16 @@
             },
             {
               "key": "atoms__mobile__dark__atoms-segmentedcontrol--wrapping",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__mobile__light__atoms-pair--default",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__mobile__light__atoms-pair--in-a-stack",
               "board": "01-atoms",
               "distance": 0
             },
@@ -7878,427 +8333,518 @@
             {
               "key": "molecules__desktop__dark__molecules-breadcrumb--filter",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×21 → 1248×21"
             },
             {
               "key": "molecules__desktop__dark__molecules-breadcrumb--path",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×21 → 1248×21"
             },
             {
               "key": "molecules__desktop__dark__molecules-card--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__dark__molecules-card--interactive",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__dark__molecules-card--padded",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__dark__molecules-card--with-header-title",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×118 → 1248×98"
+              "sizeDelta": "1249×118 → 1248×98"
             },
             {
               "key": "molecules__desktop__dark__molecules-codeblock--long-line",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×77 → 1248×77"
             },
             {
               "key": "molecules__desktop__dark__molecules-codeblock--with-language",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×77 → 1248×77"
             },
             {
               "key": "molecules__desktop__dark__molecules-codeblock--without-language",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×56 → 1248×55"
+              "sizeDelta": "1249×55 → 1248×55"
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-coveragelist--active",
+              "board": "02-molecules",
+              "distance": 0,
+              "sizeDelta": "1249×477 → 1248×477"
             },
             {
               "key": "molecules__desktop__dark__molecules-coveragelist--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×477 → 1248×477"
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-gappills--active",
+              "board": "02-molecules",
+              "distance": 0,
+              "sizeDelta": "1249×200 → 1248×200"
             },
             {
               "key": "molecules__desktop__dark__molecules-gappills--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×200 → 1248×200"
             },
             {
               "key": "molecules__desktop__dark__molecules-highlights--collapsed",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×143 → 1248×142"
             },
             {
               "key": "molecules__desktop__dark__molecules-highlights--open",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×247 → 1248×246"
             },
             {
               "key": "molecules__desktop__dark__molecules-highlights--static",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×247 → 1248×246"
             },
             {
               "key": "molecules__desktop__dark__molecules-hotspots--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×320 → 1248×320"
             },
             {
               "key": "molecules__desktop__dark__molecules-icicle--files",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×171 → 1248×172"
+              "sizeDelta": "1249×172 → 1248×172"
             },
             {
               "key": "molecules__desktop__dark__molecules-icicle--repository",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×171 → 1248×172"
+              "sizeDelta": "1249×172 → 1248×172"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--first-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--last-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--middle-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--single-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--window",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-penaltybars--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×171 → 1248×171"
             },
             {
               "key": "molecules__desktop__dark__molecules-postcard--default",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__dark__molecules-postcard--heading-level-h-3",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__dark__molecules-postcard--long-title-wraps",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__dark__molecules-postmeta--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×18 → 1248×18"
             },
             {
               "key": "molecules__desktop__dark__molecules-postmeta--one-minute-read",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×18 → 1248×18"
             },
             {
               "key": "molecules__desktop__dark__molecules-profilebar--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×60 → 1248×60"
             },
             {
               "key": "molecules__desktop__dark__molecules-sparkstat--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×173 → 1248×174"
             },
             {
               "key": "molecules__desktop__dark__molecules-statepies--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×227 → 1248×227"
             },
             {
               "key": "molecules__desktop__dark__molecules-stattile--gaps",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×140 → 1248×139"
+              "sizeDelta": "1249×139 → 1248×139"
             },
             {
               "key": "molecules__desktop__dark__molecules-stattile--measured",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×157 → 1248×157"
             },
             {
               "key": "molecules__desktop__dark__molecules-stattile--not-applicable",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×143 → 1248×143"
             },
             {
               "key": "molecules__desktop__dark__molecules-stattile--unmeasured",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×157 → 1248×157"
             },
             {
               "key": "molecules__desktop__dark__molecules-steplist--empty",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-storieslist--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×432 → 1248×432"
             },
             {
               "key": "molecules__desktop__dark__molecules-taglist--empty",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__dark__molecules-taglist--one-tag",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×24 → 1248×25"
             },
             {
               "key": "molecules__desktop__dark__molecules-taglist--three-tags",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×24 → 1248×25"
             },
             {
               "key": "molecules__desktop__dark__molecules-testpyramid--default",
               "board": "02-molecules",
-              "distance": 0
-            },
-            {
-              "key": "molecules__desktop__dark__molecules-trendchart--default",
-              "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×270 → 1248×270"
             },
             {
               "key": "molecules__desktop__light__molecules-breadcrumb--filter",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×21 → 1248×21"
             },
             {
               "key": "molecules__desktop__light__molecules-breadcrumb--path",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×21 → 1248×21"
             },
             {
               "key": "molecules__desktop__light__molecules-card--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__light__molecules-card--interactive",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__light__molecules-card--padded",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×66 → 1248×66"
             },
             {
               "key": "molecules__desktop__light__molecules-card--with-header-title",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×118 → 1248×98"
+              "sizeDelta": "1249×118 → 1248×98"
             },
             {
               "key": "molecules__desktop__light__molecules-codeblock--long-line",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×77 → 1248×77"
             },
             {
               "key": "molecules__desktop__light__molecules-codeblock--with-language",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×77 → 1248×77"
             },
             {
               "key": "molecules__desktop__light__molecules-codeblock--without-language",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×56 → 1248×55"
+              "sizeDelta": "1249×55 → 1248×55"
+            },
+            {
+              "key": "molecules__desktop__light__molecules-coveragelist--active",
+              "board": "02-molecules",
+              "distance": 0,
+              "sizeDelta": "1249×477 → 1248×477"
             },
             {
               "key": "molecules__desktop__light__molecules-coveragelist--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×477 → 1248×477"
+            },
+            {
+              "key": "molecules__desktop__light__molecules-gappills--active",
+              "board": "02-molecules",
+              "distance": 0,
+              "sizeDelta": "1249×200 → 1248×200"
             },
             {
               "key": "molecules__desktop__light__molecules-gappills--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×200 → 1248×200"
             },
             {
               "key": "molecules__desktop__light__molecules-highlights--collapsed",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×143 → 1248×142"
             },
             {
               "key": "molecules__desktop__light__molecules-highlights--open",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×247 → 1248×246"
             },
             {
               "key": "molecules__desktop__light__molecules-highlights--static",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×247 → 1248×246"
             },
             {
               "key": "molecules__desktop__light__molecules-hotspots--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×320 → 1248×320"
             },
             {
-              "key": "molecules__desktop__light__molecules-icicle--repository",
+              "key": "molecules__desktop__light__molecules-icicle--files",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×171 → 1248×172"
+              "sizeDelta": "1249×172 → 1248×172"
+            },
+            {
+              "key": "molecules__desktop__light__molecules-pagination--first-page",
+              "board": "02-molecules",
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-pagination--last-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-pagination--middle-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-pagination--single-page",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-pagination--window",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-penaltybars--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×171 → 1248×171"
             },
             {
               "key": "molecules__desktop__light__molecules-postcard--default",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__light__molecules-postcard--heading-level-h-3",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__light__molecules-postcard--long-title-wraps",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×162 → 1248×160"
+              "sizeDelta": "1249×162 → 1248×160"
             },
             {
               "key": "molecules__desktop__light__molecules-postmeta--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×18 → 1248×18"
             },
             {
               "key": "molecules__desktop__light__molecules-postmeta--one-minute-read",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×18 → 1248×18"
             },
             {
               "key": "molecules__desktop__light__molecules-profilebar--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×60 → 1248×60"
             },
             {
               "key": "molecules__desktop__light__molecules-sparkstat--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×173 → 1248×174"
             },
             {
               "key": "molecules__desktop__light__molecules-statepies--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×227 → 1248×227"
             },
             {
               "key": "molecules__desktop__light__molecules-stattile--gaps",
               "board": "02-molecules",
               "distance": 0,
-              "sizeDelta": "1248×140 → 1248×139"
+              "sizeDelta": "1249×139 → 1248×139"
             },
             {
               "key": "molecules__desktop__light__molecules-stattile--measured",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×157 → 1248×157"
             },
             {
               "key": "molecules__desktop__light__molecules-stattile--not-applicable",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×143 → 1248×143"
             },
             {
               "key": "molecules__desktop__light__molecules-stattile--unmeasured",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×157 → 1248×157"
             },
             {
               "key": "molecules__desktop__light__molecules-steplist--empty",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-storieslist--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×432 → 1248×432"
             },
             {
               "key": "molecules__desktop__light__molecules-taglist--empty",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×32 → 1248×32"
             },
             {
               "key": "molecules__desktop__light__molecules-taglist--one-tag",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×24 → 1248×25"
             },
             {
               "key": "molecules__desktop__light__molecules-taglist--three-tags",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×24 → 1248×25"
             },
             {
               "key": "molecules__desktop__light__molecules-testpyramid--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×270 → 1248×270"
             },
             {
               "key": "molecules__desktop__light__molecules-trendchart--default",
               "board": "02-molecules",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×393 → 1248×393"
             },
             {
               "key": "molecules__mobile__dark__molecules-codeblock--long-line",
@@ -8313,8 +8859,7 @@
             {
               "key": "molecules__mobile__dark__molecules-codeblock--without-language",
               "board": "02-molecules",
-              "distance": 0,
-              "sizeDelta": "358×56 → 358×55"
+              "distance": 0
             },
             {
               "key": "molecules__mobile__light__molecules-codeblock--long-line",
@@ -8329,285 +8874,373 @@
             {
               "key": "molecules__mobile__light__molecules-codeblock--without-language",
               "board": "02-molecules",
-              "distance": 0,
-              "sizeDelta": "358×56 → 358×55"
+              "distance": 0
             },
             {
               "key": "organisms__desktop__dark__organisms-dialog--long-content",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__dark__organisms-dialog--open",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--at-cap",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--fitted",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--following-a-view",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "1248×857 → 1248×856"
+              "sizeDelta": "1249×857 → 1248×856"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--magnified",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--with-crop",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--with-marks",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-panzoom--zoomed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__dark__organisms-searchpalette--results",
               "board": "03-organisms",
-              "distance": 0
-            },
-            {
-              "key": "organisms__desktop__dark__organisms-sidebar--collapsed",
-              "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__dark__organisms-sidebar--expanded",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
+            },
+            {
+              "key": "organisms__desktop__dark__organisms-sidebar--workspace-sections",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×875"
             },
             {
               "key": "organisms__desktop__dark__organisms-sitefooter--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×86 → 1248×86"
+            },
+            {
+              "key": "organisms__desktop__dark__organisms-table--active",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__dark__organisms-table--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__dark__organisms-table--numeric-and-truncating",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__dark__organisms-topbar--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×57 → 1248×56"
             },
             {
               "key": "organisms__desktop__light__organisms-dialog--long-content",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__light__organisms-dialog--open",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--at-cap",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--fitted",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--following-a-view",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "1248×857 → 1248×856"
+              "sizeDelta": "1249×857 → 1248×856"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--magnified",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__light__organisms-panzoom--zoomed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×424 → 1248×424"
             },
             {
               "key": "organisms__desktop__light__organisms-searchpalette--results",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__light__organisms-sidebar--collapsed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
             },
             {
               "key": "organisms__desktop__light__organisms-sidebar--expanded",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×800"
+            },
+            {
+              "key": "organisms__desktop__light__organisms-sidebar--workspace-sections",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "1281×800 → 1280×875"
             },
             {
               "key": "organisms__desktop__light__organisms-sitefooter--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×86 → 1248×86"
             },
             {
               "key": "organisms__desktop__light__organisms-siteheader--default",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "1248×62 → 1248×61"
+              "sizeDelta": "1249×61 → 1248×61"
             },
             {
               "key": "organisms__desktop__light__organisms-siteheader--empty-nav",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "1248×62 → 1248×61"
+              "sizeDelta": "1249×61 → 1248×61"
+            },
+            {
+              "key": "organisms__desktop__light__organisms-table--active",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__light__organisms-table--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__light__organisms-table--numeric-and-truncating",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×180 → 1248×180"
             },
             {
               "key": "organisms__desktop__light__organisms-topbar--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "1249×57 → 1248×56"
             },
             {
               "key": "organisms__mobile__dark__organisms-dialog--open",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__dark__organisms-searchpalette--results",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__dark__organisms-sidebar--collapsed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
+            },
+            {
+              "key": "organisms__mobile__dark__organisms-sidebar--workspace-sections",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__dark__organisms-sitefooter--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×86 → 358×86"
+            },
+            {
+              "key": "organisms__mobile__dark__organisms-table--active",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "359×388 → 358×387"
             },
             {
               "key": "organisms__mobile__dark__organisms-table--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×388 → 358×387"
             },
             {
               "key": "organisms__mobile__dark__organisms-table--numeric-and-truncating",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×552 → 358×551"
             },
             {
               "key": "organisms__mobile__dark__organisms-topbar--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×57 → 358×56"
             },
             {
               "key": "organisms__mobile__light__organisms-dialog--open",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--at-cap",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--fitted",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--following-a-view",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "358×857 → 358×856"
+              "sizeDelta": "359×857 → 358×856"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--magnified",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--with-marks",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__light__organisms-panzoom--zoomed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×424 → 358×424"
             },
             {
               "key": "organisms__mobile__light__organisms-searchpalette--results",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__light__organisms-sidebar--collapsed",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
+            },
+            {
+              "key": "organisms__mobile__light__organisms-sidebar--workspace-sections",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "391×844 → 390×844"
             },
             {
               "key": "organisms__mobile__light__organisms-sitefooter--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×86 → 358×86"
             },
             {
               "key": "organisms__mobile__light__organisms-siteheader--default",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "358×62 → 358×61"
+              "sizeDelta": "359×61 → 358×61"
             },
             {
               "key": "organisms__mobile__light__organisms-siteheader--empty-nav",
               "board": "03-organisms",
               "distance": 0,
-              "sizeDelta": "358×62 → 358×61"
+              "sizeDelta": "359×61 → 358×61"
+            },
+            {
+              "key": "organisms__mobile__light__organisms-table--active",
+              "board": "03-organisms",
+              "distance": 0,
+              "sizeDelta": "359×388 → 358×387"
             },
             {
               "key": "organisms__mobile__light__organisms-table--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×388 → 358×387"
             },
             {
               "key": "organisms__mobile__light__organisms-table--numeric-and-truncating",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×552 → 358×551"
             },
             {
               "key": "organisms__mobile__light__organisms-topbar--default",
               "board": "03-organisms",
-              "distance": 0
+              "distance": 0,
+              "sizeDelta": "359×57 → 358×56"
             },
             {
               "key": "templates__desktop__dark__templates-blogindextemplate--empty",
@@ -8738,7 +9371,7 @@
           "overCeiling": 0,
           "deadFiles": 0,
           "deadExports": 3,
-          "refactorTargets": 0,
+          "refactorTargets": 2,
           "penalties": [
             {
               "name": "unit size",
@@ -8765,8 +9398,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 907,
-            "total": 961,
+            "covered": 910,
+            "total": 964,
             "pct": 94.4
           },
           "floor": 91,
@@ -8864,11 +9497,11 @@
               "path": "src/policy.mjs",
               "group": "src",
               "lines": {
-                "covered": 87,
-                "total": 87,
+                "covered": 88,
+                "total": 88,
                 "pct": 100
               },
-              "maintainability": 97,
+              "maintainability": 97.3,
               "crap": 5
             },
             {
@@ -8886,8 +9519,8 @@
               "path": "src/storybook-index.mjs",
               "group": "src",
               "lines": {
-                "covered": 64,
-                "total": 64,
+                "covered": 66,
+                "total": 66,
                 "pct": 100
               },
               "maintainability": 90.3,
@@ -8947,9 +9580,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 1256,
-            "total": 1672,
-            "pct": 75.1
+            "covered": 1261,
+            "total": 1677,
+            "pct": 75.2
           },
           "floor": 26,
           "staticReachPct": 92.9,
@@ -9140,11 +9773,11 @@
               "path": "pen/paste-tiles.mjs",
               "group": "pen",
               "lines": {
-                "covered": 12,
-                "total": 12,
+                "covered": 17,
+                "total": 17,
                 "pct": 100
               },
-              "maintainability": 77.7,
+              "maintainability": 76.7,
               "crap": 0
             },
             {
@@ -9845,14 +10478,6 @@
       "kind": "tile-mismatch",
       "subject": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample",
       "title": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample: 51.2 % from its tile on 05-screens-visual-diff-ui-1"
-    },
-    {
-      "id": "tile-mismatch:packages/ui:atoms__desktop__dark__atoms-themetoggle--default",
-      "workspace": "@gate/ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "atoms__desktop__dark__atoms-themetoggle--default",
-      "title": "atoms__desktop__dark__atoms-themetoggle--default: 100 % from its tile on 01-atoms"
     },
     {
       "id": "uncovered-file:scripts:pen/tiles-from-dom/list-markers.mjs",

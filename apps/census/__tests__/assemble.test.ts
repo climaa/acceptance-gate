@@ -39,39 +39,115 @@ describe('categoryOf', () => {
   });
 });
 
+/** One measured visual value: `components` and, when given, `screens`. */
+const visualWorkspace = (
+  components: { storied: number; tiled: number; baselined: number; matched?: number },
+  screens?: { stories: number; tiled: number; baselined: number; matched?: number },
+): Measurement['workspaces'][number] => ({
+  ...measurement.workspaces[0]!,
+  dimensions: {
+    ...measurement.workspaces[0]!.dimensions,
+    visual: {
+      dimension: 'visual',
+      state: 'measured',
+      components: { total: components.storied, ...components },
+      ...(screens === undefined ? {} : { screens }),
+    },
+  },
+});
+
 describe('visualHeadline', () => {
-  it('is the share of stories with nothing missing', () => {
-    // Arrange & Act
-    const pct = visualHeadline([
-      { storyId: 'a', missing: [] },
-      { storyId: 'b', missing: ['tile'] },
-      { storyId: 'c', missing: [] },
-    ]);
+  it('is the share of storied components and screen stories counted complete', () => {
+    // Arrange
+    const m = {
+      ...measurement,
+      workspaces: [
+        visualWorkspace({ storied: 4, tiled: 3, baselined: 4, matched: 3 }),
+        visualWorkspace(
+          { storied: 0, tiled: 0, baselined: 0, matched: 0 },
+          { stories: 2, tiled: 2, baselined: 2, matched: 2 },
+        ),
+      ],
+    };
+
+    // Act
+    const pct = visualHeadline(m);
 
     // Assert
-    expect(pct).toBe(66.7);
+    expect(pct).toBe(83.3);
+  });
+
+  it('drops a component whose story has a tile-mismatch gap, though tiled and baselined', () => {
+    // Arrange
+    const m = {
+      ...measurement,
+      workspaces: [visualWorkspace({ storied: 4, tiled: 4, baselined: 4, matched: 3 })],
+    };
+
+    // Act
+    const pct = visualHeadline(m);
+
+    // Assert
+    expect(pct).toBe(75);
+  });
+
+  it('counts tiled and baselined as complete in a measurement from before `matched`', () => {
+    // Arrange
+    const m = {
+      ...measurement,
+      workspaces: [visualWorkspace({ storied: 4, tiled: 4, baselined: 3 })],
+    };
+
+    // Act
+    const pct = visualHeadline(m);
+
+    // Assert
+    expect(pct).toBe(75);
+  });
+
+  it("agrees with the committed history's latest point: the bar and the metrics row read one count", () => {
+    // Arrange
+    const root = path.resolve(import.meta.dirname, '..');
+    const committed: Measurement = JSON.parse(
+      readFileSync(path.join(root, 'measurement.json'), 'utf8'),
+    );
+    const points: History['points'] = JSON.parse(
+      readFileSync(path.join(root, 'history.json'), 'utf8'),
+    ).points;
+    const latest = points.find((p) => p.commit === committed.commit);
+
+    // Act
+    const pct = visualHeadline(committed);
+
+    // Assert
+    expect(latest?.dimensions.visual).toBe(pct);
   });
 
   it('is null with no story to judge', () => {
-    // Act & Assert
-    expect(visualHeadline([])).toBeNull();
+    // Arrange
+    const m = {
+      ...measurement,
+      workspaces: [visualWorkspace({ storied: 0, tiled: 0, baselined: 0 })],
+    };
+
+    // Act
+    const pct = visualHeadline(m);
+
+    // Assert
+    expect(pct).toBeNull();
   });
 });
 
 describe('historyPoint', () => {
   it("takes Code from the measured workspaces' lines and Health from fallow's score", () => {
     // Arrange & Act
-    const point = historyPoint(measurement, {
-      visual: 62.5,
-      dupPct: 1.6,
-      overCeiling: 3,
-    });
+    const point = historyPoint(measurement, { dupPct: 1.6, overCeiling: 3 });
 
     // Assert
     expect(point).toEqual({
       commit: measurement.commit,
       measuredAt: measurement.measuredAt,
-      dimensions: { code: 98.9, visual: 62.5, acceptance: 50, health: 81.4 },
+      dimensions: { code: 98.9, visual: 63.8, acceptance: 50, health: 81.4 },
       fallow: {
         score: 81.4,
         grade: 'B',
@@ -93,7 +169,7 @@ describe('historyPoint', () => {
     };
 
     // Act
-    const point = historyPoint(unmeasured, { visual: null, dupPct: 1.6, overCeiling: 0 });
+    const point = historyPoint(unmeasured, { dupPct: 1.6, overCeiling: 0 });
 
     // Assert
     expect(point.dimensions.code).toBeNull();
@@ -107,11 +183,7 @@ describe('historyPoint', () => {
     const map = { apps: { landing: '.' }, features: {}, localFeatures: [] };
 
     // Act
-    const point = historyPoint(
-      level1,
-      { visual: visualHeadline([]), dupPct: 3.1, overCeiling: 2 },
-      map,
-    );
+    const point = historyPoint(level1, { dupPct: 3.1, overCeiling: 2 }, map);
 
     // Assert
     expect(point.dimensions).toEqual({
@@ -228,7 +300,7 @@ describe('historyPoint without a deployed app', () => {
     };
 
     // Act
-    const point = historyPoint(packagesOnly, { visual: null, dupPct: 0, overCeiling: 0 });
+    const point = historyPoint(packagesOnly, { dupPct: 0, overCeiling: 0 });
 
     // Assert
     expect(point.dimensions.acceptance).toBeNull();

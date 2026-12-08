@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   asPercent,
+  driftedStories,
   mismatched,
   TILE_MISMATCH,
   tileBands,
@@ -65,6 +66,27 @@ describe('tileRows', () => {
 
     // Assert
     expect(rows.map((row) => row.key)).toEqual(['a__x', 'b__x']);
+  });
+});
+
+describe('driftedStories', () => {
+  it('names the story of each screenshot past the line, once, whatever its tier, viewport or theme', () => {
+    // Arrange
+    const scores = new Map([
+      ['screens__desktop__light__screens-app-home--sample', score(0.772)],
+      ['screens__mobile__dark__screens-app-home--sample', score(0.512)],
+      ['atoms__desktop__light__atoms-badge--neutral', score(0.5)],
+      ['atoms__desktop__dark__atoms-themetoggle--default', score(1)],
+    ]);
+
+    // Act
+    const drifted = driftedStories(scores);
+
+    // Assert
+    expect([...drifted]).toEqual([
+      'screens-app-home--sample',
+      'atoms-themetoggle--default',
+    ]);
   });
 });
 

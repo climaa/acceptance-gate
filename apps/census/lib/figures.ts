@@ -51,21 +51,24 @@ const visualOf = (m: Measurement) =>
 export const farFromTile = (m: Measurement): number =>
   m.gaps.filter((g) => g.kind === 'tile-mismatch').length;
 
-/** Stories with a tile and a baseline, of every story: components' and screens'. */
+/**
+ * Components or screens counted complete: tiled, baselined and, where the
+ * measurement says (`matched`), with no story carrying a tile-mismatch gap. A
+ * measurement from before `matched` falls back to tiled and baselined.
+ */
+export const completeOf = (c: { tiled: number; baselined: number; matched?: number }) =>
+  c.matched ?? Math.min(c.tiled, c.baselined);
+
+/**
+ * Stories with a tile and a baseline and no tile-mismatch gap, of every story:
+ * components' and screens'. Visual's headline is this share (`visualHeadline`).
+ */
 export function storyShare(m: Measurement): Share {
   const parts = visualOf(m).flatMap(({ visual }) => [
-    {
-      part: Math.min(visual.components.tiled, visual.components.baselined),
-      whole: visual.components.storied,
-    },
+    { part: completeOf(visual.components), whole: visual.components.storied },
     ...(visual.screens === undefined
       ? []
-      : [
-          {
-            part: Math.min(visual.screens.tiled, visual.screens.baselined),
-            whole: visual.screens.stories,
-          },
-        ]),
+      : [{ part: completeOf(visual.screens), whole: visual.screens.stories }]),
   ]);
   return { part: sum(parts.map((p) => p.part)), whole: sum(parts.map((p) => p.whole)) };
 }

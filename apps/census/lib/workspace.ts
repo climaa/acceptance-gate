@@ -6,6 +6,7 @@
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
+import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
@@ -264,15 +265,11 @@ function visualTile(m: Measurement, ws: Workspace, visual: MeasuredVisual): Tile
   const [part, whole, detail] =
     screens === undefined
       ? [
-          Math.min(components.tiled, components.baselined),
+          completeOf(components),
           components.total,
           'components with a story, a tile and a baseline',
         ]
-      : [
-          Math.min(screens.tiled, screens.baselined),
-          screens.stories,
-          'screens with a tile and a baseline',
-        ];
+      : [completeOf(screens), screens.stories, 'screens with a tile and a baseline'];
   return {
     label: 'Visual',
     value: `${part} / ${whole}`,
