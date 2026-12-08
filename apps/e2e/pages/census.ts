@@ -69,7 +69,7 @@ export class CensusPage {
       .filter({ has: this.page.getByRole('cell') });
   }
 
-  /** The link that opens a variant's shot, named `<variant key>: shot`. */
+  /** The first row's shot link: the variant farthest from its tile. */
   firstShotLink(): Locator {
     return this.tileDistanceRows()
       .first()

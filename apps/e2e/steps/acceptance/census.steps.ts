@@ -58,7 +58,8 @@ When(
   'I read the first variant the tile distances list',
   async ({ census, scenarioState }) => {
     const name = await census.firstShotLink().getAttribute('aria-label');
-    scenarioState.variantKey = name?.replace(/: shot$/, '');
+    expect(name, 'the first tile distance row has a shot link').toMatch(/: shot$/);
+    scenarioState.variantKey = name!.replace(/: shot$/, '');
   },
 );
 

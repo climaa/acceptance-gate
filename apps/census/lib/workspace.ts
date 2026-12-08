@@ -38,10 +38,11 @@ const CEILING = 20;
 const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
 /**
  * The baselines in the visual-diff console, through census's own redirect
- * (`app/visual-diff/[...path]/route.ts`): the page is built ahead of time, and the
+ * (`app/api/visual-diff/[...path]/route.ts`), under `/api` so no
+ * workspace's address can ever take it: the page is built ahead of time, and the
  * console it pairs with is only known when the link is followed.
  */
-const SET_VIEWER = '/visual-diff/set/baselines';
+const SET_VIEWER = '/api/visual-diff/set/baselines';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
 /** The tile distances the workspace page lists: the farthest, as the board draws them. */

@@ -11,7 +11,7 @@ import { consoleAddress, visualDiffConsole } from '@/lib/console-url.ts';
  */
 export async function GET(
   request: Request,
-  { params }: RouteContext<'/visual-diff/[...path]'>,
+  { params }: RouteContext<'/api/visual-diff/[...path]'>,
 ): Promise<never> {
   await connection();
   const { path } = await params;
