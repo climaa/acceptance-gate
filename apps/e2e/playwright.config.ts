@@ -155,6 +155,9 @@ export default defineConfig({
     {
       command: `pnpm --filter @gate/census exec next start --port ${new URL(CENSUS_HOST).port}`,
       url: CENSUS_HOST,
+      // census's shot links redirect, per request, to the console it is paired
+      // with: the seeded world here, never the deployed console.
+      env: { CENSUS_VISUAL_DIFF_URL: VD_HOSTS.seeded },
       reuseExistingServer: !isCI,
       timeout: 120_000,
     },

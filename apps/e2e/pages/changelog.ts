@@ -1,16 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-/**
- * A release tag, safe to drop inside a regular expression.
- *
- * Tags carry dots — `v0.3.0` — and an unescaped dot is "any character". No two
- * releases differ only at those positions today, so this fixes no live bug; it
- * removes a locator that would quietly match the wrong control the day one
- * does.
- */
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+import { escapeRegExp } from './regexp';
 
 /**
  * `/changelog` — the releases, and the control that opens their conversations.

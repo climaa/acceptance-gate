@@ -7392,6 +7392,15 @@
                       "name": "atoms__desktop__dark__atoms-themetoggle--default",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "kaHCA": {
+                          "fill": "$accent-subtle",
+                          "justifyContent": "end"
+                        },
+                        "TZQ1E": {
+                          "fill": "$accent"
+                        }
                       }
                     }
                   ]

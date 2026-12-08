@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import matter from 'gray-matter';
+import { splitFrontmatter } from './frontmatter';
 import { z } from 'zod';
 import { tagSlug } from './post-paths';
 
@@ -66,7 +66,7 @@ function isPublished(fm: PostFrontmatter): boolean {
 function readPostFile(fileName: string): Post {
   const slug = fileName.replace(/\.mdx?$/, '');
   const raw = fs.readFileSync(path.join(POSTS_DIR, fileName), 'utf8');
-  const { data, content } = matter(raw);
+  const { data, content } = splitFrontmatter(raw);
   const fm = parseFrontmatter(data, fileName);
 
   return {
