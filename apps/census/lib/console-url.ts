@@ -1,5 +1,5 @@
 /** The deployed visual-diff console, which a census build opens when it is named no other. */
-export const VISUAL_DIFF_CONSOLE = 'https://visual-diff-ui.carloslima.dev';
+const VISUAL_DIFF_CONSOLE = 'https://visual-diff-ui.carloslima.dev';
 
 /** Where `pnpm dev` serves the visual-diff console (`apps/visual-diff-ui/package.json`). */
 const DEV_CONSOLE = 'http://localhost:3300';

@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { escapeRegExp } from './regexp';
+
 /**
  * census's server, one constant like the blog's and the console's: the config
  * boots it on this port and the page object visits it, so the two cannot drift.
@@ -57,7 +59,7 @@ export class CensusPage {
   /** A workspace's link in the sidebar, whose name is `<workspace> , <status>`. */
   workspace(name: string): Locator {
     return this.workspaces.getByRole('link', {
-      name: new RegExp(`^${escape(name)}\\s*,`),
+      name: new RegExp(`^${escapeRegExp(name)}\\s*,`),
     });
   }
 
@@ -80,8 +82,4 @@ export class CensusPage {
   shotLink(variantKey: string): Locator {
     return this.page.getByRole('link', { name: `${variantKey}: shot`, exact: true });
   }
-}
-
-function escape(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
