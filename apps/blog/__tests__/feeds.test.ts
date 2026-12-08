@@ -2,7 +2,7 @@
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import matter from 'gray-matter';
+import { splitFrontmatter } from '../lib/frontmatter';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getAllPosts, getAllTags } from '../lib/posts';
 import { SITE_URL } from '../lib/site';
@@ -23,7 +23,8 @@ const DRAFT_SLUGS = fs
   .filter((file) => /\.mdx?$/.test(file))
   .filter(
     (file) =>
-      matter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8')).data.draft === true,
+      splitFrontmatter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8')).data.draft ===
+      true,
   )
   .map((file) => file.replace(/\.mdx?$/, ''));
 
@@ -91,10 +92,13 @@ afterEach(() => {
 
 describe('app/rss.xml', () => {
   it('lists every published post', async () => {
+    // Arrange
     const posts = getAllPosts();
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     expect(posts.length).toBeGreaterThan(0);
     posts.forEach((post) => {
       expect(xml).toContain(`<title>${escapeXml(post.title)}</title>`);
@@ -102,10 +106,13 @@ describe('app/rss.xml', () => {
   });
 
   it('omits drafts', async () => {
+    // Arrange
     const publishedSlugs = getAllPosts().map((post) => post.slug);
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     // With no drafts on disk the loop below asserts nothing and passes forever —
     // the failure mode this suite exists to prevent.
     expect(DRAFT_SLUGS.length).toBeGreaterThan(0);
@@ -116,10 +123,13 @@ describe('app/rss.xml', () => {
   });
 
   it('builds absolute item URLs from the site origin', async () => {
+    // Arrange
     const posts = getAllPosts();
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     posts.forEach((post) => {
       expect(xml).toContain(`<link>${postUrl(post.slug)}</link>`);
       expect(xml).toContain(`<guid>${postUrl(post.slug)}</guid>`);
@@ -127,10 +137,13 @@ describe('app/rss.xml', () => {
   });
 
   it('derives pubDate from frontmatter date, not the current time', async () => {
+    // Arrange
     const posts = getAllPosts();
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     posts.forEach((post) => {
       const expected = new Date(`${post.date}T00:00:00Z`).toUTCString();
       expect(xml).toContain(`<pubDate>${expected}</pubDate>`);
@@ -138,10 +151,13 @@ describe('app/rss.xml', () => {
   });
 
   it('is a valid RSS document even with zero posts', async () => {
+    // Arrange
     mockEmptyPostList();
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<rss version="2.0">');
     expect(xml).toContain('</rss>');
@@ -153,6 +169,7 @@ describe('app/rss.xml', () => {
   // would produce a feed no reader can parse. Mocked rather than read from disk
   // so the guard survives the day no published post happens to carry them.
   it('escapes XML metacharacters in a title and description', async () => {
+    // Arrange
     vi.doMock('../lib/posts', () => ({
       getAllPosts: () => [
         {
@@ -167,8 +184,10 @@ describe('app/rss.xml', () => {
       getAllTags: () => [],
     }));
 
+    // Act
     const xml = await renderFeed();
 
+    // Assert
     expect(xml).toContain(
       '<title>Tom &amp; Jerry&apos;s &lt;b&gt;&quot;quoted&quot;&lt;/b&gt; title</title>',
     );
@@ -179,19 +198,24 @@ describe('app/rss.xml', () => {
   });
 
   it('serves application/rss+xml', async () => {
+    // Act
     const response = await requestFeed();
 
+    // Assert
     expect(response.headers.get('Content-Type')).toContain('application/rss+xml');
   });
 });
 
 describe('app/sitemap', () => {
   it('includes one entry per post and per tag, plus the static routes', async () => {
+    // Arrange
     const posts = getAllPosts();
     const tags = getAllTags();
 
+    // Act
     const entries = await renderSitemap();
 
+    // Assert
     const urls = entries.map((entry) => entry.url);
     const laterPages = laterPagesOf(posts.length);
     expect(urls).toHaveLength(
@@ -216,8 +240,10 @@ describe('app/sitemap', () => {
   // Every tag URL the sitemap advertises is prerendered by the tag route, which
   // is only true while both read the same deduplicated set.
   it('advertises the slug form of a tag, never the display text', async () => {
+    // Act
     const entries = await renderSitemap();
 
+    // Assert
     const tagUrls = entries
       .map((entry) => entry.url)
       .filter((url) => url.includes('/tags/'));
@@ -228,10 +254,13 @@ describe('app/sitemap', () => {
   });
 
   it('is a valid, non-empty document even with zero posts', async () => {
+    // Arrange
     mockEmptyPostList();
 
+    // Act
     const entries = await renderSitemap();
 
+    // Assert
     expect(entries).toHaveLength(STATIC_ROUTES.length);
   });
 });
@@ -243,14 +272,18 @@ describe('app/robots', () => {
   }
 
   it('advertises the sitemap as an absolute URL at the site origin', async () => {
+    // Act
     const { sitemap } = await renderRobots();
 
+    // Assert
     expect(sitemap).toBe(new URL('/sitemap.xml', SITE_URL).toString());
   });
 
   it('allows everything, so a future disallow cannot land silently', async () => {
+    // Act
     const { rules } = await renderRobots();
 
+    // Assert
     expect(rules).toEqual({ userAgent: '*', allow: '/' });
   });
 });
