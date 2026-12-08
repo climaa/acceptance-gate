@@ -270,6 +270,22 @@ describe('VisualTables', () => {
       ).toBe('https://example.test/shot/atoms__desktop__dark__atoms-meter--full');
     });
 
+    it('opens the same shot in a new tab beside the shot link', () => {
+      // Arrange
+      const key = 'atoms__desktop__dark__atoms-meter--full';
+
+      // Act
+      act(() => root.render(createElement(TileDistances, { data: TILES })));
+
+      // Assert
+      const here = host.querySelector(`a[aria-label="${key}: shot"]`);
+      const away = host.querySelector(`a[aria-label="${key}: shot, new tab"]`);
+      expect(here?.getAttribute('target')).toBeNull();
+      expect(away?.getAttribute('href')).toBe(`https://example.test/shot/${key}`);
+      expect(away?.getAttribute('target')).toBe('_blank');
+      expect(away?.getAttribute('rel')).toContain('noopener');
+    });
+
     it('marks a far distance, and a missing size with a dash of its own', () => {
       // Arrange & Act
       act(() => root.render(createElement(TileDistances, { data: TILES })));

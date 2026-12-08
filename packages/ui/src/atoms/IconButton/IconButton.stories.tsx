@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { IconButton } from './IconButton';
+import { OutGlyph } from './OutGlyph';
 
 /**
  * The glyph 01-atoms draws in this tile — lucide's `wand-sparkles`, stroked, the
@@ -67,6 +68,24 @@ export const Ghost: Story = {
 
 export const GhostSmall: Story = {
   args: { variant: 'ghost', size: 'sm' },
+};
+
+/**
+ * A link rather than a button: the glyph that leaves for a new tab, as census's
+ * Tiles section puts it beside each `shot` link. The `href` is a fragment so a
+ * click in Storybook goes nowhere.
+ */
+export const GhostSmallNewTab: Story = {
+  args: {
+    as: 'a',
+    href: '#',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    variant: 'ghost',
+    size: 'sm',
+    label: 'shot, new tab',
+    children: <OutGlyph />,
+  },
 };
 
 /**
