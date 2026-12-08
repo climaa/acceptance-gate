@@ -1106,7 +1106,27 @@
 
 .census-open {
   display: flex;
+  align-items: center;
   gap: var(--space-3);
+}
+
+/* The Tiles section's new-tab glyph, accent like the `shot` word beside it rather
+   than the ghost IconButton's muted ink. A phone gets a 44px target; from 768px it
+   is the 32px square, and its negative block margin keeps the row at the text's
+   own height. */
+.census-open .ds-icon-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-block: calc((1lh - 2.75rem) / 2);
+  color: var(--color-accent);
+}
+
+@media (width >= 768px) {
+  .census-open .ds-icon-btn {
+    min-width: 2rem;
+    min-height: 2rem;
+    margin-block: calc((1lh - 2rem) / 2);
+  }
 }
 
 .census-open a {
@@ -1891,8 +1911,8 @@
   }
 
   /* The distance leads the line, as the board draws it. The reading order stays
-     the DOM's, which a reader follows with the column names; the one focusable
-     item, the shot link, is last either way. */
+     the DOM's, which a reader follows with the column names; the two focusable
+     items, the shot link and its new-tab glyph, are last either way. */
   .census-tile-distances td.ds-table__cell:nth-child(3) {
     order: 1;
   }
@@ -1902,8 +1922,11 @@
     order: 2;
   }
 
+  /* Centred rather than on the row's baseline: the glyph's box has no text, so
+     its baseline is its bottom edge and would lift it above the line. */
   .census-tile-distances td.ds-table__cell:last-child {
     order: 3;
+    align-self: center;
     margin-inline-start: auto;
   }
 
