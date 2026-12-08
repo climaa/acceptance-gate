@@ -39,6 +39,8 @@ export interface ScenarioState {
   previews?: Preview[];
   /** The workspace a census scenario opened, read off the link it clicked. */
   workspaceName?: string;
+  /** The variant a census scenario read off a workspace's tile distances. */
+  variantKey?: string;
   /** Set by a step that opened a screenshot whose story has no tile on the
    *  board, once the board's tiles have arrived: there is no crop to clear. */
   boardOpensWhole?: boolean;

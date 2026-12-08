@@ -879,7 +879,7 @@ describe('the inventory', () => {
         { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
         {
           label: 'set',
-          href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__atoms-badge--neutral',
+          href: '/visual-diff/set/baselines/shot/atoms__desktop__light__atoms-badge--neutral',
         },
       ],
     });
@@ -904,7 +904,7 @@ describe('the inventory', () => {
       { label: 'board', href: `${BLOB}/designs/exports/01-atoms.png` },
       {
         label: 'set',
-        href: 'https://visual-diff-ui.carloslima.dev/set/baselines#vd-tier-atoms',
+        href: '/visual-diff/set/baselines#vd-tier-atoms',
       },
     ]);
   });
@@ -920,7 +920,7 @@ describe('the inventory', () => {
 
     // Assert
     expect(set?.href).toBe(
-      'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__a%2Fb%23c',
+      '/visual-diff/set/baselines/shot/atoms__desktop__light__a%2Fb%23c',
     );
   });
 
@@ -1030,7 +1030,7 @@ describe('the inventory', () => {
         },
         {
           label: 'set',
-          href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/screens__desktop__light__screens-blog-about--default',
+          href: '/visual-diff/set/baselines/shot/screens__desktop__light__screens-blog-about--default',
         },
       ],
     });
@@ -1113,30 +1113,10 @@ describe('the tile distances', () => {
       distance: '100 %',
       far: true,
       size: '10×10 → 10×12',
-      href: 'https://visual-diff-ui.carloslima.dev/set/baselines/shot/atoms__desktop__light__atoms-x--n0',
+      href: '/visual-diff/set/baselines/shot/atoms__desktop__light__atoms-x--n0',
     });
     expect(view?.rows[2]?.far).toBe(false);
     expect(view?.foot).toBe('The 5 farthest of 7, farthest first.');
-  });
-
-  it('opens its shots and sets on the console it is given', () => {
-    // Arrange
-    const m = tiles([100, 0]);
-
-    // Act
-    const view = workspaceView(m, 'ui', undefined, 'https://localhost:3520');
-
-    // Assert
-    expect(view?.tileDistances?.rows[0]?.href).toBe(
-      'https://localhost:3520/set/baselines/shot/atoms__desktop__light__atoms-x--n0',
-    );
-    const sets = view?.inventory?.rows
-      .flatMap((row) => row.links)
-      .filter((link) => link.label === 'set');
-    expect(sets?.length).toBeGreaterThan(0);
-    for (const link of sets ?? []) {
-      expect(link.href.startsWith('https://localhost:3520/set/baselines')).toBe(true);
-    }
   });
 
   it('says every row is listed when there are five or fewer', () => {

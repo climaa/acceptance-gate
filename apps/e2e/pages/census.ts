@@ -53,4 +53,35 @@ export class CensusPage {
   firstWorkspace(): Locator {
     return this.workspaces.getByRole('link').first();
   }
+
+  /** A workspace's link in the sidebar, whose name is `<workspace> , <status>`. */
+  workspace(name: string): Locator {
+    return this.workspaces.getByRole('link', {
+      name: new RegExp(`^${escape(name)}\\s*,`),
+    });
+  }
+
+  /** A workspace page's tile distances, one row per variant, farthest first. */
+  tileDistanceRows(): Locator {
+    return this.page
+      .getByRole('table', { name: 'Tile distances' })
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('cell') });
+  }
+
+  /** The link that opens a variant's shot, named `<variant key>: shot`. */
+  firstShotLink(): Locator {
+    return this.tileDistanceRows()
+      .first()
+      .getByRole('link', { name: /: shot$/ });
+  }
+
+  /** The link that opens a variant's shot, named `<variant key>: shot`. */
+  shotLink(variantKey: string): Locator {
+    return this.page.getByRole('link', { name: `${variantKey}: shot`, exact: true });
+  }
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

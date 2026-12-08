@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
+import { VD_HOSTS } from '../../pages/visual-diff-hosts';
 import { test } from './fixtures';
 
 const { When, Then } = createBdd(test);
@@ -40,5 +41,38 @@ Then(
       'the step before read a workspace name',
     ).toBeTruthy();
     await expect(census.mainHeading).toContainText(scenarioState.workspaceName!);
+  },
+);
+
+When('I visit the census page of {string}', async ({ census }, workspace: string) => {
+  await census.openHome();
+  await census.showWorkspaces();
+  await census.workspace(workspace).click();
+  await expect(census.mainHeading).toContainText(workspace);
+});
+
+// Read off the page, never pinned: which variant sits farthest from its tile moves
+// with every measurement. The link's name carries the key whole; the cell's text
+// breaks it for the line.
+When(
+  'I read the first variant the tile distances list',
+  async ({ census, scenarioState }) => {
+    const name = await census.firstShotLink().getAttribute('aria-label');
+    scenarioState.variantKey = name?.replace(/: shot$/, '');
+  },
+);
+
+When("I open that variant's shot", async ({ census, scenarioState }) => {
+  expect(scenarioState.variantKey, 'the step before read a variant').toBeTruthy();
+  await census.shotLink(scenarioState.variantKey!).click();
+});
+
+Then(
+  "the console the census is paired with shows that variant's shot from the baselines",
+  async ({ page, shot, scenarioState }) => {
+    const key = encodeURIComponent(scenarioState.variantKey!);
+    await expect(page).toHaveURL(`${VD_HOSTS.seeded}/set/baselines/shot/${key}`);
+    await expect(shot.expanded).toBeVisible();
+    await expect(shot.screenshotPane).toBeVisible();
   },
 );
