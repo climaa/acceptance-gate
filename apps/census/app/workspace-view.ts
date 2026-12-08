@@ -1,7 +1,6 @@
 import { cacheLife } from 'next/cache';
 
 import { readCommitted } from '@/lib/committed.ts';
-import { visualDiffConsole } from '@/lib/console-url.ts';
 import { workspaceParams, workspaceView, type WorkspaceView } from '@/lib/workspace.ts';
 
 /**
@@ -24,7 +23,7 @@ async function cachedWorkspaceView(slug: string): Promise<WorkspaceView | null> 
   cacheLife('days');
   const committed = readCommitted(process.cwd());
   return committed.state === 'measured'
-    ? workspaceView(committed.measurement, slug, committed.map, visualDiffConsole())
+    ? workspaceView(committed.measurement, slug, committed.map)
     : null;
 }
 

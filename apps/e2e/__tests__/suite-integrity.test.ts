@@ -87,7 +87,7 @@ describe('the acceptance suite', () => {
       name: 'acceptance-suite',
       workspace: WORKSPACE,
       featuresDir: 'features/acceptance',
-      expected: 94,
+      expected: 95,
       expectedName: 'EXPECTED_SCENARIOS',
     });
     expect(lane.config).toBeUndefined();

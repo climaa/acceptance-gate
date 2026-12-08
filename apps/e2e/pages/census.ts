@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { escapeRegExp } from './regexp';
+
 /**
  * census's server, one constant like the blog's and the console's: the config
  * boots it on this port and the page object visits it, so the two cannot drift.
@@ -52,5 +54,32 @@ export class CensusPage {
   /** The first workspace the sidebar lists. The home lists no gaps to open one from. */
   firstWorkspace(): Locator {
     return this.workspaces.getByRole('link').first();
+  }
+
+  /** A workspace's link in the sidebar, whose name is `<workspace> , <status>`. */
+  workspace(name: string): Locator {
+    return this.workspaces.getByRole('link', {
+      name: new RegExp(`^${escapeRegExp(name)}\\s*,`),
+    });
+  }
+
+  /** A workspace page's tile distances, one row per variant, farthest first. */
+  tileDistanceRows(): Locator {
+    return this.page
+      .getByRole('table', { name: 'Tile distances' })
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('cell') });
+  }
+
+  /** The first row's shot link: the variant farthest from its tile. */
+  firstShotLink(): Locator {
+    return this.tileDistanceRows()
+      .first()
+      .getByRole('link', { name: /: shot$/ });
+  }
+
+  /** The link that opens a variant's shot, named `<variant key>: shot`. */
+  shotLink(variantKey: string): Locator {
+    return this.page.getByRole('link', { name: `${variantKey}: shot`, exact: true });
   }
 }
