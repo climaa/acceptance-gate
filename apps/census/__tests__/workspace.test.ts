@@ -1119,6 +1119,26 @@ describe('the tile distances', () => {
     expect(view?.foot).toBe('The 5 farthest of 7, farthest first.');
   });
 
+  it('opens its shots and sets on the console it is given', () => {
+    // Arrange
+    const m = tiles([100, 0]);
+
+    // Act
+    const view = workspaceView(m, 'ui', undefined, 'https://localhost:3520');
+
+    // Assert
+    expect(view?.tileDistances?.rows[0]?.href).toBe(
+      'https://localhost:3520/set/baselines/shot/atoms__desktop__light__atoms-x--n0',
+    );
+    const sets = view?.inventory?.rows
+      .flatMap((row) => row.links)
+      .filter((link) => link.label === 'set');
+    expect(sets?.length).toBeGreaterThan(0);
+    for (const link of sets ?? []) {
+      expect(link.href.startsWith('https://localhost:3520/set/baselines')).toBe(true);
+    }
+  });
+
   it('says every row is listed when there are five or fewer', () => {
     // Arrange
     const m = tiles([0, 0]);

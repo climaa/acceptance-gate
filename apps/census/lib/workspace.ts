@@ -36,7 +36,8 @@ const CEILING = 20;
  * query, so a `?path=` on it never lands: every deep link goes through `index.html`.
  */
 const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
-const SET_VIEWER = 'https://visual-diff-ui.carloslima.dev/set/baselines';
+/** The visual-diff console a page's shot and set links open when it is given no other. */
+export const VISUAL_DIFF_CONSOLE = 'https://visual-diff-ui.carloslima.dev';
 const FILES_SHOWN = 12;
 const INVENTORY_SHOWN = 10;
 /** The tile distances the workspace page lists: the farthest, as the board draws them. */
@@ -587,13 +588,24 @@ function storybookHref(story: string, docs: string | undefined): string {
     : `${STORYBOOK}?path=/docs/${docs}`;
 }
 
-function setHref({ shot, tier }: InventoryItem): string {
-  return shot === undefined
-    ? `${SET_VIEWER}#vd-tier-${tier}`
-    : `${SET_VIEWER}/shot/${encodeURIComponent(shot)}`;
+/** The console's view of the committed baselines. */
+function setViewer(consoleUrl: string): string {
+  return `${consoleUrl}/set/baselines`;
 }
 
-function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): InventoryRow {
+function setHref({ shot, tier }: InventoryItem, consoleUrl: string): string {
+  const viewer = setViewer(consoleUrl);
+  return shot === undefined
+    ? `${viewer}#vd-tier-${tier}`
+    : `${viewer}/shot/${encodeURIComponent(shot)}`;
+}
+
+function inventoryRow(
+  m: Measurement,
+  ws: Workspace,
+  item: InventoryItem,
+  consoleUrl: string,
+): InventoryRow {
   const { story, board } = item;
   return {
     key: item.name,
@@ -610,7 +622,7 @@ function inventoryRow(m: Measurement, ws: Workspace, item: InventoryItem): Inven
       ...(board === undefined
         ? []
         : [{ label: 'board', href: blobHref(m, `designs/exports/${board}.png`) }]),
-      ...(item.baselined ? [{ label: 'set', href: setHref(item) }] : []),
+      ...(item.baselined ? [{ label: 'set', href: setHref(item, consoleUrl) }] : []),
     ],
   };
 }
@@ -638,7 +650,11 @@ function tierOptions(
   return [{ value: ALL, label: 'All' }, ...states, ...tiers];
 }
 
-function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] {
+function inventoryOf(
+  m: Measurement,
+  ws: Workspace,
+  consoleUrl: string,
+): WorkspaceView['inventory'] {
   const visual = ws.dimensions.visual;
   if (visual.state !== 'measured' || !visual.inventory?.length) return null;
   const items = visual.inventory;
@@ -649,7 +665,7 @@ function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] 
     count: items.length,
     complete: done,
     noun: screens ? 'screen' : 'component',
-    rows: items.map((item) => inventoryRow(m, ws, item)),
+    rows: items.map((item) => inventoryRow(m, ws, item, consoleUrl)),
     tiers: tierOptions(items, items.length - done),
   };
 }
@@ -712,7 +728,10 @@ function boardsOf(m: Measurement, ws: Workspace): WorkspaceView['boards'] {
 const LAST_BAND = TILE_BANDS.length - 1;
 
 /** The workspace's tile distances: every band counted, the farthest few listed. */
-function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
+function tileDistancesOf(
+  ws: Workspace,
+  consoleUrl: string,
+): WorkspaceView['tileDistances'] {
   const visual = ws.dimensions.visual;
   if (visual.state !== 'measured' || !visual.tileDistances?.length) return null;
   const all = visual.tileDistances;
@@ -722,7 +741,7 @@ function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
     distance: `${row.distance} %`,
     far: mismatched(row),
     size: row.sizeDelta ?? null,
-    href: `${SET_VIEWER}/shot/${encodeURIComponent(row.key)}`,
+    href: `${setViewer(consoleUrl)}/shot/${encodeURIComponent(row.key)}`,
   }));
   return {
     count: all.length,
@@ -740,12 +759,14 @@ function tileDistancesOf(ws: Workspace): WorkspaceView['tileDistances'] {
 
 /**
  * The page at `/<slug>`, or `null` when no workspace lives there. `map` is the
- * measured repository's feature map.
+ * measured repository's feature map; `consoleUrl`, the visual-diff console its shot and
+ * set links open.
  */
 export function workspaceView(
   m: Measurement,
   slug: string,
   map: FeatureMap = FEATURE_MAP,
+  consoleUrl: string = VISUAL_DIFF_CONSOLE,
 ): WorkspaceView | null {
   const ws = m.workspaces.find((w) => workspaceSlug(m, w) === slug);
   if (ws === undefined) return null;
@@ -760,8 +781,8 @@ export function workspaceView(
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
     states: workspaceStatesOf(m, ws.name, map),
-    inventory: inventoryOf(m, ws),
+    inventory: inventoryOf(m, ws, consoleUrl),
     boards: boardsOf(m, ws),
-    tileDistances: tileDistancesOf(ws),
+    tileDistances: tileDistancesOf(ws, consoleUrl),
   };
 }
