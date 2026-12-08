@@ -560,7 +560,7 @@ export function variableProblems(fingerprints) {
     .filter(([, fingerprint]) => fingerprint !== source)
     .map(
       ([stem]) =>
-        `${stem}.pen's variables differ from ${VARIABLES_SOURCE}.pen's: copy them across from ${VARIABLES_SOURCE}.pen`,
+        `${stem}.pen's variables differ from ${VARIABLES_SOURCE}.pen's: run \`pnpm boards:sync\``,
     );
 }
 

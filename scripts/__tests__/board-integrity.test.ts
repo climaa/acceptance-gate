@@ -315,7 +315,7 @@ describe('variableProblems', () => {
     const problems = variableProblems({ '00-foundations': 'a1', '01-atoms': 'b2' });
 
     expect(problems).toEqual([
-      "01-atoms.pen's variables differ from 00-foundations.pen's: copy them across from 00-foundations.pen",
+      "01-atoms.pen's variables differ from 00-foundations.pen's: run `pnpm boards:sync`",
     ]);
   });
 
