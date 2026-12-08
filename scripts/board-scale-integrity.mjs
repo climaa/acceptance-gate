@@ -17,9 +17,9 @@
 // THE FILES. Each board is its own file, `designs/<stem>.pen`, exported to
 // `exports/<stem>.png`: a board file with no export, or an export with no board
 // file, is red, and each file holds exactly one board, named for its stem. A
-// `.pen` is plain JSON, so it is read here directly. Variables live inside each
-// document, so every board file carries a copy, and each copy must match
-// 00-foundations.pen's.
+// `.pen` is plain JSON, so it is read here directly. Every board file carries its own
+// copy of the variables and themes, on purpose (designs/STANDARD.md), and each copy
+// must match 00-foundations.pen's.
 //
 // THE TILES. A tier board also carries `<board>.tiles.json`: each tile's variant
 // key and its rectangle in that PNG's pixels, which the shot view opens its crop
@@ -542,9 +542,10 @@ export function syncProblems(stem, drawn, exported) {
 }
 
 /**
- * Every board file's variables against the source board's. A Pencil document holds
- * its own variables and themes, so each board file carries a copy, and a copy that
- * differs from 00-foundations' has drifted.
+ * Every board file's variables and themes against the source board's. Each board file
+ * carries its own copy rather than importing a library's, whose variables resolve on
+ * the library's own theme axis (designs/STANDARD.md), and a copy that differs from
+ * 00-foundations' has drifted.
  *
  * @param {Readonly<Record<string, string>>} fingerprints  By board stem.
  * @returns {string[]}

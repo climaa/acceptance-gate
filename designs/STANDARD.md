@@ -83,10 +83,13 @@ file and its exports are one name. The boards, in order:
      screenshot: its policy's `APP_ROOTS` leaves the console out, and its
      `screen-routes` test claims no console route. Its set viewer and its report show
      only the child's own product.
-- **Variables are copied, not shared.** A Pencil document holds its own variables and
-  themes, so every board file carries the same set. `00-foundations.pen` is the source:
-  change a variable there and copy it to every other board file. The `boards` check reads
-  each file's variables and fails on a copy that differs from `00-foundations.pen`'s.
+- **Variables are copied, not imported.** Pencil can import a `.lib.pen`'s variables, but
+  they resolve on the library's own axis: a frame must set `"comp:mode"` beside `mode`, or
+  the imported colours stay light. So every board file carries the same variables and
+  themes itself, and a dark tile stays one `theme: {mode: "dark"}` ref.
+  `00-foundations.pen` is the source: change a variable there and copy it to every other
+  board file. The `boards` check hashes each file's own variables and themes and fails on
+  a copy that differs from `00-foundations.pen`'s.
 - **Components a board instances live in that board's file.** A board that draws instances
   of reusable components (`05-pages`, `06-flows-decisions` and `x-visual-diff-pages` here)
   keeps its own `Components` frame beside the board. It is not exported.
