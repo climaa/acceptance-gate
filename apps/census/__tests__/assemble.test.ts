@@ -105,6 +105,24 @@ describe('visualHeadline', () => {
     expect(pct).toBe(75);
   });
 
+  it("agrees with the committed history's latest point: the bar and the metrics row read one count", () => {
+    // Arrange
+    const root = path.resolve(import.meta.dirname, '..');
+    const committed: Measurement = JSON.parse(
+      readFileSync(path.join(root, 'measurement.json'), 'utf8'),
+    );
+    const points: History['points'] = JSON.parse(
+      readFileSync(path.join(root, 'history.json'), 'utf8'),
+    ).points;
+    const latest = points.find((p) => p.commit === committed.commit);
+
+    // Act
+    const pct = visualHeadline(committed);
+
+    // Assert
+    expect(latest?.dimensions.visual).toBe(pct);
+  });
+
   it('is null with no story to judge', () => {
     // Arrange
     const m = {
