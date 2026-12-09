@@ -35,9 +35,13 @@ const atBoth = (dimension: string, category: string) =>
 
 type Screen = ReactElement<{ view: HomeView; category: string; dimension?: string }>;
 
-/** The gap count the page's view carries, which only a category's view narrows. */
-const gapsOf = (page: Screen) =>
-  page.props.view.state === 'measured' ? page.props.view.overview.gaps.length : null;
+/**
+ * How many stories the page's view counts, which a category's view narrows to its
+ * own workspaces: the scripts have none, the apps have many. Not the gap count,
+ * which a measurement with no gaps leaves at zero for every category alike.
+ */
+const storiesOf = (page: Screen) =>
+  page.props.view.state === 'measured' ? page.props.view.overview.stories.total : null;
 
 describe('/category/[category]', () => {
   it('prerenders one page per category and no other', () => {
@@ -71,7 +75,8 @@ describe('/category/[category]', () => {
     // Assert
     expect(isValidElement(page)).toBe(true);
     expect(page.props.category).toBe('scripts');
-    expect(gapsOf(page)).not.toBe(gapsOf(whole));
+    expect(storiesOf(page)).toBe(0);
+    expect(storiesOf(whole)).toBeGreaterThan(0);
   });
 });
 
