@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "c7b4a25e18952293c4ce192ada1b2a2f25ae1bdf",
-  "measuredAt": "2026-12-08T12:17:26.175Z",
+  "commit": "5b8e4492bb173335093a1200ebb2aeb83032af79",
+  "measuredAt": "2026-12-09T19:56:13.313Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
     "storybook": "10.6.2",
-    "node": "26.14.0"
+    "node": "22.23.4"
   },
   "pyramid": {
-    "unit": 7235,
-    "visual": 446,
-    "acceptance": 95,
+    "unit": 7286,
+    "visual": 448,
+    "acceptance": 96,
     "vitest": {
-      "unit": 4237,
-      "integration": 2998
+      "unit": 4274,
+      "integration": 3012
     }
   },
   "health": {
@@ -44,17 +44,17 @@
       }
     ],
     "dead": {
-      "files": 50,
+      "files": 51,
       "exports": 55,
       "types": 1,
       "unlistedDeps": 2,
       "cycles": 0,
-      "totalFiles": 1232,
-      "totalExports": 2774,
+      "totalFiles": 1239,
+      "totalExports": 2785,
       "boundaries": false
     },
     "duplication": {
-      "semanticPct": 8,
+      "semanticPct": 7.9,
       "mildPct": 1.7,
       "lines": 1504,
       "groups": 31
@@ -106,6 +106,11 @@
         "complexity": 84
       },
       {
+        "path": "scripts/board-scale-integrity.mjs",
+        "churn": 18,
+        "complexity": 112
+      },
+      {
         "path": "apps/census/components/HomeSections.tsx",
         "churn": 27,
         "complexity": 21
@@ -114,11 +119,6 @@
         "path": "apps/census/__tests__/overview.test.ts",
         "churn": 19,
         "complexity": 2
-      },
-      {
-        "path": "scripts/board-scale-integrity.mjs",
-        "churn": 16,
-        "complexity": 112
       },
       {
         "path": "apps/visual-diff-ui/lib/comparison.ts",
@@ -166,6 +166,11 @@
         "complexity": 11
       },
       {
+        "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
+        "churn": 5,
+        "complexity": 186
+      },
+      {
         "path": "apps/census/components/DimensionScreen.tsx",
         "churn": 13,
         "complexity": 16
@@ -184,11 +189,6 @@
         "path": "apps/census/components/WorkspaceScreen.tsx",
         "churn": 13,
         "complexity": 18
-      },
-      {
-        "path": "apps/census/lib/figures.ts",
-        "churn": 4,
-        "complexity": 10
       }
     ],
     "refactorTargets": [
@@ -208,13 +208,13 @@
         "path": "apps/census/components/HomeSections.tsx",
         "priority": 34.9,
         "effort": "medium",
-        "recommendation": "Changes with globals.css in 21 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with globals.css in 21 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/steps/acceptance/fixtures.ts",
-        "priority": 50.5,
+        "priority": 50.7,
         "effort": "high",
-        "recommendation": "Changes with suite-integrity.mjs in 10 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with suite-integrity.mjs in 11 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/link-preview.ts",
@@ -236,7 +236,7 @@
       },
       {
         "path": "apps/census/components/WorkspaceScreen.tsx",
-        "priority": 27.9,
+        "priority": 28,
         "effort": "medium",
         "recommendation": "Changes with workspace.test.ts in 7 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -361,6 +361,12 @@
         "recommendation": "Changes with story-card.test.tsx in 5 commits (91% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
+        "priority": 20.2,
+        "effort": "high",
+        "recommendation": "Split high-impact file (635 LOC), 3 dependents amplify every change"
+      },
+      {
         "path": "apps/visual-diff-ui/app/api/jobs/current/route.ts",
         "priority": 13.3,
         "effort": "medium",
@@ -377,12 +383,6 @@
         "priority": 13,
         "effort": "medium",
         "recommendation": "Changes with shot-tools.test.tsx in 7 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-        "priority": 19.1,
-        "effort": "high",
-        "recommendation": "Split high-impact file (616 LOC), 3 dependents amplify every change"
       },
       {
         "path": "apps/visual-diff-ui/app/api/designs/route.ts",
@@ -482,9 +482,9 @@
       },
       {
         "path": "apps/e2e/scripts/suite-integrity.mjs",
-        "priority": 5.5,
+        "priority": 5.6,
         "effort": "medium",
-        "recommendation": "Changes with fixtures.ts in 10 commits (57% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with fixtures.ts in 11 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
     ],
     "profiles": {
@@ -501,7 +501,7 @@
         0
       ]
     },
-    "crapOver30": 30,
+    "crapOver30": 31,
     "crapSource": "measured"
   },
   "workspaces": [
@@ -2946,6 +2946,54 @@
               "sizeDelta": "1279×2502 → 1280×2501"
             },
             {
+              "key": "screens__mobile__dark__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 2.7,
+              "sizeDelta": "390×6849 → 390×6899"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 2.7,
+              "sizeDelta": "390×6849 → 390×6899"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 2.6,
+              "sizeDelta": "1280×3997 → 1280×3998"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 2.6,
+              "sizeDelta": "1280×3997 → 1280×3998"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 2.5,
+              "sizeDelta": "1280×3928 → 1280×3929"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-workspace--sample",
+              "board": "05-screens-census-4",
+              "distance": 2.5,
+              "sizeDelta": "1280×3928 → 1280×3929"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 2.5,
+              "sizeDelta": "391×6994 → 390×7045"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-workspace--boards-incomplete",
+              "board": "05-screens-census-6",
+              "distance": 2.5,
+              "sizeDelta": "391×6994 → 390×7045"
+            },
+            {
               "key": "screens__desktop__dark__screens-census-workspace--spa",
               "board": "05-screens-census-2",
               "distance": 2.3,
@@ -2998,33 +3046,9 @@
               "sizeDelta": "390×4251 → 390×4250"
             },
             {
-              "key": "screens__desktop__dark__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 1.1,
-              "sizeDelta": "1280×3997 → 1280×3998"
-            },
-            {
-              "key": "screens__desktop__dark__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 1.1,
-              "sizeDelta": "1280×3928 → 1280×3929"
-            },
-            {
               "key": "screens__desktop__dark__screens-census-workspace--unmeasured",
               "board": "05-screens-census-4",
               "distance": 1.1
-            },
-            {
-              "key": "screens__desktop__light__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 1.1,
-              "sizeDelta": "1280×3997 → 1280×3998"
-            },
-            {
-              "key": "screens__desktop__light__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 1.1,
-              "sizeDelta": "1280×3928 → 1280×3929"
             },
             {
               "key": "screens__desktop__light__screens-census-workspace--unmeasured",
@@ -3043,20 +3067,10 @@
               "distance": 0.5
             },
             {
-              "key": "screens__mobile__dark__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 0.2
-            },
-            {
               "key": "screens__mobile__light__screens-census-home--category",
               "board": "05-screens-census-7",
               "distance": 0.2,
               "sizeDelta": "390×6294 → 390×6302"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-workspace--sample",
-              "board": "05-screens-census-4",
-              "distance": 0.2
             },
             {
               "key": "screens__mobile__dark__screens-census-home--category",
@@ -3077,12 +3091,6 @@
               "sizeDelta": "390×8361 → 390×8369"
             },
             {
-              "key": "screens__mobile__dark__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 0.1,
-              "sizeDelta": "391×6994 → 390×6995"
-            },
-            {
               "key": "screens__mobile__dark__screens-census-workspace--spa",
               "board": "05-screens-census-2",
               "distance": 0.1
@@ -3092,12 +3100,6 @@
               "board": "05-screens-census-3",
               "distance": 0.1,
               "sizeDelta": "390×8361 → 390×8369"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-workspace--boards-incomplete",
-              "board": "05-screens-census-6",
-              "distance": 0.1,
-              "sizeDelta": "391×6994 → 390×6995"
             },
             {
               "key": "screens__mobile__light__screens-census-workspace--pages-router",
@@ -3322,24 +3324,24 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 63.6,
+          "score": 64.8,
           "grade": "C",
           "overCeiling": 0,
-          "deadFiles": 31,
+          "deadFiles": 32,
           "deadExports": 3,
           "refactorTargets": 8,
           "penalties": [
             {
               "name": "dead files",
-              "points": 12.2
+              "points": 12.1
             },
             {
               "name": "dead exports",
-              "points": 11
+              "points": 10.2
             },
             {
               "name": "maintainability",
-              "points": 9.8
+              "points": 9.5
             },
             {
               "name": "unit size",
@@ -3862,8 +3864,10 @@
         "acceptance": {
           "dimension": "acceptance",
           "state": "measured",
-          "scenarios": 0,
-          "features": []
+          "scenarios": 1,
+          "features": [
+            "manual"
+          ]
         },
         "health": {
           "dimension": "health",
@@ -4088,8 +4092,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 3038,
-            "total": 3154,
+            "covered": 3036,
+            "total": 3153,
             "pct": 96.3
           },
           "floor": 93,
@@ -4902,8 +4906,8 @@
               "path": "components/ShotView.tsx",
               "group": "components",
               "lines": {
-                "covered": 38,
-                "total": 38,
+                "covered": 37,
+                "total": 37,
                 "pct": 100
               },
               "maintainability": 86.5,
@@ -5303,9 +5307,9 @@
               "path": "lib/docker.ts",
               "group": "lib",
               "lines": {
-                "covered": 11,
+                "covered": 10,
                 "total": 11,
-                "pct": 100
+                "pct": 90.9
               },
               "maintainability": 96,
               "crap": 3
@@ -5869,13 +5873,13 @@
             "storied": 50,
             "tiled": 50,
             "baselined": 50,
-            "matched": 25
+            "matched": 50
           },
           "screens": {
             "stories": 7,
             "tiled": 7,
             "baselined": 7,
-            "matched": 4
+            "matched": 7
           },
           "routes": {
             "total": 5,
@@ -6011,66 +6015,6 @@
           ],
           "tileDistances": [
             {
-              "key": "screens__mobile__light__screens-visual-diff-ui-comparison--sample",
-              "board": "05-screens-visual-diff-ui-1",
-              "distance": 77.2
-            },
-            {
-              "key": "screens__desktop__light__screens-visual-diff-ui-comparison--sample",
-              "board": "05-screens-visual-diff-ui-1",
-              "distance": 74.9
-            },
-            {
-              "key": "screens__mobile__light__screens-visual-diff-ui-report--changed",
-              "board": "05-screens-visual-diff-ui-3",
-              "distance": 72.4
-            },
-            {
-              "key": "screens__mobile__dark__screens-visual-diff-ui-report--changed",
-              "board": "05-screens-visual-diff-ui-3",
-              "distance": 69.1
-            },
-            {
-              "key": "screens__desktop__dark__screens-visual-diff-ui-comparison--sample",
-              "board": "05-screens-visual-diff-ui-1",
-              "distance": 67.6
-            },
-            {
-              "key": "screens__desktop__dark__screens-visual-diff-ui-set--sample",
-              "board": "05-screens-visual-diff-ui-2",
-              "distance": 57.9
-            },
-            {
-              "key": "screens__desktop__light__screens-visual-diff-ui-set--sample",
-              "board": "05-screens-visual-diff-ui-2",
-              "distance": 57.6
-            },
-            {
-              "key": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample",
-              "board": "05-screens-visual-diff-ui-1",
-              "distance": 51.2
-            },
-            {
-              "key": "screens__desktop__dark__screens-visual-diff-ui-report--changed",
-              "board": "05-screens-visual-diff-ui-3",
-              "distance": 45.8
-            },
-            {
-              "key": "screens__desktop__light__screens-visual-diff-ui-report--changed",
-              "board": "05-screens-visual-diff-ui-3",
-              "distance": 45
-            },
-            {
-              "key": "screens__mobile__dark__screens-visual-diff-ui-set--sample",
-              "board": "05-screens-visual-diff-ui-2",
-              "distance": 41.8
-            },
-            {
-              "key": "screens__mobile__light__screens-visual-diff-ui-set--sample",
-              "board": "05-screens-visual-diff-ui-2",
-              "distance": 41
-            },
-            {
               "key": "screens__mobile__light__screens-visual-diff-ui-dashboard--sample",
               "board": "05-screens-visual-diff-ui-1",
               "distance": 34.7,
@@ -6130,6 +6074,11 @@
               "distance": 9
             },
             {
+              "key": "screens__mobile__light__screens-visual-diff-ui-comparison--sample",
+              "board": "05-screens-visual-diff-ui-1",
+              "distance": 5.6
+            },
+            {
               "key": "screens__mobile__dark__screens-visual-diff-ui-shot--expanded",
               "board": "05-screens-visual-diff-ui-5",
               "distance": 5
@@ -6140,9 +6089,54 @@
               "distance": 2
             },
             {
+              "key": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample",
+              "board": "05-screens-visual-diff-ui-1",
+              "distance": 0.6
+            },
+            {
+              "key": "screens__desktop__light__screens-visual-diff-ui-comparison--sample",
+              "board": "05-screens-visual-diff-ui-1",
+              "distance": 0.3
+            },
+            {
               "key": "screens__mobile__light__screens-visual-diff-ui-shot--expanded",
               "board": "05-screens-visual-diff-ui-5",
-              "distance": 0.4
+              "distance": 0.3
+            },
+            {
+              "key": "screens__mobile__dark__screens-visual-diff-ui-set--sample",
+              "board": "05-screens-visual-diff-ui-2",
+              "distance": 0.2
+            },
+            {
+              "key": "screens__mobile__light__screens-visual-diff-ui-set--sample",
+              "board": "05-screens-visual-diff-ui-2",
+              "distance": 0.2
+            },
+            {
+              "key": "screens__desktop__dark__screens-visual-diff-ui-set--sample",
+              "board": "05-screens-visual-diff-ui-2",
+              "distance": 0.1
+            },
+            {
+              "key": "screens__desktop__light__screens-visual-diff-ui-report--changed",
+              "board": "05-screens-visual-diff-ui-3",
+              "distance": 0.1
+            },
+            {
+              "key": "screens__desktop__dark__screens-visual-diff-ui-comparison--sample",
+              "board": "05-screens-visual-diff-ui-1",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__dark__screens-visual-diff-ui-report--changed",
+              "board": "05-screens-visual-diff-ui-3",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__light__screens-visual-diff-ui-set--sample",
+              "board": "05-screens-visual-diff-ui-2",
+              "distance": 0
             },
             {
               "key": "screens__desktop__light__screens-visual-diff-ui-shot--expanded",
@@ -6152,6 +6146,16 @@
             {
               "key": "screens__desktop__light__screens-visual-diff-ui-shot--sample",
               "board": "05-screens-visual-diff-ui-1",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__dark__screens-visual-diff-ui-report--changed",
+              "board": "05-screens-visual-diff-ui-3",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-visual-diff-ui-report--changed",
+              "board": "05-screens-visual-diff-ui-3",
               "distance": 0
             }
           ]
@@ -6369,8 +6373,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 877,
-            "total": 884,
+            "covered": 878,
+            "total": 885,
             "pct": 99.2
           },
           "floor": 70,
@@ -6452,6 +6456,17 @@
               },
               "maintainability": 99.1,
               "crap": 3
+            },
+            {
+              "path": "src/atoms/IconButton/OutGlyph.tsx",
+              "group": "atoms",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              },
+              "maintainability": 99.4,
+              "crap": 1
             },
             {
               "path": "src/atoms/Link/Link.tsx",
@@ -7621,12 +7636,12 @@
             {
               "key": "atoms__desktop__dark__atoms-emptystate--with-icon",
               "board": "01-atoms",
-              "distance": 17.3
+              "distance": 16.9
             },
             {
               "key": "atoms__desktop__dark__atoms-emptystate--with-icon-and-action",
               "board": "01-atoms",
-              "distance": 12.5
+              "distance": 11.1
             },
             {
               "key": "organisms__desktop__dark__organisms-siteheader--default",
@@ -7857,6 +7872,11 @@
             },
             {
               "key": "atoms__desktop__dark__atoms-iconbutton--ghost-small",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__dark__atoms-iconbutton--ghost-small-new-tab",
               "board": "01-atoms",
               "distance": 0
             },
@@ -8119,6 +8139,11 @@
             },
             {
               "key": "atoms__desktop__light__atoms-iconbutton--ghost-small",
+              "board": "01-atoms",
+              "distance": 0
+            },
+            {
+              "key": "atoms__desktop__light__atoms-iconbutton--ghost-small-new-tab",
               "board": "01-atoms",
               "distance": 0
             },
@@ -9580,12 +9605,12 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 1261,
-            "total": 1677,
-            "pct": 75.2
+            "covered": 1399,
+            "total": 1760,
+            "pct": 79.5
           },
           "floor": 26,
-          "staticReachPct": 92.9,
+          "staticReachPct": 93.1,
           "files": [
             {
               "path": "apply-ruleset.mjs",
@@ -9781,6 +9806,17 @@
               "crap": 0
             },
             {
+              "path": "pen/sync-variables.mjs",
+              "group": "pen",
+              "lines": {
+                "covered": 42,
+                "total": 49,
+                "pct": 85.7
+              },
+              "maintainability": 88.5,
+              "crap": 10.3
+            },
+            {
               "path": "pen/tile-diff.mjs",
               "group": "pen",
               "lines": {
@@ -9806,23 +9842,23 @@
               "path": "pen/tiles-from-dom/extract-page.mjs",
               "group": "pen",
               "lines": {
-                "covered": 224,
-                "total": 331,
-                "pct": 67.7
+                "covered": 245,
+                "total": 341,
+                "pct": 71.8
               },
-              "maintainability": 89.2,
+              "maintainability": 88.9,
               "crap": 90
             },
             {
               "path": "pen/tiles-from-dom/list-markers.mjs",
               "group": "pen",
               "lines": {
-                "covered": 0,
-                "total": 51,
-                "pct": 0
+                "covered": 75,
+                "total": 75,
+                "pct": 100
               },
-              "maintainability": 91,
-              "crap": 20
+              "maintainability": 90.7,
+              "crap": 8
             },
             {
               "path": "pen/tiles-from-dom/svg.mjs",
@@ -9901,7 +9937,7 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 80.5,
+          "score": 81.1,
           "grade": "B",
           "overCeiling": 0,
           "deadFiles": 4,
@@ -9914,15 +9950,15 @@
             },
             {
               "name": "maintainability",
-              "points": 5.3
+              "points": 4.9
             },
             {
               "name": "dead exports",
-              "points": 2.8
+              "points": 2.7
             },
             {
               "name": "dead files",
-              "points": 1.4
+              "points": 1.3
             }
           ]
         }
@@ -10400,92 +10436,12 @@
   ],
   "gaps": [
     {
-      "id": "app-unvisited:apps/manual",
-      "workspace": "@gate/manual",
-      "dimension": "acceptance",
-      "kind": "app-unvisited",
-      "subject": "apps/manual",
-      "title": "@gate/manual: no acceptance scenario"
-    },
-    {
       "id": "app-unvisited:apps/storybook",
       "workspace": "@gate/storybook",
       "dimension": "acceptance",
       "kind": "app-unvisited",
       "subject": "apps/storybook",
       "title": "@gate/storybook: no acceptance scenario"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__mobile__light__screens-visual-diff-ui-comparison--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__mobile__light__screens-visual-diff-ui-comparison--sample",
-      "title": "screens__mobile__light__screens-visual-diff-ui-comparison--sample: 77.2 % from its tile on 05-screens-visual-diff-ui-1"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__desktop__light__screens-visual-diff-ui-comparison--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__desktop__light__screens-visual-diff-ui-comparison--sample",
-      "title": "screens__desktop__light__screens-visual-diff-ui-comparison--sample: 74.9 % from its tile on 05-screens-visual-diff-ui-1"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__mobile__light__screens-visual-diff-ui-report--changed",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__mobile__light__screens-visual-diff-ui-report--changed",
-      "title": "screens__mobile__light__screens-visual-diff-ui-report--changed: 72.4 % from its tile on 05-screens-visual-diff-ui-3"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__mobile__dark__screens-visual-diff-ui-report--changed",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__mobile__dark__screens-visual-diff-ui-report--changed",
-      "title": "screens__mobile__dark__screens-visual-diff-ui-report--changed: 69.1 % from its tile on 05-screens-visual-diff-ui-3"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__desktop__dark__screens-visual-diff-ui-comparison--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__desktop__dark__screens-visual-diff-ui-comparison--sample",
-      "title": "screens__desktop__dark__screens-visual-diff-ui-comparison--sample: 67.6 % from its tile on 05-screens-visual-diff-ui-1"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__desktop__dark__screens-visual-diff-ui-set--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__desktop__dark__screens-visual-diff-ui-set--sample",
-      "title": "screens__desktop__dark__screens-visual-diff-ui-set--sample: 57.9 % from its tile on 05-screens-visual-diff-ui-2"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__desktop__light__screens-visual-diff-ui-set--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__desktop__light__screens-visual-diff-ui-set--sample",
-      "title": "screens__desktop__light__screens-visual-diff-ui-set--sample: 57.6 % from its tile on 05-screens-visual-diff-ui-2"
-    },
-    {
-      "id": "tile-mismatch:apps/visual-diff-ui:screens__mobile__dark__screens-visual-diff-ui-comparison--sample",
-      "workspace": "@gate/visual-diff-ui",
-      "dimension": "visual",
-      "kind": "tile-mismatch",
-      "subject": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample",
-      "title": "screens__mobile__dark__screens-visual-diff-ui-comparison--sample: 51.2 % from its tile on 05-screens-visual-diff-ui-1"
-    },
-    {
-      "id": "uncovered-file:scripts:pen/tiles-from-dom/list-markers.mjs",
-      "workspace": "scripts/",
-      "dimension": "code",
-      "kind": "uncovered-file",
-      "subject": "pen/tiles-from-dom/list-markers.mjs",
-      "title": "scripts/: pen/tiles-from-dom/list-markers.mjs has no test"
     }
   ]
 }

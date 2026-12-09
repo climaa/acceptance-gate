@@ -124,6 +124,18 @@
       ],
       "outputs": ["coverage/coverage-final.json"]
     },
+    "@gate/census#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.shared.mjs",
+        "$TURBO_ROOT$/.github/workflows/pr.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-deploy.yml",
+        "$TURBO_ROOT$/apps/e2e/features/**/*.feature"
+      ],
+      "outputs": ["coverage/coverage-final.json"]
+    },
     "@gate/visual-diff#test": {
       "dependsOn": ["^build"],
       "inputs": [
