@@ -108,19 +108,25 @@ const closeServer = (server) =>
   });
 
 /** A server over one `storybook-static` directory.
+ *
+ *  `listen()` takes an ephemeral port, which is what the capture loop wants: two
+ *  runs never collide. `listen(port)` takes that one instead, for a caller whose
+ *  port is a constant somebody else also holds, as the acceptance suite's server
+ *  list is.
  *  @param {string} rootDir the build to serve; resolved once, at construction
- *  @returns {{ listen: () => Promise<{ port: number, close: () => Promise<void> }> }} */
+ *  @returns {{ listen: (port?: number) => Promise<{ port: number, close: () => Promise<void> }> }} */
 export function createStaticServer(rootDir) {
   const root = path.resolve(rootDir);
 
-  const listen = () =>
+  /** @param {number} [port] */
+  const listen = (port = 0) =>
     new Promise((resolve, reject) => {
       const server = createServer((req, res) => {
         serve(root, req, res).catch(() => refuse(res, 500));
       });
 
       server.once('error', reject);
-      server.listen(0, LOOPBACK_HOST, () => {
+      server.listen(port, LOOPBACK_HOST, () => {
         const address = server.address();
         if (address === null || typeof address === 'string') {
           reject(new Error('static server bound no port'));

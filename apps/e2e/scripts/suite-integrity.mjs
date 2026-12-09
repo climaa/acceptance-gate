@@ -132,12 +132,15 @@ const LANES = ['acceptance', 'local'];
  * its tour naming a real scenario under every step and linking into the
  * console.
  *
+ * It was 96 until Storybook became an app the suite visits: one scenario, a
+ * story's address choosing the theme it is drawn in.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 96;
+const EXPECTED_SCENARIOS = 97;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];
