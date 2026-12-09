@@ -23,8 +23,22 @@
 // increment in document order up to the element drawing it; a list item's number is
 // its list's `start` plus its place among the list's items.
 //
-// It has no unit tests by the owner's rule (appearance is checked by pixels, not by
-// tests), so every function stays small enough for the CRAP gate at no coverage.
+// That model is simpler than CSS's, and these cases come out wrong. None is on a drawn
+// page today (the manual's tour and the typed StepList are flat, decimal and reset by
+// their own list):
+//   - an increment inside a nested list that resets the same counter is still added
+//     to the outer items after it;
+//   - a reset on an earlier sibling (an `h2` resetting the steps below it) is not
+//     seen: the scope is searched among ancestors only;
+//   - `<ol start="0">` numbers from 1;
+//   - a hex escape in a quoted part (`"\a "`, how Chrome writes `"\A"`) reads as its
+//     letters, not the character;
+//   - a counter style other than decimal (`counter(n, upper-roman)`) is drawn as
+//     decimal;
+//   - `counters()` and `attr()` are not resolved.
+//
+// scripts/__tests__/list-markers.test.ts pins the counting and the rule text against a
+// faked DOM; whether the restated content looks right is still the pixels' to judge.
 
 /** @returns {{ counters: number, markers: number }} what it restated, for the log */
 export function materializeMarkers() {
