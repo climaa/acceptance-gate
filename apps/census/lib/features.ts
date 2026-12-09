@@ -41,6 +41,7 @@ export const FEATURE_APPS: Readonly<Record<string, App>> = {
   'visual-diff-tokens': 'console',
   census: 'census',
   manual: 'manual',
+  storybook: 'storybook',
   // `features/local/`: run on a machine with a data directory, never in the gate.
   // Counted apart from the acceptance suite, so never what makes an app visited.
   'blog-content': 'blog',

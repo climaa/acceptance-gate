@@ -9,6 +9,7 @@
     "./capture": "./src/capture.mjs",
     "./commands": "./src/commands.mjs",
     "./compare": "./src/compare.mjs",
+    "./static-server": "./src/static-server.mjs",
     "./ledger": "./src/ledger.mjs",
     "./tile": "./src/tile.mjs"
   },

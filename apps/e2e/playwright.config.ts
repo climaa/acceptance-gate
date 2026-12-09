@@ -3,6 +3,7 @@ import { defineBddConfig } from 'playwright-bdd';
 
 import { CENSUS_HOST } from './pages/census';
 import { MANUAL_HOST } from './pages/manual';
+import { STORYBOOK_HOST } from './pages/storybook';
 import { VD_HOSTS, type VdWorld, vdWorldDir } from './pages/visual-diff-hosts';
 
 // Generate Playwright specs from Gherkin .feature files + step definitions.
@@ -140,9 +141,9 @@ export default defineConfig({
       grepInvert: /@desktop/,
     },
   ],
-  // Five servers, all BUILT — production behavior (draft filtering, prerendered
+  // Six servers, all BUILT — production behavior (draft filtering, prerendered
   // routes, the real cache-tag invalidation), not a dev server's. `turbo run
-  // e2e` builds the four apps first, via the task dependencies in the root
+  // e2e` builds the five apps first, via the task dependencies in the root
   // turbo.json. census reads the committed measurement, so it needs no seed.
   webServer: [
     {
@@ -168,6 +169,14 @@ export default defineConfig({
       // console worlds above.
       command: `pnpm --filter @gate/manual exec next start --port ${new URL(MANUAL_HOST).port}`,
       url: MANUAL_HOST,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+    {
+      // The built Storybook is static files: the differ's own static server hands
+      // them out, so no Storybook process runs (scripts/serve-storybook.mjs).
+      command: `node scripts/serve-storybook.mjs ${new URL(STORYBOOK_HOST).port}`,
+      url: `${STORYBOOK_HOST}/index.json`,
       reuseExistingServer: !isCI,
       timeout: 120_000,
     },

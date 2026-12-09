@@ -68,24 +68,47 @@ afterAll(async () => {
 
 describe('listen', () => {
   it('takes an ephemeral port', () => {
+    // Arrange & Act (beforeAll) & Assert
     expect(server.port).toBeGreaterThan(0);
   });
 
+  it('takes the port it is given', async () => {
+    // Arrange: a port known to be free, freed again
+    const probe = await createStaticServer(root).listen();
+    const { port } = probe;
+    await probe.close();
+
+    // Act
+    const pinned = await createStaticServer(root).listen(port);
+
+    // Assert
+    expect(pinned.port).toBe(port);
+    const response = await request('/index.html', { port });
+    expect(response.body).toContain('corpus');
+
+    await pinned.close();
+  });
+
   it('takes a different one per server, so two runs never collide', async () => {
+    // Act
     const second = await createStaticServer(root).listen();
 
+    // Assert
     expect(second.port).not.toBe(server.port);
 
     await second.close();
   });
 
   it('stops answering once closed', async () => {
+    // Arrange
     const second = await createStaticServer(root).listen();
     const { port } = second;
     await second.close();
 
+    // Act
     const answered = request('/index.html', { port });
 
+    // Assert
     await expect(answered).rejects.toThrow();
   });
 
@@ -93,11 +116,13 @@ describe('listen', () => {
   // there is nothing to prove the negative against. It is the sandbox's own eth0 that
   // gives the assertion teeth in CI.
   it('answers on no address but the loopback one', async () => {
+    // Arrange
     const external = Object.values(networkInterfaces())
       .flat()
       .filter((iface) => iface && iface.family === 'IPv4' && !iface.internal)
       .map((iface) => iface.address);
 
+    // Act
     const answered = [];
     for (const address of external) {
       try {
@@ -108,40 +133,51 @@ describe('listen', () => {
       }
     }
 
+    // Assert
     expect(answered).toEqual([]);
   });
 });
 
 describe('serving', () => {
   it('serves index.html at the root', async () => {
+    // Act
     const response = await request('/');
 
+    // Assert
     expect(response.body).toContain('corpus');
   });
 
   it('serves a file by its path', async () => {
+    // Act
     const response = await request('/assets/preview.mjs');
 
+    // Assert
     expect(response.body).toBe(PREVIEW_SOURCE);
   });
 
   it('404s a file the build never wrote', async () => {
+    // Act
     const response = await request('/assets/missing.js');
 
+    // Assert
     expect(response.status).toBe(404);
   });
 
   it('404s a directory rather than listing it', async () => {
+    // Act
     const response = await request('/assets');
 
+    // Assert
     expect(response.status).toBe(404);
   });
 
   // Every run has to read the same bytes; a conditional request answered 304 from a
   // browser cache is a shot of whatever was cached, not of this build.
   it('sends no caching headers', async () => {
+    // Act
     const response = await request('/index.html');
 
+    // Assert
     expect(response.headers['cache-control']).toBeUndefined();
     expect(response.headers.etag).toBeUndefined();
     expect(response.headers['last-modified']).toBeUndefined();
@@ -163,8 +199,10 @@ describe('content types', () => {
 
   for (const [requestPath, type] of cases) {
     it(`serves ${requestPath} as ${type}`, async () => {
+      // Act
       const response = await request(requestPath);
 
+      // Assert
       expect(response.headers['content-type']).toBe(type);
     });
   }
@@ -172,14 +210,18 @@ describe('content types', () => {
 
 describe('path guards', () => {
   it('403s a path that climbs out of the root', async () => {
+    // Act
     const response = await request('/../outside.txt');
 
+    // Assert
     expect(response.status).toBe(403);
   });
 
   it('403s the same climb spelled in percent-encoding', async () => {
+    // Act
     const response = await request('/%2e%2e/outside.txt');
 
+    // Assert
     expect(response.status).toBe(403);
   });
 
@@ -187,39 +229,51 @@ describe('path guards', () => {
   // segments before the escapes are decoded, so it reads this whole thing as one
   // innocent segment and never sees the climb.
   it('403s a climb hidden behind encoded separators', async () => {
+    // Act
     const response = await request('/assets%2f..%2f..%2foutside.txt');
 
+    // Assert
     expect(response.status).toBe(403);
   });
 
   it('serves none of the escaping file’s bytes', async () => {
+    // Act
     const response = await request('/../outside.txt');
 
+    // Assert
     expect(response.body).not.toContain('not part of the corpus');
   });
 
   it('keeps a climb that lands back inside the root', async () => {
+    // Act
     const response = await request('/assets/../index.html');
 
+    // Assert
     expect(response.body).toContain('corpus');
   });
 
   it('400s a percent-escape that decodes to nothing', async () => {
+    // Act
     const response = await request('/%E0%A4%A');
 
+    // Assert
     expect(response.status).toBe(400);
   });
 
   it('serves a path whose escapes are valid', async () => {
+    // Act
     const response = await request('/assets/%70review.mjs');
 
+    // Assert
     expect(response.body).toBe(PREVIEW_SOURCE);
   });
 
   // Vite fingerprints some URLs with a query; the file on disk has none.
   it('ignores a query string', async () => {
+    // Act
     const response = await request('/assets/preview.mjs?t=1735689600');
 
+    // Assert
     expect(response.body).toBe(PREVIEW_SOURCE);
   });
 });

@@ -44,7 +44,8 @@
         "@gate/blog#build",
         "@gate/visual-diff-ui#build",
         "@gate/census#build",
-        "@gate/manual#build"
+        "@gate/manual#build",
+        "@gate/storybook#build"
       ],
       "cache": false
     },

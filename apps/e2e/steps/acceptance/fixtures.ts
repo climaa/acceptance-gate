@@ -14,6 +14,7 @@ import { ManualTourPage } from '../../pages/manual';
 import { PostPage } from '../../pages/post';
 import { ReportPage } from '../../pages/report';
 import { SetViewer } from '../../pages/set-viewer';
+import { StorybookPage } from '../../pages/storybook';
 import { ShotView } from '../../pages/shot-view';
 import { guardAnalytics } from '../../support/analytics-guard';
 
@@ -71,6 +72,7 @@ export const test = base.extend<{
   modal: ComparisonModal;
   shot: ShotView;
   setViewer: SetViewer;
+  storybook: StorybookPage;
   scenarioState: ScenarioState;
   analyticsGuard: void;
 }>({
@@ -115,6 +117,9 @@ export const test = base.extend<{
   },
   setViewer: async ({ page }, use) => {
     await use(new SetViewer(page));
+  },
+  storybook: async ({ page }, use) => {
+    await use(new StorybookPage(page));
   },
   scenarioState: async ({}, use) => {
     await use({});
