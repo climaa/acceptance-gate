@@ -23,8 +23,8 @@
 // increment in document order up to the element drawing it; a list item's number is
 // its list's `start` plus its place among the list's items.
 //
-// It has no unit tests by the owner's rule (appearance is checked by pixels, not by
-// tests), so every function stays small enough for the CRAP gate at no coverage.
+// scripts/__tests__/list-markers.test.ts pins the counting and the rule text against a
+// faked DOM; whether the restated content looks right is still the pixels' to judge.
 
 /** @returns {{ counters: number, markers: number }} what it restated, for the log */
 export function materializeMarkers() {
