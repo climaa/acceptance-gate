@@ -179,6 +179,24 @@
         "overCeiling": 0,
         "deadFiles": 51
       }
+    },
+    {
+      "commit": "2aaa0a93f965a39ec289ecc4406b02616836d714",
+      "measuredAt": "2026-12-09T20:28:02.000Z",
+      "dimensions": {
+        "code": 90.7,
+        "visual": 100,
+        "acceptance": 100,
+        "health": 86
+      },
+      "fallow": {
+        "score": 86,
+        "grade": "A",
+        "dupPct": 1.7,
+        "crapOver": 31,
+        "overCeiling": 0,
+        "deadFiles": 52
+      }
     }
   ]
 }

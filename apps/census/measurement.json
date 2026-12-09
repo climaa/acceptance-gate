@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "5b8e4492bb173335093a1200ebb2aeb83032af79",
-  "measuredAt": "2026-12-09T19:56:13.313Z",
+  "commit": "2aaa0a93f965a39ec289ecc4406b02616836d714",
+  "measuredAt": "2026-12-09T20:28:02.000Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
@@ -10,12 +10,12 @@
     "node": "22.23.4"
   },
   "pyramid": {
-    "unit": 7286,
+    "unit": 7299,
     "visual": 448,
-    "acceptance": 96,
+    "acceptance": 97,
     "vitest": {
       "unit": 4274,
-      "integration": 3012
+      "integration": 3025
     }
   },
   "health": {
@@ -44,13 +44,13 @@
       }
     ],
     "dead": {
-      "files": 51,
-      "exports": 55,
+      "files": 52,
+      "exports": 56,
       "types": 1,
       "unlistedDeps": 2,
       "cycles": 0,
-      "totalFiles": 1239,
-      "totalExports": 2785,
+      "totalFiles": 1244,
+      "totalExports": 2794,
       "boundaries": false
     },
     "duplication": {
@@ -212,9 +212,9 @@
       },
       {
         "path": "apps/e2e/steps/acceptance/fixtures.ts",
-        "priority": 50.7,
+        "priority": 51,
         "effort": "high",
-        "recommendation": "Changes with suite-integrity.mjs in 11 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with suite-integrity.mjs in 12 commits (62% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/link-preview.ts",
@@ -482,9 +482,9 @@
       },
       {
         "path": "apps/e2e/scripts/suite-integrity.mjs",
-        "priority": 5.6,
+        "priority": 5.7,
         "effort": "medium",
-        "recommendation": "Changes with fixtures.ts in 11 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with fixtures.ts in 12 commits (62% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
     ],
     "profiles": {
@@ -3246,12 +3246,12 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 153,
-            "total": 295,
-            "pct": 51.9
+            "covered": 159,
+            "total": 310,
+            "pct": 51.3
           },
           "floor": 2,
-          "staticReachPct": 80,
+          "staticReachPct": 83.3,
           "files": [
             {
               "path": "scripts/lib/suite-integrity-core.mjs",
@@ -3286,6 +3286,17 @@
               "maintainability": 92.7,
               "crap": 42,
               "testedAsProcess": true
+            },
+            {
+              "path": "scripts/serve-storybook.mjs",
+              "group": "scripts",
+              "lines": {
+                "covered": 6,
+                "total": 15,
+                "pct": 40
+              },
+              "maintainability": 92.1,
+              "crap": 4
             },
             {
               "path": "scripts/suite-integrity.mjs",
@@ -3324,32 +3335,32 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 64.8,
+          "score": 67.5,
           "grade": "C",
           "overCeiling": 0,
-          "deadFiles": 32,
-          "deadExports": 3,
+          "deadFiles": 33,
+          "deadExports": 4,
           "refactorTargets": 8,
           "penalties": [
             {
               "name": "dead files",
-              "points": 12.1
+              "points": 11.4
             },
             {
               "name": "dead exports",
-              "points": 10.2
+              "points": 9.2
             },
             {
               "name": "maintainability",
-              "points": 9.5
+              "points": 8.7
             },
             {
               "name": "unit size",
-              "points": 2.3
+              "points": 2.2
             },
             {
               "name": "coupling",
-              "points": 1.1
+              "points": 1
             }
           ]
         }
@@ -4062,8 +4073,10 @@
         "acceptance": {
           "dimension": "acceptance",
           "state": "measured",
-          "scenarios": 0,
-          "features": []
+          "scenarios": 1,
+          "features": [
+            "storybook"
+          ]
         },
         "health": {
           "dimension": "health",
@@ -9537,7 +9550,7 @@
                 "total": 42,
                 "pct": 95.2
               },
-              "maintainability": 94.3,
+              "maintainability": 94.6,
               "crap": 6
             },
             {
@@ -10434,14 +10447,5 @@
       }
     }
   ],
-  "gaps": [
-    {
-      "id": "app-unvisited:apps/storybook",
-      "workspace": "@gate/storybook",
-      "dimension": "acceptance",
-      "kind": "app-unvisited",
-      "subject": "apps/storybook",
-      "title": "@gate/storybook: no acceptance scenario"
-    }
-  ]
+  "gaps": []
 }
