@@ -38,7 +38,13 @@
 
 /** @returns {{ counters: number, markers: number }} what it restated, for the log */
 export function materializeMarkers() {
-  const GLYPH = { disc: '• ', circle: '◦ ', square: '▪ ' };
+  const GLYPH = {
+    disc: '• ',
+    circle: '◦ ',
+    square: '▪ ',
+    'disclosure-closed': '▸ ',
+    'disclosure-open': '▾ ',
+  };
   const MARKER_PROPS = [
     'color',
     'font-family',

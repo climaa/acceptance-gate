@@ -443,7 +443,9 @@ describe('materializeMarkers on inside list markers', () => {
     ['disc', '• '],
     ['circle', '◦ '],
     ['square', '▪ '],
-  ])('draws a %s bullet as its glyph', (type, glyph) => {
+    ['disclosure-closed', '▸ '],
+    ['disclosure-open', '▾ '],
+  ])('draws a %s marker as its glyph, never a number', (type, glyph) => {
     // Arrange
     const ul = node({ children: [inside({ style: { listStyleType: type } })] });
 
