@@ -226,32 +226,38 @@ export function extractPage({ fullPage, target }) {
     }
     return fallback;
   };
+  // One line of text a form control shows, centred in its box after its border and
+  // padding: a select's chosen option, a text field's value or else its placeholder.
+  const fieldText = (s, x, y, r, cs, c) => {
+    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const mt = cv.measureText('Hg');
+    const base =
+      y +
+      (r.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 +
+      mt.fontBoundingBoxAscent;
+    ops.push({
+      t: 't',
+      x: x + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft),
+      y: base,
+      s,
+      lead: 0,
+      ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+      fs: parseFloat(cs.fontSize),
+      fw: cs.fontWeight,
+      it: false,
+      ls: 0,
+      c,
+    });
+  };
+  // A field whose text is its own characters: a password's dots are not drawn.
+  const TEXT_FIELD = /^(text|search|email|url|tel|number)$/;
   const control = (el, cs) => {
     const r = el.getBoundingClientRect();
     const x = r.left + sx,
       y = r.top + sy;
     if (el.tagName === 'SELECT') {
-      const label = el.options[el.selectedIndex]?.text ?? '';
-      cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const mt = cv.measureText('Hg');
-      const base =
-        y +
-        (r.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 +
-        mt.fontBoundingBoxAscent;
       const col = withAlpha(parseColor(cs.color), opac(el));
-      ops.push({
-        t: 't',
-        x: x + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft),
-        y: base,
-        s: label,
-        lead: 0,
-        ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
-        fs: parseFloat(cs.fontSize),
-        fw: cs.fontWeight,
-        it: false,
-        ls: 0,
-        c: col,
-      });
+      fieldText(el.options[el.selectedIndex]?.text ?? '', x, y, r, cs, col);
       const cx = x + r.width - 13,
         cy = y + r.height / 2;
       ops.push({
@@ -262,6 +268,11 @@ export function extractPage({ fullPage, target }) {
         join: 'round',
         c: col,
       });
+    } else if (el.tagName === 'INPUT' && TEXT_FIELD.test(el.type)) {
+      const shown = el.value || el.placeholder;
+      if (!shown) return;
+      const ink = el.value ? cs : getComputedStyle(el, '::placeholder');
+      fieldText(shown, x, y, r, cs, withAlpha(parseColor(ink.color), opac(el)));
     } else if (el.type === 'radio' || el.type === 'checkbox') {
       const cx = x + r.width / 2,
         cy = y + r.height / 2,
@@ -567,20 +578,28 @@ export function extractPage({ fullPage, target }) {
     else svgPath(el, tag, cs, paint);
   };
 
+  const walkSvg = (el, cs) => {
+    if (el.tagName.toLowerCase() !== 'svg' || !visible(el, cs)) return;
+    el.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text').forEach(
+      (s) => {
+        if (!s.closest('defs,clipPath,mask,symbol')) svgShape(s);
+      },
+    );
+  };
+
+  // The child nodes that render. A closed <details> renders its <summary> alone; the
+  // rest keeps its boxes in the DOM, so walking it would draw the hidden content over
+  // what follows.
+  const rendered = (el) => {
+    const nodes = [...el.childNodes];
+    if (el.tagName !== 'DETAILS' || el.open) return nodes;
+    return nodes.filter((ch) => ch.tagName === 'SUMMARY');
+  };
+
   const walk = (el) => {
     const cs = getComputedStyle(el);
     if (cs.display === 'none') return;
-    if (el instanceof SVGElement) {
-      if (el.tagName.toLowerCase() === 'svg') {
-        if (!visible(el, cs)) return;
-        el.querySelectorAll(
-          'path,rect,circle,ellipse,line,polyline,polygon,text',
-        ).forEach((s) => {
-          if (!s.closest('defs,clipPath,mask,symbol')) svgShape(s);
-        });
-      }
-      return;
-    }
+    if (el instanceof SVGElement) return walkSvg(el, cs);
     const vis = visible(el, cs);
     if (vis) box(el, cs);
     if (el.tagName === 'IMG' && vis) {
@@ -601,7 +620,7 @@ export function extractPage({ fullPage, target }) {
     ) {
       control(el, cs);
     }
-    for (const ch of el.childNodes) {
+    for (const ch of rendered(el)) {
       if (ch.nodeType === 3) {
         if (vis) text(ch, el, cs);
       } else if (ch.nodeType === 1) walk(ch);

@@ -334,11 +334,14 @@ through the Pencil MCP, save, and compare what it exported with the baselines
   preview reports a size mismatch.
 - A tile drawn this way mirrors the page; it no longer records a design the page is built
   from. Use it for pages, not for components that are still being designed.
-- It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient and native
-  selects and radios. It reports an image or any other gradient instead of drawing it, and
-  does not draw a dialog's backdrop.
+- It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient, native
+  selects and radios, and a text field's value or, empty, its placeholder. Of a closed
+  `<details>` it draws the summary alone. It reports an image or any other gradient
+  instead of drawing it, and does not draw a dialog's backdrop. A reported image is drawn
+  by hand: a rectangle filled from a copy in [`assets/`](assets/), at the image's box.
 - It draws the numbers CSS counters generate: a `counter()` in `::before` or `::after`,
-  and a list's marker when it sits `inside` the item
+  and a list's marker when it sits `inside` the item, a summary's disclosure triangle
+  among them
   (`tiles-from-dom/list-markers.mjs`). An `outside` marker is still not drawn. A number
   set in `tabular-nums` draws at its proportional width in Pen, so its full stop can sit
   a few pixels left of the screenshot's.

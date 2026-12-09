@@ -568,17 +568,32 @@ function extractText(
       ...siblings.map(({ data: d, ...extra }) => textElement(d, {}, extra)),
     ],
   };
+  return extractFrom(root, at, body);
+}
+
+/** Runs extractPage over `root`; a pseudo-element's style is read from `pseudo`. */
+function extractFrom(
+  root: object,
+  at: (i: number) => CharRect | null = inRow,
+  body?: { children: object[] },
+) {
   let index = 0;
   vi.stubGlobal('SVGElement', FakeSvgElement);
   vi.stubGlobal('window', { scrollX: 0, scrollY: 0 });
-  vi.stubGlobal('getComputedStyle', (el: { style: Style }) => el.style);
+  vi.stubGlobal(
+    'getComputedStyle',
+    (el: { style: Style; pseudo?: Record<string, Style> }, where?: string) =>
+      (where && el.pseudo?.[where]) || el.style,
+  );
   vi.stubGlobal('document', {
     documentElement: {},
     head: { append: () => {} },
     querySelector: () => root,
     body,
     createElement: () => ({
-      getContext: () => ({ measureText: () => ({ fontBoundingBoxAscent: 8 }) }),
+      getContext: () => ({
+        measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }),
+      }),
     }),
     createRange: () => ({
       setStart: (_: unknown, i: number) => {
@@ -593,6 +608,13 @@ function extractText(
   });
   return extractPage({ fullPage: false, target: 'div' }).ops;
 }
+
+/** An element child of a faked tree, as walk() meets it among childNodes. */
+const child = (data: string, extra: Record<string, unknown> = {}) => ({
+  ...textElement(data, {}),
+  nodeType: 1,
+  ...extra,
+});
 
 describe('extractPage on text', () => {
   afterEach(() => {
@@ -677,6 +699,87 @@ describe('extractPage on text', () => {
 
     // Act
     const ops = cases.flatMap(([data, style]) => extractText(data, inRow, style));
+
+    // Assert
+    expect(ops).toEqual([]);
+  });
+});
+
+describe('extractPage on what a closed <details> hides', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('draws only the summary of a closed details, and all of an open one', () => {
+    // Arrange: the hidden rows keep their boxes in a closed details, as Chrome lays them out.
+    const details = (open: boolean) => ({
+      ...textElement('', {}),
+      tagName: 'DETAILS',
+      open,
+      childNodes: [child('More', { tagName: 'SUMMARY' }), child('Rows')],
+    });
+
+    // Act
+    const closed = extractFrom(details(false));
+    const opened = extractFrom(details(true));
+
+    // Assert
+    expect(closed.map((op) => op.s)).toEqual(['More']);
+    expect(opened.map((op) => op.s)).toEqual(['More', 'Rows']);
+  });
+});
+
+describe('extractPage on a text field', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const field = (extra: Record<string, unknown>) =>
+    child('', {
+      tagName: 'INPUT',
+      type: 'search',
+      value: '',
+      placeholder: 'PostTemplate…',
+      style: { ...TEXT_STYLE, borderLeftWidth: '1px', paddingLeft: '8px' },
+      pseudo: { '::placeholder': { ...TEXT_STYLE, color: STROKE } },
+      ...extra,
+    });
+  const inField = (s: string, c: number[]) => ({
+    ...glyph(s, 9, 28),
+    c,
+  });
+
+  it("draws an empty field's placeholder in its placeholder colour, centred after border and padding", () => {
+    // Arrange
+    const root = { ...textElement('', {}), childNodes: [field({})] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert: from the root's corner, x 1 + 8 and baseline (50 - 8 - 2) / 2 + 8.
+    expect(ops).toEqual([inField('PostTemplate…', [1, 2, 3, 1])]);
+  });
+
+  it("draws a filled field's value in its own colour instead of the placeholder", () => {
+    // Arrange
+    const root = { ...textElement('', {}), childNodes: [field({ value: 'Dialog' })] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toEqual([inField('Dialog', [10, 20, 30, 1])]);
+  });
+
+  it.each([
+    ['a password', { type: 'password', value: 'secret' }],
+    ['a field with no value and no placeholder', { placeholder: '' }],
+  ])('draws no text for %s', (_, extra) => {
+    // Arrange
+    const root = { ...textElement('', {}), childNodes: [field(extra)] };
+
+    // Act
+    const ops = extractFrom(root);
 
     // Assert
     expect(ops).toEqual([]);
