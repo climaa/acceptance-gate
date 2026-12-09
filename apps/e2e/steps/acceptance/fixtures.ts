@@ -10,6 +10,7 @@ import { ComparisonModal } from '../../pages/comparison-modal';
 import { ConsolePage } from '../../pages/console';
 import { Giscus } from '../../pages/giscus';
 import { LinkPreviews, type Preview } from '../../pages/link-preview';
+import { ManualTourPage } from '../../pages/manual';
 import { PostPage } from '../../pages/post';
 import { ReportPage } from '../../pages/report';
 import { SetViewer } from '../../pages/set-viewer';
@@ -62,6 +63,7 @@ export const test = base.extend<{
   changelog: ChangelogPage;
   giscus: Giscus;
   linkPreviews: LinkPreviews;
+  manualTour: ManualTourPage;
   post: PostPage;
   chrome: Chrome;
   console: ConsolePage;
@@ -89,6 +91,9 @@ export const test = base.extend<{
   },
   linkPreviews: async ({ page }, use) => {
     await use(new LinkPreviews(page));
+  },
+  manualTour: async ({ page }, use) => {
+    await use(new ManualTourPage(page));
   },
   post: async ({ page }, use) => {
     await use(new PostPage(page));
