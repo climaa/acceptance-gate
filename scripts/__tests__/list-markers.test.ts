@@ -183,16 +183,34 @@ describe('materializeMarkers on CSS counters', () => {
     expect(contents(rules)).toEqual(['12']);
   });
 
-  it('reads the counter name before a style argument, and finds it among other counters', () => {
+  // Chrome serialises a decimal counter without its style: `counter(n)`, never
+  // `counter(n, decimal)`.
+  it('finds its counter among others the same elements reset and increment', () => {
     // Arrange
     const item = node({
       style: { counterIncrement: 'other 5 n 1' },
-      before: { content: 'counter(n, decimal)' },
+      before: { content: 'counter(n)' },
     });
     const list = node({ style: { counterReset: 'other 0 n 0' }, children: [item] });
 
     // Act
     const { rules } = materialize(list);
+
+    // Assert
+    expect(contents(rules)).toEqual(['1']);
+  });
+
+  // A known limit (list-markers.mjs header): only decimal is resolved, so another
+  // style is still drawn as a decimal number. This case flips when that is fixed.
+  it('reads the counter name before a style argument, and draws it as decimal', () => {
+    // Arrange
+    const item = node({
+      style: { counterReset: 'n 0', counterIncrement: 'n 1' },
+      before: { content: 'counter(n, upper-roman)' },
+    });
+
+    // Act
+    const { rules } = materialize(item);
 
     // Assert
     expect(contents(rules)).toEqual(['1']);
