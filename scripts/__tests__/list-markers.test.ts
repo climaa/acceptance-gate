@@ -26,6 +26,7 @@ type FakeElement = {
   attributes: Record<string, string>;
   children: FakeElement[];
   parentElement: FakeElement | null;
+  previousElementSibling: FakeElement | null;
   start?: number;
   setAttribute: (name: string, value: string) => void;
   querySelectorAll: (sel: string) => FakeElement[];
@@ -65,13 +66,17 @@ function node(spec: Spec = {}): FakeElement {
     attributes: {},
     children: spec.children ?? [],
     parentElement: null,
+    previousElementSibling: null,
     start: spec.start,
     setAttribute(name, value) {
       el.attributes[name] = value;
     },
     querySelectorAll: (sel) => (sel === '*' ? descendants(el) : []),
   };
-  for (const child of el.children) child.parentElement = el;
+  el.children.forEach((child, i) => {
+    child.parentElement = el;
+    child.previousElementSibling = el.children[i - 1] ?? null;
+  });
   return el;
 }
 
@@ -284,7 +289,7 @@ describe('materializeMarkers on CSS counters', () => {
     expect(contents(rules)).toEqual(['1', '2', '1']);
   });
 
-  it('counts from the root at zero when no ancestor resets the counter', () => {
+  it('opens a counter at zero on the first element that increments it', () => {
     // Arrange
     const orphan = node({
       style: { counterIncrement: 'loose 1' },
@@ -326,6 +331,23 @@ describe('materializeMarkers on CSS counters', () => {
 
     // Assert
     expect(contents(rules)).toEqual(['#0']);
+  });
+
+  it.each([
+    ['a surrogate', '\\d800 '],
+    ['a code point past U+10FFFF', '\\110000 '],
+  ])('reads %s as the replacement character', (_, escape) => {
+    // Arrange
+    const odd = node({
+      style: { counterReset: 'n 0' },
+      before: { content: `counter(n) "${escape}"` },
+    });
+
+    // Act
+    const { rules } = materialize(odd);
+
+    // Assert
+    expect(contents(rules)).toEqual(['0\ufffd']);
   });
 
   it('reads an escape of no character as the replacement character', () => {

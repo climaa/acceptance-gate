@@ -28,8 +28,8 @@
 // Still not resolved, and on no drawn page today:
 //   - a counter style other than decimal (`counter(n, upper-roman)`) is drawn as
 //     decimal;
-//   - `counters()`, `attr()` and `counter-set` are not read, nor a `<li value>` or a
-//     `reversed` list;
+//   - `counters()`, `attr()`, `counter-set` and a `reversed(name)` reset are not
+//     read, nor a `<li value>` or an `<ol reversed>`;
 //   - a `::before` or `::after` with its own `counter-increment` is counted as its
 //     element.
 //
@@ -59,15 +59,11 @@ export function materializeMarkers() {
   // CSS Lists 3's counters, for one name: each element's set is a stack of
   // { origin, value }, the element whose reset (or first increment) opened it.
   const countersByName = new Map();
-  const previousSibling = (el) => {
-    const kin = el.parentElement ? [...el.parentElement.children] : [el];
-    return kin[kin.indexOf(el) - 1];
-  };
   /** Inherit: the parent's counters, those an earlier sibling opened, and the values
    * the element just before this one in document order reached. */
   function inherited(el, before, sets) {
     const own = (sets.get(el.parentElement) ?? []).map((c) => ({ ...c }));
-    for (const c of sets.get(previousSibling(el)) ?? []) {
+    for (const c of sets.get(el.previousElementSibling) ?? []) {
       if (!own.some((o) => o.origin === c.origin)) own.push({ ...c });
     }
     for (const c of sets.get(before) ?? []) {
@@ -101,11 +97,12 @@ export function materializeMarkers() {
   const counterValue = (el, name) => countersOf(name).get(el).at(-1)?.value ?? 0;
 
   /** A CSS escape's character: a hex code point (Chrome writes `\A` as `\a `), or
-   * the character itself. */
+   * the character itself. Zero, a surrogate or past U+10FFFF reads as U+FFFD. */
   function unescapeCss(_, hex, char) {
     if (hex === undefined) return char;
     const code = parseInt(hex, 16);
-    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '\ufffd';
+    const character = code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+    return character ? String.fromCodePoint(code) : '\ufffd';
   }
   /** One token of a computed `content`: a quoted string, or `counter(name[, style])`. */
   function token(part, el) {
