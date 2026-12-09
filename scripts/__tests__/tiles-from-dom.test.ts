@@ -724,8 +724,8 @@ describe('extractPage on what a closed <details> hides', () => {
     const opened = extractFrom(details(true));
 
     // Assert
-    expect(closed.map((op) => op.s)).toEqual(['More']);
-    expect(opened.map((op) => op.s)).toEqual(['More', 'Rows']);
+    expect(closed.map((op: { s?: string }) => op.s)).toEqual(['More']);
+    expect(opened.map((op: { s?: string }) => op.s)).toEqual(['More', 'Rows']);
   });
 });
 
