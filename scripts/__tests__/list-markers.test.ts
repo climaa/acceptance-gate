@@ -125,9 +125,14 @@ function materialize(body: FakeElement) {
  */
 const contents = (rules: string[]) =>
   rules.map((rule) => {
-    const quoted = /::(?:before|after)\{content:("(?:[^"\\]|\\.)*")!important/.exec(rule);
-    return quoted?.[1] === undefined ? null : JSON.parse(quoted[1]);
+    const quoted = /::(?:before|after)\{content:"((?:[^"\\]|\\.)*)"!important/.exec(rule);
+    return quoted?.[1] === undefined ? null : cssUnquote(quoted[1]);
   });
+/** A CSS string's text: `\a ` is a code point, `\"` the character after the slash. */
+const cssUnquote = (body: string) =>
+  body.replace(/\\(?:([0-9a-f]{1,6}) ?|(.))/gi, (_, hex?: string, char?: string) =>
+    hex === undefined ? (char ?? '') : String.fromCodePoint(parseInt(hex, 16)),
+  );
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -237,6 +242,48 @@ describe('materializeMarkers on CSS counters', () => {
     expect(contents(rules)).toEqual(['1', '2', '1']);
   });
 
+  // Regression: the count once summed every increment under the outer reset, the
+  // nested list's included, so the item after a nested list read 5.
+  it("keeps a nested list's increments out of the outer items after it", () => {
+    // Arrange
+    const step = (name: string, children: FakeElement[] = []) =>
+      node({
+        style: { counterIncrement: `${name} 1` },
+        before: { content: `counter(${name})` },
+        children,
+      });
+    const inner = node({
+      style: { counterReset: 's 0' },
+      children: [step('s'), step('s')],
+    });
+    const outer = node({
+      style: { counterReset: 's 0' },
+      children: [step('s'), step('s', [inner]), step('s')],
+    });
+
+    // Act
+    const { rules } = materialize(outer);
+
+    // Assert
+    expect(contents(rules)).toEqual(['1', '2', '1', '2', '3']);
+  });
+
+  // Regression: the scope was searched among ancestors only, so a heading that resets
+  // the steps after it went unseen and the count ran on across headings.
+  it('restarts at a reset on an earlier sibling, as a heading over its steps does', () => {
+    // Arrange
+    const heading = () => node({ style: { counterReset: 's 0' } });
+    const step = () =>
+      node({ style: { counterIncrement: 's 1' }, before: { content: 'counter(s)' } });
+    const section = node({ children: [heading(), step(), step(), heading(), step()] });
+
+    // Act
+    const { rules } = materialize(section);
+
+    // Assert
+    expect(contents(rules)).toEqual(['1', '2', '1']);
+  });
+
   it('counts from the root at zero when no ancestor resets the counter', () => {
     // Arrange
     const orphan = node({
@@ -249,6 +296,50 @@ describe('materializeMarkers on CSS counters', () => {
 
     // Assert
     expect(contents(rules)).toEqual(['1']);
+  });
+
+  // Regression: Chrome writes `"\A"` as `"\a "`, and a hex escape once read as its
+  // letters, so a line break drew as "a ".
+  it('reads a hex escape as its character and writes it back as one', () => {
+    // Arrange
+    const broken = node({
+      style: { counterReset: 'n 0', counterIncrement: 'n 1' },
+      before: { content: 'counter(n) "\\a " "\\1F600"' },
+    });
+
+    // Act
+    const { rules } = materialize(broken);
+
+    // Assert
+    expect(rules).toEqual([
+      '[data-pz-counter-before="0"]::before{content:"1\\a 😀"!important}',
+    ]);
+    expect(contents(rules)).toEqual(['1\n😀']);
+  });
+
+  it('draws a zero for a counter nothing resets or increments, as CSS does', () => {
+    // Arrange
+    const unset = node({ before: { content: '"#" counter(nothing)' } });
+
+    // Act
+    const { rules } = materialize(unset);
+
+    // Assert
+    expect(contents(rules)).toEqual(['#0']);
+  });
+
+  it('reads an escape of no character as the replacement character', () => {
+    // Arrange
+    const nul = node({
+      style: { counterReset: 'n 0' },
+      before: { content: 'counter(n) "\\0 "' },
+    });
+
+    // Act
+    const { rules } = materialize(nul);
+
+    // Assert
+    expect(contents(rules)).toEqual(['0\ufffd']);
   });
 
   it('unescapes a quoted part and re-quotes the whole as one CSS string', () => {
@@ -295,6 +386,21 @@ describe('materializeMarkers on inside list markers', () => {
         `[data-pz-marker="0"]::before{content:"1. "!important;white-space:pre;${MARKER_LOOK}}`,
     ]);
     expect(result).toEqual({ counters: 0, markers: 1 });
+  });
+
+  // Regression: `start || 1` read a list starting at 0 as starting at 1.
+  it('numbers a list that starts at zero from zero', () => {
+    // Arrange
+    const ol = node({
+      start: 0,
+      children: [inside({ style: { listStyleType: 'decimal' } })],
+    });
+
+    // Act
+    const { rules } = materialize(ol);
+
+    // Assert
+    expect(contents(rules)).toEqual(['0. ']);
   });
 
   it("numbers an item from its list's start, counting only the list's items", () => {
