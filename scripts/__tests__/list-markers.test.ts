@@ -8,7 +8,8 @@ import { materializeMarkers } from '../pen/tiles-from-dom/list-markers.mjs';
  * `getComputedStyle` as globals. These fakes hand it computed values the way Chrome
  * reports them (`counter-increment: step` reads `step 1`), and pin the literal each
  * counter or inside marker is restated as. Appearance stays the pixels' job: what is
- * pinned here is the arithmetic and the rule text, which no screenshot names.
+ * pinned here is the arithmetic, and the rule's form in one case per kind, which no
+ * screenshot names.
  */
 type Computed = Record<string, string>;
 type Pseudo = '' | '::before' | '::after' | '::marker';
@@ -86,7 +87,8 @@ const inside = (spec: Spec = {}) =>
  */
 function computedStyle(computed: Computed, where: string) {
   const known = (prop: string) => {
-    if (!(prop in computed)) throw new Error(`fake ${where} declares no ${prop}`);
+    if (!Object.hasOwn(computed, prop))
+      throw new Error(`fake ${where} declares no ${prop}`);
     return computed[prop];
   };
   return new Proxy(
@@ -101,7 +103,7 @@ function computedStyle(computed: Computed, where: string) {
 /** Mounts `body` under a root element and runs materializeMarkers over the page. */
 function materialize(body: FakeElement) {
   const root = node({ children: [body] });
-  const sheet = { textContent: '' };
+  const sheet = { tag: '', textContent: '' };
   const appended: unknown[] = [];
   vi.stubGlobal('getComputedStyle', (el: FakeElement, pseudo?: string) =>
     computedStyle(el.computed[(pseudo ?? '') as Pseudo], pseudo || 'element'),
@@ -110,7 +112,7 @@ function materialize(body: FakeElement) {
     documentElement: root,
     head: { append: (child: unknown) => appended.push(child) },
     querySelectorAll: (sel: string) => (sel === '*' ? [root, ...descendants(root)] : []),
-    createElement: () => sheet,
+    createElement: (tag: string) => Object.assign(sheet, { tag }),
   });
   const result = materializeMarkers();
   const rules = sheet.textContent ? sheet.textContent.split('\n') : [];
@@ -360,7 +362,7 @@ describe('materializeMarkers on the page', () => {
     // Assert
     expect(rules[0]).toMatch(/^\[data-pz-counter-before="0"\]/);
     expect(rules[1]).toMatch(/^\[data-pz-marker="1"\]/);
-    expect(appended).toEqual([{ textContent: rules.join('\n') }]);
+    expect(appended).toEqual([{ tag: 'style', textContent: rules.join('\n') }]);
     expect(result).toEqual({ counters: 1, markers: 1 });
   });
 });
