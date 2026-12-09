@@ -128,12 +128,16 @@ const LANES = ['acceptance', 'local'];
  * filtered and read by axe, the sample set opened, and a board with no tile
  * opening whole — and were ported here before the children deleted theirs.
  *
+ * It was 95 until the manual became an app the suite visits: one scenario,
+ * its tour naming a real scenario under every step and linking into the
+ * console.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 95;
+const EXPECTED_SCENARIOS = 96;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];

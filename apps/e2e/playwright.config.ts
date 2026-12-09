@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 
 import { CENSUS_HOST } from './pages/census';
+import { MANUAL_HOST } from './pages/manual';
 import { VD_HOSTS, type VdWorld, vdWorldDir } from './pages/visual-diff-hosts';
 
 // Generate Playwright specs from Gherkin .feature files + step definitions.
@@ -139,9 +140,9 @@ export default defineConfig({
       grepInvert: /@desktop/,
     },
   ],
-  // Four servers, all BUILT — production behavior (draft filtering, prerendered
+  // Five servers, all BUILT — production behavior (draft filtering, prerendered
   // routes, the real cache-tag invalidation), not a dev server's. `turbo run
-  // e2e` builds the three apps first, via the task dependencies in the root
+  // e2e` builds the four apps first, via the task dependencies in the root
   // turbo.json. census reads the committed measurement, so it needs no seed.
   webServer: [
     {
@@ -158,6 +159,15 @@ export default defineConfig({
       // census's shot links redirect, per request, to the console it is paired
       // with: the seeded world here, never the deployed console.
       env: { CENSUS_VISUAL_DIFF_URL: VD_HOSTS.seeded },
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+    {
+      // The manual's tour links into the deployed console; the suite reads
+      // those links and never follows them, so nothing here pairs it with the
+      // console worlds above.
+      command: `pnpm --filter @gate/manual exec next start --port ${new URL(MANUAL_HOST).port}`,
+      url: MANUAL_HOST,
       reuseExistingServer: !isCI,
       timeout: 120_000,
     },

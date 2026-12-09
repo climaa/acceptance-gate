@@ -43,7 +43,8 @@
       "dependsOn": [
         "@gate/blog#build",
         "@gate/visual-diff-ui#build",
-        "@gate/census#build"
+        "@gate/census#build",
+        "@gate/manual#build"
       ],
       "cache": false
     },
