@@ -79,15 +79,33 @@ const listItem = (spec: Spec = {}) =>
 const inside = (spec: Spec = {}) =>
   listItem({ ...spec, style: { listStylePosition: 'inside', ...spec.style } });
 
+/**
+ * A computed style that answers only what the fake declares. A property it does not
+ * declare throws, so a new read in materializeMarkers fails here instead of passing
+ * on an `undefined` Chrome would never return.
+ */
+function computedStyle(computed: Computed, where: string) {
+  const known = (prop: string) => {
+    if (!(prop in computed)) throw new Error(`fake ${where} declares no ${prop}`);
+    return computed[prop];
+  };
+  return new Proxy(
+    { getPropertyValue: known },
+    {
+      get: (target, prop) =>
+        prop === 'getPropertyValue' ? target[prop] : known(String(prop)),
+    },
+  );
+}
+
 /** Mounts `body` under a root element and runs materializeMarkers over the page. */
 function materialize(body: FakeElement) {
   const root = node({ children: [body] });
   const sheet = { textContent: '' };
   const appended: unknown[] = [];
-  vi.stubGlobal('getComputedStyle', (el: FakeElement, pseudo?: string) => {
-    const computed = el.computed[(pseudo ?? '') as Pseudo];
-    return { ...computed, getPropertyValue: (prop: string) => computed[prop] };
-  });
+  vi.stubGlobal('getComputedStyle', (el: FakeElement, pseudo?: string) =>
+    computedStyle(el.computed[(pseudo ?? '') as Pseudo], pseudo || 'element'),
+  );
   vi.stubGlobal('document', {
     documentElement: root,
     head: { append: (child: unknown) => appended.push(child) },
@@ -95,14 +113,25 @@ function materialize(body: FakeElement) {
     createElement: () => sheet,
   });
   const result = materializeMarkers();
-  return { result, rules: sheet.textContent.split('\n'), appended, sheet };
+  const rules = sheet.textContent ? sheet.textContent.split('\n') : [];
+  return { result, rules, appended };
 }
 
-describe('materializeMarkers on CSS counters', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
+/**
+ * What each rule draws: the text of its `::before` or `::after` content. Most cases
+ * pin only this; the first counter case and the first marker case pin the whole rule.
+ */
+const contents = (rules: string[]) =>
+  rules.map((rule) => {
+    const quoted = /::(?:before|after)\{content:("(?:[^"\\]|\\.)*")!important/.exec(rule);
+    return quoted?.[1] === undefined ? null : JSON.parse(quoted[1]);
   });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('materializeMarkers on CSS counters', () => {
   it('restates each ::before counter as the number it renders, counted from its reset', () => {
     // Arrange
     const step = () =>
@@ -149,7 +178,7 @@ describe('materializeMarkers on CSS counters', () => {
     const { rules } = materialize(section);
 
     // Assert
-    expect(rules).toEqual(['[data-pz-counter-after="0"]::after{content:"12"!important}']);
+    expect(contents(rules)).toEqual(['12']);
   });
 
   it('reads the counter name before a style argument, and finds it among other counters', () => {
@@ -164,9 +193,7 @@ describe('materializeMarkers on CSS counters', () => {
     const { rules } = materialize(list);
 
     // Assert
-    expect(rules).toEqual([
-      '[data-pz-counter-before="0"]::before{content:"1"!important}',
-    ]);
+    expect(contents(rules)).toEqual(['1']);
   });
 
   it('counts from the nearest reset, so a nested list starts again at one', () => {
@@ -187,11 +214,7 @@ describe('materializeMarkers on CSS counters', () => {
     const { rules } = materialize(outer);
 
     // Assert
-    expect(rules).toEqual([
-      '[data-pz-counter-before="0"]::before{content:"1"!important}',
-      '[data-pz-counter-before="1"]::before{content:"2"!important}',
-      '[data-pz-counter-before="2"]::before{content:"1"!important}',
-    ]);
+    expect(contents(rules)).toEqual(['1', '2', '1']);
   });
 
   it('counts from the root at zero when no ancestor resets the counter', () => {
@@ -205,9 +228,7 @@ describe('materializeMarkers on CSS counters', () => {
     const { rules } = materialize(node({ children: [orphan] }));
 
     // Assert
-    expect(rules).toEqual([
-      '[data-pz-counter-before="0"]::before{content:"1"!important}',
-    ]);
+    expect(contents(rules)).toEqual(['1']);
   });
 
   it('unescapes a quoted part and re-quotes the whole as one CSS string', () => {
@@ -221,9 +242,7 @@ describe('materializeMarkers on CSS counters', () => {
     const { rules } = materialize(quoted);
 
     // Assert
-    expect(rules).toEqual([
-      '[data-pz-counter-before="0"]::before{content:"\\"1\\""!important}',
-    ]);
+    expect(contents(rules)).toEqual(['"1"']);
   });
 
   it('leaves generated content that uses no counter alone', () => {
@@ -231,21 +250,16 @@ describe('materializeMarkers on CSS counters', () => {
     const literal = node({ before: { content: '"→ "' }, after: { content: 'none' } });
 
     // Act
-    const { result, rules, sheet } = materialize(literal);
+    const { result, rules } = materialize(literal);
 
     // Assert
-    expect(rules).toEqual(['']);
-    expect(sheet.textContent).toBe('');
+    expect(rules).toEqual([]);
     expect(result).toEqual({ counters: 0, markers: 0 });
     expect(literal.attributes).toEqual({});
   });
 });
 
 describe('materializeMarkers on inside list markers', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("turns an inside decimal marker into a ::before carrying its number and the marker's look", () => {
     // Arrange
     const ol = node({
@@ -273,7 +287,7 @@ describe('materializeMarkers on inside list markers', () => {
     const { rules } = materialize(ol);
 
     // Assert
-    expect(rules[1]).toContain('::before{content:"5. "!important');
+    expect(contents(rules)).toEqual(['4. ', '5. ']);
     expect(third.attributes).toEqual({ 'data-pz-marker': '1' });
   });
 
@@ -289,17 +303,24 @@ describe('materializeMarkers on inside list markers', () => {
     const { rules } = materialize(ul);
 
     // Assert
-    expect(rules[0]).toContain(`::before{content:${JSON.stringify(glyph)}!important`);
+    expect(contents(rules)).toEqual([glyph]);
   });
 
   it.each([
-    ['an outside marker', listItem()],
-    ['a marker turned off', inside({ style: { listStyleType: 'none' } })],
-    ['an image marker', inside({ style: { listStyleImage: 'url("dot.svg")' } })],
-    ['an item that is not a list item', node({ style: { listStylePosition: 'inside' } })],
-    ['an item whose ::before already draws', inside({ before: { content: '"x"' } })],
-  ])('leaves %s alone', (_, item) => {
+    ['an outside marker', () => listItem()],
+    ['a marker turned off', () => inside({ style: { listStyleType: 'none' } })],
+    ['an image marker', () => inside({ style: { listStyleImage: 'url("dot.svg")' } })],
+    [
+      'an item that is not a list item',
+      () => node({ style: { listStylePosition: 'inside' } }),
+    ],
+    [
+      'an item whose ::before already draws',
+      () => inside({ before: { content: '"x"' } }),
+    ],
+  ])('leaves %s alone', (_, make) => {
     // Arrange
+    const item = make();
     const list = node({ children: [item] });
 
     // Act
@@ -323,10 +344,6 @@ describe('materializeMarkers on inside list markers', () => {
 });
 
 describe('materializeMarkers on the page', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('numbers rules across both kinds and appends them as one <style> in the head', () => {
     // Arrange
     const counted = node({
@@ -336,14 +353,14 @@ describe('materializeMarkers on the page', () => {
     const bullet = inside();
 
     // Act
-    const { result, rules, appended, sheet } = materialize(
+    const { result, rules, appended } = materialize(
       node({ children: [counted, bullet] }),
     );
 
     // Assert
     expect(rules[0]).toMatch(/^\[data-pz-counter-before="0"\]/);
     expect(rules[1]).toMatch(/^\[data-pz-marker="1"\]/);
-    expect(appended).toEqual([sheet]);
+    expect(appended).toEqual([{ textContent: rules.join('\n') }]);
     expect(result).toEqual({ counters: 1, markers: 1 });
   });
 });
