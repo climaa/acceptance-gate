@@ -3,6 +3,7 @@ import type { IcicleTone } from '@gate/ui';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { MARK, PILL } from './columns';
+import { CopyBadge } from './CopyBadge';
 import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
@@ -147,9 +148,13 @@ function FilesTable({ data }: Of<'files'>) {
             </a>,
             row.lines,
             row.covered,
-            <Badge key="pct" tone={TONE[row.tone] ?? 'dashed'}>
-              {row.pct}
-            </Badge>,
+            <CopyBadge
+              key="pct"
+              tone={TONE[row.tone] ?? 'dashed'}
+              command={row.command}
+              file={row.path}
+              value={row.pct}
+            />,
             <Figure key="maintainability" data={row.maintainability} />,
             <Figure key="crap" data={row.crap} />,
           ],

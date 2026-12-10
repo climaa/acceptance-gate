@@ -725,6 +725,8 @@ describe('the files table', () => {
         covered: 62,
         pct: '96.9%',
         tone: 'success',
+        command:
+          '/sc:test packages/ui/src/organisms/PanZoom/PanZoom.tsx --type unit --coverage',
         maintainability: { value: '71.3', tone: 'success' },
         crap: { value: '49.5', tone: 'danger' },
       },
@@ -735,6 +737,8 @@ describe('the files table', () => {
         covered: 41,
         pct: '100%',
         tone: 'success',
+        command:
+          '/sc:test packages/ui/src/organisms/Table/Table.tsx --type unit --coverage',
         maintainability: { value: '77.9', tone: 'success' },
         crap: { value: '6', tone: 'success' },
       },

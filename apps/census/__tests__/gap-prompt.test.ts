@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOARD_CHECK } from '@/lib/gaps.ts';
-import { gapPrompt, listed, loadingPrompt } from '@/lib/gap-prompt.ts';
+import { coveragePrompt, gapPrompt, listed, loadingPrompt } from '@/lib/gap-prompt.ts';
 
 /**
  * What a gap row's copy button hands out: one `/sc:implement` sentence per gap
@@ -297,5 +297,24 @@ describe('listed', () => {
       '/ and /a',
       '/, /a and /b',
     ]);
+  });
+});
+
+/** What a file's Coverage pill copies: `/sc:test` on that file, by its path in the repository. */
+describe('coveragePrompt', () => {
+  it('names the file under its workspace path', () => {
+    // Arrange & Act
+    const prompt = coveragePrompt('packages/logger', 'src/bugsink.ts');
+
+    // Assert
+    expect(prompt).toBe('/sc:test packages/logger/src/bugsink.ts --type unit --coverage');
+  });
+
+  it('adds nothing for a workspace at the repository root', () => {
+    // Arrange & Act
+    const prompt = coveragePrompt('.', 'scripts/gate.mjs');
+
+    // Assert
+    expect(prompt).toBe('/sc:test scripts/gate.mjs --type unit --coverage');
   });
 });
