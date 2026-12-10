@@ -24,7 +24,7 @@ const plural = (count: number, word: string) =>
  * fallow's recommendation as the row reads it: the advice without the evidence
  * around it (`Remove 5 unused exports to reduce surface area (100% dead)` →
  * `remove 5 unused exports`). A sentence it does not know loses only its
- * parentheses.
+ * parentheses and a closing "to reduce surface area".
  */
 export function targetAction(recommendation: string | undefined): string {
   const read = readRecommendation(recommendation);
@@ -40,7 +40,9 @@ export function targetAction(recommendation: string | undefined): string {
     case 'untested':
       return 'add tests before modifying';
     case 'other': {
-      const advice = read.text.replace(/ \([^)]*\)/g, '');
+      const advice = read.text
+        .replace(/ \([^)]*\)/g, '')
+        .replace(/ to reduce surface area$/, '');
       return advice.charAt(0).toLowerCase() + advice.slice(1);
     }
   }

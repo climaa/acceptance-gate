@@ -9,7 +9,7 @@ import { copyStatus, useCopyOutcome } from './useCopyOutcome';
 export interface CopyPromptProps {
   /** What the row names; it goes into the button's accessible name. */
   app: string;
-  /** The `/sc:implement` prompt the button copies. */
+  /** The SuperClaude command the button copies: `/sc:implement` for a gap or a route, another for a refactor target. */
   prompt: string;
   /** The button's accessible name, when "prompt for <app>" does not say it. */
   label?: string;

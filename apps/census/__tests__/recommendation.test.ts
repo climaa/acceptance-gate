@@ -39,6 +39,20 @@ describe('readRecommendation', () => {
       { kind: 'untested', functions: 3 },
     ],
     ['Break the cycle', { kind: 'other', text: 'Break the cycle' }],
+    [
+      'Remove 2 unused exports and 3 unused types to reduce surface area (40% dead)',
+      {
+        kind: 'other',
+        text: 'Remove 2 unused exports and 3 unused types to reduce surface area (40% dead)',
+      },
+    ],
+    [
+      'Split high-impact file (412 LOC), 5 dependents amplify every change; extract its helpers first',
+      {
+        kind: 'other',
+        text: 'Split high-impact file (412 LOC), 5 dependents amplify every change; extract its helpers first',
+      },
+    ],
   ])('reads %j', (sentence, expected) => {
     // Arrange & Act
     const read = readRecommendation(sentence);
@@ -57,9 +71,9 @@ describe('readRecommendation', () => {
 });
 
 /**
- * Every sentence the committed measurement holds is one the reader knows. A fallow
- * upgrade that rewords one fails here, at the re-measure, instead of quietly
- * turning a row's prompt into the sentence verbatim.
+ * Every sentence the committed measurement holds is one the reader knows, whole.
+ * A fallow upgrade that rewords any part of one fails here, at the re-measure,
+ * instead of quietly turning a row's prompt into the sentence verbatim.
  */
 describe('the committed measurement', () => {
   it('holds no refactor target whose recommendation the reader does not know', () => {

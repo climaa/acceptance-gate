@@ -29,6 +29,7 @@ describe('targetAction', () => {
       'Extract joinProblems (cognitive: 32) in 850-LOC file into smaller functions',
       'extract joinProblems in 850-LOC file into smaller functions',
     ],
+    ['Remove 3 unused types to reduce surface area (40% dead)', 'remove 3 unused types'],
     ['Break the cycle', 'break the cycle'],
   ])('reads %j as %j', (recommendation, action) => {
     // Arrange & Act
@@ -64,6 +65,8 @@ describe('targetViews', () => {
 
     // Assert
     expect(view?.action).toBe('make a hidden coupling explicit');
-    expect(view?.prompt).toContain('it changed with globals.css in 21 commits (59%)');
+    expect(view?.prompt).toContain(
+      'it changed with a file named globals.css in 21 commits (59%)',
+    );
   });
 });

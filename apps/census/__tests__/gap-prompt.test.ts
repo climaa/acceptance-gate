@@ -382,7 +382,7 @@ describe('targetPrompt', () => {
     ],
     [
       'Changes with globals.css in 21 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module',
-      '/sc:improve apps/census/components/HomeScreen.tsx --type maintainability --safe it changed with globals.css in 21 commits (59%) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour',
+      '/sc:improve apps/census/components/HomeScreen.tsx --type maintainability --safe it changed with a file named globals.css in 21 commits (59%) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour',
     ],
     [
       'Split high-impact file (412 LOC), 5 dependents amplify every change',

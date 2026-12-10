@@ -227,7 +227,7 @@ export function targetPrompt(file: string, recommendation: string | undefined): 
         ? `/sc:cleanup ${file} --type code --safe remove its unused export: nothing imports it; first check that no script or config uses it by name`
         : `/sc:cleanup ${file} --type code --safe remove its ${read.count} unused exports: nothing imports them; first check that no script or config uses them by name`;
     case 'coupling':
-      return `${improve} it changed with ${read.partner} in ${read.commits} commits (${read.share}) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour`;
+      return `${improve} it changed with a file named ${read.partner} in ${read.commits} commits (${read.share}) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour`;
     case 'split':
       return `${improve} split its ${read.lines} lines into smaller modules (${read.dependents} dependents amplify every change), keeping its exports and behaviour`;
     case 'untested':
