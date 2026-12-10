@@ -957,8 +957,11 @@
 }
 
 /* A file's Coverage pill copies its /sc:test command: a bare button around the
-   Badge, so at rest it draws the same pixels as the pill it replaced. */
+   Badge, so at rest it draws the same pixels as the pill it replaced. Inline-flex,
+   so the button is exactly the Badge's box: in the phone's flex rows a plain
+   button is blockified and its line box grows each row by half a pixel. */
 .census-copy-badge {
+  display: inline-flex;
   padding: 0;
   border: 0;
   background: none;
