@@ -30,11 +30,6 @@
     "crap": 30
   },
   {
-    "path": "apps/blog/components/LottieBlock.tsx",
-    "name": "dotLottie.addEventListener(\"load\")",
-    "crap": 30
-  },
-  {
     "path": "apps/census/app/_components/PyramidScene/probe.ts",
     "name": "probe",
     "crap": 56
