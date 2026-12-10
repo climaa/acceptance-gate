@@ -3,7 +3,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 /** Who asks, when a scenario does not name a crawler. Facebook's fetcher is the
  *  one Upwork, WhatsApp and LinkedIn's own fallbacks behave most like: it runs
  *  no JavaScript, so what it reads is the server's HTML and nothing else. */
-export const DEFAULT_CRAWLER = 'facebookexternalhit/1.1';
+const DEFAULT_CRAWLER = 'facebookexternalhit/1.1';
 
 /** What a preview cannot go without. Every other tag a card can carry is a
  *  refinement; a page missing one of these previews as the bare host. */
@@ -46,7 +46,7 @@ function attribute(tag: string, name: string): string | null {
  *  purpose: the claim is about bytes on the wire, before any browser touched
  *  them, and `</head>`'s offset is what separates a tag in the head from one
  *  streamed into the body. */
-export function parsePreview(path: string, status: number, html: string): Preview {
+function parsePreview(path: string, status: number, html: string): Preview {
   const headEnd = html.indexOf('</head>');
   const tags: Preview['tags'] = new Map();
 

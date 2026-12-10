@@ -289,7 +289,6 @@ run.
 
 `@playwright/test` is pinned **exactly**, no caret. That same version is transcribed into
 the visual-diff capture container tag (`mcr.microsoft.com/playwright:v1.62.1-noble`, named
-in `packages/visual-diff/src/policy.mjs` and again in this workspace's
-`pages/visual-diff-hosts.ts`, which is where the accept scenario reads it from) — so a Playwright bump moves the image tag, the baselines and this pin
+in `packages/visual-diff/src/policy.mjs`) — so a Playwright bump moves the image tag, the baselines and this pin
 together, a hand-authored change and never a bot PR. Dependabot ignores `@playwright/*`
 for that reason.
