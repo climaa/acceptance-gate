@@ -205,3 +205,38 @@ export function gapPrompt(gap: PromptedGap, path: string): string {
     ? prompter(gap, path)
     : `/sc:implement close the census gap "${gap.title}" (${gap.kind}) in ${path}`;
 }
+
+/** One fallow recommendation sentence, and the command a refactor target row copies for it. */
+const TARGET_PROMPTS: readonly [RegExp, (file: string, m: RegExpMatchArray) => string][] =
+  [
+    [
+      /^Remove (\d+) unused exports?/,
+      (file, m) =>
+        `/sc:cleanup ${file} --type code --safe remove its ${m[1]} unused exports: nothing imports them; first check that no script or config uses them by name`,
+    ],
+    [
+      /^Changes with (\S+) in (\d+) commits \((\d+%) coupling\) without an import/,
+      (file, m) =>
+        `/sc:improve ${file} --type maintainability --safe it changed with ${m[1]} in ${m[2]} commits (${m[3]}) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour`,
+    ],
+    [
+      /^Split high-impact file \((\d+) LOC\), (\d+) dependents/,
+      (file, m) =>
+        `/sc:improve ${file} --type maintainability --safe split its ${m[1]} lines into smaller modules (${m[2]} dependents amplify every change), keeping its exports and behaviour`,
+    ],
+    [/lack test coverage path/, (file) => coveragePrompt('.', file)],
+  ];
+
+/**
+ * The command a refactor target row copies, in SuperClaude's syntax, from
+ * fallow's whole recommendation: the row shortens it, the prompt keeps what the
+ * row drops, such as the file a hidden coupling pairs with. The path is already
+ * the repository's. A sentence this module does not know is handed on verbatim.
+ */
+export function targetPrompt(file: string, recommendation: string | undefined): string {
+  for (const [pattern, prompt] of TARGET_PROMPTS) {
+    const m = recommendation?.match(pattern);
+    if (m) return prompt(file, m);
+  }
+  return `/sc:improve ${file} --safe ${recommendation ?? "follow fallow's refactoring recommendation"}`.trimEnd();
+}

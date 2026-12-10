@@ -1,3 +1,4 @@
+import { targetPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import type { Measurement } from './measurement.ts';
 
@@ -10,6 +11,8 @@ export interface TargetView {
   action: string;
   effort: string;
   priority: number;
+  /** The SuperClaude command the row's copy button hands out. */
+  prompt: string;
 }
 
 /**
@@ -42,5 +45,6 @@ export function targetViews(
       action: targetAction(t.recommendation),
       effort: t.effort,
       priority: t.priority,
+      prompt: targetPrompt(t.path, t.recommendation),
     }));
 }

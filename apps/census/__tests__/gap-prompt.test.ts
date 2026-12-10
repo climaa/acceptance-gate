@@ -8,6 +8,7 @@ import {
   listed,
   loadingPrompt,
   maintainabilityPrompt,
+  targetPrompt,
 } from '@/lib/gap-prompt.ts';
 
 /**
@@ -365,5 +366,50 @@ describe('crapPrompt', () => {
 
     // Assert
     expect(prompt).toBe('/sc:improve scripts/gate.mjs --type maintainability --safe');
+  });
+});
+
+/** What a refactor target row copies: a SuperClaude command from fallow's whole recommendation. */
+describe('targetPrompt', () => {
+  it.each([
+    [
+      'Remove 2 unused exports to reduce surface area (50% dead)',
+      '/sc:cleanup apps/census/components/HomeScreen.tsx --type code --safe remove its 2 unused exports: nothing imports them; first check that no script or config uses them by name',
+    ],
+    [
+      'Changes with globals.css in 21 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module',
+      '/sc:improve apps/census/components/HomeScreen.tsx --type maintainability --safe it changed with globals.css in 21 commits (59%) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour',
+    ],
+    [
+      'Split high-impact file (412 LOC), 5 dependents amplify every change',
+      '/sc:improve apps/census/components/HomeScreen.tsx --type maintainability --safe split its 412 lines into smaller modules (5 dependents amplify every change), keeping its exports and behaviour',
+    ],
+    [
+      '3 complex functions lack test coverage path, add tests before modifying',
+      '/sc:test apps/census/components/HomeScreen.tsx --type unit --coverage',
+    ],
+    [
+      'Break the cycle',
+      '/sc:improve apps/census/components/HomeScreen.tsx --safe Break the cycle',
+    ],
+  ])('reads %j', (recommendation, expected) => {
+    // Arrange
+    const file = 'apps/census/components/HomeScreen.tsx';
+
+    // Act
+    const prompt = targetPrompt(file, recommendation);
+
+    // Assert
+    expect(prompt).toBe(expected);
+  });
+
+  it('still hands out a command without a recommendation', () => {
+    // Arrange & Act
+    const prompt = targetPrompt('lib/home.ts', undefined);
+
+    // Assert
+    expect(prompt).toBe(
+      "/sc:improve lib/home.ts --safe follow fallow's refactoring recommendation",
+    );
   });
 });

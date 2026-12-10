@@ -1,7 +1,12 @@
 import { Badge } from '@gate/ui';
 import type { TargetView } from '@/lib/targets.ts';
 
-/** The list both pages draw: path, what fallow recommends, effort, priority. */
+import { CopyPrompt } from './CopyPrompt';
+
+/**
+ * The list both pages draw: path, what fallow recommends, effort, priority, and
+ * a button that copies the SuperClaude command for the target.
+ */
 export function RefactorTargets({
   targets,
   count,
@@ -22,6 +27,12 @@ export function RefactorTargets({
             <span className="census-target__action">{t.action}</span>
             <Badge tone="dashed">{t.effort}</Badge>
             <span className="census-target__priority">{t.priority}</span>
+            <CopyPrompt
+              app={t.path}
+              prompt={t.prompt}
+              label={`Copy SuperClaude prompt for ${t.path}`}
+              statusClassName="ds-visually-hidden"
+            />
           </li>
         ))}
       </ul>
