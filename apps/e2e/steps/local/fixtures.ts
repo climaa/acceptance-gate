@@ -40,7 +40,7 @@ const APP_ORIGIN = 'http://localhost:3300/**';
  * run should accuse the right suite. `.gitignore` carries this exact path too,
  * so a leaked probe cannot be committed by accident.
  */
-export const POSTS_DIR = path.join(
+const POSTS_DIR = path.join(
   import.meta.dirname,
   '..',
   '..',
@@ -50,7 +50,7 @@ export const POSTS_DIR = path.join(
   'posts',
 );
 
-export const PROBE_SLUG = 'zz-local-lane-probe';
+const PROBE_SLUG = 'zz-local-lane-probe';
 
 const PROBE_FILE = path.join(POSTS_DIR, `${PROBE_SLUG}.mdx`);
 
