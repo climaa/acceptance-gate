@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CopyBadge } from '@/components/CopyBadge';
-import { COPIED_MS } from '@/components/CopyPrompt';
+import { COPIED_MS } from '@/components/useCopyOutcome';
 
 const COMMAND = '/sc:test packages/logger/src/bugsink.ts --type unit --coverage';
 
@@ -50,13 +50,13 @@ describe('CopyBadge', () => {
   const badge = () => host.querySelector('.ds-badge')!;
   const status = () => host.querySelector('[role="status"]')!;
 
-  it('draws the plain pill at rest, named for its file, with an empty status', () => {
+  it('draws the plain pill at rest, named by its value then its file, with an empty status', () => {
     // Arrange & Act
     mount();
 
     // Assert
     expect(button().getAttribute('aria-label')).toBe(
-      'Copy /sc:test command for bugsink.ts',
+      '96.6%, copy /sc:test command for bugsink.ts',
     );
     expect(button().title).toBe(COMMAND);
     expect(badge().className).toBe('ds-badge ds-badge--success');

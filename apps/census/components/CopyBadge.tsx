@@ -3,16 +3,18 @@
 import { Badge } from '@gate/ui';
 import type { ComponentProps } from 'react';
 
-import { CheckGlyph, copyStatus, useCopyOutcome } from './CopyPrompt';
+import { CheckGlyph } from './CopyGlyphs';
+import { copyStatus, useCopyOutcome } from './useCopyOutcome';
 
 export interface CopyBadgeProps {
   /** The pill's tone, as the table would give a plain Badge. */
   tone: ComponentProps<typeof Badge>['tone'];
   /** The command the pill copies. */
   command: string;
-  /** The file the row names; it goes into the button's accessible name. */
+  /** The file the row names; it goes into the button's accessible name after the value. */
   file: string;
-  /** What the pill says: the file's coverage. */
+  /** What the pill says: the file's coverage. It leads the accessible name, so a
+      screen reader still reads the figure and speech input can say it. */
   value: string;
 }
 
@@ -31,7 +33,7 @@ export function CopyBadge({ tone, command, file, value }: CopyBadgeProps) {
       <button
         type="button"
         className="census-copy-badge"
-        aria-label={`Copy /sc:test command for ${file}`}
+        aria-label={`${value}, copy /sc:test command for ${file}`}
         title={command}
         onClick={copy}
       >
