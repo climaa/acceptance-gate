@@ -10,9 +10,9 @@
  * is accepted after a pixel review, and a `.feature` is a product requirement
  * the owner reviews before any step is written.
  *
- * Two commands are not a gap's: `coveragePrompt` and `maintainabilityPrompt`,
- * which a file's Coverage and Maintainability pills in the Files table copy for
- * any file, whatever its figure.
+ * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
+ * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
+ * Files table copy for any file, whatever its figure.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { GapKind } from './measurement.ts';
@@ -117,6 +117,15 @@ export function coveragePrompt(path: string, file: string): string {
  */
 export function maintainabilityPrompt(path: string, file: string): string {
   return `/sc:analyze ${inRepo(path, file)} --focus quality --depth deep`;
+}
+
+/**
+ * The command a file's CRAP pill copies: a behaviour-preserving maintainability
+ * pass, in SuperClaude's `/sc:improve` syntax, since CRAP falls as complexity is
+ * extracted away; the file named by its path in the repository.
+ */
+export function crapPrompt(path: string, file: string): string {
+  return `/sc:improve ${inRepo(path, file)} --type maintainability --safe`;
 }
 
 /** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */

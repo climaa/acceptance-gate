@@ -116,17 +116,33 @@ const FILE_COLUMNS = [
   { header: 'CRAP', width: MARK },
 ] as const;
 
-/** A lens's pill, or a dashed dash where the file has no figure on it. */
-function Figure({ data }: { data: FileFigure | null }) {
-  if (data === null) {
-    return (
-      <Badge tone="dashed">
-        <span aria-hidden="true">—</span>
-        <span className="ds-visually-hidden">not measured</span>
-      </Badge>
-    );
-  }
-  return <Badge tone={TONE[data.tone] ?? 'dashed'}>{data.value}</Badge>;
+/** The dashed dash a lens shows where the file has no figure on it. */
+function NotMeasured() {
+  return (
+    <Badge tone="dashed">
+      <span aria-hidden="true">—</span>
+      <span className="ds-visually-hidden">not measured</span>
+    </Badge>
+  );
+}
+
+/** A lens's pill that copies its command, or the dashed dash where the file has no figure. */
+function CopyFigure({
+  data,
+  file,
+}: {
+  data: (FileFigure & { command: string }) | null;
+  file: string;
+}) {
+  if (data === null) return <NotMeasured />;
+  return (
+    <CopyBadge
+      tone={TONE[data.tone] ?? 'dashed'}
+      command={data.command}
+      file={file}
+      value={data.value}
+    />
+  );
 }
 
 function FilesTable({ data }: Of<'files'>) {
@@ -155,18 +171,12 @@ function FilesTable({ data }: Of<'files'>) {
               file={row.path}
               value={row.pct}
             />,
-            row.maintainability === null ? (
-              <Figure key="maintainability" data={null} />
-            ) : (
-              <CopyBadge
-                key="maintainability"
-                tone={TONE[row.maintainability.tone] ?? 'dashed'}
-                command={row.maintainability.command}
-                file={row.path}
-                value={row.maintainability.value}
-              />
-            ),
-            <Figure key="crap" data={row.crap} />,
+            <CopyFigure
+              key="maintainability"
+              data={row.maintainability}
+              file={row.path}
+            />,
+            <CopyFigure key="crap" data={row.crap} file={row.path} />,
           ],
         }))}
       />

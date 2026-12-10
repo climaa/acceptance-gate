@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BOARD_CHECK } from '@/lib/gaps.ts';
 import {
   coveragePrompt,
+  crapPrompt,
   gapPrompt,
   listed,
   loadingPrompt,
@@ -343,5 +344,26 @@ describe('maintainabilityPrompt', () => {
 
     // Assert
     expect(prompt).toBe('/sc:analyze scripts/gate.mjs --focus quality --depth deep');
+  });
+});
+
+/** What a file's CRAP pill copies: `/sc:improve` on that file, keeping its behaviour. */
+describe('crapPrompt', () => {
+  it('names the file under its workspace path, as a safe maintainability pass', () => {
+    // Arrange & Act
+    const prompt = crapPrompt('packages/logger', 'src/bugsink.ts');
+
+    // Assert
+    expect(prompt).toBe(
+      '/sc:improve packages/logger/src/bugsink.ts --type maintainability --safe',
+    );
+  });
+
+  it('adds nothing for a workspace at the repository root', () => {
+    // Arrange & Act
+    const prompt = crapPrompt('.', 'scripts/gate.mjs');
+
+    // Assert
+    expect(prompt).toBe('/sc:improve scripts/gate.mjs --type maintainability --safe');
   });
 });

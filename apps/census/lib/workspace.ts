@@ -10,7 +10,12 @@ import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
-import { coveragePrompt, gapPrompt, maintainabilityPrompt } from './gap-prompt.ts';
+import {
+  coveragePrompt,
+  crapPrompt,
+  gapPrompt,
+  maintainabilityPrompt,
+} from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -110,7 +115,8 @@ export interface FileRow {
   /** `null` where fallow recorded none for the file; else with the `/sc:analyze`
       command its pill copies. */
   maintainability: (FileFigure & { command: string }) | null;
-  crap: FileFigure | null;
+  /** `null` where no CRAP was scored; else with the `/sc:improve` command its pill copies. */
+  crap: (FileFigure & { command: string }) | null;
 }
 
 export interface GapGroup {
@@ -560,7 +566,7 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
         figure(f.maintainability, maintainabilityTone),
         maintainabilityPrompt(ws.path, f.path),
       ),
-      crap: figure(f.crap, crapTone),
+      crap: withCommand(figure(f.crap, crapTone), crapPrompt(ws.path, f.path)),
     })),
     more: folded === 0 ? null : `${folded} more ${plural(folded, 'file')}, each at 100%`,
   };

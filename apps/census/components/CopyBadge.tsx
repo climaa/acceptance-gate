@@ -20,7 +20,7 @@ export interface CopyBadgeProps {
 
 /**
  * A file's pill in the Files table that copies its SuperClaude command: Coverage's
- * `/sc:test`, Maintainability's `/sc:analyze`. At rest it draws
+ * `/sc:test`, Maintainability's `/sc:analyze`, CRAP's `/sc:improve`. At rest it draws
  * exactly the Badge it replaces, so no screenshot moves; a copy adds the check
  * glyph for COPIED_MS and says so through a visually hidden status. Status,
  * never alert: a census page keeps one alert rule.
