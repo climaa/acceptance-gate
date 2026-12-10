@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { act, createElement, type ComponentType, type ReactNode } from 'react';
+import { act, createElement, type ComponentProps, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DotLottie } from '@lottiefiles/dotlottie-react';
+import type { DotLottie, DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { LottieBlock, type LottieBlockProps } from '../components/LottieBlock';
 
 /**
@@ -28,13 +28,11 @@ import { LottieBlock, type LottieBlockProps } from '../components/LottieBlock';
 // React's `act` refuses to flush effects unless the environment declares itself.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-interface PlayerProps {
-  src: string;
-  autoplay: boolean;
-  dotLottieRefCallback: (dotLottie: DotLottie | null) => void;
-  style: { pointerEvents: string };
-  'aria-hidden': string;
-}
+/** The props the box passes the player, typed from the package so they cannot drift. */
+type PlayerProps = Pick<
+  ComponentProps<typeof DotLottieReact>,
+  'src' | 'autoplay' | 'dotLottieRefCallback' | 'style' | 'aria-hidden'
+>;
 
 const dynamicCall = vi.hoisted(() => ({
   loader: null as (() => Promise<unknown>) | null,
@@ -131,7 +129,13 @@ function fakeInstance({ loads = true, starts = true } = {}) {
   return {
     instance,
     dotLottie: instance as unknown as DotLottie,
-    load: () => act(() => onLoad?.()),
+    /** Fires the `load` listener; throws if the box never registered one. */
+    load: () => {
+      const listener = onLoad;
+      if (!listener)
+        throw new Error('no load listener: the instance was never handed over');
+      act(() => listener());
+    },
   };
 }
 
@@ -151,7 +155,7 @@ function mount(props: Partial<LottieBlockProps> = {}): void {
   const current = root;
   act(() => {
     current.render(
-      createElement(LottieBlock as ComponentType<LottieBlockProps>, {
+      createElement(LottieBlock, {
         src: '/lottie/sample.lottie',
         still: STILL,
         size: 48,
@@ -180,14 +184,34 @@ function playerElement(): Element | null {
   return host.querySelector('[data-testid="player"]');
 }
 
+/**
+ * The observer the box built. Throws rather than returning null, so a helper
+ * called before its precondition holds fails the test instead of doing nothing.
+ */
+function observer(): FakeIntersectionObserver {
+  const current = FakeIntersectionObserver.current;
+  if (!current) throw new Error('no IntersectionObserver: the box is not watching');
+  return current;
+}
+
+/** The props of the mounted player; throws if the player is not mounted. */
+function mountedPlayer(): PlayerProps {
+  const props = dynamicCall.props;
+  if (!props || !playerElement()) throw new Error('the player is not mounted');
+  return props;
+}
+
 /** The box scrolling within reach of the viewport. */
 function comeNear(): void {
-  act(() => FakeIntersectionObserver.current?.report(true));
+  const current = observer();
+  act(() => current.report(true));
 }
 
 /** The player handing over its instance, or taking it back with `null`. */
 function handOver(dotLottie: DotLottie | null): void {
-  act(() => dynamicCall.props?.dotLottieRefCallback(dotLottie));
+  const callback = mountedPlayer().dotLottieRefCallback;
+  if (!callback) throw new Error('the player was given no dotLottieRefCallback');
+  act(() => callback(dotLottie));
 }
 
 beforeEach(() => {
@@ -282,7 +306,8 @@ describe('when the player mounts', () => {
     mount();
 
     // Act
-    act(() => FakeIntersectionObserver.current?.report(false, false));
+    const current = observer();
+    act(() => current.report(false, false));
 
     // Assert
     expect(playerElement()).toBeNull();
@@ -332,16 +357,30 @@ describe('when the player mounts', () => {
     expect(stillWrapper().hidden).toBe(false);
   });
 
-  it('follows the motion preference live, without a reload', () => {
+  it('drops the player when the reader turns reduced motion on, without a reload', () => {
     // Arrange
     mount();
     comeNear();
+    mountedPlayer();
 
     // Act
     act(() => motionQuery.flip(true));
 
     // Assert
     expect(playerElement()).toBeNull();
+  });
+
+  it('mounts the player when the reader turns reduced motion off, without a reload', () => {
+    // Arrange
+    motionQuery = new FakeMotionQuery(true);
+    mount();
+    comeNear();
+
+    // Act
+    act(() => motionQuery.flip(false));
+
+    // Assert
+    expect(playerElement()).not.toBeNull();
   });
 
   it('stops listening to the preference and the viewport when the box goes away', () => {
@@ -478,7 +517,7 @@ describe('what the caller is handed', () => {
     expect(box().dataset.lottieDrawn).toBe('false');
   });
 
-  it('tolerates a caller that passed neither callback', () => {
+  it('hides the still on load for a caller that passed no onReady', () => {
     // Arrange
     mount();
     comeNear();
@@ -486,12 +525,26 @@ describe('what the caller is handed', () => {
     handOver(player.dotLottie);
 
     // Act
-    const run = () => {
-      player.load();
-      handOver(null);
-    };
+    player.load();
 
     // Assert
-    expect(run).not.toThrow();
+    expect(box().dataset.lottieDrawn).toBe('true');
+    expect(stillWrapper().hidden).toBe(true);
+  });
+
+  it('shows the still again on teardown for a caller that passed no onTeardown', () => {
+    // Arrange
+    mount();
+    comeNear();
+    const player = fakeInstance();
+    handOver(player.dotLottie);
+    player.load();
+
+    // Act
+    handOver(null);
+
+    // Assert
+    expect(box().dataset.lottieDrawn).toBe('false');
+    expect(stillWrapper().hidden).toBe(false);
   });
 });
