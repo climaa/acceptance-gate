@@ -155,7 +155,17 @@ function FilesTable({ data }: Of<'files'>) {
               file={row.path}
               value={row.pct}
             />,
-            <Figure key="maintainability" data={row.maintainability} />,
+            row.maintainability === null ? (
+              <Figure key="maintainability" data={null} />
+            ) : (
+              <CopyBadge
+                key="maintainability"
+                tone={TONE[row.maintainability.tone] ?? 'dashed'}
+                command={row.maintainability.command}
+                file={row.path}
+                value={row.maintainability.value}
+              />
+            ),
             <Figure key="crap" data={row.crap} />,
           ],
         }))}

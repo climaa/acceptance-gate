@@ -727,7 +727,12 @@ describe('the files table', () => {
         tone: 'success',
         command:
           '/sc:test packages/ui/src/organisms/PanZoom/PanZoom.tsx --type unit --coverage',
-        maintainability: { value: '71.3', tone: 'success' },
+        maintainability: {
+          value: '71.3',
+          tone: 'success',
+          command:
+            '/sc:analyze packages/ui/src/organisms/PanZoom/PanZoom.tsx --focus quality --depth deep',
+        },
         crap: { value: '49.5', tone: 'danger' },
       },
       {
@@ -739,7 +744,12 @@ describe('the files table', () => {
         tone: 'success',
         command:
           '/sc:test packages/ui/src/organisms/Table/Table.tsx --type unit --coverage',
-        maintainability: { value: '77.9', tone: 'success' },
+        maintainability: {
+          value: '77.9',
+          tone: 'success',
+          command:
+            '/sc:analyze packages/ui/src/organisms/Table/Table.tsx --focus quality --depth deep',
+        },
         crap: { value: '6', tone: 'success' },
       },
     ]);

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOARD_CHECK } from '@/lib/gaps.ts';
-import { coveragePrompt, gapPrompt, listed, loadingPrompt } from '@/lib/gap-prompt.ts';
+import {
+  coveragePrompt,
+  gapPrompt,
+  listed,
+  loadingPrompt,
+  maintainabilityPrompt,
+} from '@/lib/gap-prompt.ts';
 
 /**
  * What a gap row's copy button hands out: one `/sc:implement` sentence per gap
@@ -316,5 +322,26 @@ describe('coveragePrompt', () => {
 
     // Assert
     expect(prompt).toBe('/sc:test scripts/gate.mjs --type unit --coverage');
+  });
+});
+
+/** What a file's Maintainability pill copies: `/sc:analyze` on that file, by its path in the repository. */
+describe('maintainabilityPrompt', () => {
+  it('names the file under its workspace path, with a deep quality focus', () => {
+    // Arrange & Act
+    const prompt = maintainabilityPrompt('packages/logger', 'src/bugsink.ts');
+
+    // Assert
+    expect(prompt).toBe(
+      '/sc:analyze packages/logger/src/bugsink.ts --focus quality --depth deep',
+    );
+  });
+
+  it('adds nothing for a workspace at the repository root', () => {
+    // Arrange & Act
+    const prompt = maintainabilityPrompt('.', 'scripts/gate.mjs');
+
+    // Assert
+    expect(prompt).toBe('/sc:analyze scripts/gate.mjs --focus quality --depth deep');
   });
 });

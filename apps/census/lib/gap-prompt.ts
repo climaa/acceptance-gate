@@ -10,8 +10,9 @@
  * is accepted after a pixel review, and a `.feature` is a product requirement
  * the owner reviews before any step is written.
  *
- * One command is not a gap's: `coveragePrompt`, which a file's Coverage pill in
- * the Files table copies for any file, covered or not.
+ * Two commands are not a gap's: `coveragePrompt` and `maintainabilityPrompt`,
+ * which a file's Coverage and Maintainability pills in the Files table copy for
+ * any file, whatever its figure.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { GapKind } from './measurement.ts';
@@ -107,6 +108,15 @@ const inRepo = (path: string, file: string) => (path === '.' ? file : `${path}/$
  */
 export function coveragePrompt(path: string, file: string): string {
   return `/sc:test ${inRepo(path, file)} --type unit --coverage`;
+}
+
+/**
+ * The command a file's Maintainability pill copies: a deep quality analysis, in
+ * SuperClaude's `/sc:analyze` syntax, whose `quality` focus is the one that reads
+ * code smells and maintainability; the file named by its path in the repository.
+ */
+export function maintainabilityPrompt(path: string, file: string): string {
+  return `/sc:analyze ${inRepo(path, file)} --focus quality --depth deep`;
 }
 
 /** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */
