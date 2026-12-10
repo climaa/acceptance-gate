@@ -24,14 +24,17 @@ import { ChangelogSyncButton } from '../components/ChangelogSyncButton';
  * handler or an observer callback — none of which a server render runs. The
  * page test (`changelog.test.ts`) already reads the first render's markup.
  *
- * Three seams are replaced, each with the reason it cannot run here:
+ * Five seams are replaced, each with the reason it cannot run here:
  *
  * - `useGiscusThreads`: the real hook injects giscus's script and waits on a
  *   cross-origin iframe. It has its own file (`giscus-threads.test.ts`); here
  *   the statuses and the two callbacks are driven by hand.
  * - `LottieBlock`: the real one loads a wasm player. The stand-in renders
  *   nothing and hands the component a player whose three methods are spies.
+ * - `postGiscusTheme`: posts to giscus's origin through an iframe jsdom never
+ *   loads. Spied, so a theme flip can be counted per open thread.
  * - `IntersectionObserver` and `matchMedia`: jsdom has neither.
+ * - `Element.prototype.scrollIntoView`: jsdom does not implement it.
  */
 
 // React's `act` refuses to flush effects unless the environment declares itself.
@@ -77,20 +80,26 @@ vi.mock('@/lib/giscus', async (importOriginal) => ({
   postGiscusTheme: vi.fn(),
 }));
 
-/** The one observer the control creates, with a way to say what is on screen. */
+/** The observer the control creates, with a way to say what is on screen. */
 class FakeIntersectionObserver {
   static current: FakeIntersectionObserver | null = null;
+  /** How many the control has built since the test began. */
+  static built = 0;
   readonly observed: Element[] = [];
+  disconnected = false;
 
   constructor(private readonly callback: IntersectionObserverCallback) {
     FakeIntersectionObserver.current = this;
+    FakeIntersectionObserver.built += 1;
   }
 
   observe(target: Element): void {
     this.observed.push(target);
   }
 
-  disconnect(): void {}
+  disconnect(): void {
+    this.disconnected = true;
+  }
 
   report(changes: Record<string, boolean>): void {
     const entries = Object.entries(changes).map(([id, isIntersecting]) => ({
@@ -171,12 +180,16 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView as never;
 });
 
+/** Takes the control off the page, as leaving `/changelog` does. */
+function unmount(): void {
+  if (!root) return;
+  const current = root;
+  act(() => current.unmount());
+  root = null;
+}
+
 afterEach(() => {
-  if (root) {
-    const current = root;
-    act(() => current.unmount());
-    root = null;
-  }
+  unmount();
   delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   delete document.documentElement.dataset.theme;
   document.body.innerHTML = '';
@@ -184,6 +197,7 @@ afterEach(() => {
   player.onReady = undefined;
   player.onTeardown = undefined;
   FakeIntersectionObserver.current = null;
+  FakeIntersectionObserver.built = 0;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -250,14 +264,15 @@ describe('what a press does', () => {
 
   it('describes itself by the invitation while nothing has failed', () => {
     // Arrange
-    mount();
+    const nothingAsked = {};
 
     // Act
+    mount(nothingAsked);
+
+    // Assert
     const described = document.getElementById(
       button().getAttribute('aria-describedby') ?? '',
     );
-
-    // Assert
     expect(described?.textContent).toBe(COMMENTS_INVITE);
     expect(host.querySelector('[role="status"]')?.textContent).toBe('');
   });
@@ -300,6 +315,25 @@ describe('the arrival mark', () => {
     // Assert
     expect(threadBox('v1.3.0').hasAttribute('data-arrived')).toBe(false);
   });
+
+  it('restarts the pulse on a second press rather than leaving it as it was', () => {
+    // Arrange
+    mount({ 'v1.3.0': 'ready' });
+    press();
+    const box = threadBox('v1.3.0');
+    const removed = vi.spyOn(box, 'removeAttribute');
+    const set = vi.spyOn(box, 'setAttribute');
+
+    // Act
+    press();
+
+    // Assert
+    expect(removed).toHaveBeenCalledWith('data-arrived');
+    expect(set).toHaveBeenCalledWith('data-arrived', '');
+    expect(removed.mock.invocationCallOrder[0]).toBeLessThan(
+      set.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
 });
 
 describe('which release the control is about', () => {
@@ -314,19 +348,63 @@ describe('which release the control is about', () => {
     expect(observed).toEqual(TAGS);
   });
 
-  it('follows the first release on screen in document order', () => {
+  it('follows the reader to the release on screen', () => {
     // Arrange
     mount();
 
     // Act
     onScreen({ 'v1.2.0': true });
-    const lower = button().getAttribute('aria-label');
-    onScreen({ 'v1.3.0': true });
-    const both = button().getAttribute('aria-label');
 
     // Assert
-    expect(lower).toBe(commentsLoadLabel('v1.2.0'));
-    expect(both).toBe(commentsLoadLabel('v1.3.0'));
+    expect(button().getAttribute('aria-label')).toBe(commentsLoadLabel('v1.2.0'));
+  });
+
+  it('picks the earlier release when an earlier one comes on screen too', () => {
+    // Arrange
+    mount();
+    onScreen({ 'v1.2.0': true });
+
+    // Act
+    onScreen({ 'v1.3.0': true });
+
+    // Assert
+    expect(button().getAttribute('aria-label')).toBe(commentsLoadLabel('v1.3.0'));
+  });
+
+  it('keeps the earlier release when a later one comes on screen too', () => {
+    // Arrange
+    mount();
+    onScreen({ 'v1.3.0': true });
+
+    // Act
+    onScreen({ 'v1.2.0': true });
+
+    // Assert
+    expect(button().getAttribute('aria-label')).toBe(commentsLoadLabel('v1.3.0'));
+  });
+
+  it('keeps one observer however often the control re-renders', () => {
+    // Arrange
+    mount();
+
+    // Act
+    mount({ 'v1.3.0': 'loading' });
+
+    // Assert
+    expect(FakeIntersectionObserver.built).toBe(1);
+    expect(FakeIntersectionObserver.current?.disconnected).toBe(false);
+  });
+
+  it('stops watching the releases once it leaves the page', () => {
+    // Arrange
+    mount();
+    const observer = FakeIntersectionObserver.current;
+
+    // Act
+    unmount();
+
+    // Assert
+    expect(observer?.disconnected).toBe(true);
   });
 
   it('keeps the last answer when nothing is on screen', () => {
@@ -384,13 +462,24 @@ describe('what the icon is told as a thread opens and settles', () => {
     expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(EVENTS.click);
   });
 
-  it('stays quiet about a mount for a release the reader has left', () => {
+  it('stays quiet when a mount starts for a release the reader has left', () => {
     // Arrange
     mount();
     playerReady();
 
     // Act
     act(() => giscus.events?.onStarted('v1.2.0'));
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).not.toHaveBeenCalled();
+  });
+
+  it('neither plays nor scrolls when a mount settles for a release the reader has left', () => {
+    // Arrange
+    mount();
+    playerReady();
+
+    // Act
     act(() => giscus.events?.onSettled('v1.2.0', 'ready'));
 
     // Assert
@@ -494,20 +583,21 @@ describe('the player', () => {
     vi.mocked(postGiscusTheme).mockClear();
 
     // Act
-    await act(async () => {
-      document.documentElement.dataset.theme = 'dark';
-      await Promise.resolve();
-    });
+    document.documentElement.dataset.theme = 'dark';
 
     // Assert
-    expect(player.instance.setTheme).toHaveBeenLastCalledWith(THEMES.dark);
+    // Waited for, not assumed: a MutationObserver reports at the next
+    // microtask checkpoint, and how many of those pass is not this test's to fix.
+    await vi.waitFor(() =>
+      expect(player.instance.setTheme).toHaveBeenLastCalledWith(THEMES.dark),
+    );
     expect(postGiscusTheme).toHaveBeenCalledTimes(TAGS.length);
     expect(vi.mocked(postGiscusTheme).mock.calls.every(([, dark]) => dark)).toBe(true);
   });
 });
 
 describe('hover and focus', () => {
-  it('drive the same two inputs, so the pointer and the keyboard look alike', () => {
+  it('tells the icon when the pointer arrives', () => {
     // Arrange
     mount();
     playerReady();
@@ -515,21 +605,59 @@ describe('hover and focus', () => {
     // Act
     act(() => {
       button().dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
-      button().dispatchEvent(
-        new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }),
-      );
-      button().focus();
-      button().blur();
     });
 
     // Assert
-    expect(
-      player.instance.stateMachineFireEvent.mock.calls.map(([event]) => event),
-    ).toEqual([
+    expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(
       EVENTS.pointerEnter,
+    );
+  });
+
+  it('tells the icon when the pointer leaves', () => {
+    // Arrange
+    mount();
+    playerReady();
+
+    // Act
+    act(() => {
+      button().dispatchEvent(
+        new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }),
+      );
+    });
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(
       EVENTS.pointerExit,
+    );
+  });
+
+  it('gives keyboard focus the same input as the pointer arriving', () => {
+    // Arrange
+    mount();
+    playerReady();
+
+    // Act
+    act(() => button().focus());
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(
       EVENTS.pointerEnter,
+    );
+  });
+
+  it('gives losing focus the same input as the pointer leaving', () => {
+    // Arrange
+    mount();
+    playerReady();
+    act(() => button().focus());
+    player.instance.stateMachineFireEvent.mockClear();
+
+    // Act
+    act(() => button().blur());
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(
       EVENTS.pointerExit,
-    ]);
+    );
   });
 });
