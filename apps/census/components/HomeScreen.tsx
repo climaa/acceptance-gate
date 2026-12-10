@@ -31,7 +31,7 @@ import { TrendCard } from './TrendCard';
 const SUBTITLE =
   "What this repository's tests, stories, scenarios and code health cover, and every gap left to file.";
 
-export interface HomeScreenProps {
+interface HomeScreenProps {
   /** The repository's view, or a category's (`homeView` with one) on `/category/<category>`. */
   view: HomeView;
   /** The category `view` is kept to, which the title and the gap list name; none by default, which lists no gaps. */
