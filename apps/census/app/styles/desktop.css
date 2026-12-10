@@ -1,0 +1,130 @@
+/* The desktop workspace tile, measured row by row (05-screens-census-4).
+   Desktop only: the phone tiles are drawn from the phone page as it lays out
+   without these rules (its views 16px apart, its legend's chips 8px), so
+   applying them there would move its rows off the tile. The home keeps its own
+   spacing. */
+@media (width >= 768px) {
+  /* The tile's head, legend, Icicle and note keep the Health card's 20px gap. */
+  .census-views {
+    gap: var(--space-5);
+  }
+
+  /* The tile's metrics columns sit 12px apart. */
+  .census-metrics .ds-table__cell {
+    padding-inline: 0 var(--space-3);
+  }
+
+  /* The tile's chips sit 12px apart, and the row is as tall as a chip. */
+  .census-legend {
+    gap: var(--space-3);
+  }
+
+  .census-legend > li {
+    display: flex;
+  }
+
+  /* Files and components, on the page's own ground: 24px under their heading, each
+     column from its start, 16px before the next, under a header of mono words
+     with 8px to its rule. */
+  .census-section {
+    gap: var(--space-3);
+  }
+
+  .census-section__title {
+    margin-block-end: var(--space-3);
+  }
+
+  /* A Visual table's head row carries that space instead: its title keeps none. */
+  .census-section__head {
+    margin-block-end: var(--space-3);
+  }
+
+  .census-files .ds-table__cell,
+  .census-inventory .ds-table__cell {
+    padding-inline: 0 var(--space-4);
+    text-align: start;
+  }
+
+  .census-files .ds-table__cell--header,
+  .census-inventory .ds-table__cell--header {
+    padding-block: 0 var(--space-2);
+    border-block-end-color: var(--color-border);
+    font-family: var(--font-mono);
+    font-weight: var(--weight-normal);
+  }
+
+  .census-files td.ds-table__cell--numeric {
+    color: var(--color-text-muted);
+  }
+
+  /* No card closes these tables, so the tile rules off their last row too. */
+  .census-section .ds-table__body .ds-table__row:last-child .ds-table__cell {
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+
+/* The tile's metrics columns, 130, 280, 110, 130 and 110px, at the tile's own
+   width and up. A narrower window cannot hold them, and a fixed table would
+   leave its card rather than shrink. */
+@media (width >= 1280px) {
+  .census-metrics th:nth-child(1),
+  .census-metrics th:nth-child(4) {
+    width: calc(var(--space-16) * 2 + var(--space-3));
+  }
+
+  .census-metrics th:nth-child(2) {
+    width: calc(var(--space-16) * 4 + var(--space-8) + var(--space-1));
+  }
+
+  .census-metrics th:nth-child(3),
+  .census-metrics th:nth-child(5) {
+    width: calc(var(--space-12) * 2 + var(--space-6) + var(--space-1));
+  }
+}
+
+/* There the columns keep the tile's proportions and their words wrap. */
+@media (768px <= width < 1280px) {
+  .census-metrics th:nth-child(1),
+  .census-metrics th:nth-child(4) {
+    width: 14.5%;
+  }
+
+  .census-metrics th:nth-child(2) {
+    width: 30%;
+  }
+
+  .census-metrics th:nth-child(3),
+  .census-metrics th:nth-child(5) {
+    width: 13%;
+  }
+
+  .census-metrics td,
+  .census-metrics th {
+    white-space: normal;
+  }
+}
+
+/* The home's metrics, full width under the coverage and the gaps, keep the three
+   columns the phone shows: dimension 240px, the metric, the value 84px. The unit,
+   the change and the period are the dimension pages' to show. */
+@media (width >= 768px) {
+  .census-metrics--brief .ds-table__cell:nth-child(n + 4) {
+    display: none;
+  }
+
+  .census-metrics--brief th:nth-child(1) {
+    width: calc(var(--space-16) * 3 + var(--space-12));
+  }
+
+  .census-metrics--brief th:nth-child(2) {
+    width: auto;
+  }
+
+  .census-metrics--brief th:nth-child(3) {
+    width: calc(var(--space-16) + var(--space-5));
+  }
+
+  .census-metrics--brief .ds-table__cell:nth-child(3) {
+    padding-inline-end: 0;
+  }
+}
