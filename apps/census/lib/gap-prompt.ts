@@ -12,7 +12,8 @@
  *
  * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
  * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
- * Files table copy for any file, whatever its figure.
+ * Files table copy for any file, whatever its figure. Nor is `targetPrompt`,
+ * which a Health section's refactor target row copies.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { GapKind } from './measurement.ts';
@@ -212,7 +213,9 @@ const TARGET_PROMPTS: readonly [RegExp, (file: string, m: RegExpMatchArray) => s
     [
       /^Remove (\d+) unused exports?/,
       (file, m) =>
-        `/sc:cleanup ${file} --type code --safe remove its ${m[1]} unused exports: nothing imports them; first check that no script or config uses them by name`,
+        m[1] === '1'
+          ? `/sc:cleanup ${file} --type code --safe remove its unused export: nothing imports it; first check that no script or config uses it by name`
+          : `/sc:cleanup ${file} --type code --safe remove its ${m[1]} unused exports: nothing imports them; first check that no script or config uses them by name`,
     ],
     [
       /^Changes with (\S+) in (\d+) commits \((\d+%) coupling\) without an import/,
@@ -231,12 +234,15 @@ const TARGET_PROMPTS: readonly [RegExp, (file: string, m: RegExpMatchArray) => s
  * The command a refactor target row copies, in SuperClaude's syntax, from
  * fallow's whole recommendation: the row shortens it, the prompt keeps what the
  * row drops, such as the file a hidden coupling pairs with. The path is already
- * the repository's. A sentence this module does not know is handed on verbatim.
+ * the repository's. A sentence this module does not know is handed on verbatim;
+ * a target without one gets the Maintainability pill's analysis.
  */
 export function targetPrompt(file: string, recommendation: string | undefined): string {
   for (const [pattern, prompt] of TARGET_PROMPTS) {
     const m = recommendation?.match(pattern);
     if (m) return prompt(file, m);
   }
-  return `/sc:improve ${file} --safe ${recommendation ?? "follow fallow's refactoring recommendation"}`.trimEnd();
+  return recommendation === undefined
+    ? maintainabilityPrompt('.', file)
+    : `/sc:improve ${file} --safe ${recommendation}`;
 }

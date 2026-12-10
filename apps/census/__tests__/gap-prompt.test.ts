@@ -377,6 +377,10 @@ describe('targetPrompt', () => {
       '/sc:cleanup apps/census/components/HomeScreen.tsx --type code --safe remove its 2 unused exports: nothing imports them; first check that no script or config uses them by name',
     ],
     [
+      'Remove 1 unused export to reduce surface area (25% dead)',
+      '/sc:cleanup apps/census/components/HomeScreen.tsx --type code --safe remove its unused export: nothing imports it; first check that no script or config uses it by name',
+    ],
+    [
       'Changes with globals.css in 21 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module',
       '/sc:improve apps/census/components/HomeScreen.tsx --type maintainability --safe it changed with globals.css in 21 commits (59%) without importing it: make the dependency explicit or move the shared logic into one module, without changing behaviour',
     ],
@@ -403,13 +407,11 @@ describe('targetPrompt', () => {
     expect(prompt).toBe(expected);
   });
 
-  it('still hands out a command without a recommendation', () => {
+  it("hands out the Maintainability pill's analysis without a recommendation", () => {
     // Arrange & Act
     const prompt = targetPrompt('lib/home.ts', undefined);
 
     // Assert
-    expect(prompt).toBe(
-      "/sc:improve lib/home.ts --safe follow fallow's refactoring recommendation",
-    );
+    expect(prompt).toBe('/sc:analyze lib/home.ts --focus quality --depth deep');
   });
 });

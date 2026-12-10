@@ -674,8 +674,7 @@ describe('the refactor targets', () => {
         action: '',
         effort: 'medium',
         priority: 35,
-        prompt:
-          "/sc:improve scripts/pen/place-tiles.js --safe follow fallow's refactoring recommendation",
+        prompt: '/sc:analyze scripts/pen/place-tiles.js --focus quality --depth deep',
       },
       {
         path: 'scripts/gate/manifest.mjs',
@@ -683,8 +682,7 @@ describe('the refactor targets', () => {
         action: '',
         effort: 'medium',
         priority: 24.1,
-        prompt:
-          "/sc:improve scripts/gate/manifest.mjs --safe follow fallow's refactoring recommendation",
+        prompt: '/sc:analyze scripts/gate/manifest.mjs --focus quality --depth deep',
       },
       {
         path: 'scripts/pen/board-scale-integrity.mjs',
@@ -693,7 +691,7 @@ describe('the refactor targets', () => {
         effort: 'medium',
         priority: 22.8,
         prompt:
-          "/sc:improve scripts/pen/board-scale-integrity.mjs --safe follow fallow's refactoring recommendation",
+          '/sc:analyze scripts/pen/board-scale-integrity.mjs --focus quality --depth deep',
       },
       {
         path: 'scripts/policy.test.mjs',
@@ -701,8 +699,7 @@ describe('the refactor targets', () => {
         action: '',
         effort: 'medium',
         priority: 21.3,
-        prompt:
-          "/sc:improve scripts/policy.test.mjs --safe follow fallow's refactoring recommendation",
+        prompt: '/sc:analyze scripts/policy.test.mjs --focus quality --depth deep',
       },
     ]);
   });
