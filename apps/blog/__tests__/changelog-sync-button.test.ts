@@ -218,6 +218,16 @@ describe('what a press does', () => {
 
     // Assert
     expect(giscus.open).toHaveBeenCalledWith('v1.3.0');
+  });
+
+  it('names the release a press would load while none is open', () => {
+    // Arrange
+    const nothingAsked = {};
+
+    // Act
+    mount(nothingAsked);
+
+    // Assert
     expect(button().getAttribute('aria-label')).toBe(commentsLoadLabel('v1.3.0'));
   });
 
@@ -353,13 +363,14 @@ describe('the arrival mark', () => {
 describe('which release the control is about', () => {
   it('watches every release on the page', () => {
     // Arrange
-    mount();
+    const releases = TAGS;
 
     // Act
-    const observed = FakeIntersectionObserver.current?.observed.map((el) => el.id);
+    mount({}, releases);
 
     // Assert
-    expect(observed).toEqual(TAGS);
+    const observed = FakeIntersectionObserver.current?.observed.map((el) => el.id);
+    expect(observed).toEqual(releases);
   });
 
   it('follows the reader to the release on screen', () => {
@@ -450,6 +461,21 @@ describe('which release the control is about', () => {
     expect(button().dataset.status).toBe('idle');
   });
 
+  it("shows an open thread's state when the reader scrolls to its release", () => {
+    // Arrange
+    mount({ 'v1.2.0': 'ready' });
+    playerReady();
+
+    // Act
+    onScreen({ 'v1.2.0': true });
+
+    // Assert
+    expect(player.instance.stateMachineOverrideState).toHaveBeenCalledWith(
+      STATE_FOR_STATUS.ready,
+      true,
+    );
+  });
+
   it('leaves the icon alone on a render that did not change the release', () => {
     // Arrange
     mount();
@@ -476,7 +502,7 @@ describe('what the icon is told as a thread opens and settles', () => {
     expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(EVENTS.click);
   });
 
-  it('stays quiet when a mount starts for a release the reader has left', () => {
+  it('stays quiet when a mount starts for a release the reader is not looking at', () => {
     // Arrange
     mount();
     playerReady();
@@ -488,7 +514,7 @@ describe('what the icon is told as a thread opens and settles', () => {
     expect(player.instance.stateMachineFireEvent).not.toHaveBeenCalled();
   });
 
-  it('neither plays nor scrolls when a mount settles for a release the reader has left', () => {
+  it('neither plays nor scrolls when a mount settles for a release the reader is not looking at', () => {
     // Arrange
     mount();
     playerReady();
@@ -511,7 +537,38 @@ describe('what the icon is told as a thread opens and settles', () => {
 
     // Assert
     expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(EVENTS.syncOk);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+    expect(threadBox('v1.3.0').hasAttribute('data-arrived')).toBe(true);
+  });
+
+  // The race the guards exist for: the reader presses on one release, scrolls
+  // to another, and the first thread settles after they have gone.
+  it('plays and scrolls for a release the reader scrolled to after it was opened', () => {
+    // Arrange
+    mount();
+    playerReady();
+    onScreen({ 'v1.2.0': true });
+
+    // Act
+    act(() => giscus.events?.onSettled('v1.2.0', 'ready'));
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).toHaveBeenCalledWith(EVENTS.syncOk);
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not pull the reader back to a release they scrolled away from', () => {
+    // Arrange
+    mount();
+    playerReady();
+    onScreen({ 'v1.2.0': true });
+
+    // Act
+    act(() => giscus.events?.onSettled('v1.3.0', 'ready'));
+
+    // Assert
+    expect(player.instance.stateMachineFireEvent).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('plays the cross and stays put when the mount fails', () => {
@@ -566,6 +623,21 @@ describe('the player', () => {
     );
   });
 
+  it('catches up with a thread opened after mount but before it finished loading', () => {
+    // Arrange
+    mount();
+    mount({ 'v1.3.0': 'loading' });
+
+    // Act
+    playerReady();
+
+    // Assert
+    expect(player.instance.stateMachineOverrideState).toHaveBeenCalledWith(
+      STATE_FOR_STATUS.loading,
+      true,
+    );
+  });
+
   it('starts from idle without being told to', () => {
     // Arrange
     mount();
@@ -590,7 +662,7 @@ describe('the player', () => {
     expect(player.instance.stateMachineFireEvent).not.toHaveBeenCalled();
   });
 
-  it('re-themes itself and every open thread when the theme flips', async () => {
+  it('re-themes itself and every thread embed on the page when the theme flips', async () => {
     // Arrange
     mount();
     playerReady();
