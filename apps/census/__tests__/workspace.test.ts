@@ -733,7 +733,12 @@ describe('the files table', () => {
           command:
             '/sc:analyze packages/ui/src/organisms/PanZoom/PanZoom.tsx --focus quality --depth deep',
         },
-        crap: { value: '49.5', tone: 'danger' },
+        crap: {
+          value: '49.5',
+          tone: 'danger',
+          command:
+            '/sc:improve packages/ui/src/organisms/PanZoom/PanZoom.tsx --type maintainability --safe',
+        },
       },
       {
         path: 'organisms/Table/Table.tsx',
@@ -750,7 +755,12 @@ describe('the files table', () => {
           command:
             '/sc:analyze packages/ui/src/organisms/Table/Table.tsx --focus quality --depth deep',
         },
-        crap: { value: '6', tone: 'success' },
+        crap: {
+          value: '6',
+          tone: 'success',
+          command:
+            '/sc:improve packages/ui/src/organisms/Table/Table.tsx --type maintainability --safe',
+        },
       },
     ]);
   });
@@ -761,11 +771,11 @@ describe('the files table', () => {
     const of = (path: string) => rows.find((r) => r.path === path)!;
 
     // Assert
-    expect(of('templates/sample/below-floor.ts').crap).toEqual({
+    expect(of('templates/sample/below-floor.ts').crap).toMatchObject({
       value: '16.2',
       tone: 'warning',
     });
-    expect(of('templates/sample/no-test.ts').crap).toEqual({
+    expect(of('templates/sample/no-test.ts').crap).toMatchObject({
       value: '30.6',
       tone: 'danger',
     });

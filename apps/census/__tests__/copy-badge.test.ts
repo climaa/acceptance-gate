@@ -9,8 +9,8 @@ import { COPIED_MS } from '@/components/useCopyOutcome';
 const COMMAND = '/sc:test packages/logger/src/bugsink.ts --type unit --coverage';
 
 /**
- * A file's Coverage or Maintainability pill in the Files table: clicking it copies
- * the file's `/sc:test` or `/sc:analyze` command and says so through a visually hidden status for COPIED_MS.
+ * A file's Coverage, Maintainability or CRAP pill in the Files table: clicking it
+ * copies the file's `/sc:test`, `/sc:analyze` or `/sc:improve` command and says so through a visually hidden status for COPIED_MS.
  */
 describe('CopyBadge', () => {
   const { writeText, render, find } = clipboardHarness();
