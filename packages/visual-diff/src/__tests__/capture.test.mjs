@@ -485,6 +485,18 @@ describe('pngSize', () => {
     expect(size).toBeNull();
   });
 
+  it('returns null when the first chunk after the signature is not the IHDR', () => {
+    // Arrange
+    const bytes = png(390, 844);
+    bytes[PNG_SIGNATURE.length + IHDR_LENGTH.length] = 0x58;
+
+    // Act
+    const size = pngSize(bytes);
+
+    // Assert
+    expect(size).toBeNull();
+  });
+
   it('returns null when nothing was captured', () => {
     // Act
     const size = pngSize(null);
@@ -1105,8 +1117,9 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
     inline: LEDGER.properties.map(() => null),
   });
 
-  /** A page whose walk measures what it is given, and whose CDP answers no node. */
-  const fakePage = (elements) => ({
+  /** A page whose walk measures what it is given, and whose CDP answers no node.
+   *  `detach` stands in for the session's own, which a closing page can reject. */
+  const fakePage = (elements, detach = async () => undefined) => ({
     evaluate: async () => ({ scale: SCALE, elements }),
     context: () => ({
       newCDPSession: async () => ({
@@ -1115,7 +1128,7 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
           if (method === 'DOM.querySelectorAll') return { nodeIds: [] };
           return {};
         },
-        detach: async () => undefined,
+        detach,
       }),
     }),
   });
@@ -1160,6 +1173,19 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
       elements: 1,
       warning: `${ABSENT_TAG} is stale: the walk measured 1 element(s) on a story that declares it draws nothing`,
     });
+  });
+
+  it('keeps the ledger when detaching the CDP session fails', async () => {
+    // Arrange
+    const page = fakePage([ELEMENT], async () => {
+      throw new Error('Target page, context or browser has been closed');
+    });
+
+    // Act
+    const ledger = await collectLedger(page, absent(false));
+
+    // Assert
+    expect(ledger.elements).toHaveLength(1);
   });
 
   it(`names ${MOBILE_ABSENT_TAG} as the stale tag when that is what declared the variant absent`, async () => {
