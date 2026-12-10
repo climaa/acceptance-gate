@@ -6,11 +6,6 @@
   },
   {
     "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
-    "name": "printInkPairs",
-    "crap": 72
-  },
-  {
-    "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
     "name": "readShot",
     "crap": 72
   },
@@ -35,19 +30,9 @@
     "crap": 30
   },
   {
-    "path": "apps/blog/components/ChangelogSyncButton.tsx",
-    "name": "onSettled",
-    "crap": 30
-  },
-  {
     "path": "apps/blog/components/LottieBlock.tsx",
     "name": "dotLottie.addEventListener(\"load\")",
     "crap": 30
-  },
-  {
-    "path": "apps/blog/hooks/useGiscusThreads.ts",
-    "name": "onMessage",
-    "crap": 56
   },
   {
     "path": "apps/census/app/_components/PyramidScene/probe.ts",
@@ -86,11 +71,6 @@
   },
   {
     "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
-    "name": "main",
-    "crap": 56
-  },
-  {
-    "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
     "name": "writeSet",
     "crap": 30
   },
@@ -117,7 +97,7 @@
   {
     "path": "scripts/pen/place-tiles.js",
     "name": "<arrow>",
-    "crap": 63.6
+    "crap": 37.1
   },
   {
     "path": "scripts/pen/tile-diff.mjs",
@@ -132,7 +112,7 @@
   {
     "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
     "name": "control",
-    "crap": 56
+    "crap": 30
   },
   {
     "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
