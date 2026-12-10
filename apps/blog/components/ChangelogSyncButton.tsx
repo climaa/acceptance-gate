@@ -20,7 +20,7 @@ import {
   zoomVariables,
   type ThreadStatus,
 } from '@/lib/changelog-sync-asset';
-import { postGiscusTheme } from '@/lib/giscus';
+import { postGiscusTheme, RELEASE_COMMENTS_ATTRIBUTE } from '@/lib/giscus';
 import {
   commentsGoToLabel,
   commentsLoadingLabel,
@@ -240,7 +240,7 @@ export function ChangelogSyncButton({ releases }: ChangelogSyncButtonProps) {
     lottie.current?.setTheme(dark ? THEMES.dark : THEMES.light);
 
     const frames = document.querySelectorAll<HTMLIFrameElement>(
-      '[data-release-comments] iframe',
+      `[${RELEASE_COMMENTS_ATTRIBUTE}] iframe`,
     );
     for (const frame of frames) postGiscusTheme(frame, dark);
   }, []);

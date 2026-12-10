@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { injectLoader, threadContainer } from '../hooks/useGiscusThreads';
+import { RELEASE_COMMENTS_ATTRIBUTE, releaseCommentsAttributes } from '../lib/giscus';
 
 /**
  * Where one release's thread lands, and — the part that broke — where the next
@@ -16,7 +17,7 @@ function renderReleases(...tags: string[]): void {
   document.body.innerHTML = tags
     .map(
       (tag) =>
-        `<article id="${tag}"><div data-release-comments="${tag}"></div></article>`,
+        `<article id="${tag}"><div ${RELEASE_COMMENTS_ATTRIBUTE}="${tag}"></div></article>`,
     )
     .join('');
 }
@@ -152,5 +153,28 @@ describe('opening one release thread after another', () => {
 
     expect(onError).toHaveBeenCalledOnce();
     expect(threadUnder('v1.3.0')).toBeNull();
+  });
+});
+
+describe('finding the container the page rendered', () => {
+  /**
+   * The page spreads `releaseCommentsAttributes` onto each release's container
+   * and the hook looks containers up by `RELEASE_COMMENTS_ATTRIBUTE`, so this is
+   * the one place the two ends of that contract meet outside the browser.
+   */
+  it("finds a release's container by the attributes the page puts on it", () => {
+    // Arrange
+    document.body.innerHTML = '';
+    const rendered = document.createElement('div');
+    for (const [name, value] of Object.entries(releaseCommentsAttributes('v1.3.0'))) {
+      rendered.setAttribute(name, value);
+    }
+    document.body.append(rendered);
+
+    // Act
+    const found = threadContainer('v1.3.0');
+
+    // Assert
+    expect(found).toBe(rendered);
   });
 });

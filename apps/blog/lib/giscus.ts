@@ -53,6 +53,24 @@ export const GISCUS_SCRIPT_URL = `${GISCUS_ORIGIN}/client.js`;
  */
 export const GISCUS_CONTAINER_CLASS = 'giscus';
 
+/**
+ * The attribute the changelog puts on each release's comment container, valued
+ * with that release's tag: the page writes it, the hook finds a release's
+ * container by it, and the sync button re-themes every frame under it.
+ *
+ * Named once so the three cannot drift apart. The acceptance suite's page
+ * objects keep the literal on purpose: they read the page from outside, which
+ * is what lets them notice if it ever stops matching what this file says.
+ */
+export const RELEASE_COMMENTS_ATTRIBUTE = 'data-release-comments';
+
+/** The attributes of one release's comment container, spread onto the element the page renders. */
+export function releaseCommentsAttributes(
+  tag: string,
+): Record<typeof RELEASE_COMMENTS_ATTRIBUTE, string> {
+  return { [RELEASE_COMMENTS_ATTRIBUTE]: tag };
+}
+
 /** The repository the discussions live in — the same one this blog is built from. */
 export const GISCUS_REPO = 'climaa/acceptance-gate';
 
