@@ -3,8 +3,14 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DotLottie } from '@lottiefiles/dotlottie-react';
-import type { ThreadEvents } from '../hooks/useGiscusThreads';
-import { EVENTS, THEMES, type ThreadStatus } from '../lib/changelog-sync-asset';
+import type { LottieBlockProps } from '../components/LottieBlock';
+import type { GiscusThreads, ThreadEvents } from '../hooks/useGiscusThreads';
+import {
+  EVENTS,
+  STATE_FOR_STATUS,
+  THEMES,
+  type ThreadStatus,
+} from '../lib/changelog-sync-asset';
 import { postGiscusTheme } from '../lib/giscus';
 import {
   commentsGoToLabel,
@@ -60,7 +66,7 @@ vi.mock('@/hooks/useGiscusThreads', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../hooks/useGiscusThreads')>();
   return {
     ...actual,
-    useGiscusThreads: (events: ThreadEvents) => {
+    useGiscusThreads: (events: ThreadEvents): GiscusThreads => {
       giscus.events = events;
       return { statuses: giscus.statuses, open: giscus.open };
     },
@@ -68,7 +74,7 @@ vi.mock('@/hooks/useGiscusThreads', async (importOriginal) => {
 });
 
 vi.mock('../components/LottieBlock', () => ({
-  LottieBlock: (props: { onReady?: () => void; onTeardown?: () => void }) => {
+  LottieBlock: (props: Pick<LottieBlockProps, 'onReady' | 'onTeardown'>) => {
     player.onReady = props.onReady;
     player.onTeardown = props.onTeardown;
     return null;
@@ -321,18 +327,26 @@ describe('the arrival mark', () => {
     mount({ 'v1.3.0': 'ready' });
     press();
     const box = threadBox('v1.3.0');
-    const removed = vi.spyOn(box, 'removeAttribute');
-    const set = vi.spyOn(box, 'setAttribute');
+    // What restarts a CSS animation is the attribute going away and coming
+    // back, so that is what is recorded: the DOM's own account of it, not
+    // which method the component used to get there.
+    const watcher = new MutationObserver(() => {});
+    watcher.observe(box, {
+      attributes: true,
+      attributeFilter: ['data-arrived'],
+      attributeOldValue: true,
+    });
 
     // Act
     press();
 
     // Assert
-    expect(removed).toHaveBeenCalledWith('data-arrived');
-    expect(set).toHaveBeenCalledWith('data-arrived', '');
-    expect(removed.mock.invocationCallOrder[0]).toBeLessThan(
-      set.mock.invocationCallOrder[0] ?? 0,
-    );
+    const history = watcher.takeRecords().map((record) => record.oldValue);
+    watcher.disconnect();
+    // `''` is the attribute as it was (present), `null` is it absent: removed,
+    // then put back.
+    expect(history).toEqual(['', null]);
+    expect(box.hasAttribute('data-arrived')).toBe(true);
   });
 });
 
@@ -430,7 +444,7 @@ describe('which release the control is about', () => {
 
     // Assert
     expect(player.instance.stateMachineOverrideState).toHaveBeenCalledWith(
-      's-idle',
+      STATE_FOR_STATUS.idle,
       true,
     );
     expect(button().dataset.status).toBe('idle');
@@ -547,7 +561,7 @@ describe('the player', () => {
 
     // Assert
     expect(player.instance.stateMachineOverrideState).toHaveBeenCalledWith(
-      's-syncing',
+      STATE_FOR_STATUS.loading,
       true,
     );
   });
@@ -596,6 +610,12 @@ describe('the player', () => {
   });
 });
 
+/**
+ * `pointerover` and `pointerout`, not `pointerenter` and `pointerleave`: React
+ * does not listen for the latter. It derives `onPointerEnter`/`onPointerLeave`
+ * from the over/out pair, so a dispatched `pointerenter` reaches no handler and
+ * the case would pass for a control that never told the icon anything.
+ */
 describe('hover and focus', () => {
   it('tells the icon when the pointer arrives', () => {
     // Arrange
@@ -620,9 +640,7 @@ describe('hover and focus', () => {
 
     // Act
     act(() => {
-      button().dispatchEvent(
-        new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }),
-      );
+      button().dispatchEvent(new MouseEvent('pointerout', { bubbles: true }));
     });
 
     // Assert
