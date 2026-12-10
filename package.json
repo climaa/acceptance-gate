@@ -35,15 +35,15 @@
     "health:check": "turbo run health && node scripts/complexity-gate.mjs --scope .sandcastle/ && node scripts/complexity-gate.mjs --scope .claude/skills/pixel-perfect-session/ && node scripts/complexity-gate.mjs --scope scripts/ && node scripts/index-integrity.mjs && node scripts/vitest-control-scan.mjs && node scripts/vitest-timeout-scan.mjs && node scripts/release-age.mjs"
   },
   "devDependencies": {
-    "@ai-hero/sandcastle": "0.14.1",
+    "@ai-hero/sandcastle": "0.19.0",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^18.0.10",
-    "fallow": "3.51.0",
+    "fallow": "3.54.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
