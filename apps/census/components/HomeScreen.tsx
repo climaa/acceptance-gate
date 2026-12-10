@@ -28,10 +28,8 @@ import { SummaryCard } from './SummaryCard';
 import { TrendCard } from './TrendCard';
 
 /** The line under the title once something is measured. */
-export const SUBTITLE =
+const SUBTITLE =
   "What this repository's tests, stories, scenarios and code health cover, and every gap left to file.";
-
-export { MEASURE_COMMAND };
 
 export interface HomeScreenProps {
   /** The repository's view, or a category's (`homeView` with one) on `/category/<category>`. */
