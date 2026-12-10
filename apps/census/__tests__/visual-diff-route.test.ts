@@ -11,9 +11,11 @@ import { GET } from '@/app/api/visual-diff/[...path]/route.ts';
 vi.mock('next/server', () => ({ connection: async () => {} }));
 
 /** The redirect `GET` throws, as Next's `redirect()` does, read back as an answer. */
-async function follow(url: string, path: string[]) {
+async function follow(url: string, path: string[], host = new URL(url).host) {
   try {
-    await GET(new Request(url), { params: Promise.resolve({ path }) });
+    await GET(new Request(url, { headers: { host } }), {
+      params: Promise.resolve({ path }),
+    });
   } catch (error) {
     if (!isRedirectError(error)) throw error;
     return {
@@ -61,5 +63,22 @@ describe('GET /api/visual-diff/[...path]', () => {
     // Assert
     expect(first.location).toBe('https://localhost:3520/set/baselines');
     expect(second.location).toBe('https://localhost:3521/set/baselines');
+  });
+
+  it('sends a visitor on the network to the console on the same host, not its own localhost', async () => {
+    // Arrange
+    vi.stubEnv('CENSUS_VISUAL_DIFF_URL', 'https://localhost:3520');
+    const path = ['set', 'baselines', 'shot', 'k'];
+
+    // Act
+    // A dev server's request URL names the address it binds, never the visitor's host.
+    const answer = await follow(
+      'https://0.0.0.0:3510/api/visual-diff/set/baselines/shot/k',
+      path,
+      '192.168.68.200:3510',
+    );
+
+    // Assert
+    expect(answer.location).toBe('https://192.168.68.200:3520/set/baselines/shot/k');
   });
 });

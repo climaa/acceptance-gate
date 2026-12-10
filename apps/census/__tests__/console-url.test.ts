@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { consoleAddress, visualDiffConsole } from '@/lib/console-url.ts';
+import { consoleAddress, seenFrom, visualDiffConsole } from '@/lib/console-url.ts';
 
 describe('visualDiffConsole', () => {
   it('opens the console it is named, without a trailing slash', () => {
@@ -65,5 +65,65 @@ describe('consoleAddress', () => {
     expect(url).toBe(
       'https://localhost:3520/set/baselines/shot/a%2Fb%23c/%2F%2Fevil.example',
     );
+  });
+});
+
+describe('seenFrom', () => {
+  // `request` below is the request's Host header, as the route hands it over.
+  it('sends a loopback console to the host the visitor came in on, port and scheme kept', () => {
+    // Arrange
+    const request = '192.168.68.200:3510';
+
+    // Act
+    const url = seenFrom('https://localhost:3520', request);
+
+    // Assert
+    expect(url).toBe('https://192.168.68.200:3520');
+  });
+
+  it('treats 127.0.0.1 and [::1] as loopback too', () => {
+    // Arrange
+    const request = '10.0.0.5:3510';
+
+    // Act
+    const urls = ['http://127.0.0.1:3520', 'http://[::1]:3520'].map((console) =>
+      seenFrom(console, request),
+    );
+
+    // Assert
+    expect(urls).toEqual(['http://10.0.0.5:3520', 'http://10.0.0.5:3520']);
+  });
+
+  it('keeps a loopback console on localhost for a visitor on this machine', () => {
+    // Arrange
+    const request = 'localhost:3510';
+
+    // Act
+    const url = seenFrom('https://localhost:3520', request);
+
+    // Assert
+    expect(url).toBe('https://localhost:3520');
+  });
+
+  it('keeps the console as named when the request carries no host', () => {
+    // Arrange
+    const request = null;
+
+    // Act
+    const url = seenFrom('https://localhost:3520', request);
+
+    // Assert
+    expect(url).toBe('https://localhost:3520');
+  });
+
+  it('leaves a console named on any other host as named', () => {
+    // Arrange
+    const request = '192.168.68.200:3510';
+
+    // Act
+    const url = seenFrom('https://visual-diff-ui.carloslima.dev', request);
+
+    // Assert
+    expect(url).toBe('https://visual-diff-ui.carloslima.dev');
   });
 });
