@@ -956,6 +956,25 @@
   border-block-end: 1px solid var(--color-border);
 }
 
+/* A file's Coverage pill copies its /sc:test command: a bare button around the
+   Badge, so at rest it draws the same pixels as the pill it replaced. */
+.census-copy-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: copy;
+}
+
+.census-copy-badge__check {
+  display: inline-flex;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-start: var(--space-1);
+  vertical-align: -0.125em;
+}
+
 .census-gap__title {
   padding: 0;
   border: 0;

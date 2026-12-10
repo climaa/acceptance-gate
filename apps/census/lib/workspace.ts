@@ -10,7 +10,7 @@ import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
-import { gapPrompt } from './gap-prompt.ts';
+import { coveragePrompt, gapPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -105,6 +105,8 @@ export interface FileRow {
   covered: number;
   pct: string;
   tone: IcicleTone;
+  /** The `/sc:test` command the Coverage pill copies. */
+  command: string;
   /** `null` where fallow recorded none for the file. */
   maintainability: FileFigure | null;
   crap: FileFigure | null;
@@ -548,6 +550,7 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
       covered: f.lines.covered,
       pct: `${f.lines.pct}%`,
       tone: coverageTone(f, code.floor),
+      command: coveragePrompt(ws.path, f.path),
       maintainability: figure(f.maintainability, maintainabilityTone),
       crap: figure(f.crap, crapTone),
     })),

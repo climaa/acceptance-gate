@@ -98,6 +98,14 @@ function routeStatePrompt(path: string, subject: string): string {
 /** A workspace-relative path as the repository names it; a workspace at `.` adds nothing. */
 const inRepo = (path: string, file: string) => (path === '.' ? file : `${path}/${file}`);
 
+/**
+ * The command a file's Coverage pill copies: unit tests with a coverage run,
+ * in SuperClaude's `/sc:test` syntax, the file named by its path in the repository.
+ */
+export function coveragePrompt(path: string, file: string): string {
+  return `/sc:test ${inRepo(path, file)} --type unit --coverage`;
+}
+
 /** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */
 function split(subject: string, at: number): [string, string] {
   return [subject.slice(0, at), subject.slice(at + 1)];

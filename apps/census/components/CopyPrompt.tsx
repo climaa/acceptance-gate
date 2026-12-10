@@ -26,7 +26,7 @@ function ClipboardGlyph() {
   );
 }
 
-function CheckGlyph() {
+export function CheckGlyph() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -41,14 +41,41 @@ function CheckGlyph() {
   );
 }
 
-type CopyOutcome = 'idle' | 'copied' | 'failed';
+export type CopyOutcome = 'idle' | 'copied' | 'failed';
 
-/** What the status says after each outcome; empty at rest, so a screenshot never shows it. */
-const STATUS: Record<CopyOutcome, string> = {
-  idle: '',
-  copied: 'Prompt copied',
-  failed: 'Copy failed — select the prompt and copy it',
-};
+/**
+ * What the status says after each outcome, for what was copied; empty at rest,
+ * so a screenshot never shows it.
+ */
+export const copyStatus = (outcome: CopyOutcome, what = 'prompt'): string =>
+  outcome === 'idle'
+    ? ''
+    : outcome === 'copied'
+      ? `${what[0]!.toUpperCase()}${what.slice(1)} copied`
+      : `Copy failed — select the ${what} and copy it`;
+
+/**
+ * Copies `text` on `copy()` and holds the outcome for COPIED_MS, then goes back
+ * to idle: the state every census copy control shares.
+ */
+export function useCopyOutcome(text: string): {
+  outcome: CopyOutcome;
+  copy: () => void;
+} {
+  const [outcome, setOutcome] = useState<CopyOutcome>('idle');
+
+  useEffect(() => {
+    if (outcome === 'idle') return;
+    const timer = setTimeout(() => setOutcome('idle'), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [outcome]);
+
+  const copy = () => {
+    void copyText(text).then((ok) => setOutcome(ok ? 'copied' : 'failed'));
+  };
+
+  return { outcome, copy };
+}
 
 export interface CopyPromptProps {
   /** What the row names; it goes into the button's accessible name. */
@@ -82,18 +109,8 @@ export function CopyPrompt({
   children,
   statusClassName = 'census-routes__status',
 }: CopyPromptProps) {
-  const [outcome, setOutcome] = useState<CopyOutcome>('idle');
+  const { outcome, copy } = useCopyOutcome(prompt);
   const copied = outcome === 'copied';
-
-  useEffect(() => {
-    if (outcome === 'idle') return;
-    const timer = setTimeout(() => setOutcome('idle'), COPIED_MS);
-    return () => clearTimeout(timer);
-  }, [outcome]);
-
-  const copy = () => {
-    void copyText(prompt).then((ok) => setOutcome(ok ? 'copied' : 'failed'));
-  };
 
   return (
     <>
@@ -110,7 +127,7 @@ export function CopyPrompt({
         <span className="census-routes__routes">{children}</span>
       )}
       <span role="status" className={statusClassName}>
-        {STATUS[outcome]}
+        {copyStatus(outcome)}
       </span>
     </>
   );

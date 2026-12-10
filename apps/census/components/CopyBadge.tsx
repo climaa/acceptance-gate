@@ -1,0 +1,52 @@
+'use client';
+
+import { Badge } from '@gate/ui';
+import type { ComponentProps } from 'react';
+
+import { CheckGlyph, copyStatus, useCopyOutcome } from './CopyPrompt';
+
+export interface CopyBadgeProps {
+  /** The pill's tone, as the table would give a plain Badge. */
+  tone: ComponentProps<typeof Badge>['tone'];
+  /** The command the pill copies. */
+  command: string;
+  /** The file the row names; it goes into the button's accessible name. */
+  file: string;
+  /** What the pill says: the file's coverage. */
+  children: string;
+}
+
+/**
+ * A file's Coverage pill that copies its `/sc:test` command. At rest it draws
+ * exactly the Badge it replaces, so no screenshot moves; a copy adds the check
+ * glyph for COPIED_MS and says so through a visually hidden status. Status,
+ * never alert: a census page keeps one alert rule.
+ */
+export function CopyBadge({ tone, command, file, children }: CopyBadgeProps) {
+  const { outcome, copy } = useCopyOutcome(command);
+  const copied = outcome === 'copied';
+
+  return (
+    <>
+      <button
+        type="button"
+        className="census-copy-badge"
+        aria-label={`Copy /sc:test command for ${file}`}
+        title={command}
+        onClick={copy}
+      >
+        <Badge tone={tone} className={copied ? 'census-copy-prompt--copied' : undefined}>
+          {children}
+          {copied && (
+            <span className="census-copy-badge__check" aria-hidden="true">
+              <CheckGlyph />
+            </span>
+          )}
+        </Badge>
+      </button>
+      <span role="status" className="ds-visually-hidden">
+        {copyStatus(outcome, 'command')}
+      </span>
+    </>
+  );
+}
