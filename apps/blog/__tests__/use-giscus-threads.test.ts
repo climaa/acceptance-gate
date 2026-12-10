@@ -8,7 +8,11 @@ import {
   type GiscusThreads,
   type ThreadEvents,
 } from '../hooks/useGiscusThreads';
-import { EMPTY_THREAD_ERROR, GISCUS_ORIGIN } from '../lib/giscus';
+import {
+  EMPTY_THREAD_ERROR,
+  GISCUS_ORIGIN,
+  RELEASE_COMMENTS_ATTRIBUTE,
+} from '../lib/giscus';
 
 /**
  * The hook's own bookkeeping: when a mount starts, what ends it, and that it
@@ -67,7 +71,7 @@ function unmount(): void {
 /** The page `/changelog` renders: one empty container per release. */
 function renderReleases(...tags: string[]): void {
   document.body.innerHTML = tags
-    .map((tag) => `<div data-release-comments="${tag}"></div>`)
+    .map((tag) => `<div ${RELEASE_COMMENTS_ATTRIBUTE}="${tag}"></div>`)
     .join('');
 }
 

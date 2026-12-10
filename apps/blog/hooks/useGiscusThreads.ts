@@ -9,6 +9,7 @@ import {
   GISCUS_CONTAINER_CLASS,
   GISCUS_ORIGIN,
   GISCUS_SCRIPT_URL,
+  RELEASE_COMMENTS_ATTRIBUTE,
 } from '@/lib/giscus';
 
 /**
@@ -55,9 +56,11 @@ function isDark(): boolean {
  * that came from data.
  */
 export function threadContainer(tag: string): HTMLElement | null {
-  const containers = document.querySelectorAll<HTMLElement>('[data-release-comments]');
+  const containers = document.querySelectorAll<HTMLElement>(
+    `[${RELEASE_COMMENTS_ATTRIBUTE}]`,
+  );
   for (const container of containers) {
-    if (container.dataset.releaseComments === tag) return container;
+    if (container.getAttribute(RELEASE_COMMENTS_ATTRIBUTE) === tag) return container;
   }
   return null;
 }

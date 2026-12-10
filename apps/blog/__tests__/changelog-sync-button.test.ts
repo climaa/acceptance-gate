@@ -11,7 +11,7 @@ import {
   THEMES,
   type ThreadStatus,
 } from '../lib/changelog-sync-asset';
-import { postGiscusTheme } from '../lib/giscus';
+import { postGiscusTheme, RELEASE_COMMENTS_ATTRIBUTE } from '../lib/giscus';
 import {
   commentsGoToLabel,
   commentsLoadingLabel,
@@ -128,7 +128,7 @@ function renderReleases(...tags: string[]): void {
   document.body.innerHTML = tags
     .map(
       (tag) =>
-        `<article id="${tag}"><div data-release-comments="${tag}"><iframe></iframe></div></article>`,
+        `<article id="${tag}"><div ${RELEASE_COMMENTS_ATTRIBUTE}="${tag}"><iframe></iframe></div></article>`,
     )
     .join('');
 }
@@ -171,7 +171,9 @@ function onScreen(changes: Record<string, boolean>): void {
 }
 
 function threadBox(tag: string): HTMLElement {
-  return document.querySelector(`[data-release-comments="${tag}"]`) as HTMLElement;
+  return document.querySelector(
+    `[${RELEASE_COMMENTS_ATTRIBUTE}="${tag}"]`,
+  ) as HTMLElement;
 }
 
 beforeEach(() => {

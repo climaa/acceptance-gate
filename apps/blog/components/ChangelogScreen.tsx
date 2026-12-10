@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge, Prose, Stack, Text } from '@gate/ui';
 import { ChangelogSyncButton } from '@/components/ChangelogSyncButton';
-import { GISCUS_CONFIGURED } from '@/lib/giscus';
+import { GISCUS_CONFIGURED, releaseCommentsAttributes } from '@/lib/giscus';
 import { RELEASES_PAGE_URL } from '@/lib/github';
 import type { Release } from '@/lib/releases';
 import {
@@ -76,7 +76,7 @@ function ReleaseEntry({ release }: { release: ChangelogRelease }) {
             does not count: the mount happens within 500ms of the press that
             asked for it, which is the window CLS excludes as user-initiated. */}
         {GISCUS_CONFIGURED && (
-          <div className="release-comments" data-release-comments={release.tag} />
+          <div className="release-comments" {...releaseCommentsAttributes(release.tag)} />
         )}
       </Stack>
     </article>
