@@ -5,8 +5,11 @@
  * `fonts.css` when it has one, and the woff2 they name into `<out>/look/`. With
  * `CENSUS_DATA_DIR` pointing there, the layout serves those sheets after the
  * design system's own: every custom property the child defines overrides
- * the parent's, and whatever it leaves out (the `--c-chart-*` scale, say) keeps
- * the parent's value. No allow-list: the cascade is the whole rule.
+ * the parent's, and whatever it leaves out keeps the parent's value. No
+ * allow-list: the cascade is the whole rule. The chart scale is the one thing
+ * filled in: a child that defines none wears one derived from its accent,
+ * which `census:measure` writes beside the tokens as `charts.css`
+ * (lib/chart-scale.ts).
  *
  * Fonts stay self-hosted. Each `url()` in a sheet must name a woff2 beside it,
  * and is inlined as a data URI, so the faces are the child's own bytes and no
@@ -20,8 +23,12 @@ import path from 'node:path';
 
 /** Where `census:measure --root` leaves the look, under `--out`. */
 const LOOK_DIR = 'look';
-/** The sheets, in the order they are served: the faces, then the tokens naming them. */
-const LOOK_SHEETS = ['fonts.css', 'tokens.css'] as const;
+/**
+ * The sheets, in the order they are served: the faces, the tokens naming them,
+ * then the chart scale `census:measure` derived when the tokens define none
+ * (lib/chart-scale.ts).
+ */
+const LOOK_SHEETS = ['fonts.css', 'tokens.css', 'charts.css'] as const;
 
 const URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
 

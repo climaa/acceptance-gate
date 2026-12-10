@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 
 import { cropToDesignPixels, decodePng, tileDistance } from '@gate/visual-diff/tile';
 
+import { chartScaleCss } from '../lib/chart-scale.ts';
 import {
   categoryOf,
   gapCounts,
@@ -1007,7 +1008,9 @@ function write(measurement, history) {
  * its design system's `tokens.css`, the `fonts.css` beside it and the woff2 they
  * name, copied under `<out>/look/` as they stand at the measured commit. A
  * checkout whose tokens live in their own `packages/tokens` workspace (torn)
- * has its `tokens.css` read from there.
+ * has its `tokens.css` read from there. When those tokens define no chart scale,
+ * `charts.css` beside them carries one derived from the accent
+ * (lib/chart-scale.ts).
  */
 function copyLook() {
   const from = join(ROOT, 'packages', 'ui', 'src');
@@ -1031,6 +1034,9 @@ function copyLook() {
   if (files.length === 0) return;
   mkdirSync(join(to, 'fonts'), { recursive: true });
   for (const [file, source] of files) writeFileSync(join(to, file), readFileSync(source));
+  const tokensCss = sources.get('tokens.css');
+  const charts = tokensCss ? chartScaleCss(readFileSync(tokensCss, 'utf8')) : null;
+  if (charts !== null) writeFileSync(join(to, 'charts.css'), charts);
 }
 
 /**
