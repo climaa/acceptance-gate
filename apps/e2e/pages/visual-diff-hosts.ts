@@ -33,23 +33,7 @@ export type VdWorld = keyof typeof VD_HOSTS;
 /** Where each world's tree is created, before its server boots. Gitignored, and
  *  wiped by `scripts/seed-visual-diff.mjs` on every boot — a world that survived
  *  the last run is a world the last run may have wrecked. */
-export const VD_WORLDS_DIR = path.join(import.meta.dirname, '..', '.worlds');
-
-/**
- * The pinned capture container, transcribed from
- * `packages/visual-diff/src/policy.mjs`'s `HOST.image` — the same value the
- * `@playwright/test` pin is bumped with. Restated rather than imported: that
- * module is a `.mjs` this workspace's `tsconfig` cannot type (`allowJs: false`,
- * no declarations), and the seed script — a `.mjs` itself — does import it.
- *
- * What reads it now is the accept scenario that cannot run: on a world with no
- * daemon the console degrades accept to a copyable container command, and this
- * is the image that command must name. The seed script still understands
- * `--mutating`, and `VISUAL_DIFF_FAKE_HOST_FINGERPRINT` is still the server-side
- * D3 seam, but no world this config boots declares it — the matched-host accept
- * moved to `features/local/`, where the host is your actual machine.
- */
-export const VD_PINNED_IMAGE = 'mcr.microsoft.com/playwright:v1.62.1-noble';
+const VD_WORLDS_DIR = path.join(import.meta.dirname, '..', '.worlds');
 
 /**
  * The absolute path one world's server reads as `VISUAL_DIFF_DATA_DIR`.
