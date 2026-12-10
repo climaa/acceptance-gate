@@ -79,22 +79,36 @@ describe('readLook', () => {
     });
 
   it('serves nothing with CENSUS_DATA_DIR unset or empty', () => {
-    expect(readLook(undefined)).toBeNull();
-    expect(readLook('')).toBeNull();
+    // Act
+    const unset = readLook(undefined);
+    const empty = readLook('');
+
+    // Assert
+    expect(unset).toBeNull();
+    expect(empty).toBeNull();
   });
 
   it('serves nothing for a measurement with no look beside it', () => {
+    // Arrange
     const dir = child({});
 
-    expect(readLook(dir)).toBeNull();
+    // Act
+    const look = readLook(dir);
+
+    // Assert
+    expect(look).toBeNull();
   });
 
   it("wears the child's value for a property both define", () => {
-    const look = readLook(portafolio())!;
+    // Arrange
+    const dir = portafolio();
 
+    // Act
+    const look = readLook(dir)!;
+
+    // Assert
     const root = propertiesOf(':root', PARENT, look);
     const dark = propertiesOf("[data-theme='dark']", PARENT, look);
-
     expect(propertiesOf(':root', PARENT).get('--color-accent')).not.toBe('#0a7ea4');
     expect(root.get('--color-accent')).toBe('#0a7ea4');
     expect(root.get('--font-sans')).toBe("'Manrope', sans-serif");
@@ -102,10 +116,14 @@ describe('readLook', () => {
   });
 
   it("keeps the parent's value for a property only the parent defines", () => {
-    const look = readLook(portafolio())!;
+    // Arrange
+    const dir = portafolio();
 
+    // Act
+    const look = readLook(dir)!;
+
+    // Assert
     const root = propertiesOf(':root', PARENT, look);
-
     expect(root.get('--c-chart-blue-600')).toBeDefined();
     expect(root.get('--c-chart-blue-600')).toBe(
       propertiesOf(':root', PARENT).get('--c-chart-blue-600'),
@@ -113,25 +131,53 @@ describe('readLook', () => {
   });
 
   it('serves the faces before the tokens that name them, each from its own woff2', () => {
-    const look = readLook(portafolio())!;
+    // Arrange
+    const dir = portafolio();
 
+    // Act
+    const look = readLook(dir)!;
+
+    // Assert
     expect(look.indexOf('@font-face')).toBeLessThan(look.indexOf(':root'));
     expect(look).toContain(`url('data:font/woff2;base64,${FACE.toString('base64')}')`);
     expect(look).not.toContain('./fonts/');
   });
 
   it('serves the tokens alone for a child with no fonts.css', () => {
-    const look = readLook(child({ 'tokens.css': CHILD_TOKENS }));
+    // Arrange
+    const dir = child({ 'tokens.css': CHILD_TOKENS });
 
+    // Act
+    const look = readLook(dir);
+
+    // Assert
     expect(look).toBe(CHILD_TOKENS);
   });
 
+  it('serves the derived chart scale after the tokens, so it fills what they leave out', () => {
+    // Arrange
+    const charts = "[data-theme='dark'] {\n  --color-chart: #8aa4ff;\n}\n";
+    const dir = child({ 'tokens.css': CHILD_TOKENS, 'charts.css': charts });
+
+    // Act
+    const look = readLook(dir)!;
+
+    // Assert
+    expect(look).toBe(`${CHILD_TOKENS}\n${charts}`);
+    expect(propertiesOf("[data-theme='dark']", PARENT, look).get('--color-chart')).toBe(
+      '#8aa4ff',
+    );
+  });
+
   it('refuses a font that is not beside the sheet', () => {
+    // Arrange
     const dir = child({ 'tokens.css': CHILD_TOKENS, 'fonts.css': CHILD_FONTS });
 
-    expect(() => readLook(dir)).toThrow(
-      /fonts\.css names \.\/fonts\/manrope-latin-400-normal\.woff2/,
-    );
+    // Act
+    const read = () => readLook(dir);
+
+    // Assert
+    expect(read).toThrow(/fonts\.css names \.\/fonts\/manrope-latin-400-normal\.woff2/);
   });
 });
 
@@ -143,19 +189,24 @@ describe('inlineFonts', () => {
     ['a TTF', './fonts/manrope.ttf'],
     ['a path out of the look', '../../secret.woff2'],
   ])('refuses %s', (_what, href) => {
+    // Arrange
     const css = `@font-face { src: url("${href}"); }`;
 
+    // Act
     const inline = () =>
       inlineFonts('fonts.css', css, (relative) =>
         relative.startsWith('..') ? null : read(),
       );
 
+    // Assert
     expect(inline).toThrow(/only a self-hosted woff2 beside it is served/);
   });
 
   it('inlines an unquoted url too', () => {
+    // Act
     const css = inlineFonts('fonts.css', 'src: url(fonts/a.woff2);', read);
 
+    // Assert
     expect(css).toBe(`src: url('data:font/woff2;base64,${FACE.toString('base64')}');`);
   });
 });

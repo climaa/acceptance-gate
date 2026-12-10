@@ -857,6 +857,37 @@ describe('census:measure', () => {
       );
     });
 
+    it('derives a chart scale beside tokens that define none', async () => {
+      // Arrange
+      fake.files.set(
+        there('packages/ui/src/tokens.css'),
+        `:root { --color-bg: #fafaf9; --color-accent: #2148e6; }
+[data-theme='dark'] { --color-bg: #0f1012; --color-accent: #8aa4ff; }`,
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      const charts = fake.files.get(path.join(DATA, 'look', 'charts.css'));
+      expect(charts).toContain('--color-chart-2: #af0065;');
+      expect(charts).toContain('--color-chart-4-tint: #0a4f49;');
+    });
+
+    it('derives no chart scale for tokens that carry their own', async () => {
+      // Arrange
+      fake.files.set(
+        there('packages/ui/src/tokens.css'),
+        ':root { --color-bg: #fafaf9; --color-accent: #2148e6; --color-chart: #123456; }',
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(fake.files.has(path.join(DATA, 'look', 'charts.css'))).toBe(false);
+    });
+
     it('takes the tokens from a packages/tokens workspace when packages/ui has none', async () => {
       // Arrange
       fake.files.set(there('packages/tokens/tokens.css'), ':root { --y: 2; }');
