@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ChangelogScreen, type ChangelogRelease } from '../components/ChangelogScreen';
 import { injectLoader, threadContainer } from '../hooks/useGiscusThreads';
-import { RELEASE_COMMENTS_ATTRIBUTE, releaseCommentsAttributes } from '../lib/giscus';
+import { RELEASE_COMMENTS_ATTRIBUTE } from '../lib/giscus';
 
 /**
  * Where one release's thread lands, and — the part that broke — where the next
@@ -75,20 +78,36 @@ function threadUnder(tag: string): string | null {
   return frame?.getAttribute('data-term') ?? null;
 }
 
+/** A release as the page is given it, reduced to what this file needs. */
+function release(tag: string): ChangelogRelease {
+  return {
+    tag,
+    title: `a release ${tag}`,
+    date: '2026-01-01',
+    displayDate: 'January 1, 2026',
+    url: `https://github.com/climaa/acceptance-gate/releases/tag/${tag}`,
+    body: 'The body.',
+  };
+}
+
 describe('opening one release thread after another', () => {
   beforeEach(() => {
     renderReleases('v1.3.0', 'v1.2.0');
   });
 
   it('gives the first release its own thread', () => {
+    // Act
     press('v1.3.0');
 
+    // Assert
     expect(threadUnder('v1.3.0')).toBe('changelog-v1.3.0');
   });
 
   it('leaves the loader nothing to reuse once a thread has mounted', () => {
+    // Act
     press('v1.3.0');
 
+    // Assert
     expect(document.querySelector('.giscus')).toBeNull();
   });
 
@@ -100,10 +119,13 @@ describe('opening one release thread after another', () => {
    * conversation nobody ever loaded.
    */
   it('gives a second release its own thread rather than the first one theirs', () => {
+    // Arrange
     press('v1.3.0');
 
+    // Act
     press('v1.2.0');
 
+    // Assert
     expect(threadUnder('v1.2.0')).toBe('changelog-v1.2.0');
     expect(threadUnder('v1.3.0')).toBe('changelog-v1.3.0');
   });
@@ -114,12 +136,15 @@ describe('opening one release thread after another', () => {
    * being done once.
    */
   it('keeps a retried release in its own container', () => {
+    // Arrange
     press('v1.3.0');
     press('v1.2.0');
     threadContainer('v1.2.0')?.replaceChildren();
 
+    // Act
     press('v1.2.0');
 
+    // Assert
     expect(threadUnder('v1.2.0')).toBe('changelog-v1.2.0');
     expect(threadUnder('v1.3.0')).toBe('changelog-v1.3.0');
   });
@@ -131,26 +156,32 @@ describe('opening one release thread after another', () => {
    * end of each run puts each thread where it was asked for.
    */
   it('gives each release its own thread when two presses overlap', () => {
+    // Arrange
     const first = threadContainer('v1.3.0');
     const second = threadContainer('v1.2.0');
     injectLoader(first as HTMLElement, 'v1.3.0', vi.fn());
     injectLoader(second as HTMLElement, 'v1.2.0', vi.fn());
 
+    // Act
     runLoader(first?.querySelector('script') as HTMLScriptElement);
     runLoader(second?.querySelector('script') as HTMLScriptElement);
 
+    // Assert
     expect(threadUnder('v1.3.0')).toBe('changelog-v1.3.0');
     expect(threadUnder('v1.2.0')).toBe('changelog-v1.2.0');
   });
 
   /** A loader that never runs reports through its own callback, and releases nothing. */
   it('reports a loader that fails to load', () => {
+    // Arrange
     const onError = vi.fn();
     const container = threadContainer('v1.3.0') as HTMLElement;
     injectLoader(container, 'v1.3.0', onError);
 
+    // Act
     container.querySelector('script')?.dispatchEvent(new Event('error'));
 
+    // Assert
     expect(onError).toHaveBeenCalledOnce();
     expect(threadUnder('v1.3.0')).toBeNull();
   });
@@ -158,23 +189,23 @@ describe('opening one release thread after another', () => {
 
 describe('finding the container the page rendered', () => {
   /**
-   * The page spreads `releaseCommentsAttributes` onto each release's container
-   * and the hook looks containers up by `RELEASE_COMMENTS_ATTRIBUTE`, so this is
-   * the one place the two ends of that contract meet outside the browser.
+   * The page writes each release's container and the hook looks it up, each
+   * from its own file. This renders the real page and asks the hook, so a page
+   * that stops writing the attribute the hook reads fails here rather than
+   * only in the acceptance suite.
    */
-  it("finds a release's container by the attributes the page puts on it", () => {
+  it("finds each release's container in the changelog page's own markup", () => {
     // Arrange
-    document.body.innerHTML = '';
-    const rendered = document.createElement('div');
-    for (const [name, value] of Object.entries(releaseCommentsAttributes('v1.3.0'))) {
-      rendered.setAttribute(name, value);
-    }
-    document.body.append(rendered);
+    document.body.innerHTML = renderToStaticMarkup(
+      createElement(ChangelogScreen, {
+        releases: [release('v1.3.0'), release('v1.2.0')],
+      }),
+    );
 
     // Act
-    const found = threadContainer('v1.3.0');
+    const found = threadContainer('v1.2.0');
 
     // Assert
-    expect(found).toBe(rendered);
+    expect(found?.closest('article')?.id).toBe('v1.2.0');
   });
 });
