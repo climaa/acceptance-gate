@@ -829,19 +829,26 @@
   font-weight: var(--weight-bold);
 }
 
-/* The tile's columns: 330px of path, the action, the effort, 40px of score. The
-   path yields on a window too narrow for all four. */
+/* The tile's columns: 330px of path, the action, the effort, 40px of score and
+   the copy button. The path yields on a window too narrow for all five. */
 .census-target {
   display: grid;
   grid-template-columns:
     min(var(--space-16) * 5 + var(--space-2), 40%)
     minmax(0, 1fr)
     auto
-    var(--space-10);
+    var(--space-10)
+    auto;
 }
 
 .census-target__action {
   font-size: var(--text-sm);
+}
+
+/* The copy button keeps its 32px hit area but overhangs the row's 8px padding,
+   so a target row stays as tall as its text and badge. */
+.census-target .ds-icon-btn {
+  margin-block: calc(var(--space-2) * -1);
 }
 
 .census-target__priority {
@@ -1393,15 +1400,23 @@
     padding: var(--space-5);
   }
 
-  /* The phone tile draws the path over the action and its effort, and no score. */
+  /* The phone tile draws the path over the action, its effort and the copy
+     button, and no score. */
   .census-target {
-    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
+    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr) auto;
     gap: var(--space-1) var(--space-2);
     justify-items: start;
   }
 
   .census-target a {
     grid-column: 1 / -1;
+  }
+
+  /* The copy button keeps the row's right edge even when an empty action leaves
+     the badge in the first column. */
+  .census-target .ds-icon-btn {
+    grid-column: -2;
+    justify-self: end;
   }
 
   .census-target__action:empty,
