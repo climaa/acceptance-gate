@@ -1,0 +1,554 @@
+@media (width < 768px) {
+  .census-bar {
+    padding-inline: var(--space-4);
+  }
+
+  /* The phone tiles' Icicle: its root 56px wide, its groups 86px (110px where they
+     are complexity's workspaces) and its leaves the rest, with the molecule's 2px
+     seams between the cells. A cell's height and its seam come from its share. */
+  .census-icicle .ds-icicle__rows {
+    display: none;
+  }
+
+  .census-icicle__columns {
+    display: flex;
+  }
+
+  .census-icicle__column {
+    position: relative;
+    flex: none;
+    inline-size: calc(var(--space-16) + var(--space-6));
+  }
+
+  .census-icicle--complexity .census-icicle__column:nth-child(2) {
+    inline-size: calc(var(--space-16) + var(--space-12));
+  }
+
+  .census-icicle__column:first-child {
+    box-sizing: content-box;
+    inline-size: calc(var(--space-12) + var(--space-2));
+    border-inline-end: 2px solid transparent;
+  }
+
+  .census-icicle__column:last-child {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .census-icicle__cell.ds-icicle__cell {
+    inset: auto 0;
+    border-inline-end: 0;
+  }
+
+  .census-icicle__column:nth-child(2):not(:last-child) > .census-icicle__cell {
+    border-inline-end: 2px solid transparent;
+  }
+
+  .census-main {
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+
+  .census-intro {
+    padding-block-end: var(--space-2);
+  }
+
+  .census-header > .census-stale {
+    margin-block: calc(var(--space-3) - var(--space-4)) var(--space-2);
+  }
+
+  /* As every census card on the phone tile. */
+  .census-summary.ds-highlights {
+    padding: var(--space-4);
+  }
+
+  .census-title {
+    font-size: var(--text-3xl);
+  }
+
+  /* The phone tile keeps the lead at the body size. */
+  .census-subtitle {
+    font-size: var(--text-base);
+  }
+
+  .census-empty.ds-empty {
+    padding: var(--space-6);
+  }
+
+  /* The phone tile pads every card 20px, but at 20px Table's columns and
+     TestPyramid's counts wrap a line more than the tile's do and every card
+     below drops further from its tile; 16px stays. */
+  .census-card {
+    padding: var(--space-4);
+  }
+
+  /* Dead code's and Hotspots' lines wrap the same at the tile's 20px. */
+  .census-card:has(> .census-counts):not(:has(.census-score)),
+  .census-card:has(> .census-targets) {
+    padding: var(--space-5);
+  }
+
+  /* The phone tile draws the path over the action, its effort and the copy
+     button, and no score. */
+  .census-target {
+    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr) auto;
+    gap: var(--space-1) var(--space-2);
+    justify-items: start;
+  }
+
+  .census-target a {
+    grid-column: 1 / -1;
+  }
+
+  /* The copy button keeps the row's right edge even when an empty action leaves
+     the badge in the first column. */
+  .census-target .ds-icon-btn {
+    grid-column: -2;
+    justify-self: end;
+  }
+
+  .census-target__action:empty,
+  .census-target__priority {
+    display: none;
+  }
+
+  /* TestPyramid's figure is a fixed 2:1 box beside its counts; the tile keeps
+     the pair side by side on a phone, the figure at half the card. */
+  .census-pyramid .ds-test-pyramid {
+    gap: var(--space-4);
+  }
+
+  .census-pyramid .ds-test-pyramid__figure {
+    flex: 0 1 50%;
+    min-width: 0;
+    height: auto;
+  }
+
+  /* The counts keep their own height rather than the shrunken figure's, so
+     the three entries never overlap. */
+  .census-pyramid .ds-test-pyramid__counts {
+    flex: 1;
+    justify-content: center;
+    align-self: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  /* CoverageList's columns are fixed (13.75rem + 11.875rem) and do not fit a
+     phone. The tile puts the figure on the name's row, the detail under both and
+     the meter full width below it. */
+  .census-coverage .ds-coverage-list {
+    padding: var(--space-4);
+  }
+
+  .census-coverage .ds-coverage-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .census-coverage .ds-coverage-list__name {
+    display: contents;
+  }
+
+  .census-coverage .ds-coverage-list__dimension {
+    grid-area: 1 / 1;
+  }
+
+  .census-coverage .ds-coverage-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .census-coverage .ds-coverage-list__detail {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .census-coverage .ds-coverage-list__row > .ds-meter {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  /* Table turns each row into a card below 768px. The tile keeps the metrics a
+     table of three columns (dimension, metric, value), so the table display
+     comes back here and the last three columns are left to the desktop. */
+  .census-metrics.ds-table {
+    display: table;
+  }
+
+  .census-metrics .ds-table__head {
+    position: static;
+    display: table-header-group;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .census-metrics .ds-table__body {
+    display: table-row-group;
+  }
+
+  .census-metrics .ds-table__row {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .census-metrics .ds-table__row + .ds-table__row {
+    margin-top: 0;
+  }
+
+  .census-metrics .ds-table__cell {
+    display: table-cell;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    white-space: normal;
+  }
+
+  .census-metrics td.ds-table__cell::before {
+    content: none;
+  }
+
+  .census-metrics .ds-table__cell:nth-child(n + 4) {
+    display: none;
+  }
+
+  /* The phone tile's columns: 96px of dimension and the metric, 12px apart, then
+     the value. */
+  .census-metrics .ds-table__cell {
+    padding-inline: 0 var(--space-3);
+  }
+
+  .census-metrics th:nth-child(1) {
+    width: calc(var(--space-16) + var(--space-10) + var(--space-1));
+  }
+
+  .census-metrics th:nth-child(3) {
+    width: calc(var(--space-16) + var(--space-2));
+  }
+
+  .census-metrics .ds-table__cell:nth-child(3) {
+    padding-inline-end: 0;
+  }
+
+  /* The table display comes back here, so the active band goes back on the
+     cells, where Table.css's card layout took it off. */
+  .census-metrics .ds-table__row[data-active] > .ds-table__cell {
+    background: var(--color-bg-muted);
+  }
+
+  /* StoriesList's head is three fixed columns (15rem, the meter, 8.75rem).
+     The tile puts the count on the workspace's row and the meter full width
+     under both. */
+  .census-card .ds-stories-list__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .census-card .ds-stories-list__name {
+    grid-area: 1 / 1;
+  }
+
+  .census-card .ds-stories-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .census-card .ds-stories-list__meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  /* The tile stacks the legend under the pies, on one line, words only. */
+  .census-card .ds-state-pies {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .census-card .ds-state-pies__legend {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    block-size: auto;
+  }
+
+  .census-card .ds-state-pies__word {
+    inline-size: auto;
+    font-weight: var(--weight-normal);
+  }
+
+  .census-card .ds-state-pies__meaning {
+    display: none;
+  }
+
+  /* StatePies gives each state a fixed 13.75rem column and its pie a fixed
+     height; three shrink in a phone's row and the pies turn into ovals. The
+     tile draws three round pies sharing the row. */
+  .census-card .ds-state-pies__state {
+    flex: 1 1 0;
+    min-width: 0;
+    inline-size: auto;
+  }
+
+  .census-card .ds-state-pies__pie {
+    inline-size: 100%;
+    max-inline-size: calc(var(--space-16) * 2);
+    block-size: auto;
+    aspect-ratio: 1;
+  }
+
+  /* TrendChart keeps its range beside the title and its legend on one line;
+     the tile puts the range under the title and one series per line. */
+  .census-trend .ds-trend-chart__head {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .census-trend .ds-trend-chart__legend {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  /* A hotspot's label wraps before the plot's right edge rather than leaving
+     the card. */
+  .census-card .ds-hotspots__label--end {
+    max-inline-size: calc(
+      100% - var(--hotspot-x) - var(--hotspot-size) / 2 - var(--space-2)
+    );
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* The bar stacks: dimensions, categories, then the meta, each on its row,
+     the dimensions without their counts. */
+  .census-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .census-bar__gaps {
+    display: none;
+  }
+
+  .census-bar__narrow.ds-segmented {
+    display: inline-flex;
+  }
+
+  .census-bar__meta {
+    margin-inline-start: 0;
+  }
+
+  .census-split {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stacked, the score sits 20px above what costs points. */
+  .census-split {
+    gap: var(--space-5);
+  }
+
+  /* On a phone the tile puts 16px above the gap list and under its heading. */
+  .census-gaps {
+    gap: var(--space-4);
+    padding-block-start: var(--space-4);
+  }
+
+  .census-sparks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  /* The phone tile stacks the title over its meta and sets the copy icon beside
+     the stack, 12px off, at its top: the row is no taller for it. */
+  .census-gap {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+    padding-block: var(--space-2);
+  }
+
+  .census-gap > :not(.ds-icon-btn) {
+    grid-column: 1;
+  }
+
+  .census-gap > .ds-icon-btn {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  /* The phone tile draws the Gaps heading at 20px. */
+  .census-gaps__title {
+    font-size: var(--text-xl);
+  }
+
+  /* A phone's meter takes a row of its own, 8px under the name and figure. */
+  .census-count:has(> .census-count__meter) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  .census-count__meter.ds-meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .census-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  /* The phone tile pads a StatTile 16px and sets its value at 30px, so
+     "0 over 20" keeps to one line. */
+  .census-tiles .ds-stat-tile {
+    padding: var(--space-4);
+  }
+
+  .census-tiles .ds-stat-tile__value {
+    font-size: var(--text-3xl);
+  }
+
+  /* A phone tile's header is 141px, too narrow for "Acceptance" and a worded
+     badge on one row. A row that cannot break sets a floor under the tile's width
+     and runs it under its neighbour, so the header may wrap. Here rather than in
+     StatTile, whose stories have room for the row. */
+  .census-tiles .ds-stat-tile__header {
+    flex-wrap: wrap;
+  }
+
+  /* The phone tile draws Acceptance, the third, with no badge once it is measured:
+     the figure says it. */
+  .census-tiles > li:nth-child(3) .ds-stat-tile--measured .ds-badge {
+    display: none;
+  }
+
+  .census-gap--own {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .census-gap--own > .ds-icon-btn {
+    grid-row: 1 / span 2;
+  }
+
+  /* The phone tile's shorter legend labels fit one row in mono; the page's, the
+     desktop's own, do not. */
+  .census-legend .ds-badge {
+    font-family: var(--font-sans);
+  }
+
+  .census-section__title {
+    font-size: var(--text-xl);
+  }
+
+  /* The phone tile's paths are 12px, so none of them wraps. */
+  .census-file {
+    font-size: var(--text-xs);
+  }
+
+  .census-files td.ds-table__cell--numeric {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* The phone tile lists files and components as ruled rows, not the Table's
+     cards: the name on its own line, its figures under it. The names need no
+     label; the figures keep theirs. */
+  .census-files .ds-table__row,
+  .census-inventory .ds-table__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border: 0;
+    border-block-end: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+
+  .census-files .ds-table__row + .ds-table__row,
+  .census-inventory .ds-table__row + .ds-table__row {
+    margin-top: 0;
+  }
+
+  .census-files td.ds-table__cell:first-child,
+  .census-inventory td.ds-table__cell:first-child {
+    flex-basis: 100%;
+  }
+
+  /* The tile's file rows: the path, then Lines, Covered and the coverage pill, then
+     Maintainability and CRAP on a line of their own, 8px between the lines. A full
+     width, empty item ordered between the two groups breaks the line; the lines are
+     spaced by the cells' own margin rather than row-gap, which would space the empty
+     line as well. */
+  .census-files .ds-table__row {
+    row-gap: 0;
+  }
+
+  .census-files td.ds-table__cell:not(:first-child) {
+    margin-block-start: var(--space-2);
+  }
+
+  .census-files .ds-table__row::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .census-files td.ds-table__cell:nth-child(n + 5) {
+    order: 2;
+  }
+
+  .census-files td.ds-table__cell:first-child::before,
+  .census-files td.ds-table__cell:nth-child(4)::before,
+  .census-inventory td.ds-table__cell:first-child::before,
+  .census-inventory td.ds-table__cell:nth-child(2)::before,
+  .census-inventory td.ds-table__cell:last-child::before {
+    content: none;
+  }
+
+  /* The phone tile's board rows (05-screens-census-6): the stem with the board's
+     link at the line's end, then each check as its mark before its word, in lower
+     case. The five checks keep one line: their words are short and fixed, about
+     272px of a 320px phone's 288. The PNG link is the tile's to leave out; the
+     board opens the same export, and is the first link `boardsOf` lists. */
+  .census-boards .ds-table__row {
+    display: grid;
+    grid-template-columns: repeat(5, max-content) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) 0;
+  }
+
+  .census-boards td.ds-table__cell:first-child {
+    grid-area: 1 / 1 / 2 / 6;
+  }
+
+  .census-boards td.ds-table__cell:last-child {
+    grid-area: 1 / 6;
+    justify-self: end;
+  }
+
+  .census-boards .census-open a + a {
+    display: none;
+  }
+
+  .census-boards td.ds-table__cell::before {
+    content: none;
+  }
+
+  .census-boards td.ds-table__cell:not(:first-child, :last-child) {
+    gap: var(--space-1);
+    align-items: center;
+    font-size: var(--text-xs);
+  }
+
+  .census-boards td.ds-table__cell:not(:first-child, :last-child)::after {
+    /* The word repeats the column's name, which the mark's hidden text already
+       says, so a reader is given none: generated content is read aloud. Where the
+       alt-text form is not understood the first declaration stands. */
+    content: attr(data-label);
+    content: attr(data-label) / '';
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: lowercase;
+    color: var(--color-text-muted);
+  }
+}

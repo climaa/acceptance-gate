@@ -1,0 +1,23 @@
+/* A framework card has two pies, error and not-found. The board sets them at the
+   card's left rather than shared across the row: on a phone each takes the third
+   of the row an App Router pie takes above it, 24px apart; from 768px each is a
+   full pie, 64px apart. Last in the file, so it wins over the pair's rule of the
+   same weight. */
+.census-card.census-framework-states .ds-state-pies__states {
+  gap: var(--space-6);
+}
+
+.census-card.census-framework-states .ds-state-pies__state {
+  flex: none;
+  inline-size: calc((100% - 2 * var(--space-6)) / 3);
+}
+
+@media (width >= 768px) {
+  .census-card.census-framework-states .ds-state-pies__states {
+    gap: var(--space-16);
+  }
+
+  .census-card.census-framework-states .ds-state-pies__state {
+    inline-size: calc(var(--space-16) * 2);
+  }
+}

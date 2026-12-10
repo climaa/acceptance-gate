@@ -1,0 +1,567 @@
+/* The 3D pyramid (app/_components/PyramidScene) lies over the flat figure's
+   box. The flat figure keeps its place in the layout and its counts beside it,
+   and its drawing is hidden only once the scene's first frame is on screen, so
+   a scene that never loads leaves the flat figure as it was. */
+.census-pyramid-figure {
+  position: relative;
+}
+
+.census-pyramid-scene {
+  position: absolute;
+  cursor: grab;
+}
+
+.census-pyramid-scene:active {
+  cursor: grabbing;
+}
+
+.census-pyramid-scene--still,
+.census-pyramid-scene--still:active {
+  cursor: auto;
+}
+
+.census-pyramid-figure--scene .ds-test-pyramid__figure {
+  visibility: hidden;
+}
+
+/* Every card of the measured home: the same plate and heading CoverageList
+   draws, so the hand-built cards and the design system's read as one set.
+   20px between its parts is the tile's rhythm for most cards (pyramid, states,
+   trend, code health, styling, hotspots, coverage); the cards the tile
+   packs tighter set their own below. */
+.census-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+
+.census-card p,
+.census-card h2,
+.census-card h3,
+.census-card ul {
+  margin: 0;
+}
+
+.census-card ul {
+  padding: 0;
+  list-style: none;
+}
+
+.census-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.census-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* The framework's watermark keeps its own column at the head's right, so the
+   caption wraps beside it and never runs under it. Smaller on a phone's card. */
+.census-card__mark {
+  inline-size: var(--space-10);
+  block-size: var(--space-10);
+}
+
+@media (width >= 768px) {
+  .census-card__mark {
+    inline-size: var(--space-12);
+    block-size: var(--space-12);
+  }
+}
+
+/* The card title is Text's `label` role (mono, xs) set as the board's caps
+   heading: bold, tracked, uppercase, tight. The in-card subheadings share it. */
+.census-card__title,
+.census-subtitle-caps {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.census-card__description {
+  color: var(--color-text-muted);
+}
+
+.census-caption {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.census-metrics {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* The tile sets the header row as the caps subtitle and leaves the body cells in
+   sentence case. Table already gives it that subtitle's size, weight and colour. */
+.census-metrics th {
+  letter-spacing: var(--tracking-wide);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  border-block-end-color: var(--color-border);
+}
+
+/* The tile sets every metrics column from its start, the two figures in bold and
+   the words around them muted. */
+.census-metrics .ds-table__cell {
+  text-align: start;
+}
+
+.census-metrics td:nth-child(2),
+.census-metrics td:nth-child(4),
+.census-metrics td:nth-child(6) {
+  color: var(--color-text-muted);
+}
+
+.census-metrics td.ds-table__cell--numeric {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+/* The tile hangs the metrics table 4px under its heading, and the stories'
+   headline 8px under its own. */
+.census-card:has(> .census-metrics) {
+  gap: var(--space-1);
+}
+
+.census-card:has(> .ds-stories-list) {
+  gap: var(--space-2);
+}
+
+/* The home's coverage and the gaps it leaves: one column on a phone, then side
+   by side from 1280px, the gaps 312px and the coverage the rest. Both cards take
+   the row's height, and the gaps chart grows to fill its card, so the two read as
+   one figure: its axis scales with the box (GapPills.css). */
+.census-bento {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (width >= 1280px) {
+  .census-bento {
+    grid-template-columns:
+      minmax(0, 1fr)
+      min(var(--space-16) * 4 + var(--space-12) + var(--space-2), 33%);
+  }
+
+  .census-bento .census-gap-pills .ds-gap-pills {
+    flex: 1 1 auto;
+    block-size: auto;
+    min-block-size: 12.5rem;
+  }
+}
+
+/* @gate/ui's Pair (`.ds-pair`) sets two cards side by side from 1280px and leaves
+   them in the column below it. What follows is only what half a card changes
+   inside the cards a pair holds. */
+@media (width >= 1280px) {
+  /* Half a card cannot hold the name, a meter and the figure on one line: the
+     meter takes a row of its own, 8px under them, as on a phone. */
+  .ds-pair .census-count:has(> .census-count__meter) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  .ds-pair .census-count__meter.ds-meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  /* In a half card the score sits 20px above what costs points. */
+  .ds-pair .census-split {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  /* Beside the sidebar, half a card holds about 445px of content, too little for
+     the full-width layouts: every card a pair holds takes its phone layout, as
+     the x-census-pages tile draws it. Each rule restates one under
+     (width < 768px) below, scoped to the pair. Table's row-card mode only exists
+     under 768px, so the metrics take the phone's columns and none of its undoing.
+     The home's coverage, beside the gaps in `.census-bento`, holds about as
+     little and takes the same rows as the tile draws it. */
+  .ds-pair .census-coverage .ds-coverage-list__row,
+  .census-bento .census-coverage .ds-coverage-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .ds-pair .census-coverage .ds-coverage-list__name,
+  .census-bento .census-coverage .ds-coverage-list__name {
+    display: contents;
+  }
+
+  .ds-pair .census-coverage .ds-coverage-list__dimension,
+  .census-bento .census-coverage .ds-coverage-list__dimension {
+    grid-area: 1 / 1;
+  }
+
+  .ds-pair .census-coverage .ds-coverage-list__figure,
+  .census-bento .census-coverage .ds-coverage-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .ds-pair .census-coverage .ds-coverage-list__detail,
+  .census-bento .census-coverage .ds-coverage-list__detail {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .ds-pair .census-coverage .ds-coverage-list__row > .ds-meter,
+  .census-bento .census-coverage .ds-coverage-list__row > .ds-meter {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  /* Three columns, dimension, metric and value, as on the phone tile: the
+     last three are left to a full-width card. */
+  .ds-pair .census-metrics .ds-table__cell:nth-child(n + 4) {
+    display: none;
+  }
+
+  .ds-pair .census-metrics .ds-table__cell {
+    padding-inline: 0 var(--space-3);
+    white-space: normal;
+  }
+
+  .ds-pair .census-metrics th:nth-child(1) {
+    width: calc(var(--space-16) + var(--space-10) + var(--space-1));
+  }
+
+  .ds-pair .census-metrics th:nth-child(2) {
+    width: auto;
+  }
+
+  .ds-pair .census-metrics th:nth-child(3) {
+    width: calc(var(--space-16) + var(--space-2));
+  }
+
+  .ds-pair .census-metrics .ds-table__cell:nth-child(3) {
+    padding-inline-end: 0;
+  }
+
+  .ds-pair .census-card .ds-stories-list__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .ds-pair .census-card .ds-stories-list__name {
+    grid-area: 1 / 1;
+  }
+
+  .ds-pair .census-card .ds-stories-list__figure {
+    grid-area: 1 / 2;
+  }
+
+  .ds-pair .census-card .ds-stories-list__meter {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .ds-pair .census-card .ds-state-pies {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .ds-pair .census-card .ds-state-pies__legend {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    block-size: auto;
+  }
+
+  .ds-pair .census-card .ds-state-pies__word {
+    inline-size: auto;
+    font-weight: var(--weight-normal);
+  }
+
+  .ds-pair .census-card .ds-state-pies__meaning {
+    display: none;
+  }
+
+  .ds-pair .census-card .ds-state-pies__state {
+    flex: 1 1 0;
+    min-width: 0;
+    inline-size: auto;
+  }
+
+  .ds-pair .census-card .ds-state-pies__pie {
+    inline-size: 100%;
+    max-inline-size: calc(var(--space-16) * 2);
+    block-size: auto;
+    aspect-ratio: 1;
+  }
+}
+
+.census-routes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The tile centres the figure and its counts in the card. */
+.census-pyramid .ds-test-pyramid {
+  justify-content: center;
+}
+
+/* The tile sets the routes 22px apart: 18px lines, 4px between. */
+.census-routes__list {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* x-census-pages: each row leads with its copy button, a ghost sm IconButton
+   8px from the routes; the 32px button sets the row's height, so the rows
+   stand flush. "Prompt copied" closes the row on the right. */
+.census-routes__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.census-routes__routes {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A local console's refresh: the button 8px after the heading, its status
+   closing the line, as a row closes on "Prompt copied". */
+.census-routes__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.census-routes__refresh-status {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.census-routes__status {
+  color: var(--color-success-text);
+}
+
+.census-copy-prompt--copied,
+.census-copy-prompt--copied:hover:not(:disabled) {
+  color: var(--color-success-text);
+}
+
+/* The score beside what costs points: the tile gives the score 220px and 48px
+   before the penalties. A rule closes the
+   pair, as it closes the styling card's score. */
+.census-split {
+  display: grid;
+  grid-template-columns:
+    min(var(--space-16) * 3 + var(--space-6) + var(--space-1), 25%)
+    minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.census-split,
+.census-card > .census-score {
+  padding-block-end: var(--space-5);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.census-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.census-score__value {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.census-score__grade {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.census-sparks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Outranks `.census-card ul`, which zeroes a list's padding: the tile sets the
+   panels 20px under their rule. */
+.census-card .census-sparks {
+  padding-block-start: var(--space-5);
+}
+
+/* A panel with no change row is as tall as its row. */
+.census-sparks > li {
+  display: grid;
+}
+
+.census-sparks .ds-spark-stat__label {
+  text-transform: uppercase;
+}
+
+.census-sparks__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: var(--space-2);
+}
+
+.census-sparks__aside {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-normal);
+}
+
+.census-counts,
+.census-targets {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The tile's styling findings and refactor targets sit 8px inside their rules;
+   the dead-code rows, which the tile spaces with the card's 8px gap as well,
+   16px. */
+.census-count,
+.census-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.census-card:has(> .census-counts):not(:has(.census-score)) {
+  gap: var(--space-1);
+}
+
+.census-card:has(> .census-counts):not(:has(.census-score)) .census-count {
+  padding-block: var(--space-4);
+}
+
+.census-count:last-child,
+.census-target:last-child {
+  border-block-end: 0;
+}
+
+.census-count__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.census-count__name span {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* The tile's columns: 260px of name, the meter, 120px of figure, 24px apart.
+   Dead code is no chart's dimension, so its meter takes the text's hue. */
+.census-count:has(> .census-count__meter) {
+  display: grid;
+  grid-template-columns:
+    calc(var(--space-16) * 4 + var(--space-1))
+    minmax(0, 1fr)
+    calc(var(--space-10) * 3);
+  gap: var(--space-6);
+}
+
+.census-count__meter.ds-meter {
+  --meter-fill: var(--color-text-muted);
+  --meter-track: var(--color-bg-muted);
+}
+
+.census-boundaries {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+}
+
+.census-count__value {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+/* The tile's columns: 330px of path, the action, the effort, 40px of score and
+   the copy button. The path yields on a window too narrow for all five. */
+.census-target {
+  display: grid;
+  grid-template-columns:
+    min(var(--space-16) * 5 + var(--space-2), 40%)
+    minmax(0, 1fr)
+    auto
+    var(--space-10)
+    auto;
+}
+
+.census-target__action {
+  font-size: var(--text-sm);
+}
+
+/* The copy button keeps its 32px hit area but overhangs the row's 8px padding,
+   so a target row stays as tall as its text and badge. */
+.census-target .ds-icon-btn {
+  margin-block: calc(var(--space-2) * -1);
+}
+
+.census-target__priority {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-align: end;
+}
+
+.census-target a {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.census-targets__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.census-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.census-metrics td,
+.census-metrics th {
+  white-space: nowrap;
+}
