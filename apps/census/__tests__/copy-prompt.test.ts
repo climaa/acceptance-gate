@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CopyPrompt } from '@/components/CopyPrompt';
+import { clipboardHarness } from './clipboard-harness';
 import { COPIED_MS } from '@/components/useCopyOutcome';
 
 /**
@@ -11,40 +11,14 @@ import { COPIED_MS } from '@/components/useCopyOutcome';
  * says so through a status for COPIED_MS, then goes back to the clipboard.
  */
 describe('CopyPrompt', () => {
-  let host: HTMLDivElement;
-  let root: Root;
-  const writeText = vi.fn<(text: string) => Promise<void>>();
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-    writeText.mockReset().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
-    host = document.createElement('div');
-    document.body.append(host);
-    root = createRoot(host);
-  });
-
-  afterEach(() => {
-    act(() => root.unmount());
-    host.remove();
-    vi.useRealTimers();
-  });
+  const { writeText, render, find } = clipboardHarness();
 
   const mount = () =>
-    act(() =>
-      root.render(
-        createElement(
-          CopyPrompt,
-          { app: 'blog', prompt: '/sc:implement blog' },
-          'blog: /',
-        ),
-      ),
+    render(
+      createElement(CopyPrompt, { app: 'blog', prompt: '/sc:implement blog' }, 'blog: /'),
     );
-  const button = () => host.querySelector('button')!;
-  const status = () => host.querySelector('[role="status"]')!;
+  const button = () => find('button')!;
+  const status = () => find('[role="status"]')!;
 
   it('names the app in the button and starts with an empty status', () => {
     // Arrange & Act
@@ -97,15 +71,13 @@ describe('CopyPrompt', () => {
 
   describe('at the end of a gap row', () => {
     const mountGap = () =>
-      act(() =>
-        root.render(
-          createElement(CopyPrompt, {
-            app: '@gate/ui: Stack has no story',
-            prompt: '/sc:implement add a story for Stack',
-            label: 'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
-            statusClassName: 'ds-visually-hidden',
-          }),
-        ),
+      render(
+        createElement(CopyPrompt, {
+          app: '@gate/ui: Stack has no story',
+          prompt: '/sc:implement add a story for Stack',
+          label: 'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
+          statusClassName: 'ds-visually-hidden',
+        }),
       );
 
     it('takes the name it is given and draws no route list', () => {
@@ -116,7 +88,7 @@ describe('CopyPrompt', () => {
       expect(button().getAttribute('aria-label')).toBe(
         'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
       );
-      expect(host.querySelector('.census-routes__routes')).toBeNull();
+      expect(find('.census-routes__routes')).toBeNull();
     });
 
     it('announces the copy through a visually hidden status', async () => {
