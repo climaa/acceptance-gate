@@ -42,7 +42,7 @@ describe('CopyBadge', () => {
           tone: 'success',
           command: COMMAND,
           file: 'bugsink.ts',
-          children: '96.6%',
+          value: '96.6%',
         }),
       ),
     );

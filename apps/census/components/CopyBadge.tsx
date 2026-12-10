@@ -13,7 +13,7 @@ export interface CopyBadgeProps {
   /** The file the row names; it goes into the button's accessible name. */
   file: string;
   /** What the pill says: the file's coverage. */
-  children: string;
+  value: string;
 }
 
 /**
@@ -22,7 +22,7 @@ export interface CopyBadgeProps {
  * glyph for COPIED_MS and says so through a visually hidden status. Status,
  * never alert: a census page keeps one alert rule.
  */
-export function CopyBadge({ tone, command, file, children }: CopyBadgeProps) {
+export function CopyBadge({ tone, command, file, value }: CopyBadgeProps) {
   const { outcome, copy } = useCopyOutcome(command);
   const copied = outcome === 'copied';
 
@@ -36,7 +36,7 @@ export function CopyBadge({ tone, command, file, children }: CopyBadgeProps) {
         onClick={copy}
       >
         <Badge tone={tone} className={copied ? 'census-copy-prompt--copied' : undefined}>
-          {children}
+          {value}
           {copied && (
             <span className="census-copy-badge__check" aria-hidden="true">
               <CheckGlyph />

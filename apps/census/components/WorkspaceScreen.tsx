@@ -153,9 +153,8 @@ function FilesTable({ data }: Of<'files'>) {
               tone={TONE[row.tone] ?? 'dashed'}
               command={row.command}
               file={row.path}
-            >
-              {row.pct}
-            </CopyBadge>,
+              value={row.pct}
+            />,
             <Figure key="maintainability" data={row.maintainability} />,
             <Figure key="crap" data={row.crap} />,
           ],
