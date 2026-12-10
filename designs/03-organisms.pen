@@ -2980,16 +2980,18 @@
                               "id": "ARc91",
                               "name": "header",
                               "width": "fill_container",
+                              "height": 40,
                               "justifyContent": "end",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "Np19a",
                                   "name": "focus ring",
-                                  "cornerRadius": 10,
+                                  "cornerRadius": 12,
                                   "stroke": "$focus-ring",
                                   "strokeWidth": 2,
-                                  "padding": 2,
+                                  "padding": 4,
                                   "children": [
                                     {
                                       "type": "frame",
@@ -3040,7 +3042,7 @@
                                       "id": "nivf6",
                                       "fill": "$text",
                                       "content": "Discard this comparison?",
-                                      "lineHeight": 1.15,
+                                      "lineHeight": 1.25,
                                       "fontFamily": "$font-body",
                                       "fontSize": 24,
                                       "fontWeight": "700"
@@ -3244,16 +3246,18 @@
                               "id": "Jak9I",
                               "name": "header",
                               "width": "fill_container",
+                              "height": 40,
                               "justifyContent": "end",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "Rnj3k",
                                   "name": "focus ring",
-                                  "cornerRadius": 10,
+                                  "cornerRadius": 12,
                                   "stroke": "$focus-ring",
                                   "strokeWidth": 2,
-                                  "padding": 2,
+                                  "padding": 4,
                                   "children": [
                                     {
                                       "type": "frame",
@@ -3304,7 +3308,7 @@
                                       "id": "I6x0h3",
                                       "fill": "$text",
                                       "content": "Discard this comparison?",
-                                      "lineHeight": 1.15,
+                                      "lineHeight": 1.25,
                                       "fontFamily": "$font-body",
                                       "fontSize": 24,
                                       "fontWeight": "700"
@@ -3510,16 +3514,18 @@
                               "id": "A3zhO",
                               "name": "header",
                               "width": "fill_container",
+                              "height": 40,
                               "justifyContent": "end",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "ReavP",
                                   "name": "focus ring",
-                                  "cornerRadius": 10,
+                                  "cornerRadius": 12,
                                   "stroke": "$focus-ring",
                                   "strokeWidth": 2,
-                                  "padding": 2,
+                                  "padding": 4,
                                   "children": [
                                     {
                                       "type": "frame",
@@ -3570,7 +3576,7 @@
                                       "id": "k4QWBy",
                                       "fill": "$text",
                                       "content": "Run details",
-                                      "lineHeight": 1.15,
+                                      "lineHeight": 1.25,
                                       "fontFamily": "$font-body",
                                       "fontSize": 24,
                                       "fontWeight": "700"
@@ -3828,7 +3834,6 @@
                           "name": "surface",
                           "clip": true,
                           "width": "fill_container",
-                          "height": 680,
                           "fill": "$bg",
                           "cornerRadius": [
                             16,
@@ -3894,16 +3899,18 @@
                               "id": "kATrY",
                               "name": "header",
                               "width": "fill_container",
+                              "height": 40,
                               "justifyContent": "end",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "PGMTP",
                                   "name": "focus ring",
-                                  "cornerRadius": 10,
+                                  "cornerRadius": 12,
                                   "stroke": "$focus-ring",
                                   "strokeWidth": 2,
-                                  "padding": 2,
+                                  "padding": 4,
                                   "children": [
                                     {
                                       "type": "frame",
@@ -3954,7 +3961,7 @@
                                       "id": "GKBbh",
                                       "fill": "$text",
                                       "content": "Run details",
-                                      "lineHeight": 1.15,
+                                      "lineHeight": 1.25,
                                       "fontFamily": "$font-body",
                                       "fontSize": 24,
                                       "fontWeight": "700"
