@@ -6421,7 +6421,7 @@
                               "type": "rectangle",
                               "cornerRadius": 10.9,
                               "id": "m36j4",
-                              "x": 1106.3,
+                              "x": 1058.3,
                               "y": 4431.3,
                               "name": "rectangle",
                               "width": 60.2,
@@ -6432,7 +6432,7 @@
                             {
                               "type": "text",
                               "id": "C9VePb",
-                              "x": 1114.8,
+                              "x": 1066.8,
                               "y": 4433.560000228882,
                               "name": "medium",
                               "fill": "$text-muted",
@@ -6444,7 +6444,7 @@
                             {
                               "type": "text",
                               "id": "p8HSZ",
-                              "x": 1208.59,
+                              "x": 1160.59,
                               "y": 4433.950000228881,
                               "name": "35",
                               "fill": "$text",
@@ -6479,7 +6479,7 @@
                               "type": "rectangle",
                               "cornerRadius": 10.9,
                               "id": "K7Cxa",
-                              "x": 1106.3,
+                              "x": 1058.3,
                               "y": 4471.09,
                               "name": "rectangle",
                               "width": 60.2,
@@ -6490,7 +6490,7 @@
                             {
                               "type": "text",
                               "id": "RRfVE",
-                              "x": 1114.8,
+                              "x": 1066.8,
                               "y": 4473.350000228882,
                               "name": "medium",
                               "fill": "$text-muted",
@@ -6502,7 +6502,7 @@
                             {
                               "type": "text",
                               "id": "iTCBS",
-                              "x": 1194.19,
+                              "x": 1146.19,
                               "y": 4473.740000228881,
                               "name": "32.5",
                               "fill": "$text",
@@ -6537,7 +6537,7 @@
                               "type": "rectangle",
                               "cornerRadius": 10.9,
                               "id": "e24s9",
-                              "x": 1106.3,
+                              "x": 1058.3,
                               "y": 4510.89,
                               "name": "rectangle",
                               "width": 60.2,
@@ -6548,7 +6548,7 @@
                             {
                               "type": "text",
                               "id": "Wm1ph",
-                              "x": 1114.8,
+                              "x": 1066.8,
                               "y": 4513.150000228882,
                               "name": "medium",
                               "fill": "$text-muted",
@@ -6560,7 +6560,7 @@
                             {
                               "type": "text",
                               "id": "Hxk6b",
-                              "x": 1194.19,
+                              "x": 1146.19,
                               "y": 4513.540000228882,
                               "name": "32.4",
                               "fill": "$text",
@@ -6595,7 +6595,7 @@
                               "type": "rectangle",
                               "cornerRadius": 10.9,
                               "id": "H1FVjt",
-                              "x": 1106.3,
+                              "x": 1058.3,
                               "y": 4550.69,
                               "name": "rectangle",
                               "width": 60.2,
@@ -6606,7 +6606,7 @@
                             {
                               "type": "text",
                               "id": "UqlCI",
-                              "x": 1114.8,
+                              "x": 1066.8,
                               "y": 4552.950000228881,
                               "name": "medium",
                               "fill": "$text-muted",
@@ -6618,7 +6618,7 @@
                             {
                               "type": "text",
                               "id": "gjFOg",
-                              "x": 1194.19,
+                              "x": 1146.19,
                               "y": 4553.340000228882,
                               "name": "29.4",
                               "fill": "$text",
@@ -6643,7 +6643,7 @@
                               "type": "rectangle",
                               "cornerRadius": 10.9,
                               "id": "hXOu9",
-                              "x": 1106.3,
+                              "x": 1058.3,
                               "y": 4590.48,
                               "name": "rectangle",
                               "width": 60.2,
@@ -6654,7 +6654,7 @@
                             {
                               "type": "text",
                               "id": "g13gn",
-                              "x": 1114.8,
+                              "x": 1066.8,
                               "y": 4592.740000228881,
                               "name": "medium",
                               "fill": "$text-muted",
@@ -6666,7 +6666,7 @@
                             {
                               "type": "text",
                               "id": "ErQJy",
-                              "x": 1194.19,
+                              "x": 1146.19,
                               "y": 4593.140000228882,
                               "name": "27.5",
                               "fill": "$text",
@@ -7404,6 +7404,106 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "U1BI8",
+                              "x": 1199,
+                              "y": 4434.95,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "MataN",
+                              "x": 1199,
+                              "y": 4474.74,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "PP3lG",
+                              "x": 1199,
+                              "y": 4514.54,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "drobT",
+                              "x": 1199,
+                              "y": 4554.34,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "UgWvV",
+                              "x": 1199,
+                              "y": 4594.14,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
                             }
                           ]
                         }
@@ -14196,6 +14296,106 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700"
+                            },
+                            {
+                              "type": "path",
+                              "id": "jjiUU",
+                              "x": 329,
+                              "y": 7075.85,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "ZOrRK",
+                              "x": 329,
+                              "y": 7137.65,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "BqqYz",
+                              "x": 329,
+                              "y": 7199.45,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "ktZ3b",
+                              "x": 329,
+                              "y": 7261.24,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
+                            },
+                            {
+                              "type": "path",
+                              "id": "dAyHk",
+                              "x": 329,
+                              "y": 7323.04,
+                              "name": "glyph clipboard",
+                              "geometry": "M8 4h-2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-14a2 2 0 0 0-2-2h-2m-7-2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "width": 16,
+                              "height": 16,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "strokeLinejoin": "round",
+                              "strokeLinecap": "round"
                             }
                           ]
                         }

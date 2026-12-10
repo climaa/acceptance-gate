@@ -845,6 +845,12 @@
   font-size: var(--text-sm);
 }
 
+/* The copy button keeps its 32px hit area but overhangs the row's 8px padding,
+   so a target row stays as tall as its text and badge. */
+.census-target .ds-icon-btn {
+  margin-block: calc(var(--space-2) * -1);
+}
+
 .census-target__priority {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -1404,6 +1410,13 @@
 
   .census-target a {
     grid-column: 1 / -1;
+  }
+
+  /* The copy button keeps the row's right edge even when an empty action leaves
+     the badge in the first column. */
+  .census-target .ds-icon-btn {
+    grid-column: -2;
+    justify-self: end;
   }
 
   .census-target__action:empty,
