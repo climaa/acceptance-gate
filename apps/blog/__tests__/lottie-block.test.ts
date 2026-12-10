@@ -207,6 +207,22 @@ function comeNear(): void {
   act(() => current.report(true));
 }
 
+/**
+ * The common start of every instance case: the box mounted with these props,
+ * near the viewport with motion allowed, and the player handing over an
+ * instance whose machine answers as given. Returns that instance, not yet loaded.
+ */
+function handedOver(
+  props: Partial<LottieBlockProps> = {},
+  answers?: Parameters<typeof fakeInstance>[0],
+): ReturnType<typeof fakeInstance> {
+  mount(props);
+  comeNear();
+  const player = fakeInstance(answers);
+  handOver(player.dotLottie);
+  return player;
+}
+
 /** The player handing over its instance, or taking it back with `null`. */
 function handOver(dotLottie: DotLottie | null): void {
   const callback = mountedPlayer().dotLottieRefCallback;
@@ -321,11 +337,12 @@ describe('when the player mounts', () => {
     comeNear();
 
     // Assert
-    expect(playerElement()).not.toBeNull();
-    expect(dynamicCall.props?.src).toBe('/lottie/changelog-sync.lottie');
-    expect(dynamicCall.props?.autoplay).toBe(false);
-    expect(dynamicCall.props?.style).toEqual({ pointerEvents: 'none' });
-    expect(dynamicCall.props?.['aria-hidden']).toBe('true');
+    expect(mountedPlayer()).toMatchObject({
+      src: '/lottie/changelog-sync.lottie',
+      autoplay: false,
+      style: { pointerEvents: 'none' },
+      'aria-hidden': 'true',
+    });
   });
 
   it('latches near: the observer is let go and none is built again', () => {
@@ -401,10 +418,7 @@ describe('what the caller is handed', () => {
   it('hides the still and hands over the instance once a file with no machine loads', () => {
     // Arrange
     const onReady = vi.fn();
-    mount({ onReady });
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver({ onReady });
 
     // Act
     player.load();
@@ -433,10 +447,7 @@ describe('what the caller is handed', () => {
   it('loads and starts the named machine before handing the instance over', () => {
     // Arrange
     const onReady = vi.fn();
-    mount({ onReady, stateMachineId: 'sync' });
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver({ onReady, stateMachineId: 'sync' });
 
     // Act
     player.load();
@@ -451,10 +462,7 @@ describe('what the caller is handed', () => {
   it('keeps the still and hands nothing over when the machine fails to load', () => {
     // Arrange
     const onReady = vi.fn();
-    mount({ onReady, stateMachineId: 'sync' });
-    comeNear();
-    const player = fakeInstance({ loads: false });
-    handOver(player.dotLottie);
+    const player = handedOver({ onReady, stateMachineId: 'sync' }, { loads: false });
 
     // Act
     player.load();
@@ -468,10 +476,7 @@ describe('what the caller is handed', () => {
   it('keeps the still and hands nothing over when the machine fails to start', () => {
     // Arrange
     const onReady = vi.fn();
-    mount({ onReady, stateMachineId: 'sync' });
-    comeNear();
-    const player = fakeInstance({ starts: false });
-    handOver(player.dotLottie);
+    const player = handedOver({ onReady, stateMachineId: 'sync' }, { starts: false });
 
     // Act
     player.load();
@@ -485,10 +490,7 @@ describe('what the caller is handed', () => {
     // Arrange
     const first = vi.fn();
     const latest = vi.fn();
-    mount({ onReady: first });
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver({ onReady: first });
     mount({ onReady: latest });
 
     // Act
@@ -502,10 +504,7 @@ describe('what the caller is handed', () => {
   it('shows the still again and tells the caller when the instance goes away', () => {
     // Arrange
     const onTeardown = vi.fn();
-    mount({ onTeardown });
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver({ onTeardown });
     player.load();
 
     // Act
@@ -519,10 +518,7 @@ describe('what the caller is handed', () => {
 
   it('hides the still on load for a caller that passed no onReady', () => {
     // Arrange
-    mount();
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver();
 
     // Act
     player.load();
@@ -534,10 +530,7 @@ describe('what the caller is handed', () => {
 
   it('shows the still again on teardown for a caller that passed no onTeardown', () => {
     // Arrange
-    mount();
-    comeNear();
-    const player = fakeInstance();
-    handOver(player.dotLottie);
+    const player = handedOver();
     player.load();
 
     // Act
