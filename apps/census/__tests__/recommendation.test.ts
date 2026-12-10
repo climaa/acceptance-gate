@@ -1,6 +1,15 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
+import type { Measurement } from '@/lib/measurement.ts';
 import { readRecommendation } from '@/lib/recommendation.ts';
+
+/** The measurement this repository commits, as the census page reads it. */
+const committed = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, '..', 'measurement.json'), 'utf8'),
+) as Measurement;
 
 /** fallow's sentences, each read into the kind and the figures the row and the prompt use. */
 describe('readRecommendation', () => {
@@ -44,5 +53,26 @@ describe('readRecommendation', () => {
 
     // Assert
     expect(read).toEqual({ kind: 'none' });
+  });
+});
+
+/**
+ * Every sentence the committed measurement holds is one the reader knows. A fallow
+ * upgrade that rewords one fails here, at the re-measure, instead of quietly
+ * turning a row's prompt into the sentence verbatim.
+ */
+describe('the committed measurement', () => {
+  it('holds no refactor target whose recommendation the reader does not know', () => {
+    // Arrange
+    const sentences = committed.health.refactorTargets.flatMap((t) =>
+      t.recommendation === undefined ? [] : [t.recommendation],
+    );
+
+    // Act
+    const unknown = sentences.filter((s) => readRecommendation(s).kind === 'other');
+
+    // Assert
+    expect(sentences.length).toBeGreaterThan(0);
+    expect(unknown).toEqual([]);
   });
 });

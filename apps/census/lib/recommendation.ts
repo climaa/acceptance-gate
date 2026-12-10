@@ -9,7 +9,7 @@
  * the count of untested complex functions. A sentence this module does not know
  * is kept whole, as `other`.
  */
-export type Recommendation =
+type Recommendation =
   | { kind: 'none' }
   | { kind: 'unused-exports'; count: number }
   | { kind: 'coupling'; partner: string; commits: number; share: string }
