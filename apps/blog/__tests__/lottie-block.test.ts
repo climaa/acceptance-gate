@@ -42,7 +42,7 @@ const dynamicCall = vi.hoisted(() => ({
 }));
 
 vi.mock('next/dynamic', async () => {
-  const { createElement: h } = await import('react');
+  const { createElement: h, useEffect, useRef } = await import('react');
   return {
     default: (
       loader: () => Promise<unknown>,
@@ -52,6 +52,20 @@ vi.mock('next/dynamic', async () => {
       dynamicCall.options = options;
       return function FakePlayer(props: PlayerProps) {
         dynamicCall.props = props;
+        // The real player reads its callback through a ref and, when its canvas
+        // detaches, calls it with `null`. That call is the only thing that
+        // brings the still back when the player unmounts, so the stand-in
+        // makes it too.
+        const latest = useRef(props);
+        useEffect(() => {
+          latest.current = props;
+        });
+        useEffect(
+          () => () => {
+            latest.current.dotLottieRefCallback?.(null);
+          },
+          [],
+        );
         return h('canvas', { 'data-testid': 'player' });
       };
     },
@@ -92,6 +106,9 @@ class FakeIntersectionObserver {
   }
 
   report(...isIntersecting: boolean[]): void {
+    // A real observer never calls back once disconnected.
+    if (this.disconnected)
+      throw new Error('report on a disconnected IntersectionObserver');
     const entries = isIntersecting.map((value) => ({ isIntersecting: value }));
     this.callback(entries as IntersectionObserverEntry[], this as never);
   }
@@ -289,11 +306,10 @@ describe('the box', () => {
   });
 
   it('shows the still and reports nothing drawn before the player is asked for', () => {
-    // Arrange
-    const props = {};
+    // Arrange: the defaults; nothing has reported the box near yet.
 
     // Act
-    mount(props);
+    mount();
 
     // Assert
     expect(host.querySelector('[data-testid="still"]')).not.toBeNull();
@@ -305,11 +321,10 @@ describe('the box', () => {
 
 describe('when the player mounts', () => {
   it('watches the box with a 200px margin and stays the still until it is near', () => {
-    // Arrange
-    const props = {};
+    // Arrange: the defaults; nothing has reported the box near yet.
 
     // Act
-    mount(props);
+    mount();
 
     // Assert
     expect(FakeIntersectionObserver.current?.observed).toEqual([box()]);
@@ -321,12 +336,25 @@ describe('when the player mounts', () => {
     // Arrange
     mount();
 
-    // Act
     const current = observer();
+
+    // Act
     act(() => current.report(false, false));
 
     // Assert
     expect(playerElement()).toBeNull();
+  });
+
+  it('mounts the player when any one entry in a report intersects', () => {
+    // Arrange
+    mount();
+    const current = observer();
+
+    // Act
+    act(() => current.report(false, true));
+
+    // Assert
+    expect(playerElement()).not.toBeNull();
   });
 
   it('mounts the player inert and paused once the box is near and motion is allowed', () => {
@@ -343,19 +371,23 @@ describe('when the player mounts', () => {
       style: { pointerEvents: 'none' },
       'aria-hidden': 'true',
     });
+    // DotLottieReact applies `style` only when it is given no `className`: one
+    // added here would silently drop `pointerEvents: 'none'` and hand clicks
+    // back to the file's own interactions.
+    expect(mountedPlayer()).not.toHaveProperty('className');
   });
 
   it('latches near: the observer is let go and none is built again', () => {
     // Arrange
     mount();
-    const first = FakeIntersectionObserver.current;
+    const first = observer();
+    comeNear();
 
     // Act
-    comeNear();
     mount({ size: 96 });
 
     // Assert
-    expect(first?.disconnected).toBe(true);
+    expect(first.disconnected).toBe(true);
     expect(FakeIntersectionObserver.built).toBe(1);
     expect(playerElement()).not.toBeNull();
   });
@@ -385,6 +417,22 @@ describe('when the player mounts', () => {
 
     // Assert
     expect(playerElement()).toBeNull();
+  });
+
+  it('shows the still again when reduced motion is turned on after the animation drew', () => {
+    // Arrange
+    const onTeardown = vi.fn();
+    const player = handedOver({ onTeardown });
+    player.load();
+
+    // Act
+    act(() => motionQuery.flip(true));
+
+    // Assert
+    expect(playerElement()).toBeNull();
+    expect(stillWrapper().hidden).toBe(false);
+    expect(box().dataset.lottieDrawn).toBe('false');
+    expect(onTeardown).toHaveBeenCalledTimes(1);
   });
 
   it('mounts the player when the reader turns reduced motion off, without a reload', () => {
@@ -453,8 +501,15 @@ describe('what the caller is handed', () => {
     player.load();
 
     // Assert
+    // NaN for a spy never called, so every comparison below fails on it.
+    const calledAt = (spy: { mock: { invocationCallOrder: number[] } }) =>
+      spy.mock.invocationCallOrder[0] ?? Number.NaN;
+    const loadedAt = calledAt(player.instance.stateMachineLoad);
+    const startedAt = calledAt(player.instance.stateMachineStart);
+    const readyAt = calledAt(onReady);
     expect(player.instance.stateMachineLoad).toHaveBeenCalledWith('sync');
-    expect(player.instance.stateMachineStart).toHaveBeenCalled();
+    expect(loadedAt).toBeLessThan(startedAt);
+    expect(startedAt).toBeLessThan(readyAt);
     expect(onReady).toHaveBeenCalledWith(player.dotLottie);
     expect(stillWrapper().hidden).toBe(true);
   });
@@ -486,7 +541,7 @@ describe('what the caller is handed', () => {
     expect(box().dataset.lottieDrawn).toBe('false');
   });
 
-  it('reaches the latest callbacks, not the ones the instance arrived under', () => {
+  it('hands the instance to the latest onReady, not the one it arrived under', () => {
     // Arrange
     const first = vi.fn();
     const latest = vi.fn();
@@ -499,6 +554,21 @@ describe('what the caller is handed', () => {
     // Assert
     expect(first).not.toHaveBeenCalled();
     expect(latest).toHaveBeenCalledWith(player.dotLottie);
+  });
+
+  it('tells the latest onTeardown, not the one the instance arrived under', () => {
+    // Arrange
+    const first = vi.fn();
+    const latest = vi.fn();
+    handedOver({ onTeardown: first });
+    mount({ onTeardown: latest });
+
+    // Act
+    handOver(null);
+
+    // Assert
+    expect(first).not.toHaveBeenCalled();
+    expect(latest).toHaveBeenCalledTimes(1);
   });
 
   it('shows the still again and tells the caller when the instance goes away', () => {
