@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 /** The portfolio /about points at. One constant rather than a literal in each
  *  step, so the scenario that reads the link and the one that dials the address
  *  can never drift into checking two different sites. */
-export const PORTFOLIO_URL = 'https://carloslima.dev';
+const PORTFOLIO_URL = 'https://carloslima.dev';
 
 /**
  * The same site, as `/about` actually spells it.
