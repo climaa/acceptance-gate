@@ -10,7 +10,7 @@ import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
-import { coveragePrompt, gapPrompt } from './gap-prompt.ts';
+import { coveragePrompt, gapPrompt, maintainabilityPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -107,8 +107,9 @@ export interface FileRow {
   tone: IcicleTone;
   /** The `/sc:test` command the Coverage pill copies. */
   command: string;
-  /** `null` where fallow recorded none for the file. */
-  maintainability: FileFigure | null;
+  /** `null` where fallow recorded none for the file; else with the `/sc:analyze`
+      command its pill copies. */
+  maintainability: (FileFigure & { command: string }) | null;
   crap: FileFigure | null;
 }
 
@@ -415,6 +416,10 @@ const paintMaintainability: Paint = (file) =>
 const figure = (value: number | undefined, tone: (n: number) => IcicleTone) =>
   value === undefined ? null : { value: String(value), tone: tone(value) };
 
+/** A figure with the command its pill copies; no figure, no command. */
+const withCommand = (data: FileFigure | null, command: string) =>
+  data === null ? null : { ...data, command };
+
 function coverageLegend(floor: number | undefined): LegendItem[] {
   return [
     ...(floor === undefined
@@ -551,7 +556,10 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
       pct: `${f.lines.pct}%`,
       tone: coverageTone(f, code.floor),
       command: coveragePrompt(ws.path, f.path),
-      maintainability: figure(f.maintainability, maintainabilityTone),
+      maintainability: withCommand(
+        figure(f.maintainability, maintainabilityTone),
+        maintainabilityPrompt(ws.path, f.path),
+      ),
       crap: figure(f.crap, crapTone),
     })),
     more: folded === 0 ? null : `${folded} more ${plural(folded, 'file')}, each at 100%`,

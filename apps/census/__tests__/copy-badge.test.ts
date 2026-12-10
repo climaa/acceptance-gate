@@ -9,8 +9,8 @@ import { COPIED_MS } from '@/components/useCopyOutcome';
 const COMMAND = '/sc:test packages/logger/src/bugsink.ts --type unit --coverage';
 
 /**
- * A file's Coverage pill in the Files table: clicking it copies the file's
- * `/sc:test` command and says so through a visually hidden status for COPIED_MS.
+ * A file's Coverage or Maintainability pill in the Files table: clicking it copies
+ * the file's `/sc:test` or `/sc:analyze` command and says so through a visually hidden status for COPIED_MS.
  */
 describe('CopyBadge', () => {
   const { writeText, render, find } = clipboardHarness();
@@ -41,6 +41,24 @@ describe('CopyBadge', () => {
     expect(badge().textContent).toBe('96.6%');
     expect(find('svg')).toBeNull();
     expect(status().textContent).toBe('');
+  });
+
+  it('names an /sc:analyze command by its own name, after the value', () => {
+    // Arrange & Act
+    render(
+      createElement(CopyBadge, {
+        tone: 'success',
+        command:
+          '/sc:analyze packages/logger/src/bugsink.ts --focus quality --depth deep',
+        file: 'bugsink.ts',
+        value: '93.6',
+      }),
+    );
+
+    // Assert
+    expect(button().getAttribute('aria-label')).toBe(
+      '93.6, copy /sc:analyze command for bugsink.ts',
+    );
   });
 
   it("copies the file's command and announces it", async () => {

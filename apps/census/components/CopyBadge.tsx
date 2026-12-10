@@ -13,13 +13,14 @@ export interface CopyBadgeProps {
   command: string;
   /** The file the row names; it goes into the button's accessible name after the value. */
   file: string;
-  /** What the pill says: the file's coverage. It leads the accessible name, so a
+  /** What the pill says: the file's figure. It leads the accessible name, so a
       screen reader still reads the figure and speech input can say it. */
   value: string;
 }
 
 /**
- * A file's Coverage pill that copies its `/sc:test` command. At rest it draws
+ * A file's pill in the Files table that copies its SuperClaude command: Coverage's
+ * `/sc:test`, Maintainability's `/sc:analyze`. At rest it draws
  * exactly the Badge it replaces, so no screenshot moves; a copy adds the check
  * glyph for COPIED_MS and says so through a visually hidden status. Status,
  * never alert: a census page keeps one alert rule.
@@ -33,7 +34,7 @@ export function CopyBadge({ tone, command, file, value }: CopyBadgeProps) {
       <button
         type="button"
         className="census-copy-badge"
-        aria-label={`${value}, copy /sc:test command for ${file}`}
+        aria-label={`${value}, copy ${command.split(' ')[0]} command for ${file}`}
         title={command}
         onClick={copy}
       >
