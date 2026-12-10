@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CopyBadge } from '@/components/CopyBadge';
+import { clipboardHarness } from './clipboard-harness';
 import { COPIED_MS } from '@/components/useCopyOutcome';
 
 const COMMAND = '/sc:test packages/logger/src/bugsink.ts --type unit --coverage';
@@ -13,42 +13,20 @@ const COMMAND = '/sc:test packages/logger/src/bugsink.ts --type unit --coverage'
  * `/sc:test` command and says so through a visually hidden status for COPIED_MS.
  */
 describe('CopyBadge', () => {
-  let host: HTMLDivElement;
-  let root: Root;
-  const writeText = vi.fn<(text: string) => Promise<void>>();
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-    writeText.mockReset().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
-    host = document.createElement('div');
-    document.body.append(host);
-    root = createRoot(host);
-  });
-
-  afterEach(() => {
-    act(() => root.unmount());
-    host.remove();
-    vi.useRealTimers();
-  });
+  const { writeText, render, find } = clipboardHarness();
 
   const mount = () =>
-    act(() =>
-      root.render(
-        createElement(CopyBadge, {
-          tone: 'success',
-          command: COMMAND,
-          file: 'bugsink.ts',
-          value: '96.6%',
-        }),
-      ),
+    render(
+      createElement(CopyBadge, {
+        tone: 'success',
+        command: COMMAND,
+        file: 'bugsink.ts',
+        value: '96.6%',
+      }),
     );
-  const button = () => host.querySelector('button')!;
-  const badge = () => host.querySelector('.ds-badge')!;
-  const status = () => host.querySelector('[role="status"]')!;
+  const button = () => find('button')!;
+  const badge = () => find('.ds-badge')!;
+  const status = () => find('[role="status"]')!;
 
   it('draws the plain pill at rest, named by its value then its file, with an empty status', () => {
     // Arrange & Act
@@ -61,7 +39,7 @@ describe('CopyBadge', () => {
     expect(button().title).toBe(COMMAND);
     expect(badge().className).toBe('ds-badge ds-badge--success');
     expect(badge().textContent).toBe('96.6%');
-    expect(host.querySelector('svg')).toBeNull();
+    expect(find('svg')).toBeNull();
     expect(status().textContent).toBe('');
   });
 
@@ -77,7 +55,7 @@ describe('CopyBadge', () => {
     expect(status().textContent).toBe('Command copied');
     expect(status().className).toBe('ds-visually-hidden');
     expect(badge().className).toContain('census-copy-prompt--copied');
-    expect(host.querySelector('.census-copy-badge__check svg')).not.toBeNull();
+    expect(find('.census-copy-badge__check svg')).not.toBeNull();
   });
 
   it('goes back to the plain pill once COPIED_MS has passed', async () => {
@@ -91,7 +69,7 @@ describe('CopyBadge', () => {
     // Assert
     expect(status().textContent).toBe('');
     expect(badge().className).not.toContain('census-copy-prompt--copied');
-    expect(host.querySelector('svg')).toBeNull();
+    expect(find('svg')).toBeNull();
   });
 
   it('says the copy failed when the clipboard refuses and there is no fallback', async () => {

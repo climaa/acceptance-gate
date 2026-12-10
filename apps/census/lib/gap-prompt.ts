@@ -9,6 +9,9 @@
  * The two parts an agent may not finish alone say so in the prompt: a baseline
  * is accepted after a pixel review, and a `.feature` is a product requirement
  * the owner reviews before any step is written.
+ *
+ * One command is not a gap's: `coveragePrompt`, which a file's Coverage pill in
+ * the Files table copies for any file, covered or not.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { GapKind } from './measurement.ts';
