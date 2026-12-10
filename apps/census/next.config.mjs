@@ -1,3 +1,12 @@
+// The words the redirects accept are the measurement's own (`lib/measurement.ts`),
+// the lists the pages and the frame (`lib/home.ts`) are built from, so a
+// dimension or a category added there is redirected here without a second edit.
+// Node loads the `.ts` module through type stripping, as the measure step does.
+import { CATEGORIES, DIMENSIONS } from './lib/measurement.ts';
+
+const DIMENSION = DIMENSIONS.join('|');
+const CATEGORY = CATEGORIES.join('|');
+
 /** `/?dimension=<d>` → `/dimension/<d>`; any other value is not a dimension and stays home. */
 export const DIMENSION_QUERY_REDIRECT = {
   source: '/',
@@ -5,7 +14,7 @@ export const DIMENSION_QUERY_REDIRECT = {
     {
       type: 'query',
       key: 'dimension',
-      value: '(?<dimension>code|visual|acceptance|health)',
+      value: `(?<dimension>${DIMENSION})`,
     },
   ],
   destination: '/dimension/:dimension',
@@ -13,7 +22,7 @@ export const DIMENSION_QUERY_REDIRECT = {
 };
 
 const CATEGORY_QUERY = [
-  { type: 'query', key: 'category', value: '(?<category>packages|apps|scripts)' },
+  { type: 'query', key: 'category', value: `(?<category>${CATEGORY})` },
 ];
 
 /**
@@ -29,7 +38,7 @@ export const CATEGORY_QUERY_REDIRECTS = [
     permanent: false,
   },
   {
-    source: '/dimension/:dimension(code|visual|acceptance|health)',
+    source: `/dimension/:dimension(${DIMENSION})`,
     has: CATEGORY_QUERY,
     destination: '/dimension/:dimension/category/:category',
     permanent: false,
