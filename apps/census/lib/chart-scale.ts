@@ -41,6 +41,13 @@ const TURNS = [0, 90, 180, 270] as const;
 const SERIES = ['--color-chart', '--color-chart-2', '--color-chart-3', '--color-chart-4'];
 const TINTS = SERIES.map((name) => `${name}-tint`);
 
+/** Three channels as an Rgb, without a double cast. */
+const rgb = (channels: readonly number[]): Rgb => [
+  channels[0]!,
+  channels[1]!,
+  channels[2]!,
+];
+
 const DARK = /\[data-theme=(['"]?)dark\1\]/;
 
 /**
@@ -56,16 +63,18 @@ export function customProperties(css: string): Record<Theme, Map<string, string>
   for (const token of source.matchAll(/([^{};]*)\{|\}|(--[\w-]+)\s*:\s*([^;{}]+);/g)) {
     if (token[0] === '}') stack.pop();
     else if (token[0].endsWith('{')) stack.push(token[1]!.trim());
-    else themeOf(stack)?.call(null, out).set(token[2]!, token[3]!.trim());
+    else {
+      const theme = themeOf(stack);
+      if (theme !== null) out[theme].set(token[2]!, token[3]!.trim());
+    }
   }
   return out;
 }
 
-function themeOf(
-  stack: string[],
-): ((out: Record<Theme, Map<string, string>>) => Map<string, string>) | null {
-  if (stack.some((selector) => DARK.test(selector))) return (out) => out.dark;
-  if (stack.at(-1) === ':root') return (out) => out.light;
+/** The theme a declaration under `stack`'s selectors belongs to, or `null` for neither. */
+function themeOf(stack: readonly string[]): Theme | null {
+  if (stack.some((selector) => DARK.test(selector))) return 'dark';
+  if (stack.at(-1) === ':root') return 'light';
   return null;
 }
 
@@ -88,11 +97,11 @@ export function parseHex(value: string | null): Rgb | null {
   if (!match) return null;
   const hex =
     match[1]!.length === 3 ? [...match[1]!].map((c) => c + c).join('') : match[1]!;
-  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as unknown as Rgb;
+  return rgb([0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
 }
 
-export function toHex(rgb: Rgb): string {
-  return `#${rgb
+export function toHex(srgb: Rgb): string {
+  return `#${srgb
     .map((c) =>
       Math.round(c * 255)
         .toString(16)
@@ -105,8 +114,8 @@ const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) 
 const gamma = (c: number) =>
   c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
 
-export function toOklch(rgb: Rgb): Oklch {
-  const [r, g, b] = rgb.map(linear) as unknown as Rgb;
+export function toOklch(srgb: Rgb): Oklch {
+  const [r, g, b] = rgb(srgb.map(linear));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -134,7 +143,7 @@ function linearRgb([lightness, chroma, hue]: Oklch): Rgb {
   ];
 }
 
-const inGamut = (rgb: Rgb) => rgb.every((c) => c >= -1e-4 && c <= 1 + 1e-4);
+const inGamut = (channels: Rgb) => channels.every((c) => c >= -1e-4 && c <= 1 + 1e-4);
 const clamp = (c: number) => Math.min(1, Math.max(0, c));
 
 /** sRGB for an OKLCH colour, its chroma lowered only as far as the gamut needs. */
@@ -148,11 +157,11 @@ export function fromOklch([lightness, chroma, hue]: Oklch): Rgb {
       else high = mid;
     }
   } else low = chroma;
-  return linearRgb([lightness, low, hue]).map((c) => gamma(clamp(c))) as unknown as Rgb;
+  return rgb(linearRgb([lightness, low, hue]).map((c) => gamma(clamp(c))));
 }
 
-const luminance = (rgb: Rgb) => {
-  const [r, g, b] = rgb.map(linear) as unknown as Rgb;
+const luminance = (srgb: Rgb) => {
+  const [r, g, b] = rgb(srgb.map(linear));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
@@ -164,20 +173,25 @@ export function contrast(a: Rgb, b: Rgb): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** `colour`, its lightness moved away from `bg` until the two clear 3:1. */
+/**
+ * `colour`, its lightness moved away from `bg` until the two clear 3:1. It always
+ * clears before lightness runs out: past luminance 0.18 the walk heads for black,
+ * which stands at least 0.23 / 0.05 = 4.6:1 from such a background, and under it
+ * for white, at least 1.05 / 0.23 = 4.6:1.
+ */
 function clearOf(colour: Oklch, bg: Rgb): Rgb {
   const away = luminance(bg) > 0.18 ? -0.01 : 0.01;
   let [lightness] = colour;
-  let rgb = fromOklch(colour);
-  while (contrast(rgb, bg) < MIN_CONTRAST && lightness > 0 && lightness < 1) {
+  let moved = fromOklch(colour);
+  while (contrast(moved, bg) < MIN_CONTRAST && lightness > 0 && lightness < 1) {
     lightness = Math.min(1, Math.max(0, lightness + away));
-    rgb = fromOklch([lightness, colour[1], colour[2]]);
+    moved = fromOklch([lightness, colour[1], colour[2]]);
   }
-  return rgb;
+  return moved;
 }
 
 const mix = (front: Rgb, back: Rgb, share: number) =>
-  front.map((c, i) => c * share + back[i]! * (1 - share)) as unknown as Rgb;
+  rgb(front.map((c, i) => c * share + back[i]! * (1 - share)));
 
 /** The four series and their tints for one theme's accent and background. */
 export function deriveScale(
@@ -191,7 +205,7 @@ export function deriveScale(
   );
   return {
     series: series.map(toHex),
-    tints: series.map((rgb) => toHex(mix(rgb, bg, TINT_SHARE[theme]))),
+    tints: series.map((colour) => toHex(mix(colour, bg, TINT_SHARE[theme]))),
   };
 }
 

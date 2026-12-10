@@ -188,6 +188,22 @@ describe('deriveScale', () => {
     for (const hex of scale.series)
       expect(contrast(parseHex(hex)!, bg)).toBeGreaterThanOrEqual(3);
   });
+
+  it.each(['#757575', '#767676'])(
+    'clears 3:1 on %s, a background either side of luminance 0.18, where the walk turns',
+    (hex) => {
+      // Arrange
+      const bg = parseHex(hex)!;
+      const accent = parseHex(hex)!;
+
+      // Act
+      const scale = deriveScale(accent, bg, 'light');
+
+      // Assert
+      for (const series of scale.series)
+        expect(contrast(parseHex(series)!, bg)).toBeGreaterThanOrEqual(3);
+    },
+  );
 });
 
 describe('chartScaleCss', () => {
