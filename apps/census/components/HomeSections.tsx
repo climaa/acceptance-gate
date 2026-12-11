@@ -237,14 +237,20 @@ interface Headline {
   source: string;
 }
 
+/** What the score block shows: fallow's score and grade, else the functions over the ceiling. */
+function headlineOf(data: Headline) {
+  if (data.score !== undefined && data.grade !== undefined)
+    return { label: 'Score', value: data.score, unit: data.grade };
+  return { label: 'Over the ceiling', value: data.overCeiling ?? 0, unit: 'over 20' };
+}
+
 function Score({ data }: { data: Headline }) {
-  const scored = data.score !== undefined && data.grade !== undefined;
+  const { label, value, unit } = headlineOf(data);
   return (
     <div className="census-score">
-      <p className="census-subtitle-caps">{scored ? 'Score' : 'Over the ceiling'}</p>
+      <p className="census-subtitle-caps">{label}</p>
       <p className="census-score__value">
-        {scored ? data.score : (data.overCeiling ?? 0)}{' '}
-        <span className="census-score__grade">{scored ? data.grade : 'over 20'}</span>
+        {value} <span className="census-score__grade">{unit}</span>
       </p>
       <p className="census-caption">{data.source}</p>
     </div>

@@ -30,9 +30,10 @@
 // `census.config.json` (lib/config.ts, `configFromDiscovery`). The level decides
 // which stages run (lib/stages.ts). Level 1 runs nothing of the repository: no
 // install, no suite, no Storybook build, only git and the pinned tools reading
-// its files, fallow through npx and the Python ones through uvx. Code and Visual are unmeasured, the routes' loading,
-// error and not-found states are still read from file names, Acceptance counts
-// the discovered suite, and the discovery is written beside the measurement.
+// its files, fallow through npx and the Python ones through uvx. Code and Visual
+// are unmeasured, the routes' loading, error and not-found states are still read
+// from file names, Acceptance counts the discovered suite, and the discovery is
+// written beside the measurement.
 // fallow reads only JavaScript and TypeScript, and runs only when a workspace is
 // either; a Python workspace's Health is read by radon, complexipy and vulture,
 // pinned through uvx (lib/collect/python-health.ts), each run once from the

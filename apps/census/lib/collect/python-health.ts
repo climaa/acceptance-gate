@@ -280,17 +280,6 @@ export function pythonWorkspaceHealth(
   };
 }
 
-/** Workspace-relative maintainability per file, for `codeValue`; no CRAP, nothing untested. */
-export function pythonFileFacts(reports: PythonReports, workspacePath: string) {
-  const prefix = workspacePath === '.' ? '' : `${workspacePath}/`;
-  const scores = new Map(
-    [...reports.maintainability]
-      .filter(([path]) => path.startsWith(prefix))
-      .map(([path, maintainability]) => [path.slice(prefix.length), { maintainability }]),
-  );
-  return { scores, untested: new Set<string>() };
-}
-
 /** The dead code the Python reports hold, against every file and top-level definition read. */
 function pythonDead(reports: PythonReports) {
   return {

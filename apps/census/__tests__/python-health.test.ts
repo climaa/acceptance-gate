@@ -7,7 +7,6 @@ import {
   moduleAssignments,
   NO_PYTHON,
   PYTHON_EXCLUDED,
-  pythonFileFacts,
   pythonFiles,
   pythonHealthReports,
   pythonRepositoryHealth,
@@ -220,19 +219,6 @@ describe('pythonWorkspaceHealth', () => {
       state: 'not-applicable',
       reason: 'No Python source to read',
     });
-  });
-});
-
-describe('pythonFileFacts', () => {
-  it('gives each file its maintainability, workspace-relative, and no CRAP', () => {
-    const facts = pythonFileFacts(reports(), 'backend');
-
-    expect([...facts.scores]).toEqual([
-      ['app/dead.py', { maintainability: 100 }],
-      ['app/main.py', { maintainability: 52 }],
-      ['app/routes.py', { maintainability: 57.8 }],
-    ]);
-    expect(facts.untested.size).toBe(0);
   });
 });
 

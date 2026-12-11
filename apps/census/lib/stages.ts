@@ -5,9 +5,10 @@
  * plan turns off is skipped, never failed.
  *
  * Level 1 is static: nothing of the repository runs, so every stage is off and
- * fallow, or for Python radon, complexipy and vulture, read its files alone. Levels 2 to 4 run the repository's own code, so
- * a repository census does not own is measured at them only inside a container
- * that is not built yet; the plan refuses. This repository, measured outside
+ * fallow, or for Python radon, complexipy and vulture, read its files alone.
+ * Levels 2 to 4 run the repository's own code, so a repository census does not
+ * own is measured at them only inside a container that is not built yet; the
+ * plan refuses. This repository, measured outside
  * audit mode, is level 4 with every stage on, as every run was before levels.
  */
 
