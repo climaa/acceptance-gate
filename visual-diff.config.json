@@ -36,6 +36,7 @@
     { "stem": "05-pages", "label": "pages" },
     { "stem": "x-visual-diff-pages", "label": "console" },
     { "stem": "x-census-pages", "label": "census pages" },
+    { "stem": "x-manual-pages", "label": "manual pages" },
     { "stem": "06-flows-decisions", "label": "flows" }
   ]
 }
