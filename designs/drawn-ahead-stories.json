@@ -11,6 +11,9 @@
     "molecules-stillfigure--default",
     "molecules-stillfigure--current-callout",
     "molecules-tourcard--default",
-    "molecules-transcript--default"
+    "molecules-transcript--default",
+    "organisms-player--default",
+    "organisms-tourstep--default",
+    "organisms-tourstep--checked-collapsed"
   ]
 }

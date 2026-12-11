@@ -14437,6 +14437,3312 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "P2jkIL",
+              "name": "organisms-player--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "XmuOX",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "organisms-player--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "b74eu",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WNPc2",
+                      "name": "organisms__desktop__light__organisms-player--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 994,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kGs2v",
+                          "name": "Player",
+                          "clip": true,
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LY08z",
+                              "name": "Player bar",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "padding": [
+                                12,
+                                16
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "MD3Ak",
+                                  "name": "Position",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "te2py",
+                                      "name": "Step position",
+                                      "fill": "$text-muted",
+                                      "content": "STEP 3 OF 5",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "letterSpacing": 0.6
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "X93Rw",
+                                      "name": "Step title",
+                                      "fill": "$text",
+                                      "content": "Read the verdict",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 16,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Oh461",
+                                  "name": "Button · Exit playback",
+                                  "fill": "$bg",
+                                  "cornerRadius": 8,
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    6,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "lVNnE",
+                                      "name": "Icon · x",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "x",
+                                      "library": "lucide",
+                                      "fill": "$text"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "V7pZK",
+                                      "name": "Label",
+                                      "fill": "$text",
+                                      "content": "Exit playback",
+                                      "lineHeight": 1.2,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "o9ui1q",
+                              "name": "Stage",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                16,
+                                16,
+                                16
+                              ],
+                              "justifyContent": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "MErHs",
+                                  "name": "Still · report",
+                                  "clip": true,
+                                  "width": 1216,
+                                  "height": 779,
+                                  "cornerRadius": 8,
+                                  "stroke": "$border",
+                                  "strokeWidth": 1,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "z5vAR",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Still image · light",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "assets/manual-report-light.jpg",
+                                        "mode": "stretch"
+                                      },
+                                      "width": 1216,
+                                      "height": 779
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "xDgbn",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Still image · dark",
+                                      "enabled": false,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "assets/manual-report-dark.jpg",
+                                        "mode": "stretch"
+                                      },
+                                      "width": 1216,
+                                      "height": 779
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rkElv",
+                                      "x": 4,
+                                      "y": 175,
+                                      "name": "Callout 1",
+                                      "width": 28,
+                                      "height": 28,
+                                      "fill": "$accent",
+                                      "cornerRadius": 14,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "jJD12",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "1",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 6,
+                                      "id": "Rrmhs",
+                                      "x": 16,
+                                      "y": 552,
+                                      "name": "Target outline 2",
+                                      "width": 92,
+                                      "height": 36,
+                                      "stroke": "$accent",
+                                      "strokeWidth": 2
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "KKeyd",
+                                      "x": 4,
+                                      "y": 536,
+                                      "name": "Callout 2 · current",
+                                      "width": 28,
+                                      "height": 28,
+                                      "fill": "$accent",
+                                      "cornerRadius": 14,
+                                      "stroke": "$focus-ring",
+                                      "strokeWidth": 3,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "eF6UM",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "HhlXI",
+                              "name": "Caption",
+                              "width": "fill_container",
+                              "fill": "$bg",
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "b2Blmn",
+                                  "name": "Caption line",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "jrJhp",
+                                      "name": "Callout 2 · current",
+                                      "width": 28,
+                                      "height": 28,
+                                      "fill": "$accent",
+                                      "cornerRadius": 14,
+                                      "stroke": "$focus-ring",
+                                      "strokeWidth": 3,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "eJeIT",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Yw25q",
+                                      "name": "Caption text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Six things moved in this run",
+                                      "lineHeight": 1.3,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 20,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "vKLod",
+                                  "name": "Caption lede",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "A finished comparison opens on its counts — one per bucket.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ApODn",
+                              "name": "Controls",
+                              "width": "fill_container",
+                              "fill": "$bg",
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                12,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "x3tW3A",
+                                  "name": "Transport",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "uZlZV",
+                                      "name": "Control · Previous step",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$bg",
+                                      "cornerRadius": 8,
+                                      "stroke": "$border-strong",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "M1jPpi",
+                                          "name": "Icon · skip-back",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "skip-back",
+                                          "library": "lucide",
+                                          "fill": "$text"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "QHLBx",
+                                      "name": "Control · Pause",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$accent-subtle",
+                                      "cornerRadius": 8,
+                                      "stroke": "$accent",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "n5QAPQ",
+                                          "name": "Icon · pause",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "pause",
+                                          "library": "lucide",
+                                          "fill": "$accent"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "clEu3",
+                                      "name": "Control · Next step",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$bg",
+                                      "cornerRadius": 8,
+                                      "stroke": "$border-strong",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "wmVmD",
+                                          "name": "Icon · skip-forward",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "skip-forward",
+                                          "library": "lucide",
+                                          "fill": "$text"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "p8XUVH",
+                                  "name": "Scrubber",
+                                  "width": "fill_container",
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "B0g7E5",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$accent",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "okCqL",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$accent",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Swz14",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "rectangle",
+                                          "id": "a8hRB",
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Elapsed",
+                                          "fill": "$accent",
+                                          "width": 60,
+                                          "height": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Kl7T8",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "P1yOvj",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rytNm",
+                                  "name": "Options",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "f9RSgr",
+                                      "name": "Time",
+                                      "fill": "$text-muted",
+                                      "content": "0:41 / 1:32",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "aUzdP",
+                                      "name": "Button · 1×",
+                                      "fill": "$bg",
+                                      "cornerRadius": 8,
+                                      "stroke": "$border-strong",
+                                      "strokeWidth": 1,
+                                      "gap": 8,
+                                      "padding": [
+                                        8,
+                                        10
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "lIQJU",
+                                          "name": "Label",
+                                          "fill": "$text",
+                                          "content": "1×",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 15,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "WlO8O",
+                                      "name": "Control · Captions",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$accent-subtle",
+                                      "cornerRadius": 8,
+                                      "stroke": "$accent",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "m6cd4t",
+                                          "name": "Icon · captions",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "captions",
+                                          "library": "lucide",
+                                          "fill": "$accent"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "WX57F",
+                                      "name": "Control · Sound",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$bg",
+                                      "cornerRadius": 8,
+                                      "stroke": "$border-strong",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "r3iAij",
+                                          "name": "Icon · volume-x",
+                                          "width": 18,
+                                          "height": 18,
+                                          "icon": "volume-x",
+                                          "library": "lucide",
+                                          "fill": "$text"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "wnl3o",
+                      "type": "ref",
+                      "ref": "WNPc2",
+                      "name": "organisms__desktop__dark__organisms-player--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "z5vAR": {
+                          "enabled": false
+                        },
+                        "xDgbn": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MnZNN",
+                      "name": "organisms__mobile__light__organisms-player--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 358,
+                      "height": 492,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Yy0iF",
+                          "name": "Player",
+                          "clip": true,
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "k0v4Hw",
+                              "name": "Player bar",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "padding": [
+                                12,
+                                16
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ElMGl",
+                                  "name": "Position",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Su8Dq",
+                                      "name": "Step position",
+                                      "fill": "$text-muted",
+                                      "content": "STEP 3 OF 5",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "letterSpacing": 0.6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rHjtC",
+                                  "name": "Button · Exit",
+                                  "fill": "$bg",
+                                  "cornerRadius": 8,
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    6,
+                                    10
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "LFBbf",
+                                      "name": "Icon · x",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "x",
+                                      "library": "lucide",
+                                      "fill": "$text"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "McoIL",
+                                      "name": "Label",
+                                      "fill": "$text",
+                                      "content": "Exit",
+                                      "lineHeight": 1.2,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "eOddO",
+                              "name": "Step title row",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                16,
+                                8,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "H3vDBi",
+                                  "name": "Step title",
+                                  "fill": "$text",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Read the verdict",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yYTg9",
+                              "name": "Stage",
+                              "width": "fill_container",
+                              "padding": [
+                                0,
+                                8,
+                                8,
+                                8
+                              ],
+                              "justifyContent": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "nkSd5",
+                                  "name": "Still · report",
+                                  "context": "At a phone's width the still is cropped around its callouts, from the boxes the docs lane measures: the same file, no second image.",
+                                  "clip": true,
+                                  "width": 342,
+                                  "height": 218,
+                                  "cornerRadius": 8,
+                                  "stroke": "$border",
+                                  "strokeWidth": 1,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "LCK5g",
+                                      "x": 0,
+                                      "y": -330,
+                                      "name": "Still image · light",
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "assets/manual-report-light.jpg",
+                                        "mode": "stretch"
+                                      },
+                                      "width": 1024,
+                                      "height": 656
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "WUNIz",
+                                      "x": 0,
+                                      "y": -330,
+                                      "name": "Still image · dark",
+                                      "enabled": false,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "assets/manual-report-dark.jpg",
+                                        "mode": "stretch"
+                                      },
+                                      "width": 1024,
+                                      "height": 656
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 6,
+                                      "id": "g9cZNH",
+                                      "x": 14,
+                                      "y": 135,
+                                      "name": "Target outline 2",
+                                      "width": 77,
+                                      "height": 31,
+                                      "stroke": "$accent",
+                                      "strokeWidth": 2
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "v5YN5w",
+                                      "x": 4,
+                                      "y": 124,
+                                      "name": "Callout 2 · current",
+                                      "width": 20,
+                                      "height": 20,
+                                      "fill": "$accent",
+                                      "cornerRadius": 10,
+                                      "stroke": "$focus-ring",
+                                      "strokeWidth": 3,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cCAWK",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 11,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "kqmhv",
+                              "name": "Caption",
+                              "width": "fill_container",
+                              "fill": "$bg",
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": [
+                                14,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tX7FB",
+                                  "name": "Caption line",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "IPhmm",
+                                      "name": "Callout 2 · current",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$focus-ring",
+                                      "strokeWidth": 3,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DOAo1",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uwG7o",
+                                      "name": "Caption text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Six things moved in this run",
+                                      "lineHeight": 1.3,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 17,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "pPtQD",
+                                  "name": "Caption lede",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "A finished comparison opens on its counts — one per bucket.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "MkRLT",
+                              "name": "Controls",
+                              "width": "fill_container",
+                              "fill": "$bg",
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                12,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "x0JwIh",
+                                  "name": "Scrubber",
+                                  "width": "fill_container",
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ZZZj3",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$accent",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "j0iOIC",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$accent",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "JXoqq",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "rectangle",
+                                          "id": "HHAG7",
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Elapsed",
+                                          "fill": "$accent",
+                                          "width": 60,
+                                          "height": 6
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "P7ioh",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "fgUXo",
+                                      "name": "Scrubber step",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 6,
+                                      "fill": "$bg-muted",
+                                      "cornerRadius": 3,
+                                      "layout": "none"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SD6j5",
+                                  "name": "Controls row",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "YebVy",
+                                      "name": "Transport",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "MBRbz",
+                                          "name": "Control · Previous step",
+                                          "width": 36,
+                                          "height": 36,
+                                          "fill": "$bg",
+                                          "cornerRadius": 8,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "m2Yr63",
+                                              "name": "Icon · skip-back",
+                                              "width": 18,
+                                              "height": 18,
+                                              "icon": "skip-back",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Ryn3f",
+                                          "name": "Control · Pause",
+                                          "width": 36,
+                                          "height": 36,
+                                          "fill": "$accent-subtle",
+                                          "cornerRadius": 8,
+                                          "stroke": "$accent",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "i45amu",
+                                              "name": "Icon · pause",
+                                              "width": 18,
+                                              "height": 18,
+                                              "icon": "pause",
+                                              "library": "lucide",
+                                              "fill": "$accent"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "V1GnCd",
+                                          "name": "Control · Next step",
+                                          "width": 36,
+                                          "height": 36,
+                                          "fill": "$bg",
+                                          "cornerRadius": 8,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "Ndhte",
+                                              "name": "Icon · skip-forward",
+                                              "width": 18,
+                                              "height": 18,
+                                              "icon": "skip-forward",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ag4eW",
+                                      "name": "Options",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "P4YXW9",
+                                          "name": "Button · 1×",
+                                          "fill": "$bg",
+                                          "cornerRadius": 8,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "gap": 8,
+                                          "padding": [
+                                            8,
+                                            10
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "WeTyS",
+                                              "name": "Label",
+                                              "fill": "$text",
+                                              "content": "1×",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 15,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "hUHmH",
+                                          "name": "Control · Captions",
+                                          "width": 36,
+                                          "height": 36,
+                                          "fill": "$accent-subtle",
+                                          "cornerRadius": 8,
+                                          "stroke": "$accent",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "ZLWvW",
+                                              "name": "Icon · captions",
+                                              "width": 18,
+                                              "height": 18,
+                                              "icon": "captions",
+                                              "library": "lucide",
+                                              "fill": "$accent"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "MC7NF",
+                                          "name": "Control · Sound",
+                                          "width": 36,
+                                          "height": 36,
+                                          "fill": "$bg",
+                                          "cornerRadius": 8,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "woERW",
+                                              "name": "Icon · volume-x",
+                                              "width": 18,
+                                              "height": 18,
+                                              "icon": "volume-x",
+                                              "library": "lucide",
+                                              "fill": "$text"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "sdEsb",
+                      "type": "ref",
+                      "ref": "MnZNN",
+                      "name": "organisms__mobile__dark__organisms-player--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "LCK5g": {
+                          "enabled": false
+                        },
+                        "WUNIz": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "J8MVt",
+              "name": "organisms-tourstep--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cbJOM",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "organisms-tourstep--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "X03tF9",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Yh1hu",
+                      "name": "organisms__desktop__light__organisms-tourstep--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 1225,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "i3BHBT",
+                          "name": "Tour step 1",
+                          "width": "fill_container",
+                          "cornerRadius": 12,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "KsTR2",
+                              "name": "Step title row",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ERpw1",
+                                  "name": "Step number",
+                                  "fill": "$text-muted",
+                                  "content": "1.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UwK0G",
+                                  "name": "Step title",
+                                  "fill": "$text",
+                                  "content": "Open the console",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "GAGK6",
+                              "name": "Lede",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "It opens on what has been photographed so far: a row per screenshot set, carrying the commit and branch behind it and how many stories it holds. This instance is deployed, so every set is a committed sample and nothing you do can change one.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JwVX1",
+                              "name": "Still · console",
+                              "clip": true,
+                              "width": 1208,
+                              "height": 774,
+                              "cornerRadius": 8,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "KC3Ln",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Still image · light",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-light.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1208,
+                                  "height": 774
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "cyAaj",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Still image · dark",
+                                  "enabled": false,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-dark.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1208,
+                                  "height": 774
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "qo2NS",
+                                  "x": 19,
+                                  "y": 209,
+                                  "name": "Callout 1",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Ow1HP",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "1",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "U3gKAd",
+                                  "x": 108,
+                                  "y": 169,
+                                  "name": "Callout 2",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "mc10C",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "2",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h2WSp",
+                                  "x": 329,
+                                  "y": 169,
+                                  "name": "Callout 3",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "H3ntF",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "3",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cZtzp",
+                              "name": "Callout list",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "A5oXP",
+                                  "name": "Callout item 1",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Dq3BX",
+                                      "name": "Callout 1",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "epD42",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "1",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JdnRR",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "One row per screenshot set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "tJKdz",
+                                  "name": "Callout item 2",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pOJUa",
+                                      "name": "Callout 2",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Evjyi",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "PHINW",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "The commit and branch behind each set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "H9B1w",
+                                  "name": "Callout item 3",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Cu914",
+                                      "name": "Callout 3",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "V1UzqE",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "3",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "wL8Gz",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "How many stories it holds",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Y6cvfx",
+                              "name": "Checked at merge",
+                              "width": "fill_container",
+                              "stroke": "$border-strong",
+                              "strokeWidth": {
+                                "left": 2
+                              },
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "M0Lnzw",
+                                  "name": "Checked label",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "CHECKED AT MERGE BY “THE CONSOLE LISTS THE SCREENSHOT SETS”",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.6
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vieLc",
+                                  "name": "Step 1",
+                                  "width": "fill_container",
+                                  "stroke": "$accent",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "O9ALEC",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "1. When",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "iZcEY",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "I visit the console",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zn533",
+                                  "name": "Step 2",
+                                  "width": "fill_container",
+                                  "stroke": "$success-fg",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "T401vf",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "2. Then",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "efUSV",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "I see each screenshot set with its branch, story count and size",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "k1hzh",
+                                  "name": "Step 3",
+                                  "width": "fill_container",
+                                  "stroke": "$success-fg",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "iiukZ",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "3. And",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "i635SO",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "a set captured from a dirty tree is marked as dirty",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "qXN4Y",
+                              "name": "Live link",
+                              "fill": "$accent",
+                              "content": "See the sets",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "q958k",
+                      "type": "ref",
+                      "ref": "Yh1hu",
+                      "name": "organisms__desktop__dark__organisms-tourstep--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "KC3Ln": {
+                          "enabled": false
+                        },
+                        "cyAaj": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q0qM3",
+                      "name": "organisms__mobile__light__organisms-tourstep--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 358,
+                      "height": 808,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pg61e",
+                          "name": "Tour step 1",
+                          "width": "fill_container",
+                          "cornerRadius": 12,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vseis",
+                              "name": "Step title row",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Gcevg",
+                                  "name": "Step number",
+                                  "fill": "$text-muted",
+                                  "content": "1.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nOmaT",
+                                  "name": "Step title",
+                                  "fill": "$text",
+                                  "content": "Open the console",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "UXkK0",
+                              "name": "Lede",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "It opens on what has been photographed so far: a row per screenshot set, carrying the commit and branch behind it and how many stories it holds. This instance is deployed, so every set is a committed sample and nothing you do can change one.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WOMLU",
+                              "name": "Still · console",
+                              "context": "At a phone's width the still is cropped around its callouts, from the boxes the docs lane measures: the same file, no second image.",
+                              "clip": true,
+                              "width": 326,
+                              "height": 208,
+                              "cornerRadius": 8,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "lwaKN",
+                                  "x": 0,
+                                  "y": -96,
+                                  "name": "Still image · light",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-light.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1024,
+                                  "height": 656
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "Atylb",
+                                  "x": 0,
+                                  "y": -96,
+                                  "name": "Still image · dark",
+                                  "enabled": false,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-dark.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1024,
+                                  "height": 656
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OUjSt",
+                                  "x": 16,
+                                  "y": 82,
+                                  "name": "Callout 1",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "u1LAWa",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "1",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "m4u9Um",
+                                  "x": 92,
+                                  "y": 48,
+                                  "name": "Callout 2",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lubXJ",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "2",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zUwdv",
+                                  "x": 279,
+                                  "y": 48,
+                                  "name": "Callout 3",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "hFgH7",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "3",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Cp8GM",
+                              "name": "Callout list",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tSTe3",
+                                  "name": "Callout item 1",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Ar7mc",
+                                      "name": "Callout 1",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "o74UM",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "1",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IHUbh",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "One row per screenshot set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SfP01",
+                                  "name": "Callout item 2",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "hkJ8c",
+                                      "name": "Callout 2",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Wa8Wr",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "b09Jl0",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "The commit and branch behind each set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cPy4u",
+                                  "name": "Callout item 3",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "n7RiH",
+                                      "name": "Callout 3",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "liCdA",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "3",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ipWTe",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "How many stories it holds",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WZnCU",
+                              "name": "Checked at merge",
+                              "width": "fill_container",
+                              "stroke": "$border-strong",
+                              "strokeWidth": {
+                                "left": 2
+                              },
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ENa1d",
+                                  "name": "Checked label",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "CHECKED AT MERGE BY “THE CONSOLE LISTS THE SCREENSHOT SETS”",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.6
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hBxvu",
+                                  "name": "Step 1",
+                                  "width": "fill_container",
+                                  "stroke": "$accent",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "gum61",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "1. When",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "biELF",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "I visit the console",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "V6JDK5",
+                                  "name": "Step 2",
+                                  "width": "fill_container",
+                                  "stroke": "$success-fg",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "g8jny",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "2. Then",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "mw0lK",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "I see each screenshot set with its branch, story count and size",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yZ2TC",
+                                  "name": "Step 3",
+                                  "width": "fill_container",
+                                  "stroke": "$success-fg",
+                                  "strokeWidth": {
+                                    "left": 2
+                                  },
+                                  "gap": 6,
+                                  "padding": [
+                                    6,
+                                    0,
+                                    6,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Y4wgO",
+                                      "name": "Keyword",
+                                      "fill": "$text-muted",
+                                      "content": "3. And",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Aiigl",
+                                      "name": "Step text",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "a set captured from a dirty tree is marked as dirty",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "d3WEkM",
+                              "name": "Live link",
+                              "fill": "$accent",
+                              "content": "See the sets",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gOWte",
+                      "type": "ref",
+                      "ref": "Q0qM3",
+                      "name": "organisms__mobile__dark__organisms-tourstep--default",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "lwaKN": {
+                          "enabled": false
+                        },
+                        "Atylb": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "o32P6",
+              "name": "organisms-tourstep--checked-collapsed",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "OERdd",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "organisms-tourstep--checked-collapsed",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "MKNuk",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VPapH",
+                      "name": "organisms__desktop__light__organisms-tourstep--checked-collapsed",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 1090,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cxybG",
+                          "name": "Tour step 1",
+                          "width": "fill_container",
+                          "cornerRadius": 12,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "a5ZZ5o",
+                              "name": "Step title row",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LDcjg",
+                                  "name": "Step number",
+                                  "fill": "$text-muted",
+                                  "content": "1.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ROw4W",
+                                  "name": "Step title",
+                                  "fill": "$text",
+                                  "content": "Open the console",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "hsYb2",
+                              "name": "Lede",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "It opens on what has been photographed so far: a row per screenshot set, carrying the commit and branch behind it and how many stories it holds. This instance is deployed, so every set is a committed sample and nothing you do can change one.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pkt3q",
+                              "name": "Still · console",
+                              "clip": true,
+                              "width": 1208,
+                              "height": 774,
+                              "cornerRadius": 8,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "RHbZK",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Still image · light",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-light.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1208,
+                                  "height": 774
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "rrbJh",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Still image · dark",
+                                  "enabled": false,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-dark.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1208,
+                                  "height": 774
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gWbpC",
+                                  "x": 19,
+                                  "y": 209,
+                                  "name": "Callout 1",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "B2kWw",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "1",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "c2L0Rc",
+                                  "x": 108,
+                                  "y": 169,
+                                  "name": "Callout 2",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "BYNx1",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "2",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hhitR",
+                                  "x": 329,
+                                  "y": 169,
+                                  "name": "Callout 3",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$accent",
+                                  "cornerRadius": 14,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WusxT",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "3",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mC8IW",
+                              "name": "Callout list",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "prLI8",
+                                  "name": "Callout item 1",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "G1jqrQ",
+                                      "name": "Callout 1",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "j4t0O",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "1",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vUl2E",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "One row per screenshot set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "T1YBK7",
+                                  "name": "Callout item 2",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "rCSqW",
+                                      "name": "Callout 2",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "zVdUz",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "B4Ff9h",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "The commit and branch behind each set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "nLrwd",
+                                  "name": "Callout item 3",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "YK3cV",
+                                      "name": "Callout 3",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "i45KlG",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "3",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "P5EbhV",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "How many stories it holds",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tkKTZ",
+                              "name": "Checked at merge · collapsed",
+                              "context": "The block folded: its label is the disclosure's summary and still reads Checked at merge by, with the scenario's name in curly quotes.",
+                              "width": "fill_container",
+                              "stroke": "$border-strong",
+                              "strokeWidth": {
+                                "left": 2
+                              },
+                              "gap": 6,
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "OPfTN",
+                                  "name": "Icon · chevron-right",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "B1qzy",
+                                  "name": "Checked label",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "CHECKED AT MERGE BY “THE CONSOLE LISTS THE SCREENSHOT SETS”",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.6
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "bCZeF",
+                              "name": "Live link",
+                              "fill": "$accent",
+                              "content": "See the sets",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "JzS2c",
+                      "type": "ref",
+                      "ref": "VPapH",
+                      "name": "organisms__desktop__dark__organisms-tourstep--checked-collapsed",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "RHbZK": {
+                          "enabled": false
+                        },
+                        "rrbJh": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rmEmV",
+                      "name": "organisms__mobile__light__organisms-tourstep--checked-collapsed",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 358,
+                      "height": 627,
+                      "fill": "$bg",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "G4UmqH",
+                          "name": "Tour step 1",
+                          "width": "fill_container",
+                          "cornerRadius": 12,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "eyQyF",
+                              "name": "Step title row",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "RqeAG",
+                                  "name": "Step number",
+                                  "fill": "$text-muted",
+                                  "content": "1.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "T9lMI",
+                                  "name": "Step title",
+                                  "fill": "$text",
+                                  "content": "Open the console",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "TzDTw",
+                              "name": "Lede",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "It opens on what has been photographed so far: a row per screenshot set, carrying the commit and branch behind it and how many stories it holds. This instance is deployed, so every set is a committed sample and nothing you do can change one.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "QA07G",
+                              "name": "Still · console",
+                              "context": "At a phone's width the still is cropped around its callouts, from the boxes the docs lane measures: the same file, no second image.",
+                              "clip": true,
+                              "width": 326,
+                              "height": 208,
+                              "cornerRadius": 8,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "y0gov7",
+                                  "x": 0,
+                                  "y": -96,
+                                  "name": "Still image · light",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-light.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1024,
+                                  "height": 656
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "WTPy9",
+                                  "x": 0,
+                                  "y": -96,
+                                  "name": "Still image · dark",
+                                  "enabled": false,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/manual-console-dark.jpg",
+                                    "mode": "stretch"
+                                  },
+                                  "width": 1024,
+                                  "height": 656
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d0pji",
+                                  "x": 16,
+                                  "y": 82,
+                                  "name": "Callout 1",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Rnj6Y",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "1",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gUE7x",
+                                  "x": 92,
+                                  "y": 48,
+                                  "name": "Callout 2",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZA7rX",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "2",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UaNNx",
+                                  "x": 279,
+                                  "y": 48,
+                                  "name": "Callout 3",
+                                  "width": 20,
+                                  "height": 20,
+                                  "fill": "$accent",
+                                  "cornerRadius": 10,
+                                  "stroke": "$bg",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "rHILg",
+                                      "name": "Number",
+                                      "fill": "$text-inverted",
+                                      "content": "3",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 11,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "l36qoi",
+                              "name": "Callout list",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "JqDlY",
+                                  "name": "Callout item 1",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "KDcfw",
+                                      "name": "Callout 1",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "CR52u",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "1",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OjQyk",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "One row per screenshot set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "F4l189",
+                                  "name": "Callout item 2",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Gep5A",
+                                      "name": "Callout 2",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "v0BYaB",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "2",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Qp9F8",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "The commit and branch behind each set",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yOraD",
+                                  "name": "Callout item 3",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "FcAiq",
+                                      "name": "Callout 3",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$accent",
+                                      "cornerRadius": 11,
+                                      "stroke": "$bg",
+                                      "strokeWidth": 2,
+                                      "strokeAlignment": "outer",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "XPjUt",
+                                          "name": "Number",
+                                          "fill": "$text-inverted",
+                                          "content": "3",
+                                          "lineHeight": 1,
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "BSvGZ",
+                                      "name": "Callout label",
+                                      "fill": "$text",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "How many stories it holds",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 15,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "R2kEn",
+                              "name": "Checked at merge · collapsed",
+                              "context": "The block folded: its label is the disclosure's summary and still reads Checked at merge by, with the scenario's name in curly quotes.",
+                              "width": "fill_container",
+                              "stroke": "$border-strong",
+                              "strokeWidth": {
+                                "left": 2
+                              },
+                              "gap": 6,
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ENfBY",
+                                  "name": "Icon · chevron-right",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-muted"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "HT3cH",
+                                  "name": "Checked label",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "CHECKED AT MERGE BY “THE CONSOLE LISTS THE SCREENSHOT SETS”",
+                                  "lineHeight": 1.4,
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.6
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "WfAzU",
+                              "name": "Live link",
+                              "fill": "$accent",
+                              "content": "See the sets",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "bb0VS",
+                      "type": "ref",
+                      "ref": "rmEmV",
+                      "name": "organisms__mobile__dark__organisms-tourstep--checked-collapsed",
+                      "theme": {
+                        "mode": "dark"
+                      },
+                      "descendants": {
+                        "y0gov7": {
+                          "enabled": false
+                        },
+                        "WTPy9": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
