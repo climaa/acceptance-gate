@@ -8,16 +8,22 @@ import {
   expandWorkspaces,
   frameworkOf,
   githubRepo,
-  languageOf,
+  languagesOf,
   monorepoOf,
   nodeOf,
   packageManagerOf,
   playwrightTestDir,
   pnpmWorkspacePackages,
+  pythonCategoryOf,
+  pythonDependencies,
+  pythonFrameworkOf,
+  pythonTestsAt,
   repoOf,
+  requirementName,
   resolveAlias,
   routerOf,
   scaffoldingOf,
+  setupCfgName,
   storybookOf,
   testsAt,
   testsOf,
@@ -57,10 +63,14 @@ function discovered(files: Tree, caller = CALLER): Discovery {
   return found;
 }
 
+const OUT_OF_SCOPE =
+  'No JavaScript or TypeScript beside a package.json, and no Python beside a pyproject.toml, setup.py or setup.cfg: only JavaScript, TypeScript and Python repositories are measured';
+
 const fields = (d: { missing: { field: string }[] }) => d.missing.map((m) => m.field);
 const ws = (p: string) => ({
   name: p,
   path: p,
+  language: 'ts' as const,
   category: 'apps' as const,
   framework: 'none' as const,
   router: 'none' as const,
@@ -234,18 +244,15 @@ describe('discover, over whole trees', () => {
     ]);
   });
 
-  it('(f) puts a repository with no JavaScript or TypeScript out of scope', () => {
-    // Arrange
+  it('(f) puts a repository with none of the three languages out of scope, naming all three', () => {
+    // Arrange: a package.json with no script, and Python with no manifest.
     const files = { 'package.json': { name: 'odd' }, 'main.py': '', 'README.md': '' };
 
     // Act
     const found = discover(tree(files), CALLER);
 
     // Assert
-    expect(found).toEqual({
-      outOfScope:
-        'No tracked JavaScript or TypeScript file: only those repositories are measured',
-    });
+    expect(found).toEqual({ outOfScope: OUT_OF_SCOPE });
   });
 
   it('(g) reads this repository as pnpm, turbo, census on vitest with coverage, and gherkin', () => {
@@ -295,6 +302,7 @@ describe('discover, over whole trees', () => {
 
     // Assert
     expect(discoverySchema.parse(found)).toMatchObject({
+      languages: ['ts'],
       language: 'ts',
       node: { version: '22.23.4', from: '.nvmrc' },
       packageManager: { name: 'pnpm', from: 'packageManager' },
@@ -303,12 +311,18 @@ describe('discover, over whole trees', () => {
       acceptance: { kind: 'gherkin', specs: 2, paths: ['apps/e2e/features'] },
     });
     expect(
-      found.workspaces.map((w) => [w.name, w.category, w.framework, w.router]),
+      found.workspaces.map((w) => [
+        w.name,
+        w.language,
+        w.category,
+        w.framework,
+        w.router,
+      ]),
     ).toEqual([
-      ['@gate/census', 'apps', 'next', 'app'],
-      ['@gate/e2e', 'apps', 'none', 'none'],
-      ['@gate/storybook', 'apps', 'none', 'none'],
-      ['@gate/ui', 'packages', 'none', 'none'],
+      ['@gate/census', 'ts', 'apps', 'next', 'app'],
+      ['@gate/e2e', 'ts', 'apps', 'none', 'none'],
+      ['@gate/storybook', 'ts', 'apps', 'none', 'none'],
+      ['@gate/ui', 'ts', 'packages', 'none', 'none'],
     ]);
     expect(found.tests[0]).toEqual({
       workspace: 'apps/census',
@@ -316,6 +330,160 @@ describe('discover, over whole trees', () => {
       config: 'apps/census/vitest.config.mts',
       coverage: true,
     });
+  });
+
+  it('(h) reads a Python-only package on pytest, with no Node and no package manager missing', () => {
+    // Arrange
+    const files = {
+      'pyproject.toml': [
+        '[project]',
+        'name = "ledger"',
+        'dependencies = ["requests>=2"]',
+        '',
+        '[project.optional-dependencies]',
+        'test = ["pytest>=8", "pytest-cov"]',
+        '',
+        '[tool.pytest.ini_options]',
+        'testpaths = ["tests"]',
+      ].join('\n'),
+      'uv.lock': '',
+      'src/ledger/__init__.py': '',
+      'tests/test_books.py': '',
+    };
+
+    // Act
+    const found = discovered(files);
+
+    // Assert
+    expect(discoverySchema.parse(found)).toMatchObject({
+      languages: ['py'],
+      language: null,
+      node: null,
+      packageManager: null,
+      monorepo: { tool: 'none', workspaces: 'none' },
+      workspaces: [
+        {
+          name: 'ledger',
+          path: '.',
+          language: 'py',
+          category: 'packages',
+          framework: 'none',
+          router: 'none',
+        },
+      ],
+      tests: [
+        { workspace: '.', runner: 'pytest', config: 'pyproject.toml', coverage: true },
+      ],
+    });
+    expect(fields(found)).toEqual(['storybook', 'acceptance']);
+  });
+
+  it("(i) lists a uv workspace's two members, not the root or a fixture beside them", () => {
+    // Arrange
+    const files = {
+      'pyproject.toml': [
+        '[project]',
+        'name = "suite"',
+        '',
+        '[tool.uv.workspace]',
+        'members = ["packages/*"]',
+        'exclude = ["packages/legacy"]',
+      ].join('\n'),
+      'packages/core/pyproject.toml': '[project]\nname = "suite-core"\n',
+      'packages/core/core/__init__.py': '',
+      'packages/cli/pyproject.toml':
+        '[project]\nname = "suite-cli"\n\n[dependency-groups]\ndev = ["pytest"]\n',
+      'packages/cli/cli/main.py': '',
+      'packages/legacy/setup.py': '',
+      'tests/fixtures/broken/pyproject.toml': '[project]\nname = "fixture"\n',
+    };
+
+    // Act
+    const found = discovered(files);
+
+    // Assert
+    expect(found.monorepo).toEqual({ tool: 'none', workspaces: 'pyproject.toml' });
+    expect(found.workspaces.map((w) => [w.name, w.path, w.category])).toEqual([
+      ['suite-cli', 'packages/cli', 'packages'],
+      ['suite-core', 'packages/core', 'packages'],
+    ]);
+    expect(found.tests.map((t) => [t.workspace, t.runner])).toEqual([
+      ['packages/cli', 'pytest'],
+      ['packages/core', 'none'],
+    ]);
+  });
+
+  it('(j) reads a full-stack repository: a FastAPI backend beside a Vite frontend', () => {
+    // Arrange
+    const files = {
+      'backend/pyproject.toml': [
+        '[project]',
+        'name = "shop-api"',
+        'dependencies = ["fastapi[standard]>=0.115", "SQLAlchemy==2.0"]',
+        '',
+        '[dependency-groups]',
+        'dev = ["pytest", "coverage"]',
+      ].join('\n'),
+      'backend/app/main.py': '',
+      'backend/tests/test_main.py': '',
+      'frontend/package.json': {
+        name: 'shop-web',
+        devDependencies: { vite: '^6', vitest: '^3' },
+      },
+      'frontend/package-lock.json': '{}',
+      'frontend/src/main.tsx': '',
+      '.nvmrc': '22\n',
+    };
+
+    // Act
+    const found = discovered(files);
+
+    // Assert
+    expect(discoverySchema.parse(found)).toMatchObject({
+      languages: ['ts', 'py'],
+      language: 'ts',
+      node: { version: '22', from: '.nvmrc' },
+      monorepo: { tool: 'none', workspaces: 'none' },
+      workspaces: [
+        {
+          name: 'shop-web',
+          path: 'frontend',
+          language: 'ts',
+          category: 'apps',
+          framework: 'vite',
+          router: 'none',
+        },
+        {
+          name: 'shop-api',
+          path: 'backend',
+          language: 'py',
+          category: 'apps',
+          framework: 'fastapi',
+          router: 'none',
+        },
+      ],
+      tests: [
+        { workspace: 'frontend', runner: 'vitest', config: null, coverage: false },
+        { workspace: 'backend', runner: 'pytest', config: null, coverage: true },
+      ],
+    });
+    expect(fields(found)).toContain('packageManager');
+  });
+
+  it('(k) reads a discovery.json written before Python, filling languages from language', () => {
+    // Arrange: the shape census:discover wrote before languages and a workspace's language.
+    const found = discovered({ 'package.json': { name: 'one' }, 'index.js': '' });
+    const { languages: _languages, ...before } = found;
+    const written = {
+      ...before,
+      workspaces: found.workspaces.map(({ language: _language, ...rest }) => rest),
+    };
+
+    // Act
+    const parsed = discoverySchema.parse(JSON.parse(JSON.stringify(written)));
+
+    // Assert
+    expect(parsed).toEqual(found);
   });
 
   it('writes what the schema accepts, and names a non-GitHub origin as missing', () => {
@@ -350,16 +518,16 @@ describe('discover, over whole trees', () => {
   });
 });
 
-describe('languageOf', () => {
+describe('languagesOf', () => {
   it('says ts when any TypeScript is tracked beside JavaScript', () => {
     // Arrange
     const input = tree({ 'package.json': {}, 'a.js': '', 'b.cts': '' });
 
     // Act
-    const language = languageOf(input);
+    const languages = languagesOf(input);
 
     // Assert
-    expect(language).toEqual({ value: 'ts', missing: [] });
+    expect(languages).toEqual({ value: ['ts'], missing: [] });
   });
 
   it('says js when only JavaScript is tracked', () => {
@@ -367,24 +535,59 @@ describe('languageOf', () => {
     const input = tree({ 'package.json': {}, 'a.mjs': '' });
 
     // Act
-    const language = languageOf(input);
+    const languages = languagesOf(input);
 
     // Assert
-    expect(language).toEqual({ value: 'js', missing: [] });
+    expect(languages).toEqual({ value: ['js'], missing: [] });
   });
 
-  it('puts TypeScript with no root package.json out of scope', () => {
+  it('takes a package.json below the root as JavaScript beside Python', () => {
     // Arrange
-    const input = tree({ 'src/a.ts': '' });
+    const input = tree({
+      'web/package.json': {},
+      'web/main.js': '',
+      'api/setup.cfg': '',
+      'api/app.py': '',
+    });
 
     // Act
-    const language = languageOf(input);
+    const languages = languagesOf(input);
 
     // Assert
-    expect(language).toEqual({
-      outOfScope:
-        'No root package.json: only JavaScript and TypeScript repositories are measured',
-    });
+    expect(languages).toEqual({ value: ['js', 'py'], missing: [] });
+  });
+
+  it.each([
+    ['pyproject.toml', { 'pyproject.toml': '', 'src/a.py': '' }],
+    ['setup.py', { 'lib/setup.py': '', 'lib/a.py': '' }],
+    ['setup.cfg', { 'setup.cfg': '', 'a.py': '' }],
+  ])('says py for a tracked .py file beside a %s', (_manifest, files) => {
+    // Arrange
+    const input = tree(files);
+
+    // Act
+    const languages = languagesOf(input);
+
+    // Assert
+    expect(languages).toEqual({ value: ['py'], missing: [] });
+  });
+
+  it.each([
+    ['TypeScript with no package.json', { 'src/a.ts': '' }],
+    ['a pyproject.toml with no Python file', { 'pyproject.toml': '', 'README.md': '' }],
+    [
+      'a package.json only under node_modules',
+      { 'node_modules/x/package.json': '', 'a.js': '' },
+    ],
+  ])('puts %s out of scope', (_what, files) => {
+    // Arrange
+    const input = tree(files);
+
+    // Act
+    const languages = languagesOf(input);
+
+    // Assert
+    expect(languages).toEqual({ outOfScope: OUT_OF_SCOPE });
   });
 });
 
@@ -598,6 +801,7 @@ describe('monorepoOf', () => {
     const input = tree({
       'package.json': { workspaces: { packages: ['pkgs/*'] } },
       'pkgs/one/package.json': { name: 'one' },
+      'pkgs/one/index.ts': '',
     });
 
     // Act
@@ -617,6 +821,7 @@ describe('monorepoOf', () => {
       'package.json': { workspaces: ['other/*'] },
       'pnpm-workspace.yaml': 'packages:\n  - libs/*\n',
       'libs/one/package.json': {},
+      'libs/one/index.js': '',
       'other/two/package.json': {},
     });
 
@@ -629,7 +834,10 @@ describe('monorepoOf', () => {
 
   it('falls back to the root when the globs name no tracked package', () => {
     // Arrange
-    const input = tree({ 'package.json': { name: 'root', workspaces: ['apps/*'] } });
+    const input = tree({
+      'package.json': { name: 'root', workspaces: ['apps/*'] },
+      'index.ts': '',
+    });
 
     // Act
     const workspaces = workspacesOf(input).value;
@@ -1007,5 +1215,215 @@ describe('scaffoldingOf and resolveAlias', () => {
 
     // Assert
     expect(resolved).toBe('src/ui');
+  });
+});
+
+describe('Python workspaces', () => {
+  it.each([
+    ['Flask[async]>=2.3', 'flask'],
+    ['  pytest_cov ; python_version >= "3.9"', 'pytest-cov'],
+    ['Django.Rest-Framework==3', 'django-rest-framework'],
+    ['', null],
+  ])('reads requirement %j as %s', (requirement, name) => {
+    // Arrange, Act
+    const found = requirementName(requirement);
+
+    // Assert
+    expect(found).toBe(name);
+  });
+
+  it("collects PEP 621, PEP 735, uv and Poetry declarations, but not Poetry's python", () => {
+    // Arrange
+    const pyproject = {
+      project: {
+        dependencies: ['fastapi'],
+        'optional-dependencies': { docs: ['mkdocs'] },
+      },
+      'dependency-groups': { dev: ['ruff', { 'include-group': 'docs' }] },
+      tool: {
+        uv: { 'dev-dependencies': ['mypy'] },
+        poetry: {
+          dependencies: { python: '^3.12', Django: '^5' },
+          group: { test: { dependencies: { pytest: '^8' } } },
+        },
+      },
+    };
+
+    // Act
+    const deps = pythonDependencies(pyproject);
+
+    // Assert
+    expect([...deps].sort()).toEqual([
+      'django',
+      'fastapi',
+      'mkdocs',
+      'mypy',
+      'pytest',
+      'ruff',
+    ]);
+  });
+
+  it.each([
+    [['fastapi', 'starlette'], 'fastapi'],
+    [['django'], 'django'],
+    [['flask'], 'flask'],
+    [['starlette'], 'none'],
+    [['requests'], 'none'],
+  ])('reads %j as framework %s', (deps, framework) => {
+    // Arrange, Act
+    const found = pythonFrameworkOf(new Set(deps));
+
+    // Assert
+    expect(found).toBe(framework);
+  });
+
+  it.each([
+    ['apps/worker', [], 'apps'],
+    ['backend', [], 'apps'],
+    ['server/core', [], 'apps'],
+    ['api', [], 'apps'],
+    ['services/web', ['starlette'], 'apps'],
+    ['scripts/etl', [], 'scripts'],
+    ['libs/money', [], 'packages'],
+    ['.', [], 'packages'],
+  ])('puts %s with %j in %s', (dir, deps, category) => {
+    // Arrange, Act
+    const found = pythonCategoryOf(dir, new Set(deps));
+
+    // Assert
+    expect(found).toBe(category);
+  });
+
+  it.each([
+    ['[metadata]\nname = billing\nversion = 1\n', 'billing'],
+    ['[options]\nname = wrong\n[metadata]\nversion = 1\n', null],
+    [null, null],
+  ])('reads setup.cfg %j as name %s', (text, name) => {
+    // Arrange, Act
+    const found = setupCfgName(text);
+
+    // Assert
+    expect(found).toBe(name);
+  });
+
+  it('names a workspace from setup.cfg, else by its directory, and reads unreadable TOML as none', () => {
+    // Arrange
+    const input = tree({
+      'billing/setup.cfg': '[metadata]\nname = billing-core\n',
+      'billing/billing.py': '',
+      'tools/etl/setup.py': 'from setuptools import setup\nsetup()\n',
+      'tools/etl/run.py': '',
+      'web/pyproject.toml': '[project\nname = "broken"',
+      'web/app.py': '',
+    });
+
+    // Act
+    const workspaces = workspacesOf(input).value;
+
+    // Assert
+    expect(workspaces.map((w) => [w.name, w.path, w.language, w.category])).toEqual([
+      ['billing-core', 'billing', 'py', 'packages'],
+      ['etl', 'tools/etl', 'py', 'packages'],
+      ['web', 'web', 'py', 'packages'],
+    ]);
+  });
+
+  it('takes pytest.ini as the config, and a [tool.coverage] block as coverage', () => {
+    // Arrange
+    const input = tree({
+      'svc/pyproject.toml':
+        '[project]\nname = "svc"\n\n[tool.coverage.run]\nbranch = true\n',
+      'svc/pytest.ini': '[pytest]\n',
+      'svc/svc.py': '',
+    });
+
+    // Act
+    const tests = pythonTestsAt(input, 'svc');
+
+    // Assert
+    expect(tests).toEqual({
+      workspace: 'svc',
+      runner: 'pytest',
+      config: 'svc/pytest.ini',
+      coverage: true,
+    });
+  });
+
+  it('reads test_*.py files with no pytest as unittest', () => {
+    // Arrange
+    const input = tree({
+      'lib/setup.py': '',
+      'lib/tests/test_money.py': '',
+      'lib/money.py': '',
+    });
+
+    // Act
+    const tests = pythonTestsAt(input, 'lib');
+
+    // Assert
+    expect(tests).toEqual({
+      workspace: 'lib',
+      runner: 'unittest',
+      config: null,
+      coverage: false,
+    });
+  });
+
+  it('names a Python workspace with no runner as missing, as a JavaScript one is', () => {
+    // Arrange
+    const input = tree({
+      'lib/setup.py': '',
+      'lib/money.py': '',
+      'lib/money_test.py': '',
+    });
+
+    // Act
+    const tests = testsOf(input, [{ ...ws('lib'), language: 'py' }]);
+
+    // Assert
+    expect(tests).toEqual({
+      value: [{ workspace: 'lib', runner: 'none', config: null, coverage: false }],
+      missing: [
+        {
+          field: 'tests',
+          why: 'lib has no pytest in its pyproject.toml, no pytest.ini and no test_*.py file',
+        },
+      ],
+    });
+  });
+
+  it('lists every manifest when a root pyproject.toml has no uv members, the root among them', () => {
+    // Arrange
+    const input = tree({
+      'pyproject.toml': '[project]\nname = "root"\n',
+      'root.py': '',
+      'plugins/a/pyproject.toml': '[project]\nname = "a"\n',
+      'node_modules/x/setup.py': '',
+    });
+
+    // Act
+    const found = {
+      monorepo: monorepoOf(input).value,
+      workspaces: workspacesOf(input).value,
+    };
+
+    // Assert
+    expect(found.monorepo.workspaces).toBe('none');
+    expect(found.workspaces.map((w) => w.path)).toEqual(['.', 'plugins/a']);
+  });
+
+  it('falls back to every manifest when the uv members name none', () => {
+    // Arrange
+    const input = tree({
+      'pyproject.toml': '[tool.uv.workspace]\nmembers = ["libs/*"]\n',
+      'pkgs/a/setup.py': '',
+      'pkgs/a/a.py': '',
+    });
+
+    // Act
+    const workspaces = workspacesOf(input).value;
+
+    // Assert
+    expect(workspaces.map((w) => w.path)).toEqual(['.', 'pkgs/a']);
   });
 });
