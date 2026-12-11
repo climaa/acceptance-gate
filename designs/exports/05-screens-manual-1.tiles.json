@@ -1,14 +1,14 @@
 {
   "board": "05-screens-manual-1 — Screens",
-  "scale": 1.444033,
+  "scale": 1.049314,
   "tiles": {
-    "screens__desktop__dark__screens-manual-index--default": [2010, 399, 1848, 1659],
-    "screens__desktop__dark__screens-manual-start--default": [2010, 3486, 1848, 3180],
-    "screens__desktop__light__screens-manual-index--default": [92, 399, 1848, 1659],
-    "screens__desktop__light__screens-manual-start--default": [92, 3486, 1848, 3180],
-    "screens__mobile__dark__screens-manual-index--default": [4560, 399, 563, 2973],
-    "screens__mobile__dark__screens-manual-start--default": [4560, 3486, 563, 4614],
-    "screens__mobile__light__screens-manual-index--default": [3928, 399, 563, 2973],
-    "screens__mobile__light__screens-manual-start--default": [3928, 3486, 563, 4614]
+    "screens__desktop__dark__screens-manual-index--default": [1461, 290, 1343, 956],
+    "screens__desktop__dark__screens-manual-start--default": [1461, 1653, 1343, 6472],
+    "screens__desktop__light__screens-manual-index--default": [67, 290, 1343, 956],
+    "screens__desktop__light__screens-manual-start--default": [67, 1653, 1343, 6472],
+    "screens__mobile__dark__screens-manual-index--default": [3314, 290, 409, 1280],
+    "screens__mobile__dark__screens-manual-start--default": [3314, 1653, 409, 4845],
+    "screens__mobile__light__screens-manual-index--default": [2854, 290, 409, 1280],
+    "screens__mobile__light__screens-manual-start--default": [2854, 1653, 409, 4845]
   }
 }
