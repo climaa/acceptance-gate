@@ -1,3 +1,7 @@
 {
-  "stories": []
+  "stories": [
+    "atoms-calloutmarker--rest",
+    "atoms-calloutmarker--current",
+    "atoms-scrubber--default"
+  ]
 }
