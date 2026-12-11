@@ -1,6 +1,6 @@
 # Project Index: acceptance-gate
 
-Version 1.14.0 · generated 2026-12-07 (regenerate with `/sc:index-repo` — a stale date here
+Version 1.15.0 · generated 2026-12-11 (regenerate with `/sc:index-repo` — a stale date here
 means the index needs a refresh)
 
 ## 📁 Project Structure
@@ -8,16 +8,17 @@ means the index needs a refresh)
 ```
 .sandcastle/           the autonomous orchestrator (public, self-tested)
   main.mts             serial issue loop: plan → implement → review → merge
-  sandcastle-*.mts     33 modules: config · agent profiles · model overrides · lifecycle ·
+  sandcastle-*.mts     35 modules: config · agent profiles · model overrides · lifecycle ·
                        merge · merge branch-line · additive merge · run-issue ·
                        stranded-branches · worktree safety · worktree sandbox ·
                        build-verify · docker preflight · git · git-parse · git-probe ·
                        guard-phase · image freshness · issue-criteria · tick-criteria ·
                        issue-pipeline · issue-ref · main receipt · no-op issues ·
                        plan-eligibility · plan-parse · pr-queue (+ gh) · push hold ·
-                       sandbox hooks · turbo cache · variables · orchestrator
+                       rescue skip · orchestrator loop · sandbox hooks · turbo cache ·
+                       variables · orchestrator
   agent-docs/          the four phase prompts + CODING_STANDARDS.md
-  __tests__/           93 hermetic vitest files (1348 tests) guarding the contracts
+  __tests__/           95 hermetic vitest files (1393 tests) guarding the contracts
 apps/
   blog/                Next.js 16 App Router + MDX (English) — index (paged four posts
                        at a time, each page at its own address), post, tag, about,
@@ -27,8 +28,8 @@ apps/
                        web analytics on the production deployment only; Bugsink error
                        reporting live in both realms on the production deployment,
                        inert anywhere the DSN is unset
-  storybook/           Storybook 10 + nextjs-vite — 64 story files, 21 docs pages
-  e2e/                 playwright-bdd — 94 acceptance scenarios across the blog,
+  storybook/           Storybook 10 + nextjs-vite — 70 story files, 21 docs pages
+  e2e/                 playwright-bdd — 97 acceptance scenarios across the blog,
                        two seeded visual-diff worlds (:3200/:3201) and census
                        (:3202), plus a two-scenario
                        local lane that runs against your own tree
@@ -91,8 +92,10 @@ apps/
                        which reads a repository this one does not own from its
                        tracked files alone and writes `<dir>/discovery.json`
                        (`census:measure --config <dir>/discovery.json --level 1`
-                       then measures it running only git and the pinned fallow:
-                       Health and route states, Code and Visual unmeasured;
+                       then measures it running only git and the pinned fallow,
+                       and radon, complexipy and vulture through `uvx` for a
+                       Python workspace (`lib/collect/python-health.ts`, no
+                       score): Health and route states, Code and Visual unmeasured;
                        `pnpm census:report --data <dir> --verdict <file.md>
                        --out <file.md>` lays it out around a verdict a person
                        wrote, priorities by theme and never a score, and the
@@ -120,7 +123,9 @@ designs/               <stem>.pen per board (Pencil source) + exports/*.png + te
 scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-gate.mjs
                        (the health gate) · index-integrity.mjs (this file, checked
                        against the repo it describes) · board-scale-integrity.mjs ·
-                       apply-ruleset.mjs
+                       apply-ruleset.mjs · pen/ (board export, tiles, and
+                       `pnpm boards:sync`, which copies foundations' variables
+                       into every board)
 .claude/skills/        six committed agent skills: four Next.js ones,
                        pixel-perfect-session and ui-ux-pro-max (+ PROVENANCE.md)
 .github/               pr.yml (the gate's checks on GitHub; `gate` is required) · changelog-deploy.yml + changelog-check.yml
@@ -140,7 +145,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - Census: `pnpm --filter @gate/census dev` on :3510
 - Served visual-diff consoles: `~/census-consoles.sh` (on the owner's machine, outside the repo) starts one `next dev` per repository whose `origin/main` has a root `visual-diff.config.json`, all from this repo's census worktree (`~/.census-morning/worktrees/acceptance-gate/apps/visual-diff-ui`), with `VISUAL_DIFF_SERVED_ROOT`/`_DIST_DIR`/`_DATA_DIR`/`_LOCK_DIR` per repository, on its census port + 10. Served today: acceptance-gate :3520, pension-imss :3526 (pilot). See README, _This console serves other repositories' consoles too_
 - Visual diff: `pnpm visual-diff` / `pnpm visual-diff:accept`
-- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push, or ahead of the connection by `pnpm push` (`scripts/gate/push.mjs`), which then pushes; `pnpm gate --tier full` adds visual-diff in the pinned container. Its `crap` check (`scripts/crap-gate.mjs`) fails a function at CRAP 30 or more unless `scripts/gate/crap-frozen.json` lists it, a list that only shrinks (28 entries). `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
+- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push, or ahead of the connection by `pnpm push` (`scripts/gate/push.mjs`), which then pushes; `pnpm gate --tier full` adds visual-diff in the pinned container. Its `crap` check (`scripts/crap-gate.mjs`) fails a function at CRAP 30 or more unless `scripts/gate/crap-frozen.json` lists it, a list that only shrinks (20 entries). `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
 - Orchestrator tests: `pnpm test:sandcastle` → `vitest.sandcastle.config.mts`
 
 ## 📦 Core Modules
@@ -162,7 +167,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - `turbo.json` — `build`/`lint`/`typecheck`/`test` (+`dependsOn: ["^build"]`), `e2e` (dependsOn `@gate/blog#build`, `@gate/visual-diff-ui#build` and `@gate/census#build`, uncached), `health` (whose `inputs` include `$TURBO_ROOT$/scripts/complexity-gate.mjs`, so editing the gate script busts every cached result), `dev`, `clean`. `build.env` is `VERCEL_ENV`, `NEXT_PUBLIC_BUGSINK_DSN`, `BLOG_RELEASES_FIXTURE` and `GITHUB_TOKEN` — the values a build reads, so a fixture build and a real one never share a cache entry. `BUGSINK_DSN` is deliberately absent: the server reads it per request, so changing it must not invalidate a build
 - `vitest.shared.mjs` — the vitest preset every config extends with `mergeConfig`: `testTimeout` and `hookTimeout` at 20 s, a floor a workspace may raise and never lower. Named in the `test` tasks' turbo `inputs`, so editing it re-runs every suite. The gate's `test` check runs at `--concurrency=50%` of the logical processors, or the exported `TURBO_CONCURRENCY`
 - `pnpm-workspace.yaml` — apps/* + packages/*; `allowBuilds` for sharp, unrs-resolver; `minimumReleaseAge: 4320`, so a dependency bump must name a version at least three days old
-- `package.json` — pnpm 11.20.0 pinned (sha512), Node `>=22.22.2 <23`, turbo ^2.11.10. `@types/node` is deliberately held on the `^22` line: it describes the runtime `engines` pins and `.sandcastle/Dockerfile` (`node:22-bookworm`) runs, so a newer major would type built-ins that do not exist here. It moves when the runtime moves, not when `ncu` says so
+- `package.json` — pnpm 11.20.0 pinned (sha512), Node `>=22.22.2 <23`, turbo ^2.11.14. `@types/node` is deliberately held on the `^22` line: it describes the runtime `engines` pins and `.sandcastle/Dockerfile` (`node:22-bookworm`) runs, so a newer major would type built-ins that do not exist here. It moves when the runtime moves, not when `ncu` says so
 - `.github/rulesets/main.json` — the branch ruleset as committed JSON: PR required, squash-only, `gate` the sole required status check, no bypass actors. Between #580 (19 Oct 2026) and 25 Nov 2026 the applied ruleset required no status check; `node scripts/apply-ruleset.mjs` says whether the two match now
 - `.gitattributes` — `designs/*.pen` binary
 - Exact pins that are never bot-bumped: `@playwright/test` and `playwright` at `1.62.1`, matched to the `mcr.microsoft.com/playwright:v1.62.1-noble` capture container
@@ -176,25 +181,25 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - `apps/storybook/src/docs/` — the published written half: System Design, Atomic Design, QA, DevOps, Skills
 - `packages/visual-diff/README.md` — capture matrix, determinism controls, exit codes, and why the job never joins `gate.needs`
 - `apps/e2e/README.md` — the three-layer split, the tag→project matrix and the two visual-diff worlds
-- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-4`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
+- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-7`, the blog's on `05-screens-blog-1`–`-2`, the manual's on `05-screens-manual-1`–`-2`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
 
 ## 🧪 Tests
 
-- Orchestrator hermetic suite: 93 files / 1348 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
-- Workspace suites, all in the `test` gate job: `packages/ui` 62 files / 1070 tests (70% coverage floor), `apps/blog` 31 / 651 (648 passed, 3 skipped — one per draft post), `packages/visual-diff` 12 / 536, `apps/storybook` 16 / 467, `apps/visual-diff-ui` 107 / 1644, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 4 / 53 (the analytics guard and the suite-integrity checks), `apps/census` 84 / 1246
-- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 2/3/4/2 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 70/58/64/73, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
-- `apps/e2e`: 94 acceptance scenarios (176 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
+- Orchestrator hermetic suite: 95 files / 1393 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
+- Workspace suites, all in the `test` gate job: `packages/ui` 63 files / 1074 tests (70% coverage floor), `apps/blog` 37 / 768 (765 passed, 3 skipped — one per draft post), `packages/visual-diff` 12 / 539, `apps/storybook` 18 / 494, `apps/visual-diff-ui` 107 / 1644, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 6 / 106 (the analytics guard, the suite-integrity checks and the visual-diff seed's logic), `apps/census` 92 / 1407
+- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 97/93/98/98, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
+- `apps/e2e`: 97 acceptance scenarios (182 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
 - `packages/visual-diff`: 448 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
 ## 🔗 Key Dependencies
 
-- `@ai-hero/sandcastle` 0.12.0 — sandbox engine under `.sandcastle/`
-- `next` ^16.4.5 / `react` ^19.3.1 — blog, storybook, the console, the manual and census
+- `@ai-hero/sandcastle` 0.19.0 — sandbox engine under `.sandcastle/`
+- `next` ^16.5.0 / `react` ^19.3.1 — blog, storybook, the console, the manual and census
 - `three` 0.187.0 / `detect-gpu` 5.0.70 (exact) — census's pyramid scene
 - `storybook` 10 with `nextjs-vite` — the visual single source of truth
 - `dotenv` 18 — its own CLI wraps every root turbo script (`dotenv run -q --override --`); `dotenv-cli` is gone, because the two install one command
 - `playwright` 1.62.1 (exact) — acceptance suite and pixel capture
-- `turbo` ^2.11.10 — task graph + remote cache (team-ID-scoped)
+- `turbo` ^2.11.14 — task graph + remote cache (team-ID-scoped)
 
 ## 🧒 Child projects
 
