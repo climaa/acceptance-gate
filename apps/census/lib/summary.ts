@@ -11,6 +11,7 @@ import {
   appShare,
   componentsOf,
   farFromTile,
+  overCeilingOf,
   staticReach,
   unmeasuredCode,
 } from './figures.ts';
@@ -112,6 +113,9 @@ function biggestRise(m: Measurement, history: History, map: FeatureMap): Highlig
 
 function healthCost(m: Measurement): Highlight {
   const { score, grade, penalties } = m.health;
+  // No score to cost points from: the headline is what is over the ceiling.
+  if (score === undefined || grade === undefined)
+    return { tone: 'health', text: `Health: ${overCeilingOf(m)} over 20.` };
   const lost = Math.round(penalties.reduce((a, p) => a + p.points, 0) * 10) / 10;
   const [worst] = [...penalties].sort((a, b) => b.points - a.points);
   const cost =

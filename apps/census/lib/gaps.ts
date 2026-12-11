@@ -202,8 +202,22 @@ function acceptanceGaps(
   ];
 }
 
-/** The fallow reports the audit kinds read (lib/collect/health.ts names each path). */
-export type HealthReports = Pick<FallowReports, 'complexity' | 'dead' | 'dupesMild'>;
+/**
+ * What the audit kinds read: fallow's reports (lib/collect/health.ts names each
+ * path), or the same lists built from the Python tools' (lib/collect/python-health.ts).
+ */
+export interface HealthReports {
+  complexity: FallowReports['complexity'];
+  dead: Pick<
+    FallowReports['dead'],
+    | 'unused_files'
+    | 'unused_dependencies'
+    | 'unused_dev_dependencies'
+    | 'unused_optional_dependencies'
+    | 'circular_dependencies'
+  >;
+  dupesMild: Pick<FallowReports['dupesMild'], 'clone_groups'>;
+}
 
 /**
  * What the audit kinds need, passed by the measure step. `level` is the

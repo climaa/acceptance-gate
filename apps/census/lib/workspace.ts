@@ -26,7 +26,7 @@ import {
   type Measurement,
   type Workspace,
 } from './measurement.ts';
-import { kilo, penaltyLabel } from './overview.ts';
+import { healthSource, kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
@@ -86,8 +86,11 @@ export interface FileView {
 export interface HealthSection {
   title: string;
   caption: string;
-  score: number;
-  grade: string;
+  /** fallow's score and grade; absent for a Python workspace, which has none. */
+  score?: number;
+  grade?: string;
+  /** The functions over the ceiling: the headline where no score was measured. */
+  overCeiling: number;
   source: string;
   /** Empty when the measurement recorded none. */
   penalties: { name: string; points: number }[];
@@ -496,6 +499,14 @@ function fileViews(ws: Workspace): FileView[] {
 const counted = (n: number, one: string, many: string) =>
   `${n === 0 ? 'no' : n} ${n === 1 ? one : many}`;
 
+/** What the file lenses say of CRAP: fallow's, estimated or measured; none for Python, which needs coverage. */
+function crapNote(source: Measurement['health']['crapSource']): string {
+  if (source === 'estimated')
+    return 'CRAP is estimated until the measure step feeds coverage-final.json to fallow.';
+  if (source === 'measured') return 'CRAP is measured from coverage-final.json.';
+  return 'CRAP is not measured: it needs the coverage of a test run.';
+}
+
 function healthSection(m: Measurement, ws: Workspace): HealthSection | null {
   const health = ws.dimensions.health;
   if (health.state !== 'measured') return null;
@@ -513,22 +524,20 @@ function healthSection(m: Measurement, ws: Workspace): HealthSection | null {
     counted(health.deadExports, 'dead export', 'dead exports'),
     counted(targets.length, 'refactor target', 'refactor targets'),
   ];
-  const crap =
-    m.health.crapSource === 'estimated'
-      ? 'CRAP is estimated until the measure step feeds coverage-final.json to fallow.'
-      : 'CRAP is measured from coverage-final.json.';
+  // fallow scores a JavaScript or TypeScript workspace; the Python tools score none.
+  const scored = health.score !== undefined && health.grade !== undefined;
   return {
     title: `Health · ${ws.name}`,
-    caption: `fallow on this workspace alone: ${found.join(', ')}.`,
-    score: health.score,
-    grade: health.grade,
-    source: m.tools.fallow === undefined ? 'of 100' : `of 100 · fallow ${m.tools.fallow}`,
+    caption: `${scored ? 'fallow' : 'radon, complexipy and vulture'} on this workspace alone: ${found.join(', ')}.`,
+    ...(scored ? { score: health.score, grade: health.grade } : {}),
+    overCeiling: health.overCeiling,
+    source: healthSource(m, scored),
     penalties: (health.penalties ?? []).map((p) => ({
       name: penaltyLabel(p.name),
       points: p.points,
     })),
     views: fileViews(ws),
-    note: `${crap} Maintainability: under 70 is low.`,
+    note: `${crapNote(scored ? m.health.crapSource : undefined)} Maintainability: under 70 is low.`,
     targets,
   };
 }

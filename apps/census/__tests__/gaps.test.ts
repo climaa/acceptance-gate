@@ -599,7 +599,7 @@ describe('deriveGaps', () => {
   });
 });
 
-/** fallow's three reports the audit kinds read, each list empty; a test fills the one it needs. */
+/** The lists the audit kinds read, each empty; a test fills the one it needs. */
 function reports(
   fill: Partial<{
     findings: HealthReports['complexity']['findings'];
@@ -613,24 +613,13 @@ function reports(
   return {
     complexity: { findings: fill.findings ?? [] },
     dead: {
-      summary: {
-        unused_files: 0,
-        unused_exports: 0,
-        unused_types: 0,
-        unlisted_dependencies: 0,
-        circular_dependencies: 0,
-      },
       unused_files: (fill.unusedFiles ?? []).map((path) => ({ path })),
-      unused_exports: [],
       unused_dependencies: fill.dependencies ?? [],
       unused_dev_dependencies: fill.devDependencies ?? [],
       unused_optional_dependencies: [],
       circular_dependencies: (fill.cycles ?? []).map((files) => ({ files })),
     },
-    dupesMild: {
-      stats: { duplication_percentage: 0, duplicated_lines: 0, clone_groups: 0 },
-      clone_groups: fill.clones ?? [],
-    },
+    dupesMild: { clone_groups: fill.clones ?? [] },
   };
 }
 

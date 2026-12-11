@@ -5,9 +5,10 @@
  * plan turns off is skipped, never failed.
  *
  * Level 1 is static: nothing of the repository runs, so every stage is off and
- * fallow reads its files alone. Levels 2 to 4 run the repository's own code, so
- * a repository census does not own is measured at them only inside a container
- * that is not built yet; the plan refuses. This repository, measured outside
+ * fallow, or for Python radon, complexipy and vulture, read its files alone.
+ * Levels 2 to 4 run the repository's own code, so a repository census does not
+ * own is measured at them only inside a container that is not built yet; the
+ * plan refuses. This repository, measured outside
  * audit mode, is level 4 with every stage on, as every run was before levels.
  */
 
@@ -82,4 +83,29 @@ export function fallowGroupings(
   monorepo: boolean,
 ): ('directory' | 'package')[] {
   return checkout === 'audit' && !monorepo ? ['directory'] : ['directory', 'package'];
+}
+
+/** How census:measure runs one of the Python tools. */
+export interface PythonToolInvocation {
+  command: 'uvx';
+  /** Before the tool's own arguments. */
+  prefix: string[];
+}
+
+/**
+ * How census:measure runs radon, complexipy or vulture: the version census names,
+ * through uvx, as fallow is through npx. uvx builds the tool an environment of its
+ * own, so nothing is installed into the measured repository, none of its own
+ * Python runs and no virtualenv of its is read. `--no-config` keeps uv from
+ * reading a `uv.toml` or `[tool.uv]` it finds, so an audited repository cannot
+ * choose the index the tool comes from.
+ */
+export function pythonToolInvocation(
+  tool: string,
+  version: string,
+): PythonToolInvocation {
+  return {
+    command: 'uvx',
+    prefix: ['--no-config', '--from', `${tool}==${version}`, tool],
+  };
 }

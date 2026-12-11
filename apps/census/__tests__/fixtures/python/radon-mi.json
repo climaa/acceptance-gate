@@ -1,0 +1,10 @@
+{
+  "/tmp/census-python/backend/app/broken.py": {
+    "error": "invalid syntax (<unknown>, line 1)"
+  },
+  "/tmp/census-python/backend/app/dead.py": { "mi": 100.0, "rank": "A" },
+  "/tmp/census-python/backend/app/main.py": { "mi": 51.991713544743796, "rank": "A" },
+  "/tmp/census-python/backend/app/routes.py": { "mi": 57.78403229355324, "rank": "A" },
+  "/tmp/census-python/lib/pkg/__init__.py": { "mi": 100.0, "rank": "A" },
+  "/tmp/census-python/lib/pkg/core.py": { "mi": 100.0, "rank": "A" }
+}

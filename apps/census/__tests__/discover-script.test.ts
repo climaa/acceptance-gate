@@ -249,8 +249,8 @@ describe('census:discover', () => {
     expect(fake.spawned).toEqual([]);
   });
 
-  it('exits 2 and writes nothing for a repository with no JavaScript or TypeScript', async () => {
-    // Arrange
+  it('exits 2 and writes nothing for a repository with none of its three languages', async () => {
+    // Arrange: a package.json with no script, and Python with no manifest.
     fake.git.listed = ['package.json', 'main.py'];
 
     // Act
@@ -259,7 +259,7 @@ describe('census:discover', () => {
     // Assert
     await expect(running).rejects.toThrow('exit 2');
     expect(logged()).toContain(
-      'out of scope: No tracked JavaScript or TypeScript file: only those repositories are measured',
+      'out of scope: No JavaScript or TypeScript beside a package.json, and no Python beside a pyproject.toml, setup.py or setup.cfg: only JavaScript, TypeScript and Python repositories are measured',
     );
     expect(fake.written.size).toBe(0);
     expect(fake.made).toEqual([]);

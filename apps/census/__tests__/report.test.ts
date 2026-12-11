@@ -29,15 +29,24 @@ const DISCOVERY: Discovery = {
   schema: 1,
   repo: 'someone/shop',
   commit: '0123456789abcdef0123456789abcdef01234567',
+  languages: ['ts'],
   language: 'ts',
   node: null,
   packageManager: { name: 'pnpm', from: 'lockfile' },
   monorepo: { tool: 'none', workspaces: 'pnpm-workspace.yaml' },
   workspaces: [
-    { name: 'web', path: 'apps/web', category: 'apps', framework: 'next', router: 'app' },
+    {
+      name: 'web',
+      path: 'apps/web',
+      language: 'ts',
+      category: 'apps',
+      framework: 'next',
+      router: 'app',
+    },
     {
       name: 'kit',
       path: 'packages/kit',
+      language: 'ts',
       category: 'packages',
       framework: 'none',
       router: 'none',
@@ -207,7 +216,14 @@ describe('themeOf', () => {
     const discovery: Discovery = {
       ...DISCOVERY,
       workspaces: [
-        { name: 'shop', path: '.', category: 'apps', framework: 'next', router: 'app' },
+        {
+          name: 'shop',
+          path: '.',
+          language: 'ts',
+          category: 'apps',
+          framework: 'next',
+          router: 'app',
+        },
       ],
       scaffolding: [
         { generator: 'shadcn', from: 'components.json', path: 'src/components/ui' },
