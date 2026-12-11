@@ -35,11 +35,6 @@
     "crap": 56
   },
   {
-    "path": "apps/e2e/scripts/seed-visual-diff.mjs",
-    "name": "parseArgs",
-    "crap": 42
-  },
-  {
     "path": "apps/storybook/.storybook/main.ts",
     "name": "onwarn",
     "crap": 56

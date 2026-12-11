@@ -114,6 +114,18 @@
       ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
+    "@gate/e2e#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.shared.mjs",
+        "$TURBO_ROOT$/.github/workflows/pr.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-deploy.yml",
+        "$TURBO_ROOT$/apps/visual-diff-ui/fixtures/**"
+      ],
+      "outputs": ["coverage/coverage-final.json"]
+    },
     "@gate/manual#test": {
       "dependsOn": ["^build"],
       "inputs": [
