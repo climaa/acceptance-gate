@@ -14,6 +14,7 @@ import {
   appsByPath,
   componentsOf,
   farFromTile,
+  overCeilingOf,
   routeStates,
   scopeShare,
   staticReach,
@@ -119,13 +120,17 @@ export interface Overview {
   trend: TrendSeries[];
   /** `null` on a category's page, as `dead` and `styling` are: fallow scores the repository. */
   health: {
-    score: number;
-    grade: string;
+    /** fallow's score and grade; absent with no JavaScript or TypeScript to score. */
+    score?: number;
+    grade?: string;
+    /** The functions over the ceiling: the headline where no score was measured. */
+    overCeiling: number;
     delta?: number;
     source: string;
     penalties: { name: string; points: number }[];
-    unitSize: readonly [number, number, number, number];
-    interfacing: readonly [number, number, number, number];
+    /** fallow's function profiles; absent with nothing fallow read. */
+    unitSize?: readonly [number, number, number, number];
+    interfacing?: readonly [number, number, number, number];
     sparks: SparkView[];
   } | null;
   dead: { rows: NamedCount[]; boundariesConfigured: boolean } | null;
@@ -290,7 +295,7 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
       'score',
       'health',
       'fallow score',
-      String(m.health.score),
+      m.health.score === undefined ? '—' : String(m.health.score),
       'of 100',
       deltaOf(history.points, (p) => p.fallow.score),
       false,
@@ -453,35 +458,60 @@ function sparksOf(m: Measurement, history: History): SparkView[] {
     better,
     series: lastPerDay(points).flatMap((p) => pick(p) ?? []),
   });
+  const { crapOver, dupPct } = last.fallow;
+  const semantic = m.health.duplication?.semanticPct;
+  // CRAP and duplication are fallow's: with none measured, their sparks are left out.
   return [
-    spark('CRAP ≥ 30', (p) => p.fallow.crapOver, String(last.fallow.crapOver), 'down'),
+    ...(crapOver === undefined
+      ? []
+      : [spark('CRAP ≥ 30', (p) => p.fallow.crapOver, String(crapOver), 'down')]),
     spark(
       'Over ceiling',
       (p) => p.fallow.overCeiling,
       String(last.fallow.overCeiling),
       'down',
     ),
-    {
-      ...spark('Duplication', (p) => p.fallow.dupPct, `${last.fallow.dupPct}%`, 'down'),
-      aside: `${m.health.duplication.semanticPct}% semantic`,
-    },
+    ...(dupPct === undefined
+      ? []
+      : [
+          {
+            ...spark('Duplication', (p) => p.fallow.dupPct, `${dupPct}%`, 'down'),
+            ...(semantic === undefined ? {} : { aside: `${semantic}% semantic` }),
+          },
+        ]),
     spark('Dead files', (p) => p.fallow.deadFiles, String(m.health.dead.files), 'down'),
   ];
 }
 
 type Profile = NonNullable<Overview['health']>['unitSize'];
 
+/**
+ * Where a Health headline comes from: fallow's score when one was `scored`, else
+ * the functions complexipy counted over the ceiling.
+ */
+export function healthSource(m: Measurement, scored: boolean): string {
+  const [unit, tool] = scored
+    ? ['of 100', 'fallow']
+    : ['cognitive, over 20', 'complexipy'];
+  const version = m.tools[tool];
+  return version === undefined ? unit : `${unit} · ${tool} ${version}`;
+}
+
 function healthOf(m: Measurement, history: History): NonNullable<Overview['health']> {
   const delta = deltaOf(history.points, (p) => p.fallow.score);
-  const fallow = m.tools.fallow === undefined ? '' : ` · fallow ${m.tools.fallow}`;
+  const { score, grade, profiles } = m.health;
   return {
-    score: m.health.score,
-    grade: m.health.grade,
+    ...(score === undefined || grade === undefined ? {} : { score, grade }),
+    overCeiling: overCeilingOf(m),
     ...(delta === undefined ? {} : { delta }),
-    source: `of 100${fallow}`,
+    source: healthSource(m, score !== undefined),
     penalties: m.health.penalties,
-    unitSize: m.health.profiles.unitSize as unknown as Profile,
-    interfacing: m.health.profiles.interfacing as unknown as Profile,
+    ...(profiles === undefined
+      ? {}
+      : {
+          unitSize: profiles.unitSize as unknown as Profile,
+          interfacing: profiles.interfacing as unknown as Profile,
+        }),
     sparks: history.points.length === 0 ? [] : sparksOf(m, history),
   };
 }
@@ -503,6 +533,10 @@ function shareRow(
   };
 }
 
+/** A count's row, or none where it was not measured: fallow's alone, absent for Python. */
+const countRow = (name: string, detail: string, count: number | undefined) =>
+  count === undefined ? [] : [{ name, detail, value: String(count) }];
+
 function deadRows(m: Measurement): NamedCount[] {
   const { dead } = m.health;
   return [
@@ -513,21 +547,13 @@ function deadRows(m: Measurement): NamedCount[] {
       dead.exports,
       dead.totalExports,
     ),
-    {
-      name: 'Unused types',
-      detail: 'types nothing references',
-      value: String(dead.types),
-    },
-    {
-      name: 'Unlisted dependencies',
-      detail: 'imported, missing from package.json',
-      value: String(dead.unlistedDeps),
-    },
-    {
-      name: 'Circular dependencies',
-      detail: 'import cycles between modules',
-      value: String(dead.cycles),
-    },
+    ...countRow('Unused types', 'types nothing references', dead.types),
+    ...countRow(
+      'Unlisted dependencies',
+      'imported, missing from package.json',
+      dead.unlistedDeps,
+    ),
+    ...countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
   ];
 }
 

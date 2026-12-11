@@ -505,6 +505,41 @@ describe('the health section', () => {
     });
   });
 
+  it('heads a Python workspace with its functions over the ceiling, naming the Python tools, with no score', () => {
+    // Arrange: @gate/ui as the Python tools would value it, with no score or grade.
+    const python = withWorkspace('@gate/ui', (ws) => ({
+      ...ws,
+      dimensions: {
+        ...ws.dimensions,
+        health: {
+          dimension: 'health',
+          state: 'measured',
+          overCeiling: 2,
+          deadFiles: 1,
+          deadExports: 5,
+          refactorTargets: 0,
+          penalties: [],
+        },
+      },
+    }));
+    const m = { ...python, tools: { ...python.tools, complexipy: '9.0.0' } };
+
+    // Act
+    const health = viewOf('ui', m).health;
+
+    // Assert
+    expect(health).toMatchObject({
+      overCeiling: 2,
+      source: 'cognitive, over 20 · complexipy 9.0.0',
+      caption:
+        'radon, complexipy and vulture on this workspace alone: 2 functions over the ceiling, 1 dead file, 5 dead exports, no refactor targets.',
+    });
+    expect(health).not.toHaveProperty('score');
+    expect(health?.note).toContain(
+      'CRAP is not measured: it needs the coverage of a test run.',
+    );
+  });
+
   it('is null for a workspace fallow does not score', () => {
     // Act & Assert
     expect(viewOf('tsconfig').health).toBeNull();

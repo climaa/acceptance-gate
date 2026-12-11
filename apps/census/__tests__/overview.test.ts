@@ -207,6 +207,73 @@ describe('statesOf with routes exempt from loading', () => {
   });
 });
 
+/**
+ * A Python-only repository: the Python tools' Health block, which has no score,
+ * duplication, profiles, CRAP or fallow-only dead counts, and history points that
+ * recorded only the functions over the ceiling and the dead files.
+ */
+function pythonOnly(): { measurement: Measurement; history: History } {
+  const { measurement, history } = sample();
+  return {
+    measurement: {
+      ...measurement,
+      tools: { radon: '6.0.1', complexipy: '9.0.0', vulture: '2.16', node: '22.20.0' },
+      health: {
+        penalties: [],
+        dead: { files: 2, exports: 7, totalFiles: 5, totalExports: 9 },
+        hotspots: [],
+        refactorTargets: [],
+      },
+    },
+    history: {
+      schema: 1,
+      points: history.points.map((p) => ({
+        ...p,
+        dimensions: { ...p.dimensions, health: null },
+        fallow: { overCeiling: p.fallow.overCeiling, deadFiles: 2 },
+      })),
+    },
+  };
+}
+
+describe('overviewOf a Python-only repository: health', () => {
+  const python = pythonOnly();
+  const view = overviewOf(python.measurement, python.history);
+
+  it('heads the card with the functions over the ceiling, from complexipy, with no score, grade or profile', () => {
+    // Act & Assert
+    expect(view.health).toMatchObject({
+      overCeiling: 3,
+      source: 'cognitive, over 20 · complexipy 9.0.0',
+    });
+    expect(view.health).not.toHaveProperty('score');
+    expect(view.health).not.toHaveProperty('grade');
+    expect(view.health).not.toHaveProperty('unitSize');
+    expect(view.health).not.toHaveProperty('interfacing');
+  });
+
+  it('leaves out the CRAP and duplication sparks rather than drawing them at zero', () => {
+    // Act & Assert
+    expect(view.health!.sparks.map((s) => s.label)).toEqual([
+      'Over ceiling',
+      'Dead files',
+    ]);
+  });
+
+  it('rows the dead files and exports alone, each a share of what was read', () => {
+    // Act & Assert
+    expect(view.dead!.rows.map((r) => [r.name, r.value])).toEqual([
+      ['Unused files', '40%'],
+      ['Unused exports', '77.8%'],
+    ]);
+  });
+
+  it('dashes the fallow score in the metrics table', () => {
+    // Act & Assert
+    expect(view.metrics.find((r) => r.key === 'score')?.value).toBe('—');
+  });
+});
+
 describe('overviewOf the sample: health', () => {
   it('scores the repository with its source and its 30-day delta', () => {
     // Act & Assert

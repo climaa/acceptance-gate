@@ -221,8 +221,9 @@ const healthValue = z.discriminatedUnion('state', [
   z.object({
     dimension: z.literal('health'),
     state: z.literal('measured'),
-    score: percent,
-    grade: z.enum(['A', 'B', 'C', 'D', 'F']),
+    // Optional: fallow's 0–100 has no Python equivalent, so a Python workspace has neither.
+    score: percent.optional(),
+    grade: z.enum(['A', 'B', 'C', 'D', 'F']).optional(),
     overCeiling: count,
     deadFiles: count,
     deadExports: count,
@@ -246,27 +247,36 @@ const workspace = z.object({
   }),
 });
 
+/**
+ * The repository's Health. fallow measures every field of it; a repository with no
+ * JavaScript or TypeScript is measured by the Python tools alone
+ * (lib/collect/python-health.ts), which have no score, duplication, function
+ * profiles, CRAP, types, unlisted dependencies or cycles to give, so those are
+ * optional and absent there rather than written as zeros.
+ */
 const repositoryHealth = z.object({
-  score: percent,
-  grade: z.string().min(1),
+  score: percent.optional(),
+  grade: z.string().min(1).optional(),
   penalties,
   dead: z.object({
     files: count,
     exports: count,
-    types: count,
-    unlistedDeps: count,
-    cycles: count,
+    types: count.optional(),
+    unlistedDeps: count.optional(),
+    cycles: count.optional(),
     // Optional: measurements written before these were recorded have none.
     totalFiles: count.optional(),
     totalExports: count.optional(),
     boundaries: z.boolean().optional(),
   }),
-  duplication: z.object({
-    semanticPct: percent,
-    mildPct: percent,
-    lines: count,
-    groups: count,
-  }),
+  duplication: z
+    .object({
+      semanticPct: percent,
+      mildPct: percent,
+      lines: count,
+      groups: count,
+    })
+    .optional(),
   styling: z
     .object({
       score: percent,
@@ -291,12 +301,14 @@ const repositoryHealth = z.object({
       recommendation: z.string().min(1).optional(),
     }),
   ),
-  profiles: z.object({
-    unitSize: z.array(percent).length(4),
-    interfacing: z.array(percent).length(4),
-  }),
-  crapOver30: count,
-  crapSource: z.enum(['estimated', 'measured']),
+  profiles: z
+    .object({
+      unitSize: z.array(percent).length(4),
+      interfacing: z.array(percent).length(4),
+    })
+    .optional(),
+  crapOver30: count.optional(),
+  crapSource: z.enum(['estimated', 'measured']).optional(),
 });
 
 const gap = z.object({
@@ -357,11 +369,16 @@ const historyPoint = z.object({
     acceptance: percent.nullable(),
     health: percent.nullable(),
   }),
+  /**
+   * The Health figures. Named for fallow, which measured every one until Python:
+   * a Python-only repository has no score, grade, duplication or CRAP, only the
+   * functions over the ceiling and the dead files.
+   */
   fallow: z.object({
-    score: percent,
-    grade: z.string().min(1),
-    dupPct: percent,
-    crapOver: count,
+    score: percent.optional(),
+    grade: z.string().min(1).optional(),
+    dupPct: percent.optional(),
+    crapOver: count.optional(),
     overCeiling: count,
     // Optional: points written before the count was recorded have none.
     deadFiles: count.optional(),

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { fallowGroupings, fallowInvocation, stagesFor } from '@/lib/stages.ts';
+import {
+  fallowGroupings,
+  fallowInvocation,
+  pythonToolInvocation,
+  stagesFor,
+} from '@/lib/stages.ts';
 
 /**
  * The run plan: which of census:measure's stages run at an audit level. Level 1
@@ -108,6 +113,29 @@ describe('fallowGroupings', () => {
       const groupings = fallowGroupings(checkout, false);
 
       expect(groupings).toEqual(['directory', 'package']);
+    },
+  );
+});
+
+/**
+ * How census:measure runs a Python tool: pinned through uvx, as fallow is through
+ * npx, so nothing is installed into the measured repository and none of its own
+ * Python runs.
+ */
+describe('pythonToolInvocation', () => {
+  it.each([
+    ['radon', '6.0.1'],
+    ['complexipy', '9.0.0'],
+    ['vulture', '2.16'],
+  ])(
+    'runs %s at the pinned version through uvx, reading no uv config',
+    (tool, version) => {
+      const invocation = pythonToolInvocation(tool, version);
+
+      expect(invocation).toEqual({
+        command: 'uvx',
+        prefix: ['--no-config', '--from', `${tool}==${version}`, tool],
+      });
     },
   );
 });

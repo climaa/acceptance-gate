@@ -47,13 +47,13 @@ export function baselinePoint(points: readonly HistoryPoint[]): HistoryPoint | u
 /** The latest value less the baseline's; `undefined` when either has none. */
 export function deltaOf(
   points: readonly HistoryPoint[],
-  pick: (point: HistoryPoint) => number | null,
+  pick: (point: HistoryPoint) => number | null | undefined,
 ): number | undefined {
   const latest = points.at(-1);
   const base = baselinePoint(points);
   if (latest === undefined || base === undefined) return undefined;
   const [now, then] = [pick(latest), pick(base)];
-  return now === null || then === null ? undefined : oneDecimal(now - then);
+  return now == null || then == null ? undefined : oneDecimal(now - then);
 }
 
 /**

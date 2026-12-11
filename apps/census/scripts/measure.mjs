@@ -29,10 +29,15 @@
 // `census:discover` wrote about it (lib/discover.ts) rather than a
 // `census.config.json` (lib/config.ts, `configFromDiscovery`). The level decides
 // which stages run (lib/stages.ts). Level 1 runs nothing of the repository: no
-// install, no suite, no Storybook build, only git and the pinned fallow, through
-// npx, reading its files. Code and Visual are unmeasured, the routes' loading,
+// install, no suite, no Storybook build, only git and the pinned tools reading
+// its files, fallow through npx and the Python ones through uvx. Code and Visual are unmeasured, the routes' loading,
 // error and not-found states are still read from file names, Acceptance counts
 // the discovered suite, and the discovery is written beside the measurement.
+// fallow reads only JavaScript and TypeScript, and runs only when a workspace is
+// either; a Python workspace's Health is read by radon, complexipy and vulture,
+// pinned through uvx (lib/collect/python-health.ts), each run once from the
+// scratch directory over the absolute paths of the Python workspaces' tracked
+// files. With no uvx, the Python workspaces are unmeasured and the rest goes on.
 // Levels 2 to 4 run the repository and need a container that does not exist
 // yet: the run refuses them, exiting 2.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -66,6 +71,14 @@ import {
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
+import {
+  NO_PYTHON,
+  pythonFiles,
+  pythonWorkspaceHealth,
+  readPythonReports,
+  withPythonFindings,
+  withPythonHealth,
+} from '../lib/collect/python-health.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
@@ -94,11 +107,21 @@ import {
 import { featureName, unmappedFeatures } from '../lib/features.ts';
 import { frameworkOf } from '../lib/discover.ts';
 import { deriveGaps } from '../lib/gaps.ts';
-import { LEVELS, fallowGroupings, fallowInvocation, stagesFor } from '../lib/stages.ts';
+import {
+  LEVELS,
+  fallowGroupings,
+  fallowInvocation,
+  pythonToolInvocation,
+  stagesFor,
+} from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FALLOW_VERSION = '3.36.0';
+/** The Python tools' versions, run pinned through uvx as fallow is through npx. */
+const PYTHON_TOOLS = { radon: '6.0.1', complexipy: '9.0.0', vulture: '2.16' };
+/** Why a Python workspace's Health is unmeasured when uvx cannot be spawned. */
+const NO_UVX = 'uvx is not installed';
 /**
  * What one run measures and where it writes. This repository until `main()` reads
  * `--root` and `--out`; `target()` is the only place that sets them.
@@ -131,6 +154,9 @@ const CONFIG_NAMES = [
   'vitest.config.js',
 ];
 const CODE_FILE = /\.(ts|tsx|mts|mjs|js|cjs)$/;
+const PYTHON_FILE = /\.py$/;
+/** A discovered Python workspace; every other is JavaScript or TypeScript, as each outside an audit is. */
+const isPython = (ws) => ws.language === 'py';
 const CONFIG_FILE =
   /(^|\/)(vitest|eslint|next|postcss|playwright)\.config\.[a-z]+$|\.d\.ts$/;
 const BIG = 256 * 1024 * 1024;
@@ -523,6 +549,73 @@ function fallowReports(coverage) {
   };
 }
 
+/** Run one Python tool from `cwd`; what it printed, or `undefined` when uvx is not there to run it. */
+function pythonTool(tool, args, cwd, statuses = [0]) {
+  const { command, prefix } = pythonToolInvocation(tool, PYTHON_TOOLS[tool]);
+  const result = spawn(command, [...prefix, ...args], cwd);
+  if (result.error?.code === 'ENOENT') return undefined;
+  if (!statuses.includes(result.status))
+    fail(exited(`${tool} ${args.slice(0, 2).join(' ')}`, result));
+  return result.stdout;
+}
+
+/**
+ * complexipy's JSON. It writes its results and a cache into the directory it runs
+ * in unless told otherwise, so both are pointed into the scratch directory. It
+ * exits 1 when a function is over its own default ceiling or a file fails to
+ * parse, and still writes its results.
+ */
+function complexipy(paths, scratch) {
+  const output = join(scratch, 'complexipy.json');
+  const cache = join(scratch, 'complexipy-cache');
+  const flags = ['--output-format', 'json', '--isolated', '--quiet'];
+  pythonTool(
+    'complexipy',
+    [...flags, '--cache-dir', cache, '--output', output, ...paths],
+    scratch,
+    [0, 1],
+  );
+  if (!existsSync(output)) fail(`complexipy wrote no ${output}`);
+  return readFileSync(output, 'utf8');
+}
+
+/**
+ * The Python tools' reports over the Python workspaces, or why there are none.
+ * Each tool runs once, from the scratch directory, over the absolute paths of
+ * the workspaces' tracked `.py` files (lib/collect/python-health.ts,
+ * `pythonFiles`): none of them reads the checkout's own `pyproject.toml`,
+ * `setup.cfg`, `.python-version` or virtualenv, and nothing is written under
+ * --root. What each printed is kept in the scratch directory. vulture exits 3
+ * when it finds dead code and 1 on a file it cannot parse, reporting the rest.
+ */
+function pythonReports(list) {
+  const scratch = join(OUT, 'python');
+  mkdirSync(scratch, { recursive: true });
+  const files = pythonFiles(
+    tracked('*.py'),
+    list.filter(isPython).map((ws) => ws.path),
+  );
+  if (files.length === 0) return { reports: NO_PYTHON };
+  log('radon, complexipy, vulture');
+  const paths = files.map((file) => join(ROOT, file));
+  const mi = pythonTool('radon', ['mi', '--json', ...paths], scratch);
+  if (mi === undefined) {
+    log(`${NO_UVX}: the Python workspaces are unmeasured`);
+    return { reason: NO_UVX };
+  }
+  const outputs = {
+    mi,
+    cc: pythonTool('radon', ['cc', '--json', ...paths], scratch),
+    complexity: complexipy(paths, scratch),
+    vulture: pythonTool('vulture', paths, scratch, [0, 1, 3]),
+  };
+  writeFileSync(join(scratch, 'radon-mi.json'), outputs.mi);
+  writeFileSync(join(scratch, 'radon-cc.json'), outputs.cc);
+  writeFileSync(join(scratch, 'vulture.txt'), outputs.vulture);
+  const sources = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
+  return { reports: readPythonReports(outputs, ROOT, sources) };
+}
+
 function storybookStories() {
   log('storybook build (turbo cache)');
   run('pnpm', [
@@ -717,9 +810,11 @@ function featureCounts() {
 
 const NO_CODE = { dimension: 'code', state: 'not-applicable', reason: 'No code' };
 
-/** Whether the workspace tracks any code a suite would measure. */
+/** Whether the workspace tracks any code a suite would measure: Python's, in a Python workspace. */
 const hasCode = (ws) =>
-  tracked(ws.path).some((f) => CODE_FILE.test(f) && !CONFIG_FILE.test(f));
+  tracked(ws.path).some((f) =>
+    isPython(ws) ? PYTHON_FILE.test(f) : CODE_FILE.test(f) && !CONFIG_FILE.test(f),
+  );
 
 /** Code where the level runs no suite. */
 function untestedCode(ws) {
@@ -888,6 +983,12 @@ function screenStatesOf(ws) {
  * route with no loading, error or not-found state is still a gap.
  */
 function unbuiltVisual(ws) {
+  // A Python workspace renders no component and has no route file a collector reads.
+  if (isPython(ws))
+    return {
+      value: { dimension: 'visual', state: 'not-applicable', reason: 'No components' },
+      subjects: NO_SUBJECTS,
+    };
   return {
     value: {
       dimension: 'visual',
@@ -906,6 +1007,14 @@ function acceptanceDimension(ws, values) {
   const reason =
     ws.path === 'apps/e2e' ? 'The acceptance suite itself' : 'Not a deployed app';
   return { dimension: 'acceptance', state: 'not-applicable', reason };
+}
+
+/** A workspace's Health: fallow's for JavaScript and TypeScript, the Python tools' for Python. */
+function healthDimension(ws, { reports, python }) {
+  if (!isPython(ws)) return workspaceHealth(reports, ws);
+  if (python.reports === undefined)
+    return { dimension: 'health', state: 'unmeasured', reason: python.reason };
+  return pythonWorkspaceHealth(python.reports, ws);
 }
 
 function measureWorkspaces(list, inputs) {
@@ -929,7 +1038,7 @@ function measureWorkspaces(list, inputs) {
         code: STAGES.suites ? codeDimension(ws, inputs) : untestedCode(ws),
         visual: visual.value,
         acceptance: acceptanceDimension(ws, inputs.acceptance),
-        health: workspaceHealth(inputs.reports, ws),
+        health: healthDimension(ws, inputs),
       },
     };
   });
@@ -1043,8 +1152,13 @@ function copyLook() {
  * The tools' versions: this repository names its fallow, another checkout has its
  * own installed. An audit installs nothing, and runs only the fallow named above.
  */
-function toolVersions(list) {
-  if (DISCOVERY) return { fallow: FALLOW_VERSION, node: process.versions.node };
+function toolVersions(list, python) {
+  if (DISCOVERY)
+    return {
+      ...(list.some((ws) => !isPython(ws)) ? { fallow: FALLOW_VERSION } : {}),
+      ...(python?.reports === undefined ? {} : PYTHON_TOOLS),
+      node: process.versions.node,
+    };
   const anywhere = list.map((ws) => ws.path);
   return {
     vitest: versionOf('vitest', ['apps/census', ...anywhere]),
@@ -1094,7 +1208,10 @@ export function main() {
   const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
   const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
-  const reports = fallowReports(STAGES.fallowCoverage ? mergeCoverage(runs) : undefined);
+  const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
+  const reports = list.some((ws) => !isPython(ws)) ? fallowReports(coverage) : undefined;
+  const python = list.some(isPython) ? pythonReports(list) : undefined;
+  const findings = withPythonFindings(reports, python?.reports);
   const stories = STAGES.storybook ? storybookStories() : [];
   const visual = STAGES.storybook ? visualSources() : NO_SOURCES;
   const scores = STAGES.storybook ? tileScores(visual.baselines) : new Map();
@@ -1104,6 +1221,7 @@ export function main() {
     blocked,
     asProcess,
     reports,
+    python,
     stories,
     sources,
     boards: STAGES.storybook ? boardInputs(stories) : null,
@@ -1115,25 +1233,22 @@ export function main() {
     repo: CONFIG.repo,
     commit: git('rev-parse', 'HEAD'),
     measuredAt: new Date().toISOString(),
-    tools: toolVersions(list),
+    tools: toolVersions(list, python),
     pyramid: {
       unit: [...runs.values()].reduce((sum, r) => sum + r.tests, 0),
       visual: sources.baselines.length,
       acceptance: acceptance.suite,
       ...vitestKinds(runs),
     },
-    health: repositoryHealth(reports),
+    health: withPythonHealth(reports && repositoryHealth(reports), python?.reports),
     workspaces: measured.workspaces,
-    gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(reports)),
+    gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),
     ...auditFields(),
   };
-  const overCeiling = reports.complexity.findings.filter((f) => f.cognitive > 20).length;
+  const overCeiling = findings.complexity.findings.filter((f) => f.cognitive > 20).length;
   const point = historyPoint(
     measurement,
-    {
-      dupPct: reports.health.vital_signs.duplication_pct,
-      overCeiling,
-    },
+    { dupPct: reports?.health.vital_signs.duplication_pct, overCeiling },
     CONFIG,
   );
   const before = readCommitted('measurement.json');

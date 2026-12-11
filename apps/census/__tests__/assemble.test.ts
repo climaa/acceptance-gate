@@ -193,6 +193,26 @@ describe('historyPoint', () => {
       health: 74.2,
     });
   });
+
+  it('gives a Python-only repository no Health headline and no fallow figure but its ceiling and dead files', () => {
+    // Arrange: the Python tools' Health block, which has no score, duplication or CRAP.
+    const python: Measurement = {
+      ...measurement,
+      health: {
+        penalties: [],
+        dead: { files: 2, exports: 7, totalFiles: 5, totalExports: 9 },
+        hotspots: [],
+        refactorTargets: [],
+      },
+    };
+
+    // Act
+    const point = historyPoint(python, { overCeiling: 2 });
+
+    // Assert
+    expect(point.dimensions.health).toBeNull();
+    expect(point.fallow).toStrictEqual({ overCeiling: 2, deadFiles: 2 });
+  });
 });
 
 describe('withPoint', () => {

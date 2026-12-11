@@ -109,11 +109,21 @@ export function appShare(m: Measurement, map: FeatureMap = FEATURE_MAP): Share {
 
 /** Scopes with no function over the complexity ceiling, of the scopes Health measures. */
 export function scopeShare(m: Measurement): Share {
-  const scopes = m.workspaces.flatMap((ws) =>
-    ws.dimensions.health.state === 'measured' ? [ws.dimensions.health] : [],
-  );
+  const scopes = measuredHealth(m);
   return { part: scopes.filter((h) => h.overCeiling === 0).length, whole: scopes.length };
 }
+
+const measuredHealth = (m: Measurement) =>
+  m.workspaces.flatMap((ws) =>
+    ws.dimensions.health.state === 'measured' ? [ws.dimensions.health] : [],
+  );
+
+/**
+ * The functions over the cognitive ceiling of 20, across the measured workspaces:
+ * the Health headline where no score was measured, as in a Python-only repository.
+ */
+export const overCeilingOf = (m: Measurement): number =>
+  sum(measuredHealth(m).map((h) => h.overCeiling));
 
 /** Each route state across the measured apps: own, inherited and none, summed. */
 export function routeStates(m: Measurement, map: FeatureMap = FEATURE_MAP) {

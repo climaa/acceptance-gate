@@ -1,0 +1,149 @@
+{
+  "/tmp/census-python/backend/app/broken.py": {
+    "error": "invalid syntax (<unknown>, line 1)"
+  },
+  "/tmp/census-python/backend/app/dead.py": [
+    {
+      "type": "function",
+      "rank": "A",
+      "name": "nobody",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 4,
+      "endline": 5,
+      "closures": []
+    },
+    {
+      "type": "class",
+      "rank": "A",
+      "name": "Nobody",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 8,
+      "endline": 9,
+      "methods": []
+    }
+  ],
+  "/tmp/census-python/backend/app/main.py": [
+    {
+      "type": "function",
+      "rank": "C",
+      "name": "unused_helper",
+      "complexity": 15,
+      "col_offset": 0,
+      "lineno": 9,
+      "endline": 31,
+      "closures": []
+    },
+    {
+      "type": "class",
+      "rank": "A",
+      "name": "Server",
+      "complexity": 2,
+      "col_offset": 0,
+      "lineno": 34,
+      "endline": 36,
+      "methods": [
+        {
+          "type": "method",
+          "rank": "A",
+          "name": "run",
+          "complexity": 1,
+          "col_offset": 4,
+          "lineno": 35,
+          "classname": "Server",
+          "endline": 36,
+          "closures": []
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "rank": "A",
+      "name": "used",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 5,
+      "endline": 6,
+      "closures": []
+    },
+    {
+      "type": "method",
+      "rank": "A",
+      "name": "run",
+      "complexity": 1,
+      "col_offset": 4,
+      "lineno": 35,
+      "classname": "Server",
+      "endline": 36,
+      "closures": []
+    }
+  ],
+  "/tmp/census-python/backend/app/routes.py": [
+    {
+      "type": "class",
+      "rank": "C",
+      "name": "Store",
+      "complexity": 12,
+      "col_offset": 0,
+      "lineno": 12,
+      "endline": 27,
+      "methods": [
+        {
+          "type": "method",
+          "rank": "C",
+          "name": "busy",
+          "complexity": 11,
+          "col_offset": 4,
+          "lineno": 13,
+          "classname": "Store",
+          "endline": 27,
+          "closures": []
+        }
+      ]
+    },
+    {
+      "type": "method",
+      "rank": "C",
+      "name": "busy",
+      "complexity": 11,
+      "col_offset": 4,
+      "lineno": 13,
+      "classname": "Store",
+      "endline": 27,
+      "closures": []
+    },
+    {
+      "type": "function",
+      "rank": "A",
+      "name": "index",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 8,
+      "endline": 9,
+      "closures": []
+    }
+  ],
+  "/tmp/census-python/lib/pkg/core.py": [
+    {
+      "type": "function",
+      "rank": "A",
+      "name": "api",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 1,
+      "endline": 2,
+      "closures": []
+    },
+    {
+      "type": "function",
+      "rank": "A",
+      "name": "_private",
+      "complexity": 1,
+      "col_offset": 0,
+      "lineno": 4,
+      "endline": 5,
+      "closures": []
+    }
+  ]
+}
