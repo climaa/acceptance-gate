@@ -58,6 +58,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],
+  // Added since, in the config alone: the manual's tours as decided.
+  ['x-manual-pages', 'manual pages'],
   ['06-flows-decisions', 'flows'],
 ];
 

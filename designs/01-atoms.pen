@@ -1348,6 +1348,172 @@
             },
             {
               "type": "frame",
+              "id": "E5xK0O",
+              "name": "atoms-calloutmarker--rest",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bvcMe",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "atoms-calloutmarker--rest",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "gibK8",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HB2EH",
+                      "name": "atoms__desktop__light__atoms-calloutmarker--rest",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 34,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z3ul5",
+                          "x": 3,
+                          "y": 3,
+                          "name": "Callout marker",
+                          "context": "The ring is the marker's own, outside its 28 px box: 2 px of the page at rest, 3 px of the focus ring when current. The tile keeps 3 px around the box so neither is cut.",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "$accent",
+                          "cornerRadius": 14,
+                          "stroke": "$bg",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "outer",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tJGrJ",
+                              "name": "Number",
+                              "fill": "$text-inverted",
+                              "content": "2",
+                              "lineHeight": 1,
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "eomMI",
+                      "type": "ref",
+                      "ref": "HB2EH",
+                      "name": "atoms__desktop__dark__atoms-calloutmarker--rest",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "x3z9T",
+              "name": "atoms-calloutmarker--current",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "iCLyI",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "atoms-calloutmarker--current",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "AtMco",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aD4rf",
+                      "name": "atoms__desktop__light__atoms-calloutmarker--current",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 34,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Xeopt",
+                          "x": 3,
+                          "y": 3,
+                          "name": "Callout marker",
+                          "context": "The ring is the marker's own, outside its 28 px box: 2 px of the page at rest, 3 px of the focus ring when current. The tile keeps 3 px around the box so neither is cut.",
+                          "width": 28,
+                          "height": 28,
+                          "fill": "$accent",
+                          "cornerRadius": 14,
+                          "stroke": "$focus-ring",
+                          "strokeWidth": 3,
+                          "strokeAlignment": "outer",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ovkJ1",
+                              "name": "Number",
+                              "fill": "$text-inverted",
+                              "content": "2",
+                              "lineHeight": 1,
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "FFeHG",
+                      "type": "ref",
+                      "ref": "aD4rf",
+                      "name": "atoms__desktop__dark__atoms-calloutmarker--current",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "WwBvj",
               "name": "atoms-emptystate--message-only",
               "layout": "vertical",
@@ -5035,6 +5201,139 @@
                       "type": "ref",
                       "ref": "pH6d3",
                       "name": "atoms__mobile__dark__atoms-prose--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "v6bWso",
+              "name": "atoms-scrubber--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "IBOou",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "content": "atoms-scrubber--default",
+                  "lineHeight": 1.2,
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "xIQyc",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PjcH7",
+                      "name": "atoms__desktop__light__atoms-scrubber--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "reusable": true,
+                      "clip": true,
+                      "width": 1248,
+                      "height": 6,
+                      "fill": "$bg",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "styt1",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Scrubber",
+                          "width": 1248,
+                          "height": 6,
+                          "gap": 4,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pkzLN",
+                              "name": "Scrubber step 1",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 6,
+                              "fill": "$accent",
+                              "cornerRadius": 3,
+                              "layout": "none"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ALYNU",
+                              "name": "Scrubber step 2",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 6,
+                              "fill": "$accent",
+                              "cornerRadius": 3,
+                              "layout": "none"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RNXHw",
+                              "name": "Scrubber step 3",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 6,
+                              "fill": "$bg-muted",
+                              "cornerRadius": 3,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "lGB8w",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Elapsed",
+                                  "fill": "$accent",
+                                  "width": 106,
+                                  "height": 6
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CtMRG",
+                              "name": "Scrubber step 4",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 6,
+                              "fill": "$bg-muted",
+                              "cornerRadius": 3,
+                              "layout": "none"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "k5dNNm",
+                              "name": "Scrubber step 5",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": 6,
+                              "fill": "$bg-muted",
+                              "cornerRadius": 3,
+                              "layout": "none"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "LAk37",
+                      "type": "ref",
+                      "ref": "PjcH7",
+                      "name": "atoms__desktop__dark__atoms-scrubber--default",
                       "theme": {
                         "mode": "dark"
                       }
