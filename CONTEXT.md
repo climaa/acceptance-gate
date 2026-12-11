@@ -262,6 +262,12 @@ One measurement of a repository this one does not own, at one level, and the
 report made from it.
 _Avoid_: review, scan.
 
+**override**:
+A field a checkout's `census.config.json` states, replacing whole what
+discovery would have said for it. A file that states every field overrides
+everything; a checkout with no file is measured from its discovery alone.
+_Avoid_: patch, merge, which suggest key-by-key blending.
+
 **verdict**:
 The written answer an audit report leads with: can this be built on, and at
 what cost. Written by a person, never computed from the numbers.

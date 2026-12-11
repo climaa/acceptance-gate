@@ -12,6 +12,10 @@
  * from the discovery `census:discover` wrote about it (`configFromDiscovery`),
  * which `census:measure --config <discovery.json>` reads in audit mode.
  *
+ * A checkout with no `census.config.json`, or one that leaves fields out, has
+ * the rest discovered from its tracked files (`lib/detect.ts`): the file is then
+ * a set of overrides, each stated field replacing the discovered one whole.
+ *
  * Nothing here reads a disk. The measure step reads the file and tells
  * `configProblems` what the checkout holds; an invalid file stops the run before
  * a single suite starts, with every problem named.
@@ -101,7 +105,11 @@ function pathProblems(config: CensusConfig, checkout: Checkout): string[] {
   ];
 }
 
-function featureProblems(config: CensusConfig, checkout: Checkout): string[] {
+function featureProblems(
+  config: CensusConfig,
+  checkout: Checkout,
+  everyFeature: boolean,
+): string[] {
   const written = new Set(checkout.featureNames);
   return [
     ...Object.entries(config.features).flatMap(([feature, app]) => [
@@ -113,7 +121,7 @@ function featureProblems(config: CensusConfig, checkout: Checkout): string[] {
         : [`features.${feature}: no ${feature}.feature under apps/e2e/features`]),
     ]),
     ...checkout.featureNames
-      .filter((name) => !Object.hasOwn(config.features, name))
+      .filter((name) => everyFeature && !Object.hasOwn(config.features, name))
       .map((name) => `features: ${name}.feature is not mapped to an app`),
     ...config.localFeatures.flatMap((name, index) =>
       Object.hasOwn(config.features, name)
@@ -157,13 +165,52 @@ export function readConfig(
 ): { config: CensusConfig } | { problems: string[] } {
   const parsed = parseConfig(value);
   if ('problems' in parsed) return parsed;
-  const problems = [
-    ...pathProblems(parsed.config, checkout),
-    ...featureProblems(parsed.config, checkout),
-    ...noLoadingProblems(parsed.config, checkout),
-    ...noStoryProblems(parsed.config, checkout),
-  ];
+  const problems = configProblems(parsed.config, checkout);
   return problems.length > 0 ? { problems } : parsed;
+}
+
+/**
+ * Every rule that compares a config with the checkout it describes. A config
+ * whose features were attributed by discovery (`lib/detect.ts`) passes
+ * `everyFeature: false`: a feature no rule could attribute is named apart, not a
+ * problem.
+ */
+export function configProblems(
+  config: CensusConfig,
+  checkout: Checkout,
+  { everyFeature = true }: { everyFeature?: boolean } = {},
+): string[] {
+  return [
+    ...pathProblems(config, checkout),
+    ...featureProblems(config, checkout, everyFeature),
+    ...noLoadingProblems(config, checkout),
+    ...noStoryProblems(config, checkout),
+  ];
+}
+
+/** Whether a parsed `census.config.json` states every field, as every one written before discovery does. */
+export function statesEveryField(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return true;
+  return Object.entries(configSchema.shape)
+    .filter(([, field]) => !field.safeParse(undefined).success)
+    .every(([key]) => Object.hasOwn(value, key));
+}
+
+/**
+ * The fields a `census.config.json` that leaves some out states, each checked as
+ * the whole file's would be, or every problem with them. What it leaves out is
+ * discovered (`lib/detect.ts`).
+ */
+export function parseOverrides(
+  value: unknown,
+): { overrides: Partial<CensusConfig> } | { problems: string[] } {
+  const parsed = configSchema.partial().safeParse(value);
+  if (parsed.success) return { overrides: parsed.data };
+  return {
+    problems: parsed.error.issues.map(
+      (issue) => `${issue.path.join('.') || CHECKOUT_CONFIG}: ${issue.message}`,
+    ),
+  };
 }
 
 /**
