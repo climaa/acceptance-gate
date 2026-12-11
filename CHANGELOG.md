@@ -7,6 +7,78 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.15.0 — census hands every file's gap to an agent as a prompt, and measures Python beside JS and TS
+
+_Released 2026-12-11._
+
+Fifty-two PRs since [v1.14.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.14.0) (#1084 → #1140), telling one story: **census stops at naming a gap no longer, it hands over the command that closes it.** Each file's Coverage, Maintainability and CRAP pill copies the SuperClaude command for that file, and each refactor target copies a prompt that keeps the file it is coupled to. Census also reads a repository that is not JavaScript: discovery finds Python workspaces, and a level-1 measure runs radon, complexipy and vulture over them. Beside it, a run of tests reached the branches the blog, Storybook and e2e suites had skipped, and two coverage floors moved up to what their suites measure.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                      | PRs                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A gap hands over its command: a file's Coverage pill copies `/sc:test`, its Maintainability pill `/sc:analyze`, its CRAP pill `/sc:improve`, and each refactor target a SuperClaude prompt naming both files of a coupling | #1105, #1106, #1108, #1109, #1122, #1124 |
+| Python: `census:discover` finds Python workspaces beside JS and TS, and `census:measure --level 1` scores their Health with radon, complexipy and vulture through `uvx`, without a score where none applies                | #1131, #1132                             |
+| Shot links that land: a tile distance opens its shot in a new tab, a local census opens its local console, and a link followed from another device reaches the console rather than that device's `localhost`               | #1087, #1088, #1090, #1115               |
+| `pnpm boards:sync` copies `00-foundations.pen`'s variables and themes into every board, so a variable change is one command instead of twenty-five edits                                                                   | #1091, #1092                             |
+| A child's census draws its charts in the child's accent rather than the parent's palette                                                                                                                                   | #1107                                    |
+
+### Tests that reach what was skipped
+
+`blog-paging.test.tsx` runs again: the workspace's include glob matched `.test.ts` only (#1136). The blog's post page, changelog page, `ChangelogSyncButton`, `useGiscusThreads`, `LottieBlock` and `MermaidDiagram` are now exercised for real (#1117, #1118, #1120, #1121, #1134, #1135). The visual-diff seed's logic can be imported, so `@gate/e2e` measures it, and its floor rises from 2/3/4/2 to 92/90/95/92 (#1137). Storybook's `viteFinal` resolver and its locale, link-preview and token readers are covered, and its floor rises from 70/58/64/73 to 97/93/98/98 (#1138, #1140). `OutGlyph`, `pngSize` and `list-markers` are pinned (#1093, #1094, #1116), and `list-markers` now counts CSS counters the way CSS scopes them (#1095). The acceptance suite gains three scenarios: a workspace's farthest tile opens on census's own console (#1088), the manual's tour names a real scenario and links into the console (#1098), and a Storybook address chooses its theme (#1102).
+
+### Census fixes
+
+A story with a tile-mismatch gap no longer counts Visual complete (#1089). The manual's feature is mapped, and census's test hashes the features it reads (#1100). The redirects take the dimensions and categories from the measurement instead of spelling them by hand (#1130). The stylesheet is split into ordered sections behind a manifest (#1129), and `HomeScreen` drops two exports nothing imports (#1123).
+
+### Design
+
+The console's `comparison--sample`, `report--changed` and `set--sample` tiles draw what their stories render (#1096, #1097, #1099). The dark `ThemeToggle` tile draws the toggle pressed (#1086), and the `Dialog` tiles hug their content like the sheet they draw (#1113).
+
+### Fixes and upkeep
+
+The blog reads post front matter with `yaml` instead of `gray-matter`, whose `eval` of a `---js` fence has no fixed release (#1085). The test tasks hash the files they read outside their workspace, so a change there no longer comes back green from cache (#1101). Every `minimatch` 11 resolves to 11.0.10 (#1084) and fifteen minor and patch updates land (#1103). The `agent-upgrade` block `next dev` writes is committed (#1114), the release-comments attribute is named once (#1119), and the e2e workspace stops exporting six names nothing imports and a capture image pin nothing reads (#1125–#1128).
+
+### Twelve manifests
+
+All twelve move from 1.14.0 to 1.15.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+2 baselines joined and none left, so 446 becomes 448: the ghost small `IconButton` that opens a new tab, light and dark. 32 were re-accepted, census's home screens with the refactor targets' copy button among them. The corpus is 33,016,571 bytes against a budget of 36,000,000.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. These had moved:
+
+| Claim                                                             | Corrected to                        |
+| ----------------------------------------------------------------- | ----------------------------------- |
+| The orchestrator's 93 / 1348                                      | **95 / 1393**                       |
+| `packages/ui` 62 / 1070                                           | **63 / 1074**                       |
+| `apps/blog` 31 / 651 (648 passed)                                 | **37 / 768 (765 passed)**           |
+| `packages/visual-diff` 12 / 536                                   | **12 / 539**                        |
+| `apps/storybook` 16 / 467                                         | **18 / 494**                        |
+| `apps/census` 84 / 1246                                           | **92 / 1407**                       |
+| `apps/e2e` 4 / 53                                                 | **6 / 106**                         |
+| 94 scenarios (176 tests)                                          | **97 scenarios (182 tests)**        |
+| Coverage floors: `apps/e2e` 2/3/4/2, `apps/storybook` 70/58/64/73 | **92/90/95/92** and **97/93/98/98** |
+
+These were already wrong at v1.14.0 and are corrected now: the orchestrator has 35 modules, not 33; Storybook reads 70 story files, not 64; the CRAP gate's frozen list holds 20 entries, not 28; census's screens are drawn on seven boards, not four, and the blog's and the manual's boards were not listed; the README counted eighteen exported boards where there are twenty-seven; and the pins read `@ai-hero/sandcastle` 0.19.0, `next` ^16.5.0 and `turbo` ^2.11.14.
+
+Unchanged and checked: `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/visual-diff-ui` 107 / 1644, the console's `pixel` project 1 / 6 and 2 local scenarios. The baseline count, 448, was already right: `index-integrity` holds it to the tree.
+
+### Known gaps
+
+**Census's search index still loads with every page**, about 210 KB raw, needed only when search opens.
+
+**The sidebar's drawer still does not trap focus on a phone.** Tab leaves it for the top bar behind the scrim.
+
+**A hidden coupling explained once still shows among the refactoring targets** (Issue #1133), and the level-1 audit has not yet been piloted on a public repository (Issue #1112). `x-census-pages` has not been redrawn for the new Overview.
+
+**The `scripts/` coverage floor is stale**: 26/25/39/26 against about 77 % measured, so it would let two thirds of that coverage go before the gate went red.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.14.0...v1.15.0
+
 ## v1.14.0 — census measures how far each screenshot sits from its tile, and each app counts its own screen states
 
 _Released 2026-12-07._
