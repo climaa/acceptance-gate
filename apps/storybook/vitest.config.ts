@@ -25,10 +25,12 @@ const config = defineConfig({
       // Explicit: `text` names the files when the floor breaks. The preset adds
       // `json`, the coverage map a run leaves in `coverage/` (vitest.shared.mjs).
       reporter: ['text', 'text-summary'],
-      // A FLOOR, two points under the 72.0 / 60.0 / 66.1 / 75.0 measured when the
-      // include last widened. Raise it when the real number moves up; never lower
-      // it to make a red run green.
-      thresholds: { statements: 70, branches: 58, functions: 64, lines: 73 },
+      // A FLOOR, about two points under the 99.55 / 95.49 / 100 / 100 measured once
+      // the branches main.ts, locale.ts, link-preview-head.ts and tokens.ts can
+      // reach were tested; the five left are `?? ''` and `=== undefined` guards
+      // the type checker asks for and no input reaches. Raise it when the real
+      // number moves up; never lower it to make a red run green.
+      thresholds: { statements: 97, branches: 93, functions: 98, lines: 98 },
     },
   },
 });
