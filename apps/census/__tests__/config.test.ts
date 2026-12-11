@@ -355,12 +355,20 @@ const DISCOVERY: Discovery = {
   schema: 1,
   repo: 'someone/landing',
   commit: 'a'.repeat(40),
+  languages: ['ts'],
   language: 'ts',
   node: null,
   packageManager: { name: 'npm', from: 'lockfile' },
   monorepo: { tool: 'none', workspaces: 'none' },
   workspaces: [
-    { name: 'landing', path: '.', category: 'apps', framework: 'next', router: 'app' },
+    {
+      name: 'landing',
+      path: '.',
+      language: 'ts',
+      category: 'apps',
+      framework: 'next',
+      router: 'app',
+    },
   ],
   tests: [{ workspace: '.', runner: 'none', config: null, coverage: false }],
   storybook: null,
@@ -430,6 +438,7 @@ describe('configFromDiscovery', () => {
         {
           name: 'web',
           path: 'apps/web',
+          language: 'ts',
           category: 'apps',
           framework: 'vite',
           router: 'none',
@@ -437,6 +446,7 @@ describe('configFromDiscovery', () => {
         {
           name: 'api',
           path: 'apps/api',
+          language: 'ts',
           category: 'apps',
           framework: 'express',
           router: 'none',
@@ -444,6 +454,7 @@ describe('configFromDiscovery', () => {
         {
           name: 'ui',
           path: 'packages/ui',
+          language: 'ts',
           category: 'packages',
           framework: 'none',
           router: 'none',

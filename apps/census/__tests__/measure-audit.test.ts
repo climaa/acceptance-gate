@@ -127,12 +127,20 @@ const DISCOVERY = {
   schema: 1,
   repo: 'someone/landing',
   commit: COMMIT,
+  languages: ['ts'],
   language: 'ts',
   node: null,
   packageManager: { name: 'npm', from: 'lockfile' },
   monorepo: { tool: 'none', workspaces: 'none' },
   workspaces: [
-    { name: 'landing', path: '.', category: 'apps', framework: 'next', router: 'app' },
+    {
+      name: 'landing',
+      path: '.',
+      language: 'ts',
+      category: 'apps',
+      framework: 'next',
+      router: 'app',
+    },
   ],
   tests: [
     { workspace: '.', runner: 'vitest', config: 'vitest.config.ts', coverage: true },

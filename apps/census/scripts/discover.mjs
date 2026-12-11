@@ -10,7 +10,7 @@
 // refused. Everything it decides lives in `lib/discover.ts`; this file only reads
 // and writes. Its work is behind `main()`, so importing it runs nothing.
 //
-// A repository that is not JavaScript or TypeScript is out of scope: it prints
+// A repository with no JavaScript, TypeScript or Python is out of scope: it prints
 // why and exits 2, writing nothing. A discovery the schema refuses exits 1,
 // writing nothing.
 import { execFileSync } from 'node:child_process';

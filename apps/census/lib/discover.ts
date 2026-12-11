@@ -13,9 +13,18 @@
  * version, the package manager, a workspace with no test runner, Storybook,
  * the acceptance suite and an unresolvable scaffolding alias. A workspace with
  * no framework, or a repository with no monorepo tool, is an answer and not a
- * gap: neither is something an audit's level needs.
+ * gap: neither is something an audit's level needs. Nor are Node and the package
+ * manager in a repository with no JavaScript or TypeScript: they are `null` there
+ * by nature, and not missing.
+ *
+ * Three languages are read: JavaScript and TypeScript beside a package.json, and
+ * Python beside a pyproject.toml, setup.py or setup.cfg. A repository holding
+ * both, a Python backend beside a TypeScript frontend, lists the workspaces of
+ * each. TOML is parsed, never matched; setup.py and setup.cfg are read no further
+ * than their existence and setup.cfg's name.
  */
 import { posix } from 'node:path';
+import { parse as parseToml } from 'smol-toml';
 import { z } from 'zod';
 
 import { code as withoutComments, hasCoverageBlock } from './collect/code.ts';
@@ -38,19 +47,35 @@ export interface Settled<T> {
   missing: Missing[];
 }
 
+const LANGUAGES = ['ts', 'js', 'py'] as const;
+type Language = (typeof LANGUAGES)[number];
+type JsLanguage = Exclude<Language, 'py'>;
+
 const workspaceSchema = z.strictObject({
   name: z.string().min(1),
   /** Repo-relative; `.` for a single package. */
   path: z.string().min(1),
+  language: z.enum(LANGUAGES),
   category: z.enum(['apps', 'packages', 'scripts']),
-  framework: z.enum(['next', 'expo', 'vite', 'cra', 'remix', 'express', 'none']),
+  framework: z.enum([
+    'next',
+    'expo',
+    'vite',
+    'cra',
+    'remix',
+    'express',
+    'fastapi',
+    'django',
+    'flask',
+    'none',
+  ]),
   router: z.enum(['app', 'pages', 'none']),
 });
 export type DiscoveredWorkspace = z.infer<typeof workspaceSchema>;
 
 const testsSchema = z.strictObject({
   workspace: z.string().min(1),
-  runner: z.enum(['vitest', 'jest', 'mocha', 'none']),
+  runner: z.enum(['vitest', 'jest', 'mocha', 'pytest', 'unittest', 'none']),
   config: z.string().min(1).nullable(),
   coverage: z.boolean(),
 });
@@ -80,17 +105,37 @@ const packageManagerSchema = z.strictObject({
 });
 const monorepoSchema = z.strictObject({
   tool: z.enum(['turbo', 'nx', 'none']),
-  workspaces: z.enum(['pnpm-workspace.yaml', 'package.json', 'none']),
+  workspaces: z.enum(['pnpm-workspace.yaml', 'package.json', 'pyproject.toml', 'none']),
 });
 
-export const discoverySchema = z.strictObject({
+/**
+ * A `discovery.json` written before Python was read: one `language`, no
+ * `languages` and no workspace `language`. Every one of its workspaces is
+ * JavaScript or TypeScript, so it is read as the file it would be now.
+ */
+function upgraded(value: unknown): unknown {
+  if (!isObject(value) || 'languages' in value) return value;
+  const { language } = value;
+  if (language !== 'ts' && language !== 'js') return value;
+  const workspaces = Array.isArray(value.workspaces)
+    ? value.workspaces.map((ws: unknown) =>
+        isObject(ws) && !('language' in ws) ? { ...ws, language } : ws,
+      )
+    : value.workspaces;
+  return { ...value, languages: [language], workspaces };
+}
+
+const discoveryShape = z.strictObject({
   schema: z.literal(1),
   repo: z
     .string()
     .regex(/^[\w.-]+\/[\w.-]+$/, 'expected owner/name')
     .nullable(),
   commit: z.string().regex(/^[0-9a-f]{40}$/, 'expected a 40-hex commit'),
-  language: z.enum(['ts', 'js']),
+  /** JavaScript or TypeScript first, then Python. */
+  languages: z.array(z.enum(LANGUAGES)).min(1),
+  /** Kept one release for readers before `languages`: its JavaScript or TypeScript, or `null`. */
+  language: z.enum(['ts', 'js']).nullable(),
   node: nodeSchema.nullable(),
   packageManager: packageManagerSchema.nullable(),
   monorepo: monorepoSchema,
@@ -103,13 +148,14 @@ export const discoverySchema = z.strictObject({
   scaffolding: z.array(scaffoldSchema),
   missing: z.array(missingSchema),
 });
-export type Discovery = z.infer<typeof discoverySchema>;
+export const discoverySchema = z.preprocess(upgraded, discoveryShape);
+export type Discovery = z.infer<typeof discoveryShape>;
 type NodeVersion = z.infer<typeof nodeSchema>;
 type PackageManager = z.infer<typeof packageManagerSchema>;
 type Monorepo = z.infer<typeof monorepoSchema>;
 type Storybook = Discovery['storybook'];
 
-/** Why a repository is not measured at all: only JavaScript and TypeScript are. */
+/** Why a repository is not measured at all: only JavaScript, TypeScript and Python are. */
 export interface OutOfScope {
   outOfScope: string;
 }
@@ -168,19 +214,45 @@ function dependencies(manifest: Manifest | null): Record<string, string> {
 
 const TS = /\.(ts|tsx|mts|cts)$/;
 const JS = /\.(js|jsx|mjs|cjs)$/;
+const PY = /\.py$/;
+const PY_MANIFESTS: readonly string[] = ['pyproject.toml', 'setup.py', 'setup.cfg'];
 
-/** `ts` when any TypeScript is tracked, else `js`; out of scope without a root package.json or either. */
-export function languageOf(input: DiscoveryInput): Settled<'ts' | 'js'> | OutOfScope {
-  if (manifestOf(input, '.') === null)
-    return {
-      outOfScope:
-        'No root package.json: only JavaScript and TypeScript repositories are measured',
-    };
-  if (input.files.some((f) => TS.test(f))) return settled('ts');
-  if (input.files.some((f) => JS.test(f))) return settled('js');
+const outsideNodeModules = (file: string) => !file.includes('node_modules/');
+/** Whether `file` is a package.json census reads, not a dependency's. */
+const isPackageJson = (file: string) =>
+  posix.basename(file) === 'package.json' && outsideNodeModules(file);
+/** Whether `file` is a Python project manifest census reads. */
+const isPythonManifest = (file: string) =>
+  PY_MANIFESTS.includes(posix.basename(file)) && outsideNodeModules(file);
+
+/** `ts` when TypeScript is among `files`, else `js` when JavaScript is; otherwise `null`. */
+function scriptLanguage(files: readonly string[]): JsLanguage | null {
+  if (files.some((f) => TS.test(f))) return 'ts';
+  if (files.some((f) => JS.test(f))) return 'js';
+  return null;
+}
+
+/** The repository's JavaScript or TypeScript: a tracked package.json, at the root or below it, and a script file. */
+function jsLanguageOf(input: DiscoveryInput): JsLanguage | null {
+  return input.files.some(isPackageJson) ? scriptLanguage(input.files) : null;
+}
+
+/** Whether Python is measured: a tracked `.py` file and a tracked Python manifest. */
+function hasPython(input: DiscoveryInput): boolean {
+  return input.files.some((f) => PY.test(f)) && input.files.some(isPythonManifest);
+}
+
+/** JavaScript or TypeScript first, then Python; out of scope with none of the three. */
+export function languagesOf(input: DiscoveryInput): Settled<Language[]> | OutOfScope {
+  const js = jsLanguageOf(input);
+  const languages: Language[] = [
+    ...(js ? [js] : []),
+    ...(hasPython(input) ? ['py' as const] : []),
+  ];
+  if (languages.length > 0) return settled(languages);
   return {
     outOfScope:
-      'No tracked JavaScript or TypeScript file: only those repositories are measured',
+      'No JavaScript or TypeScript beside a package.json, and no Python beside a pyproject.toml, setup.py or setup.cfg: only JavaScript, TypeScript and Python repositories are measured',
   };
 }
 
@@ -305,36 +377,46 @@ function globPattern(glob: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
-/** The directories holding a tracked package.json that the globs (and none of their `!` negations) name. */
-export function expandWorkspaces(
-  globs: readonly string[],
-  files: readonly string[],
-): string[] {
+/** The `dirs` the globs (and none of their `!` negations) name, sorted. */
+function dirsMatching(globs: readonly string[], dirs: readonly string[]): string[] {
   const include = globs.filter((g) => !g.startsWith('!')).map(globPattern);
   const exclude = globs
     .filter((g) => g.startsWith('!'))
     .map((g) => globPattern(g.slice(1)));
-  return files
-    .filter((f) => f.endsWith('/package.json') && !f.includes('node_modules/'))
-    .map((f) => posix.dirname(f))
+  return dirs
     .filter(
       (dir) => include.some((p) => p.test(dir)) && !exclude.some((p) => p.test(dir)),
     )
     .sort();
 }
 
-/** Where the workspace list comes from, and the directories it names. */
-function workspaceDirs(input: DiscoveryInput): {
-  source: Monorepo['workspaces'];
-  dirs: string[];
-} {
+/** The directories holding a tracked package.json that the globs (and none of their `!` negations) name. */
+export function expandWorkspaces(
+  globs: readonly string[],
+  files: readonly string[],
+): string[] {
+  const dirs = files
+    .filter((f) => f.endsWith('/package.json') && outsideNodeModules(f))
+    .map((f) => posix.dirname(f));
+  return dirsMatching(globs, dirs);
+}
+
+type WorkspaceList = { source: Monorepo['workspaces']; dirs: string[] };
+
+/**
+ * Where the JavaScript workspace list comes from, and the directories it names.
+ * With no list, the root is the one package; with no root package.json either,
+ * as beside a Python backend, each shallowest directory holding one is.
+ */
+function workspaceDirs(input: DiscoveryInput): WorkspaceList {
   const pnpm = pnpmWorkspacePackages(input.read('pnpm-workspace.yaml'));
   if (pnpm)
     return { source: 'pnpm-workspace.yaml', dirs: expandWorkspaces(pnpm, input.files) };
   const declared = manifestWorkspaces(manifestOf(input, '.'));
   if (declared)
     return { source: 'package.json', dirs: expandWorkspaces(declared, input.files) };
-  return { source: 'none', dirs: ['.'] };
+  if (input.files.includes('package.json')) return { source: 'none', dirs: ['.'] };
+  return { source: 'none', dirs: roots(input.files.filter(isPackageJson)) };
 }
 
 /** `turbo.json` (or `.jsonc`) → turbo, `nx.json` → nx, otherwise none. */
@@ -344,18 +426,25 @@ function monorepoTool(files: readonly string[]): Monorepo['tool'] {
   return 'none';
 }
 
+/** Where the workspace list is declared: the JavaScript one first, else a uv workspace's root pyproject.toml. */
+function workspaceSource(input: DiscoveryInput): Monorepo['workspaces'] {
+  const js = workspaceDirs(input).source;
+  if (js !== 'none' || !hasPython(input)) return js;
+  return pythonWorkspaceDirs(input).source;
+}
+
 /** The monorepo tool, and where the workspace list is declared. */
 export function monorepoOf(input: DiscoveryInput): Settled<Monorepo> {
   return settled({
     tool: monorepoTool(input.files),
-    workspaces: workspaceDirs(input).source,
+    workspaces: workspaceSource(input),
   });
 }
 
+type Framework = DiscoveredWorkspace['framework'];
+
 /** The framework a workspace's dependencies name; the most specific wins (Remix over the Vite it builds with). */
-export function frameworkOf(
-  deps: Readonly<Record<string, string>>,
-): DiscoveredWorkspace['framework'] {
+export function frameworkOf(deps: Readonly<Record<string, string>>): Framework {
   if ('next' in deps) return 'next';
   // Before vite: an Expo app may list it for its web build, and stays an Expo app.
   if ('expo' in deps) return 'expo';
@@ -392,22 +481,179 @@ export function categoryOf(
   return 'scripts';
 }
 
-function workspaceAt(input: DiscoveryInput, dir: string): DiscoveredWorkspace {
+/** A JavaScript workspace; its language is its own files', else the repository's. */
+function workspaceAt(
+  input: DiscoveryInput,
+  dir: string,
+  repoLanguage: JsLanguage,
+): DiscoveredWorkspace {
   const manifest = manifestOf(input, dir);
   const framework = frameworkOf(dependencies(manifest));
   return {
     name: typeof manifest?.name === 'string' && manifest.name ? manifest.name : dir,
     path: dir,
+    language: scriptLanguage(filesUnder(input, dir)) ?? repoLanguage,
     category: categoryOf(dir, framework),
     framework,
     router: framework === 'next' ? routerOf(input, dir) : 'none',
   };
 }
 
-/** Every workspace the root declares, or the root itself as one package at `.`. */
-export function workspacesOf(input: DiscoveryInput): Settled<DiscoveredWorkspace[]> {
+/** Every JavaScript workspace the root declares, or the root itself as one package at `.`. */
+function jsWorkspaces(input: DiscoveryInput): DiscoveredWorkspace[] {
+  const language = jsLanguageOf(input);
+  if (language === null) return [];
   const { dirs } = workspaceDirs(input);
-  return settled((dirs.length > 0 ? dirs : ['.']).map((dir) => workspaceAt(input, dir)));
+  return (dirs.length > 0 ? dirs : ['.']).map((dir) => workspaceAt(input, dir, language));
+}
+
+/** Every JavaScript or TypeScript workspace, then every Python one. */
+export function workspacesOf(input: DiscoveryInput): Settled<DiscoveredWorkspace[]> {
+  const python = hasPython(input) ? pythonWorkspaces(input) : [];
+  return settled([...jsWorkspaces(input), ...python]);
+}
+
+// ─── python workspaces ─────────────────────────────────────────────────────
+
+type Table = Record<string, unknown>;
+
+/** A tracked TOML file as a table, or `null` when it is absent or not TOML. */
+function readToml(input: DiscoveryInput, path: string): Table | null {
+  const text = input.read(path);
+  if (text === null) return null;
+  try {
+    return parseToml(text);
+  } catch {
+    return null;
+  }
+}
+
+/** The table at `keys` below `table`, or `null` when any step is not one. */
+function tableAt(table: Table | null, ...keys: string[]): Table | null {
+  let at: unknown = table;
+  for (const key of keys) at = isObject(at) ? at[key] : undefined;
+  return isObject(at) ? at : null;
+}
+
+/** The strings of a TOML array; nothing for anything else. */
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+
+/** A PEP 508 requirement's distribution name, normalised as PEP 503 does: `Flask[async]>=2` → `flask`. */
+export function requirementName(requirement: string): string | null {
+  const name = /^\s*([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)/.exec(requirement)?.[1];
+  return name ? name.toLowerCase().replace(/[-_.]+/g, '-') : null;
+}
+
+/** The PEP 508 requirements: `[project]` and its extras, PEP 735 `[dependency-groups]`, uv's dev-dependencies. */
+function pythonRequirements(pyproject: Table | null): string[] {
+  const project = tableAt(pyproject, 'project');
+  return [
+    ...strings(project?.dependencies),
+    ...Object.values(tableAt(project, 'optional-dependencies') ?? {}).flatMap(strings),
+    ...Object.values(tableAt(pyproject, 'dependency-groups') ?? {}).flatMap(strings),
+    ...strings(tableAt(pyproject, 'tool', 'uv')?.['dev-dependencies']),
+  ];
+}
+
+/** The names in Poetry's dependency tables, its groups' included; `python` is the interpreter, not one. */
+function poetryNames(pyproject: Table | null): string[] {
+  const poetry = tableAt(pyproject, 'tool', 'poetry');
+  const groups = Object.keys(tableAt(poetry, 'group') ?? {});
+  return [
+    tableAt(poetry, 'dependencies'),
+    tableAt(poetry, 'dev-dependencies'),
+    ...groups.map((group) => tableAt(poetry, 'group', group, 'dependencies')),
+  ]
+    .flatMap((table) => Object.keys(table ?? {}))
+    .filter((name) => name !== 'python');
+}
+
+/** Every distribution a pyproject.toml declares, by its normalised name. */
+export function pythonDependencies(pyproject: Table | null): Set<string> {
+  const named = [...pythonRequirements(pyproject), ...poetryNames(pyproject)];
+  return new Set(named.map(requirementName).filter((n): n is string => n !== null));
+}
+
+const PY_FRAMEWORKS = ['fastapi', 'django', 'flask'] as const;
+/** The web frameworks that make a Python workspace an app; Starlette has no framework value of its own. */
+const PY_WEB = [...PY_FRAMEWORKS, 'starlette'];
+const PY_APP_DIRS: readonly string[] = ['apps', 'backend', 'server', 'api'];
+
+/** The web framework a Python workspace declares, FastAPI over the Starlette it builds on. */
+export function pythonFrameworkOf(deps: ReadonlySet<string>): Framework {
+  return PY_FRAMEWORKS.find((name) => deps.has(name)) ?? 'none';
+}
+
+/** Under apps/, backend/, server/ or api/, or on a web framework → apps; under scripts/ → scripts; otherwise packages. */
+export function pythonCategoryOf(
+  dir: string,
+  deps: ReadonlySet<string>,
+): DiscoveredWorkspace['category'] {
+  const top = dir.split('/')[0]!;
+  if (PY_APP_DIRS.includes(top) || PY_WEB.some((name) => deps.has(name))) return 'apps';
+  if (top === 'scripts') return 'scripts';
+  return 'packages';
+}
+
+/** `name =` in a setup.cfg's `[metadata]` section, or `null`. */
+export function setupCfgName(text: string | null): string | null {
+  let section = '';
+  for (const line of (text ?? '').split('\n')) {
+    const header = /^\s*\[([^\]]+)\]/.exec(line);
+    if (header) section = header[1]!.trim();
+    const name = /^\s*name\s*=\s*(.+?)\s*$/.exec(line);
+    if (section === 'metadata' && name) return name[1]!;
+  }
+  return null;
+}
+
+/** The name pyproject.toml declares (PEP 621, else Poetry), else setup.cfg's, else the directory's. */
+function pythonName(input: DiscoveryInput, dir: string, pyproject: Table | null): string {
+  const declared = [
+    tableAt(pyproject, 'project')?.name,
+    tableAt(pyproject, 'tool', 'poetry')?.name,
+    setupCfgName(input.read(inside(dir, 'setup.cfg'))),
+  ].find((name): name is string => typeof name === 'string' && name.trim() !== '');
+  return declared?.trim() ?? posix.basename(dir);
+}
+
+/** The directories holding a tracked Python manifest, sorted. */
+function pythonManifestDirs(files: readonly string[]): string[] {
+  return [...new Set(files.filter(isPythonManifest).map((f) => posix.dirname(f)))].sort();
+}
+
+/**
+ * A uv workspace's members (`[tool.uv.workspace]` in the root pyproject.toml,
+ * less its `exclude`), as package.json `workspaces` lists a JavaScript one;
+ * without members, or when they name no manifest, every manifest is a workspace.
+ */
+function pythonWorkspaceDirs(input: DiscoveryInput): WorkspaceList {
+  const every = pythonManifestDirs(input.files);
+  const uv = tableAt(readToml(input, 'pyproject.toml'), 'tool', 'uv', 'workspace');
+  const members = strings(uv?.members);
+  if (members.length === 0) return { source: 'none', dirs: every };
+  const excluded = strings(uv?.exclude).map((glob) => `!${glob}`);
+  const dirs = dirsMatching([...members, ...excluded], every);
+  return { source: 'pyproject.toml', dirs: dirs.length > 0 ? dirs : every };
+}
+
+function pythonWorkspaceAt(input: DiscoveryInput, dir: string): DiscoveredWorkspace {
+  const pyproject = readToml(input, inside(dir, 'pyproject.toml'));
+  const deps = pythonDependencies(pyproject);
+  return {
+    name: pythonName(input, dir, pyproject),
+    path: dir,
+    language: 'py',
+    category: pythonCategoryOf(dir, deps),
+    framework: pythonFrameworkOf(deps),
+    router: 'none',
+  };
+}
+
+/** Every Python workspace: each directory holding a manifest, or a uv workspace's members. */
+function pythonWorkspaces(input: DiscoveryInput): DiscoveredWorkspace[] {
+  return pythonWorkspaceDirs(input).dirs.map((dir) => pythonWorkspaceAt(input, dir));
 }
 
 // ─── tests ─────────────────────────────────────────────────────────────────
@@ -462,18 +708,55 @@ export function testsAt(input: DiscoveryInput, dir: string): DiscoveredTests {
   };
 }
 
+/** The pytest config a Python workspace holds: its pytest.ini, else its pyproject.toml's `[tool.pytest.ini_options]`. */
+function pytestConfig(
+  input: DiscoveryInput,
+  dir: string,
+  pyproject: Table | null,
+): string | null {
+  const ini = inside(dir, 'pytest.ini');
+  if (input.files.includes(ini)) return ini;
+  if (tableAt(pyproject, 'tool', 'pytest', 'ini_options'))
+    return inside(dir, 'pyproject.toml');
+  return null;
+}
+
+/** One Python workspace's runner: pytest by its config or dependency, else unittest by `test_*.py` files. */
+export function pythonTestsAt(input: DiscoveryInput, dir: string): DiscoveredTests {
+  const pyproject = readToml(input, inside(dir, 'pyproject.toml'));
+  const deps = pythonDependencies(pyproject);
+  const coverage =
+    deps.has('pytest-cov') ||
+    deps.has('coverage') ||
+    tableAt(pyproject, 'tool', 'coverage') !== null;
+  const config = pytestConfig(input, dir, pyproject);
+  if (config !== null || deps.has('pytest'))
+    return { workspace: dir, runner: 'pytest', config, coverage };
+  const unittest = filesUnder(input, dir).some((f) =>
+    /^test_.*\.py$/.test(posix.basename(f)),
+  );
+  if (unittest) return { workspace: dir, runner: 'unittest', config: null, coverage };
+  return { workspace: dir, runner: 'none', config: null, coverage: false };
+}
+
+/** Why a workspace's tests are missing, in its own language's terms. */
+const NO_RUNNER: Record<Language, string> = {
+  ts: 'has no vitest, jest or mocha in its dependencies',
+  js: 'has no vitest, jest or mocha in its dependencies',
+  py: 'has no pytest in its pyproject.toml, no pytest.ini and no test_*.py file',
+};
+
 /** Every workspace's tests; one with no runner is missing. */
 export function testsOf(
   input: DiscoveryInput,
   workspaces: readonly DiscoveredWorkspace[],
 ): Settled<DiscoveredTests[]> {
-  const tests = workspaces.map((ws) => testsAt(input, ws.path));
-  const missing = tests
-    .filter((t) => t.runner === 'none')
-    .map((t) => ({
-      field: 'tests',
-      why: `${t.workspace} has no vitest, jest or mocha in its dependencies`,
-    }));
+  const tests = workspaces.map((ws) =>
+    ws.language === 'py' ? pythonTestsAt(input, ws.path) : testsAt(input, ws.path),
+  );
+  const missing = workspaces
+    .filter((_ws, at) => tests[at]!.runner === 'none')
+    .map((ws) => ({ field: 'tests', why: `${ws.path} ${NO_RUNNER[ws.language]}` }));
   return { value: tests, missing };
 }
 
@@ -646,13 +929,15 @@ export function discover(
   input: DiscoveryInput,
   caller: { repo: string | null; commit: string },
 ): Discovery | OutOfScope {
-  const language = languageOf(input);
-  if ('outOfScope' in language) return language;
+  const languages = languagesOf(input);
+  if ('outOfScope' in languages) return languages;
+  const js = languages.value.find((l): l is JsLanguage => l !== 'py') ?? null;
   const workspaces = workspacesOf(input).value;
   const fields = {
     repo: repoOf(caller.repo),
-    node: nodeOf(input),
-    packageManager: packageManagerOf(input),
+    // Absent by nature with no JavaScript, so not missing.
+    node: js ? nodeOf(input) : settled(null),
+    packageManager: js ? packageManagerOf(input) : settled(null),
     monorepo: monorepoOf(input),
     tests: testsOf(input, workspaces),
     storybook: storybookOf(input, workspaces),
@@ -663,7 +948,8 @@ export function discover(
     schema: 1,
     repo: fields.repo.value,
     commit: caller.commit,
-    language: language.value,
+    languages: languages.value,
+    language: js,
     node: fields.node.value,
     packageManager: fields.packageManager.value,
     monorepo: fields.monorepo.value,
