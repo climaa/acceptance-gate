@@ -15,8 +15,9 @@ import type { Measurement } from '@/lib/measurement.ts';
  * `pnpm census:measure --root --out --config <discovery.json> --level <n>`: audit
  * mode, measuring a repository this one does not own from what census:discover
  * said about it. Level 1 runs nothing of it, so the wiring to prove is what it
- * spawns (git and the pinned fallow, nothing else), what it writes (nothing
- * under --root) and what it refuses before anything runs.
+ * spawns (git and the pinned tools, fallow and for Python radon, complexipy and
+ * vulture, nothing else), what it writes (nothing under --root) and what it
+ * refuses before anything runs.
  *
  * The disk and the spawned tools are in memory, as in measure.test.ts; the
  * `lib/` rules are the real ones, so the measurement written is the one the
@@ -474,6 +475,410 @@ describe('census:measure in audit mode', () => {
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--config needs a discovery.json');
+    });
+  });
+});
+
+/**
+ * Level 1 over Python: radon, complexipy and vulture, pinned through uvx, read the
+ * Python workspaces' tracked files from census's scratch directory. The tools'
+ * answers are what they printed over the fixture repository
+ * (`__tests__/fixtures/python/`), moved under ROOT and kept to the files each call
+ * was handed, so a call over one workspace hears only of its files.
+ */
+const PY_FIXTURE_ROOT = '/tmp/census-python';
+const { readFileSync: readActual } =
+  await vi.importActual<typeof import('node:fs')>('node:fs');
+const pyFixture = (name: string) =>
+  readActual(
+    path.join(import.meta.dirname, 'fixtures', 'python', name),
+    'utf8',
+  ).replaceAll(PY_FIXTURE_ROOT, ROOT);
+const PY = {
+  mi: pyFixture('radon-mi.json'),
+  cc: pyFixture('radon-cc.json'),
+  complexipy: pyFixture('complexipy.json'),
+  vulture: pyFixture('vulture.txt'),
+};
+
+/** A Python workspace as census:discover writes it. */
+const pyWorkspace = (
+  name: string,
+  wsPath: string,
+  category: string,
+  framework: string,
+) => ({
+  name,
+  path: wsPath,
+  language: 'py',
+  category,
+  framework,
+  router: 'none',
+});
+
+/** census:discover's answer for a FastAPI backend and a library, no JavaScript. */
+const PY_DISCOVERY = {
+  ...DISCOVERY,
+  repo: 'someone/api',
+  languages: ['py'],
+  language: null,
+  packageManager: null,
+  workspaces: [
+    pyWorkspace('backend', 'backend', 'apps', 'fastapi'),
+    pyWorkspace('pkg', 'lib', 'packages', 'none'),
+  ],
+  tests: [{ workspace: 'backend', runner: 'pytest', config: null, coverage: false }],
+  acceptance: { kind: 'none', specs: 0, paths: [] },
+  missing: [],
+};
+
+/** The same backend beside a Next app, `web`, which holds a Python script of its own. */
+const MIXED_DISCOVERY = {
+  ...DISCOVERY,
+  repo: 'someone/stack',
+  languages: ['ts', 'py'],
+  workspaces: [
+    {
+      name: 'web',
+      path: 'web',
+      language: 'ts',
+      category: 'apps',
+      framework: 'next',
+      router: 'app',
+    },
+    pyWorkspace('backend', 'backend', 'apps', 'fastapi'),
+  ],
+};
+
+const PY_SOURCES: Record<string, string> = {
+  'backend/pyproject.toml': '[project]\nname = "backend"\n',
+  'backend/app/broken.py': 'def oops(:\n',
+  'backend/app/dead.py': 'import json\n\n\ndef nobody():\n    return 1\n',
+  'backend/app/main.py': '',
+  'backend/app/routes.py': 'from fastapi import FastAPI\n\napp = FastAPI()\nLIMIT = 10\n',
+  'backend/migrations/0001_initial.py': '',
+  'lib/pyproject.toml': '[project]\nname = "pkg"\n',
+  'lib/pkg/__init__.py': 'from .core import api\n',
+  'lib/pkg/core.py': '',
+  'web/package.json': '{"name":"web"}',
+  'web/app/page.tsx': '',
+  'web/scripts/seed.py': '',
+};
+
+function seedPython(discovery: unknown) {
+  const tracked = Object.keys(PY_SOURCES);
+  for (const [file, text] of Object.entries(PY_SOURCES))
+    fake.files.set(there(file), text);
+  fake.files.set(CONFIG, JSON.stringify(discovery));
+  const under = (dir: string) => tracked.filter((f) => f.startsWith(`${dir}/`));
+  fake.listed = {
+    '.': tracked,
+    '*.py': tracked.filter((f) => f.endsWith('.py')),
+    backend: under('backend'),
+    lib: under('lib'),
+    web: under('web'),
+    'web/app': under('web/app'),
+  };
+}
+
+/** The tool's answer kept to the absolute paths it was handed. */
+function heard(tool: string, args: string[]): string {
+  const handed = new Set(args.filter((a) => a.startsWith(`${ROOT}/`)));
+  if (tool === 'vulture')
+    return PY.vulture
+      .split('\n')
+      .filter((line) => handed.has(line.split(':')[0]!))
+      .join('\n');
+  if (tool === 'complexipy')
+    return JSON.stringify(
+      (JSON.parse(PY.complexipy) as { path: string }[]).filter((f) => handed.has(f.path)),
+    );
+  const radon = JSON.parse(args[4] === 'mi' ? PY.mi : PY.cc) as Record<string, unknown>;
+  return JSON.stringify(
+    Object.fromEntries(Object.entries(radon).filter(([p]) => handed.has(p))),
+  );
+}
+
+/** uvx answers as each tool does: complexipy into its --output file, vulture with exit 3. */
+function spawnUvx(args: string[]) {
+  const tool = args[3]!;
+  if (tool === 'complexipy') {
+    fake.files.set(args[args.indexOf('--output') + 1]!, heard(tool, args));
+    return { status: 1, stdout: '', stderr: '' };
+  }
+  return { status: tool === 'vulture' ? 3 : 0, stdout: heard(tool, args), stderr: '' };
+}
+
+const NO_UVX = () => ({
+  status: null,
+  stdout: '',
+  stderr: '',
+  error: Object.assign(new Error('spawnSync uvx ENOENT'), { code: 'ENOENT' }),
+});
+
+describe('census:measure at level 1 over Python', () => {
+  const argv = process.argv;
+  const uvxCalls = () =>
+    fake.spawn.mock.calls.filter(([command]) => command === 'uvx') as [
+      string,
+      string[],
+      { cwd: string },
+    ][];
+  const handedTo = (tool: string) =>
+    uvxCalls()
+      .filter(([, args]) => args[3] === tool)
+      .flatMap(([, args]) => args.filter((a) => a.startsWith(`${ROOT}/`)))
+      .map((a) => a.slice(ROOT.length + 1));
+
+  beforeEach(() => {
+    vi.resetModules();
+    fake.files.clear();
+    fake.git.length = 0;
+    fake.spawn.mockReset().mockImplementation((command: string, args: string[]) => {
+      if (command === 'uvx') return spawnUvx(args);
+      return spawnTools(command);
+    });
+    seedPython(PY_DISCOVERY);
+    audit('--config', CONFIG, '--level', '1', '--allow-dirty');
+    vi.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`exit ${code}`);
+    });
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  });
+
+  afterEach(() => {
+    process.argv = argv;
+    vi.restoreAllMocks();
+  });
+
+  describe('in a Python-only repository', () => {
+    it('spawns only git and the three tools pinned through uvx, never python, pip, pytest, npx or pnpm', async () => {
+      await measure();
+
+      const commands = fake.spawn.mock.calls.map(([command, args]) =>
+        [command, ...(args as string[]).slice(0, 4)].join(' '),
+      );
+      expect(new Set(commands)).toEqual(
+        new Set([
+          'uvx --no-config --from radon==6.0.1 radon',
+          'uvx --no-config --from complexipy==9.0.0 complexipy',
+          'uvx --no-config --from vulture==2.16 vulture',
+        ]),
+      );
+      expect(commands).toHaveLength(4);
+      expect(new Set(fake.git.map((args) => args[0]))).toEqual(
+        new Set(['ls-files', 'rev-parse']),
+      );
+    });
+
+    it('hands each tool every tracked .py file of the Python workspaces, none under an excluded directory', async () => {
+      await measure();
+
+      const files = [
+        'backend/app/broken.py',
+        'backend/app/dead.py',
+        'backend/app/main.py',
+        'backend/app/routes.py',
+        'lib/pkg/__init__.py',
+        'lib/pkg/core.py',
+      ];
+      expect(handedTo('radon')).toEqual([...files, ...files]);
+      expect(handedTo('complexipy')).toEqual(files);
+      expect(handedTo('vulture')).toEqual(files);
+    });
+
+    it('runs every tool from the scratch directory, its output, cache and all, never under --root', async () => {
+      const before = underRoot().map((k) => [k, fake.files.get(k)]);
+
+      await measure();
+
+      for (const [, args, options] of uvxCalls()) {
+        expect(options.cwd.startsWith(`${DATA}/`)).toBe(true);
+        for (const flag of ['--output', '--cache-dir'])
+          if (args.includes(flag))
+            expect(args[args.indexOf(flag) + 1]!.startsWith(`${DATA}/`)).toBe(true);
+      }
+      expect(underRoot().map((k) => [k, fake.files.get(k)])).toEqual(before);
+    });
+
+    it('writes a measurement the validator accepts, naming the three tools and node, and no fallow', async () => {
+      const { validateMeasurement } = await import('@/lib/validate.ts');
+
+      await measure();
+
+      expect(validateMeasurement(written())).toEqual([]);
+      expect(written().tools).toEqual({
+        radon: '6.0.1',
+        complexipy: '9.0.0',
+        vulture: '2.16',
+        node: process.versions.node,
+      });
+    });
+
+    it('values a Python workspace: Code unmeasured by the level, Visual with no components, Health with no score', async () => {
+      await measure();
+
+      expect(written().workspaces[0]).toEqual({
+        name: 'backend',
+        path: 'backend',
+        category: 'apps',
+        dimensions: {
+          code: {
+            dimension: 'code',
+            state: 'unmeasured',
+            reason: 'Level 1 runs no tests',
+          },
+          visual: {
+            dimension: 'visual',
+            state: 'not-applicable',
+            reason: 'No components',
+          },
+          acceptance: {
+            dimension: 'acceptance',
+            state: 'unmeasured',
+            reason: 'No acceptance suite',
+          },
+          health: {
+            dimension: 'health',
+            state: 'measured',
+            overCeiling: 2,
+            deadFiles: 1,
+            deadExports: 5,
+            refactorTargets: 0,
+            penalties: [],
+          },
+        },
+      });
+    });
+
+    it('files the Python findings as over-ceiling and dead-file gaps, under the workspace holding each', async () => {
+      await measure();
+
+      expect(
+        written()
+          .gaps.filter((gap) => gap.dimension === 'health')
+          .map((gap) => gap.id),
+      ).toEqual([
+        'over-ceiling:backend:app/main.py:unused_helper',
+        'over-ceiling:backend:app/routes.py:Store.busy',
+        'dead-file:backend:app/dead.py',
+        'dead-file:lib:pkg/core.py',
+      ]);
+    });
+
+    it('gives the repository no score, and its history point no Health headline', async () => {
+      await measure();
+
+      expect(written().health).toEqual({
+        penalties: [],
+        dead: { files: 2, exports: 7, totalFiles: 5, totalExports: 9 },
+        hotspots: [],
+        refactorTargets: [],
+      });
+      const history = JSON.parse(fake.files.get(path.join(DATA, 'history.json'))!) as {
+        points: { dimensions: { health: number | null }; fallow: unknown }[];
+      };
+      expect(history.points.at(-1)!.dimensions.health).toBeNull();
+      expect(history.points.at(-1)!.fallow).toEqual({ overCeiling: 2, deadFiles: 2 });
+    });
+
+    it('leaves the Python workspaces unmeasured, naming uvx, when it is not installed', async () => {
+      fake.spawn.mockImplementation((command: string) =>
+        command === 'uvx' ? NO_UVX() : spawnTools(command),
+      );
+
+      await measure();
+
+      expect(written().workspaces.map((ws) => ws.dimensions.health)).toEqual([
+        { dimension: 'health', state: 'unmeasured', reason: 'uvx is not installed' },
+        { dimension: 'health', state: 'unmeasured', reason: 'uvx is not installed' },
+      ]);
+      expect(Object.keys(written().tools)).toEqual(['node']);
+      expect(uvxCalls()).toHaveLength(1);
+    });
+  });
+
+  describe('in a mixed repository', () => {
+    beforeEach(() => {
+      seedPython(MIXED_DISCOVERY);
+    });
+
+    it('runs fallow and the three Python tools, the Python ones over the Python workspace alone', async () => {
+      await measure();
+
+      const commands = new Set(
+        fake.spawn.mock.calls.map(([command, args]) =>
+          [command, ...(args as string[]).slice(0, command === 'uvx' ? 4 : 2)].join(' '),
+        ),
+      );
+      expect(commands).toEqual(
+        new Set([
+          'npx -y fallow@3.36.0',
+          'uvx --no-config --from radon==6.0.1 radon',
+          'uvx --no-config --from complexipy==9.0.0 complexipy',
+          'uvx --no-config --from vulture==2.16 vulture',
+        ]),
+      );
+      expect(handedTo('vulture')).toEqual([
+        'backend/app/broken.py',
+        'backend/app/dead.py',
+        'backend/app/main.py',
+        'backend/app/routes.py',
+      ]);
+      expect(Object.keys(written().tools)).toEqual([
+        'fallow',
+        'radon',
+        'complexipy',
+        'vulture',
+        'node',
+      ]);
+    });
+
+    it('keeps fallow’s score for the repository and adds the Python dead code to its counts', async () => {
+      await measure();
+
+      expect(written().health).toMatchObject({
+        score: HEALTH.score,
+        grade: HEALTH.grade,
+        dead: { files: HEALTH.dead.files + 1, exports: HEALTH.dead.exports + 5 },
+      });
+    });
+
+    it('values the JS workspace by fallow and the Python one by the Python tools', async () => {
+      await measure();
+
+      const [web, backend] = written().workspaces;
+      expect(web!.dimensions.health).toEqual({
+        dimension: 'health',
+        state: 'not-applicable',
+        reason: 'No source file for fallow to score',
+      });
+      expect(web!.dimensions.visual).toMatchObject({ state: 'unmeasured' });
+      expect(backend!.dimensions.health).toMatchObject({
+        state: 'measured',
+        overCeiling: 2,
+      });
+      expect(backend!.dimensions.visual).toEqual({
+        dimension: 'visual',
+        state: 'not-applicable',
+        reason: 'No components',
+      });
+    });
+
+    it('still measures the JS workspace with fallow when uvx is not installed', async () => {
+      fake.spawn.mockImplementation((command: string) =>
+        command === 'uvx' ? NO_UVX() : spawnTools(command),
+      );
+
+      await measure();
+
+      expect(written().health).toMatchObject({ score: HEALTH.score, dead: HEALTH.dead });
+      expect(written().workspaces[1]!.dimensions.health).toEqual({
+        dimension: 'health',
+        state: 'unmeasured',
+        reason: 'uvx is not installed',
+      });
+      expect(Object.keys(written().tools)).toEqual(['fallow', 'node']);
     });
   });
 });

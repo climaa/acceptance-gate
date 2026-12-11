@@ -169,4 +169,23 @@ describe('summaryOf, each highlight on its own condition', () => {
     // Assert
     expect(last).toEqual({ tone: 'health', text: 'Health 84.7 B.' });
   });
+
+  it('states the functions over the ceiling when no score was measured, as for Python', () => {
+    // Arrange: the Python tools' Health block, with no score or grade.
+    const python: Measurement = {
+      ...base.measurement,
+      health: {
+        penalties: [],
+        dead: { files: 2, exports: 7 },
+        hotspots: [],
+        refactorTargets: [],
+      },
+    };
+
+    // Act
+    const last = summaryOf(python, base.history).highlights.at(-1);
+
+    // Assert
+    expect(last).toEqual({ tone: 'health', text: 'Health: 3 over 20.' });
+  });
 });

@@ -228,22 +228,31 @@ export function FrameworkStatesCards({
   ));
 }
 
-function Score({
-  score,
-  grade,
-  source,
-}: {
-  score: number;
-  grade: string;
+/** A Health headline: fallow's score and grade, else the functions over the ceiling. */
+interface Headline {
+  score?: number;
+  grade?: string;
+  /** Shown where no score was measured, as for Python, which fallow does not read. */
+  overCeiling?: number;
   source: string;
-}) {
+}
+
+/** What the score block shows: fallow's score and grade, else the functions over the ceiling. */
+function headlineOf(data: Headline) {
+  if (data.score !== undefined && data.grade !== undefined)
+    return { label: 'Score', value: data.score, unit: data.grade };
+  return { label: 'Over the ceiling', value: data.overCeiling ?? 0, unit: 'over 20' };
+}
+
+function Score({ data }: { data: Headline }) {
+  const { label, value, unit } = headlineOf(data);
   return (
     <div className="census-score">
-      <p className="census-subtitle-caps">Score</p>
+      <p className="census-subtitle-caps">{label}</p>
       <p className="census-score__value">
-        {score} <span className="census-score__grade">{grade}</span>
+        {value} <span className="census-score__grade">{unit}</span>
       </p>
-      <p className="census-caption">{source}</p>
+      <p className="census-caption">{data.source}</p>
     </div>
   );
 }
@@ -252,14 +261,9 @@ function Score({
 export function PenalisedScore({
   data,
 }: {
-  data: {
-    score: number;
-    grade: string;
-    source: string;
-    penalties: { name: string; points: number }[];
-  };
+  data: Headline & { penalties: { name: string; points: number }[] };
 }) {
-  const score = <Score score={data.score} grade={data.grade} source={data.source} />;
+  const score = <Score data={data} />;
   if (data.penalties.length === 0) return score;
   return (
     <div className="census-split">
@@ -274,22 +278,34 @@ export function HealthCard({ data }: Of<'health'>) {
   return (
     <SectionCard
       title="Code health"
-      description="fallow's score for the repository, what it loses points on, and the shape of its functions."
+      description={
+        data.score === undefined
+          ? 'The functions over the cognitive ceiling of 20, and the dead code.'
+          : "fallow's score for the repository, what it loses points on, and the shape of its functions."
+      }
     >
-      <div className="census-split">
-        <Score score={data.score} grade={data.grade} source={data.source} />
-        <PenaltyBars title="What costs points" penalties={data.penalties} />
-      </div>
-      <ProfileBar
-        title="Function size"
-        unit="lines per function"
-        shares={data.unitSize}
-      />
-      <ProfileBar
-        title="Function parameters"
-        unit="arguments per function"
-        shares={data.interfacing}
-      />
+      {data.score === undefined ? (
+        <Score data={data} />
+      ) : (
+        <div className="census-split">
+          <Score data={data} />
+          <PenaltyBars title="What costs points" penalties={data.penalties} />
+        </div>
+      )}
+      {data.unitSize && (
+        <ProfileBar
+          title="Function size"
+          unit="lines per function"
+          shares={data.unitSize}
+        />
+      )}
+      {data.interfacing && (
+        <ProfileBar
+          title="Function parameters"
+          unit="arguments per function"
+          shares={data.interfacing}
+        />
+      )}
       <ul className="census-sparks">
         {data.sparks.map((s) => (
           <li key={s.label}>

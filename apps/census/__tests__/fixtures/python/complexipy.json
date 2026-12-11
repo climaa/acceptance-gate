@@ -1,0 +1,172 @@
+[
+  {
+    "complexity": 0,
+    "file_name": "dead.py",
+    "function_name": "nobody",
+    "line_complexities": [],
+    "line_end": 5,
+    "line_start": 4,
+    "path": "/tmp/census-python/backend/app/dead.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 0,
+    "file_name": "main.py",
+    "function_name": "Server::run",
+    "line_complexities": [],
+    "line_end": 36,
+    "line_start": 35,
+    "path": "/tmp/census-python/backend/app/main.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 0,
+    "file_name": "main.py",
+    "function_name": "used",
+    "line_complexities": [],
+    "line_end": 6,
+    "line_start": 5,
+    "path": "/tmp/census-python/backend/app/main.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 55,
+    "file_name": "main.py",
+    "function_name": "unused_helper",
+    "line_complexities": [
+      {
+        "complexity": 1,
+        "line": 10
+      },
+      {
+        "complexity": 2,
+        "line": 11
+      },
+      {
+        "complexity": 3,
+        "line": 12
+      },
+      {
+        "complexity": 4,
+        "line": 13
+      },
+      {
+        "complexity": 6,
+        "line": 14
+      },
+      {
+        "complexity": 2,
+        "line": 16
+      },
+      {
+        "complexity": 6,
+        "line": 17
+      },
+      {
+        "complexity": 7,
+        "line": 18
+      },
+      {
+        "complexity": 8,
+        "line": 19
+      },
+      {
+        "complexity": 1,
+        "line": 21
+      },
+      {
+        "complexity": 1,
+        "line": 23
+      },
+      {
+        "complexity": 1,
+        "line": 25
+      },
+      {
+        "complexity": 6,
+        "line": 28
+      },
+      {
+        "complexity": 7,
+        "line": 29
+      }
+    ],
+    "line_end": 31,
+    "line_start": 9,
+    "path": "/tmp/census-python/backend/app/main.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 0,
+    "file_name": "routes.py",
+    "function_name": "index",
+    "line_complexities": [],
+    "line_end": 9,
+    "line_start": 7,
+    "path": "/tmp/census-python/backend/app/routes.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 25,
+    "file_name": "routes.py",
+    "function_name": "Store::busy",
+    "line_complexities": [
+      {
+        "complexity": 1,
+        "line": 15
+      },
+      {
+        "complexity": 2,
+        "line": 16
+      },
+      {
+        "complexity": 3,
+        "line": 17
+      },
+      {
+        "complexity": 5,
+        "line": 18
+      },
+      {
+        "complexity": 5,
+        "line": 19
+      },
+      {
+        "complexity": 6,
+        "line": 20
+      },
+      {
+        "complexity": 2,
+        "line": 22
+      },
+      {
+        "complexity": 1,
+        "line": 24
+      }
+    ],
+    "line_end": 27,
+    "line_start": 13,
+    "path": "/tmp/census-python/backend/app/routes.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 0,
+    "file_name": "core.py",
+    "function_name": "_private",
+    "line_complexities": [],
+    "line_end": 5,
+    "line_start": 4,
+    "path": "/tmp/census-python/lib/pkg/core.py",
+    "refactor_plans": []
+  },
+  {
+    "complexity": 0,
+    "file_name": "core.py",
+    "function_name": "api",
+    "line_complexities": [],
+    "line_end": 2,
+    "line_start": 1,
+    "path": "/tmp/census-python/lib/pkg/core.py",
+    "refactor_plans": []
+  }
+]

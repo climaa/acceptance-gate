@@ -71,12 +71,23 @@ export function acceptanceHeadline(
     : percent(values.filter((v) => v.scenarios > 0).length, values.length);
 }
 
-/** What the measurement adds to the history; the rest the caller measured beside it. */
+/** The entries whose value is not `undefined`: an optional field absent, never written as such. */
+const defined = <T extends object>(fields: T) =>
+  Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+
+/**
+ * What the measurement adds to the history; the rest the caller measured beside
+ * it. A Python-only repository has no fallow score, duplication or CRAP: its
+ * point leaves them out and its Health headline is `null`.
+ */
 export function historyPoint(
   measurement: Measurement,
-  extra: { dupPct: number; overCeiling: number },
+  extra: { dupPct?: number; overCeiling: number },
   map: FeatureMap = FEATURE_MAP,
 ): HistoryPoint {
+  const { health } = measurement;
   return {
     commit: measurement.commit,
     measuredAt: measurement.measuredAt,
@@ -84,15 +95,17 @@ export function historyPoint(
       code: codeHeadline(measurement),
       visual: visualHeadline(measurement),
       acceptance: acceptanceHeadline(measurement, map),
-      health: measurement.health.score,
+      health: health.score ?? null,
     },
     fallow: {
-      score: measurement.health.score,
-      grade: measurement.health.grade,
-      dupPct: extra.dupPct,
-      crapOver: measurement.health.crapOver30,
+      ...defined({
+        score: health.score,
+        grade: health.grade,
+        dupPct: extra.dupPct,
+        crapOver: health.crapOver30,
+      }),
       overCeiling: extra.overCeiling,
-      deadFiles: measurement.health.dead.files,
+      deadFiles: health.dead.files,
     },
   };
 }

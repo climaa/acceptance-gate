@@ -2,7 +2,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { GapPillsCard, HealthPair, PyramidCard } from '@/components/HomeSections';
+import {
+  GapPillsCard,
+  HealthCard,
+  HealthPair,
+  PyramidCard,
+} from '@/components/HomeSections';
 
 const PYRAMID = {
   bands: [
@@ -97,5 +102,35 @@ describe('the dead code and styling health pair', () => {
 
     // Assert
     expect(html).toBe('');
+  });
+});
+
+/** The Code health card with no score: a Python-only repository's. */
+const UNSCORED = {
+  overCeiling: 3,
+  source: 'cognitive, over 20 · complexipy 9.0.0',
+  penalties: [],
+  sparks: [],
+};
+
+describe('the code health card with no score', () => {
+  it('heads with the functions over the ceiling in place of the score block', () => {
+    // Act
+    const html = renderToStaticMarkup(createElement(HealthCard, { data: UNSCORED }));
+
+    // Assert
+    expect(html).toContain('Over the ceiling');
+    expect(html).toMatch(/3 <span class="census-score__grade">over 20<\/span>/);
+    expect(html).not.toContain('>Score<');
+    expect(html).not.toContain('What costs points');
+  });
+
+  it('draws no function profile it was not given', () => {
+    // Act
+    const html = renderToStaticMarkup(createElement(HealthCard, { data: UNSCORED }));
+
+    // Assert
+    expect(html).not.toContain('Function size');
+    expect(html).not.toContain('Function parameters');
   });
 });
