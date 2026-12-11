@@ -33,7 +33,7 @@ const config = defineConfig({
       // set would add artifacts nothing here reads. The preset adds `json`, the
       // coverage map a run leaves in `coverage/` (vitest.shared.mjs).
       reporter: ['text', 'text-summary'],
-      thresholds: { statements: 2, branches: 3, functions: 4, lines: 2 },
+      thresholds: { statements: 92, branches: 90, functions: 95, lines: 92 },
     },
   },
 });
