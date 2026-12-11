@@ -35,16 +35,6 @@
     "crap": 56
   },
   {
-    "path": "apps/storybook/.storybook/main.ts",
-    "name": "onwarn",
-    "crap": 56
-  },
-  {
-    "path": "apps/storybook/.storybook/main.ts",
-    "name": "resolveId",
-    "crap": 42
-  },
-  {
     "path": "apps/visual-diff-ui/__tests__/run-panel.test.tsx",
     "name": "fetchMock",
     "crap": 71.3
