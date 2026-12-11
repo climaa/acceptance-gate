@@ -11,7 +11,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 _Released 2026-12-11._
 
-Fifty-two PRs since [v1.14.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.14.0) (#1084 → #1140), telling one story: **census stops at naming a gap no longer, it hands over the command that closes it.** Each file's Coverage, Maintainability and CRAP pill copies the SuperClaude command for that file, and each refactor target copies a prompt that keeps the file it is coupled to. Census also reads a repository that is not JavaScript: discovery finds Python workspaces, and a level-1 measure runs radon, complexipy and vulture over them. Beside it, a run of tests reached the branches the blog, Storybook and e2e suites had skipped, and two coverage floors moved up to what their suites measure.
+Fifty-two PRs since [v1.14.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.14.0) (#1084 → #1140), telling one story: **census no longer stops at naming a gap: it hands over the command that closes it.** Each file's Coverage, Maintainability and CRAP pill copies the SuperClaude command for that file, and each refactor target copies a prompt that keeps the file it is coupled to. Census also reads a repository that is not JavaScript: discovery finds Python workspaces, and a level-1 measure runs radon, complexipy and vulture over them. Beside it, a run of tests reached the branches the blog, Storybook and e2e suites had skipped, and two coverage floors moved up to what their suites measure.
 
 ### What earns the minor
 
