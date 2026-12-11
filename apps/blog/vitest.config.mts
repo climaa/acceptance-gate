@@ -40,7 +40,9 @@ const config = defineConfig({
     },
   },
   test: {
-    include: ['__tests__/**/*.test.ts'],
+    // `.tsx` too: blog-paging.test.tsx sat outside a `.ts`-only glob from #487 on,
+    // and went stale unseen when the pages began returning their screen (#700).
+    include: ['__tests__/**/*.test.{ts,tsx}'],
     environment: 'node',
     // No `globals` — the suite imports from 'vitest' explicitly, because
     // tsconfig's `**/*.ts` include means tsc typechecks it.
