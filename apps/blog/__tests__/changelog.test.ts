@@ -1,4 +1,10 @@
-import { createElement } from 'react';
+import { MDXRemote } from 'next-mdx-remote/rsc';
+import {
+  createElement,
+  isValidElement,
+  type ComponentProps,
+  type ReactElement,
+} from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 // Imported explicitly rather than relying on `globals: true` — same reason as
@@ -7,9 +13,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as runtime from 'react/jsx-runtime';
 import { compile, run } from '@mdx-js/mdx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ChangelogScreen } from '../components/ChangelogScreen';
+import { ChangelogScreen, type ChangelogRelease } from '../components/ChangelogScreen';
 import { changelogMdxOptions, mdxComponents } from '../lib/mdx';
-import { getReleases, narrativeTitle } from '../lib/releases';
+import { getReleases, narrativeTitle, releaseDate, type Release } from '../lib/releases';
 import {
   CHANGELOG_INTRO_HOW,
   CHANGELOG_INTRO_WHAT,
@@ -38,12 +44,15 @@ describe('narrativeTitle', () => {
   // The reason this function exists: GitHub's `name` already opens with the tag,
   // so rendering the tag beside an unsplit name prints the version twice.
   it('drops the tag and the em-dash a release name opens with', () => {
+    // Arrange & Act
     const title = narrativeTitle('v1.3.0 — the console gets a manual', 'v1.3.0');
 
+    // Assert
     expect(title).toBe('the console gets a manual');
   });
 
   it('leaves a name that does not open with its tag whole', () => {
+    // Arrange & Act & Assert
     expect(narrativeTitle('A release with its own ideas', 'v1.3.0')).toBe(
       'A release with its own ideas',
     );
@@ -52,12 +61,14 @@ describe('narrativeTitle', () => {
   // A name that opens with the tag but separates with something else is not
   // guessed at — dropping words from a title is worse than repeating a version.
   it('leaves a name whole when the separator is not an em-dash', () => {
+    // Arrange & Act & Assert
     expect(narrativeTitle('v1.3.0: the console gets a manual', 'v1.3.0')).toBe(
       'v1.3.0: the console gets a manual',
     );
   });
 
   it('reports no narrative when the release has no name', () => {
+    // Arrange & Act & Assert
     expect(narrativeTitle(null, 'v1.3.0')).toBeNull();
   });
 
@@ -68,10 +79,12 @@ describe('narrativeTitle', () => {
    * the page print the version as both its badge and its heading.
    */
   it('reports no narrative when the name is only the tag', () => {
+    // Arrange & Act & Assert
     expect(narrativeTitle('v1.3.0', 'v1.3.0')).toBeNull();
   });
 
   it('reports no narrative when the name is a tag and an empty dash', () => {
+    // Arrange & Act & Assert
     expect(narrativeTitle('v1.3.0 — ', 'v1.3.0')).toBeNull();
   });
 });
@@ -82,10 +95,13 @@ describe('getReleases, built from the fixture', () => {
   }
 
   it('publishes neither drafts nor prereleases', async () => {
+    // Arrange
     useFixture();
 
+    // Act
     const releases = await getReleases();
 
+    // Assert
     expect(releases?.map((release) => release.tag)).toEqual([
       'v0.3.0',
       'v0.2.0',
@@ -98,19 +114,25 @@ describe('getReleases, built from the fixture', () => {
   // page as a null title, which is what tells the page to render the tag as the
   // heading rather than printing the version twice.
   it('gives a release named only by its tag no title', async () => {
+    // Arrange
     useFixture();
 
+    // Act
     const untitled = (await getReleases())?.find((release) => release.tag === 'v0.0.9');
 
+    // Assert
     expect(untitled).toBeDefined();
     expect(untitled?.title).toBeNull();
   });
 
   it('orders releases newest first', async () => {
+    // Arrange
     useFixture();
 
+    // Act
     const dates = (await getReleases())?.map((release) => release.date);
 
+    // Assert
     expect(dates).toEqual(['2026-03-14', '2026-02-08', '2026-01-05', '2025-12-20']);
   });
 
@@ -121,6 +143,7 @@ describe('getReleases, built from the fixture', () => {
    * which is not a guarantee the API makes.
    */
   it('orders two releases published on the same day by time', async () => {
+    // Arrange
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -148,16 +171,21 @@ describe('getReleases, built from the fixture', () => {
       }),
     );
 
+    // Act
     const tags = (await getReleases())?.map((release) => release.tag);
 
+    // Assert
     expect(tags).toEqual(['v2.1.0', 'v2.0.0']);
   });
 
   it('reduces a release to what the page renders', async () => {
+    // Arrange
     useFixture();
 
+    // Act
     const [latest] = (await getReleases()) ?? [];
 
+    // Assert
     expect(latest).toMatchObject({
       tag: 'v0.3.0',
       title: 'the third fixture release, with a compare link',
@@ -170,12 +198,15 @@ describe('getReleases, built from the fixture', () => {
   // that reads the fixture *and* calls GitHub is still a build that hit the
   // live API, which is the thing the fixture exists to prevent.
   it('makes no request at all', async () => {
+    // Arrange
     useFixture();
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
 
+    // Act
     await getReleases();
 
+    // Assert
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
@@ -189,14 +220,18 @@ describe('getReleases, built from the fixture', () => {
  */
 describe('getReleases, when the build cannot establish the releases', () => {
   it('returns null when the request does not succeed', async () => {
+    // Arrange
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
 
+    // Act & Assert
     expect(await getReleases()).toBeNull();
   });
 
   it('returns null when the request throws', async () => {
+    // Arrange
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('getaddrinfo ENOTFOUND')));
 
+    // Act & Assert
     expect(await getReleases()).toBeNull();
   });
 
@@ -204,6 +239,7 @@ describe('getReleases, when the build cannot establish the releases', () => {
   // a list of releases. Without the schema this renders an empty page, which
   // reads as "nothing shipped" rather than as a fault.
   it('returns null when a 200 does not describe releases', async () => {
+    // Arrange
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -212,10 +248,12 @@ describe('getReleases, when the build cannot establish the releases', () => {
       }),
     );
 
+    // Act & Assert
     expect(await getReleases()).toBeNull();
   });
 
   it('returns null when a release is missing a field the page renders', async () => {
+    // Arrange
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -224,6 +262,7 @@ describe('getReleases, when the build cannot establish the releases', () => {
       }),
     );
 
+    // Act & Assert
     expect(await getReleases()).toBeNull();
   });
 });
@@ -251,20 +290,26 @@ describe('the optional token', () => {
   };
 
   it('authenticates when one is in the environment', async () => {
+    // Arrange
     vi.stubEnv('GITHUB_TOKEN', 'ghp_example');
     const fetchSpy = stubOk();
 
+    // Act
     await getReleases();
 
+    // Assert
     expect(headersOf(fetchSpy).authorization).toBe('Bearer ghp_example');
   });
 
   it('sends no authorization header when there is none', async () => {
+    // Arrange
     vi.stubEnv('GITHUB_TOKEN', '');
     const fetchSpy = stubOk();
 
+    // Act
     await getReleases();
 
+    // Assert
     expect(headersOf(fetchSpy)).not.toHaveProperty('authorization');
   });
 });
@@ -287,8 +332,10 @@ describe('the release body pipeline', () => {
   }
 
   it('autolinks a bare #NNN to the repository', async () => {
+    // Arrange & Act
     const html = await renderBody('Fixed in #427.');
 
+    // Assert
     expect(html).toContain(
       '<a href="https://github.com/climaa/acceptance-gate/issues/427">#427</a>',
     );
@@ -297,10 +344,12 @@ describe('the release body pipeline', () => {
   // Both halves matter: no link inside a link, and the author's own destination
   // is left alone rather than rewritten to the issues path.
   it('leaves an already-linked reference alone', async () => {
+    // Arrange & Act
     const html = await renderBody(
       'See [#242](https://github.com/climaa/acceptance-gate/pull/242).',
     );
 
+    // Assert
     expect(html).toContain(
       '<a href="https://github.com/climaa/acceptance-gate/pull/242">#242</a>',
     );
@@ -308,49 +357,61 @@ describe('the release body pipeline', () => {
   });
 
   it('leaves a reference inside a code span literal', async () => {
+    // Arrange & Act
     const html = await renderBody('A commit saying `Closes #12` auto-closed it.');
 
+    // Assert
     expect(html).toContain('<code>Closes #12</code>');
     expect(html).not.toContain('/issues/12');
   });
 
   it('does not treat a number after a word character as a reference', async () => {
+    // Arrange & Act
     const html = await renderBody('The ref is abc#12 and not a link.');
 
+    // Assert
     expect(html).not.toContain('/issues/');
   });
 
   // This repository writes about colours, so a six-digit run after a hash is
   // more likely a hex value than an issue number a hundred thousand away.
   it('does not link a hex colour', async () => {
+    // Arrange & Act
     const html = await renderBody('The token resolves to #123456 today.');
 
+    // Assert
     expect(html).not.toContain('/issues/');
   });
 
   // GFM autolink literals already cover this; the test pins that they are on,
   // because two of the four real bodies end with a bare compare URL.
   it('links a bare compare URL', async () => {
+    // Arrange & Act
     const html = await renderBody(
       'Full changelog: https://github.com/climaa/acceptance-gate/compare/v1.2.0...v1.3.0',
     );
 
+    // Assert
     expect(html).toContain(
       '<a href="https://github.com/climaa/acceptance-gate/compare/v1.2.0...v1.3.0">',
     );
   });
 
   it('renders a GFM table', async () => {
+    // Arrange & Act
     const html = await renderBody('| A | B |\n| - | - |\n| 1 | 2 |\n');
 
+    // Assert
     expect(html).toContain('<table>');
   });
 
   // The body's own `##` sits under the entry's `h2`, so it has to become `h3`
   // or the outline contradicts the layout.
   it('pushes the body headings one level down', async () => {
+    // Arrange & Act
     const html = await renderBody('## What changed\n\nSomething did.\n');
 
+    // Assert
     expect(html).toContain('<h3>What changed</h3>');
   });
 
@@ -361,8 +422,10 @@ describe('the release body pipeline', () => {
    * can lint.
    */
   it('renders a brace in a body as a literal brace', async () => {
+    // Arrange & Act
     const html = await renderBody('A literal {brace} in prose.');
 
+    // Assert
     expect(html).toContain('{brace}');
   });
 
@@ -378,16 +441,20 @@ describe('the release body pipeline', () => {
    * in code spans, where nothing is dropped — the case below.
    */
   it('drops an unknown inline tag without failing the build', async () => {
+    // Arrange & Act
     const html = await renderBody('A sentence with a <Tag> in it.');
 
+    // Assert
     expect(html).toContain('A sentence with a');
     expect(html).toContain('in it.');
     expect(html).not.toContain('<Tag>');
   });
 
   it('keeps MDX-hostile characters inside a code span', async () => {
+    // Arrange & Act
     const html = await renderBody('Use `Array<{ id: string }>` here.');
 
+    // Assert
     expect(html).toContain('<code>Array&lt;{ id: string }&gt;</code>');
   });
 });
@@ -417,30 +484,38 @@ describe('the changelog page, when the releases are unavailable', () => {
   });
 
   it('says so in the written copy rather than rendering an empty page', async () => {
+    // Arrange & Act
     const html = await renderPage(null);
 
+    // Assert
     expect(html).toContain(CHANGELOG_UNAVAILABLE_NOTE);
   });
 
   it('offers the way on that the copy promises', async () => {
+    // Arrange & Act
     const html = await renderPage(null);
 
+    // Assert
     expect(html).toContain('href="https://github.com/climaa/acceptance-gate/releases"');
   });
 
   // The route still renders: a failed fetch is not a broken address, and the
   // page keeps its heading so the nav does not lead somewhere blank.
   it('still renders as the changelog', async () => {
+    // Arrange & Act
     const html = await renderPage(null);
 
+    // Assert
     expect(html).toContain('Changelog');
   });
 
   // The distinction the schema exists to preserve, asserted from the outside:
   // no releases yet is not the same event as a fetch that failed.
   it('does not show the note when there are simply no releases', async () => {
+    // Arrange & Act
     const html = await renderPage([]);
 
+    // Assert
     expect(html).not.toContain(CHANGELOG_UNAVAILABLE_NOTE);
   });
 });
@@ -473,6 +548,7 @@ describe('the changelog page, before the first release', () => {
   });
 
   it('says what the repository is, after the title and inside the column', async () => {
+    // Arrange & Act
     const html = await renderPage([]);
 
     const intro = html.indexOf(CHANGELOG_INTRO_WHAT);
@@ -481,19 +557,152 @@ describe('the changelog page, before the first release', () => {
   });
 
   it('says how to read the entries', async () => {
+    // Arrange & Act
     const html = await renderPage([]);
 
+    // Assert
     expect(html).toContain(CHANGELOG_INTRO_HOW);
   });
 
   // The fail-open note sends the reader to GitHub for "the release notes";
   // without the intro they would not know whose.
   it('keeps the intro when the releases are unavailable', async () => {
+    // Arrange & Act
     const html = await renderPage(null);
 
+    // Assert
     expect(html.indexOf(CHANGELOG_INTRO_WHAT)).toBeGreaterThan(-1);
     expect(html.indexOf(CHANGELOG_INTRO_WHAT)).toBeLessThan(
       html.indexOf(CHANGELOG_UNAVAILABLE_NOTE),
+    );
+  });
+});
+
+/**
+ * The page's ordinary branch: what it hands the screen once there are releases.
+ *
+ * Read as props rather than rendered, for the reason the two blocks above give
+ * and pages.test.ts gives for the post page: each body is an async cache
+ * boundary holding `MDXRemote`, which the synchronous renderer cannot draw. The
+ * body component is called instead, and what it returns is the element Next
+ * would render, so its props are the contract.
+ */
+describe('the changelog page, with releases', () => {
+  const RELEASES: Release[] = [
+    {
+      tag: 'v9.9.9',
+      title: 'the newer release',
+      date: '2026-03-14',
+      url: 'https://github.com/climaa/acceptance-gate/releases/tag/v9.9.9',
+      body: '## What changed\n\nFixed in #427.',
+    },
+    {
+      tag: 'v9.9.8',
+      title: null,
+      date: '2026-02-08',
+      url: 'https://github.com/climaa/acceptance-gate/releases/tag/v9.9.8',
+      body: 'A body of its own.',
+    },
+  ];
+
+  async function screenReleases(releases: Release[]): Promise<ChangelogRelease[]> {
+    vi.doMock('../lib/releases', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('../lib/releases')>()),
+      getReleases: async () => releases,
+    }));
+    const { default: ChangelogPage } = await import('../app/changelog/page');
+    const screen = await ChangelogPage();
+    const props = screen.props as ComponentProps<typeof ChangelogScreen>;
+    if (props.releases === null)
+      throw new Error('the page handed the screen no releases');
+
+    return [...props.releases];
+  }
+
+  /** Calls the release's body component the way Next would, without rendering it. */
+  async function compiledBody(release: ChangelogRelease): Promise<ReactElement> {
+    if (!isValidElement<{ source: string }>(release.body)) {
+      throw new Error('no body element');
+    }
+    const ReleaseBody = release.body.type as (props: {
+      source: string;
+    }) => Promise<ReactElement>;
+
+    return ReleaseBody(release.body.props);
+  }
+
+  afterEach(() => {
+    vi.doUnmock('../lib/releases');
+    vi.resetModules();
+  });
+
+  it('keeps every release, in the order getReleases gave them', async () => {
+    // Arrange & Act
+    const releases = await screenReleases(RELEASES);
+
+    // Assert
+    expect(releases.map(({ tag }) => tag)).toEqual(['v9.9.9', 'v9.9.8']);
+  });
+
+  it('passes the tag, title, date and link through untouched', async () => {
+    // Arrange & Act
+    const [newer, older] = await screenReleases(RELEASES);
+
+    // Assert
+    expect(newer).toMatchObject({
+      tag: 'v9.9.9',
+      title: 'the newer release',
+      date: '2026-03-14',
+      url: RELEASES[0]?.url,
+    });
+    expect(older?.title).toBeNull();
+  });
+
+  // The page formats the date with releaseDate, so the screen never reaches for
+  // a second formatter and the changelog reads its dates the way posts do.
+  it('formats each date with the site’s one date formatter', async () => {
+    // Arrange & Act
+    const releases = await screenReleases(RELEASES);
+
+    // Assert
+    expect(releases.map(({ displayDate }) => displayDate)).toEqual(
+      RELEASES.map((release) => releaseDate(release)),
+    );
+  });
+
+  it('hands MDXRemote the release body with the changelog’s options and components', async () => {
+    // Arrange
+    const [newer] = await screenReleases(RELEASES);
+    if (newer === undefined) throw new Error('no release reached the screen');
+    // The instance the page imported: the blocks above reset the module
+    // registry, so the file's top-level `lib/mdx` is no longer the page's, and
+    // its components compare by reference.
+    const mdx = await import('../lib/mdx');
+
+    // Act
+    const body = await compiledBody(newer);
+
+    // Assert
+    expect(body.type).toBe(MDXRemote);
+    expect(body.props).toEqual({
+      source: RELEASES[0]?.body,
+      options: mdx.changelogMdxOptions,
+      components: mdx.mdxComponents,
+    });
+  });
+
+  // One cache boundary per release, not one per page: each body compiles its
+  // own source, so a long body never becomes part of another's cache entry.
+  it('compiles each release from its own source', async () => {
+    // Arrange
+    const releases = await screenReleases(RELEASES);
+
+    // Act
+    const bodies = await Promise.all(releases.map(compiledBody));
+
+    // Assert
+    expect(bodies.map((body) => (body.props as { source: string }).source)).toEqual(
+      RELEASES.map(({ body }) => body),
     );
   });
 });
@@ -526,13 +735,16 @@ describe('the workflows that watch the deployed page', () => {
   it.each(['changelog-check.yml', 'changelog-deploy.yml'])(
     '%s polls the origin lib/site.ts names',
     (name) => {
+      // Arrange & Act & Assert
       expect(envValue(workflow(name), 'ORIGIN')).toBe(SITE_URL.origin);
     },
   );
 
   it('changelog-check.yml greps for a substring of the unavailable note', () => {
+    // Arrange & Act
     const needle = envValue(workflow('changelog-check.yml'), 'UNAVAILABLE');
 
+    // Assert
     expect(needle).toBeDefined();
     expect(CHANGELOG_UNAVAILABLE_NOTE).toContain(needle);
   });
@@ -540,8 +752,10 @@ describe('the workflows that watch the deployed page', () => {
   // The other half of that check: it also asserts the page shows releases, so a
   // page rendering neither them nor the note is not mistaken for a healthy one.
   it('changelog-check.yml greps for the text every release link opens with', () => {
+    // Arrange & Act
     const needle = envValue(workflow('changelog-check.yml'), 'RELEASES_PRESENT');
 
+    // Assert
     expect(needle).toBeDefined();
     expect(CHANGELOG_RELEASE_LINK_PREFIX).toContain(needle);
   });
@@ -550,7 +764,10 @@ describe('the workflows that watch the deployed page', () => {
   // asking for the rebuild. The footer shows the version on every page, so the
   // tag was there before the release was. Only the entry's own id proves it.
   it('changelog-deploy.yml waits for the release entry, not for the bare tag', () => {
+    // Arrange
     const tag = 'v9.9.9';
+
+    // Act
     const needle = envValue(workflow('changelog-deploy.yml'), 'ENTRY')?.replace(
       '${{ env.TAG }}',
       tag,
@@ -573,6 +790,7 @@ describe('the workflows that watch the deployed page', () => {
       }),
     );
 
+    // Assert
     expect(needle).toBeDefined();
     expect(page).toContain(needle);
     expect(footerOnly).not.toContain(needle);
