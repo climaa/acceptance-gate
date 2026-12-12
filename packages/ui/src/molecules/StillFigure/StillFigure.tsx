@@ -29,6 +29,12 @@ export interface StillFigureProps {
    * its container.
    */
   crop?: StillSize;
+  /**
+   * What a crop is cut round: every callout (the default), or the current one
+   * alone, as playback cuts a phone's still to the callout being read. The
+   * others keep their numbers wherever they fall.
+   */
+  cropAround?: 'callouts' | 'current';
   className?: string;
 }
 
@@ -68,16 +74,18 @@ export function StillFigure({
   callouts,
   current,
   crop,
+  cropAround = 'callouts',
   className,
 }: StillFigureProps) {
   const currentBox = current === undefined ? undefined : callouts[current - 1];
+  const framed = cropAround === 'current' && currentBox ? [currentBox] : callouts;
 
   return (
     <figure
       className={clsx('ds-still-figure', crop && 'ds-still-figure--cropped', className)}
       style={crop && { width: `${crop.width}px`, height: `${crop.height}px` }}
     >
-      <div className="ds-still-figure__still" style={stillStyle(still, callouts, crop)}>
+      <div className="ds-still-figure__still" style={stillStyle(still, framed, crop)}>
         <img
           alt={still.alt}
           className="ds-still-figure__image ds-still-figure__image--light"

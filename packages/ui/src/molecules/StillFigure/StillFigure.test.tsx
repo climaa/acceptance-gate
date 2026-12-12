@@ -144,6 +144,31 @@ describe('StillFigure', () => {
     expect(layer?.style.top).toBe(`${-186 * 0.8}px`);
   });
 
+  it('cuts the still round the current callout alone when asked to', () => {
+    // Arrange
+    const frame = { width: 600, height: 260 };
+
+    // Act
+    const { container } = render(
+      <StillFigure
+        callouts={CALLOUTS}
+        crop={frame}
+        cropAround="current"
+        current={2}
+        still={STILL}
+      />,
+    );
+
+    // Assert
+    // Callout 2's box (128, 410)–(384, 492): 0.8 is the scale, and the 750 × 325
+    // window centred on (256, 451) is clamped to the left edge, so its corner is
+    // (0, 288.5). Callout 1 stays numbered 1 though it falls outside.
+    const layer = container.querySelector<HTMLElement>('.ds-still-figure__still');
+    expect(layer?.style.left).toBe('0px');
+    expect(layer?.style.top).toBe(`${-288.5 * 0.8}px`);
+    expect(screen.getByText('1')).toBeTruthy();
+  });
+
   it('appends a caller-supplied className', () => {
     // Arrange
     const { container } = render(
