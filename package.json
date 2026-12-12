@@ -32,7 +32,8 @@
     "census:discover": "node apps/census/scripts/discover.mjs",
     "census:measure": "node apps/census/scripts/measure.mjs",
     "census:report": "node apps/census/scripts/report.mjs",
-    "health:check": "turbo run health && node scripts/complexity-gate.mjs --scope .sandcastle/ && node scripts/complexity-gate.mjs --scope .claude/skills/pixel-perfect-session/ && node scripts/complexity-gate.mjs --scope scripts/ && node scripts/index-integrity.mjs && node scripts/vitest-control-scan.mjs && node scripts/vitest-timeout-scan.mjs && node scripts/release-age.mjs"
+    "health:check": "turbo run health && node scripts/complexity-gate.mjs --scope .sandcastle/ && node scripts/complexity-gate.mjs --scope .claude/skills/pixel-perfect-session/ && node scripts/complexity-gate.mjs --scope scripts/ && node scripts/index-integrity.mjs && node scripts/vitest-control-scan.mjs && node scripts/vitest-timeout-scan.mjs && node scripts/release-age.mjs",
+    "manual:stills": "node apps/manual/scripts/stills.mjs"
   },
   "devDependencies": {
     "@ai-hero/sandcastle": "0.19.0",

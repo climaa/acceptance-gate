@@ -1,0 +1,280 @@
+import { createRequire } from 'node:module';
+
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import sharp from 'sharp';
+
+import {
+  calloutNumber,
+  stillId,
+  type CalloutTarget,
+  type Product,
+  type Still,
+  type StillBox,
+  type StillCallout,
+  type StillsManifest,
+  type Theme,
+  type Tour,
+  type TourStep,
+} from '@gate/manual-kit';
+
+import { PRODUCT } from '../../manual/lib/product';
+import { STILLS_BUDGET_BYTES } from '../../manual/lib/stills-budget';
+import {
+  LaneError,
+  fitScroll,
+  laneRefusals,
+  mergeStills,
+  readLaneRequest,
+  readManifest,
+  roundBox,
+  selectTours,
+  settledProblems,
+  stillFile,
+  stillLine,
+  targetProblem,
+  totalLine,
+  unionBox,
+  writeLane,
+  type PageState,
+  type Taken,
+} from '../support/stills-lane';
+import { FIXTURE_PRODUCT } from './fixture-product';
+
+/**
+ * The `docs` lane: for each tour step with a `path`, open that address on the
+ * product's still world and photograph it, light then dark. It does not replay
+ * the anchoring scenario — the scenario vouches for the behaviour at merge; the
+ * still shows the reader's world. Run by `pnpm manual:stills`, never by the gate.
+ */
+
+const PRODUCTS: readonly Product[] = [PRODUCT, FIXTURE_PRODUCT];
+
+/** Every still shows this moment, so a relative date reads the same each run. */
+const FIXED_TIME = new Date('2026-12-01T12:00:00Z');
+
+const SETTLE_TIMEOUT_MS = 15_000;
+
+const require = createRequire(import.meta.url);
+// sharp's `exports` hides its package.json; it reports its own version instead.
+const PLAYWRIGHT_VERSION = (
+  require('@playwright/test/package.json') as { version: string }
+).version;
+const SHARP_VERSION = sharp.versions.sharp ?? 'unknown';
+
+function locate(page: Page, target: CalloutTarget): Locator {
+  return 'testId' in target
+    ? page.getByTestId(target.testId)
+    : page.getByRole(target.role as Parameters<Page['getByRole']>[0], {
+        name: target.name,
+        ...(target.exact ? { exact: true } : {}),
+      });
+}
+
+async function pageState(page: Page, path: string, ok: boolean): Promise<PageState> {
+  const at = new URL(page.url());
+  const dom = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const active = document.activeElement;
+
+    return {
+      skeletons: document.querySelectorAll('.ds-skeleton').length,
+      busy: document.querySelectorAll('[aria-busy="true"]').length,
+      fontsReady: document.fonts.status === 'loaded',
+      focused: active !== null && active !== document.body,
+    };
+  });
+
+  // The console may carry an address on (a `?story=` link opens its comparison
+  // at `…/compare/<key>`), so the address is reached when the page answered
+  // and still sits under the path it was asked for.
+  return { reached: ok && at.pathname.startsWith(new URL(path, at).pathname), ...dom };
+}
+
+async function settle(
+  page: Page,
+  where: string,
+  path: string,
+  ok: boolean,
+): Promise<void> {
+  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  await clearFocus(page);
+  let problems = settledProblems(await pageState(page, path, ok));
+
+  while (problems.length > 0 && Date.now() < deadline) {
+    await page.waitForTimeout(100);
+    await clearFocus(page);
+    problems = settledProblems(await pageState(page, path, ok));
+  }
+
+  if (problems.length > 0) {
+    throw new LaneError(
+      `${where} never settled at ${page.url()}: ${problems.join('; ')}.`,
+    );
+  }
+}
+
+async function setTheme(page: Page, theme: Theme): Promise<void> {
+  await page.evaluate((value) => {
+    document.documentElement.dataset.theme = value;
+  }, theme);
+}
+
+async function boxes(locators: readonly Locator[]): Promise<StillBox[]> {
+  return Promise.all(
+    locators.map(async (locator) => {
+      const box = await locator.boundingBox();
+
+      return roundBox(box ?? { x: 0, y: 0, width: 0, height: 0 });
+    }),
+  );
+}
+
+const numbered = (measured: readonly StillBox[]): StillCallout[] =>
+  measured.map((box, index) => ({ n: calloutNumber(index), box }));
+
+async function found(page: Page, where: string, step: TourStep): Promise<Locator[]> {
+  const locators = step.callouts.map((callout) => locate(page, callout.target));
+  const counts = await Promise.all(locators.map((locator) => locator.count()));
+  const problems = step.callouts.flatMap((callout, index) => {
+    const problem = targetProblem(
+      where,
+      calloutNumber(index),
+      callout.target,
+      counts[index] ?? 0,
+    );
+
+    return problem === undefined ? [] : [problem];
+  });
+
+  if (problems.length > 0) throw new LaneError(problems.join('\n'));
+
+  return locators;
+}
+
+/**
+ * Brings the step's callouts into the still. The page scrolls only as far as
+ * the lowest callout needs, and through whatever scrolls it — the window, or a
+ * dialog's own body, which `window.scrollTo` would never move. §5.3's validator
+ * then refuses any box still outside the viewport.
+ */
+async function scrollToCallouts(
+  page: Page,
+  where: string,
+  locators: readonly Locator[],
+  height: number,
+): Promise<void> {
+  const measured = await boxes(locators);
+  const top = fitScroll(unionBox(measured), height);
+
+  if (top === undefined) {
+    throw new LaneError(`${where}: its callouts together are taller than the viewport.`);
+  }
+  if (top === 0) return;
+
+  const bottoms = measured.map((box) => box.y + box.height);
+  const lowest = locators[bottoms.indexOf(Math.max(...bottoms))] as Locator;
+
+  await lowest.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+}
+
+const webp = (png: Buffer) => sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
+
+/**
+ * Gives focus back to the body. A dialog focuses its close button on open, and
+ * a still is a picture of the page, not of where a keyboard would be: no
+ * element draws its focus ring in either theme.
+ */
+async function clearFocus(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const active = document.activeElement;
+
+    if (active instanceof HTMLElement && active !== document.body) active.blur();
+  });
+}
+
+async function shoot(page: Page): Promise<Buffer> {
+  await clearFocus(page);
+
+  return webp(await page.screenshot({ animations: 'disabled' }));
+}
+
+async function takeStep(
+  page: Page,
+  product: Product,
+  tour: Tour,
+  index: number,
+  path: string,
+): Promise<Taken> {
+  const step = tour.steps[index] as TourStep;
+  const where = `Tour "${tour.slug}", step ${index + 1} "${step.title}"`;
+  const { width, height } = product.stillViewport;
+  const locale = product.locales[0];
+
+  const response = await page.goto(path);
+  await setTheme(page, 'light');
+  await settle(page, where, path, (response?.status() ?? 0) < 400);
+  const locators = await found(page, where, step);
+  await scrollToCallouts(page, where, locators, height);
+  const light = numbered(await boxes(locators));
+  const lightImage = await shoot(page);
+
+  await setTheme(page, 'dark');
+  await settle(page, where, path, true);
+  const dark = numbered(await boxes(locators));
+  const darkImage = await shoot(page);
+
+  const still: Still = {
+    id: stillId(tour, index),
+    locale,
+    path,
+    viewport: { width, height },
+    files: {
+      light: stillFile(product, tour, index, locale, 'light'),
+      dark: stillFile(product, tour, index, locale, 'dark'),
+    },
+    bytes: { light: lightImage.length, dark: darkImage.length },
+    callouts: light,
+  };
+
+  return { still, dark, images: { light: lightImage, dark: darkImage } };
+}
+
+test('take the stills', async ({ page }) => {
+  const request = readLaneRequest(process.env);
+  const { product, tours } = selectTours(PRODUCTS, request);
+  const taken: Taken[] = [];
+
+  await page.clock.setFixedTime(FIXED_TIME);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  for (const tour of tours) {
+    for (const [index, step] of tour.steps.entries()) {
+      if (step.path === undefined) continue;
+
+      const one = await takeStep(page, product, tour, index, step.path);
+      console.log(stillLine(one.still));
+      taken.push(one);
+    }
+  }
+
+  const stills = mergeStills(
+    readManifest(request.outRoot, product.slug),
+    taken.map((one) => one.still),
+    tours,
+  );
+  const manifest: StillsManifest = {
+    schema: 1,
+    product: product.slug,
+    takenAt: new Date().toISOString(),
+    commit: request.commit,
+    world: 'sample',
+    tools: { playwright: PLAYWRIGHT_VERSION, sharp: SHARP_VERSION },
+    stills,
+  };
+  const refusals = laneRefusals(product, manifest, taken, STILLS_BUDGET_BYTES);
+  const written = writeLane(request.outRoot, manifest, taken, refusals);
+
+  console.log(totalLine(stills, STILLS_BUDGET_BYTES));
+  console.log(`wrote ${written.length} files under ${request.outRoot}`);
+  expect(written.length).toBe(taken.length * 2 + 1);
+});

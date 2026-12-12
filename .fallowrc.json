@@ -35,6 +35,9 @@
   //                                 designs/STANDARD.md
   //   scripts/pen/where-drawn.mjs   run by hand before a tile is redrawn; see
   //                                 designs/STANDARD.md § Tiles
+  //   apps/manual/scripts/stills.mjs
+  //                                 run by hand as `pnpm manual:stills`; see
+  //                                 apps/e2e/playwright.docs.config.ts
   //   .sandcastle/sandcastle-tick-criteria.mts
   //                                 run by the merger; see
   //                                 .sandcastle/agent-docs/merge-prompt.md Step 5
@@ -52,6 +55,7 @@
     "apps/visual-diff-ui/scripts/capture-set.mjs",
     "apps/census/scripts/measure.mjs",
     "apps/e2e/scripts/seed-visual-diff.mjs",
+    "apps/manual/scripts/stills.mjs",
     "scripts/apply-ruleset.mjs",
     "scripts/pen/finish-export.mjs",
     "scripts/pen/tile-diff.mjs",

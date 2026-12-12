@@ -10,6 +10,7 @@ playwright-report/
 playwright-report-local/
 test-results/
 test-results-local/
+test-results-docs/
 
 # The visual-diff worlds, rebuilt by `scripts/seed-visual-diff.mjs` on every boot
 .worlds/
