@@ -145,40 +145,40 @@ function stillRefusals(step: TourStep): Found[] {
   const { callouts } = step;
 
   if (step.path === undefined) {
-    return callouts.length === 0
-      ? []
-      : [
-          {
-            rule: 5,
-            field: 'callouts',
-            says: 'the step has no path, so it has no still to set them on.',
-          },
-        ];
+    if (callouts.length === 0) return [];
+
+    return [
+      {
+        rule: 5,
+        field: 'callouts',
+        says: 'the step has no path, so it has no still to set them on.',
+      },
+    ];
   }
 
-  const found: Found[] =
-    callouts.length === 0
-      ? [
-          {
-            rule: 5,
-            field: 'callouts',
-            says: 'the step has a path, so its still needs at least one callout.',
-          },
-        ]
-      : callouts.flatMap((callout, index) =>
-          calloutRefusals(callout, index, callouts.slice(0, index)),
-        );
+  const found: Found[] = [];
 
-  return blank(step.alt)
-    ? [
-        ...found,
-        {
-          rule: 6,
-          field: 'alt',
-          says: 'the step has a still, which needs alternative text.',
-        },
-      ]
-    : found;
+  if (callouts.length === 0) {
+    found.push({
+      rule: 5,
+      field: 'callouts',
+      says: 'the step has a path, so its still needs at least one callout.',
+    });
+  } else {
+    callouts.forEach((callout, index) => {
+      found.push(...calloutRefusals(callout, index, callouts.slice(0, index)));
+    });
+  }
+
+  if (blank(step.alt)) {
+    found.push({
+      rule: 6,
+      field: 'alt',
+      says: 'the step has a still, which needs alternative text.',
+    });
+  }
+
+  return found;
 }
 
 function stepRefusals(
