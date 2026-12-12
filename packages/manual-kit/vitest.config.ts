@@ -19,7 +19,7 @@ const config = defineConfig({
       // `text` goes to stdout; the preset adds `json`, the coverage map a run
       // leaves in `coverage/` (vitest.shared.mjs).
       reporter: ['text', 'text-summary'],
-      // Measured at 100 / 97.36 / 100 / 100: the one branch left is gherkin.ts's
+      // Measured at 100 / 98.86 / 100 / 100: the one branch left is gherkin.ts's
       // absent `keywordType`, which the parser's type allows and no source reaches.
       thresholds: { lines: 98, functions: 98, branches: 95, statements: 98 },
     },

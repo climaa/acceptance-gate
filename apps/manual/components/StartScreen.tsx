@@ -53,7 +53,7 @@ export function StartScreen() {
                   than as the requirement standing behind it. */}
               <div className="manual-tour__scenario">
                 <span className="manual-tour__scenario-label">
-                  Checked at merge by “{step.scenario}”
+                  Checked at merge by “{step.anchor.scenario}”
                 </span>
                 <StepList steps={toStepItems(step.steps)} />
               </div>
