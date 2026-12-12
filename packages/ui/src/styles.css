@@ -78,4 +78,8 @@
 @import './atoms/CalloutMarker/CalloutMarker.css';
 @import './molecules/StillFigure/StillFigure.css';
 @import './molecules/CalloutList/CalloutList.css';
+@import './molecules/Caption/Caption.css';
+@import './molecules/Transcript/Transcript.css';
 @import './molecules/TourCard/TourCard.css';
+@import './organisms/TourStep/TourStep.css';
+@import './atoms/Scrubber/Scrubber.css';

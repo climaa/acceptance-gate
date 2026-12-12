@@ -1,0 +1,132 @@
+/* One tour step read in full, as 03-organisms draws it: a card on the plain
+   hairline, its parts a --space-4 apart. The card's radius and its 20 px padding
+   are Surface's (--radius-lg, padding 5); a phone's 16 px is set below.
+
+   The tile's off-scale values move to the nearest step: the 6 px between the
+   number and the title is the word space between them; the 6 px between the
+   chevron and the label and the block's 10 px gap are --space-2; the label's
+   1.4 line height is --leading-normal; its 0.6 px tracking is --tracking-wide,
+   as TourCard's kicker takes it. The chevron is the tile's 14 px. */
+.ds-tour-step {
+  list-style: none;
+}
+
+.ds-tour-step__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ds-tour-step__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.ds-tour-step__number {
+  color: var(--color-text-muted);
+}
+
+.ds-tour-step__lede {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+/* The phone's cut is there only when the caller gave a window. */
+.ds-tour-step__still--phone {
+  display: none;
+}
+
+/* The checked block: a rule in the strong border, the label over the
+   scenario's steps. The label is sentence case in the DOM, so a screen reader
+   does not spell it out; the tile's capitals are the stylesheet's. */
+.ds-tour-step__checked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-left: 2px solid var(--color-border-strong);
+  padding-left: var(--space-4);
+}
+
+.ds-tour-step__label {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* The steps at the size the callout list sets its labels. */
+.ds-tour-step__checked .ds-step-list {
+  font-size: var(--text-sm);
+}
+
+/* Folded: the label is the disclosure's summary, led by a chevron that turns
+   down when the block is open. No transition: the turn is a state, not a move. */
+.ds-tour-step__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ds-tour-step__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ds-tour-step__chevron {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.ds-tour-step__checked--folded[open] .ds-tour-step__chevron {
+  rotate: 90deg;
+}
+
+/* A <details> is laid out as a block, not a flex column, in every engine that
+   shipped before it could be one, so the folded block spaces its list itself. */
+.ds-tour-step__checked--folded {
+  display: block;
+}
+
+.ds-tour-step__checked--folded > .ds-step-list {
+  margin-top: var(--space-2);
+}
+
+.ds-tour-step__action {
+  align-self: flex-start;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* A phone: the card's padding drops a step, and when the caller gave a window
+   the still is cut to it round its callouts rather than shrunk whole. Its
+   markers shrink with it, 20 px with the number at --text-2xs, as the tile draws. */
+@media (width < 768px) {
+  .ds-tour-step__card {
+    padding: var(--space-4);
+  }
+
+  .ds-tour-step__still--wide {
+    display: none;
+  }
+
+  .ds-tour-step__still--phone {
+    display: block;
+    max-width: 100%;
+  }
+
+  .ds-tour-step__still--phone .ds-callout-marker {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--text-2xs);
+  }
+}

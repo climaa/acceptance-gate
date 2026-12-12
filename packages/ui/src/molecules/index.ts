@@ -1,4 +1,5 @@
 export { CalloutList, type CalloutListProps } from './CalloutList/CalloutList';
+export { Caption, type CaptionProps } from './Caption/Caption';
 export { Card, CardHeader, CardTitle, type CardProps } from './Card/Card';
 export { CodeBlock, type CodeBlockProps } from './CodeBlock/CodeBlock';
 export {
@@ -17,6 +18,11 @@ export {
   type StepMeaning,
 } from './StepList/StepList';
 export { TagList, type TagListProps } from './TagList/TagList';
+export {
+  Transcript,
+  type TranscriptProps,
+  type TranscriptStep,
+} from './Transcript/Transcript';
 export {
   Breadcrumb,
   type BreadcrumbItem,
