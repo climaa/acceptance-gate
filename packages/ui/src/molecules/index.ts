@@ -19,6 +19,11 @@ export {
 } from './StepList/StepList';
 export { TagList, type TagListProps } from './TagList/TagList';
 export {
+  Transcript,
+  type TranscriptProps,
+  type TranscriptStep,
+} from './Transcript/Transcript';
+export {
   Breadcrumb,
   type BreadcrumbItem,
   type BreadcrumbProps,
