@@ -197,7 +197,13 @@ describe('the tours a run takes', () => {
 describe('the settled condition', () => {
   it('holds when the address is reached and nothing is pending', () => {
     // Arrange
-    const state = { reached: true, skeletons: 0, busy: 0, fontsReady: true };
+    const state = {
+      reached: true,
+      skeletons: 0,
+      busy: 0,
+      fontsReady: true,
+      focused: false,
+    };
 
     // Act
     const problems = settledProblems(state);
@@ -208,7 +214,13 @@ describe('the settled condition', () => {
 
   it('names every check that fails', () => {
     // Arrange
-    const state = { reached: false, skeletons: 2, busy: 1, fontsReady: false };
+    const state = {
+      reached: false,
+      skeletons: 2,
+      busy: 1,
+      fontsReady: false,
+      focused: true,
+    };
 
     // Act
     const problems = settledProblems(state);
@@ -219,12 +231,36 @@ describe('the settled condition', () => {
       '2 skeleton(s) still drawn',
       '1 element(s) still aria-busy="true"',
       'the fonts are not loaded',
+      'an element still holds focus',
     ]);
+  });
+
+  it('waits while an element holds focus, so no focus ring is photographed', () => {
+    // Arrange: a dialog that focused its close button on open.
+    const state = {
+      reached: true,
+      skeletons: 0,
+      busy: 0,
+      fontsReady: true,
+      focused: true,
+    };
+
+    // Act
+    const problems = settledProblems(state);
+
+    // Assert
+    expect(problems).toEqual(['an element still holds focus']);
   });
 
   it('waits on a single busy element alone', () => {
     // Arrange
-    const state = { reached: true, skeletons: 0, busy: 1, fontsReady: true };
+    const state = {
+      reached: true,
+      skeletons: 0,
+      busy: 1,
+      fontsReady: true,
+      focused: false,
+    };
 
     // Act
     const problems = settledProblems(state);

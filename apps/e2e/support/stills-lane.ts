@@ -92,6 +92,8 @@ export interface PageState {
   skeletons: number;
   busy: number;
   fontsReady: boolean;
+  /** An element other than the body holds focus, and could draw its ring in the still. */
+  focused: boolean;
 }
 
 /** Every way the page is not yet settled, empty when it is. */
@@ -101,6 +103,7 @@ export function settledProblems(state: PageState): string[] {
     ...(state.skeletons > 0 ? [`${state.skeletons} skeleton(s) still drawn`] : []),
     ...(state.busy > 0 ? [`${state.busy} element(s) still aria-busy="true"`] : []),
     ...(state.fontsReady ? [] : ['the fonts are not loaded']),
+    ...(state.focused ? ['an element still holds focus'] : []),
   ];
 }
 

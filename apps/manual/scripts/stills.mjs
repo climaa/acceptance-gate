@@ -19,6 +19,7 @@ import {
   StillsArgsError,
   laneCommands,
   laneEnv,
+  outRootOf,
   parseStillsArgs,
 } from './stills-cli.mjs';
 

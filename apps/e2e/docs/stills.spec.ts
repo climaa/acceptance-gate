@@ -74,11 +74,13 @@ async function pageState(page: Page, path: string, ok: boolean): Promise<PageSta
   const at = new URL(page.url());
   const dom = await page.evaluate(async () => {
     await document.fonts.ready;
+    const active = document.activeElement;
 
     return {
       skeletons: document.querySelectorAll('.ds-skeleton').length,
       busy: document.querySelectorAll('[aria-busy="true"]').length,
       fontsReady: document.fonts.status === 'loaded',
+      focused: active !== null && active !== document.body,
     };
   });
 
@@ -95,10 +97,12 @@ async function settle(
   ok: boolean,
 ): Promise<void> {
   const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  await clearFocus(page);
   let problems = settledProblems(await pageState(page, path, ok));
 
   while (problems.length > 0 && Date.now() < deadline) {
     await page.waitForTimeout(100);
+    await clearFocus(page);
     problems = settledProblems(await pageState(page, path, ok));
   }
 
@@ -175,7 +179,22 @@ async function scrollToCallouts(
 
 const webp = (png: Buffer) => sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
 
+/**
+ * Gives focus back to the body. A dialog focuses its close button on open, and
+ * a still is a picture of the page, not of where a keyboard would be: no
+ * element draws its focus ring in either theme.
+ */
+async function clearFocus(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const active = document.activeElement;
+
+    if (active instanceof HTMLElement && active !== document.body) active.blur();
+  });
+}
+
 async function shoot(page: Page): Promise<Buffer> {
+  await clearFocus(page);
+
   return webp(await page.screenshot({ animations: 'disabled' }));
 }
 
