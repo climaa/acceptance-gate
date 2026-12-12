@@ -22,3 +22,15 @@ export {
   unreadParams,
   type KeyDrift,
 } from './inventory';
+export {
+  calloutNumber,
+  stillId,
+  type Anchor,
+  type Callout,
+  type Page,
+  type Product,
+  type StepRange,
+  type Tour,
+  type TourStep,
+} from './product';
+export { validateProduct, type TourRefusal } from './validate';
