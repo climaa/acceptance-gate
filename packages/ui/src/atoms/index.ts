@@ -23,6 +23,7 @@ export { Link, type LinkProps, type LinkTone } from './Link/Link';
 export { Meter, type MeterHue, type MeterProps } from './Meter/Meter';
 export { Pair, type PairProps, type PairSlotProps } from './Pair/Pair';
 export { Prose } from './Prose/Prose';
+export { Scrubber, type ScrubberProps } from './Scrubber/Scrubber';
 export {
   SegmentedControl,
   type SegmentedControlOption,

@@ -1,0 +1,38 @@
+/* Playback's scrubber, as 01-atoms draws it: a 6 px row of pill segments, one
+   per tour step, 4 px apart and sharing the width equally. Played steps are
+   the accent; the current one is the muted ground with its elapsed share in
+   the accent, clipped by the segment's own rounding so the fill's leading
+   edge stays square; pending steps are the muted ground. No transition: the
+   fill moves only when the player passes a new progress in. */
+.ds-scrubber {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 6px;
+}
+
+.ds-scrubber__segment {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-muted);
+}
+
+.ds-scrubber__segment[data-state='done'] {
+  background: var(--color-accent);
+}
+
+/* Placed from the inline start, so a right-to-left page fills from its own
+   start, as the segments run. */
+.ds-scrubber__elapsed {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--color-accent);
+}

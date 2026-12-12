@@ -80,3 +80,4 @@
 @import './molecules/CalloutList/CalloutList.css';
 @import './molecules/TourCard/TourCard.css';
 @import './organisms/TourStep/TourStep.css';
+@import './atoms/Scrubber/Scrubber.css';
