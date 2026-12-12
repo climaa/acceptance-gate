@@ -1,0 +1,210 @@
+/* A tour played over the page, as 03-organisms draws it: one panel on the
+   subtle ground in the strong hairline, its parts stacked — the bar (position,
+   title, exit), the stage (the still), the caption, the controls. Caption and
+   controls sit on the page ground, each parted by a hairline on top.
+
+   The tile's off-scale values move to the nearest step: the 10 px between the
+   position and the title is --space-2; the position's 0.6 px tracking is
+   --tracking-wide, as TourStep's label takes it; the exit's 6 × 10 px padding
+   and 15 px label are Button sm's; the time's 13 px is --text-xs; the speed's
+   8 × 10 px padding is --space-2 × --space-3. The square controls keep the
+   tile's 36 px and 18 px glyph, between IconButton's sm and md.
+
+   No transition, no animation: the player redraws when its props change and
+   nothing moves on mount. */
+.ds-player {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  font-family: var(--font-sans);
+}
+
+/* Position and title lead, the exit closes the row. */
+.ds-player__bar {
+  display: grid;
+  grid-template-areas: 'position title exit';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Sentence case in the DOM, so a screen reader does not spell it out. */
+.ds-player__position {
+  grid-area: position;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ds-player__title {
+  grid-area: title;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.ds-player__exit {
+  grid-area: exit;
+  justify-self: end;
+}
+
+.ds-player__exit-glyph {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ds-player__stage {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.ds-player__still--phone {
+  display: none;
+}
+
+/* Transport, scrubber, options on one row; the scrubber takes what is left. */
+.ds-player__controls {
+  display: grid;
+  grid-template-areas: 'transport scrubber options';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.ds-player__transport,
+.ds-player__options {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ds-player__transport {
+  grid-area: transport;
+}
+
+.ds-player__scrubber {
+  grid-area: scrubber;
+}
+
+.ds-player__options {
+  grid-area: options;
+}
+
+.ds-player__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+/* A square control as drawn: 36 px on the page ground in the strong hairline,
+   its glyph in the text colour. Qualified by IconButton's own class so it wins
+   whatever order the sheets load in. */
+.ds-player__control.ds-icon-btn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.ds-player__control.ds-icon-btn .ds-icon-btn__glyph > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Play/pause, and a toggle that is on: the accent on its subtle ground. */
+.ds-player__control.ds-player__control--primary,
+.ds-player__control.ds-icon-btn[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  /* As Badge.css: --color-accent-text when the served repository has one. */
+  color: var(--color-accent-text, var(--color-accent));
+}
+
+.ds-player__speed.ds-btn {
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* A phone: the title drops to its own row under the position and the exit,
+   the exit says "Exit" (its name stays "Exit playback"), the still is cut to
+   its window round the current callout with 20 px markers, the caption
+   shrinks a step, and the scrubber
+   takes a row of its own over the transport and the options. The time is not
+   drawn there; it stays in the accessibility tree. */
+@media (width < 768px) {
+  .ds-player__bar {
+    grid-template-areas:
+      'position exit'
+      'title title';
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+
+  .ds-player__exit-more,
+  .ds-player__time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ds-player__stage {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+
+  .ds-player__still--wide {
+    display: none;
+  }
+
+  .ds-player__still--phone {
+    display: block;
+    max-width: 100%;
+  }
+
+  .ds-player__still--phone .ds-callout-marker {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--text-2xs);
+  }
+
+  /* The caption's marker 22 px and its label a step down, as the tile draws. */
+  .ds-player__caption .ds-callout-marker {
+    width: 1.375rem;
+    height: 1.375rem;
+    font-size: var(--text-xs);
+  }
+
+  .ds-player__caption .ds-caption__label {
+    font-size: var(--text-lg);
+  }
+
+  .ds-player__controls {
+    grid-template-areas:
+      'scrubber scrubber'
+      'transport options';
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+}
