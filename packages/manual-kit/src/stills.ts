@@ -90,11 +90,15 @@ const sized = ({ width, height }: { width: number; height: number }): string =>
 
 const placed = (box: StillBox): string => `${sized(box)} at (${box.x}, ${box.y})`;
 
+interface StepWithStill {
+  tour: string;
+  index: number;
+  step: TourStep;
+}
+
 /** Every step that has a still, by still id. */
-function stepsWithStills(
-  product: Product,
-): Map<string, { tour: string; index: number; step: TourStep }> {
-  const steps = new Map<string, { tour: string; index: number; step: TourStep }>();
+function stepsWithStills(product: Product): Map<string, StepWithStill> {
+  const steps = new Map<string, StepWithStill>();
 
   for (const tour of product.tours) {
     tour.steps.forEach((step, index) => {
