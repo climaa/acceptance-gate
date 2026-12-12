@@ -1,6 +1,5 @@
 {
   "stories": [
-    "molecules-caption--default",
     "molecules-rolechoicecard--default",
     "molecules-transcript--default",
     "organisms-player--default"

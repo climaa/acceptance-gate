@@ -1,0 +1,43 @@
+/* Playback's caption under the stage: the current callout's marker and label
+   on one line, the step's lede under it, a hairline on top parting it from the
+   still. 02-molecules draws it 85 px tall.
+
+   The tile's 14 px padding, 6 px gap, 10 px marker gap and 15 px lede are not
+   steps of the scale. They move to --space-3, --space-2, --space-2 and
+   --text-base: 1 + 12 + 28 + 8 + 24 + 12 is the tile's 85 px again. */
+.ds-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+}
+
+.ds-caption__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ds-caption__marker {
+  display: inline-flex;
+  flex: none;
+}
+
+.ds-caption__label {
+  min-width: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+.ds-caption__lede {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
