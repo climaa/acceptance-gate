@@ -154,3 +154,4 @@ export {
   type StillCrop,
   type StillSize,
 } from './StillFigure/crop';
+export { TourCard, type TourCardProps } from './TourCard/TourCard';
