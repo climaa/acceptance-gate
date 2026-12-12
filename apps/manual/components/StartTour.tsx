@@ -25,6 +25,7 @@ import {
   reduce,
   view,
   withStep,
+  type Holds,
   type PlaybackAction,
   type PlaybackState,
 } from '@/lib/playback';
@@ -44,7 +45,7 @@ export interface StartTourProps {
   playLine: string;
   steps: readonly PlayStep[];
   /** Each step's callouts' holds at 1×, in seconds (`lib/playback.ts` `timeline`). */
-  holds: readonly (readonly number[])[];
+  holds: Holds;
   /** The tour read as a page: shown whenever it is not playing over it. */
   children: ReactNode;
 }

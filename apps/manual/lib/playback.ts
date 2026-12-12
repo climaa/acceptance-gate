@@ -24,6 +24,9 @@ export type Speed = (typeof SPEEDS)[number];
 /** The address parameter that carries the tour step. */
 export const STEP_PARAM = 'step';
 
+/** Each step's callouts' holds at 1×, in seconds, in tour order. */
+export type Holds = readonly (readonly number[])[];
+
 /**
  * Each step's callouts' holds at 1×, in seconds, in order: what one tour plays.
  * A step with no callout is held for its lede alone, as `stepSeconds` paces it.
@@ -98,7 +101,7 @@ export type PlaybackAction =
 
 /** The place one callout further on, or `undefined` past the tour's last. */
 function advance(
-  holds: readonly (readonly number[])[],
+  holds: Holds,
   step: number,
   callout: number,
 ): { step: number; callout: number } | undefined {
@@ -113,11 +116,7 @@ function advance(
  * it moves to the next, a step's last callout into the next step's first; past
  * the tour's last it stops there, paused at the end.
  */
-export function tick(
-  state: PlaybackState,
-  holds: readonly (readonly number[])[],
-  seconds: number,
-): PlaybackState {
+export function tick(state: PlaybackState, holds: Holds, seconds: number): PlaybackState {
   if (!isRunning(state)) return state;
 
   let { step, callout } = state;
@@ -141,7 +140,7 @@ function goTo(state: PlaybackState, steps: number, to: number): PlaybackState {
 }
 
 /** Whether the tour has played to its very end. */
-function atEnd(state: PlaybackState, holds: readonly (readonly number[])[]): boolean {
+function atEnd(state: PlaybackState, holds: Holds): boolean {
   const last = holds[holds.length - 1]!;
 
   return (
@@ -152,10 +151,7 @@ function atEnd(state: PlaybackState, holds: readonly (readonly number[])[]): boo
 }
 
 /** Play or pause. Played at the end, it starts over from the first step. */
-function playPause(
-  state: PlaybackState,
-  holds: readonly (readonly number[])[],
-): PlaybackState {
+function playPause(state: PlaybackState, holds: Holds): PlaybackState {
   if (state.playing) return { ...state, playing: false };
   if (atEnd(state, holds)) return { ...goTo(state, holds.length, 1), playing: true };
 
@@ -170,7 +166,7 @@ export function nextSpeed(speed: Speed): Speed {
 /** What one press, tick or change of focus or motion does to playback. */
 export function reduce(
   state: PlaybackState,
-  holds: readonly (readonly number[])[],
+  holds: Holds,
   action: PlaybackAction,
 ): PlaybackState {
   switch (action.type) {
@@ -211,10 +207,7 @@ export interface PlaybackView {
 const sum = (values: readonly number[]) => values.reduce((all, one) => all + one, 0);
 
 /** What the player shows for `state`: which callout, how far, and the time. */
-export function view(
-  state: PlaybackState,
-  holds: readonly (readonly number[])[],
-): PlaybackView {
+export function view(state: PlaybackState, holds: Holds): PlaybackView {
   const step = holds[state.step - 1]!;
   const inStep = sum(step.slice(0, state.callout - 1)) + state.into;
   const before = sum(holds.slice(0, state.step - 1).map(sum));

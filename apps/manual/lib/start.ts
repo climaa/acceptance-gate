@@ -11,7 +11,7 @@ import { toStepItems } from '@/components/steps';
 import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER } from '@/content/tour';
 import { TOUR_SLUG } from '@/lib/allowlist';
 import { tourSeconds } from '@/lib/duration';
-import { timeline } from '@/lib/playback';
+import { timeline, type Holds } from '@/lib/playback';
 import { STILLS } from '@/lib/stills';
 import { resolveTour } from '@/lib/tour';
 
@@ -31,7 +31,7 @@ export interface StartScreenProps {
   seconds: number;
   steps: readonly StartStep[];
   /** Each step's callouts' holds at 1×, in seconds: playback's clock. */
-  holds: readonly (readonly number[])[];
+  holds: Holds;
   trailer: typeof TOUR_TRAILER;
 }
 
