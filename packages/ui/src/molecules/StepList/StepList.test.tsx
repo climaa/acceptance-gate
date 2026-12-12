@@ -202,3 +202,104 @@ describe('run boundaries', () => {
     expect(starts).toEqual([true, false, true, false]);
   });
 });
+
+describe('range', () => {
+  const FOUR = [
+    { keyword: 'Given', meaning: 'Context', text: 'a set' },
+    { keyword: 'When', meaning: 'Action', text: 'I visit the console' },
+    { keyword: 'Then', meaning: 'Outcome', text: 'I see each set' },
+    { keyword: 'And', meaning: 'Conjunction', text: 'a dirty set is marked' },
+  ] as const;
+
+  it('marks each step inside or outside the range, counted as the list numbers them', () => {
+    // Arrange
+    render(<StepList steps={[...FOUR]} range={{ first: 2, last: 3 }} />);
+
+    // Act
+    const marks = screen.getAllByRole('listitem').map((item) => item.dataset.range);
+
+    // Assert
+    expect(marks).toEqual(['outside', 'inside', 'inside', 'outside']);
+  });
+
+  it('says a step is outside in words, so the mark does not rest on colour alone', () => {
+    // Arrange
+    render(<StepList steps={[...FOUR]} range={{ first: 2, last: 3 }} />);
+
+    // Act
+    const items = screen.getAllByRole('listitem');
+
+    // Assert
+    expect(items[0]?.textContent).toContain('outside the marked steps');
+    expect(items[1]?.textContent).not.toContain('outside the marked steps');
+    expect(items[3]?.textContent).toContain('outside the marked steps');
+  });
+
+  it('marks no step when no range is given', () => {
+    // Arrange
+    render(<StepList steps={[...FOUR]} />);
+
+    // Act
+    const items = screen.getAllByRole('listitem');
+
+    // Assert
+    expect(items.map((item) => item.dataset.range)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(items.map((item) => item.textContent)).not.toContainEqual(
+      expect.stringContaining('outside'),
+    );
+  });
+
+  it('keeps the runs it draws when a range is marked', () => {
+    // Arrange
+    render(<StepList steps={[...FOUR]} range={{ first: 2, last: 3 }} />);
+
+    // Act
+    const runs = screen.getAllByRole('listitem').map((item) => item.dataset.run);
+
+    // Assert
+    expect(runs).toEqual(['context', 'action', 'outcome', 'outcome']);
+  });
+});
+
+describe('slot', () => {
+  it('renders what the caller passes under the step it belongs to', () => {
+    // Arrange
+    render(
+      <StepList
+        steps={[
+          {
+            keyword: 'Given',
+            text: 'these screenshot sets',
+            slot: <table aria-label="the sets" />,
+          },
+          { keyword: 'When', text: 'I visit the console' },
+        ]}
+      />,
+    );
+
+    // Act
+    const [first, second] = screen.getAllByRole('listitem');
+
+    // Assert
+    expect(first?.querySelector('table')).toBe(
+      screen.getByRole('table', { name: 'the sets' }),
+    );
+    expect(second?.querySelector('.ds-step-list__slot')).toBeNull();
+  });
+
+  it('renders no slot box for a step that has none', () => {
+    // Arrange
+    const { container } = render(<StepList steps={[...SCENARIO]} />);
+
+    // Act
+    const slots = container.querySelectorAll('.ds-step-list__slot');
+
+    // Assert
+    expect(slots).toHaveLength(0);
+  });
+});

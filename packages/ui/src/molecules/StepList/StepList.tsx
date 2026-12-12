@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import type { ReactNode } from 'react';
 
 /**
  * What a keyword means, as Gherkin resolves it. Optional on a step because a
@@ -16,11 +17,40 @@ export interface StepListItem {
    */
   meaning?: StepMeaning;
   text: string;
+  /**
+   * What sits under the step's line, filled by the caller — a step's data table,
+   * say. This component never imports what goes in it: it gives the step a place
+   * and leaves the content to whoever knows what the step carries.
+   */
+  slot?: ReactNode;
+}
+
+/**
+ * The steps a tour step shows, counted as the list numbers them: 1 is the first
+ * step, and both ends are inside the range.
+ */
+export interface StepRange {
+  first: number;
+  last: number;
 }
 
 export interface StepListProps {
   steps: StepListItem[];
+  /**
+   * Marks a run of steps as the ones being shown: those inside sit on a band
+   * behind a thicker rule, those outside keep their place, dimmed and named as
+   * outside in words. Absent, no step is marked.
+   */
+  range?: StepRange;
   className?: string;
+}
+
+/** Where a step sits against the range, or nothing when there is no range. */
+function rangeOf(range: StepRange | undefined, number: number) {
+  if (!range) {
+    return undefined;
+  }
+  return number >= range.first && number <= range.last ? 'inside' : 'outside';
 }
 
 const RUN_OF: Partial<Record<StepMeaning, string>> = {
@@ -66,7 +96,7 @@ function runsOf(steps: StepListItem[]): (string | undefined)[] {
  * Numbering stays native and continuous across runs, so the `<ol>` counts and no
  * caller has to.
  */
-export function StepList({ steps, className }: StepListProps) {
+export function StepList({ steps, range, className }: StepListProps) {
   if (steps.length === 0) {
     return null;
   }
@@ -76,24 +106,39 @@ export function StepList({ steps, className }: StepListProps) {
 
   return (
     <ol className={clsx('ds-step-list', typed && 'ds-step-list--typed', className)}>
-      {steps.map((step, index) => (
-        // Keyed by position: the same step text may legitimately appear twice in
-        // one scenario, and the order is the requirement.
-        <li
-          key={index}
-          className="ds-step-list__item"
-          data-run={runs[index]}
-          // Marks where one run ends and the next begins, so the separation is
-          // drawn rather than left to colour. Without it the only thing telling
-          // an action run from an outcome run is hue, and in the dark palette
-          // `--color-accent` and `--color-success-fg` are both greens — measured
-          // at #80EE64 and #BFF9B4, indistinguishable across a 2px rule, so all
-          // three steps read as one run.
-          data-run-start={index === 0 || runs[index] !== runs[index - 1] ? '' : undefined}
-        >
-          <span className="ds-step-list__keyword">{step.keyword}</span> {step.text}
-        </li>
-      ))}
+      {steps.map((step, index) => {
+        const place = rangeOf(range, index + 1);
+        return (
+          // Keyed by position: the same step text may legitimately appear twice in
+          // one scenario, and the order is the requirement.
+          <li
+            key={index}
+            className="ds-step-list__item"
+            data-run={runs[index]}
+            // Marks where one run ends and the next begins, so the separation is
+            // drawn rather than left to colour. Without it the only thing telling
+            // an action run from an outcome run is hue, and in the dark palette
+            // `--color-accent` and `--color-success-fg` are both greens — measured
+            // at #80EE64 and #BFF9B4, indistinguishable across a 2px rule, so all
+            // three steps read as one run.
+            data-run-start={
+              index === 0 || runs[index] !== runs[index - 1] ? '' : undefined
+            }
+            // Inside or outside the range. Drawn as a band and a rule twice as
+            // thick, never as a dimmer colour alone, and said in words below for
+            // a reader who does not see the drawing.
+            data-range={place}
+          >
+            <span className="ds-step-list__keyword">{step.keyword}</span> {step.text}
+            {place === 'outside' && (
+              <span className="ds-visually-hidden"> (outside the marked steps)</span>
+            )}
+            {step.slot !== undefined && (
+              <div className="ds-step-list__slot">{step.slot}</div>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
