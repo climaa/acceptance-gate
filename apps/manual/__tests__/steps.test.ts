@@ -20,9 +20,14 @@ const FIXTURE = [
   '    When I visit the console',
 ].join('\n');
 
+function fixtureSteps() {
+  return parseFeatureSource(FIXTURE, 'fixture.feature').scenarios[0]?.steps ?? [];
+}
+
 function renderFixture() {
-  const steps = parseFeatureSource(FIXTURE, 'fixture.feature').scenarios[0]?.steps ?? [];
-  return renderToStaticMarkup(createElement(StepList, { steps: toStepItems(steps) }));
+  return renderToStaticMarkup(
+    createElement(StepList, { steps: toStepItems(fixtureSteps()) }),
+  );
 }
 
 describe('toStepItems', () => {
@@ -59,8 +64,7 @@ describe('toStepItems', () => {
 
   it('gives a step with no table no slot, so its markup is as before', () => {
     // Arrange
-    const steps =
-      parseFeatureSource(FIXTURE, 'fixture.feature').scenarios[0]?.steps ?? [];
+    const steps = fixtureSteps();
 
     // Act
     const [, when] = toStepItems(steps);
