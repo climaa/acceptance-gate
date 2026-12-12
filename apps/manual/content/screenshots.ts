@@ -50,16 +50,25 @@ export interface ManualScreenshot {
  * the console shot below already shows the badge; a second copy of the same
  * image under a different heading would be filler.
  */
+const CONSOLE: ManualScreenshot = {
+  light: '/images/console-light.jpg',
+  dark: '/images/console-dark.jpg',
+  width: 1280,
+  height: 820,
+  alt: 'The visual-diff console in sample mode: a panel of three screenshot sets listing branch, date and story count, a compare picker beneath them, and a job form on the right explaining that a deployed instance cannot start a job.',
+  caption:
+    'The console, deployed. The sample badge is the subject of its own page; the sets panel and the compare picker are what the scenarios below describe.',
+};
+
+/**
+ * The tour card's poster on the cover: the console's home, the screen the
+ * tour's first step opens on. The same pair the console page shows, so the
+ * cover adds no capture of its own to go stale.
+ */
+export const TOUR_POSTER: ManualScreenshot = CONSOLE;
+
 export const SCREENSHOTS: Partial<Record<ManualSlug, ManualScreenshot>> = {
-  console: {
-    light: '/images/console-light.jpg',
-    dark: '/images/console-dark.jpg',
-    width: 1280,
-    height: 820,
-    alt: 'The visual-diff console in sample mode: a panel of three screenshot sets listing branch, date and story count, a compare picker beneath them, and a job form on the right explaining that a deployed instance cannot start a job.',
-    caption:
-      'The console, deployed. The sample badge is the subject of its own page; the sets panel and the compare picker are what the scenarios below describe.',
-  },
+  console: CONSOLE,
   report: {
     light: '/images/report-light.jpg',
     dark: '/images/report-dark.jpg',
