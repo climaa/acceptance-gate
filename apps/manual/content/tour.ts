@@ -94,10 +94,6 @@ export const TOUR: readonly TourStep[] = [
         label: 'Every screenshot set, one row each',
         target: { role: 'table', name: 'Screenshot sets' },
       },
-      {
-        label: 'Sample data: nothing here can change',
-        target: { role: 'status', name: 'sample data' },
-      },
     ],
     action: 'See the sets',
     alt: "The console's list of screenshot sets, a row per set with its commit, branch and story count.",
@@ -164,10 +160,6 @@ export const TOUR: readonly TourStep[] = [
       {
         label: 'The other ways to look: side by side, blink, the diff',
         target: { role: 'toolbar', name: 'comparison modes' },
-      },
-      {
-        label: 'A link that reopens exactly this view',
-        target: { role: 'button', name: 'copy link', exact: true },
       },
     ],
     action: 'Open the comparison',
