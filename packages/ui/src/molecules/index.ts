@@ -1,4 +1,5 @@
 export { CalloutList, type CalloutListProps } from './CalloutList/CalloutList';
+export { Caption, type CaptionProps } from './Caption/Caption';
 export { Card, CardHeader, CardTitle, type CardProps } from './Card/Card';
 export { CodeBlock, type CodeBlockProps } from './CodeBlock/CodeBlock';
 export {
