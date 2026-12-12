@@ -23,8 +23,7 @@ const SOURCE: AnchorSource = {
 
 const STEP = {
   title: 'Open the console',
-  slug: 'console',
-  scenario: 'The console lists the sets',
+  anchor: { feature: 'visual-diff-console', scenario: 'The console lists the sets' },
   path: '/report/a__b?story=x&mode=slider',
   lede: 'Kept as authored.',
 };
@@ -57,7 +56,10 @@ describe('resolveStep', () => {
 
   it('refuses an anchor the feature no longer has, and lists what it does have', () => {
     // Arrange
-    const renamed = { ...STEP, scenario: 'A scenario nobody ever wrote' };
+    const renamed = {
+      ...STEP,
+      anchor: { ...STEP.anchor, scenario: 'A scenario nobody ever wrote' },
+    };
 
     // Act
     const resolve = () => resolveStep(renamed, SOURCE, CONSOLE);
@@ -71,16 +73,16 @@ describe('resolveStep', () => {
     );
   });
 
-  it('refuses a step whose page is not published', () => {
+  it('refuses a step whose feature has no source', () => {
     // Arrange
-    const elsewhere = { ...STEP, slug: 'gone' };
+    const elsewhere = { ...STEP, anchor: { ...STEP.anchor, feature: 'gone' } };
 
     // Act
     const resolve = () => resolveStep(elsewhere, undefined, CONSOLE);
 
     // Assert
     expect(resolve).toThrowError(
-      'Tour step "Open the console" names the page "gone", which the allowlist does not publish.',
+      'Tour step "Open the console" anchors on the feature "gone", which has no source.',
     );
   });
 });

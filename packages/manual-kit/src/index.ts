@@ -28,10 +28,13 @@ export {
   stillId,
   type Anchor,
   type Callout,
+  type CalloutTarget,
+  type Locale,
   type Page,
   type Product,
   type StepRange,
+  type Theme,
   type Tour,
   type TourStep,
 } from './product';
-export { validateProduct, type TourRefusal } from './validate';
+export { validateProduct, type FeatureSources, type TourRefusal } from './validate';
