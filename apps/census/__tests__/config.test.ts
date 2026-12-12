@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { PSEUDO_WORKSPACES } from '@/lib/assemble.ts';
 import {
   configFromDiscovery,
+  configProblems,
   DEFAULT_CONFIG,
+  parseOverrides,
   readConfig,
   readDiscovery,
+  statesEveryField,
   type Checkout,
 } from '@/lib/config.ts';
 import type { Discovery } from '@/lib/discover.ts';
@@ -476,5 +479,57 @@ describe('configFromDiscovery', () => {
 
     // Assert
     expect(config.storybook).toBe('.');
+  });
+});
+
+describe('a census.config.json that leaves fields out (overrides)', () => {
+  it('reads a file with every required field as complete, as every one written before discovery is', () => {
+    expect(statesEveryField(VALID)).toBe(true);
+    expect(statesEveryField(DEFAULT_CONFIG)).toBe(true);
+  });
+
+  it('reads a file missing a required field as a set of overrides', () => {
+    // Arrange
+    const { features: _features, ...partial } = VALID;
+
+    // Act & Assert
+    expect(statesEveryField(partial)).toBe(false);
+    expect(statesEveryField({})).toBe(false);
+  });
+
+  it('leaves a value that is not an object to the whole-file check, which names it', () => {
+    expect(statesEveryField('nope')).toBe(true);
+  });
+
+  it('parses the fields an override file states, and only those', () => {
+    // Arrange & Act
+    const read = parseOverrides({ repo: 'climaa/shop', localFeatures: [] });
+
+    // Assert
+    expect(read).toEqual({ overrides: { repo: 'climaa/shop', localFeatures: [] } });
+  });
+
+  it('checks each stated field as the whole file would, naming where it is wrong', () => {
+    // Arrange & Act
+    const read = parseOverrides({ repo: 'shop', apps: { web: '' }, extra: true });
+
+    // Assert
+    expect('problems' in read && read.problems).toEqual([
+      'repo: expected owner/name',
+      'apps.web: Too small: expected string to have >=1 characters',
+      'census.config.json: Unrecognized key: "extra"',
+    ]);
+  });
+
+  it('tolerates a feature mapped to no app only when told the features were attributed by discovery', () => {
+    // Arrange
+    const config = { ...VALID, features: { smoke: 'web' }, localFeatures: [] };
+    const where = checkout();
+
+    // Act & Assert
+    expect(configProblems(config, where)).toEqual([
+      'features: visual-diff-flow.feature is not mapped to an app',
+    ]);
+    expect(configProblems(config, where, { everyFeature: false })).toEqual([]);
   });
 });

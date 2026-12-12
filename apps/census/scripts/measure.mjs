@@ -24,6 +24,14 @@
 // (lib/collect/prerequisites.ts); one that fails leaves that workspace's code
 // unmeasured, naming it, and the rest of the measurement goes on.
 //
+// A checkout with no `census.config.json`, or one that leaves fields out, has its
+// config discovered from its tracked files (lib/detect.ts): its apps from the
+// workspaces with a framework, each `.feature` attributed to the app that holds
+// it or that its folder or name says, every field the file states laid over that
+// whole. A feature no rule attributes counts in the suite, is credited to no app
+// and is named in the log. The config the run used is the one written under
+// `<dir>`, so a person can copy it back as the checkout's own.
+//
 // `--config <discovery.json> --level <1-4>`, beside `--root` and `--out`, is audit
 // mode: it measures a repository this one does not own, from the discovery
 // `census:discover` wrote about it (lib/discover.ts) rather than a
@@ -101,12 +109,16 @@ import {
 import {
   CHECKOUT_CONFIG,
   configFromDiscovery,
+  configProblems,
   DEFAULT_CONFIG,
+  parseOverrides,
   readConfig,
   readDiscovery,
+  statesEveryField,
 } from '../lib/config.ts';
+import { detectConfig, isLocalFeature } from '../lib/detect.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
-import { frameworkOf } from '../lib/discover.ts';
+import { discover, frameworkOf, githubRepo } from '../lib/discover.ts';
 import { deriveGaps } from '../lib/gaps.ts';
 import {
   LEVELS,
@@ -144,6 +156,12 @@ let CONFIG = DEFAULT_CONFIG;
 let ELSEWHERE = false;
 /** Audit mode: what census:discover said about a checkout this one does not own. */
 let DISCOVERY = null;
+/**
+ * A checkout whose config was discovered, wholly or in part (lib/detect.ts): the
+ * tracked `.feature` files the config was attributed from, the features no rule
+ * attributed, and its discovered JavaScript and TypeScript workspaces.
+ */
+let DISCOVERED = null;
 /** How much of the checkout runs (CONTEXT.md, _level_); 4 outside audit mode. */
 let LEVEL = 4;
 /** The stages the level runs (lib/stages.ts). */
@@ -240,17 +258,23 @@ function enterAudit({ config, level }) {
   STAGES = plan;
 }
 
-/** The checkout's own `census.config.json`, or exit naming every problem with it. */
+/**
+ * The checkout's config: its own `census.config.json` when that states every
+ * field, else what its tracked files say with whatever the file states laid over
+ * it (lib/detect.ts); or exit naming every problem.
+ */
 function checkoutConfig() {
   const file = join(ROOT, CHECKOUT_CONFIG);
-  if (!existsSync(file))
-    fail(`${file} is missing: a checkout measured with --root says what it is there`);
-  let value;
-  try {
-    value = readJson(file);
-  } catch (error) {
-    fail(`${file} is not JSON: ${error.message}`);
+  const present = existsSync(file);
+  let value = {};
+  if (present) {
+    try {
+      value = readJson(file);
+    } catch (error) {
+      fail(`${file} is not JSON: ${error.message}`);
+    }
   }
+  if (!present || !statesEveryField(value)) return discoveredConfig(file, present, value);
   const read = readConfig(value, {
     has: (path) => existsSync(join(ROOT, path)),
     featureNames: tracked('apps/e2e/features/**/*.feature').map(featureName),
@@ -261,6 +285,83 @@ function checkoutConfig() {
       `${file} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
     );
   return read.config;
+}
+
+/** A git answer, or `null` when git has none (a checkout with no origin). */
+function gitOrNull(...args) {
+  try {
+    return git(...args);
+  } catch {
+    return null;
+  }
+}
+
+/** A tracked file's text, or `null` when it is not a readable file. */
+function textOrNull(file) {
+  try {
+    return readFileSync(join(ROOT, file), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** What census:discover would say about the checkout, read in place; or exit 2 out of scope. */
+function discoverCheckout() {
+  const found = discover(
+    { files: tracked('.'), read: textOrNull },
+    {
+      repo: githubRepo(gitOrNull('remote', 'get-url', 'origin')),
+      commit: git('rev-parse', 'HEAD'),
+    },
+  );
+  if ('outOfScope' in found) fail(`out of scope: ${found.outOfScope}`, 2);
+  return found;
+}
+
+/** The config discovered from the checkout's files, the fields `value` states laid over it. */
+function discoveredConfig(file, present, value) {
+  const stated = parseOverrides(value);
+  if (stated.problems)
+    fail(
+      `${file} has ${stated.problems.length} problem(s):\n  ${stated.problems.join('\n  ')}`,
+    );
+  const discovery = discoverCheckout();
+  const featureFiles = tracked('*.feature');
+  const detected = detectConfig(discovery, featureFiles, stated.overrides);
+  const problems =
+    detected.problems ??
+    configProblems(
+      detected.config,
+      {
+        has: (path) => existsSync(join(ROOT, path)),
+        featureNames: featureFiles.map(featureName),
+        routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
+      },
+      { everyFeature: stated.overrides.features !== undefined },
+    );
+  if (problems.length > 0)
+    fail(
+      `the discovered config has ${problems.length} problem(s); state the field in ${file} to settle it:\n  ${problems.join('\n  ')}`,
+    );
+  const { config, unattributed } = detected;
+  const said = Object.keys(stated.overrides);
+  log(
+    `${present ? `${CHECKOUT_CONFIG} states ${said.join(', ') || 'nothing'}; the rest is discovered` : `no ${CHECKOUT_CONFIG}: the config is discovered`}: ${
+      Object.entries(config.apps)
+        .map(([app, path]) => `${app} (${path})`)
+        .join(', ') || 'no app'
+    }`,
+  );
+  if (unattributed.length > 0)
+    log(
+      `feature(s) no rule attributes to an app, counted in the suite and credited to none: ${unattributed.join(', ')}; map them under "features" in ${CHECKOUT_CONFIG}`,
+    );
+  DISCOVERED = {
+    featureFiles,
+    unattributed,
+    workspaces: discovery.workspaces.filter((ws) => !isPython(ws)),
+  };
+  return config;
 }
 
 /** Point the run at another checkout when `--root` and `--out` say so. */
@@ -316,10 +417,18 @@ function workspaces() {
       path: dirname(file),
     }),
   );
-  return [...packages, ...CONFIG.pseudoWorkspaces].map((ws) => ({
-    ...ws,
-    category: categoryOf(ws.path),
-  }));
+  // A discovered config also measures the workspaces outside apps/ and packages/.
+  const listed = new Set(packages.map((ws) => ws.path));
+  const discovered = (DISCOVERED?.workspaces ?? [])
+    .filter((ws) => !listed.has(ws.path))
+    .map(({ name, path, category }) => ({ name, path, category }));
+  return [
+    ...[...packages, ...CONFIG.pseudoWorkspaces].map((ws) => ({
+      ...ws,
+      category: categoryOf(ws.path),
+    })),
+    ...discovered,
+  ];
 }
 
 /** The vitest config a workspace runs under, repo-relative, if any. */
@@ -790,9 +899,23 @@ function auditAcceptance() {
   };
 }
 
+/**
+ * Whether a feature file is in the acceptance suite: under `features/acceptance/`
+ * in a checkout seeded from this one; in a discovered one that has no such
+ * folder, every feature not under `local/`.
+ */
+function inSuite(files) {
+  const seeded = (f) => f.includes('/features/acceptance/');
+  if (!DISCOVERED || files.some(seeded)) return seeded;
+  return (f) => !isLocalFeature(f);
+}
+
 function featureCounts() {
-  const files = tracked('apps/e2e/features/**/*.feature');
-  const unmapped = unmappedFeatures(files.map(featureName), CONFIG);
+  const files = DISCOVERED?.featureFiles ?? tracked('apps/e2e/features/**/*.feature');
+  const unattributed = new Set(DISCOVERED?.unattributed ?? []);
+  const unmapped = unmappedFeatures(files.map(featureName), CONFIG).filter(
+    (name) => !unattributed.has(name),
+  );
   if (unmapped.length > 0)
     fail(
       `features missing from ${ELSEWHERE ? CHECKOUT_CONFIG : 'apps/census/lib/features.ts'}: ${unmapped.join(', ')}`,
@@ -803,9 +926,7 @@ function featureCounts() {
       countScenarios(readFileSync(join(ROOT, f), 'utf8')),
     ]),
   );
-  const acceptance = files
-    .filter((f) => f.includes('/features/acceptance/'))
-    .map(featureName);
+  const acceptance = files.filter(inSuite(files)).map(featureName);
   return { counts, suite: acceptance.reduce((sum, name) => sum + counts[name], 0) };
 }
 
@@ -1164,7 +1285,9 @@ function toolVersions(list, python) {
   return {
     vitest: versionOf('vitest', ['apps/census', ...anywhere]),
     fallow: ELSEWHERE ? versionOf('fallow', ['.']) : FALLOW_VERSION,
-    storybook: versionOf('storybook', [CONFIG.storybook]),
+    ...(CONFIG.storybook === null
+      ? {}
+      : { storybook: versionOf('storybook', [CONFIG.storybook]) }),
     node: process.versions.node,
   };
 }
@@ -1213,9 +1336,11 @@ export function main() {
   const reports = list.some((ws) => !isPython(ws)) ? fallowReports(coverage) : undefined;
   const python = list.some(isPython) ? pythonReports(list) : undefined;
   const findings = withPythonFindings(reports, python?.reports);
-  const stories = STAGES.storybook ? storybookStories() : [];
-  const visual = STAGES.storybook ? visualSources() : NO_SOURCES;
-  const scores = STAGES.storybook ? tileScores(visual.baselines) : new Map();
+  // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.
+  const storybook = STAGES.storybook && CONFIG.storybook !== null;
+  const stories = storybook ? storybookStories() : [];
+  const visual = storybook ? visualSources() : NO_SOURCES;
+  const scores = storybook ? tileScores(visual.baselines) : new Map();
   const sources = { ...visual, drifted: driftedStories(scores) };
   const measured = measureWorkspaces(list, {
     runs,
@@ -1225,7 +1350,7 @@ export function main() {
     python,
     stories,
     sources,
-    boards: STAGES.storybook ? boardInputs(stories) : null,
+    boards: storybook ? boardInputs(stories) : null,
     tileScores: scores,
     acceptance: acceptance.values,
   });

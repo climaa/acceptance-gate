@@ -29,7 +29,11 @@ const { fake, libs } = vi.hoisted(() => {
       files,
       /** What it wrote into the workspace: the two committed files, never its `.census/` scratch. */
       written: new Map<string, string>(),
-      git: { dirty: '', listed: {} as Record<string, string[]> },
+      git: {
+        dirty: '',
+        listed: {} as Record<string, string[]>,
+        origin: 'git@github.com:climaa/landing-lab.git' as string | null,
+      },
       /** Per-command overrides: `spawnSync` answers through this. */
       spawn: vi.fn(),
       /** The state the app visual stand-in reports; `measured` lets tile rows attach. */
@@ -47,6 +51,11 @@ const { fake, libs } = vi.hoisted(() => {
             routes: (workspace: string) => readonly string[];
           },
         ): { config?: unknown; problems?: string[] } => ({ config: value }),
+      ),
+      /** The stand-in configs are cut down, so each reads as complete unless a test says otherwise. */
+      statesEveryField: vi.fn((_value: unknown): boolean => true),
+      configProblems: vi.fn(
+        (_config: unknown, _checkout: unknown, _opts: unknown): string[] => [],
       ),
       validateMeasurement: vi.fn((_m: unknown, _map?: unknown): string[] => []),
       validateHistory: vi.fn((_h: unknown): string[] => []),
@@ -100,6 +109,10 @@ vi.mock('node:child_process', () => ({
   execFileSync: (_cmd: string, args: string[]) => {
     if (args[0] === 'rev-parse') return 'abc1234def\n';
     if (args[0] === 'status') return fake.git.dirty;
+    if (args[0] === 'remote') {
+      if (fake.git.origin === null) throw new Error('no origin');
+      return `${fake.git.origin}\n`;
+    }
     const asked = args.slice(args.indexOf('--') + 1);
     return asked.flatMap((p) => fake.git.listed[p] ?? []).join('\n');
   },
@@ -123,6 +136,9 @@ vi.mock('../lib/config.ts', () => ({
     pseudoWorkspaces: [{ name: 'scripts/', path: 'scripts' }],
   },
   readConfig: libs.readConfig,
+  statesEveryField: libs.statesEveryField,
+  parseOverrides: (value: unknown) => ({ overrides: value }),
+  configProblems: libs.configProblems,
 }));
 vi.mock('../lib/assemble.ts', () => ({
   categoryOf: (p: string) => (p.startsWith('apps/') ? 'apps' : 'other'),
@@ -137,7 +153,9 @@ vi.mock('../lib/collect/acceptance.ts', () => ({
   }),
   countScenarios: (source: string) => Number(source),
 }));
-vi.mock('../lib/collect/code.ts', () => ({
+vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
+  // Discovery reads every manifest through it: a discovered config needs the real one.
+  code: (await importOriginal<typeof import('../lib/collect/code.ts')>()).code,
   codeValue: libs.codeValue,
   hasCoverageBlock: (source: string) => source.includes('coverage'),
   linesFloor: (source: string) => (source.includes('floor') ? 70 : undefined),
@@ -1042,16 +1060,156 @@ describe('census:measure', () => {
       expect(logged()).toContain('features missing from census.config.json: new-thing');
     });
 
-    it('refuses a checkout with no census.config.json, before any suite runs', async () => {
-      // Arrange
-      fake.files.delete(there('census.config.json'));
+    describe('with no census.config.json, or one that leaves fields out', () => {
+      /** The seeded checkout as discovery reads it: a pnpm monorepo whose one app is Next. */
+      const discoverable = () => {
+        fake.files.delete(there('census.config.json'));
+        fake.files.set(there('package.json'), JSON.stringify({ name: 'landing-lab' }));
+        fake.files.set(
+          there('pnpm-workspace.yaml'),
+          "packages:\n  - 'apps/*'\n  - 'packages/*'\n",
+        );
+        fake.git.listed['*.feature'] = [
+          'apps/e2e/features/acceptance/census.feature',
+          'apps/e2e/features/smoke.feature',
+        ];
+        fake.git.listed['.'] = [
+          ...fake.git.listed['.']!,
+          'package.json',
+          'pnpm-workspace.yaml',
+          ...fake.git.listed['apps/*/package.json']!,
+          ...fake.git.listed['packages/*/package.json']!,
+        ];
+      };
+      const writtenConfig = () =>
+        JSON.parse(fake.files.get(path.join(DATA, 'census.config.json'))!) as Record<
+          string,
+          unknown
+        >;
 
-      // Act & Assert
-      await expect(measure()).rejects.toThrow('exit 1');
+      beforeEach(() => {
+        discoverable();
+        libs.statesEveryField.mockReturnValue(false);
+      });
+      afterEach(() => {
+        libs.statesEveryField.mockReturnValue(true);
+        fake.git.origin = 'git@github.com:climaa/landing-lab.git';
+      });
 
-      // Assert
-      expect(logged()).toContain(`${there('census.config.json')} is missing`);
-      expect(fake.spawn).not.toHaveBeenCalled();
+      it('measures it from its discovered config, and writes that config under --out', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenThere().repo).toBe('climaa/landing-lab');
+        expect(writtenConfig()).toEqual({
+          repo: 'climaa/landing-lab',
+          storybook: null,
+          sharedVitestConfig: null,
+          pseudoWorkspaces: [],
+          apps: { census: 'apps/census' },
+          features: { census: 'census', smoke: 'census' },
+          localFeatures: [],
+        });
+        expect(logged()).toContain(
+          'no census.config.json: the config is discovered: census (apps/census)',
+        );
+      });
+
+      it('checks the discovered config against the checkout, tolerating a feature no rule attributes', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        const [, checkout, opts] = libs.configProblems.mock.calls[0]! as [
+          unknown,
+          { featureNames: string[] },
+          unknown,
+        ];
+        expect(checkout.featureNames).toEqual(['census', 'smoke']);
+        expect(opts).toEqual({ everyFeature: false });
+      });
+
+      it('lays the fields the file states over the discovered ones', async () => {
+        // Arrange
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ repo: 'climaa/renamed', localFeatures: ['smoke'] }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenConfig()).toMatchObject({
+          repo: 'climaa/renamed',
+          apps: { census: 'apps/census' },
+          localFeatures: ['smoke'],
+        });
+        expect(logged()).toContain(
+          'census.config.json states repo, localFeatures; the rest is discovered',
+        );
+      });
+
+      it('holds every mapped feature to the file when it states features', async () => {
+        // Arrange
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ features: { census: 'census', smoke: 'census' } }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.configProblems.mock.calls[0]![2]).toEqual({ everyFeature: true });
+      });
+
+      it('names a feature no rule attributes, and measures the rest', async () => {
+        // Arrange: a second app, so a feature named after neither has no app.
+        fake.files.set(
+          there('apps/blank/package.json'),
+          JSON.stringify({ name: '@gate/blank', dependencies: { next: '16' } }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenConfig()).toMatchObject({
+          apps: { blank: 'apps/blank', census: 'apps/census' },
+          features: { census: 'census' },
+        });
+        expect(logged()).toContain(
+          'feature(s) no rule attributes to an app, counted in the suite and credited to none: smoke',
+        );
+      });
+
+      it('stops before any suite runs when the discovered config disagrees with the checkout', async () => {
+        // Arrange
+        libs.configProblems.mockReturnValueOnce([
+          'apps.web: apps/web is not a workspace',
+        ]);
+
+        // Act & Assert
+        await expect(measure()).rejects.toThrow('exit 1');
+
+        // Assert
+        expect(logged()).toContain('apps.web: apps/web is not a workspace');
+        expect(fake.spawn).not.toHaveBeenCalled();
+      });
+
+      it('asks for a repo when origin is not on GitHub and the file names none', async () => {
+        // Arrange
+        fake.git.origin = null;
+
+        // Act & Assert
+        await expect(measure()).rejects.toThrow('exit 1');
+
+        // Assert
+        expect(logged()).toContain('state "repo": "owner/name" in census.config.json');
+        expect(fake.spawn).not.toHaveBeenCalled();
+      });
     });
 
     it('refuses a config that is not JSON', async () => {
