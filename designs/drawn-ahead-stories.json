@@ -4,8 +4,6 @@
     "molecules-caption--default",
     "molecules-rolechoicecard--default",
     "molecules-transcript--default",
-    "organisms-player--default",
-    "organisms-tourstep--default",
-    "organisms-tourstep--checked-collapsed"
+    "organisms-player--default"
   ]
 }
