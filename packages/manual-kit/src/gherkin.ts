@@ -58,6 +58,21 @@ export interface ManualStep {
   keywordType: StepKeywordType;
   /** Step text with the keyword and surrounding whitespace stripped. */
   text: string;
+  /**
+   * The step's DataTable, when it carries one. Absent — not empty — otherwise,
+   * so a step with no table has no `table` key at all.
+   */
+  table?: ManualTable;
+}
+
+/**
+ * A DataTable as the manual renders it: its first row is always the header, and
+ * every row after it is data. Gherkin itself gives no row that role, so this is
+ * the manual's reading, fixed here once rather than guessed by each renderer.
+ */
+export interface ManualTable {
+  header: string[];
+  rows: string[][];
 }
 
 export interface ManualScenario {
@@ -112,16 +127,46 @@ function toKeywordType(keywordType: string | undefined): StepKeywordType {
     : 'Unknown';
 }
 
+type GherkinDataTable = NonNullable<GherkinStep['dataTable']>;
+
+/**
+ * Header plus rows, or a refusal. A one-row table is a header over nothing: the
+ * manual would draw column names with no data under them, or misread the names
+ * as the data — either way the requirement is not what the page shows.
+ */
+function toTable(dataTable: GherkinDataTable, featurePath: string): ManualTable {
+  const [header, ...rows] = dataTable.rows.map((row) =>
+    row.cells.map((cell) => cell.value),
+  );
+
+  if (!header || rows.length === 0) {
+    throw new Error(
+      `${featurePath}:${dataTable.location.line} has a DataTable of one row. The ` +
+        `manual reads a table's first row as its header, so one row is a header ` +
+        `over nothing — add the rows it heads, or drop the table.`,
+    );
+  }
+
+  return { header, rows };
+}
+
 function toStep(step: GherkinStep, featurePath: string): ManualStep {
   if (step.docString) throw unsupported('a DocString', featurePath, step.location.line);
-  if (step.dataTable) throw unsupported('a DataTable', featurePath, step.location.line);
 
   const keyword = step.keyword.trim();
   if (!isStepKeyword(keyword)) {
     throw unsupported(`the keyword "${keyword}"`, featurePath, step.location.line);
   }
 
-  return { keyword, keywordType: toKeywordType(step.keywordType), text: step.text };
+  const parsed: ManualStep = {
+    keyword,
+    keywordType: toKeywordType(step.keywordType),
+    text: step.text,
+  };
+
+  return step.dataTable
+    ? { ...parsed, table: toTable(step.dataTable, featurePath) }
+    : parsed;
 }
 
 function toScenario(scenario: GherkinScenario, featurePath: string): ManualScenario {
@@ -143,6 +188,10 @@ function parseDocument(source: string): GherkinDocument {
 
 /**
  * Turns Gherkin source into what the manual publishes from it.
+ *
+ * Feature and Scenario descriptions, Feature tags and comments are dropped: they
+ * are the author's notes and the runner's filters, not steps a reader performs.
+ * A Scenario's tags are kept, and drawn by nobody (see `ManualScenario.tags`).
  *
  * Throws on every construct the manual does not render. None of them appear in the
  * three published features today, and failing loudly is the point: a requirement
