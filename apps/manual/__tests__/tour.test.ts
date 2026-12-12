@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { duplicates, outOfOrder, resolveStep, unreadParams } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
 import { TOUR } from '@/content/tour';
 import { MANUAL_PAGES } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
 import { CONSOLE_URL } from '@/lib/site';
-import { resolveStep, resolveTour } from '@/lib/tour';
+import { anchorSource, resolveTour } from '@/lib/tour';
 
 /**
  * That the tour's links still land where the tour says they do.
@@ -130,13 +131,15 @@ describe('the tour resolves against the suite', () => {
     const real = TOUR[0]!;
     const renamed = { ...real, scenario: 'A scenario nobody ever wrote' };
 
-    expect(() => resolveStep(renamed)).toThrowError(/A scenario nobody ever wrote/);
-    expect(() => resolveStep(renamed)).toThrowError(new RegExp(real.scenario));
+    const resolve = () => resolveStep(renamed, anchorSource(real.slug), CONSOLE_URL);
+
+    expect(resolve).toThrowError(/A scenario nobody ever wrote/);
+    expect(resolve).toThrowError(new RegExp(real.scenario));
   });
 
   it('accepts every anchor actually written', () => {
     for (const step of TOUR) {
-      expect(() => resolveStep(step)).not.toThrow();
+      expect(() => resolveStep(step, anchorSource(step.slug), CONSOLE_URL)).not.toThrow();
     }
   });
 });
@@ -175,9 +178,7 @@ describe('every link is spelled in the console’s own parameters', () => {
     for (const step of resolveTour()) {
       const url = new URL(step.href);
       const surface = url.pathname.startsWith('/report') ? 'report' : 'dashboard';
-      const unknown = [...url.searchParams.keys()].filter(
-        (name) => !READS[surface].includes(name),
-      );
+      const unknown = unreadParams(step.href, READS[surface]);
 
       expect({ at: step.title, unknown }).toEqual({ at: step.title, unknown: [] });
     }
@@ -196,7 +197,7 @@ describe('the page shows what the data says', () => {
   it('gives every step a distinct title, which is also its key', () => {
     const titles = TOUR.map((step) => step.title);
 
-    expect(new Set(titles).size).toBe(titles.length);
+    expect(duplicates(titles)).toEqual([]);
   });
 
   it('shows every authored sentence', () => {
@@ -210,18 +211,12 @@ describe('the page shows what the data says', () => {
     const text = textOf(render());
 
     for (const step of resolveTour()) {
-      let cursor = -1;
+      const missing = outOfOrder(
+        text,
+        step.steps.map((line) => line.text),
+      );
 
-      for (const line of step.steps) {
-        const at = text.indexOf(line.text, cursor + 1);
-
-        expect({ at: step.title, step: line.text, found: at > cursor }).toEqual({
-          at: step.title,
-          step: line.text,
-          found: true,
-        });
-        cursor = at;
-      }
+      expect({ at: step.title, missing }).toEqual({ at: step.title, missing: [] });
     }
   });
 
@@ -246,9 +241,8 @@ describe('the page shows what the data says', () => {
 
   it('keeps the steps in the authored order', () => {
     const text = textOf(render());
-    const positions = TOUR.map((step) => text.indexOf(step.title));
+    const titles = TOUR.map((step) => step.title);
 
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(positions.every((position) => position > -1)).toBe(true);
+    expect(outOfOrder(text, titles)).toEqual([]);
   });
 });

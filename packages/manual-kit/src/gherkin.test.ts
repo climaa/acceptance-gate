@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseFeatureSource } from '@/lib/features';
+import { parseFeatureSource } from './gherkin';
 
 /**
  * The parser is proven against a fixture, never against a live suite file. Its
  * behaviour has to be checkable without a product requirement changing shape
- * underneath it — and `sync.test.ts` is where the live files are the subject.
+ * underneath it — and the manual's `sync.test.ts` is where the live files are
+ * the subject.
  */
-const FIXTURE_LABEL = 'apps/manual/__tests__/fixtures/example.feature';
+const FIXTURE_LABEL = 'packages/manual-kit/src/fixtures/example.feature';
 
 function parseFixture() {
   const source = readFileSync(
@@ -164,6 +165,17 @@ describe('parseFeatureSource refuses what it cannot render', () => {
     expect(() => parseFeatureSource(source, 'some/where.feature')).toThrow(
       /some\/where\.feature:3/,
     );
+  });
+
+  it('throws on a keyword another dialect spells', () => {
+    const source = [
+      '# language: fr',
+      'Fonctionnalité: F',
+      '  Scénario: S',
+      '    Soit un monde',
+    ].join('\n');
+
+    expect(() => parseFeatureSource(source, 'F.feature')).toThrow(/the keyword "Soit"/);
   });
 
   it('throws on a file with no Feature at all', () => {

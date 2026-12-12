@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  blankProse,
+  duplicates,
+  keyDrift,
+  scenarioCountDrift,
+  unpublishable,
+} from '@gate/manual-kit';
 import { INTROS } from '@/content/intros';
 import { MANUAL_PAGES } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
@@ -18,7 +25,8 @@ import { FEATURE_SOURCES } from '@/lib/sources';
  * What is possible is the inventory moving without anyone noticing — a scenario
  * added or deleted, a feature renamed out from under the allowlist, a page left
  * with no prose around content that changed. That is what the pins below are
- * for, and it is the same job `apps/e2e/scripts/suite-integrity.mjs` does for
+ * for — checked by `@gate/manual-kit`'s guards, which take what this app holds
+ * and read no file — and it is the same job `apps/e2e/scripts/suite-integrity.mjs` does for
  * the suite as a whole.
  *
  * Sharpen the point when this fails: the fix is not to update the number. It is
@@ -29,8 +37,7 @@ describe('the allowlist matches the published features', () => {
   it.each(MANUAL_PAGES)('$slug parses from $featurePath', (page) => {
     const feature = parseManualPage(page);
 
-    expect(feature.name).not.toBe('');
-    expect(feature.scenarios.length).toBeGreaterThan(0);
+    expect(unpublishable(feature)).toEqual([]);
   });
 
   it.each(MANUAL_PAGES)(
@@ -38,20 +45,23 @@ describe('the allowlist matches the published features', () => {
     (page) => {
       const feature = parseManualPage(page);
 
-      expect(feature.scenarios).toHaveLength(page.expectedScenarios);
+      expect(scenarioCountDrift(page.expectedScenarios, feature)).toEqual([]);
     },
   );
 
   it('gives every page a distinct slug', () => {
     const slugs = MANUAL_PAGES.map((page) => page.slug);
 
-    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(duplicates(slugs)).toEqual([]);
   });
 
   it('opens a source for every allowlisted page, and no other', () => {
-    const slugs: string[] = MANUAL_PAGES.map((page) => page.slug);
+    const slugs = MANUAL_PAGES.map((page) => page.slug);
 
-    expect(Object.keys(FEATURE_SOURCES).sort()).toEqual([...slugs].sort());
+    expect(keyDrift(Object.keys(FEATURE_SOURCES), slugs)).toEqual({
+      missing: [],
+      extra: [],
+    });
   });
 
   // The seam between the two encodings of the same three paths. `lib/sources.ts`
@@ -71,13 +81,12 @@ describe('the authored lane covers the routing', () => {
   it.each(MANUAL_PAGES)('$slug has intro prose', (page) => {
     const paragraphs = INTROS[page.slug];
 
-    expect(paragraphs.length).toBeGreaterThan(0);
-    expect(paragraphs.every((paragraph) => paragraph.trim() !== '')).toBe(true);
+    expect(blankProse(paragraphs)).toEqual([]);
   });
 
   it('writes prose for no page that does not exist', () => {
-    const slugs: string[] = MANUAL_PAGES.map((page) => page.slug);
+    const slugs = MANUAL_PAGES.map((page) => page.slug);
 
-    expect(Object.keys(INTROS).sort()).toEqual(slugs.sort());
+    expect(keyDrift(Object.keys(INTROS), slugs)).toEqual({ missing: [], extra: [] });
   });
 });
