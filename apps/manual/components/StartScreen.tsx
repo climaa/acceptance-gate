@@ -1,81 +1,91 @@
 import NextLink from 'next/link';
-import { Card, CardTitle, Link, Prose, Stack, StepList } from '@gate/ui';
-import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER } from '@/content/tour';
-import { resolveTour } from '@/lib/tour';
-import { toStepItems } from '@/components/steps';
+import { Button, Link, Prose, Stack, TourStep } from '@gate/ui';
+import type { StartScreenProps } from '@/lib/start';
 
 /**
- * The on-boarding tour: the one page here that tells a newcomer what to do
- * rather than what the console must do.
- *
- * It does not photograph the console, and that is the design rather than a
- * shortcut. A capture of a console is stale the day the console is redesigned
- * and says nothing about it; a link into the deployed instance is the console.
- * The repository already serves one on committed sample data, so every step
- * below lands a reader in the real thing, in the state the step describes.
- *
- * Two shipped scenarios are what make those links a guarantee instead of a
- * hope — "The selected job tab is a link" and "A shared link restores the modal
- * state". The console mirrors its position into the address because the gate
- * makes it, which is the same reason the steps under each sentence are the
- * `.feature` file's own.
- *
- * An `<ol>` rather than a stack of cards: these run in order, and the numbering
- * is the list's, drawn by a CSS counter. Nothing here animates — `/start` is a
- * page a reader arrives at, not a thing that performs on arrival.
+ * A phone's window onto a still, in CSS px: the 390 px viewport less the
+ * container's gutters and the card's padding and hairline at that width. Below
+ * 768 px each still is cut to it round its callouts rather than shrunk whole.
  */
-export function StartScreen() {
-  const steps = resolveTour();
+const PHONE_CROP = { width: 308, height: 192 } as const;
 
+/** lucide `play`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev */
+function PlayGlyph() {
   return (
-    <Stack gap={10}>
+    <svg
+      aria-hidden="true"
+      className="manual-start__glyph"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+    </svg>
+  );
+}
+
+/** "5 steps · about 93 s · captions on, no sound": what a press of Play starts. */
+export function playLine(steps: number, seconds: number): string {
+  const count = steps === 1 ? '1 step' : `${steps} steps`;
+
+  return `${count} · about ${seconds} s · captions on, no sound`;
+}
+
+/**
+ * `/start`, the console tour read as a page: the title and lead, Play with what
+ * it starts, then each tour step in full — title, lede, its still with the
+ * numbered callouts, the same numbers as a list, the scenario that checks it at
+ * merge and the live link into the console.
+ *
+ * Every still is from the sample console, at the step's address; the stills
+ * lane photographs it and the page names it. The props are built by
+ * `lib/start.ts` from the committed manifest, and the screen story passes
+ * fixture stills in their place, so a still retaken never moves a baseline.
+ *
+ * Play is a press and never a mount. Playback is not built yet, so the button
+ * is drawn where the tour starts it and is disabled until it can.
+ *
+ * The steps are an `<ol>`: they run in order, and the number is the list's. The
+ * heading's drawn number is `TourStep`'s, hidden from the accessibility tree.
+ */
+export function StartScreen({ title, lead, seconds, steps, trailer }: StartScreenProps) {
+  return (
+    <Stack gap={8}>
       <Stack gap={4}>
-        <h1 className="manual-title">{TOUR_TITLE}</h1>
+        <h1 className="manual-title">{title}</h1>
         <Prose>
-          <p>{TOUR_LEAD}</p>
+          <p>{lead}</p>
         </Prose>
+        <div className="manual-start__play">
+          <Button disabled type="button">
+            <PlayGlyph />
+            Play the tour
+          </Button>
+          <span className="manual-start__play-line">
+            {playLine(steps.length, seconds)}
+          </span>
+        </div>
       </Stack>
 
-      <ol className="manual-tour">
-        {steps.map((step) => (
+      <ol className="manual-start__tour" role="list">
+        {steps.map((step, index) => (
           // By title, not position: the titles are distinct by construction —
           // `__tests__/tour.test.ts` says so — and a positional key renumbers
           // every step below an insertion.
-          <li key={step.title} className="manual-tour__step">
-            <Card className="manual-tour__card">
-              <CardTitle>{step.title}</CardTitle>
-
-              <p>{step.lede}</p>
-
-              {/* The scenario's own steps, rendered by the molecule the
-                  reference pages use. Labelled, because without a label this
-                  reads as more instructions from the paragraph above rather
-                  than as the requirement standing behind it. */}
-              <div className="manual-tour__scenario">
-                <span className="manual-tour__scenario-label">
-                  Checked at merge by “{step.anchor.scenario}”
-                </span>
-                <StepList steps={toStepItems(step.steps)} />
-              </div>
-
-              {/* No `as`: the console is a different deployment, so this is a
-                  real anchor and `next/link` would prefetch an origin this app
-                  cannot route to. */}
-              <Link href={step.href} className="manual-tour__action">
-                {step.action}
-              </Link>
-            </Card>
-          </li>
+          <TourStep key={step.title} {...step} crop={PHONE_CROP} number={index + 1} />
         ))}
       </ol>
 
       <Prose>
         <p>
-          {TOUR_TRAILER.before}{' '}
+          {trailer.before}{' '}
           <Link as={NextLink} href="/">
-            {TOUR_TRAILER.link}
+            {trailer.link}
           </Link>
-          {TOUR_TRAILER.after}
+          {trailer.after}
         </p>
       </Prose>
     </Stack>

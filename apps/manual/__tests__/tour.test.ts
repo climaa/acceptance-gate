@@ -21,10 +21,10 @@ import { anchorSource, featureName, resolveTour } from '@/lib/tour';
 /**
  * That the tour's links still land where the tour says they do.
  *
- * `/start` photographs nothing: every step is an address in the deployed
- * console, which is what keeps it from going stale and is also the one thing
- * about it that can silently break. A screenshot that is wrong looks wrong; a
- * link that is wrong looks exactly like a link.
+ * Every step of `/start` is an address in the deployed console: its still is
+ * the sample console photographed there, and its live link goes there. That
+ * link is the one thing about the page that can silently break. A still that
+ * is wrong looks wrong; a link that is wrong looks exactly like a link.
  *
  * So the guarantee is assembled here out of three checks, none of which needs
  * a network. `resolveTour` already fails the build on a renamed scenario. This

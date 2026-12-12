@@ -118,60 +118,35 @@ main {
   max-width: var(--width-prose);
 }
 
-/* The tour's steps. An `<ol>` because they run in order, unstyled of its own
-   markers because the counter below draws them — a native marker sits outside
-   the card and scrolls away from the heading it numbers. */
-.manual-tour {
-  counter-reset: manual-tour;
+/* Play and what it starts, on one line: the button, then its length and
+   "captions on, no sound" in the muted small type, as 05-screens-manual draws.
+   They wrap to two lines where a phone has no room for one. */
+.manual-start__play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.manual-start__glyph {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: none;
+}
+
+.manual-start__play-line {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* The tour's steps: `TourStep` draws each as a card, this stacks them. */
+.manual-start__tour {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
-
-.manual-tour__step {
-  counter-increment: manual-tour;
-}
-
-.manual-tour__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* The number, drawn before the step's heading rather than beside the card.
-   `attr()` cannot read a counter, so the content is the counter itself; the
-   full stop is what keeps it from being read as part of the title. */
-.manual-tour__card .ds-card__title::before {
-  content: counter(manual-tour) '. ';
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The requirement standing behind the sentence above it. Inset and muted: it is
-   evidence a reader may skip, not a second set of instructions. */
-.manual-tour__scenario {
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.manual-tour__scenario-label {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-}
-
-/* Last in the card and on its own line, so the step ends on the thing the step
-   asks the reader to do. */
-.manual-tour__action {
-  align-self: flex-start;
 }
 
 /* The cover's reference pages: a heading, then one row per page under a

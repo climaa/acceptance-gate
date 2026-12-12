@@ -27,12 +27,10 @@ import type { ManualSlug } from '@/lib/allowlist';
  * nonce, and a link carrying one is a press that already happened in somebody
  * else's tab.
  *
- * `alt` and `narration` are drafted from the lede, to be rewritten once the
- * still they describe exists.
- *
- * `callouts` is empty on every step until the stills are taken and their
- * callouts authored, so `validateProduct` is not run on this tour yet: it would
- * rightly refuse a step with a path and no callout.
+ * `alt` describes the step's still, one text for both themes; `narration` is
+ * what playback says over it. `callouts` name, in order, what the still's
+ * numbered circles point at: `pnpm manual:stills` measures each one's box into
+ * `content/stills/visual-diff.json`, and `/start` joins the two by place.
  *
  * Data, not JSX, for the reason `content/intros.ts` gives: a component defined
  * in this app is photographed by nothing, and this module has to stay readable
@@ -72,9 +70,9 @@ export const TOUR_LEAD =
   'Five steps through the deployed console, which runs on committed sample data — nothing you click can start a job or delete anything. Each step links you into the real thing, and names the acceptance scenario that makes the step true.';
 
 /**
- * About how long the tour's playback runs, in seconds: the tour card's kicker
- * says it. An estimate, as "about" admits, until playback sets each tour
- * step's time; then it is their sum.
+ * About how long the tour's playback runs, in seconds: the cover's tour card
+ * says it. An estimate, as "about" admits; `/start` shows the figure §7.5's
+ * pacing computes (`lib/duration.ts`), which the cover has not taken up yet.
  */
 export const TOUR_SECONDS = 90;
 

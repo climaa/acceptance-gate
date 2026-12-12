@@ -1,0 +1,168 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import type { StillsManifest } from '@gate/manual-kit';
+import StartPage from '@/app/start/page';
+import { playLine } from '@/components/StartScreen';
+import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
+import { tourSeconds } from '@/lib/duration';
+import { startProps } from '@/lib/start';
+import { STILLS } from '@/lib/stills';
+
+/** The visible text of some markup, tags dropped and whitespace collapsed. */
+const textOf = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x27;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const render = () => renderToStaticMarkup(StartPage());
+
+/**
+ * `/start` reads each tour step with its still and numbered callouts: the
+ * still's files and boxes from the committed manifest, the words from the tour.
+ */
+describe('/start, as its props', () => {
+  it('leads with the tour title, its lead and its computed length', () => {
+    // Arrange: the tour and its stills, as committed.
+
+    // Act
+    const { title, lead, seconds } = startProps();
+
+    // Assert
+    expect(title).toBe(TOUR_TITLE);
+    expect(lead).toBe(TOUR_LEAD);
+    expect(seconds).toBe(Math.round(tourSeconds(TOUR)));
+  });
+
+  it("gives every step its own still from the manifest, at the manifest's viewport", () => {
+    // Arrange
+    const stills = STILLS.stills;
+
+    // Act
+    const { steps } = startProps();
+
+    // Assert
+    expect(
+      steps.map(({ still }) => [still.light, still.dark, still.width, still.height]),
+    ).toEqual(
+      stills.map((still) => [
+        still.files.light,
+        still.files.dark,
+        still.viewport.width,
+        still.viewport.height,
+      ]),
+    );
+    expect(steps.map(({ still }) => still.alt)).toEqual(TOUR.map((step) => step.alt));
+  });
+
+  it("labels each callout as the tour does and places it on the manifest's box", () => {
+    // Arrange
+    const expected = TOUR.map((step, index) =>
+      step.callouts.map((callout, at) => ({
+        label: callout.label,
+        box: STILLS.stills[index]!.callouts.find((one) => one.n === at + 1)!.box,
+      })),
+    );
+
+    // Act
+    const { steps } = startProps();
+
+    // Assert
+    expect(steps.map((step) => step.callouts)).toEqual(expected);
+  });
+
+  it('refuses a tour step the manifest has no still for, and says which', () => {
+    // Arrange: the manifest without step 3's still.
+    const manifest: StillsManifest = {
+      ...STILLS,
+      stills: STILLS.stills.filter((still) => still.id !== 'start/3'),
+    };
+
+    // Act
+    const build = () => startProps(manifest);
+
+    // Assert
+    expect(build).toThrowError(/No still "start\/3"/);
+  });
+
+  it('refuses a still with no box for one of its callouts, and says which', () => {
+    // Arrange: step 2's still without its third callout.
+    const manifest: StillsManifest = {
+      ...STILLS,
+      stills: STILLS.stills.map((still) =>
+        still.id === 'start/2'
+          ? { ...still, callouts: still.callouts.filter((one) => one.n !== 3) }
+          : still,
+      ),
+    };
+
+    // Act
+    const build = () => startProps(manifest);
+
+    // Assert
+    expect(build).toThrowError(/"start\/2" has no box for callout 3/);
+  });
+});
+
+describe('/start, rendered', () => {
+  it('shows both themes of every still, wide and cut for a phone', () => {
+    // Arrange
+    const html = render();
+
+    // Act
+    const sources = [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(([, src]) => src);
+
+    // Assert: each still twice, wide and the phone's cut.
+    for (const still of STILLS.stills) {
+      expect(sources.filter((src) => src === still.files.light)).toHaveLength(2);
+      expect(sources.filter((src) => src === still.files.dark)).toHaveLength(2);
+    }
+  });
+
+  it("lists every step's callouts, in order, under its still", () => {
+    // Arrange
+    const text = textOf(render());
+
+    // Act
+    const labels = TOUR.flatMap((step) => step.callouts.map((callout) => callout.label));
+    const positions = labels.map((label) => text.indexOf(label));
+
+    // Assert
+    expect(positions.every((at) => at >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it('offers Play with how many steps, how long, and that it plays no sound', () => {
+    // Arrange
+    const text = textOf(render());
+
+    // Act
+    const line = playLine(TOUR.length, startProps().seconds);
+
+    // Assert
+    expect(line).toBe('5 steps · about 93 s · captions on, no sound');
+    expect(text).toContain(`Play the tour ${line}`);
+  });
+
+  it('says one step in the singular', () => {
+    // Arrange: a tour of one step.
+
+    // Act
+    const line = playLine(1, 12);
+
+    // Assert
+    expect(line).toBe('1 step · about 12 s · captions on, no sound');
+  });
+
+  it('draws Play disabled until playback exists, so the press does nothing silently', () => {
+    // Arrange
+    const html = render();
+
+    // Act
+    const button = html.match(/<button[^>]*>(?:(?!<\/button>).)*Play the tour/s)?.[0];
+
+    // Assert
+    expect(button).toMatch(/disabled=""/);
+  });
+});
