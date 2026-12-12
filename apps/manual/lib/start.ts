@@ -11,11 +11,18 @@ import { toStepItems } from '@/components/steps';
 import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER } from '@/content/tour';
 import { TOUR_SLUG } from '@/lib/allowlist';
 import { tourSeconds } from '@/lib/duration';
+import { timeline } from '@/lib/playback';
 import { STILLS } from '@/lib/stills';
 import { resolveTour } from '@/lib/tour';
 
 /** One tour step as `/start` reads it: `TourStep`'s props, less what the page sets for all. */
-export type StartStep = Omit<TourStepProps, 'number' | 'crop' | 'headingLevel'>;
+export type StartStep = Omit<
+  TourStepProps,
+  'number' | 'crop' | 'headingLevel' | 'lede'
+> & {
+  /** Plain text: playback captions it and the transcript lists it. */
+  lede: string;
+};
 
 export interface StartScreenProps {
   title: string;
@@ -23,6 +30,8 @@ export interface StartScreenProps {
   /** How long playback runs, in whole seconds: §7.5's pacing over the tour. */
   seconds: number;
   steps: readonly StartStep[];
+  /** Each step's callouts' holds at 1×, in seconds: playback's clock. */
+  holds: readonly (readonly number[])[];
   trailer: typeof TOUR_TRAILER;
 }
 
@@ -66,6 +75,7 @@ export function startProps(manifest: StillsManifest = STILLS): StartScreenProps 
     title: TOUR_TITLE,
     lead: TOUR_LEAD,
     seconds: Math.round(tourSeconds(tour)),
+    holds: timeline(tour),
     trailer: TOUR_TRAILER,
     steps: tour.map((step, index) => {
       const still = stillOf(manifest, stillId({ slug: TOUR_SLUG }, index));

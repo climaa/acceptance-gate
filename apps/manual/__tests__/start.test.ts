@@ -155,7 +155,7 @@ describe('/start, rendered', () => {
     expect(line).toBe('1 step · about 12 s · captions on, no sound');
   });
 
-  it('draws Play disabled until playback exists, so the press does nothing silently', () => {
+  it('serves Play enabled and the page read: nothing plays before a press', () => {
     // Arrange
     const html = render();
 
@@ -163,6 +163,21 @@ describe('/start, rendered', () => {
     const button = html.match(/<button[^>]*>(?:(?!<\/button>).)*Play the tour/s)?.[0];
 
     // Assert
-    expect(button).toMatch(/disabled=""/);
+    expect(button).not.toMatch(/disabled=""/);
+    expect(html).not.toContain('aria-label="Tour playback"');
+  });
+
+  it("carries each step's callout holds at 1×, the tour's length summed", () => {
+    // Arrange
+    const { holds, seconds } = startProps();
+
+    // Act
+    const total = holds.flat().reduce((a, b) => a + b, 0);
+
+    // Assert
+    expect(holds.map((step) => step.length)).toEqual(
+      TOUR.map((step) => step.callouts.length),
+    );
+    expect(Math.round(total)).toBe(seconds);
   });
 });

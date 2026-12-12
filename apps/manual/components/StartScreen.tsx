@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
-import { Button, Link, Prose, Stack, TourStep } from '@gate/ui';
+import { Link, Prose, TourStep } from '@gate/ui';
+import { StartTour } from '@/components/StartTour';
 import type { StartScreenProps } from '@/lib/start';
 
 /**
@@ -8,24 +9,6 @@ import type { StartScreenProps } from '@/lib/start';
  * 768 px each still is cut to it round its callouts rather than shrunk whole.
  */
 const PHONE_CROP = { width: 308, height: 192 } as const;
-
-/** lucide `play`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev */
-function PlayGlyph() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="manual-start__glyph"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-    >
-      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-    </svg>
-  );
-}
 
 /** "5 steps · about 93 s · captions on, no sound": what a press of Play starts. */
 export function playLine(steps: number, seconds: number): string {
@@ -45,31 +28,34 @@ export function playLine(steps: number, seconds: number): string {
  * `lib/start.ts` from the committed manifest, and the screen story passes
  * fixture stills in their place, so a still retaken never moves a baseline.
  *
- * Play is a press and never a mount. Playback is not built yet, so the button
- * is drawn where the tour starts it and is disabled until it can.
+ * Play is a press and never a mount: `StartTour` holds the page and plays the
+ * tour over it on a press, here or on the cover, or opens it paused at
+ * `?step=n`.
  *
  * The steps are an `<ol>`: they run in order, and the number is the list's. The
  * heading's drawn number is `TourStep`'s, hidden from the accessibility tree.
  */
-export function StartScreen({ title, lead, seconds, steps, trailer }: StartScreenProps) {
+export function StartScreen({
+  title,
+  lead,
+  seconds,
+  steps,
+  holds,
+  trailer,
+}: StartScreenProps) {
   return (
-    <Stack gap={8}>
-      <Stack gap={4}>
-        <h1 className="manual-title">{title}</h1>
-        <Prose>
-          <p>{lead}</p>
-        </Prose>
-        <div className="manual-start__play">
-          <Button disabled type="button">
-            <PlayGlyph />
-            Play the tour
-          </Button>
-          <span className="manual-start__play-line">
-            {playLine(steps.length, seconds)}
-          </span>
-        </div>
-      </Stack>
-
+    <StartTour
+      holds={holds}
+      lead={lead}
+      playLine={playLine(steps.length, seconds)}
+      steps={steps.map(({ title, lede, still, callouts }) => ({
+        title,
+        lede,
+        still,
+        callouts,
+      }))}
+      title={title}
+    >
       <ol className="manual-start__tour" role="list">
         {steps.map((step, index) => (
           // By title, not position: the titles are distinct by construction —
@@ -88,6 +74,6 @@ export function StartScreen({ title, lead, seconds, steps, trailer }: StartScree
           {trailer.after}
         </p>
       </Prose>
-    </Stack>
+    </StartTour>
   );
 }
