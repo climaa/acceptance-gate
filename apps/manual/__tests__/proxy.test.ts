@@ -133,10 +133,10 @@ describe('proxy', () => {
     expect(response.headers.get('x-middleware-rewrite')).toContain('/_not-found');
   });
 
-  // The regression this check could most easily cause. A root-level matcher sees
-  // static files as slugs, and refusing them would take out the favicon and
+  // The regression this check could most easily cause. A matcher at every depth
+  // sees static files as routes, and refusing them would take out the favicon and
   // every image stage 2 commits under public/.
-  it('lets a root-level static file through', () => {
+  it('lets a static file through at any depth', () => {
     const files = [
       '/favicon.ico',
       '/robots.txt',
@@ -153,8 +153,7 @@ describe('proxy', () => {
     expect(statusOf('/')).toBeNull();
   });
 
-  // This file rewrites to `/_not-found`, which a one-segment matcher also
-  // matches. Next renders the page either way, so this pins an invariant rather
+  // This file rewrites to `/_not-found`, which the matcher also matches. Next renders the page either way, so this pins an invariant rather
   // than a fix: a check must not refuse its own destination.
   it('lets its own rewrite target through instead of refusing it again', () => {
     expect(statusOf('/_not-found')).toBeNull();
