@@ -453,8 +453,12 @@ export const EXIT = {
  *  page's bytes per pixel over every census screen, so the real captures should land
  *  under it; when they do, the census home's PR lowers this to what they measure.
  *  36 MB for census's `home--summary-open`: the home again, its Summary opened, four
- *  more page-tall PNGs (about 4.2 MB, as `home--sample`'s four weigh) over 29.5 MB. */
-export const BASELINE_BUDGET_BYTES = 36_000_000;
+ *  more page-tall PNGs (about 4.2 MB, as `home--sample`'s four weigh) over 29.5 MB.
+ *  38 MB for the manual's `/start` with each tour step's still: its four screens grew
+ *  from 2202 to 6062 px desktop and 3195 to 4497 px mobile, five photographs of the
+ *  console each, and measured 3.5 MB together in the pinned container, taking the set
+ *  from 33.6 to 36.1 MB. */
+export const BASELINE_BUDGET_BYTES = 38_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,
@@ -463,8 +467,11 @@ export const BASELINE_BUDGET_BYTES = 36_000_000;
  *  desktop and 390 × 11959 mobile, twice the tallest page baselined before it: projected
  *  at 0.47–1.22 MB a PNG, where the largest committed baseline was 466 KB. Still far
  *  over anything a component renders (the largest tier baseline is 65 KB), so a story
- *  shooting a whole page is still caught. */
-export const BASELINE_PNG_BUDGET_BYTES = 1_300_000;
+ *  shooting a whole page is still caught. 1.6 MB since the manual's `/start` shows each
+ *  tour step's still: 1280 × 6062 desktop holds five photographs of the console, and
+ *  measured 1.40 MB dark and 1.28 MB light in the pinned container, the first committed
+ *  baseline past 1.3 MB. */
+export const BASELINE_PNG_BUDGET_BYTES = 1_600_000;
 
 /** Both budgets, over the set a caller is about to commit. Baselines live in git
  *  forever, so the ceilings are checked before a byte is written and a corpus that
