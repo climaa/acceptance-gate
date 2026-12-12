@@ -1,0 +1,60 @@
+/* The transcript under the player: a heading, then one row per tour step, its
+   title in a 240 px column and its lede beside it. 02-molecules draws five, the
+   third on an accent band with its lede in the body colour.
+
+   The tile's 10 px row padding and 15 px text are not steps of the scale. They
+   move to --space-2 and --text-base, which keep a row at 40 px against the
+   tile's 42.5. */
+.ds-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+}
+
+.ds-transcript__heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.ds-transcript__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-transcript__step {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.ds-transcript__step[aria-current='step'] {
+  background: var(--color-accent-subtle);
+}
+
+.ds-transcript__title {
+  flex: none;
+  width: 15rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.ds-transcript__lede {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-muted);
+}
+
+.ds-transcript__step[aria-current='step'] .ds-transcript__lede {
+  color: var(--color-text);
+}

@@ -1,7 +1,3 @@
 {
-  "stories": [
-    "molecules-rolechoicecard--default",
-    "molecules-transcript--default",
-    "organisms-player--default"
-  ]
+  "stories": ["molecules-rolechoicecard--default", "organisms-player--default"]
 }
