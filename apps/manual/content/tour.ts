@@ -84,9 +84,12 @@ export const TOUR_SECONDS = 90;
  * renamed or added says so on the cover in the same commit.
  */
 export function tourTask(steps: readonly { title: string }[]): string {
-  const [first = '', ...rest] = steps.map((step) => step.title);
+  const lowerFirst = (title: string) => title.charAt(0).toLowerCase() + title.slice(1);
+  const clauses = steps.map((step, index) =>
+    index === 0 ? step.title : lowerFirst(step.title),
+  );
 
-  return `${[first, ...rest.map((title) => title.charAt(0).toLowerCase() + title.slice(1))].join(', ')}.`;
+  return `${clauses.join(', ')}.`;
 }
 
 /** Where to go after the last step. Split so the link sits inside the sentence
