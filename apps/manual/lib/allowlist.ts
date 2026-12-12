@@ -76,17 +76,23 @@ export const MANUAL_PAGES: readonly ManualPage[] = [
 export const TOUR_SLUG = 'start';
 
 /**
- * Every one-segment address this app answers.
+ * Every page address this app answers, as the full route a reader types.
  *
  * The proxy's allowlist. It was `findManualPage` alone, which was exactly right
  * while every page came from a feature file and became a silent trap the moment
  * one did not: `/start` renders perfectly and was still rewritten to
  * `/_not-found` under a 404, because the check that let addresses through had
  * never heard of it.
+ *
+ * Full routes rather than first segments. A list of slugs vouches for anything
+ * under them, so the first two-segment dynamic route would stream and answer
+ * `200` on a miss under a slug it knew. A route this app adds is listed here in
+ * the same PR, or the proxy answers it with a 404.
  */
-export const PUBLISHED_SLUGS: ReadonlySet<string> = new Set([
-  ...MANUAL_PAGES.map((page) => page.slug),
-  TOUR_SLUG,
+export const PUBLISHED_ROUTES: ReadonlySet<string> = new Set([
+  '/',
+  ...MANUAL_PAGES.map((page) => `/${page.slug}`),
+  `/${TOUR_SLUG}`,
 ]);
 
 export function findManualPage(slug: string): ManualPage | undefined {
