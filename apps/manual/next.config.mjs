@@ -20,8 +20,9 @@ const nextConfig = {
   // The slugs are guarded anyway, and better: they come from one array that
   // `generateStaticParams` and `findManualPage` both read, and `sync.test.ts`
   // asserts each one resolves to a feature that parses.
-  // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  // The design system and the manual's kit ship as uncompiled TypeScript
+  // (source-direct).
+  transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui'],
   experimental: {
     optimizePackageImports: ['@gate/ui'],
   },
