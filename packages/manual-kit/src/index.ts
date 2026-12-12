@@ -3,6 +3,7 @@ export {
   type ManualFeature,
   type ManualScenario,
   type ManualStep,
+  type ManualTable,
   type StepKeyword,
   type StepKeywordType,
 } from './gherkin';

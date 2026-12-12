@@ -82,6 +82,101 @@ describe('parseFeatureSource', () => {
   });
 });
 
+const TABLE_LABEL = 'packages/manual-kit/src/fixtures/with-a-table.feature';
+
+function parseTableFixture() {
+  const source = readFileSync(
+    new URL('./fixtures/with-a-table.feature', import.meta.url),
+    'utf8',
+  );
+
+  return parseFeatureSource(source, TABLE_LABEL);
+}
+
+describe('a DataTable', () => {
+  it('is parsed as its first row for the header and the rest as rows', () => {
+    // Arrange
+    const feature = parseTableFixture();
+
+    // Act
+    const step = feature.scenarios[0]?.steps[0];
+
+    // Assert
+    expect(step?.table).toEqual({
+      header: ['label', 'branch', 'stories'],
+      rows: [
+        ['main-2026-08-24', 'feat/links', '154'],
+        ['main-2026-08-17', 'main', '106'],
+      ],
+    });
+  });
+
+  it('leaves a step without one carrying no table key at all', () => {
+    // Arrange
+    const feature = parseTableFixture();
+
+    // Act
+    const step = feature.scenarios[0]?.steps[1];
+
+    // Assert
+    expect(step && 'table' in step).toBe(false);
+  });
+
+  it('is refused with file and line when it has one row, a header over nothing', () => {
+    // Arrange
+    const source = [
+      'Feature: F',
+      '  Scenario: S',
+      '    Given these sets',
+      '      | label | branch |',
+    ].join('\n');
+
+    // Act
+    const parse = () => parseFeatureSource(source, 'some/where.feature');
+
+    // Assert
+    expect(parse).toThrow(/some\/where\.feature:4 .*one row/);
+  });
+
+  it('is kept in a Background step as well', () => {
+    // Arrange
+    const source = [
+      'Feature: F',
+      '  Background:',
+      '    Given these sets',
+      '      | label |',
+      '      | one   |',
+      '  Scenario: S',
+      '    When I act',
+    ].join('\n');
+
+    // Act
+    const feature = parseFeatureSource(source, 'F.feature');
+
+    // Assert
+    expect(feature.background[0]?.table).toEqual({ header: ['label'], rows: [['one']] });
+  });
+});
+
+describe('what the parse drops', () => {
+  it('holds no description, Feature tag or comment, only what a page renders', () => {
+    // Arrange
+    const feature = parseTableFixture();
+
+    // Act
+    const text = JSON.stringify(feature);
+
+    // Assert
+    expect(Object.keys(feature).sort()).toEqual(['background', 'name', 'scenarios']);
+    expect(Object.keys(feature.scenarios[0] ?? {}).sort()).toEqual([
+      'name',
+      'steps',
+      'tags',
+    ]);
+    expect(text).not.toMatch(/description|comment|@console|@wip/i);
+  });
+});
+
 describe('keyword meaning', () => {
   it('reports Unknown for the bullet keyword, which asserts nothing', () => {
     const source = ['Feature: F', '  Scenario: S', '    * I act'].join('\n');
@@ -135,17 +230,6 @@ describe('parseFeatureSource refuses what it cannot render', () => {
     expect(() => parseFeatureSource(source, 'F.feature')).toThrow(/DocString/);
   });
 
-  it('throws on a DataTable', () => {
-    const source = [
-      'Feature: F',
-      '  Scenario: With a table',
-      '    When I send',
-      '      | a | b |',
-    ].join('\n');
-
-    expect(() => parseFeatureSource(source, 'F.feature')).toThrow(/DataTable/);
-  });
-
   it('throws on a Rule', () => {
     const source = [
       'Feature: F',
@@ -157,13 +241,46 @@ describe('parseFeatureSource refuses what it cannot render', () => {
     expect(() => parseFeatureSource(source, 'F.feature')).toThrow(/Rule/);
   });
 
-  it('names the file and line so the failure is actionable', () => {
-    const source = ['Feature: F', '  Scenario: S', '    When I send', '      | a |'].join(
-      '\n',
-    );
+  it('names the file and line of a Scenario Outline', () => {
+    const source = [
+      'Feature: F',
+      '  Scenario Outline: Templated',
+      '    When I use <thing>',
+      '    Examples:',
+      '      | thing |',
+      '      | one   |',
+    ].join('\n');
 
     expect(() => parseFeatureSource(source, 'some/where.feature')).toThrow(
-      /some\/where\.feature:3/,
+      /some\/where\.feature:2 uses a Scenario Outline/,
+    );
+  });
+
+  it('names the file and line of a DocString', () => {
+    const source = [
+      'Feature: F',
+      '  Scenario: S',
+      '    When I send',
+      '      """',
+      '      body',
+      '      """',
+    ].join('\n');
+
+    expect(() => parseFeatureSource(source, 'some/where.feature')).toThrow(
+      /some\/where\.feature:3 uses a DocString/,
+    );
+  });
+
+  it('names the file and line of a Rule', () => {
+    const source = [
+      'Feature: F',
+      '  Rule: A rule',
+      '    Scenario: Inside',
+      '      When I act',
+    ].join('\n');
+
+    expect(() => parseFeatureSource(source, 'some/where.feature')).toThrow(
+      /some\/where\.feature:2 uses a Rule/,
     );
   });
 

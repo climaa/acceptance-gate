@@ -2,6 +2,7 @@ import NextLink from 'next/link';
 import { Card, CardTitle, Link, Prose, Stack, StepList } from '@gate/ui';
 import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER } from '@/content/tour';
 import { resolveTour } from '@/lib/tour';
+import { toStepItems } from '@/components/steps';
 
 /**
  * The on-boarding tour: the one page here that tells a newcomer what to do
@@ -54,13 +55,7 @@ export function StartScreen() {
                 <span className="manual-tour__scenario-label">
                   Checked at merge by “{step.scenario}”
                 </span>
-                <StepList
-                  steps={step.steps.map((line) => ({
-                    keyword: line.keyword,
-                    meaning: line.keywordType,
-                    text: line.text,
-                  }))}
-                />
+                <StepList steps={toStepItems(step.steps)} />
               </div>
 
               {/* No `as`: the console is a different deployment, so this is a
