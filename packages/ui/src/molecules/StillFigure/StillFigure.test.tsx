@@ -1,0 +1,159 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { StillFigure } from './StillFigure';
+
+// `globals` is off in vitest.config.ts, so Testing Library registers no automatic
+// cleanup — without this every render stacks in the same document and the queries
+// below match the previous test's DOM.
+afterEach(cleanup);
+
+const STILL = {
+  light: '/still-light.jpg',
+  dark: '/still-dark.jpg',
+  width: 1280,
+  height: 820,
+  alt: 'The console with three screenshot sets',
+};
+
+const CALLOUTS = [
+  { x: 640, y: 205, width: 100, height: 41 },
+  { x: 128, y: 410, width: 256, height: 82 },
+];
+
+const calloutAt = (number: number) =>
+  screen.getByText(String(number)).parentElement as HTMLElement;
+
+describe('StillFigure', () => {
+  it('shows the still once per theme, both described by its alt', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} still={STILL} />);
+
+    // Act
+    const images = screen.getAllByRole('img', { name: STILL.alt });
+
+    // Assert
+    expect(images.map((image) => image.getAttribute('src'))).toEqual([
+      STILL.light,
+      STILL.dark,
+    ]);
+    expect(images.map((image) => image.className)).toEqual([
+      'ds-still-figure__image ds-still-figure__image--light',
+      'ds-still-figure__image ds-still-figure__image--dark',
+    ]);
+  });
+
+  it('numbers the callouts in order, from 1, as text', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} still={STILL} />);
+
+    // Act
+    const numbers = [...document.querySelectorAll('.ds-callout-marker')].map(
+      (marker) => marker.textContent,
+    );
+
+    // Assert
+    expect(numbers).toEqual(['1', '2']);
+  });
+
+  it('sets each marker on its box corner, in shares of the still', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} still={STILL} />);
+
+    // Act
+    const second = calloutAt(2);
+
+    // Assert
+    expect(second.style.left).toBe('10%');
+    expect(second.style.top).toBe('50%');
+  });
+
+  it('outlines nothing and marks no callout current at rest', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} still={STILL} />);
+
+    // Act
+    const outline = document.querySelector('.ds-still-figure__outline');
+    const current = document.querySelector('[aria-current]');
+
+    // Assert
+    expect(outline).toBeNull();
+    expect(current).toBeNull();
+  });
+
+  it('rings the current callout and outlines its box, and nothing else', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} current={2} still={STILL} />);
+
+    // Act
+    const outline = document.querySelector<HTMLElement>('.ds-still-figure__outline');
+    const current = document.querySelectorAll('[aria-current="step"]');
+
+    // Assert
+    expect([...current].map((marker) => marker.textContent)).toEqual(['2']);
+    expect(outline?.style.left).toBe('10%');
+    expect(outline?.style.top).toBe('50%');
+    expect(outline?.style.width).toBe('20%');
+    expect(outline?.style.height).toBe('10%');
+  });
+
+  it('outlines nothing when the current number names no callout', () => {
+    // Arrange
+    render(<StillFigure callouts={CALLOUTS} current={3} still={STILL} />);
+
+    // Act
+    const outline = document.querySelector('.ds-still-figure__outline');
+
+    // Assert
+    expect(outline).toBeNull();
+  });
+
+  it('keeps the still in its own proportions when it is not cropped', () => {
+    // Arrange
+    const { container } = render(<StillFigure callouts={CALLOUTS} still={STILL} />);
+
+    // Act
+    const figure = container.querySelector<HTMLElement>('figure');
+    const layer = container.querySelector<HTMLElement>('.ds-still-figure__still');
+
+    // Assert
+    expect(figure?.className).toBe('ds-still-figure');
+    expect(layer?.style.aspectRatio).toBe('1280 / 820');
+  });
+
+  it('cuts the still round its callouts for a window', () => {
+    // Arrange
+    const frame = { width: 600, height: 260 };
+
+    // Act
+    const { container } = render(
+      <StillFigure callouts={CALLOUTS} crop={frame} still={STILL} />,
+    );
+
+    // Assert
+    // Union box (128, 205)–(740, 492): 0.8 is the scale, and the 750 × 325
+    // window is centred on (434, 348.5), so its corner is (59, 186).
+    const figure = container.querySelector<HTMLElement>('figure');
+    const layer = container.querySelector<HTMLElement>('.ds-still-figure__still');
+    expect(figure?.className).toBe('ds-still-figure ds-still-figure--cropped');
+    expect(figure?.style.width).toBe('600px');
+    expect(figure?.style.height).toBe('260px');
+    expect(layer?.style.width).toBe('1024px');
+    expect(layer?.style.height).toBe('656px');
+    expect(layer?.style.left).toBe(`${-59 * 0.8}px`);
+    expect(layer?.style.top).toBe(`${-186 * 0.8}px`);
+  });
+
+  it('appends a caller-supplied className', () => {
+    // Arrange
+    const { container } = render(
+      <StillFigure callouts={CALLOUTS} className="u-mt-2" still={STILL} />,
+    );
+
+    // Act
+    const figure = container.querySelector('figure');
+
+    // Assert
+    expect(figure?.className).toBe('ds-still-figure u-mt-2');
+  });
+});
