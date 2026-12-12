@@ -12,6 +12,7 @@ export {
   StepList,
   type StepListItem,
   type StepListProps,
+  type StepRange,
   type StepMeaning,
 } from './StepList/StepList';
 export { TagList, type TagListProps } from './TagList/TagList';
