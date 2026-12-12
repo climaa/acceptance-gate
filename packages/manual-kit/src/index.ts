@@ -38,3 +38,13 @@ export {
   type TourStep,
 } from './product';
 export { validateProduct, type FeatureSources, type TourRefusal } from './validate';
+export {
+  darkBoxDrift,
+  stillFileDrift,
+  validateStills,
+  type Still,
+  type StillBox,
+  type StillCallout,
+  type StillRefusal,
+  type StillsManifest,
+} from './stills';
