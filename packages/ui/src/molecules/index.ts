@@ -161,3 +161,8 @@ export {
   type StillSize,
 } from './StillFigure/crop';
 export { TourCard, type TourCardProps } from './TourCard/TourCard';
+export {
+  RoleChoiceCard,
+  type RoleChoiceCardProps,
+  type RoleChoiceTour,
+} from './RoleChoiceCard/RoleChoiceCard';
