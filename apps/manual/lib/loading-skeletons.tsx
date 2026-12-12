@@ -25,9 +25,10 @@ function CardSkeleton({ className }: { className?: string }) {
 }
 
 /**
- * Mirrors IndexScreen's shape: the header, the start-here card, the grid of
- * page cards and the about section. Prerendered today, so this shows only if
- * `/` goes dynamic.
+ * The index's shape before it became the cover: the header, a card under it,
+ * a grid of page cards and a closing section. Not yet redrawn as the cover's
+ * tour card and reference rows. Prerendered today, so this shows only if `/`
+ * goes dynamic.
  */
 export function IndexLoading() {
   return (
