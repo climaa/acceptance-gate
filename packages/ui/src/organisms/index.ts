@@ -39,3 +39,4 @@ export {
   type TitledCell,
 } from './Table/Table';
 export { TopBar, type TopBarProps } from './TopBar/TopBar';
+export { TourStep, type TourStepCallout, type TourStepProps } from './TourStep/TourStep';

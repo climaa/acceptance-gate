@@ -79,3 +79,4 @@
 @import './molecules/StillFigure/StillFigure.css';
 @import './molecules/CalloutList/CalloutList.css';
 @import './molecules/TourCard/TourCard.css';
+@import './organisms/TourStep/TourStep.css';
