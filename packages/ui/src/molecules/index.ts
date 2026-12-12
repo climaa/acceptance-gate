@@ -141,3 +141,15 @@ export {
   type RouteState,
   type StatePiesProps,
 } from './StatePies/StatePies';
+export {
+  StillFigure,
+  type Still,
+  type StillFigureProps,
+} from './StillFigure/StillFigure';
+export {
+  stillCrop,
+  unionBox,
+  type StillBox,
+  type StillCrop,
+  type StillSize,
+} from './StillFigure/crop';

@@ -76,3 +76,4 @@
 @import './organisms/Sidebar/Sidebar.css';
 @import './organisms/TopBar/TopBar.css';
 @import './atoms/CalloutMarker/CalloutMarker.css';
+@import './molecules/StillFigure/StillFigure.css';

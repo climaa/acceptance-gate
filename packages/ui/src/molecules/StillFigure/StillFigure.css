@@ -1,0 +1,59 @@
+/* A still in a frame, its callouts' markers laid over it. Every placement is a
+   share of the still, set inline from boxes in the still's own pixels, so the
+   markers and the outline scale with the image and never with the frame.
+   02-molecules draws it at rest and with one callout current. */
+.ds-still-figure {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.ds-still-figure__still {
+  position: relative;
+  width: 100%;
+}
+
+/* Cut to a window: the still keeps its scaled size, set inline, and is moved so
+   the window shows the cut `stillCrop` chose. */
+.ds-still-figure--cropped .ds-still-figure__still {
+  position: absolute;
+}
+
+.ds-still-figure__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* One still per theme, and the stylesheet picks. `display: none` takes the
+   other out of the accessibility tree too, so the figure is described once.
+   Light is the unqualified rule because no attribute means light. */
+.ds-still-figure__image--dark {
+  display: none;
+}
+
+[data-theme='dark'] .ds-still-figure__image--light {
+  display: none;
+}
+
+[data-theme='dark'] .ds-still-figure__image--dark {
+  display: block;
+}
+
+/* The marker's centre on the box's corner. */
+.ds-still-figure__callout {
+  position: absolute;
+  display: flex;
+  translate: -50% -50%;
+}
+
+.ds-still-figure__outline {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+}
