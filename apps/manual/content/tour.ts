@@ -67,9 +67,30 @@ const CHANGED_VARIANT = 'atoms__desktop__light__atoms-prose--default';
 export const TOUR_TITLE = 'Start here';
 
 /** One paragraph, for the same reason the index has one: the reader came to be
- *  shown something, and an essay is not that. The tour's `task` too. */
+ *  shown something, and an essay is not that. */
 export const TOUR_LEAD =
   'Five steps through the deployed console, which runs on committed sample data — nothing you click can start a job or delete anything. Each step links you into the real thing, and names the acceptance scenario that makes the step true.';
+
+/**
+ * About how long the tour's playback runs, in seconds: the tour card's kicker
+ * says it. An estimate, as "about" admits, until playback sets each tour
+ * step's time; then it is their sum.
+ */
+export const TOUR_SECONDS = 90;
+
+/**
+ * The tour in one sentence, the tour card's body on the cover: its steps'
+ * titles, in order, as one list. Derived rather than written, so a step
+ * renamed or added says so on the cover in the same commit.
+ */
+export function tourTask(steps: readonly { title: string }[]): string {
+  const lowerFirst = (title: string) => title.charAt(0).toLowerCase() + title.slice(1);
+  const clauses = steps.map((step, index) =>
+    index === 0 ? step.title : lowerFirst(step.title),
+  );
+
+  return `${clauses.join(', ')}.`;
+}
 
 /** Where to go after the last step. Split so the link sits inside the sentence
  *  rather than trailing it, which is what makes it read as prose. */

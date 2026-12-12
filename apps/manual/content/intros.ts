@@ -16,63 +16,38 @@ import type { ManualSlug } from '@/lib/allowlist';
 /**
  * At least one paragraph, stated in the type rather than only in a test.
  * `noUncheckedIndexedAccess` makes `paragraphs[0]` `string | undefined` on a
- * plain array, and the index page prints that first paragraph as each card's
- * lede — an empty array would render an empty `<p>` and say nothing about it.
+ * plain array, and a page that prints its first paragraph alone would render
+ * an empty `<p>` for an empty array and say nothing about it.
  */
 type Paragraphs = readonly [string, ...string[]];
 
 /**
- * One sentence, and it is a budget rather than a preference.
+ * The cover's one line, under the manual's title: what the product is for, and
+ * the order to read this manual in. It is also the product's `promise`
+ * (`lib/product.ts`).
  *
- * This was three paragraphs and about 170 words. Most arrivals come through the
- * `Manual` link in the console's own header — `apps/visual-diff-ui/lib/site.ts`
- * — so the reader is someone who just opened the console and wants to be shown
- * it. Three paragraphs of genre-setting pushed the first link below the fold on
- * a phone and spent the third one telling that reader the page was not for
- * them. The prose still exists; `ABOUT_MANUAL` says it, under the cards, to
- * whoever is still reading by then.
+ * A budget rather than a preference. Most arrivals come through the `Manual`
+ * link in the console's own header — `apps/visual-diff-ui/lib/site.ts` — so the
+ * reader is someone who just opened the console and wants to be shown it; the
+ * tour card sits directly under this, and every word here pushes it down.
  */
 export const INDEX_LEAD: Paragraphs = [
-  'The visual-diff console captures a screenshot of every component in this repository, compares one capture against another, and shows what moved — this is its manual.',
+  'See what a change did to the interface before it merges. Start with the tour; the reference pages hold every scenario behind it.',
 ];
 
 /**
- * What this manual is, for the reader who wants to know before they click.
- *
- * Below the cards on purpose. It answers a question nobody has on arrival, and
- * the two paragraphs are the price of the honesty: the genre really is a
- * reference, and saying so early cost more readers than it saved.
- *
- * Positional words inside it — "above", "the top of this page" — are load-bearing
- * and were wrong before: the old third paragraph said "the instance linked
- * below" while the console was linked only from the footer. It is now linked
- * from the block directly under the lead.
+ * How the cover lists each reference page: a short name and one line saying
+ * what the page covers. The page's own title stays its heading; the cover lists
+ * the three side by side, where "Visual-diff" three times over says nothing.
  */
-export const ABOUT_MANUAL: Paragraphs = [
-  'Every page here is built from the acceptance scenarios that decide whether a change may merge. They are not a description of the console written alongside it — they are the requirements themselves, rendered. A scenario cannot change without this manual changing in the same commit.',
-  'That fixes the genre, so it is worth stating plainly: the pages above are a behavioural reference with some task framing, not a promised how-to. The console is a local tool with one operator, and the instance linked at the top of this page runs on committed sample data. If you are here to judge the mechanism rather than to operate the tool, those pages are written for you.',
-];
-
-/**
- * The way in, directly under the lead.
- *
- * Two links rather than one, because the arriving reader splits two ways and
- * guessing wrong costs the visit: someone sent here by the console's header
- * wants to go back and touch it, someone sent here by a link wants to know what
- * it is first. Naming both is cheaper than ranking them.
- *
- * The console entry says the instance is safe to click before the reader has to
- * wonder. Nothing on a deployed console can start a job or delete anything —
- * `apps/visual-diff-ui/lib/guard.ts` refuses every mutation — and the reader who
- * does not know that hesitates over exactly the controls this manual wants them
- * to try.
- */
-export const START_HERE = {
-  title: 'Start here',
-  lede: 'The console is deployed and runs on committed sample data — nothing you click there can start a job or delete anything.',
-  tour: 'Take the five-step tour',
-  console: 'Open the console',
-} as const;
+export const REFERENCE: Record<ManualSlug, { name: string; line: string }> = {
+  console: {
+    name: 'The console',
+    line: 'Sets, jobs and what a deployed instance refuses.',
+  },
+  report: { name: 'The report', line: 'Buckets, the comparison modal, review progress.' },
+  sample: { name: 'The sample', line: 'What the committed sample data shows.' },
+};
 
 export const INTROS: Record<ManualSlug, Paragraphs> = {
   console: [

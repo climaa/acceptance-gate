@@ -1,7 +1,7 @@
 import type { Product } from '@gate/manual-kit';
 
 import { INDEX_LEAD } from '@/content/intros';
-import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
+import { TOUR, TOUR_TITLE, tourTask } from '@/content/tour';
 import { MANUAL_PAGES, TOUR_SLUG, type ManualSlug } from '@/lib/allowlist';
 import { CONSOLE_URL, SITE_TITLE } from '@/lib/site';
 
@@ -10,7 +10,8 @@ import { CONSOLE_URL, SITE_TITLE } from '@/lib/site';
  * reference pages and its one tour, read from where they already live, so this
  * names them and renders nothing of its own.
  *
- * `promise` is the index lead's sentence, the cover's one line. The parent
+ * `promise` is the index lead, the cover's one line; the tour's `task` is its
+ * steps' titles in one sentence, the tour card's body. The parent
  * publishes English only. Stills are taken at the web's 1280 × 820.
  *
  * `cn` is the console's compare ask. It is listed so a tour address carrying
@@ -25,5 +26,5 @@ export const PRODUCT: Product<ManualSlug, typeof TOUR_SLUG> = {
   stillViewport: { width: 1280, height: 820 },
   asks: ['cn'],
   pages: MANUAL_PAGES,
-  tours: [{ slug: TOUR_SLUG, title: TOUR_TITLE, task: TOUR_LEAD, steps: TOUR }],
+  tours: [{ slug: TOUR_SLUG, title: TOUR_TITLE, task: tourTask(TOUR), steps: TOUR }],
 };

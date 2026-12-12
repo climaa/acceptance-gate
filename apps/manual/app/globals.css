@@ -58,26 +58,12 @@ main {
   max-width: var(--width-prose);
 }
 
-/* The index's cards. `auto-fit` rather than a fixed column count so the three
-   pages reflow to one column on a narrow viewport without a media query. */
+/* The grid `/loading`'s page-card placeholders sit in. `auto-fit` rather than a
+   fixed column count so they reflow to one column on a narrow viewport. */
 .manual-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: var(--space-5);
-}
-
-.manual-index__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  height: 100%;
-}
-
-.manual-index__meta {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
 }
 
 /* A screenshot and what to look at in it. The frame, border and radius come from
@@ -124,45 +110,12 @@ main {
   line-height: var(--leading-relaxed);
 }
 
-/* The way in, directly under the lead. Sized off the card it sits in rather
-   than capped at the prose measure: it is two links and a sentence, and a 65ch
-   column would leave the second link stranded on a line of its own at desktop
-   while the card ran the full container around it. */
+/* `/loading`'s placeholder for the card under the lead, at the prose measure. */
 .manual-start {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   max-width: var(--width-prose);
-}
-
-/* `wrap` so the pair stacks on a narrow viewport instead of overflowing. The
-   row is two text links, not a button group — `column-gap` carries the
-   separation at desktop and `row-gap` takes over once they wrap, which is why
-   both are set rather than the shorthand's single value. */
-.manual-start__links {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-5);
-  row-gap: var(--space-2);
-}
-
-/* What this manual is, last on the page. Muted and at the prose measure: it is
-   the section a reader arrives at by choosing to keep reading, so it is allowed
-   to look like the aside it is. */
-.manual-about {
-  max-width: var(--width-prose);
-  color: var(--color-text-muted);
-}
-
-/* Smaller than `.manual-title` by a step and in the body face, not the display
-   one. This heading closes the page rather than opening it, and matching the
-   `h1` would make the two read as siblings. */
-.manual-about__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  color: var(--color-text);
 }
 
 /* The tour's steps. An `<ol>` because they run in order, unstyled of its own
@@ -219,4 +172,57 @@ main {
    asks the reader to do. */
 .manual-tour__action {
   align-self: flex-start;
+}
+
+/* The cover's reference pages: a heading, then one row per page under a
+   hairline, its name, its one line and its scenario count. A 176 px name column
+   at desktop, as 05-screens-manual draws it; the count is set to the right in
+   the mono face, muted, because it is evidence beside the line, not the line. */
+.manual-reference__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.manual-reference__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-reference__row {
+  display: grid;
+  grid-template-columns: 11rem 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.manual-reference__name {
+  font-weight: var(--weight-bold);
+}
+
+.manual-reference__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* At a phone's width the tour card stacks, poster over words, and each page's
+   row puts its name, line and count one under the other, as the mobile tiles
+   draw them. The card's own sheet lays it out in a row at every width, so the
+   cover turns it into a one-column grid, where the poster's flex basis no
+   longer applies. */
+@media (width < 768px) {
+  .manual-cover__tour {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .manual-reference__row {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-1);
+  }
 }
