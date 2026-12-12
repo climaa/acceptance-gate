@@ -1,7 +1,5 @@
 {
   "stories": [
-    "atoms-calloutmarker--rest",
-    "atoms-calloutmarker--current",
     "atoms-scrubber--default",
     "molecules-calloutlist--default",
     "molecules-caption--default",

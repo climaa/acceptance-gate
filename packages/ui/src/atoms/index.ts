@@ -5,6 +5,7 @@ export {
   type BucketChipTone,
 } from './BucketChip/BucketChip';
 export { Button, type ButtonProps } from './Button/Button';
+export { CalloutMarker, type CalloutMarkerProps } from './CalloutMarker/CalloutMarker';
 export { EmptyState, type EmptyStateProps } from './EmptyState/EmptyState';
 export {
   type Framework,
