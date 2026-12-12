@@ -54,18 +54,29 @@ export class ManualTourPage {
   readonly mainHeading: Locator;
   /**
    * The tour's steps. A step is the list item that carries the scenario label:
-   * the scenario's own steps are list items too, nested inside it, but none of
-   * them carries the label, so this matches the outer items only.
+   * the scenario's own steps and the still's callouts are list items too,
+   * nested inside it, but none of them carries the label, so this matches the
+   * outer items only.
    */
   readonly steps: Locator;
+  /** The read page's one way into playback. */
+  readonly playButton: Locator;
+  /** The player, present only while the tour plays over the page. */
+  readonly player: Locator;
 
   constructor(private readonly page: Page) {
     this.mainHeading = page.getByRole('heading', { level: 1 });
     this.steps = page.getByRole('listitem').filter({ hasText: 'Checked at merge by' });
+    this.playButton = page.getByRole('button', { name: 'Play the tour', exact: true });
+    this.player = page.getByRole('region', { name: 'Tour playback' });
   }
 
-  async open() {
-    await this.page.goto(`${MANUAL_HOST}/start`);
+  async open(search = '') {
+    await this.page.goto(`${MANUAL_HOST}/start${search}`);
+  }
+
+  async openCover() {
+    await this.page.goto(`${MANUAL_HOST}/`);
   }
 
   /** One step's link into the console: the only link a step carries. */
@@ -73,8 +84,62 @@ export class ManualTourPage {
     return step.getByRole('link');
   }
 
-  /** The lines of the scenario a step renders beneath its label. */
+  /**
+   * The lines of the scenario a step renders beneath its label: the items of
+   * the list that follows it, never the still's callout list, which sits above.
+   */
   scenarioLines(step: Locator): Locator {
-    return step.getByRole('listitem');
+    return step
+      .getByRole('list')
+      .filter({ hasNot: this.page.locator('.ds-callout-list__item') })
+      .getByRole('listitem');
+  }
+
+  /**
+   * The still a reader sees in `scope`: a step or the player draws one figure
+   * for a wide screen and, on a phone, a second one cut round the callouts, and
+   * the stylesheet shows one of them.
+   */
+  visibleStill(scope: Locator): Locator {
+    return scope.locator('figure').filter({ visible: true }).first();
+  }
+
+  /** The image the theme picked: both are in the figure, one is displayed. */
+  stillImage(figure: Locator): Locator {
+    return figure.getByRole('img').filter({ visible: true });
+  }
+
+  /** The numbered circles on a still, in order. */
+  markers(figure: Locator): Locator {
+    return figure.locator('.ds-callout-marker');
+  }
+
+  /** The callouts listed under a step's still, each a number and a label. */
+  calloutItems(step: Locator): Locator {
+    return step.locator('.ds-callout-list__item');
+  }
+
+  /** A player control by its name: "Play", "Pause", "Next step"… */
+  control(name: string): Locator {
+    return this.player.getByRole('button', { name, exact: true });
+  }
+
+  /** "Step 3 of 5", as the player prints where it is. */
+  position(): Locator {
+    return this.player.getByText(/^Step \d+ of \d+$/);
+  }
+
+  /** The tour's whole running time, in seconds, read off "0:41 / 1:32". */
+  async totalSeconds(): Promise<number> {
+    const text =
+      (await this.player.getByText(/^\d+:\d\d \/ \d+:\d\d$/).textContent()) ?? '';
+    const [minutes, seconds] = (text.split('/')[1] ?? '').trim().split(':').map(Number);
+
+    return (minutes ?? 0) * 60 + (seconds ?? 0);
+  }
+
+  /** Whether `target` holds focus now. */
+  async focused(target: Locator): Promise<boolean> {
+    return target.evaluate((element) => element === document.activeElement);
   }
 }

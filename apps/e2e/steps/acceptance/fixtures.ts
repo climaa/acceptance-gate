@@ -33,6 +33,8 @@ export interface ScenarioState {
   /** What a navigation answered with, for the scenarios whose claim is the
    *  status code rather than anything on the page. */
   response?: Response | null;
+  /** What each address a scenario requested answered, in the order asked. */
+  statuses?: { address: string; status: number | undefined }[];
   /** Which release a changelog scenario is about — read off the page by the step
    *  that selects it, never written into one, so the scenarios survive the next
    *  release. */
@@ -95,6 +97,10 @@ export const test = base.extend<{
     await use(new LinkPreviews(page));
   },
   manualTour: async ({ page }, use) => {
+    // Before any page loads, so the player's timers run on a clock a step can
+    // move: time still flows on its own, and "the tour's full running time
+    // passes" jumps it rather than waiting a minute and a half for real.
+    await page.clock.install();
     await use(new ManualTourPage(page));
   },
   post: async ({ page }, use) => {
