@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import sharp from 'sharp';
 
 import {
@@ -70,6 +70,30 @@ function locate(page: Page, target: CalloutTarget): Locator {
       });
 }
 
+// The page's fetch and XHR requests not yet answered. A fetch on mount that marks
+// nothing busy, such as the console's `GET /api/stories`, draws its empty answer
+// until it lands: without this the light still of the console's first step
+// showed "no Storybook build" and the dark one the filter list.
+const OPEN_REQUESTS = new WeakMap<Page, Set<Request>>();
+
+function trackRequests(page: Page): void {
+  const open = new Set<Request>();
+  const done = (request: Request) => open.delete(request);
+
+  page.on('request', (request) => {
+    if (['fetch', 'xhr'].includes(request.resourceType())) open.add(request);
+  });
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
+  OPEN_REQUESTS.set(page, open);
+}
+
+function inFlight(page: Page): string[] {
+  return [...(OPEN_REQUESTS.get(page) ?? [])].map(
+    (request) => new URL(request.url()).pathname,
+  );
+}
+
 async function pageState(page: Page, path: string, ok: boolean): Promise<PageState> {
   const at = new URL(page.url());
   const dom = await page.evaluate(async () => {
@@ -87,7 +111,11 @@ async function pageState(page: Page, path: string, ok: boolean): Promise<PageSta
   // The console may carry an address on (a `?story=` link opens its comparison
   // at `…/compare/<key>`), so the address is reached when the page answered
   // and still sits under the path it was asked for.
-  return { reached: ok && at.pathname.startsWith(new URL(path, at).pathname), ...dom };
+  return {
+    reached: ok && at.pathname.startsWith(new URL(path, at).pathname),
+    inFlight: inFlight(page),
+    ...dom,
+  };
 }
 
 async function settle(
@@ -244,6 +272,7 @@ test('take the stills', async ({ page }) => {
   const { product, tours } = selectTours(PRODUCTS, request);
   const taken: Taken[] = [];
 
+  trackRequests(page);
   await page.clock.setFixedTime(FIXED_TIME);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
