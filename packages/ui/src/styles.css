@@ -84,3 +84,4 @@
 @import './molecules/RoleChoiceCard/RoleChoiceCard.css';
 @import './organisms/TourStep/TourStep.css';
 @import './atoms/Scrubber/Scrubber.css';
+@import './organisms/Player/Player.css';
