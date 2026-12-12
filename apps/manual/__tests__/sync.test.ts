@@ -1,17 +1,22 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   blankProse,
   duplicates,
   keyDrift,
   scenarioCountDrift,
+  stillFileDrift,
   unpublishable,
+  validateStills,
 } from '@gate/manual-kit';
 import { INTROS } from '@/content/intros';
 import { MANUAL_PAGES } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
+import { PRODUCT } from '@/lib/product';
 import { FEATURE_SOURCES } from '@/lib/sources';
+import { STILLS } from '@/lib/stills';
+import { STILLS_BUDGET_BYTES } from '@/lib/stills-budget';
 
 /**
  * What this guards, and what it deliberately does not.
@@ -88,5 +93,63 @@ describe('the authored lane covers the routing', () => {
     const slugs = MANUAL_PAGES.map((page) => page.slug);
 
     expect(keyDrift(Object.keys(INTROS), slugs)).toEqual({ missing: [], extra: [] });
+  });
+});
+
+/**
+ * The stills `/start` shows, held to the product and to the disk (#1147's
+ * guard on the real product): every file the manifest lists exists, no file
+ * under `public/stills/` is left unlisted, each weighs what the manifest says
+ * and stays under `STILLS_BUDGET_BYTES`, and each still's callouts are its
+ * step's, one to one.
+ */
+describe('the stills match the tour and the files', () => {
+  const PUBLIC = 'public';
+
+  /** Every file under `public/stills/`, as the public path a page loads it by. */
+  const stillFiles = (): string[] =>
+    readdirSync(join(PUBLIC, 'stills'), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => `/${relative(PUBLIC, join(entry.parentPath, entry.name))}`);
+
+  it('passes the stills validator on the product, under the budget', () => {
+    // Arrange: PRODUCT and the committed manifest.
+
+    // Act
+    const refusals = validateStills(PRODUCT, STILLS, STILLS_BUDGET_BYTES);
+
+    // Assert
+    expect(refusals.map((refusal) => refusal.message)).toEqual([]);
+  });
+
+  it('lists every file under public/stills/, and no file that is not there', () => {
+    // Arrange
+    const files = stillFiles();
+
+    // Act
+    const drift = stillFileDrift([STILLS], files);
+
+    // Assert
+    expect(drift).toEqual({ missing: [], unlisted: [] });
+  });
+
+  it('weighs each file as the manifest says, under the budget', () => {
+    // Arrange
+    const listed = STILLS.stills.flatMap((still) =>
+      (['light', 'dark'] as const).map((theme) => ({
+        file: still.files[theme],
+        bytes: still.bytes[theme],
+      })),
+    );
+
+    // Act
+    const measured = listed.map(({ file }) => ({
+      file,
+      bytes: statSync(join(PUBLIC, file)).size,
+    }));
+
+    // Assert
+    expect(measured).toEqual(listed);
+    expect(measured.filter(({ bytes }) => bytes > STILLS_BUDGET_BYTES)).toEqual([]);
   });
 });
