@@ -7,9 +7,10 @@ import StartPage from '@/app/start/page';
 import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
 import { MANUAL_PAGES, TOUR_SLUG } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
-import { CONSOLE_URL } from '@/lib/site';
+import { CONSOLE_URL, SITE_TITLE } from '@/lib/site';
+import { INDEX_LEAD } from '@/content/intros';
 import { PRODUCT } from '@/lib/product';
-import { anchorSource, resolveTour } from '@/lib/tour';
+import { anchorSource, featureName, resolveTour } from '@/lib/tour';
 
 /**
  * That the tour's links still land where the tour says they do.
@@ -113,9 +114,9 @@ describe('the tour resolves against the suite', () => {
 
   it('renders the anchoring scenario’s real steps, not a copy of them', () => {
     for (const step of resolveTour()) {
-      const page = MANUAL_PAGES.find((candidate) => candidate.slug === step.slug)!;
+      const page = MANUAL_PAGES.find((candidate) => candidate.slug === step.anchor.page)!;
       const source = parseManualPage(page).scenarios.find(
-        (scenario) => scenario.name === step.scenario,
+        (scenario) => scenario.name === step.anchor.scenario,
       )!;
 
       expect(step.steps).toEqual(source.steps);
@@ -130,18 +131,51 @@ describe('the tour resolves against the suite', () => {
    */
   it('refuses an anchor the feature no longer has, and says what it does have', () => {
     const real = TOUR[0]!;
-    const renamed = { ...real, scenario: 'A scenario nobody ever wrote' };
+    const renamed = {
+      ...real,
+      anchor: { ...real.anchor, scenario: 'A scenario nobody ever wrote' },
+    };
 
-    const resolve = () => resolveStep(renamed, anchorSource(real.slug), CONSOLE_URL);
+    const resolve = () =>
+      resolveStep(renamed, anchorSource(real.anchor.feature), CONSOLE_URL);
 
     expect(resolve).toThrowError(/A scenario nobody ever wrote/);
-    expect(resolve).toThrowError(new RegExp(real.scenario));
+    expect(resolve).toThrowError(new RegExp(real.anchor.scenario));
   });
 
   it('accepts every anchor actually written', () => {
     for (const step of TOUR) {
-      expect(() => resolveStep(step, anchorSource(step.slug), CONSOLE_URL)).not.toThrow();
+      expect(() =>
+        resolveStep(step, anchorSource(step.anchor.feature), CONSOLE_URL),
+      ).not.toThrow();
     }
+  });
+
+  it('joins every anchor on the feature file of the page that publishes it', () => {
+    // Arrange
+    const joins = TOUR.map((step) => step.anchor);
+
+    // Act
+    const mismatched = joins.filter((anchor) => {
+      const page = MANUAL_PAGES.find((candidate) => candidate.slug === anchor.page);
+
+      return !page || featureName(page.featurePath) !== anchor.feature;
+    });
+
+    // Assert
+    expect(mismatched).toEqual([]);
+  });
+
+  it('gives every step an alt and a narration, and no callout yet', () => {
+    // Arrange: TOUR, as content/tour.ts writes it.
+
+    // Act
+    const unfinished = TOUR.filter(
+      (step) => !step.alt.trim() || !step.narration.trim() || step.callouts.length > 0,
+    );
+
+    // Assert
+    expect(unfinished.map((step) => step.title)).toEqual([]);
   });
 });
 
@@ -268,6 +302,19 @@ describe('the console as a product', () => {
     expect(asks).toEqual([ASK_PARAM]);
   });
 
+  it('is titled as the site, promises what the index leads with, in English, at 1280 × 820', () => {
+    // Arrange: PRODUCT, as lib/product.ts writes it.
+
+    // Act
+    const { title, promise, locales, stillViewport } = PRODUCT;
+
+    // Assert
+    expect(title).toBe(SITE_TITLE);
+    expect(promise).toBe(INDEX_LEAD[0]);
+    expect(locales).toEqual(['en']);
+    expect(stillViewport).toEqual({ width: 1280, height: 820 });
+  });
+
   it('holds the published pages and the one tour, as they are', () => {
     // Arrange: PRODUCT, MANUAL_PAGES and TOUR.
 
@@ -277,7 +324,7 @@ describe('the console as a product', () => {
     // Assert
     expect(pages).toBe(MANUAL_PAGES);
     expect(tours).toEqual([
-      { slug: TOUR_SLUG, title: TOUR_TITLE, lede: TOUR_LEAD, steps: TOUR },
+      { slug: TOUR_SLUG, title: TOUR_TITLE, task: TOUR_LEAD, steps: TOUR },
     ]);
     expect(tours[0]!.steps).toBe(TOUR);
   });

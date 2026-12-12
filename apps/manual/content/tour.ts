@@ -12,8 +12,9 @@ import type { ManualSlug } from '@/lib/allowlist';
  * learns from — so the task is said in the reader's words, and is free to be
  * reworded whenever it reads badly.
  *
- * `scenario` is the anchor, and it is what stops the authored half from
- * lying. Each step names one scenario from a published feature, `lib/tour.ts`
+ * `anchor` is what stops the authored half from lying. Each step names one
+ * scenario of a feature, by the feature file's name and the page that
+ * publishes it, `lib/tour.ts`
  * renders that scenario's real steps beneath the authored sentence, and a
  * scenario renamed or deleted fails the build rather than leaving a tour step
  * promising behaviour nothing checks.
@@ -25,6 +26,9 @@ import type { ManualSlug } from '@/lib/allowlist';
  * shared link restores the modal state". Never `cn`: that is the compare ask's
  * nonce, and a link carrying one is a press that already happened in somebody
  * else's tab.
+ *
+ * `alt` and `narration` are drafted from the lede, to be rewritten once the
+ * still they describe exists.
  *
  * `callouts` is empty on every step until the stills are taken and their
  * callouts authored, so `validateProduct` is not run on this tour yet: it would
@@ -63,7 +67,7 @@ const CHANGED_VARIANT = 'atoms__desktop__light__atoms-prose--default';
 export const TOUR_TITLE = 'Start here';
 
 /** One paragraph, for the same reason the index has one: the reader came to be
- *  shown something, and an essay is not that. */
+ *  shown something, and an essay is not that. The tour's `task` too. */
 export const TOUR_LEAD =
   'Five steps through the deployed console, which runs on committed sample data — nothing you click can start a job or delete anything. Each step links you into the real thing, and names the acceptance scenario that makes the step true.';
 
@@ -79,46 +83,76 @@ export const TOUR: readonly TourStep[] = [
   {
     title: 'Open the console',
     lede: 'It opens on what has been photographed so far: a row per screenshot set, carrying the commit and branch behind it and how many stories it holds. This instance is deployed, so every set is a committed sample and nothing you do can change one.',
-    slug: 'console',
-    scenario: 'The console lists the screenshot sets',
+    anchor: {
+      feature: 'visual-diff-console',
+      page: 'console',
+      scenario: 'The console lists the screenshot sets',
+    },
     path: '/',
     callouts: [],
     action: 'See the sets',
+    alt: "The console's list of screenshot sets, a row per set with its commit, branch and story count.",
+    narration:
+      'The console opens on every screenshot set taken so far, each with the commit and branch behind it.',
   },
   {
     title: 'Ask for a comparison',
     lede: 'Pick a before and an after, and the job form fills itself from the choice. There is no button to run it here — a deployed console has no checkout to photograph, and it says so rather than drawing a control that cannot work. This is the shape of the ask, not the running of it.',
-    slug: 'console',
-    scenario: 'Comparing two sets pre-fills the job form',
+    anchor: {
+      feature: 'visual-diff-console',
+      page: 'console',
+      scenario: 'Comparing two sets pre-fills the job form',
+    },
     path: '/?mode=compare',
     callouts: [],
     action: 'Set up a comparison',
+    alt: "The console's job form, filled with a before and an after set.",
+    narration:
+      'Pick a before and an after, and the job form fills itself from the choice.',
   },
   {
     title: 'Read the verdict',
     lede: 'A finished comparison opens on its counts — one per bucket, with both sets named above them. Six things moved in this run and a hundred did not, which is the ratio the whole tool exists to make readable.',
-    slug: 'report',
-    scenario: 'The report summarizes the comparison by bucket',
+    anchor: {
+      feature: 'visual-diff-report',
+      page: 'report',
+      scenario: 'The report summarizes the comparison by bucket',
+    },
     path: REPORT,
     callouts: [],
     action: 'Open a finished report',
+    alt: "A finished report's counts, one per bucket, with both sets named above them.",
+    narration:
+      'A finished comparison opens on its counts, one per bucket: six changed, a hundred unchanged.',
   },
   {
     title: 'Look closely at one change',
     lede: 'The comparison opens over the report: before, after, and the diff the run generated, with a slider to move the boundary between them. This link opens it for you — that a link can is a scenario of its own.',
-    slug: 'report',
-    scenario: 'A shared link restores the modal state',
+    anchor: {
+      feature: 'visual-diff-report',
+      page: 'report',
+      scenario: 'A shared link restores the modal state',
+    },
     path: `${REPORT}?story=${CHANGED_VARIANT}&mode=slider`,
     callouts: [],
     action: 'Open the comparison',
+    alt: 'The comparison open over the report: before, after and the diff, with a slider between them.',
+    narration:
+      'The comparison shows before, after and the diff, with a slider to move the boundary between them.',
   },
   {
     title: 'Work through the rest',
     lede: 'Marking a variant reviewed advances a count, and the report will jump you to the next one it has not been told about. That loop, not the pixel threshold, is what decides whether a change lands.',
-    slug: 'report',
-    scenario: 'Marking a variant reviewed advances the progress',
+    anchor: {
+      feature: 'visual-diff-report',
+      page: 'report',
+      scenario: 'Marking a variant reviewed advances the progress',
+    },
     path: `${REPORT}?bucket=changed`,
     callouts: [],
     action: 'Review the six changes',
+    alt: "The report's changed bucket, with the count of variants marked reviewed.",
+    narration:
+      'Marking a variant reviewed advances the count, and the report jumps to the next one.',
   },
 ];
