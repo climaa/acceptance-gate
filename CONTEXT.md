@@ -37,9 +37,10 @@ is never queued work however its status column reads.
 _Avoid_: treating a Todo draft and a Todo issue as the same state.
 
 **manual**:
-The end-user manual for the visual-diff console: the `apps/manual` workspace and
-the pages it publishes. Storybook's addon-docs pages are _docs_ — developer
-material, never this. The adjective is unrelated: a _manual step_ is a human one.
+The end-user manual of a product of this repository: `apps/manual` and the
+pages it publishes. Its genre is tours first, reference under them. Storybook's
+addon-docs pages are _docs_ — developer material, never this. The adjective is
+unrelated: a _manual step_ is a human one.
 _Avoid_: docs for the end-user manual; manual for Storybook's pages.
 
 **served repository**:
@@ -272,6 +273,62 @@ _Avoid_: patch, merge, which suggest key-by-key blending.
 The written answer an audit report leads with: can this be built on, and at
 what cost. Written by a person, never computed from the numbers.
 _Avoid_: grade, score, which are fallow's.
+
+## Touring
+
+**product**:
+What a manual is the manual of, for the people who use it: the visual-diff
+console here. A manual with one product opens on its tour; one with several
+opens on a question that picks the tours. Named in a manual's path only where
+it has several.
+_Avoid_: app or workspace, which are the code's; project, which is this
+repository.
+
+**tour**:
+A short ordered walk through a product, a few tour steps long, that can be read
+as a page or played. A manual's tours come first; its reference pages sit under
+them.
+_Avoid_: walkthrough, guide, demo, onboarding.
+
+**tour step**:
+One stop of a tour: a still, its callouts and the words for each, anchored on
+one acceptance-suite scenario that checks what it shows at merge.
+_Avoid_: step alone, which is Gherkin's; slide; page.
+
+**still**:
+The image a tour step shows: a product's screen photographed by a capture, at
+one viewport and one theme, with no device drawn around it. Never cropped into
+a second file: at a phone's width it is cropped where it is shown.
+_Avoid_: screenshot, which is one story at one variant; image; frame, which is
+the design board's.
+
+**callout**:
+A numbered circle on a still, set on the corner of the element it names from
+that element's measured box, and the same number in the list under the still.
+The one being read is _current_: a ring on the circle and an outline on the
+element, nothing else.
+_Avoid_: hotspot, pin, marker for the place; spotlight, which is not drawn.
+
+**playback**:
+A tour shown on a timer, one callout at a time: the still on a stage, the
+caption under it, a pause control and a scrubber with one segment per tour
+step. Starts only when asked and stops when told. The same tour read is not
+playback.
+_Avoid_: video, which is an export; animation; autoplay.
+
+**narration**:
+The words a tour says, one line per callout: the caption in playback and the
+transcript under the player. Text first; sound, where there is any, reads the
+same words and is off by default.
+_Avoid_: voice-over or subtitles for the words themselves; caption for the
+whole of it, which is one line.
+
+**export**:
+A tour's playback written out as a file that plays outside the manual, made
+from the same stills and narration. A noun for the file and a verb for making
+it.
+_Avoid_: recording or render, which suggest a camera on a screen; the bare
+word for a design board's export into `designs/exports/`, which is the board's.
 
 ## Deprecated
 
