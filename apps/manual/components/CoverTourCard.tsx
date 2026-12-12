@@ -3,6 +3,7 @@
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { TourCard, type TourCardProps } from '@gate/ui';
+import { requestPlayback } from '@/lib/play-request';
 
 export type CoverTourCardProps = Omit<TourCardProps, 'onPlay' | 'readHref' | 'as'> & {
   /** The tour's page: where it is read, and where playback starts. */
@@ -11,8 +12,9 @@ export type CoverTourCardProps = Omit<TourCardProps, 'onPlay' | 'readHref' | 'as
 
 /**
  * The tour card on the cover, with its two ways in wired to this app's router.
- * A client component because Play is a press: it navigates to the tour's page,
- * and playback is started there by in-app state, never by a parameter.
+ * A client component because Play is a press: it asks for playback
+ * (`lib/play-request.ts`) and navigates to the tour's page, which starts
+ * playing on that ask, never on a parameter in the address.
  */
 export function CoverTourCard({ href, ...card }: CoverTourCardProps) {
   const router = useRouter();
@@ -22,7 +24,10 @@ export function CoverTourCard({ href, ...card }: CoverTourCardProps) {
       {...card}
       as={NextLink}
       className="manual-cover__tour"
-      onPlay={() => router.push(href)}
+      onPlay={() => {
+        requestPlayback();
+        router.push(href);
+      }}
       readHref={href}
     />
   );
