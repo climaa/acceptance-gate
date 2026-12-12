@@ -38,6 +38,9 @@
   //   apps/manual/scripts/stills.mjs
   //                                 run by hand as `pnpm manual:stills`; see
   //                                 apps/e2e/playwright.docs.config.ts
+  //   apps/manual/scripts/narrate.mts
+  //                                 run by hand as `pnpm manual:narrate`, with
+  //                                 VoiceStudio open; see apps/manual/lib/narrate.ts
   //   .sandcastle/sandcastle-tick-criteria.mts
   //                                 run by the merger; see
   //                                 .sandcastle/agent-docs/merge-prompt.md Step 5
@@ -56,6 +59,7 @@
     "apps/census/scripts/measure.mjs",
     "apps/e2e/scripts/seed-visual-diff.mjs",
     "apps/manual/scripts/stills.mjs",
+    "apps/manual/scripts/narrate.mts",
     "scripts/apply-ruleset.mjs",
     "scripts/pen/finish-export.mjs",
     "scripts/pen/tile-diff.mjs",
