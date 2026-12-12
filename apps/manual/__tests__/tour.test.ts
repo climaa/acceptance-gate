@@ -4,10 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { duplicates, outOfOrder, resolveStep, unreadParams } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
-import { TOUR } from '@/content/tour';
-import { MANUAL_PAGES } from '@/lib/allowlist';
+import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
+import { MANUAL_PAGES, TOUR_SLUG } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
 import { CONSOLE_URL } from '@/lib/site';
+import { PRODUCT } from '@/lib/product';
 import { anchorSource, resolveTour } from '@/lib/tour';
 
 /**
@@ -244,5 +245,40 @@ describe('the page shows what the data says', () => {
     const titles = TOUR.map((step) => step.title);
 
     expect(outOfOrder(text, titles)).toEqual([]);
+  });
+});
+
+/**
+ * The product names what already exists rather than restating it: a second
+ * copy of the pages or the tour here would be a second thing to keep in step.
+ * `validateProduct` is deliberately not run on it yet — every step's
+ * `callouts` is empty until they are authored, and the validator would refuse
+ * that, rightly.
+ */
+describe('the console as a product', () => {
+  it('is the visual-diff console, at the address the tour links into', () => {
+    // Arrange: PRODUCT, as lib/product.ts writes it.
+
+    // Act
+    const { slug, liveUrl, asks } = PRODUCT;
+
+    // Assert
+    expect(slug).toBe('visual-diff');
+    expect(liveUrl).toBe(CONSOLE_URL);
+    expect(asks).toEqual([ASK_PARAM]);
+  });
+
+  it('holds the published pages and the one tour, as they are', () => {
+    // Arrange: PRODUCT, MANUAL_PAGES and TOUR.
+
+    // Act
+    const { pages, tours } = PRODUCT;
+
+    // Assert
+    expect(pages).toBe(MANUAL_PAGES);
+    expect(tours).toEqual([
+      { slug: TOUR_SLUG, title: TOUR_TITLE, lede: TOUR_LEAD, steps: TOUR },
+    ]);
+    expect(tours[0]!.steps).toBe(TOUR);
   });
 });

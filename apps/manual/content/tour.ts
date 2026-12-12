@@ -1,3 +1,5 @@
+import type { TourStep as KitTourStep } from '@gate/manual-kit';
+
 import type { ManualSlug } from '@/lib/allowlist';
 
 /**
@@ -24,26 +26,23 @@ import type { ManualSlug } from '@/lib/allowlist';
  * nonce, and a link carrying one is a press that already happened in somebody
  * else's tab.
  *
+ * `callouts` is empty on every step until the stills are taken and their
+ * callouts authored, so `validateProduct` is not run on this tour yet: it would
+ * rightly refuse a step with a path and no callout.
+ *
  * Data, not JSX, for the reason `content/intros.ts` gives: a component defined
  * in this app is photographed by nothing, and this module has to stay readable
  * from a node-environment test.
  */
-export interface TourStep {
-  /** The task, in the reader's words. */
-  title: string;
-  /** One sentence: what they will do, and what will surprise them. */
-  lede: string;
-  /** Which published page the anchoring scenario lives on. */
-  slug: ManualSlug;
-  /** The exact `Scenario:` name. Pinned — `resolveTour` throws if it is gone. */
-  scenario: string;
-  /** Console-relative. Resolved against `CONSOLE_URL`. */
+export type TourStep = KitTourStep<ManualSlug> & {
+  /** Console-relative. Resolved against `CONSOLE_URL`. Every step of this tour
+   *  links into the live console, so here it is required. */
   path: string;
   /** What the link says. Written per step rather than a shared "Open in the
    *  console", because five identical links are five links a screen-reader
    *  user cannot tell apart in a list. */
   action: string;
-}
+};
 
 /**
  * The report every step from `/report` points into is
@@ -83,6 +82,7 @@ export const TOUR: readonly TourStep[] = [
     slug: 'console',
     scenario: 'The console lists the screenshot sets',
     path: '/',
+    callouts: [],
     action: 'See the sets',
   },
   {
@@ -91,6 +91,7 @@ export const TOUR: readonly TourStep[] = [
     slug: 'console',
     scenario: 'Comparing two sets pre-fills the job form',
     path: '/?mode=compare',
+    callouts: [],
     action: 'Set up a comparison',
   },
   {
@@ -99,6 +100,7 @@ export const TOUR: readonly TourStep[] = [
     slug: 'report',
     scenario: 'The report summarizes the comparison by bucket',
     path: REPORT,
+    callouts: [],
     action: 'Open a finished report',
   },
   {
@@ -107,6 +109,7 @@ export const TOUR: readonly TourStep[] = [
     slug: 'report',
     scenario: 'A shared link restores the modal state',
     path: `${REPORT}?story=${CHANGED_VARIANT}&mode=slider`,
+    callouts: [],
     action: 'Open the comparison',
   },
   {
@@ -115,6 +118,7 @@ export const TOUR: readonly TourStep[] = [
     slug: 'report',
     scenario: 'Marking a variant reviewed advances the progress',
     path: `${REPORT}?bucket=changed`,
+    callouts: [],
     action: 'Review the six changes',
   },
 ];
