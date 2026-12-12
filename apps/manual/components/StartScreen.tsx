@@ -2,8 +2,6 @@ import NextLink from 'next/link';
 import { Button, Link, Prose, Stack, TourStep } from '@gate/ui';
 import type { StartScreenProps } from '@/lib/start';
 
-export type { StartScreenProps } from '@/lib/start';
-
 /**
  * A phone's window onto a still, in CSS px: the 390 px viewport less the
  * container's gutters and the card's padding and hairline at that width. Below

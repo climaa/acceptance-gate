@@ -42,7 +42,8 @@ export interface PacedStep {
  */
 export function stepSeconds(step: PacedStep): number {
   const ledeWords = wordCount(step.lede);
-  const labels = step.callouts.length > 0 ? step.callouts.map((c) => c.label) : [''];
+  const labels =
+    step.callouts.length > 0 ? step.callouts.map((callout) => callout.label) : [''];
 
   return labels.reduce(
     (sum, label) => sum + calloutSeconds(label, ledeWords, labels.length),
