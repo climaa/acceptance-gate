@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { AnchorHTMLAttributes } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TourCard, type TourCardProps } from './TourCard';
@@ -7,6 +8,11 @@ import { TourCard, type TourCardProps } from './TourCard';
 // cleanup — without this every render stacks in the same document and the queries
 // below match the previous test's DOM.
 afterEach(cleanup);
+
+// Stands in for `next/link`, which packages/ui may not depend on (see Link.tsx).
+function RouterLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return <a data-router="" {...props} />;
+}
 
 const POSTER = {
   light: 'console-light.jpg',
@@ -100,9 +106,6 @@ describe('TourCard', () => {
 
   it('renders the read link through the element the caller names', () => {
     // Arrange
-    const RouterLink = ({ href, ...rest }: { href: string; children?: unknown }) => (
-      <a data-router="" href={href} {...(rest as object)} />
-    );
     render(<TourCard {...PROPS} as={RouterLink} />);
 
     // Act
