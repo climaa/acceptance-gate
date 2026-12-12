@@ -1,6 +1,5 @@
 {
   "stories": [
-    "atoms-scrubber--default",
     "molecules-caption--default",
     "molecules-rolechoicecard--default",
     "molecules-transcript--default",
