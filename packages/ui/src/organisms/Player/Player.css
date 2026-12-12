@@ -144,8 +144,8 @@
 /* A phone: the title drops to its own row under the position and the exit,
    the exit says "Exit" (its name stays "Exit playback"), the still is cut to
    its window round the current callout with 20 px markers, the caption
-   shrinks a step, and the scrubber
-   takes a row of its own over the transport and the options. The time is not
+   shrinks a step, and the scrubber takes a row of its own over the transport
+   and the options. The time is not
    drawn there; it stays in the accessibility tree. */
 @media (width < 768px) {
   .ds-player__bar {
