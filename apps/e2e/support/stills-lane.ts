@@ -89,6 +89,8 @@ export function selectTours(
 export interface PageState {
   /** The address was answered below 400 and the page is at its path. */
   reached: boolean;
+  /** The path of each fetch or XHR request the page sent and has had no answer to. */
+  inFlight: string[];
   skeletons: number;
   busy: number;
   fontsReady: boolean;
@@ -100,6 +102,11 @@ export interface PageState {
 export function settledProblems(state: PageState): string[] {
   return [
     ...(state.reached ? [] : ['the address was not reached']),
+    ...(state.inFlight.length > 0
+      ? [
+          `${state.inFlight.length} request(s) still in flight: ${state.inFlight.join(', ')}`,
+        ]
+      : []),
     ...(state.skeletons > 0 ? [`${state.skeletons} skeleton(s) still drawn`] : []),
     ...(state.busy > 0 ? [`${state.busy} element(s) still aria-busy="true"`] : []),
     ...(state.fontsReady ? [] : ['the fonts are not loaded']),

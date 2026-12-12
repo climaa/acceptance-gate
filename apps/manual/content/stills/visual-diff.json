@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "product": "visual-diff",
+  "takenAt": "2026-12-12T17:21:43.255Z",
+  "commit": "692b64eab631ec3a29274955bb10cb25b49a61ca",
+  "world": "sample",
+  "tools": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  },
+  "stills": [
+    {
+      "id": "start/1",
+      "locale": "en",
+      "path": "/",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "files": {
+        "light": "/stills/visual-diff/start/1-light.webp",
+        "dark": "/stills/visual-diff/start/1-dark.webp"
+      },
+      "bytes": {
+        "light": 41908,
+        "dark": 42886
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "box": {
+            "x": 45,
+            "y": 330,
+            "width": 712,
+            "height": 490
+          }
+        }
+      ]
+    },
+    {
+      "id": "start/2",
+      "locale": "en",
+      "path": "/?mode=compare",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "files": {
+        "light": "/stills/visual-diff/start/2-light.webp",
+        "dark": "/stills/visual-diff/start/2-dark.webp"
+      },
+      "bytes": {
+        "light": 39358,
+        "dark": 40218
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "box": {
+            "x": 60.2,
+            "y": 788,
+            "width": 164,
+            "height": 32
+          }
+        },
+        {
+          "n": 2,
+          "box": {
+            "x": 251.41,
+            "y": 788,
+            "width": 164,
+            "height": 32
+          }
+        },
+        {
+          "n": 3,
+          "box": {
+            "x": 673,
+            "y": 231,
+            "width": 562,
+            "height": 63
+          }
+        }
+      ]
+    },
+    {
+      "id": "start/3",
+      "locale": "en",
+      "path": "/report/main-2026-08-17__main-2026-08-13",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "files": {
+        "light": "/stills/visual-diff/start/3-light.webp",
+        "dark": "/stills/visual-diff/start/3-dark.webp"
+      },
+      "bytes": {
+        "light": 64504,
+        "dark": 66522
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "box": {
+            "x": 24,
+            "y": 300,
+            "width": 1232,
+            "height": 22.8
+          }
+        },
+        {
+          "n": 2,
+          "box": {
+            "x": 24,
+            "y": 138,
+            "width": 1232,
+            "height": 138
+          }
+        }
+      ]
+    },
+    {
+      "id": "start/4",
+      "locale": "en",
+      "path": "/report/main-2026-08-17__main-2026-08-13?story=atoms__desktop__light__atoms-prose--default&mode=slider",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "files": {
+        "light": "/stills/visual-diff/start/4-light.webp",
+        "dark": "/stills/visual-diff/start/4-dark.webp"
+      },
+      "bytes": {
+        "light": 43412,
+        "dark": 44994
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "box": {
+            "x": 89,
+            "y": 767,
+            "width": 1102,
+            "height": 24
+          }
+        },
+        {
+          "n": 2,
+          "box": {
+            "x": 719.33,
+            "y": 97,
+            "width": 471.67,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "start/5",
+      "locale": "en",
+      "path": "/report/main-2026-08-17__main-2026-08-13?bucket=changed",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "files": {
+        "light": "/stills/visual-diff/start/5-light.webp",
+        "dark": "/stills/visual-diff/start/5-dark.webp"
+      },
+      "bytes": {
+        "light": 64732,
+        "dark": 66710
+      },
+      "callouts": [
+        {
+          "n": 1,
+          "box": {
+            "x": 400,
+            "y": 361.8,
+            "width": 115.23,
+            "height": 24
+          }
+        },
+        {
+          "n": 2,
+          "box": {
+            "x": 793.06,
+            "y": 357.8,
+            "width": 134.36,
+            "height": 32
+          }
+        },
+        {
+          "n": 3,
+          "box": {
+            "x": 657.64,
+            "y": 364.8,
+            "width": 18,
+            "height": 18
+          }
+        }
+      ]
+    }
+  ]
+}

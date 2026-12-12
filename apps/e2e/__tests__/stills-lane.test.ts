@@ -199,6 +199,7 @@ describe('the settled condition', () => {
     // Arrange
     const state = {
       reached: true,
+      inFlight: [],
       skeletons: 0,
       busy: 0,
       fontsReady: true,
@@ -216,6 +217,7 @@ describe('the settled condition', () => {
     // Arrange
     const state = {
       reached: false,
+      inFlight: ['/api/stories'],
       skeletons: 2,
       busy: 1,
       fontsReady: false,
@@ -228,6 +230,7 @@ describe('the settled condition', () => {
     // Assert
     expect(problems).toEqual([
       'the address was not reached',
+      '1 request(s) still in flight: /api/stories',
       '2 skeleton(s) still drawn',
       '1 element(s) still aria-busy="true"',
       'the fonts are not loaded',
@@ -239,6 +242,7 @@ describe('the settled condition', () => {
     // Arrange: a dialog that focused its close button on open.
     const state = {
       reached: true,
+      inFlight: [],
       skeletons: 0,
       busy: 0,
       fontsReady: true,
@@ -256,6 +260,7 @@ describe('the settled condition', () => {
     // Arrange
     const state = {
       reached: true,
+      inFlight: [],
       skeletons: 0,
       busy: 1,
       fontsReady: true,
