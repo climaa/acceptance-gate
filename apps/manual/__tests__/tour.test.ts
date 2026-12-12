@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { duplicates, outOfOrder, resolveStep, unreadParams } from '@gate/manual-kit';
+import {
+  duplicates,
+  outOfOrder,
+  resolveStep,
+  unreadParams,
+  validateProduct,
+} from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
 import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
 import { MANUAL_PAGES, TOUR_SLUG } from '@/lib/allowlist';
@@ -165,18 +171,6 @@ describe('the tour resolves against the suite', () => {
     // Assert
     expect(mismatched).toEqual([]);
   });
-
-  it('gives every step an alt and a narration, and no callout yet', () => {
-    // Arrange: TOUR, as content/tour.ts writes it.
-
-    // Act
-    const unfinished = TOUR.filter(
-      (step) => !step.alt.trim() || !step.narration.trim() || step.callouts.length > 0,
-    );
-
-    // Assert
-    expect(unfinished.map((step) => step.title)).toEqual([]);
-  });
 });
 
 describe('every link lands somewhere committed', () => {
@@ -285,11 +279,24 @@ describe('the page shows what the data says', () => {
 /**
  * The product names what already exists rather than restating it: a second
  * copy of the pages or the tour here would be a second thing to keep in step.
- * `validateProduct` is deliberately not run on it yet — every step's
- * `callouts` is empty until they are authored, and the validator would refuse
- * that, rightly.
+ * The validator runs on it whole: a callout, alt or narration left blank, or an
+ * anchor that no longer names a real scenario, fails here before a still is
+ * ever taken.
  */
 describe('the console as a product', () => {
+  it('passes the kit validator, every step with its callouts, alt and narration', () => {
+    // Arrange: every published feature, parsed and keyed by its file name.
+    const sources = Object.fromEntries(
+      MANUAL_PAGES.map((page) => [featureName(page.featurePath), parseManualPage(page)]),
+    );
+
+    // Act
+    const refusals = validateProduct(PRODUCT, sources);
+
+    // Assert
+    expect(refusals.map((refusal) => refusal.message)).toEqual([]);
+  });
+
   it('is the visual-diff console, at the address the tour links into', () => {
     // Arrange: PRODUCT, as lib/product.ts writes it.
 

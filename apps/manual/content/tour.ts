@@ -89,7 +89,16 @@ export const TOUR: readonly TourStep[] = [
       scenario: 'The console lists the screenshot sets',
     },
     path: '/',
-    callouts: [],
+    callouts: [
+      {
+        label: 'Every screenshot set, one row each',
+        target: { role: 'table', name: 'Screenshot sets' },
+      },
+      {
+        label: 'Sample data: nothing here can change',
+        target: { role: 'status', name: 'sample data' },
+      },
+    ],
     action: 'See the sets',
     alt: "The console's list of screenshot sets, a row per set with its commit, branch and story count.",
     narration:
@@ -104,7 +113,14 @@ export const TOUR: readonly TourStep[] = [
       scenario: 'Comparing two sets pre-fills the job form',
     },
     path: '/?mode=compare',
-    callouts: [],
+    callouts: [
+      { label: 'The before set', target: { role: 'combobox', name: 'A', exact: true } },
+      { label: 'The after set', target: { role: 'combobox', name: 'B', exact: true } },
+      {
+        label: 'Why there is no button to run it',
+        target: { role: 'note', name: 'sample mode' },
+      },
+    ],
     action: 'Set up a comparison',
     alt: "The console's job form, filled with a before and an after set.",
     narration:
@@ -119,7 +135,13 @@ export const TOUR: readonly TourStep[] = [
       scenario: 'The report summarizes the comparison by bucket',
     },
     path: REPORT,
-    callouts: [],
+    callouts: [
+      { label: 'One count per bucket', target: { role: 'group', name: 'Buckets' } },
+      {
+        label: 'The two sets this report compares',
+        target: { role: 'region', name: 'report' },
+      },
+    ],
     action: 'Open a finished report',
     alt: "A finished report's counts, one per bucket, with both sets named above them.",
     narration:
@@ -134,7 +156,20 @@ export const TOUR: readonly TourStep[] = [
       scenario: 'A shared link restores the modal state',
     },
     path: `${REPORT}?story=${CHANGED_VARIANT}&mode=slider`,
-    callouts: [],
+    callouts: [
+      {
+        label: 'Drag to move the boundary between before and after',
+        target: { role: 'slider', name: 'slider position' },
+      },
+      {
+        label: 'The other ways to look: side by side, blink, the diff',
+        target: { role: 'toolbar', name: 'comparison modes' },
+      },
+      {
+        label: 'A link that reopens exactly this view',
+        target: { role: 'button', name: 'copy link', exact: true },
+      },
+    ],
     action: 'Open the comparison',
     alt: 'The comparison open over the report: before, after and the diff, with a slider between them.',
     narration:
@@ -149,7 +184,20 @@ export const TOUR: readonly TourStep[] = [
       scenario: 'Marking a variant reviewed advances the progress',
     },
     path: `${REPORT}?bucket=changed`,
-    callouts: [],
+    callouts: [
+      {
+        label: 'How many changes you have reviewed',
+        target: { testId: 'review-progress' },
+      },
+      {
+        label: 'Jump to the next one nobody has looked at',
+        target: { role: 'button', name: 'next unreviewed' },
+      },
+      {
+        label: 'Hide the ones you are done with',
+        target: { role: 'checkbox', name: 'hide reviewed' },
+      },
+    ],
     action: 'Review the six changes',
     alt: "The report's changed bucket, with the count of variants marked reviewed.",
     narration:
