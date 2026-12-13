@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
+import axe from 'axe-core';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { StillsManifest } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
 import { playLine } from '@/components/StartScreen';
@@ -180,4 +182,36 @@ describe('/start, rendered', () => {
     );
     expect(Math.round(total)).toBe(seconds);
   });
+});
+
+describe('/start, read', () => {
+  let container: HTMLDivElement | undefined;
+
+  afterEach(() => {
+    container?.remove();
+    container = undefined;
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it.each(['light', 'dark'])(
+    'has no axe violations as served, before any press, %s theme',
+    async (theme) => {
+      // Arrange: the page's markup as the server sends it, in the theme asked.
+      document.documentElement.setAttribute('data-theme', theme);
+      container = document.createElement('div');
+      container.innerHTML = render();
+      document.body.append(container);
+
+      // Act
+      const results = await axe.run(container, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      });
+
+      // Assert
+      const summary = results.violations
+        .map((v) => `${v.id} (${v.nodes.length})`)
+        .join(', ');
+      expect(results.violations, `accessibility violations: ${summary}`).toEqual([]);
+    },
+  );
 });
