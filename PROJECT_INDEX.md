@@ -28,8 +28,8 @@ apps/
                        web analytics on the production deployment only; Bugsink error
                        reporting live in both realms on the production deployment,
                        inert anywhere the DSN is unset
-  storybook/           Storybook 10 + nextjs-vite — 70 story files, 21 docs pages
-  e2e/                 playwright-bdd — 97 acceptance scenarios across the blog,
+  storybook/           Storybook 10 + nextjs-vite — 80 story files, 21 docs pages
+  e2e/                 playwright-bdd — 105 acceptance scenarios across the blog,
                        two seeded visual-diff worlds (:3200/:3201) and census
                        (:3202), plus a two-scenario
                        local lane that runs against your own tree
@@ -65,12 +65,21 @@ apps/
                        web analytics on the production deployment only; Bugsink error
                        reporting live in both realms on the production deployment,
                        inert anywhere the DSN is unset
-  manual/              Next.js 16 — the console's end-user manual: three pages
+  manual/              Next.js 16 — the console's end-user manual, tours first: `/`
+                       is the cover, one tour card above the reference pages;
+                       `/start` reads the five-step tour, each step a still with
+                       numbered callouts over the scenario that checks it at merge,
+                       and plays it on a press (`lib/playback.ts`, `?step=n` in the
+                       address, captions on, no sound); three reference pages
                        (console, report, sample) parsed at build time from the
                        acceptance suite's own `.feature` files, so a scenario added
                        or deleted flows straight to the published page rather than
-                       drifting from it; page views tracked on the same terms as
-                       the blog and the console
+                       drifting from it; `pnpm manual:stills` runs the `docs` lane
+                       (`apps/e2e/playwright.docs.config.ts`, never in CI) to take
+                       the stills a person reviews and commits, and
+                       `pnpm manual:narrate` asks a local VoiceStudio for clips kept
+                       outside the repository; page views tracked on the same terms
+                       as the blog and the console
   census/              the repository's census: the measurement
                        schema, its validator and the gap rules (`lib/`), and
                        a page per dimension at `/dimension/<dimension>`, the
@@ -107,11 +116,15 @@ apps/
                        robots.txt and an OG card, page views tracked on the same
                        terms as the blog and the console
 packages/
+  manual-kit/          what a manual decides for any product: the Gherkin parse,
+                       the tour's shapes, its six refusals (`validateProduct`), the
+                       pinned-inventory guards and the stills manifest's checks —
+                       pure, reading no file; `apps/manual` hands it its sources
   logger/              the shared error/warn/info logger: silent in production, and
                        `error()` always forwards to a reporter — with the Bugsink
                        adapter behind `@gate/logger/bugsink`, inert until a DSN exists
-  ui/                  design system: tokens.css + 48 components in 4 tiers
-                       (18 atoms · 20 molecules · 8 organisms · 2 templates); every
+  ui/                  design system: tokens.css + 62 components in 4 tiers
+                       (23 atoms · 27 molecules · 10 organisms · 2 templates); every
                        one storied but Stack, the layout primitive with nothing
                        of its own to capture
   visual-diff/         the self-built visual-regression CLI + 484 committed baselines;
@@ -186,9 +199,9 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 ## 🧪 Tests
 
 - Orchestrator hermetic suite: 95 files / 1393 tests (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
-- Workspace suites, all in the `test` gate job: `packages/ui` 63 files / 1074 tests (70% coverage floor), `apps/blog` 37 / 768 (765 passed, 3 skipped — one per draft post), `packages/visual-diff` 12 / 539, `apps/storybook` 18 / 494, `apps/visual-diff-ui` 107 / 1644, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/e2e` 6 / 106 (the analytics guard, the suite-integrity checks and the visual-diff seed's logic), `apps/census` 92 / 1407
-- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 97/93/98/98, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
-- `apps/e2e`: 97 acceptance scenarios (182 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, and census — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing
+- Workspace suites, all in the `test` gate job: `packages/ui` 74 files / 1229 tests (70% coverage floor), `apps/blog` 37 / 768 (765 passed, 3 skipped — one per draft post), `packages/visual-diff` 12 / 539, `apps/storybook` 18 / 497, `apps/visual-diff-ui` 107 / 1644, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 25 / 256, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, `apps/e2e` 6 / 106 (the analytics guard, the suite-integrity checks and the visual-diff seed's logic), `apps/census` 92 / 1407
+- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 97/93/98/98, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/manual-kit` 98/95/98/98, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
+- `apps/e2e`: 105 acceptance scenarios (197 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, census, the manual's tour and Storybook's theme address — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing. A third, the `docs` lane (`playwright.docs.config.ts`), holds no scenario: it takes the manual's stills for `pnpm manual:stills`, refuses `CI` too, and is in no gate list
 - `packages/visual-diff`: 484 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
 ## 🔗 Key Dependencies

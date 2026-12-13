@@ -6,9 +6,10 @@ import { Mermaid } from '../Mermaid';
 
 # The manual, and why its pages cannot go stale
 
-`apps/manual` publishes the visual-diff console's end-user manual. Three pages — console,
-report, sample mode — and the body of each is the acceptance scenarios that already decide
-whether a change may merge, rendered.
+`apps/manual` publishes the visual-diff console's end-user manual. Tours first, reference
+under them: the cover at `/` offers one tour, `/start`, five tour steps that can be read as a
+page or played; under it sit three reference pages — console, report, sample mode — whose
+body is the acceptance scenarios that already decide whether a change may merge, rendered.
 
 Two words that sound interchangeable are not, and `CONTEXT.md` rules on it: **manual** is
 the end-user thing, `apps/manual`. **Docs** — these pages, in Storybook — are for
@@ -28,17 +29,44 @@ _"Then the deletion is refused naming what holds it"_ needed no rewriting to be 
 And because the page is parsed from the `.feature` file during `next build`, a requirement
 and its documentation change in the same commit or not at all.
 
-## Two lanes
+The tours stretch the same idea one step further: every tour step stands on one acceptance
+scenario, which is printed under it as _Checked at merge by_. A tour step cannot promise
+anything the gate does not check.
+
+## The kit: `packages/manual-kit`
+
+Everything a manual decides without knowing which product it documents lives in
+`@gate/manual-kit`, a source-direct package with one dependency, `@cucumber/gherkin`. It reads
+no file: the app reads its sources and hands the text in, so every function is pure and the
+app's tests can call it with what they already hold.
+
+| Module         | What it decides                                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gherkin.ts`   | `parseFeatureSource`: one `.feature` file to a `ManualFeature`, or a throw naming the line it cannot publish                                                                                 |
+| `product.ts`   | `Product`, `Page`, `Tour`, `TourStep`, `Anchor`, `Callout`: the shapes, generic in their slugs. A callout's number and a still's id are derived (`calloutNumber`, `stillId`), never authored |
+| `tour.ts`      | `resolveStep`: joins a tour step to the scenario it names, or throws when the anchor dangles                                                                                                 |
+| `validate.ts`  | `validateProduct`: the six numbered refusals a tour can earn, each said by tour, step and field                                                                                              |
+| `inventory.ts` | The pinned-inventory guards: `scenarioCountDrift`, `keyDrift`, `duplicates`, `blankProse`, `unpublishable` and the rest, each returning what is wrong rather than a boolean                  |
+| `stills.ts`    | `StillsManifest`, and `validateStills`, `stillFileDrift`, `darkBoxDrift`: what a set of stills must be before anything shows it                                                              |
+
+`apps/manual` is the one product today, `PRODUCT` in `lib/product.ts`, which names the pages
+and the tour from where they already live and renders nothing of its own.
+
+## Three lanes
 
 <Mermaid
   chart={`
 flowchart LR
     F["apps/e2e/features/acceptance/*.feature<br/>(product requirements)"] -->|"read at build"| S["lib/sources.ts"]
-    S --> P["lib/features.ts<br/>parse to ManualFeature"]
-    A["lib/allowlist.ts<br/>which features, what order"] --> P
-    P -->|"generated lane"| PG["app/[slug]/page.tsx"]
+    S --> K["@gate/manual-kit<br/>parseFeatureSource"]
+    A["lib/allowlist.ts<br/>which features, what order"] --> K
+    K -->|"generated lane"| PG["app/[slug]/page.tsx"]
     I["content/intros.ts<br/>authored prose"] -->|"authored lane"| PG
+    T["content/tour.ts<br/>title, lede, callouts, anchor"] -->|"on-boarding lane"| ST["app/start/page.tsx"]
+    K -->|"resolveStep"| ST
+    M["content/stills/visual-diff.json<br/>public/stills/"] --> ST
     UI["@gate/ui"] --> PG
+    UI --> ST
 `}
 />
 
@@ -46,8 +74,86 @@ The **generated** lane is the scenarios and cannot drift. The **authored** lane 
 intros, task framing — is where prose is free to be improved without touching a file that is
 a product requirement.
 
+The **on-boarding** lane, `content/tour.ts`, is where the two meet in every step. A step's
+title, lede, callouts, alt text and narration are authored, in the reader's words; its
+`anchor` names one scenario by its feature and its exact `Scenario:` name, and `resolveStep`
+renders that scenario's real steps under the authored sentence. A scenario renamed or deleted
+fails the build rather than leaving a tour step pointing at nothing. Each step's `path` is a
+position in the deployed console (`mode`, `bucket`, `story`), never an ask: `cn`, the
+compare nonce, is refused by the validator, because a link carrying it is a press that
+already happened in somebody else's tab.
+
 That split is the whole design. Pure rendering cannot carry task framing; pure authoring
 deletes the guarantee.
+
+## The `docs` lane and `pnpm manual:stills`
+
+A tour step shows a **still**: the console's screen, photographed at 1280 × 820 in light and
+dark, with numbered callouts set on the elements they name. Nobody draws them, and nothing in
+the gate takes them.
+
+`pnpm manual:stills` (`apps/manual/scripts/stills.mjs`) builds the console, then runs the
+**`docs` lane**, `apps/e2e/playwright.docs.config.ts`. It is the third Playwright lane beside
+the acceptance suite and the local one, and the only one that writes into this repository:
+
+- Its world is the parent's `sample` world, an empty data directory seeded by the acceptance
+  suite's own script into a fresh temporary directory and served on its own port (3291), so
+  it never reads or disturbs the acceptance worlds and never photographs somebody else's
+  server.
+- It opens each tour step's `path`, waits until the page has settled — no fetch left
+  unanswered, nothing busy — measures each callout's element box, and writes
+  `public/stills/<product>/<tour>/<n>-<theme>.webp` (lossless WebP) and
+  `content/stills/<product>.json`, the manifest with the commit, the world, the tool
+  versions and every box.
+- It refuses to write either when the kit's validator fails, and names the still. It refuses
+  to run under `CI` at all: stills are for a person to review by eye and commit in their own
+  pull request.
+
+`__tests__/sync.test.ts` then holds the committed set to the tour: `validateStills` under
+`STILLS_BUDGET_BYTES` (200 KB a file), `stillFileDrift` against `public/stills/` with no
+still missing and none orphaned, and each file's size on disk equal to the manifest's.
+`--out <dir>` takes a set to look at and throw away.
+
+The tour's narration has a sibling, `pnpm manual:narrate`, attended and never Sandcastle: it
+asks the owner's local VoiceStudio for one clip per tour step and writes them under
+`~/Movies/`, never into the repository. Nothing on the site reads them; playback has no voice
+yet.
+
+## The cover
+
+`/` is the cover for one product (`lib/cover.ts`, `components/IndexScreen.tsx`): its title and
+promise, the tour as one `TourCard` — the console as poster, the tour's task, its step count
+and length — then the reference pages, each with its one line and its scenario count. That
+count is the page's pin, `expectedScenarios`, so a scenario added or removed turns the sync
+suite red before the cover can say a stale number. The card's Play and Read it both lead to
+`/start`.
+
+## Reading and playing the tour
+
+`/start` is the tour read: per step, its title and lede, the still with its numbered
+callouts, the same numbers as a list under it, the _Checked at merge by_ block with the
+scenario's steps, and the link into the live console. Below 768 px each still is cut round its
+callouts rather than shrunk. The line beside Play says how long the tour is, computed by
+`lib/duration.ts` from the words as written: each callout held for its label and its share of
+the lede at 185 words a minute, never less than 2.4 s.
+
+**Play is a press, never a mount.** The server's page is the tour read and nothing plays on
+load. A press of Play — on `/start`, or on the cover, which carries the ask as in-app state
+(`lib/play-request.ts`) rather than in the address — swaps in the `Player` organism with the
+`Transcript` under it:
+
+- `lib/playback.ts` is the clock and the state, pure: one callout at a time, each held for its
+  pacing divided by the speed (1×, 1.5×, 2×). Time moves only while playing, with focus not
+  held in the player and motion allowed; under reduced motion nothing advances on its own and
+  the reader steps.
+- The address carries the step. `?step=n` opens the player paused at step `n` (anything out of
+  the tour is step 1); each advance rewrites it with `history.replaceState`, every other
+  parameter kept as written; Exit playback removes it and returns focus to Play.
+- Captions are on and sound is off: the Sound control is present, named and off, because v1
+  plays no voice.
+
+`apps/e2e/features/acceptance/manual.feature` checks at merge that every step of the tour
+names the scenario behind it and links into the console.
 
 ## What the check guarantees, and what it cannot
 
@@ -63,15 +169,17 @@ test can add to.
 What _is_ possible is the inventory moving unnoticed: a scenario added or deleted, flowing
 onto a published page with nobody deciding whether the prose around it still reads true. So
 `__tests__/sync.test.ts` is a **pinned inventory**, modelled on `apps/e2e`'s own
-`suite-integrity.mjs`:
+`suite-integrity.mjs` and checked by the kit's guards:
 
-| Assertion                                               | Catches                                    |
-| ------------------------------------------------------- | ------------------------------------------ |
-| `scenarios.length === expectedScenarios`, exact         | A scenario added or removed                |
-| Every allowlisted feature parses                        | A feature renamed or moved                 |
-| `featurePath` names the file `sources.ts` opens         | The two encodings of a path drifting apart |
-| Parser throws on Rule / Outline / DocString / DataTable | A construct silently dropped from a page   |
-| Every slug has intro prose, and no prose has no slug    | The authored lane drifting from routing    |
+| Assertion                                                      | Catches                                    |
+| -------------------------------------------------------------- | ------------------------------------------ |
+| `scenarioCountDrift` against `expectedScenarios`, exact        | A scenario added or removed                |
+| Every allowlisted feature parses, and `unpublishable` is empty | A feature renamed, moved or unpublishable  |
+| `featurePath` names the file `sources.ts` opens                | The two encodings of a path drifting apart |
+| Parser throws on Rule / Outline / DocString                    | A construct silently dropped from a page   |
+| Every slug has intro prose, and no prose has no slug           | The authored lane drifting from routing    |
+| `validateProduct` is empty for `PRODUCT` (`tour.test.ts`)      | A tour step that dangles or links badly    |
+| `validateStills` and `stillFileDrift` are empty                | A still missing, orphaned or over budget   |
 
 When the count fails, **the fix is not to update the number.** It is to read the page the
 change lands on, decide whether the prose around it still tells the truth, and then update
@@ -83,21 +191,24 @@ their wording is a product-requirement edit, and those are stop-and-ask.
 "The data is right" and "the reader sees it" are different claims, and the pinned inventory
 only makes the first. `__tests__/pages.test.ts` makes the second: it renders each page and
 asserts every scenario name and step text is present, in the authored order, with the
-Background drawn once rather than once per scenario.
+Background drawn once rather than once per scenario. `start.test` and `start-playback.test`
+do the same for the tour: every step with its still and callouts, nothing playing on load,
+the address following the step, and axe clean in both themes.
 
-Without it `StepList` could render an empty list and every other test in the workspace would
-still pass. It is a smoke test over visible text, not a comparison of HTML against source —
-that surface is ruled out above, and for good reason.
+It is a smoke test over visible text, not a comparison of HTML against source — that surface
+is ruled out above, and for good reason.
 
 ### What nothing checks: the authored lane
 
-`content/intros.ts` can say anything. An intro promising "four sample-mode behaviours"
-survives a scenario being deleted: the count pin fires, but only if whoever reads the failure
-connects it to a sentence two files away. Nothing verifies that the prose introducing a page
-still describes the page.
+`content/intros.ts` can say anything, and so can a tour step's lede. An intro promising "four
+sample-mode behaviours" survives a scenario being deleted: the count pin fires, but only if
+whoever reads the failure connects it to a sentence two files away. Nothing verifies that the
+prose introducing a page still describes the page, or that a still shows what its lede says —
+that is the person reviewing the stills.
 
 That is inherent to the hybrid model rather than an oversight — prose freedom is the whole
-reason the authored lane exists — but it means the intros are yours to keep honest.
+reason the authored lane exists — but it means the intros and the tour's words are yours to
+keep honest.
 
 ## Three things the build forces
 
@@ -121,37 +232,54 @@ app's hash, and the pinned check would pass **from cache on the pull request tha
 **A miss answers 404 through `proxy.ts`.** `/[slug]` streams, so its shell is on the wire
 before `notFound()` runs and the status line is already sent — an unknown address answered
 `200` with a not-found body until the proxy closed it. Same defect, same remedy as
-`apps/blog`. One difference worth knowing: this matcher is a single segment, so root-level
-files look exactly like slugs, and a dot is what separates them.
+`apps/blog`. The proxy lets through exactly `PUBLISHED_ROUTES` in `lib/allowlist.ts`: `/`,
+each page and `/start`. A route the app adds is listed there in the same PR, or it is answered
+with a 404 however well it renders.
 
 ## Adding a page
 
 1. Add the feature to `lib/allowlist.ts` — slug, path, title, and the pinned scenario count.
 2. Add its literal read to `lib/sources.ts`. A literal, for the reason above.
-3. Write intro prose in `content/intros.ts`, keyed by the same slug.
-4. Run `pnpm --filter @gate/manual test`. The sync suite fails until all three agree.
+3. Write intro prose in `content/intros.ts`, keyed by the same slug, and its one line in
+   `REFERENCE` for the cover.
+4. Run `pnpm --filter @gate/manual test`. The sync suite fails until all of them agree.
 
 There is no step for the page component: `app/[slug]/page.tsx` covers every slug the
 allowlist names.
 
+## Changing the tour
+
+1. Edit the step in `content/tour.ts`: its words, its callouts, its anchor or its `path`.
+2. If a still changed — a new `path`, a callout added, the console moved — run
+   `pnpm manual:stills`, review every still by eye in both themes, and commit them in their
+   own pull request.
+3. Run `pnpm --filter @gate/manual test`. `validateProduct` and the stills guards fail until
+   the tour, its manifest and the files on disk agree.
+
 ## Deliberately absent
 
-**No Fumadocs.** Three known slugs are ten lines of `generateStaticParams`. The nav tree and
-static search that would justify a loader are a later stage, and `fumadocs-ui` never — it
-would bring Tailwind and a second component library.
+**No Fumadocs.** A handful of known routes are ten lines of `generateStaticParams`. The nav
+tree and static search that would justify a loader are a later stage, and `fumadocs-ui`
+never — it would bring Tailwind and a second component library.
 
-**No component defined in the app but one.** `StepList` is a route-local placeholder for a
-`packages/ui` molecule that gets drawn on the design board first. This matters more than it
-sounds: the capture pipeline photographs Storybook only, so anything bespoke living in
-`apps/manual` is photographed by nothing and no baseline would ever catch it moving.
+**No component defined in the app.** `StepList`, `TourCard`, `TourStep`, `StillFigure`,
+`Player`, `Transcript` and the rest are `packages/ui` components, each drawn on the design
+board first. This matters more than it sounds: the capture pipeline photographs Storybook
+only, so anything bespoke living in `apps/manual` is photographed by nothing and no baseline
+would ever catch it moving. The app's `components/` compose them from props and nothing
+more.
 
-**Rules, not examples — and this one is structural.** There is not a single concrete value in
-the 26 published scenarios: _"I see each screenshot set with its branch, story count and
-size"_ names three fields and shows none. The Gherkin device that would fix that is an
-`Examples` table or a `DataTable`, and `lib/features.ts` **throws** on both. That refusal
-protects something real — a page silently publishing half a requirement — but it does settle
-the question by force. This is a manual of rules. If a worked example is ever wanted, it
+**Rules, then tables — never Outlines.** Most published scenarios name fields and show none:
+_"I see each screenshot set with its branch, story count and size"_. A step's `DataTable` is
+now rendered under its line as a `Table`, its first row the header, so a requirement that
+carries worked values publishes them whole. A `Scenario Outline`, a `Rule` and a `DocString`
+still make the parser **throw**: each would publish half a requirement, and a page silently
+doing that is worse than a build that stops. If a worked example is wanted beyond a table, it
 belongs in the authored lane, where prose is free, and not in a `.feature`.
+
+**No voice in playback yet.** The Sound control is drawn and off. The narration is text first
+— the caption and the transcript — and clips, where `manual:narrate` makes them, stay on the
+owner's machine.
 
 **No `next/font`, and a raw `<script>` for the theme.** The design system self-hosts woff2
 and must not depend on `next`; the theme must resolve before first paint, which `next/script`
