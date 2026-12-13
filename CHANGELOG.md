@@ -7,6 +7,69 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.16.0 — the manual gains tours: each step a still with numbered callouts, read or played
+
+_Released 2026-12-13._
+
+Thirty-three PRs since [v1.15.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.15.0) (#1139 → #1200), telling one story: **the manual no longer opens on a list of scenarios. It opens on a tour.** `/` is a cover offering one five-step tour of the console. `/start` reads each tour step as a still of the console with numbered callouts, standing on the acceptance scenario that checks what it shows at merge, and plays it on a press, one callout at a time, with the step in the address. Under it, what a manual decides for any product moved into its own package, `@gate/manual-kit`, and eleven components joined `packages/ui` to draw it, each drawn on its board before its code.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                        | PRs                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| The cover and the tour read: `/` offers one tour card above the reference pages, and `/start` reads the console tour's five steps, each a still with numbered callouts and the scenario that checks it                                       | #1180, #1188, #1190, #1191                                                  |
+| Playback: `/start` plays the tour on a press, one callout at a time, captions on and no sound, pausable and scrubbable, with `?step=n` in the address and reduced motion respected                                                           | #1193, #1195                                                                |
+| `@gate/manual-kit`: the Gherkin parse, the tour's shapes and their six refusals, a DataTable rendered as a table in its step, and the stills manifest's checks, pure functions that read no file                                             | #1171, #1173, #1177, #1178, #1182                                           |
+| A person's commands, outside the gate: `pnpm manual:stills` takes each tour step's still through the `docs` lane, and `pnpm manual:narrate` asks a local VoiceStudio for one clip per step, kept outside the repository                      | #1183, #1190, #1192                                                         |
+| `packages/ui` draws the tour: `CalloutMarker` and `Scrubber` atoms; `StillFigure`, `CalloutList`, `TourCard`, `Caption`, `Transcript` and `RoleChoiceCard` molecules, and `StepList` marking a step range; `TourStep` and `Player` organisms | #1172, #1174, #1176, #1179, #1181, #1184, #1185, #1186, #1187, #1189, #1193 |
+| `census:measure --root` on a checkout with no `census.config.json` discovers the config from its tracked files and lays each stated field over it whole                                                                                      | #1139                                                                       |
+
+Every one of those components was drawn first: the tours' boards, `x-manual-pages` among them, merged before any of their code (#1142). `CONTEXT.md` gained the words the tours use, product, tour, tour step, still, callout, playback, narration and export, before the code named anything with them (#1169).
+
+### The tour, checked
+
+The acceptance suite gains eight scenarios: the tour read in both themes, played end to end, driven by the keyboard and kept still under reduced motion (#1196). `/start` passes axe as served, read and played, light and dark (#1195, #1200). The manual's proxy lists full routes, and five addresses are pinned to answer 200 (#1170).
+
+### Fixes and upkeep
+
+`/start`'s screen story shows each step its own still, and the `Player`'s baselines are accepted (#1197). The manual's docs, `TheManual`, the README and `PROJECT_INDEX.md` describe the tours as shipped (#1199). The routing table in `AGENTS.md` becomes a list, so Prettier stops padding it (#1198).
+
+### Thirteen manifests
+
+`packages/manual-kit` is the thirteenth. All thirteen move from 1.15.0 to 1.16.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+36 baselines joined and none left, so 448 becomes 484: the new atoms, molecules and organisms in both themes, and `TourStep` and `Player` on the phone as well. 16 were re-accepted: the manual's cover and `/start`, and the console's shot view. The budget rises from 36,000,000 to 38,000,000 bytes (#1194), and the corpus is 36,416,767.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. Most moved inside the cycle and were brought current by #1199; these were still wrong, or moved since:
+
+| Claim                                     | Corrected to                                      |
+| ----------------------------------------- | ------------------------------------------------- |
+| `apps/visual-diff-ui` 107 / 1644          | **107 / 1646**                                    |
+| `apps/manual` 25 / 256                    | **25 / 258**                                      |
+| `apps/e2e` 6 / 106                        | **7 / 140** (the `docs` lane's stills are tested) |
+| `apps/census` 92 / 1407                   | **93 / 1436**                                     |
+| The README's twenty-seven exported boards | **twenty-eight** (`x-manual-pages`)               |
+
+Against v1.15.0's index, the whole move: `packages/ui` 63 / 1074 → 74 / 1229 and 48 components → 62 (23 atoms, 27 molecules, 10 organisms, 2 templates); `apps/storybook` 18 / 494 → 18 / 497 and 70 story files → 80; `apps/manual` 17 / 153 → 25 / 258; 97 scenarios (182 tests) → 105 (197); 448 baselines → 484; and `packages/manual-kit` is new at 5 / 68, with a floor of 98/95/98/98.
+
+Unchanged and checked: the orchestrator 95 / 1393 in 35 modules, `apps/blog` 37 / 768 (765 passed), `packages/visual-diff` 12 / 539, `packages/logger` 3 / 32, `packages/links` 1 / 10, the console's `pixel` project 1 / 6 and 2 local scenarios.
+
+### Known gaps
+
+**v1.15.0 was tagged but never shipped or published.** `production` stayed on v1.14.0 and no GitHub Release was made, so this release ships both, and v1.15.0's entry is published beside it.
+
+**The tour cannot be exported yet.** `pnpm manual:export` (Issue #1168) waits on the agent that uploads to YouTube being named. Whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified.
+
+**Three tier boards export under 1×**: `01-atoms`, `02-molecules` and `03-organisms`, which the new tiles pushed further down. `boards:check` is green; paging them is its own item.
+
+**Carried over from v1.15.0**: census's search index still loads with every page; the sidebar's drawer still does not trap focus on a phone; a hidden coupling explained once still shows among the refactoring targets (Issue #1133); the level-1 audit has not been piloted on a public repository (Issue #1112); and the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.15.0...v1.16.0
+
 ## v1.15.0 — census hands every file's gap to an agent as a prompt, and measures Python beside JS and TS
 
 _Released 2026-12-11._
