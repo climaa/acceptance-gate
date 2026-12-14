@@ -13,8 +13,13 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ### Fixed
 
+- The manual's first tour marks the comparison's divider in its fourth step, where the reader drags it. Its circle had sat on a strip under the image: the slider it named lies below what the dialog's body shows in the still, so the still had outlined nothing (#1208).
 - The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale, and names the locale in its line: a story listed for the locale axis is no longer judged against whichever light locale was read last, nor printed twice for one cause (#1203).
 - A tour still's callout marker on a box that touches an edge of the still shows its whole circle: `StillFigure` passes each corner as `--ds-callout-x`/`--ds-callout-y` and the stylesheet clamps the marker half its width plus its ring inside the still. `TourStep` takes an optional `checkedBy` to word its "Checked at merge by" label for the page's language; it defaults to the English label, so every caller reads as before (#1206).
+
+### Changed
+
+- The docs lane takes a tour step whose callouts are taller together than what scrolls them, as a day's grid or a phone's screen is: it shows each callout's corner, where its marker sits, and cuts each box to what the still shows. It measures that from the callouts' own scrolling box, a dialog's or a screen's body, so a marker never lands on a header, a footer or a tab bar that stays put, and a callout outside that box takes no part in the scroll (#1208).
 
 ## v1.16.0 — the manual gains tours: each step a still with numbered callouts, read or played
 
