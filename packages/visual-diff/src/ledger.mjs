@@ -794,8 +794,19 @@ export function serializeLedgerReport(report, policy = LEDGER) {
 
 /* ---- Light against dark ---------------------------------------------------- */
 
-/** @typedef {{ tier: string, viewport: string, theme: string, id: string,
- *    ledger?: Ledger | null }} LedgerShot */
+/** @typedef {{ tier: string, viewport: string, theme: string, locale?: string,
+ *    id: string, ledger?: Ledger | null }} LedgerShot */
+
+/** Where in the drift a shot pairs: its variant key without the theme, so a story
+ *  listed for the locale axis pairs each locale's dark with that locale's light.
+ *  @param {LedgerShot} shot @returns {string} */
+const pairOf = ({ tier, viewport, locale, id }) =>
+  [tier, viewport, ...(locale === undefined ? [] : [locale]), id].join('__');
+
+/** How a drift line names a variant: its story and viewport, and its locale when it
+ *  has one. @param {LedgerShot} shot @returns {string} */
+const placeOf = ({ id, viewport, locale }) =>
+  locale === undefined ? `${id} ${viewport}` : `${id} ${viewport} ${locale}`;
 
 /** How far a ledger's trace reached; a ledger that does not say was traced whole.
  *  @param {Ledger} ledger @returns {number} */
@@ -850,14 +861,14 @@ export function themeDrift(shots) {
   const lights = new Map(
     shots
       .filter((shot) => shot.theme === 'light' && shot.ledger)
-      .map((shot) => [`${shot.tier}/${shot.viewport}/${shot.id}`, shot]),
+      .map((shot) => [pairOf(shot), shot]),
   );
 
   return shots.flatMap((dark) => {
-    const light = lights.get(`${dark.tier}/${dark.viewport}/${dark.id}`);
+    const light = lights.get(pairOf(dark));
     if (dark.theme !== 'dark' || !dark.ledger || !light?.ledger) return [];
 
     const difference = firstDifference(light.ledger, dark.ledger);
-    return difference ? [`${dark.id} ${dark.viewport}: ${difference}`] : [];
+    return difference ? [`${placeOf(dark)}: ${difference}`] : [];
   });
 }
