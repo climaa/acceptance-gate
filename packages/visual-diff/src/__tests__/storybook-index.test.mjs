@@ -10,6 +10,7 @@ import {
   MOBILE_ONLY_TAG,
   SKIP_TAG,
   THEMES,
+  UNMEASURED_TAG,
   VIEWPORTS,
   variantKey,
 } from '../policy.mjs';
@@ -484,6 +485,30 @@ describe('planCaptures', () => {
       ['mobile', MOBILE_ABSENT_TAG],
       ['mobile', MOBILE_ABSENT_TAG],
     ]);
+  });
+
+  it(`marks every variant of a ${UNMEASURED_TAG} story as drawing nothing the ledger measures`, () => {
+    // Arrange
+    const entries = readIndex(indexJson(storyEntry({ tags: [UNMEASURED_TAG] })));
+
+    // Act
+    const { variants } = planCaptures(entries);
+
+    // Assert
+    expect(variants.map((variant) => [variant.unmeasured, variant.absent])).toEqual(
+      variants.map(() => [UNMEASURED_TAG, null]),
+    );
+  });
+
+  it(`leaves an untagged story's variants measured`, () => {
+    // Arrange
+    const entries = readIndex(indexJson(storyEntry()));
+
+    // Act
+    const { variants } = planCaptures(entries);
+
+    // Assert
+    expect(variants.every((variant) => variant.unmeasured === null)).toBe(true);
   });
 
   it('expects an untagged story to draw something', () => {

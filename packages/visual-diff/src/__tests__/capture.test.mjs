@@ -6,6 +6,7 @@ import { PINNED_NOW_ISO, PINNED_TIMEZONE } from '../determinism.mjs';
 import {
   ABSENT_TAG,
   MOBILE_ABSENT_TAG,
+  UNMEASURED_TAG,
   COLOR_SCHEME_GLOBAL,
   DETERMINISM,
   LEDGER,
@@ -1199,6 +1200,94 @@ describe(`the ledger of a story that declares ${ABSENT_TAG}`, () => {
     expect(after.ledgerWarning).toBe(
       `${MOBILE_ABSENT_TAG} is stale: the walk measured 1 element(s) on a story that declares it draws nothing`,
     );
+  });
+});
+
+describe(`the ledger of a story that declares ${UNMEASURED_TAG}`, () => {
+  const unmeasured = (tagged) =>
+    Object.freeze({
+      key: 'atoms__mobile__light__atoms-avatar--small',
+      tier: 'atoms',
+      viewport: 'mobile',
+      theme: 'light',
+      id: 'atoms-avatar--small',
+      fullPage: false,
+      absent: null,
+      unmeasured: tagged ? UNMEASURED_TAG : null,
+    });
+  const ELEMENT = Object.freeze({
+    path: 'ds-avatar',
+    anchor: null,
+    rect: [0, 0, 32, 32],
+    px: LEDGER.properties.map(() => 0),
+    inline: LEDGER.properties.map(() => null),
+  });
+
+  /** A page whose walk measures what it is given, and whose CDP answers no node. */
+  const fakePage = (elements) => ({
+    evaluate: async () => ({ scale: { '--space-4': 16 }, elements }),
+    context: () => ({
+      newCDPSession: async () => ({
+        send: async (method) => {
+          if (method === 'DOM.getDocument') return { root: { nodeId: 1 } };
+          if (method === 'DOM.querySelectorAll') return { nodeIds: [] };
+          return {};
+        },
+        detach: async () => undefined,
+      }),
+    }),
+  });
+  const steps = { runAxe: async () => [], collectLedger };
+
+  it('records an empty ledger and no warning when the walk finds nothing', async () => {
+    // Act
+    const after = await afterShot(
+      fakePage([]),
+      unmeasured(true),
+      { ledger: true },
+      steps,
+    );
+
+    // Assert
+    expect({
+      elements: after.ledger?.elements,
+      warning: after.ledgerWarning,
+    }).toEqual({ elements: [], warning: null });
+  });
+
+  it('keeps the ledger but warns the tag is stale when the walk finds an element', async () => {
+    // Act
+    const after = await afterShot(
+      fakePage([ELEMENT]),
+      unmeasured(true),
+      { ledger: true },
+      steps,
+    );
+
+    // Assert
+    expect({
+      elements: after.ledger?.elements.length,
+      warning: after.ledgerWarning,
+    }).toEqual({
+      elements: 1,
+      warning: `${UNMEASURED_TAG} is stale: the walk measured 1 element(s) on a story that declares nothing it draws is spaced`,
+    });
+  });
+
+  it('still warns on an empty walk when the story is not tagged', async () => {
+    // Act
+    const after = await afterShot(
+      fakePage([]),
+      unmeasured(false),
+      { ledger: true },
+      steps,
+    );
+
+    // Assert
+    expect({ ledger: after.ledger, warning: after.ledgerWarning }).toEqual({
+      ledger: null,
+      warning: 'token ledger not recorded: the walk found no element to measure',
+    });
   });
 });
 

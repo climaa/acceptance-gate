@@ -7,6 +7,10 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+### Added
+
+- `visual-diff:unmeasured`, a story tag beside `visual-diff:absent` for a story that draws but holds nothing the token ledger's walk keeps (a decorative avatar of `aria-hidden` boxes): its empty walk records a ledger with no elements instead of warning at every capture, and a walk that does find an element warns that the tag is stale (#1202).
+
 ### Fixed
 
 - The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale, and names the locale in its line: a story listed for the locale axis is no longer judged against whichever light locale was read last, nor printed twice for one cause (#1203).
