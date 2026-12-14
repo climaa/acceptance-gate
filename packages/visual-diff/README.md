@@ -50,7 +50,12 @@ that only exists on a phone; a story carrying both is refused. `visual-diff:abse
 nothing about the shot: it declares a story that draws nothing on purpose, so its token
 ledger is recorded empty rather than warned about. `visual-diff:absent-mobile` declares the
 same of the mobile viewport alone, for a story that draws at desktop and nothing on a phone
-(a drawer closed below its breakpoint).
+(a drawer closed below its breakpoint). `visual-diff:unmeasured` also changes nothing about
+the shot, and differs from `visual-diff:absent` in what it declares: `absent`, the story
+draws nothing; `unmeasured`, the story draws, and nothing it draws is spaced (a decorative
+avatar of `aria-hidden` boxes with no padding, gap, role or `ds-*` class), so its empty
+ledger is recorded rather than warned about. A walk that finds an element under either tag
+keeps its ledger and warns that the tag is stale.
 
 The stories come from every Storybook build in `PATHS.storybookStatics`, each read from
 its own `index.json` and served on its own for its own stories, since Storybook refs never

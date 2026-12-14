@@ -85,6 +85,15 @@ export const ABSENT_TAG = 'visual-diff:absent';
  *  variants are read exactly as {@link ABSENT_TAG}'s, stale warning included. */
 export const MOBILE_ABSENT_TAG = 'visual-diff:absent-mobile';
 
+/** Applied to a story that draws, but nothing it draws is something the token ledger's
+ *  walk keeps — a decorative avatar of `aria-hidden` boxes with no padding, no gap, no
+ *  role and no `ds-*` class. Unlike {@link ABSENT_TAG} the story leaves ink, so its
+ *  baseline is not empty; like it, the tag changes nothing about the shot and tells the
+ *  ledger that an empty walk is the story's answer, recorded as a ledger with no
+ *  elements instead of a warning. A tagged story whose walk does find an element has
+ *  started spacing something, and the tag has gone stale: that one warns. */
+export const UNMEASURED_TAG = 'visual-diff:unmeasured';
+
 /** Per-story override of {@link TIER_VIEWPORTS}: capture at every viewport in
  *  {@link VIEWPORTS} whatever the tier says. For the component that does reflow with
  *  width — a molecule carrying a container query — without promoting its whole tier. */

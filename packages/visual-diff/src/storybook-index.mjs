@@ -20,6 +20,7 @@ import {
   MODES,
   SKIP_TAG,
   TIERS,
+  UNMEASURED_TAG,
   VIEWPORTS,
   tierOf,
   variantKey,
@@ -39,11 +40,12 @@ import {
  *  take the shot and name the file it writes. `locale` only on a {@link LOCALES_TAG}
  *  story; `root` is the build that serves it, when its entry named one; `absent` is
  *  the tag declaring that this cell draws nothing ({@link ABSENT_TAG}, or
- *  {@link MOBILE_ABSENT_TAG} on a mobile cell) or null, read by the ledger and never
- *  by the shot.
+ *  {@link MOBILE_ABSENT_TAG} on a mobile cell) or null, and `unmeasured` the tag
+ *  declaring that it draws nothing the ledger measures ({@link UNMEASURED_TAG}) or
+ *  null; both are read by the ledger and never by the shot.
  *  @typedef {{ id: string, tier: Tier, viewport: ViewportName, theme: Theme,
- *              locale?: string, fullPage: boolean, absent: string | null, key: string,
- *              root?: string }} PlannedVariant */
+ *              locale?: string, fullPage: boolean, absent: string | null,
+ *              unmeasured: string | null, key: string, root?: string }} PlannedVariant */
 
 /** The gate is broken: the corpus could not be enumerated at all. Its own class because
  *  the CLI answers it differently from a diff — a diff means the UI changed and the
@@ -209,6 +211,7 @@ function variantsOf(entry) {
     id: entry.id,
     fullPage,
     absent: absenceTag(entry.tags, mode.viewport),
+    unmeasured: entry.tags.includes(UNMEASURED_TAG) ? UNMEASURED_TAG : null,
     key: variantKey({ ...mode, id: entry.id }),
     ...root,
   }));
