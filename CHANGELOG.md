@@ -7,6 +7,10 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+### Fixed
+
+- The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale, and names the locale in its line: a story listed for the locale axis is no longer judged against whichever light locale was read last, nor printed twice for one cause (#1203).
+
 ## v1.16.0 — the manual gains tours: each step a still with numbered callouts, read or played
 
 _Released 2026-12-13._

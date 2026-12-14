@@ -1127,6 +1127,64 @@ describe('themeDrift', () => {
 
     expect(drift).toEqual([]);
   });
+
+  // A story listed for the locale axis has one light shot per locale under the same
+  // tier, viewport and id. Each dark locale is judged against its own light, never
+  // against whichever light locale was read last.
+  describe('a story captured in more than one locale', () => {
+    /** @param {string} theme @param {string} locale @param {object} ledger */
+    const localized = (theme, locale, ledger) => ({
+      key: `templates__desktop__${theme}__${locale}__templates-landing--default`,
+      tier: 'templates',
+      viewport: 'desktop',
+      theme,
+      locale,
+      id: 'templates-landing--default',
+      ledger,
+    });
+    const es = () => ledgerOf({ elements: [walked({ px: [8, 20, 8, 20, 8, 8] })] });
+
+    it("compares each locale's dark only with that locale's light", () => {
+      const drift = themeDrift([
+        localized('light', 'en', ledgerOf()),
+        localized('light', 'es', es()),
+        localized('dark', 'en', ledgerOf()),
+        localized('dark', 'es', es()),
+      ]);
+
+      expect(drift).toEqual([]);
+    });
+
+    it('prints a difference in one locale once, naming that locale', () => {
+      const darkEs = ledgerOf({ elements: [walked({ px: [8, 21, 8, 20, 8, 8] })] });
+
+      const drift = themeDrift([
+        localized('light', 'en', ledgerOf()),
+        localized('light', 'es', es()),
+        localized('dark', 'en', ledgerOf()),
+        localized('dark', 'es', darkEs),
+      ]);
+
+      expect(drift).toEqual([
+        'templates-landing--default desktop es: light and dark spacing differ at button "Keep it open" padding-right (20px light, 21px dark)',
+      ]);
+    });
+
+    it('leaves a story with no locale paired and named as before', () => {
+      const dark = ledgerOf({ elements: [walked({ px: [8, 17, 8, 16, 8, 8] })] });
+
+      const drift = themeDrift([
+        localized('light', 'en', ledgerOf()),
+        localized('dark', 'en', ledgerOf()),
+        shot('light', ledgerOf()),
+        shot('dark', dark),
+      ]);
+
+      expect(drift).toEqual([
+        'organisms-dialog--open desktop: light and dark spacing differ at button "Keep it open" padding-right (16px light, 17px dark)',
+      ]);
+    });
+  });
 });
 
 /* ---- Before against after --------------------------------------------------- */
