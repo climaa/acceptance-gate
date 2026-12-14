@@ -143,10 +143,46 @@ async function settle(
   }
 }
 
+/** The theme toggle `packages/ui`'s headers draw, one per page. */
+const THEME_TOGGLE = 'button.ds-theme-toggle';
+
+/** The key the console's pre-paint script reads its theme from
+ *  (`packages/ui`'s `THEME_STORAGE_KEY`; this workspace does not depend on it). */
+const THEME_STORAGE_KEY = 'gate-theme';
+
+/**
+ * The theme, without a reload: the console's `[data-theme]`, which its tokens
+ * read.
+ *
+ * A page with a theme toggle is switched by that toggle, as a reader would: it
+ * reads `[data-theme]` once, when it mounts, so writing the attribute behind its
+ * back left it drawn off on a dark page, and a reader's first click would have
+ * changed nothing. Every step loads light (the test clears the stored theme
+ * before each document's scripts run), so the toggle and the page agree from the
+ * start. The click is the element's own, not the mouse's, so no hover or focus is
+ * drawn. A page without a toggle has its attribute written, light as its absence.
+ */
 async function setTheme(page: Page, theme: Theme): Promise<void> {
-  await page.evaluate((value) => {
-    document.documentElement.dataset.theme = value;
-  }, theme);
+  const toggle = page.locator(THEME_TOGGLE);
+  const dark = theme === 'dark';
+
+  if ((await toggle.count()) === 0) {
+    await page.evaluate((value) => {
+      if (value) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+    }, dark);
+
+    return;
+  }
+
+  if ((await toggle.getAttribute('aria-pressed')) !== String(dark)) {
+    await toggle.evaluate((element: HTMLElement) => element.click());
+  }
+
+  await expect(toggle).toHaveAttribute('aria-pressed', String(dark));
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.theme === 'dark'))
+    .toBe(dark);
 }
 
 async function boxes(locators: readonly Locator[]): Promise<StillBox[]> {
@@ -320,6 +356,15 @@ test('take the stills', async ({ page }) => {
   const taken: Taken[] = [];
 
   trackRequests(page);
+  // Every step loads light: the last step's dark still left the toggle's choice
+  // in storage, and the toggle, not the lane, switches it from there (setTheme).
+  await page.addInitScript((key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Storage refused (an opaque origin): nothing is stored to clear.
+    }
+  }, THEME_STORAGE_KEY);
   await page.clock.setFixedTime(FIXED_TIME);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
