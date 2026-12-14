@@ -44,9 +44,26 @@
   display: block;
 }
 
-/* The marker's centre on the box's corner. */
+/* The marker's centre on the box's corner, set inline as `--ds-callout-x` and
+   `--ds-callout-y`. The figure clips (`overflow: hidden`), so a corner on or
+   near an edge of the still would cut half the circle away; each coordinate is
+   clamped to stay at least half the marker plus its widest ring (the current
+   one, 3 px) inside, and the circle stays whole. Only the marker moves: the
+   outline keeps its box. */
 .ds-still-figure__callout {
+  --ds-callout-inset: calc(1.75rem / 2 + 3px);
+
   position: absolute;
+  top: clamp(
+    var(--ds-callout-inset),
+    var(--ds-callout-y),
+    calc(100% - var(--ds-callout-inset))
+  );
+  left: clamp(
+    var(--ds-callout-inset),
+    var(--ds-callout-x),
+    calc(100% - var(--ds-callout-inset))
+  );
   display: flex;
   translate: -50% -50%;
 }
