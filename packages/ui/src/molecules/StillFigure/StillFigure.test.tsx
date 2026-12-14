@@ -64,8 +64,23 @@ describe('StillFigure', () => {
     const second = calloutAt(2);
 
     // Assert
-    expect(second.style.left).toBe('10%');
-    expect(second.style.top).toBe('50%');
+    expect(second.style.getPropertyValue('--ds-callout-x')).toBe('10%');
+    expect(second.style.getPropertyValue('--ds-callout-y')).toBe('50%');
+    expect(second.style.left).toBe('');
+    expect(second.style.top).toBe('');
+  });
+
+  it('passes a corner flush with the left and top edges as 0%, for the stylesheet to hold inside', () => {
+    // Arrange
+    const flush = [{ x: 0, y: 0, width: 1280, height: 48 }];
+
+    // Act
+    render(<StillFigure callouts={flush} still={STILL} />);
+    const marker = calloutAt(1);
+
+    // Assert
+    expect(marker.style.getPropertyValue('--ds-callout-x')).toBe('0%');
+    expect(marker.style.getPropertyValue('--ds-callout-y')).toBe('0%');
   });
 
   it('outlines nothing and marks no callout current at rest', () => {

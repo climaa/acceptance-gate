@@ -48,6 +48,17 @@ const boxStyle = (box: StillBox, still: StillSize): CSSProperties => ({
   height: share(box.height, still.height),
 });
 
+/**
+ * A marker's centre, the box's corner, in shares of the still. Passed as custom
+ * properties rather than `left`/`top`: the stylesheet clamps them so a marker on
+ * a box flush with an edge is pulled inside and not cut in half by the frame.
+ */
+const calloutStyle = (box: StillBox, still: StillSize) =>
+  ({
+    '--ds-callout-x': share(box.x, still.width),
+    '--ds-callout-y': share(box.y, still.height),
+  }) as CSSProperties;
+
 function stillStyle(
   still: StillSize,
   callouts: readonly StillBox[],
@@ -110,7 +121,7 @@ export function StillFigure({
           <span
             className="ds-still-figure__callout"
             key={index}
-            style={{ left: share(box.x, still.width), top: share(box.y, still.height) }}
+            style={calloutStyle(box, still)}
           >
             <CalloutMarker current={index + 1 === current} number={index + 1} />
           </span>

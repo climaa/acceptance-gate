@@ -35,6 +35,11 @@ export interface TourStepProps {
   steps: StepListItem[];
   /** The run of the scenario's steps this tour step shows. */
   range?: StepRange;
+  /**
+   * The checked block's label, worded for the page's language from the
+   * scenario's name, which it keeps as written. Defaults to English.
+   */
+  checkedBy?: (scenario: string) => string;
   /** Folds the checked block to its label: a disclosure the reader opens. */
   folded?: boolean;
   /** Where the live link goes in the product. Absent when the step has no path. */
@@ -53,6 +58,8 @@ export interface TourStepProps {
   headingLevel?: 'h2' | 'h3';
   className?: string;
 }
+
+const checkedInEnglish = (scenario: string) => `Checked at merge by “${scenario}”`;
 
 /** lucide `chevron-right`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev */
 function ChevronGlyph() {
@@ -83,8 +90,10 @@ function CheckedBlock({
   steps,
   range,
   folded,
-}: Pick<TourStepProps, 'scenario' | 'steps' | 'range' | 'folded'>) {
-  const label = `Checked at merge by “${scenario}”`;
+  checkedBy,
+}: Pick<TourStepProps, 'scenario' | 'steps' | 'range' | 'folded'> &
+  Required<Pick<TourStepProps, 'checkedBy'>>) {
+  const label = checkedBy(scenario);
   const list = <StepList range={range} steps={steps} />;
 
   if (folded) {
@@ -124,6 +133,7 @@ export function TourStep({
   steps,
   range,
   folded = false,
+  checkedBy = checkedInEnglish,
   href,
   action,
   crop,
@@ -166,7 +176,13 @@ export function TourStep({
           current={current}
         />
 
-        <CheckedBlock folded={folded} range={range} scenario={scenario} steps={steps} />
+        <CheckedBlock
+          checkedBy={checkedBy}
+          folded={folded}
+          range={range}
+          scenario={scenario}
+          steps={steps}
+        />
 
         {href && (
           <Link className="ds-tour-step__action" href={href}>

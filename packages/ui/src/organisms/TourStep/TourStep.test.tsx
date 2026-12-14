@@ -93,6 +93,20 @@ describe('TourStep', () => {
     );
   });
 
+  it('words the label with a given checkedBy, keeping the scenario’s name as written', () => {
+    // Arrange
+    const checkedBy = (scenario: string) => `Comprobado al fusionar por «${scenario}»`;
+
+    // Act
+    const { container } = renderStep({ checkedBy, folded: true });
+    const summary = stepItem(container)?.querySelector('summary');
+
+    // Assert
+    expect(summary?.textContent).toBe(
+      'Comprobado al fusionar por «The console lists the screenshot sets»',
+    );
+  });
+
   it('folds the checked block into a closed disclosure whose summary takes focus', () => {
     // Arrange
     const { container } = renderStep({ folded: true });
