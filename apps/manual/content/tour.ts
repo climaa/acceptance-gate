@@ -174,7 +174,7 @@ export const TOUR: readonly TourStep[] = [
     callouts: [
       {
         label: 'Drag to move the boundary between before and after',
-        target: { role: 'slider', name: 'slider position' },
+        target: { testId: 'slider-divider' },
       },
       {
         label: 'The other ways to look: side by side, blink, the diff',

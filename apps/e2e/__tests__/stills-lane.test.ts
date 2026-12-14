@@ -8,7 +8,9 @@ import type { Product, Still, StillsManifest, Tour } from '@gate/manual-kit';
 
 import {
   LaneError,
-  fitScroll,
+  clipBox,
+  stillArea,
+  stillScroll,
   laneRefusals,
   mergeStills,
   readLaneRequest,
@@ -351,37 +353,151 @@ describe('scrolling a step’s callouts into the still', () => {
     expect(bound).toThrow(LaneError);
   });
 
-  it('does not scroll when the callouts are already in view', () => {
+  const WINDOW = { top: 0, bottom: 820, width: 1280 };
+
+  it('leaves callouts that already show whole where they are', () => {
     // Arrange
-    const union = { x: 0, y: 100, width: 10, height: 720 };
+    const boxes = [{ x: 0, y: 100, width: 10, height: 720 }];
 
     // Act
-    const top = fitScroll(union, 820);
+    const plan = stillScroll(boxes, WINDOW);
 
     // Assert
-    expect(top).toBe(0);
+    expect(plan).toEqual({ scroll: 'none' });
   });
 
-  it('scrolls just far enough to bring the lowest callout in', () => {
+  it('scrolls the lowest callout in when together they fit', () => {
     // Arrange
-    const union = { x: 60, y: 407, width: 1175, height: 589 };
+    const boxes = [
+      { x: 60, y: 407, width: 100, height: 40 },
+      { x: 60, y: 900, width: 100, height: 96 },
+    ];
 
     // Act
-    const top = fitScroll(union, 820);
+    const plan = stillScroll(boxes, WINDOW);
 
     // Assert
-    expect(top).toBe(176);
+    expect(plan).toEqual({ scroll: 'lowest' });
   });
 
-  it('cannot fit callouts taller together than the viewport', () => {
-    // Arrange
-    const union = { x: 0, y: 0, width: 10, height: 821 };
+  it('shows a callout taller than the still by its corner, unscrolled', () => {
+    // Arrange: the agenda's New appointment, then its day's grid, 1344 px tall.
+    const boxes = [
+      { x: 1080, y: 76, width: 176, height: 40 },
+      { x: 25, y: 154, width: 1230, height: 1344 },
+    ];
 
     // Act
-    const top = fitScroll(union, 820);
+    const plan = stillScroll(boxes, WINDOW);
 
     // Assert
-    expect(top).toBeUndefined();
+    expect(plan).toEqual({ scroll: 'by', by: 0 });
+  });
+
+  it('scrolls a phone screen’s body just far enough to bring the lowest corner above its tab bar', () => {
+    // Arrange: the whole day, and the list coming up inside it, on a screen
+    // whose body shows from under its header to over its tab bar.
+    const boxes = [
+      { x: 16, y: 132, width: 361, height: 734 },
+      { x: 16, y: 686, width: 361, height: 180 },
+    ];
+    const screen = { top: 60, bottom: 677, width: 393 };
+
+    // Act
+    const plan = stillScroll(boxes, screen);
+
+    // Assert
+    expect(plan).toEqual({ scroll: 'by', by: 41 });
+  });
+
+  it('cannot show callouts whose corners do not fit together', () => {
+    // Arrange: a tall callout, and another whose corner is a still's height below.
+    const boxes = [
+      { x: 0, y: 100, width: 10, height: 1000 },
+      { x: 0, y: 1000, width: 10, height: 40 },
+    ];
+
+    // Act
+    const plan = stillScroll(boxes, WINDOW);
+
+    // Assert
+    expect(plan).toBeUndefined();
+  });
+
+  it('leaves callouts none of which the scrolling box moves where they are', () => {
+    // Act
+    const plan = stillScroll([], WINDOW);
+
+    // Assert
+    expect(plan).toEqual({ scroll: 'none' });
+  });
+
+  it('brings callouts into the window when none is inside a scrolling box', () => {
+    // Arrange
+    const bounds = [
+      { top: 0, bottom: 820, window: true },
+      { top: 0, bottom: 820, window: true },
+    ];
+
+    // Act
+    const shown = stillArea(bounds, { width: 1280, height: 820 });
+
+    // Assert
+    expect(shown).toEqual({
+      area: { top: 0, bottom: 820, width: 1280 },
+      moves: [true, true],
+    });
+  });
+
+  it('brings callouts into a dialog’s body, and leaves its footer where it is', () => {
+    // Arrange: the comparison dialog's body scrolls from 97 to 763; its footer
+    // sits under it, outside what scrolls.
+    const bounds = [
+      { top: 0, bottom: 820, window: true },
+      { top: 97, bottom: 763, window: false },
+    ];
+
+    // Act
+    const shown = stillArea(bounds, { width: 1280, height: 820 });
+
+    // Assert
+    expect(shown).toEqual({
+      area: { top: 97, bottom: 763, width: 1280 },
+      moves: [false, true],
+    });
+  });
+
+  it('keeps a scrolling box to the viewport', () => {
+    // Arrange
+    const bounds = [{ top: -40, bottom: 900, window: false }];
+
+    // Act
+    const { area } = stillArea(bounds, { width: 393, height: 852 });
+
+    // Assert
+    expect(area).toEqual({ top: 0, bottom: 852, width: 393 });
+  });
+
+  it('cuts a box to the part of it the area shows', () => {
+    // Arrange
+    const box = { x: 16, y: 40, width: 361, height: 734 };
+
+    // Act
+    const seen = clipBox(box, { top: 60, bottom: 677, width: 393 });
+
+    // Assert
+    expect(seen).toEqual({ x: 16, y: 60, width: 361, height: 617 });
+  });
+
+  it('leaves a box the area shows whole as it is', () => {
+    // Arrange
+    const box = { x: 16, y: 600, width: 361, height: 40 };
+
+    // Act
+    const seen = clipBox(box, { top: 60, bottom: 677, width: 393 });
+
+    // Assert
+    expect(seen).toEqual(box);
   });
 
   it('keeps boxes to hundredths of a pixel', () => {

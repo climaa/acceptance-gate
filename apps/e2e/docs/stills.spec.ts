@@ -21,7 +21,10 @@ import { PRODUCT } from '../../manual/lib/product';
 import { STILLS_BUDGET_BYTES } from '../../manual/lib/stills-budget';
 import {
   LaneError,
-  fitScroll,
+  clipBox,
+  stillScroll,
+  type ScrollBounds,
+  stillArea,
   laneRefusals,
   mergeStills,
   readLaneRequest,
@@ -33,7 +36,6 @@ import {
   stillLine,
   targetProblem,
   totalLine,
-  unionBox,
   writeLane,
   type PageState,
   type Taken,
@@ -179,30 +181,74 @@ async function found(page: Page, where: string, step: TourStep): Promise<Locator
   return locators;
 }
 
+/** The viewport rows the nearest scrolling ancestor of `element` shows, or the
+ *  window's. Runs in the page. */
+function scrollingBounds(element: Element): ScrollBounds {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+      const rect = node.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.top + node.clientHeight, window: false };
+    }
+  }
+  return { top: 0, bottom: window.innerHeight, window: true };
+}
+
+/** Scrolls what scrolls `element` — its nearest scrolling ancestor, or the
+ *  window — down by `distance` CSS px. Runs in the page. */
+function scrollContentBy(element: Element, distance: number): void {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (/(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+      node.scrollBy(0, distance);
+      return;
+    }
+  }
+  window.scrollBy(0, distance);
+}
+
 /**
- * Brings the step's callouts into the still. The page scrolls only as far as
- * the lowest callout needs, and through whatever scrolls it — the window, or a
- * dialog's own body, which `window.scrollTo` would never move. §5.3's validator
- * then refuses any box still outside the viewport.
+ * Brings the step's callouts into the still, and says how to cut each box to
+ * what the still shows. The page scrolls only as far as the lowest callout
+ * needs, through whatever scrolls it — the window, or a dialog's or a screen's
+ * own body, which `window.scrollTo` would never move (`stillArea`). Callouts
+ * taller together than that area are shown by their corners (`stillScroll`).
+ * §5.3's validator then refuses any box still outside the viewport.
  */
 async function scrollToCallouts(
-  page: Page,
   where: string,
   locators: readonly Locator[],
-  height: number,
-): Promise<void> {
+  viewport: { width: number; height: number },
+): Promise<(box: StillBox, index: number) => StillBox> {
+  const bounds = await Promise.all(
+    locators.map((locator) => locator.evaluate(scrollingBounds)),
+  );
+  const { area, moves } = stillArea(bounds, viewport);
   const measured = await boxes(locators);
-  const top = fitScroll(unionBox(measured), height);
+  const moving = locators.filter((_, index) => moves[index]);
+  const plan = stillScroll(
+    measured.filter((_, index) => moves[index]),
+    area,
+  );
 
-  if (top === undefined) {
-    throw new LaneError(`${where}: its callouts together are taller than the viewport.`);
+  if (plan === undefined) {
+    throw new LaneError(
+      `${where}: its callouts together are taller than the still, and their corners do not fit in it together.`,
+    );
   }
-  if (top === 0) return;
+  if (plan.scroll === 'lowest') {
+    const bottoms = measured.map((box, index) =>
+      moves[index] ? box.y + box.height : -Infinity,
+    );
+    const lowest = locators[bottoms.indexOf(Math.max(...bottoms))] as Locator;
+    await lowest.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+  }
+  if (plan.scroll === 'by' && plan.by > 0) {
+    await (moving[0] as Locator).evaluate(scrollContentBy, plan.by);
+  }
 
-  const bottoms = measured.map((box) => box.y + box.height);
-  const lowest = locators[bottoms.indexOf(Math.max(...bottoms))] as Locator;
-
-  await lowest.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+  const whole = { top: 0, bottom: viewport.height, width: viewport.width };
+  return (box, index) => clipBox(box, moves[index] ? area : whole);
 }
 
 const webp = (png: Buffer) => sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
@@ -242,13 +288,14 @@ async function takeStep(
   await setTheme(page, 'light');
   await settle(page, where, path, (response?.status() ?? 0) < 400);
   const locators = await found(page, where, step);
-  await scrollToCallouts(page, where, locators, height);
-  const light = numbered(await boxes(locators));
+  const shown = await scrollToCallouts(where, locators, { width, height });
+  const seen = async () => (await boxes(locators)).map(shown);
+  const light = numbered(await seen());
   const lightImage = await shoot(page);
 
   await setTheme(page, 'dark');
   await settle(page, where, path, true);
-  const dark = numbered(await boxes(locators));
+  const dark = numbered(await seen());
   const darkImage = await shoot(page);
 
   const still: Still = {
