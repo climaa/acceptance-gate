@@ -148,17 +148,100 @@ export function unionBox(boxes: readonly StillBox[]): StillBox {
 }
 
 /**
- * How far down to scroll so the union of a step's callouts, in page
- * coordinates, sits whole in a viewport this tall: not at all when it already
- * does, otherwise just enough to bring its bottom edge in. Undefined when the
- * union is taller than the viewport and no scroll can show it whole.
+ * How much of a callout's box, from its top, must be in the still: its corner,
+ * where the marker sits, with room for the marker below it (28 px across and its
+ * ring). An element taller than the still is marked by its corner.
  */
-export function fitScroll(union: StillBox, viewportHeight: number): number | undefined {
-  if (union.height > viewportHeight) return undefined;
+export const CALLOUT_HEAD_PX = 32;
 
-  const bottom = union.y + union.height;
+/** The part of the viewport the page's scrolling content shows, in viewport
+ *  coordinates: the window's whole height, or a screen's body between a header
+ *  and a tab bar that stay put. */
+export interface StillArea {
+  top: number;
+  bottom: number;
+  width: number;
+}
 
-  return bottom <= viewportHeight ? 0 : Math.ceil(bottom - viewportHeight);
+/** The rows a callout's nearest scrolling ancestor shows, in viewport
+ *  coordinates, and whether that ancestor is the window. */
+export interface ScrollBounds {
+  top: number;
+  bottom: number;
+  window: boolean;
+}
+
+/**
+ * The area a step's callouts are brought into, and which of them scrolling it
+ * moves. It is what the first callout inside a scrolling box shows — a dialog's
+ * or a phone screen's body — or the window when none is; clamped to the
+ * viewport. A callout outside that box, such as a dialog's footer, stays put
+ * while the box scrolls, so it takes no part in the scroll and is cut to the
+ * viewport instead.
+ */
+export function stillArea(
+  bounds: readonly ScrollBounds[],
+  viewport: { width: number; height: number },
+): { area: StillArea; moves: boolean[] } {
+  const scroller = bounds.find((bound) => !bound.window);
+  const area = {
+    top: Math.max(0, scroller?.top ?? 0),
+    bottom: Math.min(viewport.height, scroller?.bottom ?? viewport.height),
+    width: viewport.width,
+  };
+  const moves = bounds.map((bound) =>
+    scroller === undefined
+      ? bound.window
+      : !bound.window && bound.top === scroller.top && bound.bottom === scroller.bottom,
+  );
+
+  return { area, moves };
+}
+
+/**
+ * How a step's callouts are brought into `area`: left where they are when they
+ * already show whole, or when none is in the scrolling box; the lowest scrolled into view when together they fit;
+ * otherwise — a day's grid, a phone's whole day — the content scrolled `by` just
+ * far enough that every callout's corner, where its marker sits, is in the area,
+ * each box then cut to it (`clipBox`). Undefined when the corners do not fit
+ * together.
+ */
+export type StillScroll =
+  { scroll: 'none' } | { scroll: 'lowest' } | { scroll: 'by'; by: number };
+
+export function stillScroll(
+  boxes: readonly StillBox[],
+  area: StillArea,
+): StillScroll | undefined {
+  if (boxes.length === 0) return { scroll: 'none' };
+
+  const union = unionBox(boxes);
+
+  if (union.height <= area.bottom - area.top) {
+    const shown = union.y >= area.top && union.y + union.height <= area.bottom;
+    return { scroll: shown ? 'none' : 'lowest' };
+  }
+
+  const heads = unionBox(
+    boxes.map((box) => ({ ...box, height: Math.min(box.height, CALLOUT_HEAD_PX) })),
+  );
+  const by = Math.max(0, Math.ceil(heads.y + heads.height - area.bottom));
+
+  return heads.y - by >= area.top ? { scroll: 'by', by } : undefined;
+}
+
+/**
+ * A box cut to the part of it the area shows, as the manifest records a
+ * callout on an element taller than the still: the marker stays on its corner
+ * and the outline round what the reader can see.
+ */
+export function clipBox(box: StillBox, area: StillArea): StillBox {
+  const left = Math.max(box.x, 0);
+  const top = Math.max(box.y, area.top);
+  const right = Math.min(box.x + box.width, area.width);
+  const bottom = Math.min(box.y + box.height, area.bottom);
+
+  return roundBox({ x: left, y: top, width: right - left, height: bottom - top });
 }
 
 /** A box rounded to hundredths of a CSS pixel, as the manifest keeps it. */
