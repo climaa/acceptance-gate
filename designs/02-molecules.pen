@@ -66,6 +66,582 @@
             },
             {
               "type": "frame",
+              "id": "ioOSJ",
+              "name": "molecules-authframe--danger",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YVmrh",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-authframe--danger"
+                },
+                {
+                  "type": "frame",
+                  "id": "UYMw6",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XL7Wg",
+                      "name": "molecules__desktop__light__molecules-authframe--danger",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 418,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kR5vA",
+                          "name": "AuthFrame · main · width-prose",
+                          "width": 705,
+                          "layout": "vertical",
+                          "gap": 24,
+                          "padding": [
+                            48,
+                            24
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vjZOr",
+                              "name": "Header · Stack 3",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HYZ6O",
+                                  "name": "Kicker · Text label",
+                                  "width": "fill_container",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oStoM",
+                                  "name": "Title · Text heading-1",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-display",
+                                  "fontSize": 30,
+                                  "fontWeight": "600",
+                                  "lineHeight": 1.25,
+                                  "content": "Sign in to Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "pKeRM",
+                                  "name": "Lede · Text body",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "The shared notebook your assistant reads and writes for you.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cqv67",
+                              "name": "Notice · danger",
+                              "width": "fill_container",
+                              "fill": "$danger-surface",
+                              "cornerRadius": 8,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 16,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "R6JjMn",
+                                  "name": "Notice title · Text title",
+                                  "width": "fill_container",
+                                  "fill": "$danger-text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.5,
+                                  "content": "Example Ledger could not reach the provider.",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "HStc3",
+                                  "name": "Notice body · Text body",
+                                  "width": "fill_container",
+                                  "fill": "$danger-text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "Try again in a moment. Nothing was changed.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BbbjD",
+                              "name": "Actions · Stack 3",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "nsfKe",
+                                  "name": "Button · primary md",
+                                  "height": 40,
+                                  "fill": "$accent",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    9,
+                                    17
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "E6Re7",
+                                      "name": "Button label",
+                                      "fill": "$text-inverted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Sign in"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "X8OI6",
+                              "name": "Note · Text caption",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Only invited accounts can enter.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "lrtjl",
+                      "type": "ref",
+                      "ref": "XL7Wg",
+                      "name": "molecules__desktop__dark__molecules-authframe--danger",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nduiD",
+              "name": "molecules-authframe--info",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "khaol",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-authframe--info"
+                },
+                {
+                  "type": "frame",
+                  "id": "o0rYX",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wMf60",
+                      "name": "molecules__desktop__light__molecules-authframe--info",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 418,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qZH3z",
+                          "name": "AuthFrame · main · width-prose",
+                          "width": 705,
+                          "layout": "vertical",
+                          "gap": 24,
+                          "padding": [
+                            48,
+                            24
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "JwGbJ",
+                              "name": "Header · Stack 3",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "q7hU7",
+                                  "name": "Kicker · Text label",
+                                  "width": "fill_container",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "diSFG",
+                                  "name": "Title · Text heading-1",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-display",
+                                  "fontSize": 30,
+                                  "fontWeight": "600",
+                                  "lineHeight": 1.25,
+                                  "content": "Sign in to Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "r3WCA",
+                                  "name": "Lede · Text body",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "The shared notebook your assistant reads and writes for you.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Y1Ohr",
+                              "name": "Notice · info",
+                              "width": "fill_container",
+                              "fill": "$bg-subtle",
+                              "cornerRadius": 8,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 16,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "n8dIji",
+                                  "name": "Notice title · Text title",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.5,
+                                  "content": "Your session ended.",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "VtdoL",
+                                  "name": "Notice body · Text body",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "Sign in again to pick up where you left off.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "egkS7",
+                              "name": "Actions · Stack 3",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CGE1t",
+                                  "name": "Button · primary md",
+                                  "height": 40,
+                                  "fill": "$accent",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    9,
+                                    17
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "kK32f",
+                                      "name": "Button label",
+                                      "fill": "$text-inverted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Sign in"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "J855v",
+                              "name": "Note · Text caption",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Only invited accounts can enter.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "y5zPY",
+                      "type": "ref",
+                      "ref": "wMf60",
+                      "name": "molecules__desktop__dark__molecules-authframe--info",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EBUyz",
+              "name": "molecules-authframe--none",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q6H7Ec",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-authframe--none"
+                },
+                {
+                  "type": "frame",
+                  "id": "Jbnkj",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Jcd6R",
+                      "name": "molecules__desktop__light__molecules-authframe--none",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 306,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "alignItems": "center",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Za9EC",
+                          "name": "AuthFrame · main · width-prose",
+                          "width": 705,
+                          "layout": "vertical",
+                          "gap": 24,
+                          "padding": [
+                            48,
+                            24
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "AGRog",
+                              "name": "Header · Stack 3",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AUHLB",
+                                  "name": "Kicker · Text label",
+                                  "width": "fill_container",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-mono",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "dpn6P",
+                                  "name": "Title · Text heading-1",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-display",
+                                  "fontSize": 30,
+                                  "fontWeight": "600",
+                                  "lineHeight": 1.25,
+                                  "content": "Sign in to Example Ledger",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nJkdX",
+                                  "name": "Lede · Text body",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 16,
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.5,
+                                  "content": "The shared notebook your assistant reads and writes for you.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "o0l2PF",
+                              "name": "Actions · Stack 3",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "cXE41",
+                                  "name": "Button · primary md",
+                                  "height": 40,
+                                  "fill": "$accent",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    9,
+                                    17
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "srTyP",
+                                      "name": "Button label",
+                                      "fill": "$text-inverted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Sign in"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "H2vkb",
+                              "name": "Note · Text caption",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Only invited accounts can enter.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "UVK2f",
+                      "type": "ref",
+                      "ref": "Jcd6R",
+                      "name": "molecules__desktop__dark__molecules-authframe--none",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "c59td3",
               "name": "molecules-breadcrumb--path",
               "layout": "vertical",
@@ -15978,6 +16554,18 @@
           }
         }
       ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
     }
   },
   "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"

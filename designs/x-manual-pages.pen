@@ -12774,6 +12774,18 @@
           }
         }
       ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
     }
   },
   "fileToken": "a361f2d3-2fa7-4962-8df4-fa70c5e70f67"
