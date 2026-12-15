@@ -11,8 +11,8 @@ import { Player } from './Player';
  * baselines.
  */
 const REPORT = {
-  light: reportLight,
-  dark: reportDark,
+  light: reportLight.src,
+  dark: reportDark.src,
   width: 1280,
   height: 820,
   alt: 'A report comparing two screenshot sets: the details of the run, then a chip per bucket, six changed and a hundred unchanged of 106.',
