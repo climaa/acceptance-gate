@@ -10,7 +10,7 @@ import type { StartScreenProps } from '@/lib/start';
  */
 const PHONE_CROP = { width: 308, height: 192 } as const;
 
-/** "5 steps · about 93 s · captions on, no sound": what a press of Play starts. */
+/** "5 steps · about 92 s · captions on, no sound": what a press of Play starts. */
 export function playLine(steps: number, seconds: number): string {
   const count = steps === 1 ? '1 step' : `${steps} steps`;
 

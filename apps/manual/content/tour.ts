@@ -83,7 +83,7 @@ export const TOUR_SECONDS = 90;
  * `TOUR_SECONDS`, because the export is paced by the voice.
  */
 export const TOUR_VIDEO = {
-  youtube: 'https://youtu.be/iCx_jw2cZMc',
+  youtube: 'https://youtu.be/aP5fc8aZMIM',
   seconds: 28,
 } as const;
 
@@ -134,7 +134,7 @@ export const TOUR: readonly TourStep[] = [
   },
   {
     title: 'Ask for a comparison',
-    lede: 'Pick a before and an after, and the job form fills itself from the choice. There is no button to run it here — a deployed console has no checkout to photograph, and it says so rather than drawing a control that cannot work. This is the shape of the ask, not the running of it.',
+    lede: 'Pick a before and an after, and the job form fills itself from the choice. Its start button stays off here: this console serves a committed sample, with no checkout to photograph, and the note above the button says so. This is the shape of the ask, not the running of it.',
     anchor: {
       feature: 'visual-diff-console',
       page: 'console',
@@ -145,8 +145,10 @@ export const TOUR: readonly TourStep[] = [
       { label: 'The before set', target: { role: 'combobox', name: 'A', exact: true } },
       { label: 'The after set', target: { role: 'combobox', name: 'B', exact: true } },
       {
-        label: 'Why there is no button to run it',
-        target: { role: 'note', name: 'sample mode' },
+        label: 'Off in a sample: nothing here can run it',
+        // The button, not the note above it: the note has no padding, so the
+        // callout's circle sat on its first letters.
+        target: { role: 'button', name: 'start compare' },
       },
     ],
     action: 'Set up a comparison',
