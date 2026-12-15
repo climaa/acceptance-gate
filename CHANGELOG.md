@@ -7,9 +7,64 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-### Changed
+## v1.18.0 — the tour plays where it is offered, and the blog says what building it taught
 
-- `/start` shows the tour's narrated export itself, beside the lead and Play, in place of the link that named it. `VideoFacade`, a new `packages/ui` molecule, draws a committed frame of the video under a play button: a link to YouTube until a plain press swaps in the cookieless player with captions on and moves focus into it, so nothing is asked of YouTube before a reader asks and a capture photographs the same image every time. On a phone the poster stacks under Play; from 1280 px it sits beside the lead. Drawn first on `02-molecules` and `05-screens-manual-1`.
+_Released 2026-12-15._
+
+Two PRs since [v1.17.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.17.0) (#1228, #1229), and one story: **the console's tour now plays on the page that offers it.** `/start` shows the narrated video beside the lead and Play, in place of a link that named it, and asks nothing of YouTube until a reader presses it. The blog adds a post on where the tour's checks stopped while it was built.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                          | PRs   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `VideoFacade`, a new `packages/ui` molecule: a committed frame of a video under a play button, a link to the video until a plain press swaps in the cookieless player with captions on and moves focus into it | #1228 |
+| `/start` shows the tour's narrated export beside the lead and Play: under Play on a phone, beside the lead from 1280 px                                                                                        | #1228 |
+| _The tour was tested, and its words were still wrong_: a post on what the scenarios, the measured boxes and the reading clock did not catch                                                                    | #1229 |
+
+Nothing is fetched from YouTube before a press, so the screen capture photographs the same image every time. The `VideoFacade` tile on `02-molecules` and the `/start` tiles on `05-screens-manual-1` were drawn first.
+
+### Thirteen manifests
+
+All thirteen move from 1.17.0 to 1.18.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Two baselines joined and none left, so 488 becomes 490: `VideoFacade`, desktop, in both themes. The manual's `/start` screen was re-accepted in its four variants. The corpus is 39,617,275 bytes of the 40,000,000 budget.
+
+### The index, measured rather than adjusted
+
+Each workspace the cycle touched was measured again on the release branch. 490 baselines, 63 components and 81 story files were brought current inside the cycle (#1228). These were still wrong:
+
+| Claim                             | Corrected to              |
+| --------------------------------- | ------------------------- |
+| `packages/ui` 74 / 1232           | **75 / 1243**             |
+| `apps/blog` 37 / 768 (765 passed) | **37 / 775 (772 passed)** |
+| `apps/storybook` 18 / 500         | **18 / 502**              |
+| `apps/manual` 26 / 290            | **26 / 292**              |
+
+Unchanged and checked: `packages/visual-diff` 12 / 547, and 105 scenarios (197 tests). The workspaces the cycle did not touch keep v1.17.0's measured counts.
+
+### Known gaps
+
+**The corpus is 383 kB under its budget.** The next baselines to join will need the budget raised first.
+
+**The video is English only.** `manual:export` takes `--locale es`, but no Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.17.0...v1.18.0
 
 ## v1.17.0 — the tour leaves the page as a narrated video, and every app gets its icon
 
