@@ -30,11 +30,13 @@ export const EXPORT_USAGE =
 export const FRAME = { width: 1920, height: 1080, fps: 30 } as const;
 
 /**
- * How far into its step a clip starts, in seconds: the owner's style sheet
- * starts a beat 0.5–0.6 s before its first line (`media.md`), so the still
- * lands before the voice does.
+ * The beat around each clip, in seconds: the still lands a moment before the
+ * voice, and the next step follows a moment after it ends, so one line runs
+ * into the next with a breath between them rather than the reading pace's
+ * silence (the owner, 15 Dec 2026).
  */
-export const VOICE_LEAD_SECONDS = 0.5;
+export const VOICE_LEAD_SECONDS = 0.3;
+export const VOICE_TAIL_SECONDS = 0.4;
 
 /** The mix target, the owner's `mix.py` and `make-master.sh` practice. */
 export const LOUDNORM = 'loudnorm=I=-15:TP=-1.5:LRA=11';
@@ -146,21 +148,25 @@ export interface TimedStep {
   /** Seconds into the export its clip starts and ends. */
   voiceStart: number;
   voiceEnd: number;
+  /** Seconds the step plays for on the site, at 1×: what `end - start` is
+   *  compressed from. */
+  played: number;
 }
 
 export interface ExportTimeline {
   steps: TimedStep[];
-  /** Seconds the export runs: the playback's whole length at 1×. */
+  /** Seconds the export runs: every step's clip and its beat. */
   total: number;
 }
 
 const sum = (values: readonly number[]) => values.reduce((all, one) => all + one, 0);
 
 /**
- * Where each clip sits: the playback's own holds at 1× (`lib/playback.ts`'s
- * `timeline`), each step's clip `VOICE_LEAD_SECONDS` after the step starts. A
- * clip that would run into the next step is refused: the export shows what
- * playback shows, and is never stretched to fit the voice.
+ * Each step paced by its clip: the step shows for its lead, its clip and its
+ * tail, and its callouts share that time as playback shares the step's holds
+ * (`lib/playback.ts`'s `timeline`), so the callouts change in the same order
+ * and the same proportion as on the site, only sooner. The voices then follow
+ * one another instead of waiting out the reading pace.
  */
 export function exportTimeline(
   holds: readonly (readonly number[])[],
@@ -175,17 +181,17 @@ export function exportTimeline(
   let start = 0;
   const steps = holds.map((stepHolds, index) => {
     const clip = clips[index]!;
-    const end = start + sum(stepHolds);
     const voiceStart = start + VOICE_LEAD_SECONDS;
     const voiceEnd = voiceStart + clip.durationMs / 1000;
-
-    if (voiceEnd > end) {
-      throw new ExportError(
-        `Step ${clip.step}'s clip (${(clip.durationMs / 1000).toFixed(1)} s) runs past its step (${(end - start).toFixed(1)} s). Shorten its narration.`,
-      );
-    }
-
-    const timed = { step: clip.step, start, end, voiceStart, voiceEnd };
+    const end = voiceEnd + VOICE_TAIL_SECONDS;
+    const timed = {
+      step: clip.step,
+      start,
+      end,
+      voiceStart,
+      voiceEnd,
+      played: sum(stepHolds),
+    };
 
     start = end;
     return timed;
@@ -194,7 +200,39 @@ export function exportTimeline(
   return { steps, total: start };
 }
 
-/** How many frames the export holds, at `FRAME.fps`: the playback, whole. */
+/**
+ * Where playback is, in its own seconds at 1×, when the export is `seconds`
+ * in: each step's span of the export mapped straight onto the step's span of
+ * playback, so the step changes exactly where its clip's step starts.
+ */
+export function playbackAt(timeline: ExportTimeline, seconds: number): number {
+  let before = 0;
+
+  for (const timed of timeline.steps) {
+    if (seconds < timed.end) {
+      const share = (seconds - timed.start) / (timed.end - timed.start);
+
+      return before + Math.max(0, share) * timed.played;
+    }
+    before += timed.played;
+  }
+
+  return before;
+}
+
+/**
+ * How far the browser's clock moves after each frame, in whole milliseconds:
+ * the playback time between one frame and the next, rounded on the running
+ * total so no millisecond is lost over a tour.
+ */
+export function clockAdvances(timeline: ExportTimeline, frames: number): number[] {
+  const at = (frame: number) =>
+    Math.round(playbackAt(timeline, frame / FRAME.fps) * 1000);
+
+  return Array.from({ length: frames }, (_, frame) => at(frame + 1) - at(frame));
+}
+
+/** How many frames the export holds, at `FRAME.fps`: the timeline, whole. */
 export function frameCount(total: number): number {
   return Math.ceil(total * FRAME.fps);
 }
@@ -292,8 +330,8 @@ export function parseLoudness(stderr: string): Loudness {
  * How far the playback's own step changes, as the frames saw them (`steps[i]`
  * is the step on show in frame `i`), sit from the timeline's: one row per
  * step, in seconds. The mp4 matches the playback step for step when every
- * step is seen, in order, within one of playback's ticks (100 ms) of where
- * its clip's step starts: playback moves on at its tick, never between.
+ * step is seen, in order, within one of playback's ticks (100 ms of its own
+ * time, less in the export's) of where its clip's step starts.
  */
 export function stepDrift(
   seen: readonly number[],

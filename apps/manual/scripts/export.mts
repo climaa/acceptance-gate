@@ -24,6 +24,7 @@ import {
   FRAME,
   captions,
   clipsFor,
+  clockAdvances,
   exportTimeline,
   ffmpegArgs,
   frameCount,
@@ -88,31 +89,36 @@ async function openPlaying(page: Page, base: string): Promise<void> {
   await page.clock.install();
   await page.goto(`${base}/start`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  // The player counts the site's reading pace; the export runs at the
+  // narration's, so its clock would race. Hidden here only, never on the site.
+  await page.addStyleTag({ content: '.ds-player__time { visibility: hidden; }' });
   await page.clock.pauseAt(Date.now() + 60_000);
   await page.getByRole('button', { name: 'Play the tour' }).click();
   await page.mouse.move(0, 0);
   await page.locator('.manual-start__player').waitFor();
 }
 
-/** Every frame of the playback, written to ffmpeg; the step each one showed. */
+/**
+ * Every frame of the playback, written to ffmpeg, the browser's clock moved on
+ * after each by `advances` (the export's pacing, `clockAdvances`); the step
+ * each frame showed.
+ */
 async function capture(
   page: Page,
   ffmpeg: ChildProcess,
-  frames: number,
+  advances: readonly number[],
 ): Promise<number[]> {
   const seen: number[] = [];
   const stdin = ffmpeg.stdin!;
 
-  for (let frame = 0; frame < frames; frame += 1) {
+  for (const [frame, advance] of advances.entries()) {
     seen.push(await stepOnShow(page));
     if (!stdin.write(await page.screenshot({ type: 'png', caret: 'hide' }))) {
       await new Promise((drained) => stdin.once('drain', drained));
     }
-    const ms = (n: number) => Math.round((n * 1000) / FRAME.fps);
-
-    await page.clock.runFor(ms(frame + 1) - ms(frame));
+    await page.clock.runFor(advance);
     if (frame % (FRAME.fps * 10) === 0) {
-      console.log(`frame ${frame} / ${frames}, step ${seen[frame]}`);
+      console.log(`frame ${frame} / ${advances.length}, step ${seen[frame]}`);
     }
   }
   stdin.end();
@@ -201,7 +207,7 @@ async function main(): Promise<void> {
       { stdio: ['pipe', 'inherit', 'inherit'] },
     );
     const finished = encoderFinished(ffmpeg);
-    const seen = await capture(page, ffmpeg, frameCount(plan.total));
+    const seen = await capture(page, ffmpeg, clockAdvances(plan, frameCount(plan.total)));
 
     await finished;
     writeFileSync(`${stem}.vtt`, captions(lines, plan, args.locale));

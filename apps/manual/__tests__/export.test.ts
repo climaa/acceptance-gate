@@ -8,14 +8,17 @@ import {
   FRAME,
   LOUDNORM,
   VOICE_LEAD_SECONDS,
+  VOICE_TAIL_SECONDS,
   captions,
   clipsFor,
+  clockAdvances,
   exportTimeline,
   ffmpegArgs,
   frameCount,
   loudnessArgs,
   parseExportArgs,
   parseLoudness,
+  playbackAt,
   stepDrift,
   vttTime,
 } from '@/lib/export';
@@ -180,24 +183,33 @@ describe('the narration manifest it reads (§5.4)', () => {
 });
 
 describe('the timeline the clips are laid on', () => {
-  it("follows playback's holds, each clip just after its step starts", () => {
+  it('paces each step by its clip, one voice following the next', () => {
     // Act
     const plan = exportTimeline([[3, 2], [4]], [clip(1, 'a', 2000), clip(2, 'b', 1500)]);
 
     // Assert
-    expect(plan.total).toBe(9);
-    expect(plan.steps).toEqual([
-      { step: 1, start: 0, end: 5, voiceStart: VOICE_LEAD_SECONDS, voiceEnd: 2.5 },
-      { step: 2, start: 5, end: 9, voiceStart: 5 + VOICE_LEAD_SECONDS, voiceEnd: 7 },
-    ]);
+    expect(VOICE_LEAD_SECONDS + VOICE_TAIL_SECONDS).toBeCloseTo(0.7);
+    expect(plan.total).toBeCloseTo(4.9);
+    expect(plan.steps[0]).toMatchObject({
+      step: 1,
+      start: 0,
+      voiceStart: 0.3,
+      played: 5,
+    });
+    expect(plan.steps[0]!.voiceEnd).toBeCloseTo(2.3);
+    expect(plan.steps[0]!.end).toBeCloseTo(2.7);
+    expect(plan.steps[1]).toMatchObject({ step: 2, played: 4 });
+    expect(plan.steps[1]!.start).toBeCloseTo(2.7);
+    expect(plan.steps[1]!.voiceStart).toBeCloseTo(3);
   });
 
-  it('refuses a clip that would run into the next step, never stretching the step', () => {
+  it('gives a clip longer than its reading pace all the time it needs', () => {
     // Act
-    const act = () => exportTimeline([[3]], [clip(1, 'a', 2600)]);
+    const plan = exportTimeline([[1]], [clip(1, 'a', 2600)]);
 
     // Assert
-    expect(act).toThrow("Step 1's clip (2.6 s) runs past its step (3.0 s)");
+    expect(plan.total).toBeCloseTo(3.3);
+    expect(plan.steps[0]!.played).toBe(1);
   });
 
   it('refuses a tour and clips that do not count the same', () => {
@@ -208,12 +220,35 @@ describe('the timeline the clips are laid on', () => {
     expect(act).toThrow('The tour has 2 steps and 1 clips.');
   });
 
-  it('holds the whole playback in frames, rounding up', () => {
+  it('holds the whole timeline in frames, rounding up', () => {
     // Act
-    const frames = frameCount(93.41);
+    const frames = frameCount(28.41);
 
     // Assert
-    expect(frames).toBe(Math.ceil(93.41 * FRAME.fps));
+    expect(frames).toBe(Math.ceil(28.41 * FRAME.fps));
+  });
+});
+
+describe("the browser's clock", () => {
+  // Step 1: 1 s of export over 5 s of playback; step 2: 1 s over 2 s.
+  const plan = exportTimeline([[3, 2], [2]], [clip(1, 'a', 300), clip(2, 'b', 300)]);
+
+  it("maps each step's span of the export onto its span of playback", () => {
+    // Act
+    const at = [0, 0.5, 1, 1.5, 2, 5].map((seconds) => playbackAt(plan, seconds));
+
+    // Assert
+    expect(at).toEqual([0, 2.5, 5, 6, 7, 7]);
+  });
+
+  it('moves on faster through a step the voice says quickly, never losing a millisecond', () => {
+    // Act
+    const advances = clockAdvances(plan, 60);
+
+    // Assert
+    expect(advances[0]).toBe(167);
+    expect(advances[30]).toBe(67);
+    expect(advances.reduce((all, one) => all + one, 0)).toBe(7000);
   });
 });
 
@@ -238,7 +273,7 @@ describe('the captions', () => {
 
     // Assert
     expect(vtt).toBe(
-      'WEBVTT\nLanguage: en\n\n1\n00:00:00.500 --> 00:00:02.500\nFirst.\n\n2\n00:00:03.500 --> 00:00:04.500\nSecond.\n',
+      'WEBVTT\nLanguage: en\n\n1\n00:00:00.300 --> 00:00:02.300\nFirst.\n\n2\n00:00:03.000 --> 00:00:04.000\nSecond.\n',
     );
   });
 });
@@ -337,7 +372,7 @@ describe('the loudness it reads back', () => {
 describe('the step-for-step comparison', () => {
   it('sets where each step was seen against where its clip was laid', () => {
     // Arrange
-    const plan = exportTimeline([[1], [1]], [clip(1, 'a', 100), clip(2, 'b', 100)]);
+    const plan = exportTimeline([[1], [1]], [clip(1, 'a', 300), clip(2, 'b', 300)]);
     const seen = [...Array<number>(33).fill(1), ...Array<number>(27).fill(2)];
 
     // Act
@@ -351,7 +386,7 @@ describe('the step-for-step comparison', () => {
 
   it('says a step was never seen', () => {
     // Arrange
-    const plan = exportTimeline([[1], [1]], [clip(1, 'a', 100), clip(2, 'b', 100)]);
+    const plan = exportTimeline([[1], [1]], [clip(1, 'a', 300), clip(2, 'b', 300)]);
 
     // Act
     const rows = stepDrift([1, 1, 1], plan);
