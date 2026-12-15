@@ -11,8 +11,8 @@ import { TourCard } from './TourCard';
  * baseline.
  */
 const POSTER = {
-  light: consoleLight,
-  dark: consoleDark,
+  light: consoleLight.src,
+  dark: consoleDark.src,
   width: 1280,
   height: 820,
   alt: 'The visual-diff console: three screenshot sets with their sha, branch, date and story count, a form to start a job, and two reports.',

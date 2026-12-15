@@ -13,16 +13,16 @@ import { StillFigure } from './StillFigure';
  * capture of the console never moves these baselines.
  */
 const CONSOLE = {
-  light: consoleLight,
-  dark: consoleDark,
+  light: consoleLight.src,
+  dark: consoleDark.src,
   width: 1280,
   height: 820,
   alt: 'The visual-diff console: three screenshot sets with their sha, branch, date and story count, a form to start a job, and two reports.',
 };
 
 const REPORT = {
-  light: reportLight,
-  dark: reportDark,
+  light: reportLight.src,
+  dark: reportDark.src,
   width: 1280,
   height: 820,
   alt: 'A report comparing two screenshot sets: the details of the run, then a chip per bucket, six changed and a hundred unchanged of 106.',
