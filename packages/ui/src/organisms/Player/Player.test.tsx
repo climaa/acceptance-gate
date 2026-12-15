@@ -157,6 +157,21 @@ describe('Player', () => {
     expect(sound.getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('draws no sound control for a tour with no voice, and ends Tab on captions', () => {
+    // Arrange
+    const { sound: _sound, onSound: _onSound, ...silent } = PROPS;
+
+    // Act
+    render(<Player {...silent} />);
+    const focusable = [
+      ...document.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]'),
+    ];
+
+    // Assert
+    expect(screen.queryByRole('button', { name: 'Sound' })).toBeNull();
+    expect(focusable.map(nameOf)).toEqual(TAB_ORDER.slice(0, -1));
+  });
+
   it('marks captions on as a pressed toggle', () => {
     // Arrange
     renderPlayer();

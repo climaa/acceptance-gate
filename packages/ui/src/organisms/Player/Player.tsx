@@ -16,7 +16,20 @@ export interface PlayerCallout {
   box: StillBox;
 }
 
-export interface PlayerProps {
+/**
+ * The sound control, as a pair: a Player either offers it, on or off, with its
+ * callback, or does not draw it at all. A tour with no voice gives neither, so it
+ * never offers a control that changes nothing.
+ */
+export type PlayerSound =
+  | {
+      /** Whether narration is heard. */
+      sound: boolean;
+      onSound: () => void;
+    }
+  | { sound?: undefined; onSound?: undefined };
+
+interface PlayerBaseProps {
   /** The tour step playing, from 1. */
   step: number;
   /** How many tour steps the tour has. */
@@ -42,8 +55,6 @@ export interface PlayerProps {
   speed: number;
   /** Whether the caption shows. */
   captions: boolean;
-  /** Whether narration is heard. Drawn off: v1 plays no voice. */
-  sound: boolean;
   onExit: () => void;
   onPrevious: () => void;
   onPlayPause: () => void;
@@ -51,7 +62,6 @@ export interface PlayerProps {
   /** Asks for the next speed; which one is the caller's. */
   onSpeed: () => void;
   onCaptions: () => void;
-  onSound: () => void;
   /**
    * A phone's window, in CSS px. Given, the still is also cut to it round the
    * current callout, and the stylesheet shows that cut below the phone breakpoint.
@@ -61,6 +71,8 @@ export interface PlayerProps {
   headingLevel?: 'h2' | 'h3';
   className?: string;
 }
+
+export type PlayerProps = PlayerBaseProps & PlayerSound;
 
 /** Whole seconds as `m:ss`. */
 function clock(seconds: number): string {
@@ -248,7 +260,7 @@ function Transport({
   );
 }
 
-/** The time, then speed, captions and sound. */
+/** The time, then speed, captions and, where the tour has a voice, sound. */
 function Options({
   elapsed,
   total,
@@ -287,9 +299,11 @@ function Options({
       <Control label="Captions" onClick={onCaptions} pressed={captions}>
         {ICONS.captions}
       </Control>
-      <Control label="Sound" onClick={onSound} pressed={sound}>
-        {sound ? ICONS.soundOn : ICONS.soundOff}
-      </Control>
+      {onSound && (
+        <Control label="Sound" onClick={onSound} pressed={sound}>
+          {sound ? ICONS.soundOn : ICONS.soundOff}
+        </Control>
+      )}
     </div>
   );
 }
