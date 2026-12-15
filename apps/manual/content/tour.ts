@@ -84,7 +84,19 @@ export const TOUR_SECONDS = 90;
  */
 export const TOUR_VIDEO = {
   youtube: 'https://youtu.be/SB3ZhJDeoLw',
+  /**
+   * The player `/start` swaps in on a press: the cookieless host, playing at
+   * once with its captions on and no related videos after.
+   */
+  embed:
+    'https://www.youtube-nocookie.com/embed/SB3ZhJDeoLw?autoplay=1&cc_load_policy=1&rel=0',
   seconds: 28,
+  /**
+   * The master's frame at 1 s, scaled to 1280 × 720: the playback's first step,
+   * shown until a press. Committed, so nothing is asked of YouTube before one;
+   * its copy in `designs/assets/` fills 05-screens-manual's tile.
+   */
+  poster: { src: '/images/tour-video-poster.jpg', width: 1280, height: 720 },
 } as const;
 
 /**

@@ -11,6 +11,7 @@ import start4Dark from './fixtures/manual-start-4-dark.jpg';
 import start4Light from './fixtures/manual-start-4-light.jpg';
 import start5Dark from './fixtures/manual-start-5-dark.jpg';
 import start5Light from './fixtures/manual-start-5-light.jpg';
+import tourVideoPoster from './fixtures/manual-tour-video-poster.jpg';
 import { inManual } from './frame';
 
 /** A fixture import's URL: Storybook's Next plugin answers an image import with
@@ -50,6 +51,11 @@ export const Default = {
   ...inManual(`/${TOUR_SLUG}`),
   args: {
     ...start,
+    // The export's poster as its copy too, for the same reason as the stills.
+    video: start.video && {
+      ...start.video,
+      poster: { ...start.video.poster, src: url(tourVideoPoster) },
+    },
     steps: start.steps.map((step, index) => {
       const still = STILLS[index];
 

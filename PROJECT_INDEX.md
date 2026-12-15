@@ -28,7 +28,7 @@ apps/
                        web analytics on the production deployment only; Bugsink error
                        reporting live in both realms on the production deployment,
                        inert anywhere the DSN is unset
-  storybook/           Storybook 10 + nextjs-vite — 80 story files, 21 docs pages
+  storybook/           Storybook 10 + nextjs-vite — 81 story files, 21 docs pages
   e2e/                 playwright-bdd — 105 acceptance scenarios across the blog,
                        two seeded visual-diff worlds (:3200/:3201) and census
                        (:3202), plus a two-scenario
@@ -123,8 +123,8 @@ packages/
   logger/              the shared error/warn/info logger: silent in production, and
                        `error()` always forwards to a reporter — with the Bugsink
                        adapter behind `@gate/logger/bugsink`, inert until a DSN exists
-  ui/                  design system: tokens.css + 62 components in 4 tiers
-                       (23 atoms · 27 molecules · 10 organisms · 2 templates); every
+  ui/                  design system: tokens.css + 63 components in 4 tiers
+                       (23 atoms · 28 molecules · 10 organisms · 2 templates); every
                        one storied but Stack, the layout primitive with nothing
                        of its own to capture
   visual-diff/         the self-built visual-regression CLI + 488 committed baselines;

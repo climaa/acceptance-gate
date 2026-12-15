@@ -10,7 +10,6 @@ import {
 } from 'react';
 import {
   Button,
-  Link,
   Player,
   Prose,
   Stack,
@@ -47,8 +46,11 @@ export interface StartTourProps {
   steps: readonly PlayStep[];
   /** Each step's callouts' holds at 1×, in seconds (`lib/playback.ts` `timeline`). */
   holds: Holds;
-  /** The tour's export on YouTube, offered beside Play: the narrated alternative. */
-  video?: { href: string; label: string };
+  /**
+   * The tour's narrated export, offered beside the lead and Play: the page
+   * hands the player in whole, so this boundary holds no video of its own.
+   */
+  video?: ReactNode;
   /** The tour read as a page: shown whenever it is not playing over it. */
   children: ReactNode;
 }
@@ -228,24 +230,22 @@ export function StartTour({
   if (!state) {
     return (
       <Stack gap={8}>
-        <Stack gap={4}>
+        <div className="manual-start__head">
           <h1 className="manual-title">{title}</h1>
-          <Prose>
-            <p>{lead}</p>
-          </Prose>
-          <div className="manual-start__play" ref={playRef}>
-            <Button onClick={play} type="button">
-              <PlayGlyph />
-              Play the tour
-            </Button>
-            <span className="manual-start__play-line">{playLine}</span>
-            {video && (
-              <Link className="manual-start__video" href={video.href}>
-                {video.label}
-              </Link>
-            )}
+          <div className="manual-start__intro">
+            <Prose>
+              <p>{lead}</p>
+            </Prose>
+            <div className="manual-start__play" ref={playRef}>
+              <Button onClick={play} type="button">
+                <PlayGlyph />
+                Play the tour
+              </Button>
+              <span className="manual-start__play-line">{playLine}</span>
+            </div>
           </div>
-        </Stack>
+          {video}
+        </div>
         {children}
       </Stack>
     );

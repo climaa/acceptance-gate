@@ -7,6 +7,10 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+### Changed
+
+- `/start` shows the tour's narrated export itself, beside the lead and Play, in place of the link that named it. `VideoFacade`, a new `packages/ui` molecule, draws a committed frame of the video under a play button: a link to YouTube until a plain press swaps in the cookieless player with captions on and moves focus into it, so nothing is asked of YouTube before a reader asks and a capture photographs the same image every time. On a phone the poster stacks under Play; from 1280 px it sits beside the lead. Drawn first on `02-molecules` and `05-screens-manual-1`.
+
 ## v1.17.0 — the tour leaves the page as a narrated video, and every app gets its icon
 
 _Released 2026-12-15._
