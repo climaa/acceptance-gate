@@ -105,6 +105,10 @@ the acceptance suite and the local one, and the only one that writes into this r
   `public/stills/<product>/<tour>/<n>-<theme>.webp` (lossless WebP) and
   `content/stills/<product>.json`, the manifest with the commit, the world, the tool
   versions and every box.
+- Every step loads light, and a page with a theme toggle is switched to dark by pressing it, as
+  a reader would: writing `[data-theme]` behind the toggle leaves it drawn the wrong way round.
+- A callout's box is what the reader sees: a box inside a container that scrolls sideways is
+  cut to the columns that container shows (`shownBox`), not the element's whole width.
 - It refuses to write either when the kit's validator fails, and names the still. It refuses
   to run under `CI` at all: stills are for a person to review by eye and commit in their own
   pull request.
@@ -114,10 +118,27 @@ the acceptance suite and the local one, and the only one that writes into this r
 still missing and none orphaned, and each file's size on disk equal to the manifest's.
 `--out <dir>` takes a set to look at and throw away.
 
-The tour's narration has a sibling, `pnpm manual:narrate`, attended and never Sandcastle: it
-asks the owner's local VoiceStudio for one clip per tour step and writes them under
-`~/Movies/`, never into the repository. Nothing on the site reads them; playback has no voice
-yet.
+## Narration and the export
+
+The tour's words become a video in two attended commands, never Sandcastle and in no gate
+list. Both write under `~/Movies/<product>/manual/<tour>/<locale>/`, never into the
+repository, and nothing on the site reads what they write.
+
+- `pnpm manual:narrate` asks the owner's local VoiceStudio for one clip per tour step, read
+  from the step's `narration`, and writes the clips with `narration.json`, a manifest holding
+  each text's hash. The export refuses a clip whose words changed since it was narrated,
+  rather than speak the old ones.
+- `pnpm manual:export --tour <product>/<tour> --locale <en|es>` (`scripts/export.mts`, its
+  decisions in `lib/export.ts`) builds and starts the manual, opens the tour at 1920 × 1080
+  with the browser's clock in hand, presses Play, and photographs the playback frame by frame
+  at 30 fps into ffmpeg, laying each clip at its step's start. It writes
+  `<tour>-<locale>.mp4` and `.vtt` and prints the duration, the loudness and each step's
+  drift from the timeline.
+
+The export is paced by its voice, not by the page: each step holds for a 0.3 s lead, its clip
+and a 0.4 s tail, so one line follows the next, and the player's timer is hidden in the
+export only, where it would count the page's time. Its captions are the narration, word for
+word. The mp4 is uploaded to YouTube by hand; `/start` links it beside Play.
 
 ## The cover
 
@@ -149,8 +170,11 @@ load. A press of Play — on `/start`, or on the cover, which carries the ask as
 - The address carries the step. `?step=n` opens the player paused at step `n` (anything out of
   the tour is step 1); each advance rewrites it with `history.replaceState`, every other
   parameter kept as written; Exit playback removes it and returns focus to Play.
-- Captions are on and sound is off: the Sound control is present, named and off, because v1
-  plays no voice.
+- Captions are on and there is no Sound control: the site's playback has no voice, and the
+  `Player` draws the control only when it is handed `sound` and `onSound` together
+  (`PlayerSound`), so a dead toggle cannot be built. The manual hands it neither.
+- Beside Play, `/start` links the tour's narrated export on YouTube with its length
+  (`TOUR_VIDEO` in `content/tour.ts`).
 
 `apps/e2e/features/acceptance/manual.feature` checks at merge that every step of the tour
 names the scenario behind it and links into the console.
@@ -277,9 +301,9 @@ still make the parser **throw**: each would publish half a requirement, and a pa
 doing that is worse than a build that stops. If a worked example is wanted beyond a table, it
 belongs in the authored lane, where prose is free, and not in a `.feature`.
 
-**No voice in playback yet.** The Sound control is drawn and off. The narration is text first
-— the caption and the transcript — and clips, where `manual:narrate` makes them, stay on the
-owner's machine.
+**No voice in the site's playback.** The narration is text first — the caption and the
+transcript — and the voice lives only in the export on YouTube. The clips and the mp4 stay on
+the owner's machine.
 
 **No `next/font`, and a raw `<script>` for the theme.** The design system self-hosts woff2
 and must not depend on `next`; the theme must resolve before first paint, which `next/script`
