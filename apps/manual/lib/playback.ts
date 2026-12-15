@@ -61,10 +61,9 @@ export interface PlaybackState {
   reducedMotion: boolean;
   speed: Speed;
   captions: boolean;
-  sound: boolean;
 }
 
-/** Playback opened at `step`, paused unless `playing`: captions on, no sound, 1×. */
+/** Playback opened at `step`, paused unless `playing`: captions on, 1×. No voice, so no sound to turn on. */
 export function openAt(
   step: number,
   playing: boolean,
@@ -79,7 +78,6 @@ export function openAt(
     reducedMotion,
     speed: 1,
     captions: true,
-    sound: false,
   };
 }
 
@@ -95,7 +93,6 @@ export type PlaybackAction =
   | { type: 'previous' }
   | { type: 'speed' }
   | { type: 'captions' }
-  | { type: 'sound' }
   | { type: 'focus'; holds: boolean }
   | { type: 'reducedMotion'; reduce: boolean };
 
@@ -182,9 +179,6 @@ export function reduce(
       return { ...state, speed: nextSpeed(state.speed) };
     case 'captions':
       return { ...state, captions: !state.captions };
-    case 'sound':
-      // v1 plays no voice: the control is drawn, and stays off.
-      return state;
     case 'focus':
       return { ...state, held: action.holds };
     case 'reducedMotion':

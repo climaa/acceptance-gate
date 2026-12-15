@@ -213,24 +213,22 @@ describe('the state machine', () => {
     expect([back.step, back.callout, back.into]).toEqual([1, 1, 0]);
   });
 
-  it('toggles play, pause and captions, and keeps sound off', () => {
+  it('toggles play, pause and captions, and steps the speed', () => {
     // Arrange
     const state = playing();
 
     // Act
     const paused = reduce(state, HOLDS, { type: 'playPause' });
     const uncaptioned = reduce(state, HOLDS, { type: 'captions' });
-    const sound = reduce(state, HOLDS, { type: 'sound' });
     const faster = reduce(state, HOLDS, { type: 'speed' });
 
     // Assert
     expect(paused.playing).toBe(false);
     expect(uncaptioned.captions).toBe(false);
-    expect(sound.sound).toBe(false);
     expect(faster.speed).toBe(1.5);
   });
 
-  it('opens with captions on, no sound, at 1×, on the step asked for', () => {
+  it('opens with captions on, at 1×, on the step asked for', () => {
     // Arrange
     const step = 3;
 
@@ -244,9 +242,9 @@ describe('the state machine', () => {
       into: 0,
       playing: false,
       captions: true,
-      sound: false,
       speed: 1,
     });
+    expect(opened).not.toHaveProperty('sound');
   });
 });
 

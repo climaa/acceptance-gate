@@ -274,10 +274,8 @@ export function StartTour({
           onNext={() => dispatch({ type: 'next' })}
           onPlayPause={() => dispatch({ type: 'playPause' })}
           onPrevious={() => dispatch({ type: 'previous' })}
-          onSound={() => dispatch({ type: 'sound' })}
           onSpeed={() => dispatch({ type: 'speed' })}
           playing={state.playing}
-          sound={state.sound}
           speed={state.speed}
           step={state.step}
           steps={steps.length}
