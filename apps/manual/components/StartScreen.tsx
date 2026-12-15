@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { Link, Prose, TourStep } from '@gate/ui';
+import { Link, Prose, TourStep, VideoFacade } from '@gate/ui';
 import { StartTour } from '@/components/StartTour';
 import type { StartScreenProps } from '@/lib/start';
 
@@ -17,16 +17,24 @@ export function playLine(steps: number, seconds: number): string {
   return `${count} · about ${seconds} s · captions on, no sound`;
 }
 
-/** "Watch it narrated on YouTube (0:28)": the export, and how long it runs. */
-export function videoLine(seconds: number): string {
-  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+/** "0:28": a length in whole seconds, as a player's clock says it. */
+function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
-  return `Watch it narrated on YouTube (${clock})`;
+/** "Watch it narrated on YouTube (0:28)": the export's link, and how long it runs. */
+export function videoLine(seconds: number): string {
+  return `Watch it narrated on YouTube (${clock(seconds)})`;
+}
+
+/** "Narrated · 0:28 · on YouTube": the line under the export's poster. */
+export function videoCaption(seconds: number): string {
+  return `Narrated · ${clock(seconds)} · on YouTube`;
 }
 
 /**
  * `/start`, the console tour read as a page: the title and lead, Play with what
- * it starts, then each tour step in full — title, lede, its still with the
+ * it starts beside the narrated export's poster, then each tour step in full — title, lede, its still with the
  * numbered callouts, the same numbers as a list, the scenario that checks it at
  * merge and the live link into the console.
  *
@@ -63,7 +71,18 @@ export function StartScreen({
         callouts,
       }))}
       title={title}
-      video={video && { href: video.href, label: videoLine(video.seconds) }}
+      video={
+        video && (
+          <VideoFacade
+            caption={videoCaption(video.seconds)}
+            embedSrc={video.embed}
+            href={video.href}
+            label={videoLine(video.seconds)}
+            poster={video.poster}
+            title={`The console tour, narrated (${clock(video.seconds)})`}
+          />
+        )
+      }
     >
       <ol className="manual-start__tour" role="list">
         {steps.map((step, index) => (

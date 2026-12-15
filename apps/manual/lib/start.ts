@@ -33,8 +33,13 @@ export interface StartScreenProps {
   /** Each step's callouts' holds at 1×, in seconds: playback's clock. */
   holds: Holds;
   trailer: typeof TOUR_TRAILER;
-  /** The tour's export on YouTube and its length in seconds; absent until uploaded. */
-  video?: { href: string; seconds: number };
+  /** The tour's export on YouTube: its page, its player, its length and its poster. */
+  video?: {
+    href: string;
+    embed: string;
+    seconds: number;
+    poster: { src: string; width: number; height: number };
+  };
 }
 
 /** The still the manifest holds for one step, in the parent's one locale. */
@@ -79,7 +84,12 @@ export function startProps(manifest: StillsManifest = STILLS): StartScreenProps 
     seconds: Math.round(tourSeconds(tour)),
     holds: timeline(tour),
     trailer: TOUR_TRAILER,
-    video: { href: TOUR_VIDEO.youtube, seconds: TOUR_VIDEO.seconds },
+    video: {
+      href: TOUR_VIDEO.youtube,
+      embed: TOUR_VIDEO.embed,
+      seconds: TOUR_VIDEO.seconds,
+      poster: TOUR_VIDEO.poster,
+    },
     steps: tour.map((step, index) => {
       const still = stillOf(manifest, stillId({ slug: TOUR_SLUG }, index));
 

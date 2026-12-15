@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { StillsManifest } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
-import { playLine, videoLine } from '@/components/StartScreen';
+import { playLine, videoCaption, videoLine } from '@/components/StartScreen';
 import { TOUR, TOUR_LEAD, TOUR_TITLE, TOUR_VIDEO } from '@/content/tour';
 import { PRODUCT } from '@/lib/product';
 import { tourSeconds } from '@/lib/duration';
@@ -148,19 +148,43 @@ describe('/start, rendered', () => {
     expect(text).toContain(`Play the tour ${line}`);
   });
 
-  it('offers the narrated export on YouTube beside Play, with its length', () => {
+  it('offers the narrated export beside Play as its poster, a link to YouTube', () => {
     // Arrange
     const html = render();
 
     // Act
-    const link = html.match(
-      /<a[^>]*class="[^"]*manual-start__video[^"]*"[^>]*>([^<]*)<\/a>/,
-    );
+    const link = html.match(/<a[^>]*class="[^"]*ds-video-facade__link[^"]*"[^>]*>/);
 
     // Assert
     expect(link?.[0]).toContain(`href="${TOUR_VIDEO.youtube}"`);
-    expect(link?.[1]).toBe('Watch it narrated on YouTube (0:28)');
+    expect(link?.[0]).toContain('aria-label="Watch it narrated on YouTube (0:28)"');
+    expect(html).toContain(`src="${TOUR_VIDEO.poster.src}"`);
+    expect(textOf(html)).toContain('Narrated · 0:28 · on YouTube');
     expect(PRODUCT.tours[0]?.video).toEqual({ youtube: TOUR_VIDEO.youtube });
+  });
+
+  it('asks nothing of the video host until a press', () => {
+    // Arrange
+    const html = render();
+
+    // Act
+    const hosts = html.match(/youtube-nocookie|<iframe/g);
+
+    // Assert
+    expect(hosts).toBeNull();
+  });
+
+  it('plays the cookieless embed of the same video, captions on', () => {
+    // Arrange
+    const id = new URL(TOUR_VIDEO.youtube).pathname.slice(1);
+
+    // Act
+    const embed = new URL(TOUR_VIDEO.embed);
+
+    // Assert
+    expect(embed.host).toBe('www.youtube-nocookie.com');
+    expect(embed.pathname).toBe(`/embed/${id}`);
+    expect(embed.searchParams.get('cc_load_policy')).toBe('1');
   });
 
   it('writes the export length as minutes and seconds', () => {
@@ -171,6 +195,7 @@ describe('/start, rendered', () => {
 
     // Assert
     expect(line).toBe('Watch it narrated on YouTube (1:15)');
+    expect(videoCaption(75)).toBe('Narrated · 1:15 · on YouTube');
   });
 
   it('says one step in the singular', () => {

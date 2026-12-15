@@ -1255,7 +1255,7 @@
                         "mode": "light"
                       },
                       "width": 1280,
-                      "height": 6168,
+                      "height": 6274,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -1266,6 +1266,7 @@
                           "id": "J0WMDV",
                           "name": "Page",
                           "width": "fill_container",
+                          "height": 6274,
                           "fill": "$bg",
                           "layout": "vertical",
                           "clip": true,
@@ -1359,84 +1360,167 @@
                                       "textGrowth": "fixed-width"
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "Z1jUx",
-                                      "name": "Tour lead",
-                                      "width": 704,
-                                      "fill": "$text",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 16,
-                                      "fontWeight": "normal",
-                                      "lineHeight": 1.7,
-                                      "content": "Five steps through the deployed console, which runs on committed sample data — nothing you click can start a job or delete anything. Each step links you into the real thing, and names the acceptance scenario that makes the step true.",
-                                      "textGrowth": "fixed-width"
-                                    },
-                                    {
                                       "type": "frame",
-                                      "id": "PAxmx",
-                                      "name": "Play row",
-                                      "gap": 12,
-                                      "alignItems": "center",
+                                      "id": "Q0uLBq",
+                                      "name": "Head body",
+                                      "width": "fill_container",
+                                      "gap": 24,
                                       "children": [
                                         {
                                           "type": "frame",
-                                          "id": "JE1Hm",
-                                          "name": "Button · Play the tour",
-                                          "stroke": "$accent",
-                                          "strokeWidth": 1,
-                                          "fill": "$accent",
-                                          "cornerRadius": 8,
-                                          "gap": 8,
-                                          "padding": [
-                                            10,
-                                            16
-                                          ],
-                                          "alignItems": "center",
+                                          "id": "EJ1sd",
+                                          "name": "Head text",
+                                          "width": 704,
+                                          "layout": "vertical",
+                                          "gap": 16,
                                           "children": [
                                             {
-                                              "type": "icon",
-                                              "id": "bxSLy",
-                                              "name": "Icon",
-                                              "width": 16,
-                                              "height": 16,
-                                              "library": "lucide",
-                                              "icon": "play",
-                                              "fill": "$text-inverted"
+                                              "type": "text",
+                                              "id": "Z1jUx",
+                                              "name": "Tour lead",
+                                              "width": 704,
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 16,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "Five steps through the deployed console, which runs on committed sample data — nothing you click can start a job or delete anything. Each step links you into the real thing, and names the acceptance scenario that makes the step true.",
+                                              "textGrowth": "fixed-width"
                                             },
                                             {
-                                              "type": "text",
-                                              "id": "ZYxIj",
-                                              "name": "Label",
-                                              "fill": "$text-inverted",
-                                              "fontFamily": "$font-body",
-                                              "fontSize": 15,
-                                              "fontWeight": "700",
-                                              "lineHeight": 1.2,
-                                              "content": "Play the tour"
+                                              "type": "frame",
+                                              "id": "PAxmx",
+                                              "name": "Play row",
+                                              "gap": 12,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "JE1Hm",
+                                                  "name": "Button · Play the tour",
+                                                  "stroke": "$accent",
+                                                  "strokeWidth": 1,
+                                                  "fill": "$accent",
+                                                  "cornerRadius": 8,
+                                                  "gap": 8,
+                                                  "padding": [
+                                                    10,
+                                                    16
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "icon",
+                                                      "id": "bxSLy",
+                                                      "name": "Icon",
+                                                      "width": 16,
+                                                      "height": 16,
+                                                      "library": "lucide",
+                                                      "icon": "play",
+                                                      "fill": "$text-inverted"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "ZYxIj",
+                                                      "name": "Label",
+                                                      "fill": "$text-inverted",
+                                                      "fontFamily": "$font-body",
+                                                      "fontSize": 15,
+                                                      "fontWeight": "700",
+                                                      "lineHeight": 1.2,
+                                                      "content": "Play the tour"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "UvtEC",
+                                                  "name": "Play meta",
+                                                  "fill": "$text-muted",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "5 steps · about 92 s · captions on, no sound"
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
                                         {
-                                          "type": "text",
-                                          "id": "UvtEC",
-                                          "name": "Play meta",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "5 steps · about 90 s · captions on, no sound"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "XKSuI",
-                                          "name": "Video link",
-                                          "fill": "$accent",
-                                          "fontFamily": "$font-body",
-                                          "fontSize": 14,
-                                          "fontWeight": "700",
-                                          "lineHeight": 1.5,
-                                          "content": "Watch it narrated on YouTube (0:28)"
+                                          "type": "frame",
+                                          "id": "PvrPm",
+                                          "name": "Video facade",
+                                          "width": 376,
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "FjcYP",
+                                              "name": "Poster · link",
+                                              "width": 376,
+                                              "height": 212,
+                                              "stroke": "$border",
+                                              "strokeWidth": 1,
+                                              "cornerRadius": 8,
+                                              "layout": "none",
+                                              "clip": true,
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "dsMJP",
+                                                  "x": 0,
+                                                  "y": 0,
+                                                  "name": "Poster image",
+                                                  "width": 376,
+                                                  "height": 212,
+                                                  "fill": {
+                                                    "type": "image",
+                                                    "enabled": true,
+                                                    "url": "assets/manual-tour-video-poster.jpg",
+                                                    "mode": "cover"
+                                                  }
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "IJrvd",
+                                                  "x": 160,
+                                                  "y": 78,
+                                                  "name": "Play button",
+                                                  "width": 56,
+                                                  "height": 56,
+                                                  "fill": "$accent",
+                                                  "cornerRadius": 28,
+                                                  "justifyContent": "center",
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "icon",
+                                                      "id": "GYPW6",
+                                                      "name": "Icon · play",
+                                                      "width": 24,
+                                                      "height": 24,
+                                                      "library": "lucide",
+                                                      "icon": "play",
+                                                      "fill": "$text-inverted"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "z4LZkU",
+                                              "name": "Caption",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "Narrated · 0:28 · on YouTube"
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -3971,7 +4055,7 @@
                         "mode": "light"
                       },
                       "width": 390,
-                      "height": 4650,
+                      "height": 4854,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -3982,6 +4066,7 @@
                           "id": "cCUYg",
                           "name": "Page",
                           "width": "fill_container",
+                          "height": 4854,
                           "fill": "$bg",
                           "layout": "vertical",
                           "clip": true,
@@ -4142,18 +4227,82 @@
                                           "fontSize": 14,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "5 steps · about 90 s · captions on, no sound"
+                                          "content": "5 steps · about 92 s · captions on, no sound"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "p52rW9",
+                                      "name": "Video facade",
+                                      "width": 342,
+                                      "layout": "vertical",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "XqMpd",
+                                          "name": "Poster · link",
+                                          "width": 342,
+                                          "height": 192,
+                                          "stroke": "$border",
+                                          "strokeWidth": 1,
+                                          "cornerRadius": 8,
+                                          "layout": "none",
+                                          "clip": true,
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "XdPv3",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Poster image",
+                                              "width": 342,
+                                              "height": 192,
+                                              "fill": {
+                                                "type": "image",
+                                                "enabled": true,
+                                                "url": "assets/manual-tour-video-poster.jpg",
+                                                "mode": "cover"
+                                              }
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "RxC1K",
+                                              "x": 143,
+                                              "y": 68,
+                                              "name": "Play button",
+                                              "width": 56,
+                                              "height": 56,
+                                              "fill": "$accent",
+                                              "cornerRadius": 28,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "icon",
+                                                  "id": "o4ePD",
+                                                  "name": "Icon · play",
+                                                  "width": 24,
+                                                  "height": 24,
+                                                  "library": "lucide",
+                                                  "icon": "play",
+                                                  "fill": "$text-inverted"
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "text",
-                                          "id": "ZIAD8",
-                                          "name": "Video link",
-                                          "fill": "$accent",
+                                          "id": "SOGpl",
+                                          "name": "Caption",
+                                          "fill": "$text-muted",
                                           "fontFamily": "$font-body",
                                           "fontSize": 14,
-                                          "fontWeight": "700",
+                                          "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "Watch it narrated on YouTube (0:28)"
+                                          "content": "Narrated · 0:28 · on YouTube"
                                         }
                                       ]
                                     }
@@ -6648,7 +6797,7 @@
                       "theme": {
                         "mode": "dark"
                       },
-                      "height": 4650,
+                      "height": 4854,
                       "descendants": {
                         "Oh1eN": {
                           "enabled": false

@@ -162,6 +162,11 @@ export {
 } from './StillFigure/crop';
 export { TourCard, type TourCardProps } from './TourCard/TourCard';
 export {
+  VideoFacade,
+  type VideoFacadePoster,
+  type VideoFacadeProps,
+} from './VideoFacade/VideoFacade';
+export {
   RoleChoiceCard,
   type RoleChoiceCardProps,
   type RoleChoiceTour,

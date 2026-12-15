@@ -1,0 +1,66 @@
+/* A video offered by its poster. 02-molecules draws it 480 px wide at most, the
+   frame on the hairline and the card's inner radius, the play button a round
+   accent stop in its middle, the caption muted and small under it. */
+.ds-video-facade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 30rem;
+  margin: 0;
+}
+
+/* 16:9 whatever the poster: the frame holds its place before the image, and
+   the player swapped in later, arrive. */
+.ds-video-facade__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+.ds-video-facade__link,
+.ds-video-facade__poster,
+.ds-video-facade__player {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ds-video-facade__poster {
+  object-fit: cover;
+}
+
+.ds-video-facade__player {
+  border: 0;
+}
+
+/* 3.5rem, above the 44 px a press needs, on Button's primary pair. */
+.ds-video-facade__button {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-inverted);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ds-video-facade__link:hover .ds-video-facade__button {
+  background: var(--color-accent-hover);
+}
+
+.ds-video-facade__glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.ds-video-facade__caption {
+  color: var(--color-text-muted);
+}

@@ -118,6 +118,34 @@ main {
   max-width: var(--width-prose);
 }
 
+/* The page's head, as 05-screens-manual draws it: on a phone the title, the
+   lead, Play and the narrated export's poster stack in one column; from the
+   desktop capture's 1280 px (Pair's breakpoint) the lead and Play keep the
+   prose measure and the poster takes the rest beside them, top-aligned with
+   the lead, under a title that spans both. */
+.manual-start__head {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.manual-start__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (width >= 1280px) {
+  .manual-start__head {
+    grid-template-columns: minmax(0, var(--width-prose)) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .manual-start__head > .manual-title {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Play and what it starts, on one line: the button, then its length and
    "captions on, no sound" in the muted small type, as 05-screens-manual draws.
    They wrap to two lines where a phone has no room for one. */
@@ -137,12 +165,6 @@ main {
 .manual-start__play-line {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-
-/* The export on YouTube: the same size as the line it follows, which it wraps
-   under on a phone. */
-.manual-start__video {
-  font-size: var(--text-sm);
 }
 
 /* The tour's steps: `TourStep` draws each as a card, this stacks them. */
