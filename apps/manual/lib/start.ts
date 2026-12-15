@@ -8,7 +8,7 @@ import {
 import type { TourStepProps } from '@gate/ui';
 
 import { toStepItems } from '@/components/steps';
-import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER } from '@/content/tour';
+import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER, TOUR_VIDEO } from '@/content/tour';
 import { TOUR_SLUG } from '@/lib/allowlist';
 import { tourSeconds } from '@/lib/duration';
 import { timeline, type Holds } from '@/lib/playback';
@@ -33,6 +33,8 @@ export interface StartScreenProps {
   /** Each step's callouts' holds at 1×, in seconds: playback's clock. */
   holds: Holds;
   trailer: typeof TOUR_TRAILER;
+  /** The tour's export on YouTube and its length in seconds; absent until uploaded. */
+  video?: { href: string; seconds: number };
 }
 
 /** The still the manifest holds for one step, in the parent's one locale. */
@@ -77,6 +79,7 @@ export function startProps(manifest: StillsManifest = STILLS): StartScreenProps 
     seconds: Math.round(tourSeconds(tour)),
     holds: timeline(tour),
     trailer: TOUR_TRAILER,
+    video: { href: TOUR_VIDEO.youtube, seconds: TOUR_VIDEO.seconds },
     steps: tour.map((step, index) => {
       const still = stillOf(manifest, stillId({ slug: TOUR_SLUG }, index));
 

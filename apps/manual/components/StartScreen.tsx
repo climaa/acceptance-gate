@@ -17,6 +17,13 @@ export function playLine(steps: number, seconds: number): string {
   return `${count} · about ${seconds} s · captions on, no sound`;
 }
 
+/** "Watch it narrated on YouTube (0:28)": the export, and how long it runs. */
+export function videoLine(seconds: number): string {
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+  return `Watch it narrated on YouTube (${clock})`;
+}
+
 /**
  * `/start`, the console tour read as a page: the title and lead, Play with what
  * it starts, then each tour step in full — title, lede, its still with the
@@ -42,6 +49,7 @@ export function StartScreen({
   steps,
   holds,
   trailer,
+  video,
 }: StartScreenProps) {
   return (
     <StartTour
@@ -55,6 +63,7 @@ export function StartScreen({
         callouts,
       }))}
       title={title}
+      video={video && { href: video.href, label: videoLine(video.seconds) }}
     >
       <ol className="manual-start__tour" role="list">
         {steps.map((step, index) => (

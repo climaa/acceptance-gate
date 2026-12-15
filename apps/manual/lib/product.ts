@@ -4,7 +4,7 @@ import type { Product } from '@gate/manual-kit';
 // imports this module from outside the app, and Playwright's loader does not
 // apply the app's path alias to a module it loads as CommonJS from an ES one.
 import { INDEX_LEAD } from '../content/intros';
-import { TOUR, TOUR_TITLE, tourTask } from '../content/tour';
+import { TOUR, TOUR_TITLE, TOUR_VIDEO, tourTask } from '../content/tour';
 import { MANUAL_PAGES, TOUR_SLUG, type ManualSlug } from './allowlist';
 import { CONSOLE_URL, SITE_TITLE } from './site';
 
@@ -29,5 +29,13 @@ export const PRODUCT: Product<ManualSlug, typeof TOUR_SLUG> = {
   stillViewport: { width: 1280, height: 820 },
   asks: ['cn'],
   pages: MANUAL_PAGES,
-  tours: [{ slug: TOUR_SLUG, title: TOUR_TITLE, task: tourTask(TOUR), steps: TOUR }],
+  tours: [
+    {
+      slug: TOUR_SLUG,
+      title: TOUR_TITLE,
+      task: tourTask(TOUR),
+      steps: TOUR,
+      video: { youtube: TOUR_VIDEO.youtube },
+    },
+  ],
 };

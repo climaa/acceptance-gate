@@ -77,6 +77,17 @@ export const TOUR_LEAD =
 export const TOUR_SECONDS = 90;
 
 /**
+ * The tour's export on YouTube: the master `pnpm manual:export` wrote, uploaded
+ * as it is, with its captions track. `seconds` is that master's length, which
+ * `/start` says beside the link; it is the narration's, not the playback's
+ * `TOUR_SECONDS`, because the export is paced by the voice.
+ */
+export const TOUR_VIDEO = {
+  youtube: 'https://youtu.be/iCx_jw2cZMc',
+  seconds: 28,
+} as const;
+
+/**
  * The tour in one sentence, the tour card's body on the cover: its steps'
  * titles, in order, as one list. Derived rather than written, so a step
  * renamed or added says so on the cover in the same commit.

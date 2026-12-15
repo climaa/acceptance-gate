@@ -10,7 +10,7 @@ import {
   validateProduct,
 } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
-import { TOUR, TOUR_TITLE, tourTask } from '@/content/tour';
+import { TOUR, TOUR_TITLE, TOUR_VIDEO, tourTask } from '@/content/tour';
 import { MANUAL_PAGES, TOUR_SLUG } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
 import { CONSOLE_URL, SITE_TITLE } from '@/lib/site';
@@ -331,7 +331,13 @@ describe('the console as a product', () => {
     // Assert
     expect(pages).toBe(MANUAL_PAGES);
     expect(tours).toEqual([
-      { slug: TOUR_SLUG, title: TOUR_TITLE, task: tourTask(TOUR), steps: TOUR },
+      {
+        slug: TOUR_SLUG,
+        title: TOUR_TITLE,
+        task: tourTask(TOUR),
+        steps: TOUR,
+        video: { youtube: TOUR_VIDEO.youtube },
+      },
     ]);
     expect(tours[0]!.steps).toBe(TOUR);
   });

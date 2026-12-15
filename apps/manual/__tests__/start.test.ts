@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { StillsManifest } from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
-import { playLine } from '@/components/StartScreen';
-import { TOUR, TOUR_LEAD, TOUR_TITLE } from '@/content/tour';
+import { playLine, videoLine } from '@/components/StartScreen';
+import { TOUR, TOUR_LEAD, TOUR_TITLE, TOUR_VIDEO } from '@/content/tour';
+import { PRODUCT } from '@/lib/product';
 import { tourSeconds } from '@/lib/duration';
 import { startProps } from '@/lib/start';
 import { STILLS } from '@/lib/stills';
@@ -145,6 +146,31 @@ describe('/start, rendered', () => {
     // Assert
     expect(line).toBe('5 steps · about 93 s · captions on, no sound');
     expect(text).toContain(`Play the tour ${line}`);
+  });
+
+  it('offers the narrated export on YouTube beside Play, with its length', () => {
+    // Arrange
+    const html = render();
+
+    // Act
+    const link = html.match(
+      /<a[^>]*class="[^"]*manual-start__video[^"]*"[^>]*>([^<]*)<\/a>/,
+    );
+
+    // Assert
+    expect(link?.[0]).toContain(`href="${TOUR_VIDEO.youtube}"`);
+    expect(link?.[1]).toBe('Watch it narrated on YouTube (0:28)');
+    expect(PRODUCT.tours[0]?.video).toEqual({ youtube: TOUR_VIDEO.youtube });
+  });
+
+  it('writes the export length as minutes and seconds', () => {
+    // Arrange: a video past a minute.
+
+    // Act
+    const line = videoLine(75);
+
+    // Assert
+    expect(line).toBe('Watch it narrated on YouTube (1:15)');
   });
 
   it('says one step in the singular', () => {
