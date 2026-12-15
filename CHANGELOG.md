@@ -7,20 +7,98 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-### Added
+## v1.17.0 — the tour leaves the page as a narrated video, and every app gets its icon
 
-- `visual-diff:unmeasured`, a story tag beside `visual-diff:absent` for a story that draws but holds nothing the token ledger's walk keeps (a decorative avatar of `aria-hidden` boxes): its empty walk records a ledger with no elements instead of warning at every capture, and a walk that does find an element warns that the tag is stale (#1202).
+_Released 2026-12-15._
 
-### Fixed
+Sixteen PRs since [v1.16.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.16.0) (#1204 → #1222), telling one story: **the console's tour now exists outside the manual.** `pnpm manual:export` turns the tour's playback into an mp4 with captions, using the same stills and the narration recorded for them, and paced by that voice. `/start` links the result on YouTube beside Play. Every app also stops showing the browser's default icon: the gate mark was drawn on a board first, then shipped to the blog, the manual, census and the console.
 
-- The docs lane switches the console's theme through its toggle, and loads every step light: it had written `[data-theme]` behind the toggle's back, so every dark still that shows the header drew the toggle off on a dark page. The first tour's dark stills 3 to 5 are retaken with the toggle on; no callout box moves (#1210).
-- The manual's first tour marks the comparison's divider in its fourth step, where the reader drags it. Its circle had sat on a strip under the image: the slider it named lies below what the dialog's body shows in the still, so the still had outlined nothing (#1208).
-- The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale, and names the locale in its line: a story listed for the locale axis is no longer judged against whichever light locale was read last, nor printed twice for one cause (#1203).
-- A tour still's callout marker on a box that touches an edge of the still shows its whole circle: `StillFigure` passes each corner as `--ds-callout-x`/`--ds-callout-y` and the stylesheet clamps the marker half its width plus its ring inside the still. `TourStep` takes an optional `checkedBy` to word its "Checked at merge by" label for the page's language; it defaults to the English label, so every caller reads as before (#1206).
+### What earns the minor
 
-### Changed
+| Layer                                                                                                                                                                             | PRs          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| The export: `pnpm manual:export` writes a tour's playback as an mp4 with WebVTT captions, paced by its narration, and refuses a clip whose words changed since they were recorded | #1212, #1214 |
+| `/start` links the tour's narrated export on YouTube beside Play                                                                                                                  | #1215, #1222 |
+| `Player` gains a silent variant, no sound control for a tour with no voice, which the manual's playback uses                                                                      | #1216        |
+| Every app serves an icon, the gate mark from the new `x-favicons` board: an SVG following the system's scheme, a `favicon.ico` and an `apple-icon.png`                            | #1221        |
+| `visual-diff:unmeasured`, a story tag for a story that draws but holds nothing the token ledger measures                                                                          | #1205        |
 
-- The docs lane takes a tour step whose callouts are taller together than what scrolls them, as a day's grid or a phone's screen is: it shows each callout's corner, where its marker sits, and cuts each box to what the still shows. It measures that from the callouts' own scrolling box, a dialog's or a screen's body, so a marker never lands on a header, a footer or a tab bar that stays put, and a callout outside that box takes no part in the scroll (#1208).
+### The tour, corrected
+
+The docs lane learned three rules:
+
+- it switches the theme through the toggle, from a light load;
+- it shows a callout taller than its scrolling box by its corner;
+- it cuts a box to what its container shows.
+
+The first tour's stills were retaken to follow them (#1209, #1211, #1213). Two further fixes:
+
+- Step 2's lede now matches its still: the start button stays off in a sample, and the third callout marks that button (#1220).
+- A callout's circle stays whole on a still's edge (#1207).
+
+The fixture stills in `StillFigure`, `TourCard`, `TourStep` and `Player` had photographed an empty frame. They now draw the console (#1218, #1219).
+
+### Fixes and upkeep
+
+- The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale (#1204).
+- `TheManual` describes the export, the silent player and the stills lane's rules (#1217).
+
+### Thirteen manifests
+
+All thirteen move from 1.16.0 to 1.17.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Four baselines joined and none left, so 484 becomes 488: `Player`'s silent variant, desktop and mobile, in both themes. 22 were re-accepted:
+
+- the manual's `/start` screen, twice;
+- `StillFigure`, `TourCard`, `TourStep` and `Player`, with their stills drawn.
+
+The budget rises from 38,000,000 to 40,000,000 bytes (#1219), and the corpus is 39,418,487.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 488 baselines was brought current inside the cycle (#1219). These were still wrong:
+
+| Claim                           | Corrected to  |
+| ------------------------------- | ------------- |
+| `packages/ui` 74 / 1229         | **74 / 1232** |
+| `packages/visual-diff` 12 / 539 | **12 / 547**  |
+| `apps/storybook` 18 / 497       | **18 / 500**  |
+| `apps/manual` 25 / 258          | **26 / 290**  |
+| `apps/e2e` 7 / 140              | **7 / 152**   |
+
+Unchanged and checked:
+
+- the orchestrator, 95 / 1393;
+- `apps/blog` 37 / 768 (765 passed);
+- `apps/visual-diff-ui` 107 / 1646, and its `pixel` project 1 / 6;
+- `apps/census` 93 / 1436;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios;
+- 62 components, 80 story files and twenty-eight exported boards.
+
+### Known gaps
+
+**The video is English only.** `manual:export` takes `--locale es`, but no Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**`/start`'s tile is stale** on `05-screens-manual-1`. It was redrawn before step 2 and the stills changed, and the redraw is tracked outside this repository.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.16.0...v1.17.0
 
 ## v1.16.0 — the manual gains tours: each step a still with numbered callouts, read or played
 
