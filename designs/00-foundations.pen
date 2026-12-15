@@ -1,5 +1,5 @@
 {
-  "version": "2.26",
+  "version": "2.28",
   "children": [
     {
       "type": "page",
@@ -34,33 +34,33 @@
                   "id": "Yzcro",
                   "name": "Stem",
                   "fill": "$ink-muted",
-                  "content": "00-foundations",
                   "fontFamily": "$font-mono",
                   "fontSize": 16,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "content": "00-foundations"
                 },
                 {
                   "type": "text",
                   "id": "OAa2B",
                   "name": "Title",
                   "fill": "$ink",
-                  "content": "Foundations",
                   "fontFamily": "$font-body",
                   "fontSize": 48,
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "content": "Foundations"
                 },
                 {
                   "type": "text",
                   "id": "Y8svxY",
                   "name": "Rule",
-                  "fill": "$ink-muted",
-                  "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "Reference only. Colour, type and spacing as tokens.css names them. Never a join target.",
-                  "lineHeight": 1.4,
+                  "fill": "$ink-muted",
                   "fontFamily": "$font-body",
                   "fontSize": 20,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "lineHeight": 1.4,
+                  "content": "Reference only. Colour, type and spacing as tokens.css names them. Never a join target.",
+                  "textGrowth": "fixed-width"
                 }
               ]
             },
@@ -69,10 +69,10 @@
               "id": "C8tbCA",
               "name": "Drawing Colour palette",
               "width": 1928,
-              "fill": "#ffffff",
-              "cornerRadius": 12,
               "stroke": "$note-border",
               "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 12,
               "layout": "vertical",
               "gap": 12,
               "padding": 18,
@@ -90,20 +90,20 @@
                       "id": "Lu9Zz",
                       "name": "Name",
                       "fill": "$ink",
-                      "content": "Color palette — raw scales",
                       "fontFamily": "$font-mono",
                       "fontSize": 13,
-                      "fontWeight": "700"
+                      "fontWeight": "700",
+                      "content": "Color palette — raw scales"
                     },
                     {
                       "type": "text",
                       "id": "L3WiH",
                       "name": "src",
                       "fill": "$ink-muted",
-                      "content": "tokens.css · rendered live in Storybook ColorPalette (Wave 2) · roles & dark mode → D2, board 02",
                       "fontFamily": "$font-body",
                       "fontSize": 11,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "tokens.css · rendered live in Storybook ColorPalette (Wave 2) · roles & dark mode → D2, board 02"
                     }
                   ]
                 },
@@ -111,13 +111,13 @@
                   "type": "frame",
                   "id": "R7QNwm",
                   "name": "Stage",
-                  "clip": true,
                   "width": "fill_container",
                   "fill": "$bg",
                   "cornerRadius": 8,
                   "layout": "vertical",
                   "gap": 14,
                   "padding": 18,
+                  "clip": true,
                   "children": [
                     {
                       "type": "frame",
@@ -139,10 +139,10 @@
                               "id": "i8Qbr4",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-neutral-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-neutral-*"
                             }
                           ]
                         },
@@ -168,30 +168,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#ffffff",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#ffffff",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "CusAu",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "0",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "0"
                                 },
                                 {
                                   "type": "text",
                                   "id": "Z0pq6t",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#ffffff",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#ffffff"
                                 }
                               ]
                             },
@@ -211,30 +211,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#f8fafc",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#f8fafc",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "D2KHh",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "50",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "50"
                                 },
                                 {
                                   "type": "text",
                                   "id": "VkYqK",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#f8fafc",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#f8fafc"
                                 }
                               ]
                             },
@@ -254,30 +254,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#f1f5f9",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#f1f5f9",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "Qkb46",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "P2X0sI",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#f1f5f9",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#f1f5f9"
                                 }
                               ]
                             },
@@ -297,30 +297,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#e2e8f0",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#e2e8f0",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "F6VMYj",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "200",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "200"
                                 },
                                 {
                                   "type": "text",
                                   "id": "nJzXN",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#e2e8f0",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#e2e8f0"
                                 }
                               ]
                             },
@@ -340,30 +340,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#cbd5e1",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#cbd5e1",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "fxOv9",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "300",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "300"
                                 },
                                 {
                                   "type": "text",
                                   "id": "O6PHc0",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#cbd5e1",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#cbd5e1"
                                 }
                               ]
                             },
@@ -383,30 +383,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#94a3b8",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#94a3b8",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "V6DhoG",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "400",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "400"
                                 },
                                 {
                                   "type": "text",
                                   "id": "jiTim",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#94a3b8",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#94a3b8"
                                 }
                               ]
                             },
@@ -426,30 +426,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#64748b",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#64748b",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "mQWlr",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "l5EVn",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#64748b",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#64748b"
                                 }
                               ]
                             },
@@ -469,30 +469,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#475569",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#475569",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "aoJSu",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "600",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "600"
                                 },
                                 {
                                   "type": "text",
                                   "id": "vLWy0",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#475569",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#475569"
                                 }
                               ]
                             },
@@ -512,30 +512,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#334155",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#334155",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "LvzzB",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "BSoSO",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#334155",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#334155"
                                 }
                               ]
                             },
@@ -555,30 +555,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#1e293b",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#1e293b",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "hIWbU",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "800",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "800"
                                 },
                                 {
                                   "type": "text",
                                   "id": "X1Jl7k",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#1e293b",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#1e293b"
                                 }
                               ]
                             },
@@ -598,30 +598,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#0f172a",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#0f172a",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "iD2c4",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "900",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "900"
                                 },
                                 {
                                   "type": "text",
                                   "id": "hKKRQ",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#0f172a",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#0f172a"
                                 }
                               ]
                             },
@@ -641,30 +641,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#020617",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#020617",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "o3RUXS",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "950",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "950"
                                 },
                                 {
                                   "type": "text",
                                   "id": "vYlyN",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#020617",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#020617"
                                 }
                               ]
                             }
@@ -692,10 +692,10 @@
                               "id": "d0TOa",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-accent-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-accent-*"
                             }
                           ]
                         },
@@ -721,30 +721,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#eff6ff",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#eff6ff",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "CFYHa",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "50",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "50"
                                 },
                                 {
                                   "type": "text",
                                   "id": "l6pnLF",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#eff6ff",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#eff6ff"
                                 }
                               ]
                             },
@@ -764,30 +764,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#dbeafe",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#dbeafe",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "qrRyB",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "eETsk",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#dbeafe",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#dbeafe"
                                 }
                               ]
                             },
@@ -807,30 +807,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#bfdbfe",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#bfdbfe",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "X0D82R",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "200",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "200"
                                 },
                                 {
                                   "type": "text",
                                   "id": "SUkCB",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#bfdbfe",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#bfdbfe"
                                 }
                               ]
                             },
@@ -850,30 +850,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#93c5fd",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#93c5fd",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "jrTBv",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "300",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "300"
                                 },
                                 {
                                   "type": "text",
                                   "id": "Y9ZTF",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#93c5fd",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#93c5fd"
                                 }
                               ]
                             },
@@ -893,30 +893,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#60a5fa",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#60a5fa",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "YZktv",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "400",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "400"
                                 },
                                 {
                                   "type": "text",
                                   "id": "lAg6j",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#60a5fa",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#60a5fa"
                                 }
                               ]
                             },
@@ -936,30 +936,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#3b82f6",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#3b82f6",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "m4QQpx",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "E88QS",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#3b82f6",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#3b82f6"
                                 }
                               ]
                             },
@@ -979,30 +979,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#2563eb",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#2563eb",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "NIzj6",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "600",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "600"
                                 },
                                 {
                                   "type": "text",
                                   "id": "jv1v6",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#2563eb",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#2563eb"
                                 }
                               ]
                             },
@@ -1022,30 +1022,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#1d4ed8",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#1d4ed8",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "cIiA3",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "ctDxm",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#1d4ed8",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#1d4ed8"
                                 }
                               ]
                             }
@@ -1073,10 +1073,10 @@
                               "id": "vt1P4",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-ink-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-ink-*"
                             }
                           ]
                         },
@@ -1101,30 +1101,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#141614",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#141614",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "Z11mR",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "950",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "950"
                                 },
                                 {
                                   "type": "text",
                                   "id": "FpSmm",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#141614",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#141614"
                                 }
                               ]
                             },
@@ -1143,30 +1143,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#1b1e1b",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#1b1e1b",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "jdy3e",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "900",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "900"
                                 },
                                 {
                                   "type": "text",
                                   "id": "yQiX9",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#1b1e1b",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#1b1e1b"
                                 }
                               ]
                             },
@@ -1185,30 +1185,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#212525",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#212525",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "VAXfk",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "800",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "800"
                                 },
                                 {
                                   "type": "text",
                                   "id": "TylwY",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#212525",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#212525"
                                 }
                               ]
                             },
@@ -1227,30 +1227,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#2e332e",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#2e332e",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "l32hQ",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "hW5dQ",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#2e332e",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#2e332e"
                                 }
                               ]
                             },
@@ -1269,30 +1269,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#3d423d",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#3d423d",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "pUFbk",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "600",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "600"
                                 },
                                 {
                                   "type": "text",
                                   "id": "UuUE9",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#3d423d",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#3d423d"
                                 }
                               ]
                             },
@@ -1311,30 +1311,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#9ca69a",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#9ca69a",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "VT0Go",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "400",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "400"
                                 },
                                 {
                                   "type": "text",
                                   "id": "F73KA6",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#9ca69a",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#9ca69a"
                                 }
                               ]
                             },
@@ -1353,30 +1353,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#f2f5f0",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#f2f5f0",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "sbLnn",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "50",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "50"
                                 },
                                 {
                                   "type": "text",
                                   "id": "wioK5",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#f2f5f0",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#f2f5f0"
                                 }
                               ]
                             }
@@ -1404,10 +1404,10 @@
                               "id": "TTcWt",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-green-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-green-*"
                             }
                           ]
                         },
@@ -1432,30 +1432,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#bff9b4",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#bff9b4",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "aHPnr",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "300",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "300"
                                 },
                                 {
                                   "type": "text",
                                   "id": "qWQrh",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#bff9b4",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#bff9b4"
                                 }
                               ]
                             },
@@ -1474,30 +1474,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#80ee64",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#80ee64",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "xKJ1X",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "ug6Yz",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#80ee64",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#80ee64"
                                 }
                               ]
                             }
@@ -1525,10 +1525,10 @@
                               "id": "LtvRJ",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-success-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-success-*"
                             }
                           ]
                         },
@@ -1553,30 +1553,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#dcfce7",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#dcfce7",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "gfG0G",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "i9k6e8",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#dcfce7",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#dcfce7"
                                 }
                               ]
                             },
@@ -1595,30 +1595,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#22c55e",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#22c55e",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "VDbZM",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "z4EJdV",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#22c55e",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#22c55e"
                                 }
                               ]
                             },
@@ -1637,30 +1637,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#15803d",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#15803d",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "kGiSw",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "O6vDb",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#15803d",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#15803d"
                                 }
                               ]
                             }
@@ -1688,10 +1688,10 @@
                               "id": "M4afzp",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-warning-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-warning-*"
                             }
                           ]
                         },
@@ -1716,30 +1716,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#fef3c7",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#fef3c7",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "Yybvn",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "joeRm",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#fef3c7",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#fef3c7"
                                 }
                               ]
                             },
@@ -1758,30 +1758,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#f59e0b",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#f59e0b",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "d6Wcu1",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "NRbZY",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#f59e0b",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#f59e0b"
                                 }
                               ]
                             },
@@ -1800,30 +1800,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#b45309",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#b45309",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "H43LR3",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "ZN4A5",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#b45309",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#b45309"
                                 }
                               ]
                             }
@@ -1851,10 +1851,10 @@
                               "id": "I8IaR3",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-danger-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-danger-*"
                             }
                           ]
                         },
@@ -1879,30 +1879,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#fee2e2",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#fee2e2",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "RzvF2",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "vVfEs",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#fee2e2",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#fee2e2"
                                 }
                               ]
                             },
@@ -1921,30 +1921,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#ef4444",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#ef4444",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "f7gxP",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "SUh44",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#ef4444",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#ef4444"
                                 }
                               ]
                             },
@@ -1963,30 +1963,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#b91c1c",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#b91c1c",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "tIJE1",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "wFGhA",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#b91c1c",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#b91c1c"
                                 }
                               ]
                             }
@@ -2014,10 +2014,10 @@
                               "id": "bWRN4",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-cream-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-cream-*"
                             }
                           ]
                         },
@@ -2042,30 +2042,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#f5efe0",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#f5efe0",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "f6g0JH",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "50",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "50"
                                 },
                                 {
                                   "type": "text",
                                   "id": "SRO3z",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#f5efe0",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#f5efe0"
                                 }
                               ]
                             },
@@ -2084,30 +2084,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#ede6d6",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#ede6d6",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "D1Qibn",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "100",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "100"
                                 },
                                 {
                                   "type": "text",
                                   "id": "YWpgA",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#ede6d6",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#ede6d6"
                                 }
                               ]
                             },
@@ -2126,30 +2126,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#e4dbc6",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#e4dbc6",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "VWlEa",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "200",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "200"
                                 },
                                 {
                                   "type": "text",
                                   "id": "O2PqTa",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#e4dbc6",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#e4dbc6"
                                 }
                               ]
                             },
@@ -2168,30 +2168,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#dcd2ba",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#dcd2ba",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "vctCY",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "300",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "300"
                                 },
                                 {
                                   "type": "text",
                                   "id": "r2Mql",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#dcd2ba",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#dcd2ba"
                                 }
                               ]
                             },
@@ -2210,30 +2210,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#d8cfbc",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#d8cfbc",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "L8YYoe",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "400",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "400"
                                 },
                                 {
                                   "type": "text",
                                   "id": "nJ2eH",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#d8cfbc",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#d8cfbc"
                                 }
                               ]
                             },
@@ -2252,30 +2252,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#c2b69e",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#c2b69e",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "o5yca",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "qTyPr",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#c2b69e",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#c2b69e"
                                 }
                               ]
                             }
@@ -2303,10 +2303,10 @@
                               "id": "C3YvwY",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-terra-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-terra-*"
                             }
                           ]
                         },
@@ -2331,30 +2331,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#b06a4a",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#b06a4a",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "n0v8i",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "300",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "300"
                                 },
                                 {
                                   "type": "text",
                                   "id": "CiIVL",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#b06a4a",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#b06a4a"
                                 }
                               ]
                             },
@@ -2373,30 +2373,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#713520",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#713520",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "SrJpd",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "500",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "500"
                                 },
                                 {
                                   "type": "text",
                                   "id": "Rf0CG",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#713520",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#713520"
                                 }
                               ]
                             },
@@ -2415,30 +2415,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#5d2b1a",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#5d2b1a",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "x16Jn",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "700",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "700"
                                 },
                                 {
                                   "type": "text",
                                   "id": "Vmu84",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#5d2b1a",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#5d2b1a"
                                 }
                               ]
                             }
@@ -2466,10 +2466,10 @@
                               "id": "UMsc5",
                               "name": "t",
                               "fill": "$ink",
-                              "content": "--c-umber-*",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "--c-umber-*"
                             }
                           ]
                         },
@@ -2494,30 +2494,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#51483f",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#51483f",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "D0nF7F",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "600",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "600"
                                 },
                                 {
                                   "type": "text",
                                   "id": "x5MtUk",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#51483f",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#51483f"
                                 }
                               ]
                             },
@@ -2536,30 +2536,30 @@
                                   "context": "colour-exempt: primitive swatch",
                                   "width": 106,
                                   "height": 52,
-                                  "fill": "#11120d",
-                                  "cornerRadius": 6,
                                   "stroke": "$note-border",
-                                  "strokeWidth": 1
+                                  "strokeWidth": 1,
+                                  "fill": "#11120d",
+                                  "cornerRadius": 6
                                 },
                                 {
                                   "type": "text",
                                   "id": "u5euk",
                                   "name": "step",
                                   "fill": "$ink",
-                                  "content": "950",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 10,
-                                  "fontWeight": "700"
+                                  "fontWeight": "700",
+                                  "content": "950"
                                 },
                                 {
                                   "type": "text",
                                   "id": "hZxbE",
                                   "name": "hex",
                                   "fill": "$ink-muted",
-                                  "content": "#11120d",
                                   "fontFamily": "$font-mono",
                                   "fontSize": 9,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "#11120d"
                                 }
                               ]
                             }
@@ -2571,14 +2571,14 @@
                       "type": "text",
                       "id": "O68YmK",
                       "name": "note",
-                      "fill": "$ink-muted",
-                      "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Usage audit — this board is honest, not aspirational. Light roles consume cream/terra/umber (editorial parchment); dark roles consume ink/green (terminal lime). The ENTIRE blue accent family and most neutrals are now unused — the Wave-1 tokens issue prunes them (neutral survives only as styles.css raw usage, the flagged violation). Dimmed steps have no consumer. State families ARE consumed — raw, by the seed's Badge/Button variants: Wave 1 adds --color-{success,warning,danger}-{surface,fg} roles, and the postcss test then enforces: every raw step consumed by a role, zero --c- references outside tokens.css.",
-                      "lineHeight": 1.4,
+                      "fill": "$ink-muted",
                       "fontFamily": "$font-body",
                       "fontSize": 11,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Usage audit — this board is honest, not aspirational. Light roles consume cream/terra/umber (editorial parchment); dark roles consume ink/green (terminal lime). The ENTIRE blue accent family and most neutrals are now unused — the Wave-1 tokens issue prunes them (neutral survives only as styles.css raw usage, the flagged violation). Dimmed steps have no consumer. State families ARE consumed — raw, by the seed's Badge/Button variants: Wave 1 adds --color-{success,warning,danger}-{surface,fg} roles, and the postcss test then enforces: every raw step consumed by a role, zero --c- references outside tokens.css.",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 }
@@ -2589,10 +2589,10 @@
               "id": "ZHelF",
               "name": "Drawing Prose typeset",
               "width": 1928,
-              "fill": "#ffffff",
-              "cornerRadius": 12,
               "stroke": "$note-border",
               "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 12,
               "layout": "vertical",
               "gap": 12,
               "padding": 18,
@@ -2610,20 +2610,20 @@
                       "id": "SypvK",
                       "name": "Name",
                       "fill": "$ink",
-                      "content": "Prose — type scale",
                       "fontFamily": "$font-mono",
                       "fontSize": 13,
-                      "fontWeight": "700"
+                      "fontWeight": "700",
+                      "content": "Prose — type scale"
                     },
                     {
                       "type": "text",
                       "id": "UFPrI",
                       "name": "src",
                       "fill": "$ink-muted",
-                      "content": "tokens.css · rendered live in Storybook Atoms/Text · why these faces → D1, board 06",
                       "fontFamily": "$font-body",
                       "fontSize": 11,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "tokens.css · rendered live in Storybook Atoms/Text · why these faces → D1, board 06"
                     }
                   ]
                 },
@@ -2631,13 +2631,13 @@
                   "type": "frame",
                   "id": "sCxmr",
                   "name": "Stage",
-                  "clip": true,
                   "width": "fill_container",
                   "fill": "$bg",
                   "cornerRadius": 8,
                   "layout": "vertical",
                   "gap": 10,
                   "padding": 18,
+                  "clip": true,
                   "children": [
                     {
                       "type": "frame",
@@ -2658,10 +2658,10 @@
                               "id": "IBOjw",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-4xl · 36px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-4xl · 36px"
                             }
                           ]
                         },
@@ -2670,10 +2670,10 @@
                           "id": "cnCXz",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-display",
                           "fontSize": 36,
-                          "fontWeight": "600"
+                          "fontWeight": "600",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2696,10 +2696,10 @@
                               "id": "SXGF7",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-3xl · 30px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-3xl · 30px"
                             }
                           ]
                         },
@@ -2708,10 +2708,10 @@
                           "id": "A21MK",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-display",
                           "fontSize": 30,
-                          "fontWeight": "600"
+                          "fontWeight": "600",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2734,10 +2734,10 @@
                               "id": "ym0vt",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-2xl · 24px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-2xl · 24px"
                             }
                           ]
                         },
@@ -2746,10 +2746,10 @@
                           "id": "z0URH",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-display",
                           "fontSize": 24,
-                          "fontWeight": "600"
+                          "fontWeight": "600",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2772,10 +2772,10 @@
                               "id": "xqvtm",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-xl · 20px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-xl · 20px"
                             }
                           ]
                         },
@@ -2784,10 +2784,10 @@
                           "id": "N5BFF",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-body",
                           "fontSize": 20,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2810,10 +2810,10 @@
                               "id": "tlK6h",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-lg · 18px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-lg · 18px"
                             }
                           ]
                         },
@@ -2822,10 +2822,10 @@
                           "id": "hoDfg",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-body",
                           "fontSize": 18,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2848,10 +2848,10 @@
                               "id": "tdP5i",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-base · 16px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-base · 16px"
                             }
                           ]
                         },
@@ -2860,10 +2860,10 @@
                           "id": "WjX5Q",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-body",
                           "fontSize": 16,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2886,10 +2886,10 @@
                               "id": "skrwN",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-sm · 14px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-sm · 14px"
                             }
                           ]
                         },
@@ -2898,10 +2898,10 @@
                           "id": "OaWiL",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-body",
                           "fontSize": 14,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2924,10 +2924,10 @@
                               "id": "Cxroe",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-xs · 12px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-xs · 12px"
                             }
                           ]
                         },
@@ -2936,10 +2936,10 @@
                           "id": "a1Wbww",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "The gate blocks what the eye would miss.",
                           "fontFamily": "$font-body",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "The gate blocks what the eye would miss."
                         }
                       ]
                     },
@@ -2962,10 +2962,10 @@
                               "id": "GMf02",
                               "name": "t",
                               "fill": "$ink-muted",
-                              "content": "--text-2xs · 11px",
                               "fontFamily": "$font-mono",
                               "fontSize": 11,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "--text-2xs · 11px"
                             }
                           ]
                         },
@@ -2974,10 +2974,10 @@
                           "id": "yNxUV",
                           "name": "sample",
                           "fill": "$text",
-                          "content": "#files  #gaps  #tiles — the sidebar's section anchors.",
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "#files  #gaps  #tiles — the sidebar's section anchors."
                         }
                       ]
                     },
@@ -2985,27 +2985,27 @@
                       "type": "text",
                       "id": "gZPbW",
                       "name": "note",
-                      "fill": "$ink-muted",
-                      "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "headings (2xl–4xl) render Fraunces 600 · body (xs–xl) renders Atkinson Hyperlegible · line heights: tight 1.25 for headings, relaxed 1.7 for article body",
-                      "lineHeight": 1.4,
+                      "fill": "$ink-muted",
                       "fontFamily": "$font-body",
                       "fontSize": 11,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "headings (2xl–4xl) render Fraunces 600 · body (xs–xl) renders Atkinson Hyperlegible · line heights: tight 1.25 for headings, relaxed 1.7 for article body",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "text",
                       "id": "JH1X8",
                       "name": "roles",
-                      "fill": "$ink-muted",
-                      "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Atoms/Text roles · heading-1 3xl · heading-2 2xl · heading-3 xl — Fraunces 600 · title base 700 · body base · body-sm sm · caption xs — Atkinson · label xs · code sm — JetBrains Mono, always 400: it ships no bold",
-                      "lineHeight": 1.4,
+                      "fill": "$ink-muted",
                       "fontFamily": "$font-body",
                       "fontSize": 11,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Atoms/Text roles · heading-1 3xl · heading-2 2xl · heading-3 xl — Fraunces 600 · title base 700 · body base · body-sm sm · caption xs — Atkinson · label xs · code sm — JetBrains Mono, always 400: it ships no bold",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 }
@@ -4128,6 +4128,18 @@
           }
         }
       ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
     }
   },
   "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"

@@ -1748,6 +1748,39 @@
         }
       ]
     },
+    "bg-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCD2BA",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#212525",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#ECECE8",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#1F2024",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
     "border": {
       "type": "color",
       "value": [
@@ -1774,6 +1807,39 @@
         },
         {
           "value": "#27282D",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C2B69E",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#3D423D",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#8A8A85",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#6E6F78",
           "theme": {
             "mode": "dark",
             "look": "portafolio"
@@ -1880,6 +1946,23 @@
         }
       ]
     },
+    "accent-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#71352014",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE6424",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
     "paper": {
       "type": "color",
       "value": "#f5f2ec"
@@ -1891,6 +1974,31 @@
     "ink-muted": {
       "type": "color",
       "value": "#78716c"
+    },
+    "note-border": {
+      "type": "color",
+      "value": "#e7e2d8"
+    },
+    "marker": {
+      "type": "color",
+      "value": "#b45309"
+    },
+    "font-display": {
+      "type": "string",
+      "value": [
+        {
+          "value": "Fraunces",
+          "theme": {
+            "look": "parent"
+          }
+        },
+        {
+          "value": "Manrope",
+          "theme": {
+            "look": "portafolio"
+          }
+        }
+      ]
     },
     "font-body": {
       "type": "string",
@@ -1925,131 +2033,6 @@
           }
         }
       ]
-    },
-    "text-inverted": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#F5EFE0",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#141614",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
-    },
-    "font-display": {
-      "type": "string",
-      "value": [
-        {
-          "value": "Fraunces",
-          "theme": {
-            "look": "parent"
-          }
-        },
-        {
-          "value": "Manrope",
-          "theme": {
-            "look": "portafolio"
-          }
-        }
-      ]
-    },
-    "note-border": {
-      "type": "color",
-      "value": "#e7e2d8"
-    },
-    "bg-muted": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#DCD2BA",
-          "theme": {
-            "mode": "light",
-            "look": "parent"
-          }
-        },
-        {
-          "value": "#212525",
-          "theme": {
-            "mode": "dark",
-            "look": "parent"
-          }
-        },
-        {
-          "value": "#ECECE8",
-          "theme": {
-            "mode": "light",
-            "look": "portafolio"
-          }
-        },
-        {
-          "value": "#1F2024",
-          "theme": {
-            "mode": "dark",
-            "look": "portafolio"
-          }
-        }
-      ]
-    },
-    "border-strong": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#C2B69E",
-          "theme": {
-            "mode": "light",
-            "look": "parent"
-          }
-        },
-        {
-          "value": "#3D423D",
-          "theme": {
-            "mode": "dark",
-            "look": "parent"
-          }
-        },
-        {
-          "value": "#8A8A85",
-          "theme": {
-            "mode": "light",
-            "look": "portafolio"
-          }
-        },
-        {
-          "value": "#6E6F78",
-          "theme": {
-            "mode": "dark",
-            "look": "portafolio"
-          }
-        }
-      ]
-    },
-    "accent-subtle": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#71352014",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#80EE6424",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
-    },
-    "marker": {
-      "type": "color",
-      "value": "#b45309"
     },
     "success-surface": {
       "type": "color",
@@ -2245,6 +2228,23 @@
           "theme": {
             "mode": "dark",
             "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "text-inverted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
           }
         }
       ]
@@ -2783,6 +2783,18 @@
           }
         }
       ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
     }
   },
   "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"

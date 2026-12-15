@@ -7952,6 +7952,18 @@
           }
         }
       ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
     }
   },
   "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"
