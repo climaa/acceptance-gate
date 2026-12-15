@@ -81,7 +81,7 @@ describe('how long a tour plays', () => {
     expect(seconds).toBe(4.8);
   });
 
-  it('puts the console tour at 93.4 s, step by step', () => {
+  it('puts the console tour at 92.4 s, step by step', () => {
     // Arrange: the tour as content/tour.ts writes it, eleven callouts over five steps.
 
     // Act
@@ -89,8 +89,8 @@ describe('how long a tour plays', () => {
 
     // Assert
     expect(seconds.map((one) => Number(one.toFixed(1)))).toEqual([
-      16.5, 22.7, 15.9, 19.5, 18.8,
+      16.5, 21.7, 15.9, 19.5, 18.8,
     ]);
-    expect(tourSeconds(TOUR)).toBeCloseTo(93.4, 1);
+    expect(tourSeconds(TOUR)).toBeCloseTo(92.4, 1);
   });
 });

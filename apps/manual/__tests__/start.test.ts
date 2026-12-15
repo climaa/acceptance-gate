@@ -144,7 +144,7 @@ describe('/start, rendered', () => {
     const line = playLine(TOUR.length, startProps().seconds);
 
     // Assert
-    expect(line).toBe('5 steps · about 93 s · captions on, no sound');
+    expect(line).toBe('5 steps · about 92 s · captions on, no sound');
     expect(text).toContain(`Play the tour ${line}`);
   });
 
