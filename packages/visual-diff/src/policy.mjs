@@ -466,8 +466,12 @@ export const EXIT = {
  *  38 MB for the manual's `/start` with each tour step's still: its four screens grew
  *  from 2202 to 6062 px desktop and 3195 to 4497 px mobile, five photographs of the
  *  console each, and measured 3.5 MB together in the pinned container, taking the set
- *  from 33.6 to 36.1 MB. */
-export const BASELINE_BUDGET_BYTES = 38_000_000;
+ *  from 33.6 to 36.1 MB.
+ *  42 MB for the manual's fixture stills drawing in their stories: StillFigure, TourCard,
+ *  TourStep and Player had photographed an empty frame (the story handed `<img>` the
+ *  import's object, not its `src`), and their twenty-two variants now hold a photograph of
+ *  the console each. StillFigure's four alone took the set from 37.6 to 38.5 MB. */
+export const BASELINE_BUDGET_BYTES = 42_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,
