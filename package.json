@@ -33,6 +33,7 @@
     "census:measure": "node apps/census/scripts/measure.mjs",
     "census:report": "node apps/census/scripts/report.mjs",
     "health:check": "turbo run health && node scripts/complexity-gate.mjs --scope .sandcastle/ && node scripts/complexity-gate.mjs --scope .claude/skills/pixel-perfect-session/ && node scripts/complexity-gate.mjs --scope scripts/ && node scripts/index-integrity.mjs && node scripts/vitest-control-scan.mjs && node scripts/vitest-timeout-scan.mjs && node scripts/release-age.mjs",
+    "manual:export": "tsx --tsconfig apps/manual/tsconfig.json apps/manual/scripts/export.mts",
     "manual:narrate": "tsx apps/manual/scripts/narrate.mts",
     "manual:stills": "node apps/manual/scripts/stills.mjs"
   },
