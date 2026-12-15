@@ -22,8 +22,10 @@ import { STILLS_BUDGET_BYTES } from '../../manual/lib/stills-budget';
 import {
   LaneError,
   clipBox,
+  shownBox,
   stillScroll,
   type ScrollBounds,
+  type ShownColumns,
   stillArea,
   laneRefusals,
   mergeStills,
@@ -185,14 +187,46 @@ async function setTheme(page: Page, theme: Theme): Promise<void> {
     .toBe(dark);
 }
 
+/** The columns each ancestor of `element` that clips sideways shows, in
+ *  viewport coordinates. Runs in the page. */
+function shownColumns(element: Element): ShownColumns[] {
+  const columns: ShownColumns[] = [];
+
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (getComputedStyle(node).overflowX !== 'visible') {
+      const left = node.getBoundingClientRect().left + node.clientLeft;
+      columns.push({ left, right: left + node.clientWidth });
+    }
+  }
+
+  return columns;
+}
+
+/** Each callout's box, cut to what its sideways-clipping ancestors show. */
 async function boxes(locators: readonly Locator[]): Promise<StillBox[]> {
   return Promise.all(
     locators.map(async (locator) => {
       const box = await locator.boundingBox();
+      const columns = await locator.evaluate(shownColumns);
 
-      return roundBox(box ?? { x: 0, y: 0, width: 0, height: 0 });
+      return shownBox(roundBox(box ?? { x: 0, y: 0, width: 0, height: 0 }), columns);
     }),
   );
+}
+
+/**
+ * Scrolls `element` into view down the page and never sideways: every
+ * ancestor's column is put back where it was, so a table wider than its card
+ * stays at its first column, as the reader finds it. Runs in the page.
+ */
+function scrollIntoViewDown(element: Element): void {
+  const across: [Element, number][] = [];
+
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    across.push([node, node.scrollLeft]);
+  }
+  element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  for (const [node, left] of across) node.scrollLeft = left;
 }
 
 const numbered = (measured: readonly StillBox[]): StillCallout[] =>
@@ -277,7 +311,7 @@ async function scrollToCallouts(
       moves[index] ? box.y + box.height : -Infinity,
     );
     const lowest = locators[bottoms.indexOf(Math.max(...bottoms))] as Locator;
-    await lowest.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+    await lowest.evaluate(scrollIntoViewDown);
   }
   if (plan.scroll === 'by' && plan.by > 0) {
     await (moving[0] as Locator).evaluate(scrollContentBy, plan.by);

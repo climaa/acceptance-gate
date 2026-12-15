@@ -111,7 +111,9 @@ export const TOUR: readonly TourStep[] = [
     callouts: [
       {
         label: 'Every screenshot set, one row each',
-        target: { role: 'table', name: 'Screenshot sets' },
+        // The panel, not its table: the table has no left padding, so an
+        // outline on it would sit on the first letters of every row.
+        target: { role: 'region', name: 'screenshot sets' },
       },
     ],
     action: 'See the sets',

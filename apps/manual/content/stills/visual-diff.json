@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "product": "visual-diff",
-  "takenAt": "2026-12-12T17:21:43.255Z",
-  "commit": "692b64eab631ec3a29274955bb10cb25b49a61ca",
+  "takenAt": "2026-12-15T09:41:29.976Z",
+  "commit": "e7d2a05de7104f5d9dc7a73833250e5df4b9a857",
   "world": "sample",
   "tools": {
     "playwright": "1.62.1",
@@ -22,17 +22,17 @@
         "dark": "/stills/visual-diff/start/1-dark.webp"
       },
       "bytes": {
-        "light": 41908,
-        "dark": 42886
+        "light": 45038,
+        "dark": 45218
       },
       "callouts": [
         {
           "n": 1,
           "box": {
-            "x": 45,
-            "y": 330,
-            "width": 712,
-            "height": 490
+            "x": 24,
+            "y": 138,
+            "width": 604,
+            "height": 682
           }
         }
       ]
@@ -50,8 +50,8 @@
         "dark": "/stills/visual-diff/start/2-dark.webp"
       },
       "bytes": {
-        "light": 39358,
-        "dark": 40218
+        "light": 39326,
+        "dark": 40208
       },
       "callouts": [
         {
@@ -134,7 +134,7 @@
       },
       "bytes": {
         "light": 43412,
-        "dark": 45130
+        "dark": 45128
       },
       "callouts": [
         {
@@ -171,7 +171,7 @@
       },
       "bytes": {
         "light": 64732,
-        "dark": 66786
+        "dark": 66774
       },
       "callouts": [
         {
