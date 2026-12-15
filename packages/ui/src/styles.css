@@ -88,3 +88,4 @@
 @import './organisms/TourStep/TourStep.css';
 @import './atoms/Scrubber/Scrubber.css';
 @import './organisms/Player/Player.css';
+@import './molecules/AuthFrame/AuthFrame.css';

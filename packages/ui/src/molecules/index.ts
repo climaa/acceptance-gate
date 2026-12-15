@@ -1,3 +1,9 @@
+export {
+  AuthFrame,
+  type AuthFrameNotice,
+  type AuthFrameNoticeTone,
+  type AuthFrameProps,
+} from './AuthFrame/AuthFrame';
 export { CalloutList, type CalloutListProps } from './CalloutList/CalloutList';
 export { Caption, type CaptionProps } from './Caption/Caption';
 export { Card, CardHeader, CardTitle, type CardProps } from './Card/Card';
