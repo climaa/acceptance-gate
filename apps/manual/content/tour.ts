@@ -83,7 +83,7 @@ export const TOUR_SECONDS = 90;
  * `TOUR_SECONDS`, because the export is paced by the voice.
  */
 export const TOUR_VIDEO = {
-  youtube: 'https://youtu.be/iCx_jw2cZMc',
+  youtube: 'https://youtu.be/aP5fc8aZMIM',
   seconds: 28,
 } as const;
 
