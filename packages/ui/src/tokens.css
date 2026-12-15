@@ -21,6 +21,7 @@
  * - code-bg / -fg: Prose, CodeBlock
  * - chart, chart-2, chart-3, chart-4 and their -tint tracks: Meter. Census's
  *   data colours, one per dimension; no -strong / -soft steps.
+ * - google-bg / -text: GoogleSignInButton. Google's, not the palette's.
  */
 
 :root {
@@ -111,6 +112,13 @@
   --c-chart-violet-400: #9b6be8;
   --c-chart-violet-800: #3f3454;
 
+  /* ---- Third-party raws (Google's Neutral sign-in button) ----
+   * Google's branding guidelines fix the button's colours: "Fill: #F2F2F2 ·
+   * Stroke: No stroke · Font: #1F1F1F". They are Google's values, not steps of
+   * this palette, and are never retuned to it. Consumed by the google roles. */
+  --c-google-neutral-100: #f2f2f2;
+  --c-google-grey-900: #1f1f1f;
+
   /* ---- Semantic roles (what components consume) ----
    * Light is editorial parchment: cream ground, terracotta accent, warm ink. */
   --color-bg: var(--c-cream-100);
@@ -187,6 +195,13 @@
   --color-code-bg: var(--c-cream-50);
   --color-code-fg: var(--c-umber-950);
 
+  /* ---- Google sign-in roles (GoogleSignInButton) ----
+   * The Neutral theme in both of this repository's themes: the guidelines allow
+   * Light, Dark or Neutral, and Neutral reads on cream and on ink alike, where
+   * Google's Dark fill would vanish into the dark ground. Hence no remap. */
+  --color-google-bg: var(--c-google-neutral-100); /* theme-invariant: Google's fill */
+  --color-google-text: var(--c-google-grey-900); /* theme-invariant: Google's label */
+
   /* ---- Espaciado (escala de 4px) ---- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -216,6 +231,8 @@
   --font-display: 'Fraunces', serif;
   --font-sans: 'Atkinson Hyperlegible', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  /* GoogleSignInButton's label and nothing else: the guidelines name the face. */
+  --font-google: 'Google Sans', sans-serif;
 
   /* The sidebar's section anchors alone: a machine's small print under a row. */
   --text-2xs: 0.6875rem;
@@ -245,9 +262,11 @@
    * The scale is therefore the union of partial families, and the steps do
    * not interchange: --weight-semibold is Fraunces's only weight and belongs
    * with --font-display, while normal and bold are the two faces committed for
-   * both Atkinson Hyperlegible and JetBrains Mono. There is no 500 step because
-   * no committed family has one. */
+   * both Atkinson Hyperlegible and JetBrains Mono. --weight-medium is Google
+   * Sans's only face and belongs with --font-google alone; no other family
+   * draws a 500. */
   --weight-normal: 400;
+  --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
 
@@ -276,6 +295,13 @@
    * measures how fast a control answers a press, where this measures how long
    * a thing that has already arrived goes on saying so. */
   --duration-pulse: 1100ms;
+
+  /* ---- Third-party geometry (Google's sign-in button) ----
+   * Off the 4px scale on purpose: the guidelines fix "10px right padding after
+   * the Google logo" and the label's "14/20". Rounding them to --space-2 or a
+   * leading step would redraw Google's button, which they do not allow. */
+  --google-gap: 10px;
+  --google-leading: 1.25rem;
 
   /* ---- Layout ---- */
   --width-prose: 68ch;

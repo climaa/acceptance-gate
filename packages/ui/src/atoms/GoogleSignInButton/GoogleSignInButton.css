@@ -1,0 +1,61 @@
+/* Google's Neutral sign-in button. Its fill, label colour, face, 14/20 type,
+   12px side padding, 10px gap after the «G» and 40px height are Google's, fixed
+   by the branding guidelines, and come from the google tokens rather than from
+   the palette (tokens.css says why each one is off the scale).
+
+   The guidelines define only the resting state. The others follow their
+   pointer to Material: hover and press lay the label colour over the fill at
+   8 % and 12 %. Disabled has no look of its own: fading the button would fade
+   the «G», whose colour may not change. A press that must wait is `loading`. */
+.ds-google-sign-in {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--google-gap);
+  block-size: var(--space-10);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-google-bg);
+  color: var(--color-google-text);
+  font-family: var(--font-google);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--google-leading);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ds-google-sign-in:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-google-text) 8%, var(--color-google-bg));
+}
+
+.ds-google-sign-in:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-google-text) 12%, var(--color-google-bg));
+}
+
+.ds-google-sign-in:disabled {
+  cursor: not-allowed;
+}
+
+.ds-google-sign-in[aria-busy='true'] {
+  cursor: progress;
+}
+
+.ds-google-sign-in__mark {
+  display: block;
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+}
+
+.ds-google-sign-in__mark > svg {
+  display: block;
+}
+
+/* Spinner's track is --color-border, the page's hairline, which is foreign on
+   Google's fill. The label colour at 20 % stays inside the button's own pair. */
+.ds-google-sign-in__spinner {
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+  border-block-start-color: currentColor;
+}

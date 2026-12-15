@@ -13,6 +13,11 @@ export {
   type FrameworkMarkProps,
 } from './FrameworkMark/FrameworkMark';
 export {
+  GoogleSignInButton,
+  type GoogleSignInButtonProps,
+  type GoogleSignInLabel,
+} from './GoogleSignInButton/GoogleSignInButton';
+export {
   IconButton,
   type IconButtonProps,
   type IconButtonSize,
