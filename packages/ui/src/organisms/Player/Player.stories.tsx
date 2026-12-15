@@ -43,14 +43,12 @@ const meta: Meta<typeof Player> = {
     total: 92,
     speed: 1,
     captions: true,
-    sound: false,
     onExit: () => {},
     onPrevious: () => {},
     onPlayPause: () => {},
     onNext: () => {},
     onSpeed: () => {},
     onCaptions: () => {},
-    onSound: () => {},
     // The phone's window: 358 px of column less the panel's hairlines and the
     // stage's 8 px each side, by the tile's 218 px.
     crop: { width: 340, height: 218 },
@@ -61,5 +59,12 @@ export default meta;
 
 type Story = StoryObj<typeof Player>;
 
-/** The console tour playing step 3 of 5, its second callout current. */
-export const Default: Story = {};
+/** The console tour playing step 3 of 5, its second callout current, with the
+ *  sound control a tour with a voice offers, off. */
+export const Default: Story = {
+  args: { sound: false, onSound: () => {} },
+};
+
+/** The same tour with no voice: no sound control is drawn, so none changes
+ *  nothing. The manual plays its tours this way while they have no voice (O6). */
+export const Silent: Story = {};
