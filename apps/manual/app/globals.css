@@ -139,6 +139,12 @@ main {
   color: var(--color-text-muted);
 }
 
+/* The export on YouTube: the same size as the line it follows, which it wraps
+   under on a phone. */
+.manual-start__video {
+  font-size: var(--text-sm);
+}
+
 /* The tour's steps: `TourStep` draws each as a card, this stacks them. */
 .manual-start__tour {
   margin: 0;

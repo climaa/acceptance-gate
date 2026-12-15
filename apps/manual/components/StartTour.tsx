@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   Button,
+  Link,
   Player,
   Prose,
   Stack,
@@ -46,6 +47,8 @@ export interface StartTourProps {
   steps: readonly PlayStep[];
   /** Each step's callouts' holds at 1×, in seconds (`lib/playback.ts` `timeline`). */
   holds: Holds;
+  /** The tour's export on YouTube, offered beside Play: the narrated alternative. */
+  video?: { href: string; label: string };
   /** The tour read as a page: shown whenever it is not playing over it. */
   children: ReactNode;
 }
@@ -185,6 +188,7 @@ export function StartTour({
   playLine,
   steps,
   holds,
+  video,
   children,
 }: StartTourProps) {
   const { state, setState, dispatch } = usePlayback(holds);
@@ -235,6 +239,11 @@ export function StartTour({
               Play the tour
             </Button>
             <span className="manual-start__play-line">{playLine}</span>
+            {video && (
+              <Link className="manual-start__video" href={video.href}>
+                {video.label}
+              </Link>
+            )}
           </div>
         </Stack>
         {children}
