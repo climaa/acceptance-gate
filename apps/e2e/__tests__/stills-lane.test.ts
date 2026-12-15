@@ -18,6 +18,7 @@ import {
   roundBox,
   selectTours,
   settledProblems,
+  shownBox,
   stillFile,
   stillLine,
   targetLabel,
@@ -498,6 +499,53 @@ describe('scrolling a step’s callouts into the still', () => {
 
     // Assert
     expect(seen).toEqual(box);
+  });
+
+  it("cuts a table wider than its card to the card's columns", () => {
+    // Arrange: step 1's sets table, 712 px wide in a card that shows 45–627
+    const table = { x: 45, y: 330, width: 712, height: 490 };
+
+    // Act
+    const seen = shownBox(table, [{ left: 45, right: 627 }]);
+
+    // Assert
+    expect(seen).toEqual({ x: 45, y: 330, width: 582, height: 490 });
+  });
+
+  it('cuts to every clipping ancestor, the narrowest on each side winning', () => {
+    // Arrange
+    const box = { x: 0, y: 10, width: 500, height: 20 };
+
+    // Act
+    const seen = shownBox(box, [
+      { left: 20, right: 480 },
+      { left: 10, right: 300 },
+    ]);
+
+    // Assert
+    expect(seen).toEqual({ x: 20, y: 10, width: 280, height: 20 });
+  });
+
+  it('leaves a box no ancestor clips sideways as it is', () => {
+    // Arrange
+    const box = { x: 16, y: 600, width: 361, height: 40 };
+
+    // Act
+    const seen = shownBox(box, []);
+
+    // Assert
+    expect(seen).toEqual(box);
+  });
+
+  it('gives a box scrolled wholly out of its column no width, its corner kept', () => {
+    // Arrange
+    const box = { x: 700, y: 50, width: 100, height: 20 };
+
+    // Act
+    const seen = shownBox(box, [{ left: 0, right: 600 }]);
+
+    // Assert
+    expect(seen).toEqual({ x: 700, y: 50, width: 0, height: 20 });
   });
 
   it('keeps boxes to hundredths of a pixel', () => {

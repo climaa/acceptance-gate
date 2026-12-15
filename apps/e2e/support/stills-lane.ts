@@ -244,6 +244,25 @@ export function clipBox(box: StillBox, area: StillArea): StillBox {
   return roundBox({ x: left, y: top, width: right - left, height: bottom - top });
 }
 
+/** The columns, in viewport coordinates, an ancestor that clips sideways shows. */
+export interface ShownColumns {
+  left: number;
+  right: number;
+}
+
+/**
+ * A box cut to the columns every ancestor that clips it sideways shows: an
+ * element wider than its scrolling container — a table in a card — is
+ * outlined where the reader sees it, never past the card's edge. An element
+ * no ancestor shows a column of keeps its corner, with no width.
+ */
+export function shownBox(box: StillBox, columns: readonly ShownColumns[]): StillBox {
+  const left = Math.max(box.x, ...columns.map((column) => column.left));
+  const right = Math.min(box.x + box.width, ...columns.map((column) => column.right));
+
+  return roundBox({ ...box, x: left, width: Math.max(0, right - left) });
+}
+
 /** A box rounded to hundredths of a CSS pixel, as the manifest keeps it. */
 export function roundBox(box: StillBox): StillBox {
   const round = (value: number) => Math.round(value * 100) / 100;
