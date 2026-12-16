@@ -164,7 +164,7 @@ describe('defaultBoard', () => {
   // its tier's, on the first page of a paged one (designs/STANDARD.md, Paging).
   it.each([
     ['templates', '04-templates'],
-    ['organisms', '03-organisms'],
+    ['organisms', '03-organisms-1'],
     ['molecules', '02-molecules-1'],
     ['atoms', '01-atoms-1'],
   ] as const)('opens a %s variant on the %s board', (tier, board) => {
@@ -210,10 +210,10 @@ describe('defaultBoard', () => {
 describe('tierBoards', () => {
   it('is the tier board alone on a tier that is not paged', () => {
     // Act
-    const boards = tierBoards('organisms');
+    const boards = tierBoards('templates');
 
     // Assert
-    expect(boards).toEqual(['03-organisms']);
+    expect(boards).toEqual(['04-templates']);
   });
 
   it('is every page of a paged tier board, in order', () => {
