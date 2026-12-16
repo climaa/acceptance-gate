@@ -33,7 +33,8 @@ export interface BoardInputs {
   storyIds: ReadonlySet<string>;
 }
 
-const TIER_BOARD = /^0[1-4]-[a-z]+$/;
+/** A tier board, or one of its pages when it outgrew one export (`01-atoms-1`, designs/STANDARD.md, Paging). */
+const TIER_BOARD = /^0[1-4]-[a-z]+(?:-\d+)?$/;
 const SCREENS_BOARD = /^05-screens-([a-z0-9-]+?)(?:-\d+)?$/;
 const PAGES_BOARD = /^x-([a-z0-9-]+)-pages$/;
 

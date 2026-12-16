@@ -13,8 +13,11 @@
     "screens": "05-screens"
   },
   "boards": [
-    { "stem": "01-atoms", "label": "atoms" },
-    { "stem": "02-molecules", "label": "molecules" },
+    { "stem": "01-atoms-1", "label": "atoms 1" },
+    { "stem": "01-atoms-2", "label": "atoms 2" },
+    { "stem": "02-molecules-1", "label": "molecules 1" },
+    { "stem": "02-molecules-2", "label": "molecules 2" },
+    { "stem": "02-molecules-3", "label": "molecules 3" },
     { "stem": "03-organisms", "label": "organisms" },
     { "stem": "04-templates", "label": "templates" },
     { "stem": "05-screens-visual-diff-ui-1", "label": "screens 1" },

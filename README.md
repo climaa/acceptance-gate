@@ -95,7 +95,7 @@ opposite personalities — editorial parchment with terracotta in light,
 terminal lime on green-black in dark — so a theme-wiring bug can never hide
 as "both themes look the same":
 
-![The atoms board: one tile per story, light beside dark](designs/exports/01-atoms.png)
+![The atoms board: one tile per story, light beside dark](designs/exports/01-atoms-1.png)
 
 ## Quick start
 

@@ -43,6 +43,8 @@ function inputs(overrides: Partial<BoardInputs> = {}): BoardInputs {
 describe('boardOwner', () => {
   it.each([
     ['01-atoms', 'packages/ui'],
+    ['01-atoms-1', 'packages/ui'],
+    ['02-molecules-3', 'packages/ui'],
     ['04-templates', 'packages/ui'],
     ['05-screens-census-5', 'apps/census'],
     ['05-screens-visual-diff-ui-2', 'apps/visual-diff-ui'],
@@ -52,14 +54,17 @@ describe('boardOwner', () => {
     ['06-flows-decisions', null],
     ['05-pages', null],
   ])('gives %s to %s', (stem, owner) => {
+    // Act & Assert
     expect(boardOwner(stem)).toBe(owner);
   });
 });
 
 describe('workspaceBoards', () => {
   it("lists an app's screens and pages boards, each check that applies passed", () => {
+    // Act
     const rows = workspaceBoards('apps/census', inputs());
 
+    // Assert
     expect(rows).toEqual([
       {
         stem: '05-screens-census-1',
@@ -82,8 +87,10 @@ describe('workspaceBoards', () => {
   });
 
   it('gives the tier boards to packages/ui, with no screens check', () => {
+    // Act
     const rows = workspaceBoards('packages/ui', inputs());
 
+    // Assert
     expect(rows).toEqual([
       {
         stem: '01-atoms',
@@ -96,42 +103,72 @@ describe('workspaceBoards', () => {
     ]);
   });
 
+  it('gives each page of a paged tier board to packages/ui, its tile map checked', () => {
+    // Arrange
+    const paged = inputs({
+      stems: ['01-atoms-1', '01-atoms-2'],
+      exported: new Set(['01-atoms-1.png', '01-atoms-1.json', '01-atoms-2.png']),
+    });
+
+    // Act
+    const rows = workspaceBoards('packages/ui', paged);
+
+    // Assert
+    expect(rows.map((row) => [row.stem, row.tiles])).toEqual([
+      ['01-atoms-1', false],
+      ['01-atoms-2', false],
+    ]);
+    expect(boardMissing(rows[1]!)).toEqual(['json', 'tiles', 'console']);
+  });
+
   it('marks a board exported but left out of the console', () => {
+    // Arrange
     const wired = inputs();
     const half = inputs({
       console: { boards: wired.console!.boards, tileMaps: new Set(['01-atoms']) },
     });
 
+    // Act
     const [row] = workspaceBoards('apps/census', half);
 
+    // Assert
     expect(row?.console).toBe(false);
     expect(boardMissing(row!)).toEqual(['console']);
   });
 
   it('marks a missing sidecar and tile map', () => {
+    // Arrange
     const exported = new Set(['05-screens-census-1.png']);
 
+    // Act
     const [row] = workspaceBoards('apps/census', inputs({ exported }));
 
+    // Assert
     expect(boardMissing(row!)).toEqual(['json', 'tiles']);
   });
 
   it('marks a screens board with a tile no story stands behind', () => {
+    // Arrange
     const storyIds = new Set(['atoms-badge--accent']);
 
+    // Act
     const [row] = workspaceBoards('apps/census', inputs({ storyIds }));
 
+    // Assert
     expect(row?.screens).toBe(false);
   });
 
   it('leaves the console check out in a checkout with no console', () => {
+    // Act
     const rows = workspaceBoards('apps/census', inputs({ console: null }));
 
+    // Assert
     expect(rows.map((row) => row.console)).toEqual([null, null]);
     expect(rows.every(boardComplete)).toBe(true);
   });
 
   it('lists nothing for a workspace that owns no board', () => {
+    // Act & Assert
     expect(workspaceBoards('packages/logger', inputs())).toEqual([]);
   });
 });
@@ -140,6 +177,7 @@ describe('configStems', () => {
   const stems = ['01-atoms', '05-screens-census-1'];
 
   it('reads the stems the config lists that have a board', () => {
+    // Arrange
     const source = JSON.stringify({
       boards: [
         { stem: '05-screens-census-1', label: 'census 1' },
@@ -147,10 +185,12 @@ describe('configStems', () => {
       ],
     });
 
+    // Act & Assert
     expect(configStems(source, stems)).toEqual(new Set(['05-screens-census-1']));
   });
 
   it('lists nothing for a file that is not JSON or has no board list', () => {
+    // Act & Assert
     expect(configStems('{ boards', stems)).toEqual(new Set());
     expect(configStems('{"schema":1}', stems)).toEqual(new Set());
   });
@@ -160,6 +200,7 @@ describe('listedStems', () => {
   const stems = ['01-atoms', '05-screens-census-1', '05-screens-census-2'];
 
   it('reads the stems of the named array only', () => {
+    // Arrange
     const source = [
       "const TIER_STEMS = { atoms: '01-atoms' };",
       'export const DESIGN_BOARDS = [',
@@ -168,12 +209,14 @@ describe('listedStems', () => {
       '] as const;',
     ].join('\n');
 
+    // Act & Assert
     expect(listedStems(source, 'DESIGN_BOARDS', stems)).toEqual(
       new Set(['05-screens-census-1']),
     );
   });
 
   it('reads a tuple list and skips an import path', () => {
+    // Arrange
     const source = [
       "import census2 from '../designs/exports/05-screens-census-2.tiles.json';",
       'const TILE_MAPS = [',
@@ -182,12 +225,14 @@ describe('listedStems', () => {
       '] as const;',
     ].join('\n');
 
+    // Act & Assert
     expect(listedStems(source, 'TILE_MAPS', stems)).toEqual(
       new Set(['01-atoms', '05-screens-census-1']),
     );
   });
 
   it('lists nothing when the array is not there', () => {
+    // Act & Assert
     expect(listedStems('export const OTHER = [];', 'DESIGN_BOARDS', stems)).toEqual(
       new Set(),
     );
