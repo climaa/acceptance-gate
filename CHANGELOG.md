@@ -7,6 +7,82 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+## v1.19.0 — the design system learns to sign in: GoogleSignInButton and AuthFrame
+
+_Released 2026-12-16._
+
+Three PRs since [v1.18.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.18.0) (#1231 → #1233), and one story: **`packages/ui` now holds a sign-in screen's parts.** A child project's sign-in screen was built from its own components. Its Google button and its frame now live in the parent as a `GoogleSignInButton` atom and an `AuthFrame` molecule. Both were drawn on the boards first, and the button follows Google's sign-in branding rules: the official «G», self-hosted with its provenance written down. The manual's tour player also gains the tests that prove each control is wired.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                                                       | PRs   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `GoogleSignInButton`, a new `packages/ui` atom: Google's Neutral theme in both themes, the official «G» inlined from a committed SVG with a `PROVENANCE.md`, Google Sans 500 self-hosted, one of Google's three calls to action as its label, and a `loading` state that never dims the «G» | #1232 |
+| `AuthFrame`, a new `packages/ui` molecule: a kicker, a heading, a lede, an optional `danger` (`role="alert"`) or `info` (`role="status"`) notice, the actions and a note, rendered as `main` unless `as` says otherwise                                                                     | #1232 |
+| The two components drawn ahead of their stories, with four tiles on `01-atoms` and six on `02-molecules`, and Google's fixed colours and font added to `00-foundations`                                                                                                                     | #1231 |
+
+The README now says the «G» is Google's brand feature, used under Google's sign-in branding guidelines. The repository's MIT licence does not cover it.
+
+### Fixes and upkeep
+
+- `StartTour`'s wiring is proven by nine cases: each Player control, focus leaving the player and the reduced-motion listener. It moves from 86.2 % statements to 100 % (#1233).
+
+### Thirteen manifests
+
+All thirteen move from 1.18.0 to 1.19.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Ten baselines joined and none left, so 490 becomes 500: `GoogleSignInButton` Default and Loading, and `AuthFrame` Danger, Info and None, desktop, in both themes. The console's sample shot was re-accepted in its four variants. The corpus is 39,796,357 bytes of the 40,000,000 budget.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 500 baselines was brought current inside the cycle (#1232). These were still wrong:
+
+| Claim                                   | Corrected to                                |
+| --------------------------------------- | ------------------------------------------- |
+| 63 components (23 atoms · 28 molecules) | **65 components (24 atoms · 29 molecules)** |
+| 81 story files                          | **83 story files**                          |
+| `packages/ui` 75 / 1243                 | **77 / 1280**                               |
+| `apps/manual` 26 / 292                  | **26 / 301**                                |
+
+Unchanged and checked:
+
+- the orchestrator, 95 / 1393;
+- `apps/blog` 37 / 775 (772 passed), `apps/storybook` 18 / 502 and `packages/visual-diff` 12 / 547;
+- `apps/visual-diff-ui` 107 / 1646, and its `pixel` project 1 / 6;
+- `apps/census` 93 / 1436 and `apps/e2e` 7 / 152;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**The corpus is 204 kB under its budget.** The next baselines to join will need the budget raised first.
+
+**No app uses the two components yet.** The child project's sign-in screen moves to them in its own repository, after this tag.
+
+**Google grants no explicit licence to redistribute the «G».** Google's guidelines cover displaying the pre-approved asset as a sign-in button. They say nothing about a copy in a public repository. `PROVENANCE.md` records the source and states that MIT does not cover the file.
+
+**Google states only the button's default state.** Hover and press add an 8 % and a 12 % layer of the label colour. These are the repository's choice, not Google's.
+
+**The video is English only.** No Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.18.0...v1.19.0
+
 ## v1.18.0 — the tour plays where it is offered, and the blog says what building it taught
 
 _Released 2026-12-15._
