@@ -455,7 +455,12 @@ const GENERIC_FAMILIES = new Set([
   'fantasy',
 ]);
 
-const FONT_TOKENS = ['--font-display', '--font-sans', '--font-mono'] as const;
+const FONT_TOKENS = [
+  '--font-display',
+  '--font-sans',
+  '--font-mono',
+  '--font-google',
+] as const;
 
 const unquote = (value: string) => value.trim().replace(/^(['"])([\s\S]*)\1$/, '$2');
 

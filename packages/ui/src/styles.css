@@ -54,6 +54,8 @@
 @import './atoms/SegmentedControl/SegmentedControl.css';
 @import './atoms/IconButton/IconButton.css';
 @import './atoms/Spinner/Spinner.css';
+/* After Spinner: its track is restated inside the button at equal specificity. */
+@import './atoms/GoogleSignInButton/GoogleSignInButton.css';
 @import './atoms/FrameworkMark/FrameworkMark.css';
 @import './molecules/Pagination/Pagination.css';
 @import './atoms/Meter/Meter.css';
@@ -86,3 +88,4 @@
 @import './organisms/TourStep/TourStep.css';
 @import './atoms/Scrubber/Scrubber.css';
 @import './organisms/Player/Player.css';
+@import './molecules/AuthFrame/AuthFrame.css';

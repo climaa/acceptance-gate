@@ -1,9 +1,3 @@
 {
-  "stories": [
-    "atoms-googlesigninbutton--default",
-    "atoms-googlesigninbutton--loading",
-    "molecules-authframe--danger",
-    "molecules-authframe--info",
-    "molecules-authframe--none"
-  ]
+  "stories": []
 }

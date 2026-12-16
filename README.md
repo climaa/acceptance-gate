@@ -224,3 +224,7 @@ requirements and are never edited to make a test pass._
 ## License
 
 [MIT](LICENSE)
+
+Third-party: the Google «G» in `packages/ui/src/atoms/GoogleSignInButton/` is Google's
+brand feature, used under Google's sign-in branding guidelines and not under the MIT
+licence; see its [`PROVENANCE.md`](packages/ui/src/atoms/GoogleSignInButton/PROVENANCE.md).
