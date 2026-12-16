@@ -5,7 +5,9 @@ import atoms2 from '../../../../designs/exports/01-atoms-2.tiles.json';
 import molecules1 from '../../../../designs/exports/02-molecules-1.tiles.json';
 import molecules2 from '../../../../designs/exports/02-molecules-2.tiles.json';
 import molecules3 from '../../../../designs/exports/02-molecules-3.tiles.json';
-import organisms from '../../../../designs/exports/03-organisms.tiles.json';
+import organisms1 from '../../../../designs/exports/03-organisms-1.tiles.json';
+import organisms2 from '../../../../designs/exports/03-organisms-2.tiles.json';
+import organisms3 from '../../../../designs/exports/03-organisms-3.tiles.json';
 import templates from '../../../../designs/exports/04-templates.tiles.json';
 import screens1 from '../../../../designs/exports/05-screens-visual-diff-ui-1.tiles.json';
 import screens2 from '../../../../designs/exports/05-screens-visual-diff-ui-2.tiles.json';
@@ -37,7 +39,9 @@ const TILE_MAPS = [
   ['02-molecules-1', molecules1],
   ['02-molecules-2', molecules2],
   ['02-molecules-3', molecules3],
-  ['03-organisms', organisms],
+  ['03-organisms-1', organisms1],
+  ['03-organisms-2', organisms2],
+  ['03-organisms-3', organisms3],
   ['04-templates', templates],
   ['05-screens-visual-diff-ui-1', screens1],
   ['05-screens-visual-diff-ui-2', screens2],
