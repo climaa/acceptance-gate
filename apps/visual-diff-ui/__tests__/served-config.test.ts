@@ -31,8 +31,12 @@ afterAll(() => {
 /** The constants the config replaced, spelled out: `DESIGN_BOARDS` in order,
  *  `BOARD_LABELS` and `TIER_STEMS` as they stood before step 4b. */
 const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
-  ['01-atoms', 'atoms'],
-  ['02-molecules', 'molecules'],
+  // Paged since, in the config alone: each exported below 1× as one board.
+  ['01-atoms-1', 'atoms 1'],
+  ['01-atoms-2', 'atoms 2'],
+  ['02-molecules-1', 'molecules 1'],
+  ['02-molecules-2', 'molecules 2'],
+  ['02-molecules-3', 'molecules 3'],
   ['03-organisms', 'organisms'],
   ['04-templates', 'templates'],
   ['05-screens-visual-diff-ui-1', 'screens 1'],

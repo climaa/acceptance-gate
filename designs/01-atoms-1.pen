@@ -1,0 +1,4292 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Page 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "w5nOj8",
+          "x": 0,
+          "y": 0,
+          "name": "01-atoms-1 — Atoms",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 3560,
+          "fill": "$paper",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": 64,
+          "children": [
+            {
+              "type": "frame",
+              "id": "W3r75",
+              "name": "Board Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "t5Qf3",
+                  "name": "Stem",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "01-atoms-1"
+                },
+                {
+                  "type": "text",
+                  "id": "A4Ykc0",
+                  "name": "Title",
+                  "fill": "$ink",
+                  "fontFamily": "$font-body",
+                  "fontSize": 48,
+                  "fontWeight": "700",
+                  "content": "Atoms"
+                },
+                {
+                  "type": "text",
+                  "id": "RftVm",
+                  "name": "Rule",
+                  "width": "fill_container",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-body",
+                  "fontSize": 20,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.4,
+                  "content": "One tile per atom story, named by its variant key and drawn 1:1 with its screenshot. Dark is a ref of the light tile with theme mode=dark.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "drtOA",
+              "name": "atoms-badge--neutral",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "g4PuL",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--neutral"
+                },
+                {
+                  "type": "frame",
+                  "id": "r73hO9",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IjgF2",
+                      "name": "atoms__desktop__light__atoms-badge--neutral",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ztIrL",
+                          "name": "Pill",
+                          "fill": "$bg-muted",
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UF1WB",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "Draft"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "DOlTu",
+                      "type": "ref",
+                      "ref": "IjgF2",
+                      "name": "atoms__desktop__dark__atoms-badge--neutral",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "b8hOE",
+              "name": "atoms-badge--accent",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ndb1S",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--accent"
+                },
+                {
+                  "type": "frame",
+                  "id": "dwYtJ",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VD4xs",
+                      "name": "atoms__desktop__light__atoms-badge--accent",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "plQPO",
+                          "name": "Pill",
+                          "fill": "$accent-subtle",
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Q96gO9",
+                              "fill": "$accent",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "Blog"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "Y7lKx",
+                      "type": "ref",
+                      "ref": "VD4xs",
+                      "name": "atoms__desktop__dark__atoms-badge--accent",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "R5LEm",
+              "name": "atoms-badge--success",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "gZTji",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--success"
+                },
+                {
+                  "type": "frame",
+                  "id": "aQhba",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Z7b4bt",
+                      "name": "atoms__desktop__light__atoms-badge--success",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "b7aYPs",
+                          "name": "Pill",
+                          "fill": "$success-surface",
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oZTtd",
+                              "fill": "$success-fg",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "Published"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "yhhl1",
+                      "type": "ref",
+                      "ref": "Z7b4bt",
+                      "name": "atoms__desktop__dark__atoms-badge--success",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w0G4we",
+              "name": "atoms-badge--warning",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "P4HeS",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--warning"
+                },
+                {
+                  "type": "frame",
+                  "id": "ETKuW",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DQUD5",
+                      "name": "atoms__desktop__light__atoms-badge--warning",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xFSkX",
+                          "name": "Pill",
+                          "fill": "$warning-surface",
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "t9gs06",
+                              "fill": "$warning-fg",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "Review"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "wRWDD",
+                      "type": "ref",
+                      "ref": "DQUD5",
+                      "name": "atoms__desktop__dark__atoms-badge--warning",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "u2BzcY",
+              "name": "atoms-badge--danger",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Y6uCR",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--danger"
+                },
+                {
+                  "type": "frame",
+                  "id": "H3YYcU",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oejuH",
+                      "name": "atoms__desktop__light__atoms-badge--danger",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "e8fFph",
+                          "name": "Pill",
+                          "fill": "$danger-surface",
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JOpSf",
+                              "fill": "$danger-fg",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "Deprecated"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e4fNaR",
+                      "type": "ref",
+                      "ref": "oejuH",
+                      "name": "atoms__desktop__dark__atoms-badge--danger",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mqShD",
+              "name": "atoms-badge--dashed",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "F66Rd",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-badge--dashed"
+                },
+                {
+                  "type": "frame",
+                  "id": "a1Psr",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wjyX6",
+                      "name": "atoms__desktop__light__atoms-badge--dashed",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 25,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KtugG",
+                          "name": "Pill",
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "strokeDash": [
+                            3,
+                            3
+                          ],
+                          "cornerRadius": 9999,
+                          "gap": 4,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "coRPp",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "unmeasured"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ON7hy",
+                      "type": "ref",
+                      "ref": "wjyX6",
+                      "name": "atoms__desktop__dark__atoms-badge--dashed",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "B9Kofd",
+              "name": "atoms-bucketchip--tones",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "klgsx",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-bucketchip--tones"
+                },
+                {
+                  "type": "frame",
+                  "id": "RLXHd",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "umqHn",
+                      "name": "atoms__desktop__light__atoms-bucketchip--tones",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 23,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "gap": 8,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tFYSp",
+                          "name": "BucketChip changed",
+                          "fill": "$danger-surface",
+                          "cornerRadius": 9999,
+                          "gap": 8,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BA6ao",
+                              "fill": "$danger-fg",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "changed"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WX7TV",
+                              "fill": "$danger-fg",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "17"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v5i4Wp",
+                          "name": "BucketChip added",
+                          "fill": "$accent-subtle",
+                          "cornerRadius": 9999,
+                          "gap": 8,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SbDei",
+                              "fill": "$accent",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "added"
+                            },
+                            {
+                              "type": "text",
+                              "id": "GTS7r",
+                              "fill": "$accent",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "4"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xJ4Xt",
+                          "name": "BucketChip removed",
+                          "fill": "$bg-muted",
+                          "cornerRadius": 9999,
+                          "gap": 8,
+                          "padding": [
+                            3,
+                            9
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "PcFJ8",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "removed"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kfhPi",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Jn1Zl",
+                          "name": "BucketChip unchanged",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "cornerRadius": 9999,
+                          "gap": 8,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oolMe",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "unchanged"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iS3rs",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "83"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xn0AL",
+                          "name": "BucketChip a11y",
+                          "stroke": "$warning-fg",
+                          "strokeWidth": 1,
+                          "fill": "$warning-surface",
+                          "cornerRadius": 9999,
+                          "gap": 8,
+                          "padding": [
+                            2,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Njkjw",
+                              "fill": "$warning-fg",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "lineHeight": 1.4,
+                              "content": "a11y"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uDxLn",
+                              "fill": "$warning-fg",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "1"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "LCIgW",
+                      "type": "ref",
+                      "ref": "umqHn",
+                      "name": "atoms__desktop__dark__atoms-bucketchip--tones",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "BXU4h",
+              "name": "atoms-button--primary",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Dh6vV",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--primary"
+                },
+                {
+                  "type": "frame",
+                  "id": "k5sLkX",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qKGBu",
+                      "name": "atoms__desktop__light__atoms-button--primary",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XMwYf",
+                          "name": "Button",
+                          "height": 40,
+                          "fill": "$accent",
+                          "cornerRadius": 8,
+                          "padding": [
+                            9,
+                            17
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f2tfBc",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pw9Kd",
+                      "type": "ref",
+                      "ref": "qKGBu",
+                      "name": "atoms__desktop__dark__atoms-button--primary",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "N54uSG",
+              "name": "atoms-button--secondary",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "x2jJGH",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--secondary"
+                },
+                {
+                  "type": "frame",
+                  "id": "Z3tDLk",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gFj7U",
+                      "name": "atoms__desktop__light__atoms-button--secondary",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s9KVXB",
+                          "name": "Button",
+                          "height": 40,
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "fill": "$bg",
+                          "cornerRadius": 8,
+                          "padding": [
+                            8,
+                            16
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DnQ18",
+                              "fill": "$text",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "T4aoO",
+                      "type": "ref",
+                      "ref": "gFj7U",
+                      "name": "atoms__desktop__dark__atoms-button--secondary",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "m9ph0v",
+              "name": "atoms-button--ghost",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rNRGJ",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--ghost"
+                },
+                {
+                  "type": "frame",
+                  "id": "SBt72",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NMcS4",
+                      "name": "atoms__desktop__light__atoms-button--ghost",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Dqhqh",
+                          "name": "Button",
+                          "height": 40,
+                          "cornerRadius": 8,
+                          "padding": [
+                            9,
+                            17
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uYrVv",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "DXycC",
+                      "type": "ref",
+                      "ref": "NMcS4",
+                      "name": "atoms__desktop__dark__atoms-button--ghost",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FICRq",
+              "name": "atoms-button--danger",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "fCIAb",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--danger"
+                },
+                {
+                  "type": "frame",
+                  "id": "y3UvIC",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "I3K89",
+                      "name": "atoms__desktop__light__atoms-button--danger",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "T8tdJZ",
+                          "name": "Button",
+                          "height": 40,
+                          "fill": "$danger-solid",
+                          "cornerRadius": 8,
+                          "padding": [
+                            9,
+                            17
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F5FFB",
+                              "fill": "$on-danger-solid",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Delete post"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cVw7n",
+                      "type": "ref",
+                      "ref": "I3K89",
+                      "name": "atoms__desktop__dark__atoms-button--danger",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "eRy83",
+              "name": "atoms-button--small",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qGNlC",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--small"
+                },
+                {
+                  "type": "frame",
+                  "id": "fgZkY",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MaicF",
+                      "name": "atoms__desktop__light__atoms-button--small",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "B7V9LC",
+                          "name": "Button",
+                          "height": 32,
+                          "fill": "$accent",
+                          "cornerRadius": 8,
+                          "padding": [
+                            5,
+                            13
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v4EVE",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "G9WxXC",
+                      "type": "ref",
+                      "ref": "MaicF",
+                      "name": "atoms__desktop__dark__atoms-button--small",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "X09lZX",
+              "name": "atoms-button--large",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "LQkb6",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--large"
+                },
+                {
+                  "type": "frame",
+                  "id": "fMIO5",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fwap4",
+                      "name": "atoms__desktop__light__atoms-button--large",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 50,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E5mpwa",
+                          "name": "Button",
+                          "height": 50,
+                          "fill": "$accent",
+                          "cornerRadius": 8,
+                          "padding": [
+                            13,
+                            25
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "N63G0Y",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "foDm3",
+                      "type": "ref",
+                      "ref": "fwap4",
+                      "name": "atoms__desktop__dark__atoms-button--large",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "oVqxQ",
+              "name": "atoms-button--disabled",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "JMy0o",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-button--disabled"
+                },
+                {
+                  "type": "frame",
+                  "id": "Tjf1e",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "t2qTbj",
+                      "name": "atoms__desktop__light__atoms-button--disabled",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VUyRJ",
+                          "name": "Button",
+                          "opacity": 0.5,
+                          "height": 40,
+                          "fill": "$accent",
+                          "cornerRadius": 8,
+                          "padding": [
+                            9,
+                            17
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UE5S8",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "Save changes"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "SaGfL",
+                      "type": "ref",
+                      "ref": "t2qTbj",
+                      "name": "atoms__desktop__dark__atoms-button--disabled",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "E5xK0O",
+              "name": "atoms-calloutmarker--rest",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bvcMe",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-calloutmarker--rest"
+                },
+                {
+                  "type": "frame",
+                  "id": "gibK8",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HB2EH",
+                      "name": "atoms__desktop__light__atoms-calloutmarker--rest",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 34,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z3ul5",
+                          "x": 3,
+                          "y": 3,
+                          "name": "Callout marker",
+                          "context": "The ring is the marker's own, outside its 28 px box: 2 px of the page at rest, 3 px of the focus ring when current. The tile keeps 3 px around the box so neither is cut.",
+                          "width": 28,
+                          "height": 28,
+                          "stroke": "$bg",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "outer",
+                          "fill": "$accent",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tJGrJ",
+                              "name": "Number",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1,
+                              "content": "2"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "eomMI",
+                      "type": "ref",
+                      "ref": "HB2EH",
+                      "name": "atoms__desktop__dark__atoms-calloutmarker--rest",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "x3z9T",
+              "name": "atoms-calloutmarker--current",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "iCLyI",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-calloutmarker--current"
+                },
+                {
+                  "type": "frame",
+                  "id": "AtMco",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aD4rf",
+                      "name": "atoms__desktop__light__atoms-calloutmarker--current",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 34,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Xeopt",
+                          "x": 3,
+                          "y": 3,
+                          "name": "Callout marker",
+                          "context": "The ring is the marker's own, outside its 28 px box: 2 px of the page at rest, 3 px of the focus ring when current. The tile keeps 3 px around the box so neither is cut.",
+                          "width": 28,
+                          "height": 28,
+                          "stroke": "$focus-ring",
+                          "strokeWidth": 3,
+                          "strokeAlignment": "outer",
+                          "fill": "$accent",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ovkJ1",
+                              "name": "Number",
+                              "fill": "$text-inverted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "lineHeight": 1,
+                              "content": "2"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "FFeHG",
+                      "type": "ref",
+                      "ref": "aD4rf",
+                      "name": "atoms__desktop__dark__atoms-calloutmarker--current",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WwBvj",
+              "name": "atoms-emptystate--message-only",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "QiUX4",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-emptystate--message-only"
+                },
+                {
+                  "type": "frame",
+                  "id": "ufoDA",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EdYm5",
+                      "name": "atoms__desktop__light__atoms-emptystate--message-only",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 85,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uEF2u",
+                          "name": "EmptyState",
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 32,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pg6PS",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "No posts for this tag."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "wvvHy",
+                      "type": "ref",
+                      "ref": "EdYm5",
+                      "name": "atoms__desktop__dark__atoms-emptystate--message-only",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "bjuSi",
+              "name": "atoms-emptystate--with-icon",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "l3pCvk",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-emptystate--with-icon"
+                },
+                {
+                  "type": "frame",
+                  "id": "epX8z",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qh1YT",
+                      "name": "atoms__desktop__light__atoms-emptystate--with-icon",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 129,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "S7X1G",
+                          "name": "EmptyState",
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 32,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "h5dYr",
+                              "name": "Icon",
+                              "width": 32,
+                              "height": 32,
+                              "library": "lucide",
+                              "icon": "triangle",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "f64LY",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "No posts for this tag."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "kW38K",
+                      "type": "ref",
+                      "ref": "qh1YT",
+                      "name": "atoms__desktop__dark__atoms-emptystate--with-icon",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "q3dhF",
+              "name": "atoms-emptystate--with-icon-and-action",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "jRzg4",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-emptystate--with-icon-and-action"
+                },
+                {
+                  "type": "frame",
+                  "id": "VCIex",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ie0wh",
+                      "name": "atoms__desktop__light__atoms-emptystate--with-icon-and-action",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 181,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hWmSA",
+                          "name": "EmptyState",
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 32,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "G41s4",
+                              "name": "Icon",
+                              "width": 32,
+                              "height": 32,
+                              "library": "lucide",
+                              "icon": "triangle",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jbDKH",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "No posts for this tag."
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xgm6K",
+                              "name": "Button",
+                              "height": 40,
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "fill": "$bg",
+                              "cornerRadius": 8,
+                              "padding": [
+                                8,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ryQFv",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.5,
+                                  "content": "Clear filter"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "N4HT9p",
+                      "type": "ref",
+                      "ref": "Ie0wh",
+                      "name": "atoms__desktop__dark__atoms-emptystate--with-icon-and-action",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "dLNbp",
+              "name": "atoms-frameworkmark--marks",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mncsL",
+                  "name": "caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-frameworkmark--marks"
+                },
+                {
+                  "type": "frame",
+                  "id": "MV5ey",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "s5HQQ",
+                      "name": "atoms__desktop__light__atoms-frameworkmark--marks",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 48,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "G2PPea",
+                          "x": 0,
+                          "y": 0,
+                          "name": "FrameworkMark expo",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "yWy2G",
+                              "x": 0,
+                              "y": 0,
+                              "name": "mark expo",
+                              "width": 48,
+                              "height": 48,
+                              "fill": "$border",
+                              "geometry": "M0 20.084c0.043 0.53 0.23 1.063 0.718 1.778 0.58 0.849 1.576 1.315 2.303 0.567 0.49-0.505 5.794-9.776 8.35-13.29a0.761 0.761 0 0 1 1.248 0c2.556 3.514 7.86 12.785 8.35 13.29 0.727 0.748 1.723 0.282 2.303-0.567 0.57-0.835 0.728-1.42 0.728-2.046 0-0.426-8.26-15.798-9.092-17.078-0.8-1.23-1.044-1.498-2.397-1.542h-1.032c-1.353 0.044-1.597 0.311-2.398 1.542-0.814 1.253-8.751 16.02-9.081 17.032z",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E3uxia",
+                          "x": 72,
+                          "y": 0,
+                          "name": "FrameworkMark next",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "FSGpa",
+                              "x": 0,
+                              "y": 0,
+                              "name": "mark next",
+                              "width": 48,
+                              "height": 48,
+                              "fill": "$border",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b8mMo",
+                          "x": 144,
+                          "y": 0,
+                          "name": "FrameworkMark react",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "Efaql",
+                              "x": 0,
+                              "y": 0,
+                              "name": "mark react",
+                              "width": 48,
+                              "height": 48,
+                              "fill": "$border",
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "jMA4W",
+                      "type": "ref",
+                      "ref": "s5HQQ",
+                      "name": "atoms__desktop__dark__atoms-frameworkmark--marks",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "v7ER7t",
+              "name": "atoms-googlesigninbutton--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q4GUu",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-googlesigninbutton--default"
+                },
+                {
+                  "type": "frame",
+                  "id": "i8LrQ",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ThOnd",
+                      "name": "atoms__desktop__light__atoms-googlesigninbutton--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DU6ae",
+                          "name": "GoogleSignInButton",
+                          "context": "size-exempt: --google-gap 10px and --google-leading 1.25rem, third-party geometry (QL-18)",
+                          "height": 40,
+                          "fill": "$google-bg",
+                          "cornerRadius": 4,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "MMo3o",
+                              "name": "Google G",
+                              "context": "colour-exempt: image content",
+                              "width": 20,
+                              "height": 20,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "assets/google-g@4x.png",
+                                "mode": "stretch"
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "sC85s",
+                              "name": "Label",
+                              "fill": "$google-text",
+                              "fontFamily": "$font-google",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "lineHeight": 1.4285714285714286,
+                              "content": "Continue with Google"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "HvkJQ",
+                      "type": "ref",
+                      "ref": "ThOnd",
+                      "name": "atoms__desktop__dark__atoms-googlesigninbutton--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lZihE",
+              "name": "atoms-googlesigninbutton--loading",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "RE7ws",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-googlesigninbutton--loading"
+                },
+                {
+                  "type": "frame",
+                  "id": "APEae",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vpVAg",
+                      "name": "atoms__desktop__light__atoms-googlesigninbutton--loading",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WYpOM",
+                          "name": "GoogleSignInButton",
+                          "context": "size-exempt: --google-gap 10px and --google-leading 1.25rem, third-party geometry (QL-18)",
+                          "height": 40,
+                          "fill": "$google-bg",
+                          "cornerRadius": 4,
+                          "gap": 10,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "RMRTo",
+                              "name": "Google G",
+                              "context": "colour-exempt: image content",
+                              "width": 20,
+                              "height": 20,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "assets/google-g@4x.png",
+                                "mode": "stretch"
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "xGoZI",
+                              "name": "Label",
+                              "fill": "$google-text",
+                              "fontFamily": "$font-google",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "lineHeight": 1.4285714285714286,
+                              "content": "Continue with Google"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rSJTX",
+                              "name": "Spinner",
+                              "width": 14,
+                              "height": 14,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "w09at",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Track",
+                                  "opacity": 0.2,
+                                  "width": 14,
+                                  "height": 14,
+                                  "fill": "$google-text",
+                                  "innerRadius": 0.7142857142857143
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "N2az2",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Lit segment",
+                                  "width": 14,
+                                  "height": 14,
+                                  "fill": "$google-text",
+                                  "innerRadius": 0.7142857142857143,
+                                  "startAngle": 45,
+                                  "sweepAngle": 90
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "S6tbG",
+                      "type": "ref",
+                      "ref": "vpVAg",
+                      "name": "atoms__desktop__dark__atoms-googlesigninbutton--loading",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "I5npF",
+              "name": "atoms-iconbutton--secondary",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "J6b4C",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--secondary"
+                },
+                {
+                  "type": "frame",
+                  "id": "NqmNP",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rmiNA",
+                      "name": "atoms__desktop__light__atoms-iconbutton--secondary",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qZe9H",
+                          "name": "IconButton",
+                          "width": 40,
+                          "height": 40,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$bg",
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "CPlqq",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "wand-sparkles",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "DSp0W",
+                      "type": "ref",
+                      "ref": "rmiNA",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--secondary",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HGKEa",
+              "name": "atoms-iconbutton--secondary-small",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "H9Lymg",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--secondary-small"
+                },
+                {
+                  "type": "frame",
+                  "id": "Ca0Tr",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VZ5oP",
+                      "name": "atoms__desktop__light__atoms-iconbutton--secondary-small",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "peqvk",
+                          "name": "IconButton",
+                          "width": 32,
+                          "height": 32,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$bg",
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "XZ0Iv",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "wand-sparkles",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "zXdlv",
+                      "type": "ref",
+                      "ref": "VZ5oP",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--secondary-small",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Ikr8B",
+              "name": "atoms-iconbutton--ghost",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "A5zP4S",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--ghost"
+                },
+                {
+                  "type": "frame",
+                  "id": "CrsD9",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nqp4p",
+                      "name": "atoms__desktop__light__atoms-iconbutton--ghost",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q4Xebd",
+                          "name": "IconButton",
+                          "width": 40,
+                          "height": 40,
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "JOSIN",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "wand-sparkles",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "O6gNNc",
+                      "type": "ref",
+                      "ref": "nqp4p",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--ghost",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "LrqUS",
+              "name": "atoms-iconbutton--ghost-small",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nY1WR",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--ghost-small"
+                },
+                {
+                  "type": "frame",
+                  "id": "O4vyX",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UlKoo",
+                      "name": "atoms__desktop__light__atoms-iconbutton--ghost-small",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "YTQ3g",
+                          "name": "IconButton",
+                          "width": 32,
+                          "height": 32,
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "n0exU",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "wand-sparkles",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "t8ApXv",
+                      "type": "ref",
+                      "ref": "UlKoo",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--ghost-small",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rzgr0",
+              "name": "atoms-iconbutton--ghost-small-new-tab",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "quWaS",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--ghost-small-new-tab"
+                },
+                {
+                  "type": "frame",
+                  "id": "HF3AZ",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "TcZZ9",
+                      "name": "atoms__desktop__light__atoms-iconbutton--ghost-small-new-tab",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Gn6vS",
+                          "name": "IconButton",
+                          "width": 32,
+                          "height": 32,
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cHd2f",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "square-arrow-out-up-right",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "VkFJi",
+                      "type": "ref",
+                      "ref": "TcZZ9",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--ghost-small-new-tab",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "K8BBIh",
+              "name": "atoms-iconbutton--danger",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "RFvC4",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--danger"
+                },
+                {
+                  "type": "frame",
+                  "id": "ku9f1",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oX40p",
+                      "name": "atoms__desktop__light__atoms-iconbutton--danger",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fiW3u",
+                          "name": "IconButton",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$danger-solid",
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "zDUJc",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "trash-2",
+                              "fill": "$on-danger-solid"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ha2IJ",
+                      "type": "ref",
+                      "ref": "oX40p",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--danger",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DrlpG",
+              "name": "atoms-iconbutton--danger-small",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ZVzuP",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--danger-small"
+                },
+                {
+                  "type": "frame",
+                  "id": "QuSUf",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Zxyo4",
+                      "name": "atoms__desktop__light__atoms-iconbutton--danger-small",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 32,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o1cO7",
+                          "name": "IconButton",
+                          "width": 32,
+                          "height": 32,
+                          "fill": "$danger-solid",
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "rhnJ3",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "trash-2",
+                              "fill": "$on-danger-solid"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "S7ZjS",
+                      "type": "ref",
+                      "ref": "Zxyo4",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--danger-small",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P4XJaN",
+              "name": "atoms-iconbutton--disabled",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qgsdk",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-iconbutton--disabled"
+                },
+                {
+                  "type": "frame",
+                  "id": "Rr20F",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "J1SmiU",
+                      "name": "atoms__desktop__light__atoms-iconbutton--disabled",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 40,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vTGrB",
+                          "name": "IconButton",
+                          "opacity": 0.45,
+                          "width": 40,
+                          "height": 40,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$bg",
+                          "cornerRadius": 4,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "E9ERT",
+                              "name": "Glyph",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "wand-sparkles",
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "As6bI",
+                      "type": "ref",
+                      "ref": "J1SmiU",
+                      "name": "atoms__desktop__dark__atoms-iconbutton--disabled",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "V0aXJs",
+              "name": "atoms-link--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "T8AaTu",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-link--default"
+                },
+                {
+                  "type": "frame",
+                  "id": "HLMso",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uG0zG",
+                      "name": "atoms__desktop__light__atoms-link--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 24,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Vm0FG",
+                          "fill": "$accent",
+                          "fontFamily": "$font-body",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "lineHeight": 1.5,
+                          "content": "Read the post"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "J3lB5x",
+                      "type": "ref",
+                      "ref": "uG0zG",
+                      "name": "atoms__desktop__dark__atoms-link--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mxkY5",
+              "name": "atoms-link--muted",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "uOX2X",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-link--muted"
+                },
+                {
+                  "type": "frame",
+                  "id": "JBYuA",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gRK4H",
+                      "name": "atoms__desktop__light__atoms-link--muted",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 24,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IDzSB",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-body",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "Read the post"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "iXGsg",
+                      "type": "ref",
+                      "ref": "gRK4H",
+                      "name": "atoms__desktop__dark__atoms-link--muted",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tgejV",
+              "name": "atoms-meter--partial",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "K6zDy",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-meter--partial"
+                },
+                {
+                  "type": "frame",
+                  "id": "mghQG",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BhA9s",
+                      "name": "atoms__desktop__light__atoms-meter--partial",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 6,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dH3PG",
+                          "name": "Meter",
+                          "width": "fill_container",
+                          "height": 6,
+                          "fill": "$chart-tint",
+                          "cornerRadius": 9999,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "CXLJg",
+                              "name": "Meter fill",
+                              "width": 225,
+                              "height": 6,
+                              "fill": "$chart",
+                              "cornerRadius": 9999
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dm0OI",
+                      "type": "ref",
+                      "ref": "BhA9s",
+                      "name": "atoms__desktop__dark__atoms-meter--partial",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aImE0",
+              "name": "atoms-meter--full",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bYVMV",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-meter--full"
+                },
+                {
+                  "type": "frame",
+                  "id": "CDlVf",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GwtF2",
+                      "name": "atoms__desktop__light__atoms-meter--full",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 6,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xrm2s",
+                          "name": "Meter",
+                          "width": "fill_container",
+                          "height": 6,
+                          "fill": "$chart-tint",
+                          "cornerRadius": 9999,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "h7BebS",
+                              "name": "Meter fill",
+                              "width": 1248,
+                              "height": 6,
+                              "fill": "$chart",
+                              "cornerRadius": 9999
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dXGsq",
+                      "type": "ref",
+                      "ref": "GwtF2",
+                      "name": "atoms__desktop__dark__atoms-meter--full",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "z9Hb07",
+              "name": "atoms-meter--empty",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Z3M4rD",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-meter--empty"
+                },
+                {
+                  "type": "frame",
+                  "id": "M2REe7",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "C0YrU",
+                      "name": "atoms__desktop__light__atoms-meter--empty",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 6,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BVj1S",
+                          "name": "Meter",
+                          "width": "fill_container",
+                          "height": 6,
+                          "fill": "$bg-muted",
+                          "cornerRadius": 9999,
+                          "clip": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ACItn",
+                      "type": "ref",
+                      "ref": "C0YrU",
+                      "name": "atoms__desktop__dark__atoms-meter--empty",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "STOID",
+              "name": "atoms-meter--unmeasured",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "W1QJxo",
+                  "name": "label",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-meter--unmeasured"
+                },
+                {
+                  "type": "frame",
+                  "id": "wazPo",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RZ7rg",
+                      "name": "atoms__desktop__light__atoms-meter--unmeasured",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 6,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NLODI",
+                          "name": "Meter",
+                          "width": "fill_container",
+                          "height": 6,
+                          "stroke": "$border-strong",
+                          "strokeWidth": 1,
+                          "strokeDash": [
+                            3,
+                            3
+                          ],
+                          "cornerRadius": 9999
+                        }
+                      ]
+                    },
+                    {
+                      "id": "LC5BP",
+                      "type": "ref",
+                      "ref": "RZ7rg",
+                      "name": "atoms__desktop__dark__atoms-meter--unmeasured",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "mode": [
+      "light",
+      "dark"
+    ],
+    "look": [
+      "parent",
+      "portafolio"
+    ]
+  },
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#EDE6D6",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#FAFAF9",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#0F1012",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "bg-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E4DBC6",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#1B1E1B",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#F4F4F1",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#16171A",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "bg-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCD2BA",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#212525",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#ECECE8",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#1F2024",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D8CFBC",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#2E332E",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#E5E5E0",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#27282D",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#C2B69E",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#3D423D",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#8A8A85",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#6E6F78",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#111113",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#F2F2F0",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "text-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#51483F",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#A9C2A0",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#626269",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#A1A1A9",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "accent": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#713520",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#80EE64",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#2148E6",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#8AA4FF",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "accent-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#71352014",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE6424",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "paper": {
+      "type": "color",
+      "value": "#f5f2ec"
+    },
+    "ink": {
+      "type": "color",
+      "value": "#1c1917"
+    },
+    "ink-muted": {
+      "type": "color",
+      "value": "#78716c"
+    },
+    "note-border": {
+      "type": "color",
+      "value": "#e7e2d8"
+    },
+    "marker": {
+      "type": "color",
+      "value": "#b45309"
+    },
+    "font-display": {
+      "type": "string",
+      "value": [
+        {
+          "value": "Fraunces",
+          "theme": {
+            "look": "parent"
+          }
+        },
+        {
+          "value": "Manrope",
+          "theme": {
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "font-body": {
+      "type": "string",
+      "value": [
+        {
+          "value": "Atkinson Hyperlegible",
+          "theme": {
+            "look": "parent"
+          }
+        },
+        {
+          "value": "Atkinson Hyperlegible",
+          "theme": {
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "font-mono": {
+      "type": "string",
+      "value": [
+        {
+          "value": "JetBrains Mono",
+          "theme": {
+            "look": "parent"
+          }
+        },
+        {
+          "value": "JetBrains Mono",
+          "theme": {
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "success-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCFCE7",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#16301A",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#DDF7E6",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#16301A",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "success-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#116B33",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#9EE6B0",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "warning-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FEF3C7",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#3B2C10",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#FFF1D6",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#3B2C10",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "warning-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#F2CF7C",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#9A5B00",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#F2CF7C",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "danger-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FEE2E2",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#3D1A18",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#FFE4E4",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#3D1A18",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "danger-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "text-inverted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-solid": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B4272C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-danger-solid": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent-hover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5D2B1A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "focus-ring": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B06A4A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#80EE64",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-solid-hover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#991B1B",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#C93035",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "success-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#166534",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BFF9B4",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "warning-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#92400E",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F2CF7C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#991B1B",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#B91C1C",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#FFA8A0",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "skeleton-base": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DCD2BA",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#212525",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "skeleton-sheen": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#EDE6D6",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#2E332E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "code-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F5EFE0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#1B1E1B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "code-fg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EEF7EA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "dialog-scrim": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#11120D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#141614",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#2563EB",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#4A8CEB",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#2148E6",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#8AA4FF",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1F4466",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B3D1EF",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-soft": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5F86AD",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4F86BD",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "chart-2": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0E8A57",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#33A576",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#AF0065",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#EE83A5",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-3": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45F06",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#C4842C",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#7B5C00",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#CAA630",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#BAC1CE",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#283D55",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#B9C5F3",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#3A4465",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-2-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B5C9AE",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#224434",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#E4AFCD",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#5D3845",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-3-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D9C09C",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#4A3B20",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#D4CBAE",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#50441D",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-4": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#7C3AED",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#9B6BE8",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#00725F",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#00C5AE",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "chart-4-tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CDB8CF",
+          "theme": {
+            "mode": "light",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#3F3454",
+          "theme": {
+            "mode": "dark",
+            "look": "parent"
+          }
+        },
+        {
+          "value": "#AFD1CB",
+          "theme": {
+            "mode": "light",
+            "look": "portafolio"
+          }
+        },
+        {
+          "value": "#0A4F49",
+          "theme": {
+            "mode": "dark",
+            "look": "portafolio"
+          }
+        }
+      ]
+    },
+    "google-bg": {
+      "type": "color",
+      "value": "#F2F2F2"
+    },
+    "google-text": {
+      "type": "color",
+      "value": "#1F1F1F"
+    },
+    "font-google": {
+      "type": "string",
+      "value": "Google Sans"
+    }
+  },
+  "fileToken": "fb0fcfd1-2de1-4a44-bdb0-30fb8790cb3c"
+}

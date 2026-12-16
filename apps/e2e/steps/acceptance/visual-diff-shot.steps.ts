@@ -70,7 +70,8 @@ function boardAnswer(page: Page, board: string, format: string): Promise<Respons
 /**
  * A seeded set's "Badge — Tones" desktop light shot, which no board draws: the
  * atoms board has tiles for other badges, not this one
- * (designs/exports/01-atoms.tiles.json), so it opens on that board whole. The
+ * (designs/exports/01-atoms-1.tiles.json), so it opens whole on the atoms
+ * board's first page, the one a variant no tile map lists opens on. The
  * seed writes the shot into every seeded set; this is `BASELINE_SET`
  * (visual-diff-console.steps.ts), the newest.
  *
@@ -79,7 +80,7 @@ function boardAnswer(page: Page, board: string, format: string): Promise<Respons
  * coming. So this waits for them: what follows is read off a view that has
  * already decided.
  */
-const UNTILED = { set: 'main-2026-08-17', story: 'Badge — Tones', board: '01-atoms' };
+const UNTILED = { set: 'main-2026-08-17', story: 'Badge — Tones', board: '01-atoms-1' };
 
 Given(
   'a screenshot whose story has no tile on the chosen board is open',
@@ -186,8 +187,8 @@ Then('the board is at 100% and cannot be zoomed out further', async ({ shot }) =
 Then('the board opens whole, not cropped to a tile', async ({ shot }) => {
   // The board, loaded: a crop is cut from the board's own image, so once that
   // has arrived alongside the tiles, any crop coming has been cut.
-  await expect(shot.board('atoms')).toBeVisible();
-  await expect(shot.board('atoms')).toHaveJSProperty('complete', true);
+  await expect(shot.board('atoms 1')).toBeVisible();
+  await expect(shot.board('atoms 1')).toHaveJSProperty('complete', true);
 
   await expect(shot.cropped).toHaveCount(0);
   await expect(shot.clearCrop).toHaveCount(0);

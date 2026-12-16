@@ -50,8 +50,11 @@ export class ShotView {
   /** A design board by its picker name, as the pane's image names it. */
   board(
     name:
-      | 'atoms'
-      | 'molecules'
+      | 'atoms 1'
+      | 'atoms 2'
+      | 'molecules 1'
+      | 'molecules 2'
+      | 'molecules 3'
       | 'organisms'
       | 'templates'
       | 'screens 1'

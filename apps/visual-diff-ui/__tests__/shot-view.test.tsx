@@ -92,8 +92,10 @@ afterEach(() => {
 
 describe('the shot view, opened from its set', () => {
   it('opens as a dialog named for what it holds', () => {
+    // Act
     renderView('set');
 
+    // Assert
     const dialog = screen.getByRole('dialog', { name: 'Screenshot' });
 
     expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toBe(TITLE);
@@ -101,8 +103,10 @@ describe('the shot view, opened from its set', () => {
 
   // A set screenshot is no comparison: nothing to compare it to, no mode to run.
   it('offers no compare-to control and no comparison modes', () => {
+    // Act
     renderView('set');
 
+    // Assert
     expect({
       against: screen.queryByRole('group', { name: 'compare to' }),
       modes: screen.queryByRole('toolbar'),
@@ -110,27 +114,35 @@ describe('the shot view, opened from its set', () => {
   });
 
   it('folds the readings to one line, because here the pixels are the point', () => {
+    // Act
     renderView('set');
 
+    // Assert
     expect(screen.getByRole('button', { name: 'show' })).toBeTruthy();
   });
 
   it('closes back to the set it was opened over', () => {
+    // Arrange
     renderView('set');
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'close' }));
 
+    // Assert
     expect(backCalls).toEqual(['back']);
   });
 
   // Next holds the set mounted and does not re-apply its metadata on the way
   // back, so the view puts the set's title back itself.
   it('titles the tab while open, and gives the set its title back on close', () => {
+    // Arrange
     const { unmount } = renderView('set');
     const open = document.title;
 
+    // Act
     unmount();
 
+    // Assert
     expect({ open, closed: document.title }).toEqual({
       open: `${TITLE} · ${SITE_TITLE}`,
       closed: `${SET} · ${SITE_TITLE}`,
@@ -149,8 +161,10 @@ describe('the shot view’s title', () => {
   });
 
   it('opens the story in the published Storybook, in the shot’s theme', () => {
+    // Act
     renderView('direct');
 
+    // Assert
     const link = screen.getByRole('link', { name: PUBLISHED_STORYBOOK_LABEL });
 
     expect(link.getAttribute('href')).toBe(
@@ -160,9 +174,12 @@ describe('the shot view’s title', () => {
   });
 
   it('draws the place as a link to the dev Storybook while developing', () => {
+    // Arrange
     vi.stubEnv('NODE_ENV', 'development');
+    // Act
     renderView('direct');
 
+    // Assert
     const link = screen.getByRole('link', {
       name: `desktop/light · ${SET} — dev Storybook`,
     });
@@ -176,8 +193,10 @@ describe('the shot view’s title', () => {
   // localhost:6006 answers nothing on a deployed console, and a dead link
   // beside a live one is worse than none.
   it('leaves the place as plain text anywhere but development', () => {
+    // Act
     renderView('direct');
 
+    // Assert
     const heading = screen.getByRole('heading', { level: 2 });
 
     expect(heading.textContent).toBe(TITLE);
@@ -187,8 +206,10 @@ describe('the shot view’s title', () => {
 
 describe('the shot view, loaded on its own', () => {
   it('is the page, with the way back to the set in place of a close button', () => {
+    // Act
     renderView('direct');
 
+    // Assert
     expect({
       dialog: screen.queryByRole('dialog'),
       close: screen.queryByRole('button', { name: 'close' }),
@@ -197,32 +218,41 @@ describe('the shot view, loaded on its own', () => {
   });
 
   it('opens the readings, with the room a page has', () => {
+    // Act
     renderView('direct');
 
+    // Assert
     expect(screen.getByRole('table', { name: 'Spacing readings' })).toBeTruthy();
   });
 });
 
 describe('the shot view’s board', () => {
   it('opens on the board the tier lives on', () => {
+    // Act
     renderView('direct');
 
-    expect(pressedIn(screen.getByRole('group', { name: 'board' }))).toEqual(['atoms']);
+    // Assert
+    expect(pressedIn(screen.getByRole('group', { name: 'board' }))).toEqual(['atoms 1']);
   });
 
   it('opens on the board the address names', () => {
+    // Act
     renderView('direct', 'board=05-pages');
 
+    // Assert
     expect(pressedIn(screen.getByRole('group', { name: 'board' }))).toEqual(['pages']);
   });
 
   it('writes a picked board into the address, and keeps the tier’s own board bare', () => {
+    // Arrange
     renderView('direct', 'board=05-pages');
     const picker = screen.getByRole('group', { name: 'board' });
 
+    // Act
     fireEvent.click(within(picker).getByRole('button', { name: 'flows' }));
-    fireEvent.click(within(picker).getByRole('button', { name: 'atoms' }));
+    fireEvent.click(within(picker).getByRole('button', { name: 'atoms 1' }));
 
+    // Assert
     expect(replaceState.mock.calls.map((call) => call[2])).toEqual([
       `/set/${SET}/shot/${KEY}?board=06-flows-decisions`,
       `/set/${SET}/shot/${KEY}`,

@@ -1,7 +1,10 @@
 import type { BoardHomes } from '@/lib/comparison';
 import { asBoard, type Board } from '@/lib/served-config';
-import atoms from '../../../../designs/exports/01-atoms.tiles.json';
-import molecules from '../../../../designs/exports/02-molecules.tiles.json';
+import atoms1 from '../../../../designs/exports/01-atoms-1.tiles.json';
+import atoms2 from '../../../../designs/exports/01-atoms-2.tiles.json';
+import molecules1 from '../../../../designs/exports/02-molecules-1.tiles.json';
+import molecules2 from '../../../../designs/exports/02-molecules-2.tiles.json';
+import molecules3 from '../../../../designs/exports/02-molecules-3.tiles.json';
 import organisms from '../../../../designs/exports/03-organisms.tiles.json';
 import templates from '../../../../designs/exports/04-templates.tiles.json';
 import screens1 from '../../../../designs/exports/05-screens-visual-diff-ui-1.tiles.json';
@@ -29,8 +32,11 @@ import manual2 from '../../../../designs/exports/05-screens-manual-2.tiles.json'
  * board that gains a tile map fails there.
  */
 const TILE_MAPS = [
-  ['01-atoms', atoms],
-  ['02-molecules', molecules],
+  ['01-atoms-1', atoms1],
+  ['01-atoms-2', atoms2],
+  ['02-molecules-1', molecules1],
+  ['02-molecules-2', molecules2],
+  ['02-molecules-3', molecules3],
   ['03-organisms', organisms],
   ['04-templates', templates],
   ['05-screens-visual-diff-ui-1', screens1],
