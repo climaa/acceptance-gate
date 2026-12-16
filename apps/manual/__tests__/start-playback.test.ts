@@ -229,3 +229,186 @@ describe('/start, played', () => {
     },
   );
 });
+
+describe('/start, the player’s controls', () => {
+  it('moves a step on with Next step and back with Previous step, the address following', () => {
+    // Arrange
+    renderStart();
+    press('Play the tour');
+
+    // Act
+    press('Next step');
+    const afterNext = { position: position(), search: location.search };
+    press('Previous step');
+
+    // Assert
+    expect(afterNext).toEqual({ position: 'Step 2 of 5', search: '?step=2' });
+    expect(position()).toBe('Step 1 of 5');
+    expect(location.search).toBe('?step=1');
+  });
+
+  it('pauses on Pause, and stays where it was however long the reader waits', () => {
+    // Arrange
+    renderStart();
+    press('Play the tour');
+
+    // Act
+    press('Pause');
+    play(60_000);
+
+    // Assert
+    expect(button('Play')).toBeDefined();
+    expect(button('Pause')).toBeUndefined();
+    expect(position()).toBe('Step 1 of 5');
+  });
+
+  it('walks the speed round 1×, 1.5×, 2× and back on each press', () => {
+    // Arrange
+    renderStart();
+    press('Play the tour');
+    const seen: (string | undefined)[] = [];
+
+    // Act
+    for (const label of [
+      'Playback speed 1×',
+      'Playback speed 1.5×',
+      'Playback speed 2×',
+    ]) {
+      press(label);
+      seen.push(container.querySelector('.ds-player__speed')?.textContent);
+    }
+
+    // Assert
+    expect(seen).toEqual(['1.5×', '2×', '1×']);
+  });
+
+  it('hides the caption on Captions, and shows it again on a second press', () => {
+    // Arrange
+    renderStart();
+    press('Play the tour');
+    const caption = () => container.querySelector<HTMLElement>('.ds-player__caption');
+
+    // Act
+    press('Captions');
+    const off = {
+      hidden: caption()?.hidden,
+      pressed: button('Captions')?.getAttribute('aria-pressed'),
+    };
+    press('Captions');
+
+    // Assert
+    expect(off).toEqual({ hidden: true, pressed: 'false' });
+    expect(caption()?.hidden).toBe(false);
+    expect(button('Captions')?.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('/start, focus leaving the player', () => {
+  it('lets playback run on once focus moves out of the player', () => {
+    // Arrange
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    renderStart();
+    press('Play the tour');
+    act(() => button('Next step')!.focus());
+    const first = PROPS.holds[0]!.reduce((a, b) => a + b, 0);
+
+    // Act
+    act(() => outside.focus());
+    play(Math.ceil(first * 1000) + 200);
+
+    // Assert
+    expect(position()).toBe('Step 2 of 5');
+    outside.remove();
+  });
+
+  it('keeps holding while focus moves from one control to another inside it', () => {
+    // Arrange
+    renderStart();
+    press('Play the tour');
+    act(() => button('Next step')!.focus());
+
+    // Act
+    act(() => button('Previous step')!.focus());
+    play(60_000);
+
+    // Assert
+    expect(position()).toBe('Step 1 of 5');
+  });
+});
+
+describe('/start, reduced motion', () => {
+  /** A system preference the test can change, as `matchMedia` reports it. */
+  function stubMotion(reduce: boolean) {
+    const listeners = new Set<() => void>();
+    const query = {
+      matches: reduce,
+      addEventListener: vi.fn((_: string, listener: () => void) =>
+        listeners.add(listener),
+      ),
+      removeEventListener: vi.fn((_: string, listener: () => void) =>
+        listeners.delete(listener),
+      ),
+    };
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => query),
+    );
+    const change = (next: boolean) =>
+      act(() => {
+        query.matches = next;
+        listeners.forEach((listener) => listener());
+      });
+
+    return { query, listeners, change };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('opens playing but holds still while the system asks for reduced motion', () => {
+    // Arrange
+    stubMotion(true);
+    renderStart();
+
+    // Act
+    press('Play the tour');
+    play(60_000);
+
+    // Assert
+    expect(button('Pause')).toBeDefined();
+    expect(position()).toBe('Step 1 of 5');
+  });
+
+  it('runs on as soon as the system stops asking for reduced motion', () => {
+    // Arrange
+    const motion = stubMotion(true);
+    renderStart();
+    press('Play the tour');
+    const first = PROPS.holds[0]!.reduce((a, b) => a + b, 0);
+
+    // Act
+    motion.change(false);
+    play(Math.ceil(first * 1000) + 200);
+
+    // Assert
+    expect(position()).toBe('Step 2 of 5');
+  });
+
+  it('stops listening to the system once playback is exited', () => {
+    // Arrange
+    const motion = stubMotion(false);
+    renderStart();
+    press('Play the tour');
+    const listening = motion.listeners.size;
+
+    // Act
+    press('Exit playback');
+
+    // Assert
+    expect(listening).toBe(1);
+    expect(motion.listeners.size).toBe(0);
+    expect(motion.query.removeEventListener).toHaveBeenCalledOnce();
+  });
+});
