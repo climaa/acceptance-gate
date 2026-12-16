@@ -1,18 +1,18 @@
 {
   "board": "05-screens-visual-diff-ui-1 — Screens",
-  "scale": 1.291095,
+  "scale": 1.243284,
   "tiles": {
-    "screens__desktop__dark__screens-visual-diff-ui-comparison--sample": [1797, 5828, 1653, 1033],
-    "screens__desktop__dark__screens-visual-diff-ui-dashboard--sample": [1797, 356, 1653, 2359],
-    "screens__desktop__dark__screens-visual-diff-ui-shot--sample": [1797, 7020, 1653, 1033],
-    "screens__desktop__light__screens-visual-diff-ui-comparison--sample": [83, 5828, 1653, 1033],
-    "screens__desktop__light__screens-visual-diff-ui-dashboard--sample": [83, 356, 1653, 2359],
-    "screens__desktop__light__screens-visual-diff-ui-shot--sample": [83, 7020, 1653, 1033],
-    "screens__mobile__dark__screens-visual-diff-ui-comparison--sample": [4077, 5828, 504, 1090],
-    "screens__mobile__dark__screens-visual-diff-ui-dashboard--sample": [4077, 356, 504, 5370],
-    "screens__mobile__dark__screens-visual-diff-ui-shot--sample": [4077, 7020, 504, 1090],
-    "screens__mobile__light__screens-visual-diff-ui-comparison--sample": [3512, 5828, 504, 1090],
-    "screens__mobile__light__screens-visual-diff-ui-dashboard--sample": [3512, 356, 504, 5370],
-    "screens__mobile__light__screens-visual-diff-ui-shot--sample": [3512, 7020, 504, 1090]
+    "screens__desktop__dark__screens-visual-diff-ui-comparison--sample": [1731, 5916, 1591, 995],
+    "screens__desktop__dark__screens-visual-diff-ui-dashboard--sample": [1731, 343, 1591, 2355],
+    "screens__desktop__dark__screens-visual-diff-ui-shot--sample": [1731, 7063, 1591, 995],
+    "screens__desktop__light__screens-visual-diff-ui-comparison--sample": [80, 5916, 1591, 995],
+    "screens__desktop__light__screens-visual-diff-ui-dashboard--sample": [80, 343, 1591, 2355],
+    "screens__desktop__light__screens-visual-diff-ui-shot--sample": [80, 7063, 1591, 995],
+    "screens__mobile__dark__screens-visual-diff-ui-comparison--sample": [3926, 5916, 485, 1049],
+    "screens__mobile__dark__screens-visual-diff-ui-dashboard--sample": [3926, 343, 485, 5474],
+    "screens__mobile__dark__screens-visual-diff-ui-shot--sample": [3926, 7063, 485, 1049],
+    "screens__mobile__light__screens-visual-diff-ui-comparison--sample": [3382, 5916, 485, 1049],
+    "screens__mobile__light__screens-visual-diff-ui-dashboard--sample": [3382, 343, 485, 5474],
+    "screens__mobile__light__screens-visual-diff-ui-shot--sample": [3382, 7063, 485, 1049]
   }
 }
