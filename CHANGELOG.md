@@ -11,7 +11,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 _Released 2026-12-16._
 
-Three PRs since [v1.18.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.18.0) (#1231 → #1233), and one story: **`packages/ui` now holds a sign-in screen's parts.** A child project's sign-in screen was built from its own components. Its Google button and its frame now live in the parent as a `GoogleSignInButton` atom and an `AuthFrame` molecule. Both were drawn on the boards first, and the button follows Google's sign-in branding rules: the official «G», self-hosted with its provenance written down. The manual's tour player also gains the tests that prove each control is wired.
+Five PRs since [v1.18.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.18.0) (#1231 → #1236), and one story: **`packages/ui` now holds a sign-in screen's parts.** A child project's sign-in screen was built from its own components. Its Google button and its frame now live in the parent as a `GoogleSignInButton` atom and an `AuthFrame` molecule. Both were drawn on the boards first, and the button follows Google's sign-in branding rules: the official «G», self-hosted with its provenance written down. The manual also gains the tests that prove its tour player's controls are wired and its `[slug]` route's pages are listed.
 
 ### What earns the minor
 
@@ -26,6 +26,8 @@ The README now says the «G» is Google's brand feature, used under Google's sig
 ### Fixes and upkeep
 
 - `StartTour`'s wiring is proven by nine cases: each Player control, focus leaving the player and the reduced-motion listener. It moves from 86.2 % statements to 100 % (#1233).
+- The manual's `[slug]` route is proven to prerender every page it lists and to answer an unknown slug with its miss (#1234).
+- `/start`'s tiles on `05-screens-manual-1` are redrawn from the page, each step with its own still (#1236).
 
 ### Thirteen manifests
 
@@ -44,7 +46,7 @@ Every count was measured again on the release branch with the turbo cache forced
 | 63 components (23 atoms · 28 molecules) | **65 components (24 atoms · 29 molecules)** |
 | 81 story files                          | **83 story files**                          |
 | `packages/ui` 75 / 1243                 | **77 / 1280**                               |
-| `apps/manual` 26 / 292                  | **26 / 301**                                |
+| `apps/manual` 26 / 292                  | **27 / 304**                                |
 
 Unchanged and checked:
 
