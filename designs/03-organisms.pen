@@ -4359,6 +4359,15 @@
                       "name": "organisms__desktop__dark__organisms-siteheader--default",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "sr9K3": {
+                          "fill": "$accent-subtle",
+                          "justifyContent": "end"
+                        },
+                        "oZjQ7": {
+                          "fill": "$accent"
+                        }
                       }
                     },
                     {
@@ -4508,6 +4517,15 @@
                       "name": "organisms__mobile__dark__organisms-siteheader--default",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "LmTDl": {
+                          "fill": "$accent-subtle",
+                          "justifyContent": "end"
+                        },
+                        "TUwAq": {
+                          "fill": "$accent"
+                        }
                       }
                     }
                   ]
@@ -4645,6 +4663,15 @@
                       "name": "organisms__desktop__dark__organisms-siteheader--empty-nav",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "Txftu": {
+                          "fill": "$accent-subtle",
+                          "justifyContent": "end"
+                        },
+                        "qQvRR": {
+                          "fill": "$accent"
+                        }
                       }
                     },
                     {
@@ -4755,6 +4782,15 @@
                       "name": "organisms__mobile__dark__organisms-siteheader--empty-nav",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "M3sdN": {
+                          "fill": "$accent-subtle",
+                          "justifyContent": "end"
+                        },
+                        "NUTrQ": {
+                          "fill": "$accent"
+                        }
                       }
                     }
                   ]
@@ -14470,7 +14506,7 @@
                         "mode": "light"
                       },
                       "width": 1248,
-                      "height": 994,
+                      "height": 1002,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -14495,6 +14531,8 @@
                               "width": "fill_container",
                               "gap": 12,
                               "padding": [
+                                13,
+                                16,
                                 12,
                                 16
                               ],
@@ -14543,7 +14581,7 @@
                                   "cornerRadius": 8,
                                   "gap": 8,
                                   "padding": [
-                                    6,
+                                    7,
                                     10
                                   ],
                                   "justifyContent": "center",
@@ -14798,7 +14836,7 @@
                               "fill": "$bg",
                               "gap": 12,
                               "padding": [
-                                12,
+                                13,
                                 16
                               ],
                               "alignItems": "center",
@@ -14991,7 +15029,7 @@
                                       "cornerRadius": 8,
                                       "gap": 8,
                                       "padding": [
-                                        8,
+                                        9,
                                         10
                                       ],
                                       "justifyContent": "center",
@@ -15005,7 +15043,7 @@
                                           "fontFamily": "$font-body",
                                           "fontSize": 15,
                                           "fontWeight": "700",
-                                          "lineHeight": 1.2,
+                                          "lineHeight": 1.4,
                                           "content": "1×"
                                         }
                                       ]
@@ -15093,7 +15131,7 @@
                         "mode": "light"
                       },
                       "width": 358,
-                      "height": 492,
+                      "height": 502,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -15118,6 +15156,8 @@
                               "width": "fill_container",
                               "gap": 12,
                               "padding": [
+                                13,
+                                16,
                                 12,
                                 16
                               ],
@@ -15155,7 +15195,7 @@
                                   "cornerRadius": 8,
                                   "gap": 8,
                                   "padding": [
-                                    6,
+                                    7,
                                     10
                                   ],
                                   "justifyContent": "center",
@@ -15231,7 +15271,7 @@
                                   "id": "nkSd5",
                                   "name": "Still · report",
                                   "context": "At a phone's width the still is cropped around its callouts, from the boxes the docs lane measures: the same file, no second image.",
-                                  "width": 342,
+                                  "width": 340,
                                   "height": 218,
                                   "stroke": "$border",
                                   "strokeWidth": 1,
@@ -15242,8 +15282,8 @@
                                     {
                                       "type": "rectangle",
                                       "id": "LCK5g",
-                                      "x": 0,
-                                      "y": -330,
+                                      "x": 1,
+                                      "y": -370,
                                       "name": "Still image · light",
                                       "width": 1024,
                                       "height": 656,
@@ -15257,8 +15297,8 @@
                                     {
                                       "type": "rectangle",
                                       "id": "WUNIz",
-                                      "x": 0,
-                                      "y": -330,
+                                      "x": 1,
+                                      "y": -370,
                                       "name": "Still image · dark",
                                       "enabled": false,
                                       "width": 1024,
@@ -15273,11 +15313,11 @@
                                     {
                                       "type": "rectangle",
                                       "id": "g9cZNH",
-                                      "x": 14,
-                                      "y": 135,
+                                      "x": 15.39,
+                                      "y": 94.8,
                                       "name": "Target outline 2",
-                                      "width": 77,
-                                      "height": 31,
+                                      "width": 76.8,
+                                      "height": 30.39,
                                       "stroke": "$accent",
                                       "strokeWidth": 2,
                                       "cornerRadius": 6
@@ -15285,8 +15325,8 @@
                                     {
                                       "type": "frame",
                                       "id": "v5YN5w",
-                                      "x": 4,
-                                      "y": 124,
+                                      "x": 8,
+                                      "y": 84.8,
                                       "name": "Callout 2 · current",
                                       "width": 20,
                                       "height": 20,
@@ -15329,6 +15369,8 @@
                               "gap": 6,
                               "padding": [
                                 14,
+                                16,
+                                15.5,
                                 16
                               ],
                               "children": [
@@ -15410,7 +15452,7 @@
                               "layout": "vertical",
                               "gap": 12,
                               "padding": [
-                                12,
+                                13,
                                 16
                               ],
                               "children": [
@@ -15598,7 +15640,7 @@
                                           "cornerRadius": 8,
                                           "gap": 8,
                                           "padding": [
-                                            8,
+                                            9,
                                             10
                                           ],
                                           "justifyContent": "center",
@@ -15612,7 +15654,7 @@
                                               "fontFamily": "$font-body",
                                               "fontSize": 15,
                                               "fontWeight": "700",
-                                              "lineHeight": 1.2,
+                                              "lineHeight": 1.4,
                                               "content": "1×"
                                             }
                                           ]
@@ -15730,7 +15772,7 @@
                         "mode": "light"
                       },
                       "width": 1248,
-                      "height": 994,
+                      "height": 1002,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -15755,6 +15797,8 @@
                               "width": "fill_container",
                               "gap": 12,
                               "padding": [
+                                13,
+                                16,
                                 12,
                                 16
                               ],
@@ -15803,7 +15847,7 @@
                                   "cornerRadius": 8,
                                   "gap": 8,
                                   "padding": [
-                                    6,
+                                    7,
                                     10
                                   ],
                                   "justifyContent": "center",
@@ -16058,7 +16102,7 @@
                               "fill": "$bg",
                               "gap": 12,
                               "padding": [
-                                12,
+                                13,
                                 16
                               ],
                               "alignItems": "center",
@@ -16251,7 +16295,7 @@
                                       "cornerRadius": 8,
                                       "gap": 8,
                                       "padding": [
-                                        8,
+                                        9,
                                         10
                                       ],
                                       "justifyContent": "center",
@@ -16265,7 +16309,7 @@
                                           "fontFamily": "$font-body",
                                           "fontSize": 15,
                                           "fontWeight": "700",
-                                          "lineHeight": 1.2,
+                                          "lineHeight": 1.4,
                                           "content": "1×"
                                         }
                                       ]
@@ -16310,6 +16354,14 @@
                       "name": "organisms__desktop__dark__organisms-player--silent",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "UvqPX": {
+                          "enabled": false
+                        },
+                        "qPOsO": {
+                          "enabled": true
+                        }
                       }
                     },
                     {
@@ -16320,7 +16372,7 @@
                         "mode": "light"
                       },
                       "width": 358,
-                      "height": 492,
+                      "height": 502,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -16345,6 +16397,8 @@
                               "width": "fill_container",
                               "gap": 12,
                               "padding": [
+                                13,
+                                16,
                                 12,
                                 16
                               ],
@@ -16382,7 +16436,7 @@
                                   "cornerRadius": 8,
                                   "gap": 8,
                                   "padding": [
-                                    6,
+                                    7,
                                     10
                                   ],
                                   "justifyContent": "center",
@@ -16458,7 +16512,7 @@
                                   "id": "XsDw9",
                                   "name": "Still · report",
                                   "context": "At a phone's width the still is cropped around its callouts, from the boxes the docs lane measures: the same file, no second image.",
-                                  "width": 342,
+                                  "width": 340,
                                   "height": 218,
                                   "stroke": "$border",
                                   "strokeWidth": 1,
@@ -16469,8 +16523,8 @@
                                     {
                                       "type": "rectangle",
                                       "id": "nnsZi",
-                                      "x": 0,
-                                      "y": -330,
+                                      "x": 1,
+                                      "y": -370,
                                       "name": "Still image · light",
                                       "width": 1024,
                                       "height": 656,
@@ -16484,8 +16538,8 @@
                                     {
                                       "type": "rectangle",
                                       "id": "ZHhOq",
-                                      "x": 0,
-                                      "y": -330,
+                                      "x": 1,
+                                      "y": -370,
                                       "name": "Still image · dark",
                                       "enabled": false,
                                       "width": 1024,
@@ -16500,11 +16554,11 @@
                                     {
                                       "type": "rectangle",
                                       "id": "aKoq3",
-                                      "x": 14,
-                                      "y": 135,
+                                      "x": 15.39,
+                                      "y": 94.8,
                                       "name": "Target outline 2",
-                                      "width": 77,
-                                      "height": 31,
+                                      "width": 76.8,
+                                      "height": 30.39,
                                       "stroke": "$accent",
                                       "strokeWidth": 2,
                                       "cornerRadius": 6
@@ -16512,8 +16566,8 @@
                                     {
                                       "type": "frame",
                                       "id": "bDDQ6",
-                                      "x": 4,
-                                      "y": 124,
+                                      "x": 8,
+                                      "y": 84.8,
                                       "name": "Callout 2 · current",
                                       "width": 20,
                                       "height": 20,
@@ -16556,6 +16610,8 @@
                               "gap": 6,
                               "padding": [
                                 14,
+                                16,
+                                15.5,
                                 16
                               ],
                               "children": [
@@ -16637,7 +16693,7 @@
                               "layout": "vertical",
                               "gap": 12,
                               "padding": [
-                                12,
+                                13,
                                 16
                               ],
                               "children": [
@@ -16825,7 +16881,7 @@
                                           "cornerRadius": 8,
                                           "gap": 8,
                                           "padding": [
-                                            8,
+                                            9,
                                             10
                                           ],
                                           "justifyContent": "center",
@@ -16839,7 +16895,7 @@
                                               "fontFamily": "$font-body",
                                               "fontSize": 15,
                                               "fontWeight": "700",
-                                              "lineHeight": 1.2,
+                                              "lineHeight": 1.4,
                                               "content": "1×"
                                             }
                                           ]
@@ -16886,6 +16942,14 @@
                       "name": "organisms__mobile__dark__organisms-player--silent",
                       "theme": {
                         "mode": "dark"
+                      },
+                      "descendants": {
+                        "nnsZi": {
+                          "enabled": false
+                        },
+                        "ZHhOq": {
+                          "enabled": true
+                        }
                       }
                     }
                   ]
