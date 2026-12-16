@@ -298,7 +298,7 @@ describe('locateTile', () => {
     const tile = locateTile('atoms__desktop__light__atoms-badge--accent');
 
     // Assert
-    expect(tile.stem).toBe('01-atoms');
+    expect(tile.stem).toBe('01-atoms-1');
     expect(tile.rect).toHaveLength(4);
   });
 

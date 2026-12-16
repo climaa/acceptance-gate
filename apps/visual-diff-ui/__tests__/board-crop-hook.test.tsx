@@ -33,7 +33,7 @@ function imageThat(loads: boolean) {
 }
 
 function Probe({ rect, frame }: { rect: PanZoomRect | null; frame?: number }) {
-  const crop = useBoardCrop(asBoard('01-atoms'), rect, frame);
+  const crop = useBoardCrop(asBoard('01-atoms-1'), rect, frame);
 
   return <p>{crop ? `${crop.url} ${crop.width}×${crop.height}` : 'no crop'}</p>;
 }
@@ -74,17 +74,21 @@ afterEach(() => {
 
 describe('useBoardCrop', () => {
   it('is nothing without a crop to cut', async () => {
+    // Act
     render(<Probe rect={null} />);
     await settle();
 
+    // Assert
     expect(screen.getByText('no crop')).toBeTruthy();
   });
 
   // A board exported at 2× is two PNG pixels per CSS pixel.
   it('cuts the region at CSS size, at its board’s export scale', async () => {
+    // Act
     render(<Probe rect={RECT} />);
     await settle();
 
+    // Assert
     expect({
       shown: screen.getByText('blob:crop 100×50') !== null,
       drawn: drawImage.mock.calls[0]?.slice(1),
@@ -92,56 +96,72 @@ describe('useBoardCrop', () => {
   });
 
   it('lets the cut go when the crop changes', async () => {
+    // Arrange
     const { rerender } = render(<Probe rect={RECT} />);
     await settle();
 
+    // Act
     rerender(<Probe rect={{ ...RECT, x: 11 }} />);
     await settle();
 
+    // Assert
     expect(revoked).toEqual(['blob:crop']);
   });
 
   it('is nothing for a board whose image will not decode', async () => {
+    // Arrange
     vi.stubGlobal('Image', imageThat(false));
+    // Act
     render(<Probe rect={RECT} />);
     await settle();
 
+    // Assert
     expect(screen.getByText('no crop')).toBeTruthy();
   });
 
   it('is nothing for a board with no sidecar to say its scale', async () => {
+    // Arrange
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('nope', { status: 404 })),
     );
+    // Act
     render(<Probe rect={RECT} />);
     await settle();
 
+    // Assert
     expect(screen.getByText('no crop')).toBeTruthy();
   });
 
   it('is nothing where the browser will not draw', async () => {
+    // Arrange
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => null);
+    // Act
     render(<Probe rect={RECT} />);
     await settle();
 
+    // Assert
     expect(screen.getByText('no crop')).toBeTruthy();
   });
 
   // An address can carry any numbers: a box past the board is held to it.
   it('holds a crop to the board it is a crop of', async () => {
+    // Act
     render(<Probe rect={{ x: 1900, y: 900, width: 400, height: 400 }} />);
     await settle();
 
+    // Assert
     expect(drawImage.mock.calls[0]?.slice(1)).toEqual([
       1900, 900, 100, 100, 0, 0, 50, 50,
     ]);
   });
 
   it('cuts nothing for a crop wholly off the board', async () => {
+    // Act
     render(<Probe rect={{ x: 5000, y: 0, width: 10, height: 10 }} />);
     await settle();
 
+    // Assert
     expect({
       drawn: drawImage.mock.calls.length,
       shown: screen.getByText('no crop') !== null,
@@ -152,6 +172,7 @@ describe('useBoardCrop', () => {
   });
 
   it('cuts nothing larger than a region, however large the board', async () => {
+    // Arrange
     vi.stubGlobal(
       'Image',
       class extends imageThat(true) {
@@ -159,15 +180,18 @@ describe('useBoardCrop', () => {
         naturalHeight = 100_000;
       },
     );
+    // Act
     render(<Probe rect={{ x: 0, y: 0, width: 90_000, height: 10 }} />);
     await settle();
 
+    // Assert
     expect(drawImage).not.toHaveBeenCalled();
   });
 
   // A screen's tile is a page: the console's mobile dashboard is 390×4141, taller
   // than the old 4096 side limit, which dropped the crop for the whole board.
   it('cuts a page-tall tile', async () => {
+    // Arrange
     vi.stubGlobal(
       'Image',
       class extends imageThat(true) {
@@ -175,18 +199,22 @@ describe('useBoardCrop', () => {
         naturalHeight = 10_000;
       },
     );
+    // Act
     render(<Probe rect={{ x: 0, y: 0, width: 780, height: 8282 }} />);
     await settle();
 
+    // Assert
     expect(screen.getByText('blob:crop 390×4141')).toBeTruthy();
   });
 
   // The frame is what lets two synced panes share a scale: the crop is drawn at
   // its own CSS size, at the top-left of an image as wide as the screenshot.
   it('frames the cut to the screenshot it is read beside', async () => {
+    // Act
     render(<Probe rect={RECT} frame={1248} />);
     await settle();
 
+    // Assert
     expect({
       shown: screen.getByText('blob:crop 1248×50') !== null,
       drawn: drawImage.mock.calls[0]?.slice(1),
