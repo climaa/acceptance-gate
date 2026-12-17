@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -172,7 +172,7 @@ describe('worktreeAt', () => {
     expect(existsSync(root)).toBe(false);
   });
 
-  it('a failing checkout leaves nothing to dispose and rethrows', () => {
+  it('a failing checkout removes its directory and rethrows', () => {
     // Arrange
     const failure = new Error('fatal: invalid reference');
     execSync.mockImplementation(() => {
@@ -185,10 +185,6 @@ describe('worktreeAt', () => {
     // Assert
     expect(act).toThrow(failure);
     expect(calls()).toHaveLength(1);
-    // Known limit: the mkdtemp directory outlives a failed checkout; the
-    // test removes it so the suite leaves nothing behind.
-    const root = checkedOutRoot();
-    expect(existsSync(root)).toBe(true);
-    rmSync(root, { recursive: true, force: true });
+    expect(existsSync(checkedOutRoot())).toBe(false);
   });
 });

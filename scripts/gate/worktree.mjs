@@ -63,7 +63,8 @@ export const worktreeSteps = (root, sha) => ({
  * worktree on the same branch is refused. `run.mjs` disposes of it in a
  * `finally` so a failing check leaves no worktree behind; a failing install is
  * disposed of here, which would otherwise strand one before the caller has
- * anything to dispose.
+ * anything to dispose, and a failing checkout removes the directory it was
+ * given, which would otherwise be left in the temp directory.
  *
  * @param {string} sha
  * @returns {{ root: string, dispose: () => void }}
@@ -80,11 +81,19 @@ export function worktreeAt(sha) {
     rmSync(root, { recursive: true, force: true });
   };
 
-  execSync(checkout.command, {
-    cwd: checkout.cwd,
-    stdio: 'pipe',
-    env: withoutAmbientGit(),
-  });
+  try {
+    execSync(checkout.command, {
+      cwd: checkout.cwd,
+      stdio: 'pipe',
+      env: withoutAmbientGit(),
+    });
+  } catch (error) {
+    // No worktree was registered, so there is nothing for `git worktree
+    // remove` to take back: only the directory `mkdtempSync` made is left.
+    rmSync(root, { recursive: true, force: true });
+
+    throw error;
+  }
 
   try {
     // Announced, and inherited rather than piped: five silent seconds in the
