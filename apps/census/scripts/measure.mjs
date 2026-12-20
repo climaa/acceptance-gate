@@ -1100,9 +1100,10 @@ function screenStatesOf(ws) {
 }
 
 /**
- * Visual where the level builds no Storybook: unmeasured, but a workspace's
- * routes are still read from its file names by its framework's collector, so a
- * route with no loading, error or not-found state is still a gap.
+ * Visual where no Storybook was built, because the level builds none or the
+ * repository has none: unmeasured, but a workspace's routes are still read from
+ * its file names by its framework's collector, so a route with no loading, error
+ * or not-found state is still a gap.
  */
 function unbuiltVisual(ws) {
   // A Python workspace renders no component and has no route file a collector reads.
@@ -1115,7 +1116,9 @@ function unbuiltVisual(ws) {
     value: {
       dimension: 'visual',
       state: 'unmeasured',
-      reason: `Level ${LEVEL} builds no Storybook`,
+      reason: STAGES.storybook
+        ? 'The repository has no Storybook'
+        : `Level ${LEVEL} builds no Storybook`,
     },
     subjects: {
       ...NO_SUBJECTS,
@@ -1142,7 +1145,7 @@ function healthDimension(ws, { reports, python }) {
 function measureWorkspaces(list, inputs) {
   const subjects = {};
   const measured = list.map((ws) => {
-    const visual = STAGES.storybook
+    const visual = inputs.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
     visual.value = withTileDistances(
@@ -1348,6 +1351,7 @@ export function main() {
     asProcess,
     reports,
     python,
+    storybook,
     stories,
     sources,
     boards: storybook ? boardInputs(stories) : null,
