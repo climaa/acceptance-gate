@@ -1007,6 +1007,27 @@ describe('census:measure', () => {
       expect(libs.historyPoint.mock.calls[0]![2]).toEqual(CHILD_CONFIG);
     });
 
+    it('leaves Visual unmeasured in a checkout with no Storybook, and still finishes', async () => {
+      // Arrange: an app whose components a Storybook build would have measured.
+      fake.files.set(
+        there('census.config.json'),
+        JSON.stringify({ ...CHILD_CONFIG, storybook: null }),
+      );
+      fake.visualState = 'measured';
+
+      // Act
+      await measure();
+
+      // Assert
+      const census = writtenThere().workspaces.find((ws) => ws.path === 'apps/census')!;
+      expect(census.dimensions.visual).toEqual({
+        dimension: 'visual',
+        state: 'unmeasured',
+        reason: 'The repository has no Storybook',
+      });
+      expect(turboRuns().join('\n')).not.toContain('storybook');
+    });
+
     it('tells the validator what the checkout holds', async () => {
       // Act
       await measure();
