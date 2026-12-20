@@ -24,6 +24,23 @@ export const VOICESTUDIO_PORT = 3900;
  * The voice the manual speaks in, chosen by the owner on 12 Dec 2026
  * ([VERIFY] #3): a designed English voice with its seed fixed, so the same
  * text always comes back as the same clip.
+ *
+ * The request sends only `profileId` and `seed` (and `language` per locale).
+ * The rest of the design lives in VoiceStudio's database, so it is written
+ * here, as read on 15 Dec 2026, to recreate the profile if that is lost:
+ *
+ * - Profile: `Podcaster english`, id `b2ddbc00`, kind `design` (a designed
+ *   voice, not a clone)
+ * - Seed: `1267418018`
+ * - Instruct: `young adult, moderate pitch, american accent`
+ * - Voice-design states: Gender `Auto`, Age `young adult`, Pitch
+ *   `moderate pitch`, Style `Auto`, EnglishAccent `american accent`,
+ *   ChineseDialect `Auto`
+ * - Profile language: `auto`; the request sends `language` per locale
+ *   (`English`, `Spanish`)
+ * - Engine: `omnivoice`, model `k2-fsa/OmniVoice`, route `/generate`
+ * - Reference audio: `b2ddbc00.wav`, kept by VoiceStudio; its backup is a
+ *   separate step, outside this repository
  */
 export const VOICE = {
   profile: 'Podcaster english',
