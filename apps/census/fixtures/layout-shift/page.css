@@ -17,3 +17,25 @@ body > div {
 .pushed {
   height: 400px;
 }
+.slot {
+  height: 200px;
+}
+.tall {
+  height: 1500px;
+}
+.below {
+  height: 2000px;
+  background: #aaa;
+}
+img {
+  display: block;
+}
+.never-drawn {
+  display: none;
+}
+/* Undoes the width and height attributes, and hides the image without taking its space. */
+.disguised {
+  width: auto;
+  height: auto;
+  visibility: hidden;
+}

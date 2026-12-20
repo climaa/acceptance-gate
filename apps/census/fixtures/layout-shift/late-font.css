@@ -1,0 +1,15 @@
+/* One square glyph whose line is ten times its size, so the swap moves what is below. */
+@font-face {
+  font-family: Block;
+  src: url('block.woff2') format('woff2');
+  font-display: swap;
+  ascent-override: 1000%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+.line {
+  min-height: 100px;
+  font:
+    30px Block,
+    monospace;
+}
