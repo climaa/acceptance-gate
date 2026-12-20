@@ -76,6 +76,12 @@ const nextConfig = {
   // why at length), so the flag could only be satisfied with casts.
   // The design system and the logger ship as uncompiled TypeScript.
   transpilePackages: ['@gate/logger', '@gate/ui'],
+  // The commit the root layout states (`app-commit`), fixed when the build runs: a
+  // page rendered again later would otherwise read it off the server's environment,
+  // and name whatever that holds. Unset is `''`, which prints no tag.
+  env: {
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   // The pages regenerate about daily (app/home-view.ts) and re-read the files
   // when it does, off a path no bundler can follow, so name them. The site card
   // reads the display face with `readFile` the same way: named so the function

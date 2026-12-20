@@ -45,12 +45,12 @@ function envReads(file: string): string[] {
   return [...code.matchAll(ENV_READ)].map(([, name]) => name as string);
 }
 
-function buildTaskEnv(): string[] {
+function buildTaskEnv(task = '@gate/visual-diff-ui#build'): string[] {
   const turbo = JSON.parse(fs.readFileSync(TURBO_JSON, 'utf8')) as {
     tasks: Record<string, { env?: string[] }>;
   };
 
-  return turbo.tasks['@gate/visual-diff-ui#build']?.env ?? [];
+  return turbo.tasks[task]?.env ?? [];
 }
 
 describe('@gate/visual-diff-ui#build env', () => {
@@ -79,4 +79,24 @@ describe('@gate/visual-diff-ui#build env', () => {
     expect(reads).toContain('VISUAL_DIFF_SERVED_ROOT');
     expect(missing).toEqual([]);
   });
+});
+
+/**
+ * The layouts of the four apps print `VERCEL_GIT_COMMIT_SHA` in their HTML. A task
+ * that does not list it builds without it, and one build's commit could be served
+ * from the cache for another's. A `<package>#build` entry replaces `build` whole, so
+ * the manual and the console each need their own line; the blog and census share
+ * `build`'s.
+ */
+describe('the commit every app states', () => {
+  it.each(['build', '@gate/manual#build', '@gate/visual-diff-ui#build'])(
+    'is hashed by %s',
+    (task) => {
+      // Arrange & Act
+      const hashed = buildTaskEnv(task);
+
+      // Assert
+      expect(hashed).toContain('VERCEL_GIT_COMMIT_SHA');
+    },
+  );
 });

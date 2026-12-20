@@ -31,7 +31,13 @@ const nextConfig = {
   // every page — 438 KB, measured, to decide not to report. Normalising unset
   // to `''` makes the guard `if ('')`, which the bundler drops along with the
   // import, the chunk, and the instrumentation entry itself.
-  env: { NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '' },
+  env: {
+    NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   experimental: {
     // Posts are read from the filesystem at build time.
     optimizePackageImports: ['@gate/ui'],

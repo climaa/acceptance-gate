@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **Every app says which release it is, in its HTML.** The blog, the manual, census and the console each state `<meta name="app-version">`, their own manifest's version, and `<meta name="app-commit">`, the commit the build was cut from. A build with no `VERCEL_GIT_COMMIT_SHA` prints no commit tag. Nothing on screen changes.
+
 ## v1.19.0 — the design system learns to sign in: GoogleSignInButton and AuthFrame
 
 _Released 2026-12-16._
