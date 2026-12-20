@@ -263,6 +263,24 @@ export function collectStrandedIssues(
   return stranded;
 }
 
+// Close a build-verify sandbox without letting a failed close replace the
+// build's verdict: thrown from the `finally`, it would end the whole rescue and
+// drop the branches already verified. A container may be left running, hence the
+// warning.
+async function closeRescueSandbox(
+  sandbox: Awaited<ReturnType<typeof createWorktreeSandbox>>,
+  ref: IssueRef,
+): Promise<void> {
+  try {
+    await sandbox.close();
+  } catch (err) {
+    console.warn(
+      `  ⚠ rescued branch ${ref.branch} (#${ref.id}): could not close its ` +
+        `build-verify sandbox (${(err as Error).message}).`,
+    );
+  }
+}
+
 // Build-verify a rescued/stranded branch in its own throwaway sandbox before
 // it reaches the merger (build-gate hardening). The rescue path picks up branches whose
 // prior pipeline crashed or was interrupted — exactly the case where the
@@ -317,7 +335,7 @@ async function buildVerifyRescuedBranch(
     );
     return false;
   } finally {
-    await sandbox.close();
+    await closeRescueSandbox(sandbox, ref);
   }
 }
 

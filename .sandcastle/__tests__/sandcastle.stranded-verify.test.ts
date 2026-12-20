@@ -133,6 +133,30 @@ describe('verifyStrandedBranches', () => {
     expect(runBuildVerify).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['a passing build', PASSED, [FIRST, SECOND]],
+    ['a failing build', { ...PASSED, passed: false }, [SECOND]],
+  ])(
+    'keeps the verdict of %s, and goes on, when its sandbox does not close',
+    async (_label, result, expected) => {
+      // Arrange
+      vi.mocked(runBuildVerify).mockResolvedValueOnce(result);
+      close.mockRejectedValueOnce(new Error('container is gone'));
+
+      // Act
+      const verified = await verifyStrandedBranches(
+        [FIRST, SECOND],
+        new AbortController().signal,
+      );
+
+      // Assert
+      expect(verified).toEqual(expected);
+      expect(lines('warn')).toContain(
+        `${FIRST.branch} (#12): could not close its build-verify sandbox (container is gone)`,
+      );
+    },
+  );
+
   it('starts no sandbox once the run is aborted, and rejects with the reason', async () => {
     // Arrange
     const controller = new AbortController();
