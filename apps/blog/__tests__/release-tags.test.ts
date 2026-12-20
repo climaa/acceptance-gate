@@ -4,9 +4,9 @@ import manifest from '../package.json';
 
 /**
  * The two `<meta>` tags that say what is being served: the release, from this
- * app's own manifest, and the commit, from the variable Vercel sets. Census reads
- * both off the published page. The layout reads the variable once, when its module
- * loads, so each case loads it again.
+ * app's own manifest, and the commit, from the variable Vercel sets. Both are for
+ * tools that read the published page. The layout reads the variable once, when its
+ * module loads, so each case loads it again.
  */
 const releaseTags = async () => (await import('@/app/layout')).metadata.other;
 
@@ -46,16 +46,20 @@ describe('the release tags in the layout metadata', () => {
     expect(tags).toEqual({ 'app-version': manifest.version });
   });
 
-  // A page rendered after the build reads the server's environment, not the
-  // build's, unless the config inlines the variable.
-  it('take the commit from the build, not from the server', async () => {
+  // Next inlines a defined value only. Left undefined, the layout's read would stay
+  // live, and a page rendered after the build would state whatever commit the
+  // server's environment holds: so an unset variable is inlined too, as `''`.
+  it.each([
+    ['its commit', 'c03ef857', 'c03ef857'],
+    ['an empty string when it has none', undefined, ''],
+  ])('have the build inline %s', async (_, sha, inlined) => {
     // Arrange
-    vi.stubEnv('VERCEL_GIT_COMMIT_SHA', 'c03ef857');
+    vi.stubEnv('VERCEL_GIT_COMMIT_SHA', sha);
 
     // Act
     const { default: config } = await import('../next.config.mjs');
 
     // Assert
-    expect(config.env?.VERCEL_GIT_COMMIT_SHA).toBe('c03ef857');
+    expect(config.env?.VERCEL_GIT_COMMIT_SHA).toBe(inlined);
   });
 });
