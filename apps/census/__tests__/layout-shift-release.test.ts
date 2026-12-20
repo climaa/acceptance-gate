@@ -65,9 +65,10 @@ describe('createRelease', () => {
 
     // Assert
     expect(at).toEqual({ font: 2000, html: 2000 + CONDITIONS.htmlAfterFonts });
+    expect(release.wentTooSoon()).toBe(false);
   });
 
-  it('gives up waiting for a paint that never comes', async () => {
+  it('gives up waiting for a paint that does not come, and says so', async () => {
     // Arrange
     const release = createRelease();
 
@@ -77,6 +78,7 @@ describe('createRelease', () => {
 
     // Assert
     expect(at).toEqual({ html: CONDITIONS.lateHtml + CONDITIONS.paintWait });
+    expect(release.wentTooSoon()).toBe(true);
   });
 
   it('lets late HTML go after its own delay when the page asks for no font', async () => {

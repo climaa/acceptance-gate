@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { relativeLocation, startProxy } from '../scripts/layout-shift/proxy.mjs';
+import { redirectTarget, startProxy } from '../scripts/layout-shift/proxy.mjs';
 
 const HOST = 'site.example.com';
 const SHELL = '<main></main><script id="_R_"></script>';
@@ -191,9 +191,7 @@ describe('startProxy', () => {
   it('keeps a redirect inside the proxy, and records the document', async () => {
     // Arrange
     const { proxy } = await openProxy((_req, res) =>
-      res
-        .writeHead(307, { location: `https://${HOST}/en`, 'x-matched-path': '/[locale]' })
-        .end(),
+      res.writeHead(307, { location: `https://${HOST}/en` }).end(),
     );
 
     // Act
@@ -202,7 +200,6 @@ describe('startProxy', () => {
     // Assert
     expect(headers.location).toBe('/en');
     expect(proxy.seen).toMatchObject({
-      matched: '/[locale]',
       document: { status: 307, location: '/en', notFound: false, compressed: false },
     });
   });
@@ -237,18 +234,103 @@ describe('startProxy', () => {
     expect(answer.text()).toBe('data: 1\n\n');
   });
 
-  it.each([
-    ['image', [expect.stringMatching(/^\/late \(/)]],
-    ['script', []],
-  ])('names a lost %s only when the figure needs it', async (dest, expected) => {
+  it.each(['image', 'font', 'empty', 'style', 'script'])(
+    'names a lost %s: the page was not drawn as it is',
+    async (dest) => {
+      // Arrange
+      const { proxy } = await openProxy((req) => req.socket.destroy());
+
+      // Act
+      await ask(`${proxy.base}/late`, asked(dest)).whole.catch(() => undefined);
+
+      // Assert
+      expect(proxy.seen.failed).toEqual([expect.stringMatching(/^\/late \(/)]);
+    },
+  );
+
+  it('names a response that broke off half way', async () => {
     // Arrange
-    const { proxy } = await openProxy((req) => req.socket.destroy());
+    const { proxy } = await openProxy((req, res) => {
+      res.writeHead(200, { 'content-length': '9' }).write('half');
+      setTimeout(() => req.socket.destroy(), 20);
+    });
 
     // Act
-    await ask(`${proxy.base}/late`, asked(dest)).whole.catch(() => undefined);
+    await ask(`${proxy.base}/late`, asked('image')).whole.catch(() => undefined);
 
     // Assert
+    expect(proxy.seen.failed).toEqual([expect.stringMatching(/^\/late \(/)]);
+  });
+
+  it.each([
+    [503, ['/a.js (answered 503)']],
+    [429, ['/a.js (answered 429)']],
+    [404, []],
+  ])('takes a %d for a refusal or for the site as it is', async (status, expected) => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) => res.writeHead(status).end());
+
+    // Act
+    const { statusCode } = await ask(`${proxy.base}/a.js`, asked('script')).whole;
+
+    // Assert
+    expect(statusCode).toBe(status);
     expect(proxy.seen.failed).toEqual(expected);
+  });
+
+  it.each([
+    ['image', [{ type: 'image', url: 'https://cdn.example.com/a' }]],
+    ['document', []],
+  ])('never sends the browser to another host for %s', async (dest, blocked) => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) =>
+      res.writeHead(302, { location: '//cdn.example.com/a' }).end(),
+    );
+
+    // Act
+    const { headers, statusCode } = await ask(`${proxy.base}/a`, asked(dest)).whole;
+
+    // Assert
+    expect([statusCode, headers.location]).toEqual([404, undefined]);
+    expect(proxy.seen.blocked).toEqual(blocked);
+  });
+
+  it('takes the route of no redirect and of no error', async () => {
+    // Arrange
+    const { proxy } = await openProxy((req, res) => {
+      const moved = req.url === '/old';
+      res
+        .writeHead(moved ? 307 : 200, {
+          'x-matched-path': '/new',
+          ...(moved ? { location: '/new' } : {}),
+        })
+        .end();
+    });
+
+    // Act
+    await ask(`${proxy.base}/old`, asked('document')).whole;
+    await ask(`${proxy.base}/new`, asked('document')).whole;
+
+    // Assert
+    expect(proxy.seen.document).toMatchObject({ status: 200 });
+    expect(proxy.seen.matched).toBeUndefined();
+  });
+
+  it('lets go of a request nobody answers when it closes', async () => {
+    // Arrange
+    let hungUp = false;
+    const { proxy, site } = await openProxy((req) => {
+      req.socket.on('close', () => (hungUp = true));
+    });
+    const answer = ask(`${proxy.base}/silent`);
+    answer.whole.catch(() => undefined);
+    await vi.waitFor(() => expect(site.asked).toHaveLength(1));
+
+    // Act
+    proxy.close();
+
+    // Assert
+    await vi.waitFor(() => expect(hungUp).toBe(true));
   });
 
   it('asks an origin by its own name when it is given no other', async () => {
@@ -268,21 +350,23 @@ describe('startProxy', () => {
   });
 });
 
-describe('relativeLocation', () => {
-  const OWN = ['http://127.0.0.1:4101', `https://${HOST}`];
+describe('redirectTarget', () => {
+  const HOSTS = [HOST, '127.0.0.1:4101'];
 
   it.each([
     [`https://${HOST}/en?a=b`, '/en?a=b'],
     ['http://127.0.0.1:4101/en', '/en'],
     [`https://${HOST}`, '/'],
     ['/en', '/en'],
+    ['b', '/docs/b'],
+    ['//login.example.com/in', 'https://login.example.com/in'],
     ['https://login.example.com/in', 'https://login.example.com/in'],
     [`https://${HOST}.evil.example/`, `https://${HOST}.evil.example/`],
   ])('turns %s into %s', (location, expected) => {
     // Arrange & Act
-    const kept = relativeLocation(location, OWN);
+    const target = redirectTarget(location, '/docs/a', HOSTS);
 
     // Assert
-    expect(kept).toBe(expected);
+    expect(target).toBe(expected);
   });
 });

@@ -12,6 +12,7 @@ vi.mock('../lib/collect/layout-shift.ts', async (importOriginal) => {
     ...real,
     CONDITIONS: {
       ...real.CONDITIONS,
+      urlBase: 1000,
       delay: 1,
       lateHtml: 1,
       htmlAfterFonts: 1,
@@ -26,7 +27,12 @@ vi.mock('../lib/collect/layout-shift.ts', async (importOriginal) => {
 const closing: (() => unknown)[] = [];
 afterEach(() => closing.splice(0).forEach((close) => close()));
 
-type Answer = { status?: number; headers?: Record<string, string>; body?: string };
+type Answer = {
+  status?: number;
+  headers?: Record<string, string>;
+  body?: string;
+  after?: number;
+};
 
 /** A site that answers every path with a page, unless told otherwise. */
 async function startSite(answers: Record<string, Answer> = {}) {
@@ -35,8 +41,9 @@ async function startSite(answers: Record<string, Answer> = {}) {
       status = 200,
       headers = {},
       body = '<p>page</p>',
+      after = 0,
     } = answers[req.url!.split('?')[0]!] ?? {};
-    res.writeHead(status, headers).end(body);
+    setTimeout(() => res.writeHead(status, headers).end(body), after);
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   closing.push(() => server.close());
@@ -50,6 +57,10 @@ interface Drawn {
   path?: string;
   height?: number;
   image?: { path: string; top: number; height?: string };
+  /** A fetch the page shifts for once it has its answer. */
+  data?: string;
+  /** Milliseconds the browser takes to open its page. */
+  opens?: number;
   asks?: { type: string; url: string };
 }
 
@@ -58,7 +69,7 @@ interface Drawn {
  * its image, as Chromium would, and reads 0.1 once a late image has arrived.
  */
 function standIn(drawn: Drawn = {}) {
-  const { painted = true, calls = 1, height = 844, image, asks } = drawn;
+  const { painted = true, calls = 1, height = 844, image, asks, data } = drawn;
   const scrolls: number[] = [];
   const heard: Record<string, (request: object) => void> = {};
   const opened: string[] = [];
@@ -104,6 +115,7 @@ function standIn(drawn: Drawn = {}) {
           ? [
               {
                 url: `${base}${image.path}`,
+                width: 'auto',
                 height: image.height ?? 'auto',
                 ratio: 'auto',
                 box: {
@@ -134,28 +146,43 @@ function standIn(drawn: Drawn = {}) {
           request: () => requestOf(asks.type, asks.url),
           abort: () => {},
         });
+      if (data) {
+        const request = requestOf('fetch', `${base}${data}`);
+        heard.request!(request);
+        void get(data, 'empty').then(() => {
+          value = 0.2;
+          heard.requestfinished!(request);
+        });
+      }
       if (!image) return;
       loading = true;
       const request = requestOf('image', `${base}${image.path}`);
       heard.request!(request);
-      void get(image.path, 'image').then(() => {
-        loading = false;
-        value = image.height ? 0 : 0.1;
-        heard.requestfinished!(request);
-      });
+      void get(image.path.split('#')[0]!, 'image').then(
+        () => {
+          loading = false;
+          value = image.height ? 0 : 0.1;
+          heard.requestfinished!(request);
+          // A request the proxy still holds is cut when the load is over.
+        },
+        () => undefined,
+      );
     },
     evaluate: async (inside: { name: string }, arg: number) => inPage[inside.name]!(arg),
   };
   const closed = vi.fn(async () => undefined);
-  const browser = {
-    newContext: async () => ({
+  const newContext = vi.fn(async (_options: object) => {
+    return {
       addInitScript: async () => undefined,
       route: async (where: never, handle: never) => (intercept = { where, handle }),
-      newPage: async () => page,
+      newPage: async () => {
+        await new Promise((done) => setTimeout(done, drawn.opens ?? 0));
+        return page;
+      },
       close: closed,
-    }),
-  };
-  return { browser: browser as never, scrolls, opened, closed };
+    };
+  });
+  return { browser: { newContext } as never, newContext, page, scrolls, opened, closed };
 }
 
 const job = { url: '/page', viewport: 'mobile' as const };
@@ -257,6 +284,86 @@ describe('measureUrl', () => {
     expect(load).toEqual({ url: '/page', viewport: 'mobile', status, reason });
   });
 
+  it('places a late image whose address has a fragment, which no server sees', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn({ height: 2000, image: { path: '/a.svg#b', top: 900 } });
+
+    // Act
+    const result = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(result).toMatchObject({ load: { value: 0.1 }, placed: 1 });
+  });
+
+  it('waits for a request the page is still owed', async () => {
+    // Arrange
+    const origin = await startSite({ '/data': { after: 200 } });
+    const { browser } = standIn({ data: '/data' });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(load).toMatchObject({ value: 0.2 });
+  });
+
+  it('gives no figure when what the page is drawn with was refused', async () => {
+    // Arrange
+    const origin = await startSite({ '/data': { status: 503 } });
+    const { browser } = standIn({ data: '/data' });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(load).toMatchObject({ reason: 'did not finish /data (answered 503)' });
+    expect(load).not.toHaveProperty('value');
+  });
+
+  it('gives no figure when a late image was never released', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn({ image: { path: '/lost.png', top: 99_999 } });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(load).toMatchObject({ reason: 'never released /lost.png' });
+  });
+
+  it('gives a tall page more time than a short one', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn({ height: 844 * 15 });
+    const started = Date.now();
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(Date.now() - started).toBeGreaterThan(1000);
+    expect(load).toMatchObject({ value: 0 });
+  });
+
+  it('keeps no cache between loads: a context of its own, and no service worker', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser, newContext } = standIn();
+
+    // Act
+    await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(newContext).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        serviceWorkers: 'block',
+        viewport: { width: 390, height: 844 },
+      }),
+    );
+  });
+
   it.each([
     ['a page that never paints', { painted: false, calls: 0 }, 'never painted'],
     ['a page that moves on to another address', { path: '/en' }, 'redirects to /en'],
@@ -292,7 +399,8 @@ describe('measureUrl', () => {
   it("stops when the app's time is over, and closes what it opened", async () => {
     // Arrange
     const origin = await startSite();
-    const { browser, closed } = standIn();
+    // The time is over before the page is even open: the process must outlive that.
+    const { browser, closed } = standIn({ opens: 50 });
 
     // Act
     const { load } = await measureUrl(browser, { ...job, origin, until: Date.now() });
@@ -305,15 +413,8 @@ describe('measureUrl', () => {
   it('names a browser failure without the address of the proxy', async () => {
     // Arrange
     const origin = await startSite();
-    const { browser } = standIn();
-    const page = await (
-      browser as {
-        newContext: () => Promise<{ newPage: () => Promise<{ goto: unknown }> }>;
-      }
-    )
-      .newContext()
-      .then((context) => context.newPage());
-    const open = page.goto as (url: string) => Promise<void>;
+    const { browser, page } = standIn();
+    const open = page.goto;
     page.goto = async (url: string) => {
       await open(url);
       throw new Error(`page.goto: net::ERR_FAILED at ${url}\nCall log:`);

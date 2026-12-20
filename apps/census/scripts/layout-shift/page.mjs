@@ -74,7 +74,7 @@ async function readMeter() {
 function readImages() {
   const boxOf = (image) => {
     const [rect] = image.getClientRects();
-    if (!rect || !image.checkVisibility({ visibilityProperty: true })) return undefined;
+    if (!rect) return undefined;
     const { top, bottom, left, right } = rect;
     return { top, bottom, left, right };
   };
@@ -82,6 +82,7 @@ function readImages() {
     const style = image.computedStyleMap();
     return {
       url: image.currentSrc || image.src,
+      width: String(style.get('width')),
       height: String(style.get('height')),
       ratio: String(style.get('aspect-ratio')),
       box: boxOf(image),
@@ -90,7 +91,7 @@ function readImages() {
   return {
     painted: window.__meter?.painted === true,
     view: { width: innerWidth, height: innerHeight, scrollY },
-    images: [...document.images].filter((image) => !image.naturalWidth).map(stated),
+    images: [...document.images].filter((image) => !image.complete).map(stated),
   };
 }
 
@@ -133,7 +134,8 @@ async function watchImages(load) {
     if (seen?.painted) {
       const own = seen.images.map((image) => ({
         ...image,
-        url: image.url.replace(proxy.base, ''),
+        // As the proxy was asked for it: no origin, no fragment.
+        url: image.url.replace(proxy.base, '').split('#')[0],
       }));
       release.look(imagesByUrl(own, seen.view));
     }
@@ -143,7 +145,7 @@ async function watchImages(load) {
 
 /** A request the page is still owed, and not a late image that waits its turn. */
 const isOwed = ({ proxy, release }, url) =>
-  !release.waiting().includes(url.slice(proxy.base.length));
+  !release.waiting().includes(url.slice(proxy.base.length).split('#')[0]);
 
 /** At rest: painted, and no shift and no request for `quiet`, the images that wait their turn apart. */
 async function atRest(load, quiet = CONDITIONS.quiet) {
@@ -225,9 +227,10 @@ async function read(load) {
     asked: new URL(load.url, load.proxy.base).pathname,
     ended: path,
     calls,
+    tooSoon: load.release.wentTooSoon(),
     held: load.release.held(),
     failed: load.proxy.seen.failed,
-    blocked: load.blocked,
+    blocked: [...load.blocked, ...load.proxy.seen.blocked],
   });
   if (problem) throw new Unmeasured(problem);
   return { value, ...(moved ? { moved } : {}) };
@@ -241,6 +244,8 @@ function timeLimit(most) {
   const expired = new Promise((_, failed) => {
     expire = () => failed(new Unmeasured('timed out'));
   });
+  // It may go off before anyone waits for it, and an unheard rejection ends the process.
+  expired.catch(() => undefined);
   const set = (ms) => {
     clearTimeout(timer);
     timer = setTimeout(expire, Math.max(0, Math.min(started + ms, most) - Date.now()));
@@ -326,6 +331,6 @@ export async function measureUrl(browser, job) {
     load: { url, viewport, ...answerOf(proxy.seen), ...outcome },
     delayed: proxy.seen.delayed,
     placed: load.placed,
-    blocked,
+    blocked: [...blocked, ...proxy.seen.blocked],
   };
 }

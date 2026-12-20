@@ -82,7 +82,8 @@ export function cutAt(html: Buffer): number {
 /** An image still loading, as the page states it. Positions are the viewport's. */
 export interface PageImage {
   url: string;
-  /** The computed `height` and `aspect-ratio`, as text. */
+  /** The computed `width`, `height` and `aspect-ratio`, as text. */
+  width: string;
   height: string;
   ratio: string;
   /** Absent: it has no box, so it can move nothing. */
@@ -99,9 +100,16 @@ export interface HeldImage {
   top: number;
 }
 
-/** The space is kept when the height is a length, or a ratio comes with the width. */
-export const reservesSize = ({ height, ratio }: Pick<PageImage, 'height' | 'ratio'>) =>
-  /^[\d.]+[a-z]+$/.test(height) || ratio.includes('/');
+/**
+ * The space is kept when the height is a length, or a ratio has a width to work
+ * with: with the width left to the image, the ratio alone keeps nothing.
+ */
+export const reservesSize = ({
+  width,
+  height,
+  ratio,
+}: Pick<PageImage, 'width' | 'height' | 'ratio'>) =>
+  /^[\d.]+[a-z]+$/.test(height) || (ratio.includes('/') && /\d/.test(width));
 
 const inViewport = (box: NonNullable<PageImage['box']>, view: View) =>
   box.bottom >= 0 && box.top <= view.height && box.right >= 0 && box.left <= view.width;
@@ -202,9 +210,11 @@ export interface LoadFacts {
   ended: string;
   /** How often the library called back. It starts at the first paint. */
   calls: number;
+  /** Something was released before the first paint, so its shift was not counted. */
+  tooSoon: boolean;
   /** Responses still held when the reading was taken. */
   held: readonly string[];
-  /** Images, fonts and data the server did not finish sending. */
+  /** What the page is drawn with that the server refused or did not finish sending. */
   failed: readonly string[];
   blocked: readonly Blocked[];
 }
@@ -213,6 +223,8 @@ export interface LoadFacts {
 export function loadProblem(facts: LoadFacts): string | undefined {
   if (facts.ended !== facts.asked) return `redirects to ${facts.ended}`;
   if (facts.calls === 0) return 'never painted';
+  if (facts.tooSoon)
+    return `painted later than ${CONDITIONS.paintWait / 1000} s, after its late responses`;
   if (facts.held.length > 0) return `never released ${facts.held[0]}`;
   if (facts.failed.length > 0) return `did not finish ${facts.failed[0]}`;
   const missed = facts.blocked.find(isMissed);
@@ -392,6 +404,10 @@ export const CONTROL_PAGES: readonly ControlPage[] = [
     file: 'late-image.html',
     expected: { mobile: 0.181, desktop: 0.117 },
     paintsLate: true,
+  },
+  {
+    file: 'late-image-disguised.html',
+    expected: { mobile: 0.181, desktop: 0.117 },
   },
   { file: 'still.html', expected: { mobile: 0, desktop: 0 }, paintsLate: true },
   { file: 'hidden-image.html', expected: { mobile: 0, desktop: 0 }, paintsLate: true },

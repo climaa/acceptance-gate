@@ -99,13 +99,14 @@ describe('cutAt', () => {
 
 describe('reservesSize', () => {
   it.each([
-    ['a length', '200px', 'auto', true],
-    ['a ratio', 'auto', 'auto 4 / 3', true],
-    ['nothing', 'auto', 'auto', false],
-    ['a percentage of an unknown height', '50%', 'auto', false],
-  ])('with %s', (_what, height, ratio, expected) => {
+    ['a length', 'auto', '200px', 'auto', true],
+    ['a ratio and a width', '100%', 'auto', 'auto 4 / 3', true],
+    ['a ratio whose width is left to the image', 'auto', 'auto', 'auto 4 / 3', false],
+    ['nothing', 'auto', 'auto', 'auto', false],
+    ['a percentage of an unknown height', '100%', '50%', 'auto', false],
+  ])('with %s', (_what, width, height, ratio, expected) => {
     // Arrange & Act
-    const reserved = reservesSize({ height, ratio });
+    const reserved = reservesSize({ width, height, ratio });
 
     // Assert
     expect(reserved).toBe(expected);
@@ -115,6 +116,7 @@ describe('reservesSize', () => {
 const VIEW = { width: 390, height: 844, scrollY: 1000 };
 const image = (url: string, top: number, size: Partial<PageImage> = {}): PageImage => ({
   url,
+  width: 'auto',
   height: 'auto',
   ratio: 'auto',
   box: { top, bottom: top, left: 0, right: 390 },
@@ -258,6 +260,7 @@ describe('loadProblem', () => {
     asked: '/a',
     ended: '/a',
     calls: 1,
+    tooSoon: false,
     held: [],
     failed: [],
     blocked: [{ type: 'script', url: 'https://giscus.app/client.js' }],
@@ -274,6 +277,11 @@ describe('loadProblem', () => {
   it.each([
     ['another address', { ended: '/b' }, 'redirects to /b'],
     ['a library that never called back', { calls: 0 }, 'never painted'],
+    [
+      'a paint that came after the release',
+      { tooSoon: true },
+      'painted later than 5 s, after its late responses',
+    ],
     ['a response still held', { held: ['/a.png'] }, 'never released /a.png'],
     [
       'a response that broke off',

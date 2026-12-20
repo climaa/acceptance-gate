@@ -40,16 +40,31 @@ const KIND = {
   style: 'style',
 };
 const kindOf = (req) => KIND[req.headers['sec-fetch-dest']];
-const LOST = ['image', 'font', 'data'];
+
+/** What a page is drawn with, by fetch destination: the browser's name for its type. */
+const DRAWN_WITH = {
+  image: 'image',
+  font: 'font',
+  empty: 'fetch',
+  style: 'stylesheet',
+  script: 'script',
+};
+const typeOf = (req) => DRAWN_WITH[req.headers['sec-fetch-dest']];
+
+/** An answer that says "not now", so what the page would have done with it is not known. */
+const isRefusal = (status) => status >= 500 || status === 429 || status === 408;
 
 const NOT_FOUND_PAGE = 'NEXT_HTTP_ERROR_FALLBACK;404';
 
-/** A redirect inside the site stays inside the proxy; one that leaves it is kept whole. */
-export function relativeLocation(location, origins) {
-  const own = origins.find(
-    (origin) => location === origin || location.startsWith(`${origin}/`),
-  );
-  return own === undefined ? location : location.slice(own.length) || '/';
+/**
+ * Where a redirect from `url` leads: a path when it stays on one of the site's own
+ * `hosts`, so that it stays inside the proxy, and a whole address when it leaves.
+ */
+export function redirectTarget(location, url, hosts) {
+  const target = new URL(location, new URL(url, `https://${hosts[0]}`));
+  return hosts.includes(target.host)
+    ? `${target.pathname}${target.search}${target.hash}`
+    : target.href;
 }
 
 /** The headers as the site would get them from a reader: its own host, nothing compressed. */
@@ -89,24 +104,44 @@ async function sendDocument(res, answer, body, release) {
  */
 export async function startProxy({ origin, host = new URL(origin).host, release }) {
   const upstream = new URL(origin);
-  /** `delayed` counts responses by kind; `failed` names those that never came whole. */
-  const seen = { document: undefined, matched: undefined, delayed: {}, failed: [] };
-  const origins = [upstream.origin, `https://${host}`];
+  /** `delayed` counts responses by kind; `failed` names those that never came as they should. */
+  const seen = {
+    document: undefined,
+    matched: undefined,
+    delayed: {},
+    failed: [],
+    blocked: [],
+  };
+  const hosts = [host, upstream.host];
+  const asking = new Set();
   let base;
 
   const count = (kind) => {
     seen.delayed[kind] = (seen.delayed[kind] ?? 0) + 1;
   };
 
+  const fail = (req, why) => {
+    if (typeOf(req)) seen.failed.push(`${req.url} (${why})`);
+  };
+
   async function passDocument(answer, headers, res) {
     const body = await bodyOf(answer);
+    const redirected = seen.document?.location !== undefined;
     seen.document = {
       status: answer.statusCode,
       location: headers.location,
       notFound: body.includes(NOT_FOUND_PAGE),
       compressed: answer.headers['content-encoding'] !== undefined,
     };
-    seen.matched = answer.headers['x-matched-path'];
+    // Only a page says which route it is: an error names its own, a redirect the next one's.
+    seen.matched =
+      answer.statusCode === 200 && !redirected
+        ? answer.headers['x-matched-path']
+        : undefined;
+    if (headers.location && !headers.location.startsWith('/')) {
+      res.writeHead(404).end();
+      return;
+    }
     res.writeHead(answer.statusCode, headers);
     if (await sendDocument(res, answer, body, release)) count('html');
   }
@@ -116,9 +151,17 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
       ...without(answer.headers, NOT_RETURNED),
       'cache-control': 'no-store',
     };
-    if (headers.location) headers.location = relativeLocation(headers.location, origins);
     const kind = kindOf(req);
+    if (headers.location)
+      headers.location = redirectTarget(headers.location, req.url, hosts);
     if (kind === 'html') return passDocument(answer, headers, res);
+    // The browser would follow it past the block on other hosts.
+    if (headers.location && !headers.location.startsWith('/')) {
+      answer.resume();
+      seen.blocked.push({ type: typeOf(req) ?? 'other', url: headers.location });
+      return res.writeHead(404).end();
+    }
+    if (isRefusal(answer.statusCode)) fail(req, `answered ${answer.statusCode}`);
     const streams = String(headers['content-type']).startsWith('text/event-stream');
     const body = streams ? undefined : await bodyOf(answer);
     if (kind !== undefined) {
@@ -135,7 +178,7 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
       return;
     }
     const lost = (cause) => {
-      if (LOST.includes(kindOf(req))) seen.failed.push(`${req.url} (${cause.message})`);
+      fail(req, cause.message);
       res.destroy();
     };
     const asked = CLIENTS[upstream.protocol].request(
@@ -150,6 +193,8 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
       },
       (answer) => passOn(answer, req, res).catch(lost),
     );
+    asking.add(asked);
+    asked.on('close', () => asking.delete(asked));
     asked.on('error', lost);
     req.pipe(asked);
   });
@@ -163,6 +208,8 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
     base,
     seen,
     close() {
+      // An event stream, or a request nobody answers, would keep the process alive.
+      for (const asked of asking) asked.destroy();
       server.closeAllConnections();
       server.close();
     },

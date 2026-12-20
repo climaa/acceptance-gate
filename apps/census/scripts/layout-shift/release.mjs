@@ -21,7 +21,11 @@ export function createRelease({ styles = 0 } = {}) {
   let fontsAt = 0;
   let paint;
   const painted = new Promise((done) => (paint = done));
-  const firstPaint = () => Promise.race([painted, sleep(CONDITIONS.paintWait)]);
+  let tooSoon = false;
+  const firstPaint = async () => {
+    await Promise.race([painted, sleep(CONDITIONS.paintWait)]);
+    tooSoon ||= looks === 0;
+  };
   /** URL → the loads waiting for it and the look each began at. */
   const waiting = new Map();
   /** URLs held by the proxy, until their bytes go out. */
@@ -68,8 +72,8 @@ export function createRelease({ styles = 0 } = {}) {
     },
     /** The page has painted, and these are its loading images by URL. */
     look(current) {
-      paint();
       looks += 1;
+      paint();
       images = current;
       letGo();
     },
@@ -78,6 +82,8 @@ export function createRelease({ styles = 0 } = {}) {
       placed = url;
     },
     looks: () => looks,
+    /** Something was let go before the page had painted, so its shift was not counted. */
+    wentTooSoon: () => tooSoon,
     images: () => images,
     waiting: () => [...waiting.keys()],
     isHeld: (url) => held.has(url),

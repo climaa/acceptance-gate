@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  The late image again, looking like one that moves nothing: its address has a
+  fragment, its dimensions are undone by the style, and it is invisible but takes
+  its space. It pushes all the same: 0.181 on a phone, 0.117 on desktop.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A late image in disguise</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <div style="height: 1500px">Control page</div>
+    <img
+      src="late.svg#a"
+      width="300"
+      height="200"
+      alt=""
+      style="display: block; width: auto; height: auto; visibility: hidden"
+    />
+    <div style="height: 2000px; background: #aaa"></div>
+  </body>
+</html>

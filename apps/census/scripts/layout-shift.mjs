@@ -167,11 +167,12 @@ export async function measureProduction(browser, { serve, routes }) {
   const side = { routes: routes.production, sitemap: await readSitemap(origin) };
   const every = [...new Set([...routes.local, ...(routes.production ?? [])])];
   const urls = knownUrls(every, side.sitemap, serve.paths);
-  // A route the published code does not have is not asked for: it is absent.
-  const asked = urls.filter((url) => {
-    const route = routeOf(url, every);
-    return route === undefined || (side.routes ?? every).includes(route);
-  });
+  // A URL that only a route the published code lacks would answer is absent, and not asked for.
+  const asked = urls.filter(
+    (url) =>
+      routeOf(url, side.routes ?? every) !== undefined ||
+      routeOf(url, every) === undefined,
+  );
   const loadAll = (list) =>
     pooled(
       list.flatMap((url) => VIEWPORT_NAMES.map((viewport) => ({ url, viewport }))),

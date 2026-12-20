@@ -4,9 +4,10 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CONTROL_PAGES, type Load } from '@/lib/collect/layout-shift.ts';
+import { CONDITIONS, CONTROL_PAGES, type Load } from '@/lib/collect/layout-shift.ts';
 
 type Job = {
+  until?: number;
   origin: string;
   url: string;
   viewport: 'mobile' | 'desktop';
@@ -189,6 +190,35 @@ describe('main --app', () => {
     expect([times('/blog/a'), times('/'), times('/blog/b'), times('/new')]).toEqual([
       3, 3, 1, 0,
     ]);
+  });
+
+  it("gives every load the app's own limit", async () => {
+    // Arrange
+    const latest = Date.now() + CONDITIONS.app;
+
+    // Act
+    await runApp(INPUT, '--checked');
+
+    // Assert
+    const limits = asked().map((job) => job.until! - latest);
+    expect(Math.min(...limits)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...limits)).toBeLessThan(60_000);
+  });
+
+  it('asks for a URL the published code answers with a more general route', async () => {
+    // Arrange
+    sitemap = () => new Response(`<loc>${SITE}/about</loc>`);
+    const routes = { local: ['/[slug]', '/about'], production: ['/[slug]'] };
+
+    // Act
+    const { side } = await runApp({ ...INPUT, routes }, '--checked');
+
+    // Assert
+    expect(side.routes).toContainEqual({
+      state: 'asked',
+      route: '/about',
+      urls: [{ state: 'measured', url: '/about', mobile: 0, desktop: 0 }],
+    });
   });
 
   it('logs the passes of a URL, what was late, what was blocked and what moved', async () => {
