@@ -3,7 +3,12 @@ import type { AddressInfo } from 'node:net';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { redirectTarget, startProxy } from '../scripts/layout-shift/proxy.mjs';
+import {
+  closeProxies,
+  openProxies,
+  redirectTarget,
+  startProxy,
+} from '../scripts/layout-shift/proxy.mjs';
 
 const HOST = 'site.example.com';
 const SHELL = '<main></main><script id="_R_"></script>';
@@ -347,6 +352,37 @@ describe('startProxy', () => {
 
     // Assert
     expect(site.asked[0]!.headers.host).toBe(new URL(site.origin).host);
+  });
+
+  it('gives a server with no other name its own origin as the referer', async () => {
+    // Arrange
+    const site = await startSite((_req, res) => res.end());
+    const proxy = await startProxy({
+      origin: site.origin,
+      release: heldRelease().release,
+    });
+    opened.push(proxy);
+
+    // Act
+    await ask(`${proxy.base}/`, { referer: `${proxy.base}/from` }).whole;
+
+    // Assert
+    expect(site.asked[0]!.headers.referer).toBe(`${site.origin}/from`);
+  });
+
+  it('closes every proxy still open, once', async () => {
+    // Arrange
+    const site = await startSite((_req, res) => res.end());
+    const open = async () =>
+      startProxy({ origin: site.origin, release: heldRelease().release });
+    await Promise.all([open(), open()]);
+
+    // Act
+    closeProxies();
+    closeProxies();
+
+    // Assert
+    expect(openProxies()).toBe(0);
   });
 });
 

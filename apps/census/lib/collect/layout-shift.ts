@@ -32,7 +32,12 @@ export const CONDITIONS = {
   /** One URL: this, and one second per viewport of its height, up to `urlMost`. */
   urlBase: 30_000,
   urlMost: 180_000,
+  /** One app, its build included. */
   app: 13 * 60_000,
+  /** A local server that does not take connections by now will not. */
+  start: 60_000,
+  /** What closing the browser, the proxies and a local server may take before SIGKILL. */
+  cleanUp: 10_000,
   /** Browser contexts at a time. */
   contexts: 4,
 } as const;
@@ -44,12 +49,15 @@ export const PASSES = 3;
 export const VIEWPORT_NAMES = ['mobile', 'desktop'] as const;
 export type ViewportName = (typeof VIEWPORT_NAMES)[number];
 
+/** The time limits a run is held to; a test passes shorter ones. */
+export type Limits = Record<'urlBase' | 'urlMost' | 'app' | 'start' | 'cleanUp', number>;
+
 /** What one URL may take, by how tall the page is. */
-export const urlLimit = (height: number, viewportHeight: number) =>
-  Math.min(
-    CONDITIONS.urlMost,
-    CONDITIONS.urlBase + Math.ceil(height / viewportHeight) * 1000,
-  );
+export const urlLimit = (
+  height: number,
+  viewportHeight: number,
+  { urlBase, urlMost }: Pick<Limits, 'urlBase' | 'urlMost'> = CONDITIONS,
+) => Math.min(urlMost, urlBase + Math.ceil(height / viewportHeight) * 1000);
 
 type Headers = Readonly<Record<string, string | string[] | undefined>>;
 

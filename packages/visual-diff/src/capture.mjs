@@ -760,12 +760,14 @@ async function captureVariant(page, variant, baseUrl, options) {
 }
 
 /** A Chromium pinned to the flags that take machine-dependent text rendering out of the
- *  picture. The caller owns closing it.
+ *  picture. The caller owns closing it. `options` are Playwright's own launch options
+ *  other than `args`: a caller that stops on signals of its own turns off Playwright's.
+ *  @param {Omit<import('playwright').LaunchOptions, 'args'>} [options]
  *  @returns {Promise<Browser>} */
-export async function launchBrowser() {
+export async function launchBrowser(options = {}) {
   const { chromium } = await import('playwright');
 
-  return chromium.launch({ args: [...DETERMINISM.launchArgs] });
+  return chromium.launch({ ...options, args: [...DETERMINISM.launchArgs] });
 }
 
 /** Shoot every variant: one browser, one context, {@link WORKER_PAGES} pages draining a
