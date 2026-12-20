@@ -272,7 +272,7 @@ describe('extractPage on a hatch', () => {
   });
 
   it('repeats a band given in pixels every period, cut to the box', () => {
-    // Arrange: 30 + 10 over √2 is a 28.3px run, so bands start at 0, 10, 20 and 30.
+    // Arrange: 30 + 10 over √2 is a 28.3px run, so bands start at 0, 10 and 20.
     const px = `${INK} 0px, ${INK} 4px, ${PAPER} 4px, ${PAPER} 10px`;
     const root = element({}, ROOT, [hatch(px, [10, 20, 30, 10])]);
 
@@ -280,11 +280,10 @@ describe('extractPage on a hatch', () => {
     const { ops } = extract(root);
 
     // Assert
-    const points = ops[1].d.match(/[\d.-]+ [\d.-]+/g).map((p: string) => p.split(' '));
+    const points = [...ops[1].d.matchAll(/([\d.-]+) ([\d.-]+)/g)];
     expect(ops[1].d.match(/Z/g)).toHaveLength(3);
-    expect(
-      points.every(([x, y]: string[]) => +x >= 0 && +x <= 30 && +y >= 0 && +y <= 10),
-    ).toBe(true);
+    expect(points.every(([, x]) => Number(x) >= 0 && Number(x) <= 30)).toBe(true);
+    expect(points.every(([, , y]) => Number(y) >= 0 && Number(y) <= 10)).toBe(true);
   });
 
   it('draws no hatch from fewer than four stops, nor one clipped away', () => {
