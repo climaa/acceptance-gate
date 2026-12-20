@@ -1,10 +1,5 @@
 [
   {
-    "path": ".sandcastle/sandcastle-lifecycle.mts",
-    "name": "reapExitedContainers",
-    "crap": 30
-  },
-  {
     "path": "apps/census/app/_components/PyramidScene/probe.ts",
     "name": "probe",
     "crap": 56
