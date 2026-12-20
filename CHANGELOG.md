@@ -8,6 +8,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 ## Unreleased
 
 - **Every app says which release it is, in its HTML.** The blog, the manual, census and the console each state `<meta name="app-version">`, their own manifest's version, and `<meta name="app-commit">`, the commit the build was cut from. A build with no `VERCEL_GIT_COMMIT_SHA` prints no commit tag. Nothing on screen changes.
+- **Census can measure how much a deployed page moves while it loads.** `apps/census/scripts/layout-shift.mjs` opens each page of a site in a real browser, through a proxy that makes its fonts, images, data and streamed HTML arrive late, and records the Cumulative Layout Shift per URL on a phone and on desktop. Before it reads any site it reads control pages whose figure is known by arithmetic, and gives no figure at all if one comes back wrong. Nothing calls it yet: no page of census changes, and no measurement either.
 
 ## v1.19.0 — the design system learns to sign in: GoogleSignInButton and AuthFrame
 

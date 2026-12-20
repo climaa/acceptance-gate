@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- The control's late block, in a slot that keeps its space. Nothing moves: 0. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Still: a late block in its own space</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <div class="top">Control page</div>
+    <div class="slot"><template id="slot"></template></div>
+    <div class="pushed"></div>
+    <script id="_R_"></script>
+    <div hidden id="S:0"><div class="late"></div></div>
+    <script>
+      document
+        .getElementById('slot')
+        .replaceWith(document.getElementById('S:0').firstElementChild);
+    </script>
+  </body>
+</html>

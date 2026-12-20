@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  An image with no dimensions above what it pushes, below the first screen. It is
+  released with its slot 200px from the top, so what moves is the viewport's height
+  less 200px, by 200px: 644/844 x 200/844 = 0.181 on a phone, 600/800 x 200/1280 =
+  0.117 on desktop. Released where a plain scroll leaves it, it reads something else.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A late image with no dimensions</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <div class="tall">Control page</div>
+    <img src="late.svg" alt="" />
+    <div class="below"></div>
+  </body>
+</html>
