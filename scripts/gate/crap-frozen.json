@@ -1,20 +1,5 @@
 [
   {
-    "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
-    "name": "printAddresses",
-    "crap": 56
-  },
-  {
-    "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
-    "name": "readShot",
-    "crap": 72
-  },
-  {
-    "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
-    "name": "storySource",
-    "crap": 30
-  },
-  {
     "path": ".sandcastle/sandcastle-lifecycle.mts",
     "name": "reapExitedContainers",
     "crap": 30

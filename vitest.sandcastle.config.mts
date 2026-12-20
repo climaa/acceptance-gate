@@ -60,12 +60,12 @@ const config = defineConfig({
           functions: 56,
           lines: 58,
         },
-        // The pixel-perfect-session script measured 63.18 / 45.45 / 56.66 / 63.31.
+        // The pixel-perfect-session script measured 90.00 / 93.18 / 96.29 / 90.84.
         '.claude/skills/pixel-perfect-session/scripts/**/*.mjs': {
-          statements: 61,
-          branches: 43,
-          functions: 54,
-          lines: 61,
+          statements: 88,
+          branches: 91,
+          functions: 94,
+          lines: 88,
         },
       },
     },
