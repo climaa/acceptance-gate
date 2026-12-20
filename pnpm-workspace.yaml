@@ -36,7 +36,13 @@ allowBuilds:
 # the shared matcher cache). glob 14 asks for ^11.0.5, so the lockfile kept 11.0.9 under
 # @sentry/bundler-plugins and Storybook's docgen; an in-range refresh is not reliable.
 # Remove `glob>minimatch` once no glob in the lockfile resolves to a minimatch below it.
+# fflate <0.8.4 carries CVE-2026-142183 (SNYK-JS-FFLATE-23401432): unzip and unzipSync
+# trust a ZIP64 entry count, so a ~100-byte archive blocks the event loop. Two parents
+# hold the old versions: three-stdlib 2.36.1 (via @react-three/drei) asks for ^0.6.9, and
+# @types/three 0.187.0 pins 0.8.3. Remove this entry once three-stdlib asks for >=0.8.4
+# and @types/three resolves to a fflate at or above it.
 overrides:
+  fflate: ^0.8.4
   handlebars: 4.7.10
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': ^14.0.5
   '@typescript-eslint/typescript-estree>minimatch': ^11.0.10
