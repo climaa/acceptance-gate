@@ -45,12 +45,14 @@ function envReads(file: string): string[] {
   return [...code.matchAll(ENV_READ)].map(([, name]) => name as string);
 }
 
-function buildTaskEnv(task = '@gate/visual-diff-ui#build'): string[] {
+/** What turbo hashes for one package's build: its own `<package>#build` entry, which
+ *  replaces `build` whole, or `build` when it has none. */
+function buildTaskEnv(pkg: string): string[] {
   const turbo = JSON.parse(fs.readFileSync(TURBO_JSON, 'utf8')) as {
     tasks: Record<string, { env?: string[] }>;
   };
 
-  return turbo.tasks[task]?.env ?? [];
+  return (turbo.tasks[`${pkg}#build`] ?? turbo.tasks.build)?.env ?? [];
 }
 
 describe('@gate/visual-diff-ui#build env', () => {
@@ -70,7 +72,7 @@ describe('@gate/visual-diff-ui#build env', () => {
     const reads = new Set(
       configModules(path.join(APP_DIR, 'next.config.mjs')).flatMap(envReads),
     );
-    const hashed = buildTaskEnv();
+    const hashed = buildTaskEnv('@gate/visual-diff-ui');
 
     // Act
     const missing = [...reads].filter((name) => !hashed.includes(name));
@@ -82,18 +84,16 @@ describe('@gate/visual-diff-ui#build env', () => {
 });
 
 /**
- * The layouts of the four apps print `VERCEL_GIT_COMMIT_SHA` in their HTML. A task
- * that does not list it builds without it, and one build's commit could be served
- * from the cache for another's. A `<package>#build` entry replaces `build` whole, so
- * the manual and the console each need their own line; the blog and census share
- * `build`'s.
+ * The layouts of the four apps print `VERCEL_GIT_COMMIT_SHA` in their HTML. A build
+ * whose task does not list it runs without it, and one build's commit could be
+ * served from the cache for another's.
  */
 describe('the commit every app states', () => {
-  it.each(['build', '@gate/manual#build', '@gate/visual-diff-ui#build'])(
-    'is hashed by %s',
-    (task) => {
+  it.each(['@gate/blog', '@gate/census', '@gate/manual', '@gate/visual-diff-ui'])(
+    'is hashed by the build of %s',
+    (pkg) => {
       // Arrange & Act
-      const hashed = buildTaskEnv(task);
+      const hashed = buildTaskEnv(pkg);
 
       // Assert
       expect(hashed).toContain('VERCEL_GIT_COMMIT_SHA');
