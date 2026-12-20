@@ -2,6 +2,7 @@
 // createSandbox() so the implementer and reviewer share the same sandbox
 // instance on the same branch. The implementer runs first; if it produces
 // commits, build-verify then the reviewer run in the same sandbox.
+import { closeSandbox } from './sandcastle-lifecycle.mts';
 import { createWorktreeSandbox } from './sandcastle-worktree-sandbox.mts';
 import { agentFor } from './sandcastle-agent-profiles.mts';
 import {
@@ -199,6 +200,6 @@ export async function runIssue(issue: IssueRef, abortSignal: AbortSignal) {
     // implement is non-null here (salvage path always enters the if above).
     return implement!;
   } finally {
-    await sandbox.close();
+    await closeSandbox(sandbox, `#${issue.id} (${issue.branch})`);
   }
 }

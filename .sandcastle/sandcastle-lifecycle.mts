@@ -177,3 +177,23 @@ export async function withRetry<T>(
   }
   throw lastError;
 }
+
+/**
+ * Close a sandbox from a `finally` without letting a failed close replace what
+ * the work inside it returned or threw: a finished issue would be recorded as
+ * failed, and a rescue would drop the branches it had already verified. A
+ * container may be left running, hence the warning; the next run's startup reap
+ * only takes exited ones.
+ */
+export async function closeSandbox(
+  sandbox: { close(): Promise<unknown> },
+  owner: string,
+): Promise<void> {
+  try {
+    await sandbox.close();
+  } catch (err) {
+    console.warn(
+      `  ⚠ ${owner}: could not close its sandbox (${(err as Error).message}).`,
+    );
+  }
+}
