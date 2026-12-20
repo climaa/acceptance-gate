@@ -1,6 +1,9 @@
-import { resolve } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as rows from '../tile-rows.mjs';
@@ -15,11 +18,17 @@ const {
   parseArgs,
   parseKey,
   parseTarget,
+  printAddresses,
   printImage,
   printInkPairs,
+  readShot,
   rowRuns,
+  saveImages,
   sourceSpan,
+  storySource,
 } = rows;
+
+const { PNG } = createRequire(resolve('packages/visual-diff/package.json'))('pngjs');
 
 type Rgb = [number, number, number];
 
@@ -40,8 +49,22 @@ const GROUND: Rgb = [250, 250, 250];
 const INK: Rgb = [20, 20, 20];
 const WASH: Rgb = [250, 230, 210];
 
+/** Answers every request with `answer`, and records the URLs asked for. */
+function stubFetch(answer: () => Promise<Response>) {
+  const fetched = vi.fn<(url: string) => Promise<Response>>(answer);
+  vi.stubGlobal('fetch', fetched);
+  return fetched;
+}
+
+/** Everything printed to stdout so far, as one string. */
+function captureStdout() {
+  const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+  return () => stdout.mock.calls.map(([text]) => String(text)).join('');
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('parseTarget', () => {
@@ -340,5 +363,229 @@ describe('printing', () => {
     const printed = stdout.mock.calls.map(([text]) => String(text)).join('');
     expect(printed).toContain('(1 vs 1 runs)');
     expect(printed).toMatch(/2–3\s+3–4\s+\+1/);
+  });
+
+  it.each([
+    ['the shot lost a line', 2, 1, /2\s+3–3\s+—$/],
+    ['the shot gained a line', 1, 2, /2\s+—\s+3–3$/],
+  ])('leaves a run without its pair as a dash when %s', (_, inTile, inShot, unpaired) => {
+    // Arrange: one ink row per line of text, at rows 1 and 3.
+    const lines = (count: number) =>
+      image(10, 5, (x, y) => (x >= 3 && y % 2 === 1 && y < count * 2 ? INK : GROUND));
+    const printed = captureStdout();
+
+    // Act
+    printInkPairs(lines(inTile), lines(inShot));
+
+    // Assert
+    const rowsPrinted = printed().trimEnd().split('\n');
+    expect(printed()).toContain(`(${inTile} vs ${inShot} runs)`);
+    expect(rowsPrinted.at(-2)).toMatch(/1\s+1–1\s+1–1\s+0$/);
+    expect(rowsPrinted.at(-1)?.trimEnd()).toMatch(unpaired);
+  });
+});
+
+describe('files and servers', () => {
+  const KEY = 'atoms__desktop__light__atoms-badge--accent';
+  const ORIGIN = 'http://127.0.0.1:3300';
+  const STORYBOOK = 'http://localhost:6006';
+  const small = image(4, 3, () => WASH);
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'tile-rows-'));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  describe('readShot', () => {
+    it('reads the file --png names, over the console that served the URL', async () => {
+      // Arrange
+      const png = join(dir, 'mine.png');
+      writeFileSync(png, PNG.sync.write(small));
+      const fetched = stubFetch(async () => new Response(null, { status: 500 }));
+
+      // Act
+      const shot = await readShot({
+        target: { key: KEY, origin: ORIGIN, label: 'v1.9.0' },
+        png,
+      });
+
+      // Assert
+      expect(shot.from).toBe(png);
+      expect([shot.image.width, shot.image.height]).toEqual([4, 3]);
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('fetches a set from the console, its label encoded', async () => {
+      // Arrange
+      const url = `${ORIGIN}/api/sets/my%20set/shots/${KEY}.png`;
+      const fetched = stubFetch(async () => new Response(PNG.sync.write(small)));
+
+      // Act
+      const shot = await readShot({
+        target: { key: KEY, origin: ORIGIN, label: 'my set' },
+      });
+
+      // Assert
+      expect(fetched.mock.calls[0]?.[0]).toBe(url);
+      expect(shot.from).toBe(url);
+      expect([shot.image.width, shot.image.height]).toEqual([4, 3]);
+    });
+
+    it.each([
+      ['404', async () => new Response(null, { status: 404 })],
+      ['nothing', () => Promise.reject(new TypeError('fetch failed'))],
+    ])('asks whether the console is up when it answered %s', async (status, answer) => {
+      // Arrange
+      stubFetch(answer);
+
+      // Act
+      const read = readShot({ target: { key: KEY, origin: ORIGIN, label: 'v1.9.0' } });
+
+      // Assert
+      await expect(read).rejects.toThrow(`answered ${status} — is the console up?`);
+    });
+
+    it('reads a bare variant key from the committed baselines', async () => {
+      // Arrange
+      const fetched = stubFetch(async () => new Response(null, { status: 500 }));
+
+      // Act
+      const shot = await readShot({ target: { key: KEY, label: 'baselines' } });
+
+      // Assert
+      expect(shot.from).toBe(resolve(`packages/visual-diff/__baselines__/${KEY}.png`));
+      expect(shot.image.width).toBeGreaterThan(0);
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('names the path of a baseline that is not committed', async () => {
+      // Arrange
+      const key = 'atoms__desktop__light__atoms-nothing--here';
+
+      // Act
+      const read = readShot({ target: { key, label: 'baselines' } });
+
+      // Assert
+      await expect(read).rejects.toThrow(/no screenshot at .*atoms-nothing--here\.png/);
+    });
+  });
+
+  describe('storySource', () => {
+    const index = {
+      entries: {
+        'atoms-badge--accent': {
+          importPath: '../../packages/ui/src/atoms/Badge.stories.tsx',
+        },
+      },
+    };
+
+    it("resolves the story's import path from the repository root", async () => {
+      // Arrange
+      const fetched = stubFetch(async () => Response.json(index));
+
+      // Act
+      const source = await storySource(STORYBOOK, 'atoms-badge--accent');
+
+      // Assert
+      expect(fetched.mock.calls[0]?.[0]).toBe(`${STORYBOOK}/index.json`);
+      expect(source).toBe('packages/ui/src/atoms/Badge.stories.tsx');
+    });
+
+    it.each([
+      ['does not list the story', async () => Response.json({ entries: {} })],
+      ['answers an error', async () => Response.json(index, { status: 500 })],
+      ['is not up', () => Promise.reject(new TypeError('fetch failed'))],
+      ['answers something that is not JSON', async () => new Response('<html>')],
+    ])('gives no source when Storybook %s', async (_, answer) => {
+      // Arrange
+      stubFetch(answer);
+
+      // Act
+      const source = await storySource(STORYBOOK, 'atoms-badge--accent');
+
+      // Assert
+      expect(source).toBeNull();
+    });
+  });
+
+  describe('printAddresses', () => {
+    const tile = {
+      stem: '01-atoms-1',
+      png: 'unused.png',
+      rect: [116, 690, 2266, 45],
+      scale: 2,
+    };
+
+    it('prints the console views of a shot read from its URL', async () => {
+      // Arrange
+      stubFetch(async () => Response.json({ entries: {} }));
+      const printed = captureStdout();
+      const target = { key: KEY, origin: ORIGIN, label: 'v1.9.0' };
+
+      // Act
+      await printAddresses(
+        { target, storybook: STORYBOOK },
+        parseKey(KEY),
+        tile,
+        resolve('designs/shot.png'),
+      );
+
+      // Assert
+      const view = `${ORIGIN}/set/v1.9.0/shot/${KEY}`;
+      expect(printed()).toContain(`shot view   ${view}\n`);
+      expect(printed()).toContain(`overlay     ${view}?view=overlay&blend=difference\n`);
+      expect(printed()).toContain('tier        atoms · desktop · light\n');
+      expect(printed()).toContain('screenshot  designs/shot.png\n');
+      expect(printed()).toContain(`board       designs/01-atoms-1.pen — frame "${KEY}"`);
+      expect(printed()).toContain('01-atoms-1.png @2, rect [116, 690, 2266, 45]');
+    });
+
+    it('says what is missing for a bare key with Storybook down', async () => {
+      // Arrange
+      const key = 'atoms__mobile__dark__es__atoms-badge--accent';
+      stubFetch(() => Promise.reject(new TypeError('fetch failed')));
+      const printed = captureStdout();
+
+      // Act
+      await printAddresses(
+        { target: { key, label: 'baselines' }, storybook: STORYBOOK },
+        parseKey(key),
+        tile,
+        'shot.png',
+      );
+
+      // Assert
+      expect(printed()).toContain('shot view   — (no console URL given)\n');
+      expect(printed()).toContain('overlay     —\n');
+      expect(printed()).toContain('source      — (Storybook not reachable)\n');
+      expect(printed()).toContain('tier        atoms · mobile · dark · es\n');
+      expect(printed()).toContain('viewport.value:mobile\n');
+    });
+  });
+
+  describe('saveImages', () => {
+    it('writes both images into a folder it makes, and the command to compare them', () => {
+      // Arrange
+      const out = join(dir, 'new', 'folder');
+      const shot = image(5, 2, () => INK);
+      const printed = captureStdout();
+
+      // Act
+      saveImages(out, small, shot);
+
+      // Assert
+      const [tilePng, shotPng] = [join(out, 'tile.png'), join(out, 'shot.png')];
+      const savedTile = PNG.sync.read(readFileSync(tilePng));
+      const savedShot = PNG.sync.read(readFileSync(shotPng));
+      expect([savedTile.width, savedTile.height]).toEqual([4, 3]);
+      expect([savedShot.width, savedShot.height]).toEqual([5, 2]);
+      expect(printed()).toContain(
+        `node scripts/pen/tile-diff.mjs ${tilePng} ${shotPng}\n`,
+      );
+    });
   });
 });
