@@ -124,11 +124,6 @@ The tour's words become a video in two attended commands, never Sandcastle and i
 list. Both write under `~/Movies/<product>/manual/<tour>/<locale>/`, never into the
 repository, and nothing on the site reads what they write.
 
-**The voice.** The narration speaks as the VoiceStudio profile `Podcaster english`, a
-designed voice (not a clone) with a fixed seed. Its full design is in the comment on `VOICE`
-in `apps/manual/lib/narrate.ts`. A profile recreated from it gets a new id, which goes in
-`VOICE.profileId`; then every clip is narrated again (`pnpm manual:narrate`).
-
 - `pnpm manual:narrate` asks the owner's local VoiceStudio for one clip per tour step, read
   from the step's `narration`, and writes the clips with `narration.json`, a manifest holding
   each text's hash. The export refuses a clip whose words changed since it was narrated,
@@ -139,6 +134,11 @@ in `apps/manual/lib/narrate.ts`. A profile recreated from it gets a new id, whic
   at 30 fps into ffmpeg, laying each clip at its step's start. It writes
   `<tour>-<locale>.mp4` and `.vtt` and prints the duration, the loudness and each step's
   drift from the timeline.
+
+**The voice.** The narration speaks as the VoiceStudio profile `Podcaster english`, a
+designed voice (not a clone) with a fixed seed. Its full design is in the comment on `VOICE`
+in `apps/manual/lib/narrate.ts`. A profile recreated from it gets a new id, which goes in
+`VOICE.profileId`; then every clip is narrated again (`pnpm manual:narrate`).
 
 The export is paced by its voice, not by the page: each step holds for a 0.3 s lead, its clip
 and a 0.4 s tail, so one line follows the next, and the player's timer is hidden in the
