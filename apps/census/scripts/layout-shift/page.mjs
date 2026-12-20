@@ -220,7 +220,7 @@ async function scrollThrough(load) {
 async function read(load) {
   await open(load);
   const { height, viewport } = await atRest(load);
-  load.limit(urlLimit(height, viewport));
+  load.limit(urlLimit(height, viewport, load.limits));
   await scrollThrough(load);
   const { value, calls, moved, path } = await atRest(load);
   const problem = loadProblem({
@@ -237,7 +237,7 @@ async function read(load) {
 }
 
 /** A limit that can be put back once the page's height is known, never past `most`. */
-function timeLimit(most) {
+function timeLimit(most, base) {
   const started = Date.now();
   let timer;
   let expire;
@@ -250,7 +250,7 @@ function timeLimit(most) {
     clearTimeout(timer);
     timer = setTimeout(expire, Math.max(0, Math.min(started + ms, most) - Date.now()));
   };
-  set(CONDITIONS.urlBase);
+  set(base);
   return { set, expired, stop: () => clearTimeout(timer) };
 }
 
@@ -281,10 +281,12 @@ function answerOf({ document, matched }) {
  * throws: one URL that fails costs no other its figure.
  * @param {import('playwright').Browser} browser
  * @param {{ origin: string, host?: string, url: string, viewport: 'mobile' | 'desktop',
- *   styles?: number, until?: number }} job `until` is when the app's own time ends.
+ *   styles?: number, until?: number, limits?: { urlBase: number, urlMost: number } }} job
+ *   `until` is when the app's own time ends; `limits`, one URL's, CONDITIONS' by default.
  */
 export async function measureUrl(browser, job) {
   const { origin, host, url, viewport, styles, until: end = Infinity } = job;
+  const { limits = CONDITIONS } = job;
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
     deviceScaleFactor: 1,
@@ -293,7 +295,7 @@ export async function measureUrl(browser, job) {
   });
   const release = createRelease({ styles });
   const proxy = await startProxy({ origin, host, release });
-  const limit = timeLimit(end);
+  const limit = timeLimit(end, limits.urlBase);
   const blocked = [];
   let outcome;
   const load = {
@@ -304,6 +306,7 @@ export async function measureUrl(browser, job) {
     viewportHeight: VIEWPORTS[viewport].height,
     traffic: { pending: new Map(), last: Date.now() },
     limit: limit.set,
+    limits,
     placed: 0,
     over: false,
   };

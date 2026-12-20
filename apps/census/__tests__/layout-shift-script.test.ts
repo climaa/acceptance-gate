@@ -82,22 +82,18 @@ const INPUT = {
   },
 };
 
+/** The production command over `input`, written to a file. */
+async function inputArgs(input: object) {
+  const file = path.join(dir, 'in.json');
+  writeFileSync(file, JSON.stringify(input));
+  const out = path.join(dir, 'out.json');
+  return ['--app', 'apps/blog', '--source', 'production', '--in', file, '--out', out];
+}
+
 /** Runs the app command over `input`; the exit code and the side it wrote. */
 async function runApp(input: object = INPUT, ...flags: string[]) {
-  const [file, out] = [path.join(dir, 'in.json'), path.join(dir, 'out.json')];
-  writeFileSync(file, JSON.stringify(input));
-  const args = [
-    '--app',
-    'apps/blog',
-    '--source',
-    'production',
-    '--in',
-    file,
-    '--out',
-    out,
-  ];
-  const code = await main([...args, ...flags]);
-  return { code, side: JSON.parse(readFileSync(out, 'utf8')) };
+  const code = await main([...(await inputArgs(input)), ...flags]);
+  return { code, side: JSON.parse(readFileSync(path.join(dir, 'out.json'), 'utf8')) };
 }
 
 describe('main --self-check', () => {
@@ -334,10 +330,11 @@ describe('main --app', () => {
     const input = { ...INPUT, serve: { url: 'http://site.example.com' } };
 
     // Act
-    const run = runApp(input);
+    const code = await main(await inputArgs(input));
 
     // Assert
-    await expect(run).rejects.toThrow(/serve\.url/);
+    expect(code).toBe(2);
+    expect(lines.join('\n')).toMatch(/serve\.url/);
   });
 });
 
@@ -345,9 +342,19 @@ describe('main with a wrong command', () => {
   it.each([
     ['nothing to do', [], '--app is missing'],
     [
-      'a source that is not built yet',
+      'a source that is neither side',
+      ['--app', 'a', '--source', 'staging', '--in', 'i', '--out', 'o'],
+      '--source staging: production or local',
+    ],
+    [
+      'a local side with no checkout',
       ['--app', 'a', '--source', 'local', '--in', 'i', '--out', 'o'],
-      '--source local: only production can be measured',
+      '--root is missing: local builds the app in a checkout',
+    ],
+    [
+      'a production side given a checkout',
+      ['--app', 'a', '--source', 'production', '--root', '.', '--in', 'i', '--out', 'o'],
+      '--root is for local: production is not built here',
     ],
     ['an unknown flag', ['--fast'], expect.stringContaining('--fast')],
   ])('exits 2 for %s', async (_what, args, message) => {

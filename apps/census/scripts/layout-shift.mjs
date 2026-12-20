@@ -6,6 +6,8 @@
 //   node scripts/layout-shift.mjs --self-check
 //   node scripts/layout-shift.mjs --app <workspace> --source production \
 //     --in <file.json> --out <file.json> [--checked]
+//   node scripts/layout-shift.mjs --app <workspace> --source local --root <checkout> \
+//     --in <file.json> --out <file.json> [--checked]
 //
 // `--self-check` reads the control pages of fixtures/layout-shift/ and nothing
 // else. It exits 1 unless each one reads its known figure, and the two that have
@@ -13,22 +15,39 @@
 // would publish a false 0, so every measurement starts with it; `--checked` is for
 // a caller that has just run it.
 //
-// `--in` holds the app's `serve` entry and its routes. This script never reads git:
+// `--in` holds the app's `serve` entry and its routes. This script is given its
+// routes and never reads them from git:
 //
-//   { "serve": { "url": "https://example.com", "paths": ["/report/sample"] },
-//     "routes": { "local": ["/", "/report/[id]"], "production": ["/"] } }
+//   { "serve": { "url": "https://example.com", "paths": ["/report/sample"],
+//                "env": { "DATA_DIR": "fixtures/empty" },
+//                "localSkip": { "/changelog": "built from fixture releases" } },
+//     "routes": { "local": ["/", "/report/[id]"], "production": ["/"] },
+//     "asked": ["/", "/blog/a"] }
 //
 // `routes.local` is what the checkout has; `routes.production`, what the published
-// commit has, left out when that commit is not known. `--out` gets that side as the
-// measurement holds it: every URL with its figures, with the reason it has none, or
-// as absent. Exit 0 when the side was measured, 1 when it was not (the file then
-// holds the reason), 2 when the command is wrong.
+// commit has, left out when that commit is not known. `asked` is what production
+// was asked for, so the local side is asked for the same URLs and its own
+// sitemap's. `--out` gets that side as the measurement holds it: every URL with its
+// figures, with the reason it has none, or as absent. Exit 0 when the side was
+// measured, 1 when it was not (the file then holds the reason), 2 when the command
+// is wrong.
+//
+// `--source local` builds the app in `--root` with its own build script, then
+// serves it with `next start` on a free port of the loopback. Both run in a
+// process group of their own, with PATH, HOME and `serve.env` only, and the
+// group's id is written to `<out>.pgid` while it lives: a caller that had to
+// SIGKILL this process stops that group. An untracked `.env` file in the app
+// leaves the side unmeasured, since Next would load it; git is asked which are
+// tracked, and nothing in them is read. Whatever ends the run, a signal or the
+// loss of the parent process included, the browser, the proxies and the group
+// are closed first (scripts/layout-shift/clean-up.mjs).
 //
 // Nothing a visit would count leaves the machine: other hosts and Vercel's own paths
 // are blocked, and every URL carries `va-disable=1`. Its work is behind `main()`,
 // so importing it runs nothing.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import http from 'node:http';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -53,7 +72,15 @@ import {
   sitemapPaths,
   withOptOut,
 } from '../lib/collect/route-urls.ts';
+import { createCleanUp, stopOn } from './layout-shift/clean-up.mjs';
 import { measureUrl } from './layout-shift/page.mjs';
+import {
+  build,
+  childEnv,
+  freePort,
+  start,
+  untrackedEnv,
+} from './layout-shift/server.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/layout-shift', import.meta.url));
 const INSTALL = 'pnpm --filter @gate/visual-diff exec playwright install chromium';
@@ -63,10 +90,13 @@ const log = (line) => console.log(line);
 const path = z.string().startsWith('/');
 const inputSchema = z.object({
   serve: z.object({
-    url: z.url({ protocol: /^https$/ }),
+    url: z.url({ protocol: /^https$/ }).optional(),
     paths: z.array(path).default([]),
+    env: z.record(z.string().min(1), z.string()).default({}),
+    localSkip: z.record(path, z.string().min(1)).default({}),
   }),
   routes: z.object({ local: z.array(path), production: z.array(path).optional() }),
+  asked: z.array(path).default([]),
 });
 
 /** `work` over every job, so many at a time; the results in the jobs' order. */
@@ -118,12 +148,41 @@ export async function selfCheck(browser) {
   }
 }
 
+/**
+ * A loopback page's status and text, asked for by the name `host`. Only here can
+ * the name be chosen: `fetch` sends the URL's own.
+ */
+function getLoopback(address, { host, limit }) {
+  return new Promise((done, failed) => {
+    const asked = http.get(address, { headers: { host }, timeout: limit }, (answer) => {
+      const chunks = [];
+      answer.on('data', (chunk) => chunks.push(chunk));
+      answer.on('end', () =>
+        done({ status: answer.statusCode, text: Buffer.concat(chunks).toString() }),
+      );
+      answer.on('error', failed);
+    });
+    asked.on('timeout', () => asked.destroy(new Error('the sitemap timed out')));
+    asked.on('error', failed);
+  });
+}
+
+/** A page's status and text within `limit`; by the name `host` when there is one. */
+async function getText(address, { host, limit }) {
+  if (host !== undefined) return getLoopback(address, { host, limit });
+  const answer = await fetch(address, { signal: AbortSignal.timeout(limit) });
+  return { status: answer.status, text: await answer.text() };
+}
+
 /** The paths the site's sitemap lists. None when it has none; any other failure is the side's. */
-async function readSitemap(origin) {
-  const answer = await fetch(`${origin}${withOptOut('/sitemap.xml')}`);
-  if (answer.status === 404) return [];
-  if (!answer.ok) throw new Error(`the sitemap answered ${answer.status}`);
-  return sitemapPaths(await answer.text());
+export async function readSitemap(origin, { host, limit }) {
+  const { status, text } = await getText(`${origin}${withOptOut('/sitemap.xml')}`, {
+    host,
+    limit,
+  });
+  if (status === 404) return [];
+  if (status < 200 || status >= 300) throw new Error(`the sitemap answered ${status}`);
+  return sitemapPaths(text);
 }
 
 /** `2 images, 1 html`, or `nothing`. */
@@ -160,26 +219,36 @@ function logAll(passes) {
   for (const group of groups.values()) logUrl(group);
 }
 
-/** Production as the measurement holds it, from its own sitemap and the input's routes. */
-export async function measureProduction(browser, { serve, routes }) {
-  const { origin } = new URL(serve.url);
-  const until = Date.now() + CONDITIONS.app;
-  const side = { routes: routes.production, sitemap: await readSitemap(origin) };
-  const every = [...new Set([...routes.local, ...(routes.production ?? [])])];
-  const urls = knownUrls(every, side.sitemap, serve.paths);
-  // A URL that only a route the published code lacks would answer is absent, and not asked for.
-  const asked = urls.filter(
-    (url) =>
-      routeOf(url, side.routes ?? every) !== undefined ||
-      routeOf(url, every) === undefined,
+/** Every route either side has. */
+const everyRoute = (routes) => [
+  ...new Set([...routes.local, ...(routes.production ?? [])]),
+];
+
+/** Each viewport of a URL left out on purpose, with the reason. */
+const skipped = (url, why) =>
+  VIEWPORT_NAMES.map((viewport) => ({ url, viewport, reason: `skipped: ${why}` }));
+
+/**
+ * One side, from the URLs it is asked for: each one loaded, those worth it again,
+ * and the record. `skip` maps a route to why its URLs are not loaded on this side.
+ */
+async function measureSide(
+  browser,
+  { origin, host, urls, every, side, until, limits, skip = {} },
+) {
+  // A URL that only a route this side's code lacks would answer is absent, and not asked for.
+  const ownRoutes = side.routes ?? every;
+  const own = urls.filter(
+    (url) => routeOf(url, ownRoutes) !== undefined || routeOf(url, every) === undefined,
   );
+  const why = (url) => skip[routeOf(url, every)];
   const loadAll = (list) =>
     pooled(
       list.flatMap((url) => VIEWPORT_NAMES.map((viewport) => ({ url, viewport }))),
       CONDITIONS.contexts,
-      (job) => measureUrl(browser, { ...job, origin, until }),
+      (job) => measureUrl(browser, { ...job, origin, host, until, limits }),
     );
-  const first = await loadAll(asked);
+  const first = await loadAll(own.filter((url) => why(url) === undefined));
   const again = toRepeat(
     first.map((pass) => pass.load),
     every,
@@ -189,10 +258,83 @@ export async function measureProduction(browser, { serve, routes }) {
     ...(await loadAll(Array.from({ length: PASSES - 1 }, () => again).flat())),
   ];
   logAll(passes);
+  const left = own.filter((url) => why(url) !== undefined);
+  for (const url of left) log(`${url}: skipped, ${why(url)}`);
   return shiftSide(
-    passes.map((pass) => pass.load),
+    [
+      ...passes.map((pass) => pass.load),
+      ...left.flatMap((url) => skipped(url, why(url))),
+    ],
     { urls, routes: every, side },
   );
+}
+
+/** Production as the measurement holds it, from its own sitemap and the input's routes. */
+export async function measureProduction(browser, { serve, routes }, limits = CONDITIONS) {
+  const { origin } = new URL(serve.url);
+  const until = Date.now() + limits.app;
+  const sitemap = await readSitemap(origin, { limit: limits.urlBase });
+  const side = { routes: routes.production, sitemap };
+  const every = everyRoute(routes);
+  const urls = knownUrls(every, side.sitemap, serve.paths);
+  return measureSide(browser, { origin, urls, every, side, until, limits });
+}
+
+/** Why the checkout cannot be measured as it is, before anything is built. */
+function checkoutProblem(root, app) {
+  const untracked = untrackedEnv(root, app);
+  if (untracked.length > 0)
+    return `${untracked.join(', ')} in ${app} is not tracked, and Next would load it`;
+  return undefined;
+}
+
+/**
+ * The local side: the app built and served from `root`, asked for production's
+ * URLs and its own sitemap's. Its groups are handed to `cleanUp`, which stops them.
+ */
+export async function measureLocal(
+  browser,
+  input,
+  { root, app, cleanUp, limits = CONDITIONS },
+) {
+  const { serve, routes, asked } = input;
+  const until = Date.now() + limits.app;
+  const cwd = join(root, app);
+  const env = childEnv(serve.env);
+  const problem = checkoutProblem(root, app);
+  if (problem) return { state: 'unmeasured', reason: problem };
+  let pgid;
+  const onGroup = (id) => {
+    pgid = id;
+    cleanUp.group(id);
+  };
+  const left = () => Math.max(0, until - Date.now());
+  const building = Date.now();
+  const built = await build({
+    cwd,
+    env,
+    limit: left(),
+    budget: limits.cleanUp,
+    onGroup,
+    log,
+  });
+  cleanUp.ended(pgid);
+  if (built) return { state: 'unmeasured', reason: built };
+  log(`Built ${app} in ${Math.round((Date.now() - building) / 1000)} s`);
+  const port = await freePort();
+  const limit = Math.min(limits.start, left());
+  const server = await start({ cwd, env, port, limit, onGroup, log });
+  if (server.problem) return { state: 'unmeasured', reason: server.problem };
+  const origin = `http://${LOOPBACK_HOST}:${port}`;
+  // Production's name, so the app draws what its readers get; its own without one.
+  const host = serve.url ? new URL(serve.url).host : `${LOOPBACK_HOST}:${port}`;
+  log(`Serving ${app} on ${origin} as ${host}, process group ${server.pgid}`);
+  const sitemap = await readSitemap(origin, { host, limit: limits.urlBase });
+  const side = { routes: routes.local, sitemap };
+  const every = everyRoute(routes);
+  const urls = knownUrls(every, [...sitemap, ...asked], serve.paths);
+  const skip = serve.localSkip;
+  return measureSide(browser, { origin, host, urls, every, side, until, limits, skip });
 }
 
 /** Why there is no browser. Playwright names a missing one only in its message. */
@@ -205,29 +347,39 @@ export function browserReason(cause) {
 }
 
 /** The control pages, then the app: the side measured, or the reason it is not. */
-async function measureApp(browser, { input, checked }) {
+async function measureApp(browser, { input, checked, source, ...local }) {
   const problems = checked ? [] : await selfCheck(browser);
   if (problems.length > 0)
     return { state: 'unmeasured', reason: `the control failed: ${problems[0]}` };
   try {
-    return await measureProduction(browser, input);
+    return source === 'local'
+      ? await measureLocal(browser, input, local)
+      : await measureProduction(browser, input, local.limits);
   } catch (cause) {
     return { state: 'unmeasured', reason: cause.cause?.message ?? cause.message };
   }
 }
 
-/** Runs `work` with a browser, or `without` with the reason there is none. */
-async function withBrowser(work, without) {
+/** Playwright's own signal handlers would exit the moment the browser closed, before a server this run started is stopped. */
+const OWN_SIGNALS = { handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false };
+
+/**
+ * Runs `work` with a browser, or `without` with the reason there is none.
+ * `opened` hears of the browser when the run stops on signals of its own.
+ */
+async function withBrowser(work, without, opened) {
   let browser;
   try {
-    browser = await launchBrowser();
+    browser = await launchBrowser(opened ? OWN_SIGNALS : {});
   } catch (cause) {
     return without(browserReason(cause));
   }
+  opened?.(browser);
   try {
     return await work(browser);
   } finally {
-    await browser.close();
+    // A browser handed on is closed by the clean-up, which does not wait on it for ever.
+    if (!opened) await browser.close();
   }
 }
 
@@ -242,6 +394,7 @@ export function readCommand(args) {
         checked: { type: 'boolean', default: false },
         app: { type: 'string' },
         source: { type: 'string' },
+        root: { type: 'string' },
         in: { type: 'string' },
         out: { type: 'string' },
       },
@@ -252,15 +405,21 @@ export function readCommand(args) {
   if (values['self-check']) return { selfCheck: true };
   const missing = ['app', 'source', 'in', 'out'].find((name) => !values[name]);
   if (missing) return { problem: `--${missing} is missing` };
-  if (values.source !== 'production')
-    return { problem: `--source ${values.source}: only production can be measured` };
+  if (!['production', 'local'].includes(values.source))
+    return { problem: `--source ${values.source}: production or local` };
+  if (values.source === 'local' && !values.root)
+    return { problem: '--root is missing: local builds the app in a checkout' };
+  if (values.source === 'production' && values.root)
+    return { problem: '--root is for local: production is not built here' };
   return values;
 }
 
 /** The input file, checked; a malformed one names its failing fields. */
-function readInput(file) {
+function readInput(file, source) {
   const parsed = inputSchema.safeParse(JSON.parse(readFileSync(file, 'utf8')));
   if (!parsed.success) throw new Error(`${file}: ${z.prettifyError(parsed.error)}`);
+  if (source === 'production' && parsed.data.serve.url === undefined)
+    throw new Error(`${file}: production needs serve.url`);
   return parsed.data;
 }
 
@@ -270,27 +429,56 @@ async function runSelfCheck() {
   return problems.length === 0 ? 0 : 1;
 }
 
-async function runApp({ app, source, in: file, out, checked }) {
-  const input = readInput(file);
+/**
+ * One side of one app. `options` carries the limits and what the clean-up is
+ * stopped by; a test passes short limits and stand-ins.
+ */
+async function runApp({ app, source, root, in: file, out, checked }, options = {}) {
+  const { limits = CONDITIONS, ...stopping } = options;
+  let input;
+  try {
+    input = readInput(file, source);
+  } catch (cause) {
+    log(cause.message);
+    return 2;
+  }
   const started = Date.now();
-  const side = await withBrowser(
-    (browser) => measureApp(browser, { input, checked }),
-    (reason) => ({ state: 'unmeasured', reason }),
-  );
+  const cleanUp = createCleanUp({
+    budget: limits.cleanUp,
+    groupFile: `${out}.pgid`,
+    log,
+  });
+  const undo = stopOn(cleanUp, { ...stopping, log });
+  let side;
+  try {
+    side = await withBrowser(
+      (browser) =>
+        measureApp(browser, { input, checked, source, root, app, cleanUp, limits }),
+      (reason) => ({ state: 'unmeasured', reason }),
+      cleanUp.browser,
+    );
+  } finally {
+    await cleanUp.run();
+    undo();
+  }
   writeFileSync(out, `${JSON.stringify(side, null, 2)}\n`);
   const seconds = Math.round((Date.now() - started) / 1000);
   log(`${app}, ${source}: ${side.reason ?? 'measured'}, ${seconds} s`);
   return side.state === 'measured' ? 0 : 1;
 }
 
-/** @returns {Promise<number>} the exit code */
-export async function main(args = process.argv.slice(2)) {
+/**
+ * @param {string[]} args
+ * @param {object} [options] limits and stand-ins, for a test
+ * @returns {Promise<number>} the exit code
+ */
+export async function main(args = process.argv.slice(2), options = {}) {
   const command = readCommand(args);
   if (command.problem) {
     log(command.problem);
     return 2;
   }
-  return command.selfCheck ? runSelfCheck() : runApp(command);
+  return command.selfCheck ? runSelfCheck() : runApp(command, options);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))

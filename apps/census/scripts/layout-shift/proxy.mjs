@@ -113,6 +113,8 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
     blocked: [],
   };
   const hosts = [host, upstream.host];
+  // The site as its readers know it: production's, or the server's own when it has none.
+  const site = host === upstream.host ? upstream.origin : `https://${host}`;
   const asking = new Set();
   let base;
 
@@ -188,7 +190,7 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
         servername: upstream.hostname,
         path: req.url,
         method: req.method,
-        headers: sentHeaders(req.headers, { host, base, origin: `https://${host}` }),
+        headers: sentHeaders(req.headers, { host, base, origin: site }),
         agent: AGENTS[upstream.protocol],
       },
       (answer) => passOn(answer, req, res).catch(lost),
@@ -204,14 +206,28 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
     server.listen(0, LOOPBACK_HOST, done);
   });
   base = `http://${LOOPBACK_HOST}:${server.address().port}`;
-  return {
+  const proxy = {
     base,
     seen,
     close() {
+      open.delete(proxy);
       // An event stream, or a request nobody answers, would keep the process alive.
       for (const asked of asking) asked.destroy();
       server.closeAllConnections();
       server.close();
     },
   };
+  open.add(proxy);
+  return proxy;
 }
+
+/** Every proxy still listening, so a run that is stopped can close them all. */
+const open = new Set();
+
+/** Closes every proxy still open. Closing one twice does nothing. */
+export function closeProxies() {
+  for (const proxy of [...open]) proxy.close();
+}
+
+/** How many proxies are listening. */
+export const openProxies = () => open.size;

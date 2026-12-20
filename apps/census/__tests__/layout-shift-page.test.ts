@@ -149,10 +149,14 @@ function standIn(drawn: Drawn = {}) {
       if (data) {
         const request = requestOf('fetch', `${base}${data}`);
         heard.request!(request);
-        void get(data, 'empty').then(() => {
-          value = 0.2;
-          heard.requestfinished!(request);
-        });
+        void get(data, 'empty').then(
+          () => {
+            value = 0.2;
+            heard.requestfinished!(request);
+          },
+          // A request the proxy still holds is cut when the load is over.
+          () => undefined,
+        );
       }
       if (!image) return;
       loading = true;
@@ -408,6 +412,24 @@ describe('measureUrl', () => {
     // Assert
     expect(load).toMatchObject({ reason: 'timed out' });
     expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['a server that never answers the page', '/page'],
+    ['a response it holds and never lets go', '/data'],
+  ])('ends "timed out" within the limit it is given for %s', async (_what, never) => {
+    // Arrange
+    const origin = await startSite({ [never]: { after: 60_000 } });
+    const { browser } = standIn({ data: '/data' });
+    const limits = { urlBase: 150, urlMost: 300 };
+    const started = Date.now();
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin, limits });
+
+    // Assert
+    expect(load).toMatchObject({ reason: 'timed out' });
+    expect(Date.now() - started).toBeLessThan(900);
   });
 
   it('names a browser failure without the address of the proxy', async () => {
