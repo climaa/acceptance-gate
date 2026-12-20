@@ -86,6 +86,10 @@ const nextConfig = {
   // clone answers `''` rather than its boundary commit.
   env: {
     NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
     // The repository's name, for the header and the tab: see
     // scripts/project-name.mjs for why it is inlined rather than imported.
     VISUAL_DIFF_PROJECT: projectName(root),

@@ -23,6 +23,12 @@ const nextConfig = {
   // The design system and the manual's kit ship as uncompiled TypeScript
   // (source-direct).
   transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui'],
+  // The commit the root layout states (`app-commit`), fixed when the build runs: a
+  // page rendered again later would otherwise read it off the server's environment,
+  // and name whatever that holds. Unset is `''`, which prints no tag.
+  env: {
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   experimental: {
     optimizePackageImports: ['@gate/ui'],
   },

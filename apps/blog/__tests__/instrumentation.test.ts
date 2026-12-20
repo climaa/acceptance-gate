@@ -54,20 +54,26 @@ afterEach(() => {
 describe('the server realm', () => {
   // The configuration every check in this repo runs under.
   it('initialises nothing when no DSN is set', async () => {
+    // Arrange
     const { register } = await import('../instrumentation');
 
+    // Act
     await register(undefined);
 
+    // Assert
     expect(nodeSdk.init).not.toHaveBeenCalled();
     expect(installedReporter()).toBeUndefined();
   });
 
   it('points the Node SDK at the DSN, with tracing off', async () => {
+    // Arrange
     vi.stubEnv('VERCEL_ENV', 'production');
     const { register } = await import('../instrumentation');
 
+    // Act
     await register(DSN);
 
+    // Assert
     expect(nodeSdk.init).toHaveBeenCalledWith({
       dsn: DSN,
       tracesSampleRate: 0,
@@ -78,11 +84,14 @@ describe('the server realm', () => {
 
   // `register()` runs once per runtime, and @sentry/node is a Node SDK.
   it('stays out of the edge runtime even with a DSN', async () => {
+    // Arrange
     vi.stubEnv('NEXT_RUNTIME', 'edge');
     const { register } = await import('../instrumentation');
 
+    // Act
     await register(DSN);
 
+    // Assert
     expect(nodeSdk.init).not.toHaveBeenCalled();
     expect(installedReporter()).toBeUndefined();
   });
@@ -91,10 +100,13 @@ describe('the server realm', () => {
 describe('the browser realm', () => {
   // Separate file because the globalThis slot cannot cross the realm boundary.
   it('initialises nothing when no DSN is set', async () => {
+    // Arrange
     vi.stubEnv('NEXT_PUBLIC_BUGSINK_DSN', undefined);
 
+    // Act
     await import('../instrumentation-client');
 
+    // Assert
     expect(browserSdk.init).not.toHaveBeenCalled();
     expect(installedReporter()).toBeUndefined();
   });
@@ -103,10 +115,13 @@ describe('the browser realm', () => {
   // the module deliberately has no exports — see the file for why an export
   // would drag the whole SDK into every page.
   it('points the browser SDK at the public DSN', async () => {
+    // Arrange
     vi.stubEnv('NEXT_PUBLIC_BUGSINK_DSN', DSN);
 
+    // Act
     await import('../instrumentation-client');
 
+    // Assert
     await vi.waitFor(() =>
       expect(browserSdk.init).toHaveBeenCalledWith({
         dsn: DSN,
@@ -135,18 +150,22 @@ describe('keeping the browser SDK out of a build with no DSN', () => {
   // @sentry/browser TOGETHER with the module importing it, not behind it, so
   // every page pays for the whole SDK. Defined so it can be dropped.
   it('normalises the public DSN to a defined value at build time', () => {
+    // Arrange & Act
     const config = appFile('next.config.mjs');
 
+    // Assert
     expect(config).toMatch(
-      /env: \{ NEXT_PUBLIC_BUGSINK_DSN: process\.env\.NEXT_PUBLIC_BUGSINK_DSN \?\? '' \}/,
+      /NEXT_PUBLIC_BUGSINK_DSN: process\.env\.NEXT_PUBLIC_BUGSINK_DSN \?\? '',/,
     );
   });
 
   // An export keeps the dynamic import reachable from outside, and the dead
   // branch stops being dead. The module is deliberately side-effect-only.
   it('exports nothing from instrumentation-client.ts', () => {
+    // Arrange & Act
     const source = appFile('instrumentation-client.ts');
 
+    // Assert
     expect(source).not.toMatch(/^export\b/m);
   });
 });
