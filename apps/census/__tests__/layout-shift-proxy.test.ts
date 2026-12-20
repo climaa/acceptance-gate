@@ -1,0 +1,288 @@
+import http, { type IncomingHttpHeaders, type RequestListener } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { relativeLocation, startProxy } from '../scripts/layout-shift/proxy.mjs';
+
+const HOST = 'site.example.com';
+const SHELL = '<main></main><script id="_R_"></script>';
+const LATE = '<div hidden id="S:0"></div>';
+
+const opened: { close: () => unknown }[] = [];
+afterEach(() => opened.splice(0).forEach((server) => server.close()));
+
+/** A site on the loopback, and the headers each of its requests came with. */
+async function startSite(answer: RequestListener) {
+  const asked: { url: string; headers: IncomingHttpHeaders }[] = [];
+  const server = http.createServer((req, res) => {
+    asked.push({ url: req.url!, headers: req.headers });
+    answer(req, res);
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  opened.push(server);
+  return { asked, origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+}
+
+/** A release whose every kind is let go by the test. */
+function heldRelease() {
+  const held: Record<string, () => void> = {};
+  const hold = (kind: string) =>
+    vi.fn(() => new Promise<void>((done) => (held[kind] = done)));
+  return {
+    release: {
+      html: hold('html'),
+      image: hold('image'),
+      font: hold('font'),
+      data: hold('data'),
+      style: hold('style'),
+    },
+    letGo: (kind: string) => held[kind]!(),
+  };
+}
+
+async function openProxy(answer: RequestListener) {
+  const site = await startSite(answer);
+  const { release, letGo } = heldRelease();
+  const proxy = await startProxy({ origin: site.origin, host: HOST, release });
+  opened.push(proxy);
+  return { site, release, letGo, proxy };
+}
+
+/** One request, with fetch's own redirect handling and connection out of the way. */
+function ask(url: string, headers: Record<string, string> = {}) {
+  const chunks: string[] = [];
+  let arrived: () => void;
+  const first = new Promise<void>((done) => (arrived = done));
+  const whole = new Promise<http.IncomingMessage>((done, failed) => {
+    http
+      .get(url, { headers, agent: false }, (res) => {
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => {
+          chunks.push(chunk);
+          arrived();
+        });
+        res.on('end', () => done(res));
+        res.on('error', failed);
+      })
+      .on('error', failed);
+  });
+  return { first, whole, text: () => chunks.join('') };
+}
+const asked = (dest: string) => ({ 'sec-fetch-dest': dest });
+
+describe('startProxy', () => {
+  it.each([
+    ['image', 'image'],
+    ['font', 'font'],
+    ['empty', 'data'],
+  ])('holds a response for %s until it is released', async (dest, kind) => {
+    // Arrange
+    const { proxy, release, letGo } = await openProxy((_req, res) => res.end('bytes'));
+
+    // Act
+    const answer = ask(`${proxy.base}/late`, asked(dest));
+    await vi.waitFor(() =>
+      expect(release[kind as keyof typeof release]).toHaveBeenCalledWith('/late'),
+    );
+    const before = answer.text();
+    letGo(kind);
+    await answer.whole;
+
+    // Assert
+    expect([before, answer.text()]).toEqual(['', 'bytes']);
+    expect(proxy.seen.delayed).toEqual({ [kind]: 1 });
+  });
+
+  it('passes a script on at once', async () => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) => res.end('go()'));
+
+    // Act
+    const answer = ask(`${proxy.base}/app.js`, asked('script'));
+    await answer.whole;
+
+    // Assert
+    expect(answer.text()).toBe('go()');
+    expect(proxy.seen.delayed).toEqual({});
+  });
+
+  it('sends the shell of a streamed page, and the rest when it is released', async () => {
+    // Arrange
+    const { proxy, release, letGo } = await openProxy((_req, res) =>
+      res.end(`${SHELL}${LATE}`),
+    );
+
+    // Act
+    const answer = ask(`${proxy.base}/`, asked('document'));
+    await answer.first;
+    await vi.waitFor(() => expect(release.html).toHaveBeenCalled());
+    const before = answer.text();
+    letGo('html');
+    await answer.whole;
+
+    // Assert
+    expect([before, answer.text()]).toEqual([SHELL, `${SHELL}${LATE}`]);
+    expect(proxy.seen.delayed).toEqual({ html: 1 });
+  });
+
+  it('sends whole a page its server sends whole', async () => {
+    // Arrange
+    const { proxy, release } = await openProxy((_req, res) =>
+      res.writeHead(200, { 'x-nextjs-prerender': '1' }).end(`${SHELL}${LATE}`),
+    );
+
+    // Act
+    const answer = ask(`${proxy.base}/`, asked('document'));
+    await answer.whole;
+
+    // Assert
+    expect(answer.text()).toBe(`${SHELL}${LATE}`);
+    expect(release.html).not.toHaveBeenCalled();
+  });
+
+  it("asks by the site's own name, for nothing compressed and nothing cached", async () => {
+    // Arrange
+    const { proxy, site } = await openProxy((_req, res) => res.end());
+
+    // Act
+    await ask(`${proxy.base}/a?b=c:d`, {
+      'accept-encoding': 'br',
+      'if-none-match': '"1"',
+      referer: `${proxy.base}/from`,
+    }).whole;
+
+    // Assert
+    expect(site.asked[0]!.url).toBe('/a?b=c:d');
+    expect(site.asked[0]!.headers).toMatchObject({
+      host: HOST,
+      'accept-encoding': 'identity',
+      referer: `https://${HOST}/from`,
+    });
+    expect(site.asked[0]!.headers).not.toHaveProperty('if-none-match');
+  });
+
+  it('never lets an answer be cached', async () => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) =>
+      res.writeHead(200, { 'cache-control': 'max-age=9', etag: '"1"' }).end('x'),
+    );
+
+    // Act
+    const { headers } = await ask(`${proxy.base}/a.js`).whole;
+
+    // Assert
+    expect(headers['cache-control']).toBe('no-store');
+    expect(headers).not.toHaveProperty('etag');
+  });
+
+  it("refuses Vercel's own paths without asking the site", async () => {
+    // Arrange
+    const { proxy, site } = await openProxy((_req, res) => res.end());
+
+    // Act
+    const { statusCode } = await ask(`${proxy.base}/_vercel/insights/view`).whole;
+
+    // Assert
+    expect(statusCode).toBe(404);
+    expect(site.asked).toEqual([]);
+  });
+
+  it('keeps a redirect inside the proxy, and records the document', async () => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) =>
+      res
+        .writeHead(307, { location: `https://${HOST}/en`, 'x-matched-path': '/[locale]' })
+        .end(),
+    );
+
+    // Act
+    const { headers } = await ask(`${proxy.base}/`, asked('document')).whole;
+
+    // Assert
+    expect(headers.location).toBe('/en');
+    expect(proxy.seen).toMatchObject({
+      matched: '/[locale]',
+      document: { status: 307, location: '/en', notFound: false, compressed: false },
+    });
+  });
+
+  it('knows the not-found page whatever its status', async () => {
+    // Arrange
+    const { proxy } = await openProxy((_req, res) =>
+      res.end('<script>"NEXT_HTTP_ERROR_FALLBACK;404"</script>'),
+    );
+
+    // Act
+    await ask(`${proxy.base}/gone`, asked('document')).whole;
+
+    // Assert
+    expect(proxy.seen.document).toMatchObject({ status: 200, notFound: true });
+  });
+
+  it('streams an event stream, which never ends', async () => {
+    // Arrange
+    const { proxy, letGo, release } = await openProxy((_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/event-stream' }).write('data: 1\n\n');
+    });
+
+    // Act
+    const answer = ask(`${proxy.base}/events`, asked('empty'));
+    answer.whole.catch(() => undefined);
+    await vi.waitFor(() => expect(release.data).toHaveBeenCalled());
+    letGo('data');
+    await answer.first;
+
+    // Assert
+    expect(answer.text()).toBe('data: 1\n\n');
+  });
+
+  it.each([
+    ['image', [expect.stringMatching(/^\/late \(/)]],
+    ['script', []],
+  ])('names a lost %s only when the figure needs it', async (dest, expected) => {
+    // Arrange
+    const { proxy } = await openProxy((req) => req.socket.destroy());
+
+    // Act
+    await ask(`${proxy.base}/late`, asked(dest)).whole.catch(() => undefined);
+
+    // Assert
+    expect(proxy.seen.failed).toEqual(expected);
+  });
+
+  it('asks an origin by its own name when it is given no other', async () => {
+    // Arrange
+    const site = await startSite((_req, res) => res.end());
+    const proxy = await startProxy({
+      origin: site.origin,
+      release: heldRelease().release,
+    });
+    opened.push(proxy);
+
+    // Act
+    await ask(`${proxy.base}/`).whole;
+
+    // Assert
+    expect(site.asked[0]!.headers.host).toBe(new URL(site.origin).host);
+  });
+});
+
+describe('relativeLocation', () => {
+  const OWN = ['http://127.0.0.1:4101', `https://${HOST}`];
+
+  it.each([
+    [`https://${HOST}/en?a=b`, '/en?a=b'],
+    ['http://127.0.0.1:4101/en', '/en'],
+    [`https://${HOST}`, '/'],
+    ['/en', '/en'],
+    ['https://login.example.com/in', 'https://login.example.com/in'],
+    [`https://${HOST}.evil.example/`, `https://${HOST}.evil.example/`],
+  ])('turns %s into %s', (location, expected) => {
+    // Arrange & Act
+    const kept = relativeLocation(location, OWN);
+
+    // Assert
+    expect(kept).toBe(expected);
+  });
+});

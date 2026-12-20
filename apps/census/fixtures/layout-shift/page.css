@@ -1,0 +1,19 @@
+/* Boxes of a fixed size, so every shift is arithmetic on any machine. A line of text in
+   one that never moves gives the page its first contentful paint: a colour gives none. */
+body {
+  margin: 0;
+}
+body > div {
+  width: 100%;
+  background: #ccc;
+}
+.top {
+  height: 100px;
+}
+.late {
+  height: 200px;
+  background: #888;
+}
+.pushed {
+  height: 400px;
+}

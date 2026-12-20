@@ -44,6 +44,9 @@
   //   apps/manual/scripts/export.mts
   //                                 run by hand as `pnpm manual:export`, after
   //                                 narrate; see apps/manual/lib/export.ts
+  //   apps/census/scripts/layout-shift.mjs
+  //                                 run by hand, and spawned per app by census's
+  //                                 layout shift stage; see its own header
   //   .sandcastle/sandcastle-tick-criteria.mts
   //                                 run by the merger; see
   //                                 .sandcastle/agent-docs/merge-prompt.md Step 5
@@ -60,6 +63,7 @@
   "entry": [
     "apps/visual-diff-ui/scripts/capture-set.mjs",
     "apps/census/scripts/measure.mjs",
+    "apps/census/scripts/layout-shift.mjs",
     "apps/e2e/scripts/seed-visual-diff.mjs",
     "apps/manual/scripts/stills.mjs",
     "apps/manual/scripts/narrate.mts",

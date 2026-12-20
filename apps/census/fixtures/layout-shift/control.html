@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  The control. 200px arrive after the shell, as a server streams them, and push a
+  400px box. Impact is 600px of the viewport's height, distance 200px of its longer
+  side: 600/844 x 200/844 = 0.168 on a phone, 600/800 x 200/1280 = 0.117 on desktop.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Control: a late block</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <div class="top">Control page</div>
+    <template id="slot"></template>
+    <div class="pushed"></div>
+    <script id="_R_"></script>
+    <div hidden id="S:0"><div class="late"></div></div>
+    <script>
+      document
+        .getElementById('slot')
+        .replaceWith(document.getElementById('S:0').firstElementChild);
+    </script>
+  </body>
+</html>

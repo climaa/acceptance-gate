@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  A font that arrives late and makes its line ten times as tall. block.woff2 holds
+  one square glyph, drawn for this page. At 30px the line goes to 300px; before, any
+  fallback fits in the 100px kept for it. The box below moves by 200px, as in the
+  control: 0.168 on a phone, 0.117 on desktop.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A late font</title>
+    <link rel="stylesheet" href="page.css" />
+    <style>
+      @font-face {
+        font-family: Block;
+        src: url('block.woff2') format('woff2');
+        font-display: swap;
+        ascent-override: 1000%;
+        descent-override: 0%;
+        line-gap-override: 0%;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      style="
+        min-height: 100px;
+        font:
+          30px Block,
+          monospace;
+      "
+    >
+      x
+    </div>
+    <div class="pushed"></div>
+  </body>
+</html>
