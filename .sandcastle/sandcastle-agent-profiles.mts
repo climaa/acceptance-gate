@@ -87,7 +87,10 @@ export function assertEnvOverridesValid(
   const errors = (Object.keys(PROFILES) as Role[]).flatMap((role) => {
     const { override, errors: envErrors } = envOverride(role, env);
     if (envErrors.length > 0) return envErrors;
-    return mergeProfile(PROFILES[role as keyof typeof PROFILES], override).errors;
+    const variables = `SC_${role.toUpperCase()}_MODEL / SC_${role.toUpperCase()}_EFFORT`;
+    return mergeProfile(PROFILES[role as keyof typeof PROFILES], override).errors.map(
+      (error) => `${variables}: ${error}`,
+    );
   });
   if (errors.length > 0) {
     throw new Error(
