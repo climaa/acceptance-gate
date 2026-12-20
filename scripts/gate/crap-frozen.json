@@ -5,16 +5,6 @@
     "crap": 30
   },
   {
-    "path": ".sandcastle/sandcastle-stranded-branches.mts",
-    "name": "buildVerifyRescuedBranch",
-    "crap": 30
-  },
-  {
-    "path": ".sandcastle/sandcastle-stranded-branches.mts",
-    "name": "reapClosedIssueBranch",
-    "crap": 30
-  },
-  {
     "path": "apps/census/app/_components/PyramidScene/probe.ts",
     "name": "probe",
     "crap": 56
