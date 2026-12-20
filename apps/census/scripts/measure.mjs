@@ -91,6 +91,7 @@ import {
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
+import { routerFiles, within } from '../lib/collect/router-files.ts';
 import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
 import { screenStates } from '../lib/collect/screen-states.ts';
 import { driftedStories, tileRows } from '../lib/collect/tiles.ts';
@@ -1053,22 +1054,9 @@ function visualDimension(ws, stories, sources) {
   };
 }
 
-/** A repo-relative path inside a workspace, where `.` is the root. */
-const within = (path, sub) => (path === '.' ? sub : `${path}/${sub}`);
-
-/** A router's files, relative to its `<router>/` (or `src/<router>/`) directory. */
-function routerFiles(ws, router) {
-  for (const dir of [router, `src/${router}`]) {
-    const at = within(ws.path, dir);
-    const files = tracked(at).map((f) => f.slice(at.length + 1));
-    if (files.length > 0) return { at, files };
-  }
-  return { at: '', files: [] };
-}
-
 /** A Next App Router workspace's route files, relative to its `app/` (or `src/app/`). */
 function appRouteFiles(ws) {
-  return routerFiles(ws, 'app').files;
+  return routerFiles(tracked(ws.path), ws.path, 'app').files;
 }
 
 /** The framework a workspace serves: discovery's word, else its package.json's dependencies. */
@@ -1083,7 +1071,7 @@ function frameworkOfWorkspace(ws) {
 /** The workspace's screen states, read by the collector its framework calls for. */
 function screenStatesOf(ws) {
   const framework = frameworkOfWorkspace(ws);
-  const app = routerFiles(ws, 'app');
+  const app = routerFiles(tracked(ws.path), ws.path, 'app');
   const errorBoundaries =
     framework === 'expo'
       ? new Set(
@@ -1094,7 +1082,8 @@ function screenStatesOf(ws) {
       : new Set();
   return screenStates(framework, {
     app: app.files,
-    pages: framework === 'next' ? routerFiles(ws, 'pages').files : [],
+    pages:
+      framework === 'next' ? routerFiles(tracked(ws.path), ws.path, 'pages').files : [],
     errorBoundaries,
   });
 }
