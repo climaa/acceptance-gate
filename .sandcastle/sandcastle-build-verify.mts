@@ -103,6 +103,28 @@ export async function raceWithTimeout<T>(
   }
 }
 
+function writeBuildLog(logLabel: string, contents: string): void {
+  fs.mkdirSync('.sandcastle/logs', { recursive: true });
+  fs.writeFileSync(`.sandcastle/logs/build-verify-${logLabel}.log`, contents);
+}
+
+// The log of a build that never returned a result: what it streamed until then,
+// and why it stopped. A log that cannot be written is a warning, so it never
+// replaces the error the caller is about to see.
+function writeUnfinishedBuildLog(logLabel: string, stdout: string, err: unknown): void {
+  try {
+    writeBuildLog(
+      logLabel,
+      `${stdout}\n--- build did not finish ---\n${(err as Error).message}`,
+    );
+  } catch (logErr) {
+    console.warn(
+      `  ⚠ could not write the build-verify log for ${logLabel} ` +
+        `(${(logErr as Error).message}).`,
+    );
+  }
+}
+
 // Runs the build-verify command directly in an already-warm sandbox via
 // sandbox.exec() (@ai-hero/sandcastle 0.12.0) instead of spinning up an agent
 // to run `pnpm build` and transcribe back the result. Build-verify is purely
@@ -135,11 +157,13 @@ export async function runBuildVerify(
     }),
     BUILD_VERIFY_TIMEOUT_MS,
     `pnpm build exceeded ${BUILD_VERIFY_TIMEOUT_MS}ms`,
-  );
+  ).catch((err: unknown) => {
+    writeUnfinishedBuildLog(logLabel, lines.join('\n'), err);
+    throw err;
+  });
   const fullStdout = lines.join('\n');
-  fs.mkdirSync('.sandcastle/logs', { recursive: true });
-  fs.writeFileSync(
-    `.sandcastle/logs/build-verify-${logLabel}.log`,
+  writeBuildLog(
+    logLabel,
     fullStdout + (result.stderr ? `\n--- stderr ---\n${result.stderr}` : ''),
   );
   return {

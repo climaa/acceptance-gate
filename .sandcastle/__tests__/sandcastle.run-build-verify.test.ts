@@ -47,6 +47,7 @@ describe('runBuildVerify', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     process.chdir(startedIn);
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -152,6 +153,59 @@ describe('runBuildVerify', () => {
     expect(callsBeforeTheLimit).toBe(0);
     expect(settled).toHaveBeenCalledExactlyOnceWith(
       new Error(`pnpm build exceeded ${BUILD_VERIFY_TIMEOUT_MS}ms`),
+    );
+  });
+
+  it('keeps what a build printed before it ran out of time, and says why it stopped', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    const { sandbox } = sandboxRunning((_command, { onLine }) => {
+      onLine('compiling blog');
+      onLine('still compiling blog');
+      return new Promise(() => {});
+    });
+    const run = runBuildVerify(sandbox, '42').catch(() => {});
+
+    // Act
+    await vi.advanceTimersByTimeAsync(BUILD_VERIFY_TIMEOUT_MS);
+    await run;
+
+    // Assert
+    expect(readLog('42')).toBe(
+      'compiling blog\nstill compiling blog\n--- build did not finish ---\n' +
+        `pnpm build exceeded ${BUILD_VERIFY_TIMEOUT_MS}ms`,
+    );
+  });
+
+  it('keeps what a build printed before its sandbox failed', async () => {
+    // Arrange
+    const { sandbox } = sandboxRunning((_command, { onLine }) => {
+      onLine('compiling blog');
+      return Promise.reject(new Error('container gone'));
+    });
+
+    // Act
+    await runBuildVerify(sandbox, '42').catch(() => {});
+
+    // Assert
+    expect(readLog('42')).toBe(
+      'compiling blog\n--- build did not finish ---\ncontainer gone',
+    );
+  });
+
+  it('reports why the build stopped, not that its log could not be written', async () => {
+    // Arrange: a file where the log directory goes.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fs.writeFileSync(path.join(dir, '.sandcastle'), '');
+    const { sandbox } = sandboxRunning(() => Promise.reject(new Error('container gone')));
+
+    // Act
+    const run = runBuildVerify(sandbox, '42');
+
+    // Assert
+    await expect(run).rejects.toThrow('container gone');
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('could not write the build-verify log for 42'),
     );
   });
 });
