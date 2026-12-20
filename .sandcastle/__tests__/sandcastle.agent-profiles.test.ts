@@ -135,7 +135,7 @@ describe('assertEnvOverridesValid', () => {
     expect(validate).toThrow(`${variable}: unknown effort "hgih"`);
   });
 
-  it('refuses values that are each usable but do not combine', () => {
+  it('names the variables when usable values do not combine', () => {
     // Arrange
     const env = { SC_IMPLEMENTER_MODEL: 'sonnet-5-5', SC_IMPLEMENTER_EFFORT: 'max' };
 
@@ -143,7 +143,9 @@ describe('assertEnvOverridesValid', () => {
     const validate = () => assertEnvOverridesValid(env);
 
     // Assert
-    expect(validate).toThrow('effort "max" is Opus-only');
+    expect(validate).toThrow(
+      'SC_IMPLEMENTER_MODEL / SC_IMPLEMENTER_EFFORT: effort "max" is Opus-only',
+    );
   });
 
   it('reports every unusable value in one error, a line each', () => {
