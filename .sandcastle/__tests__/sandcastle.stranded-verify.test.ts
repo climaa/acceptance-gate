@@ -152,7 +152,7 @@ describe('verifyStrandedBranches', () => {
       // Assert
       expect(verified).toEqual(expected);
       expect(lines('warn')).toContain(
-        `${FIRST.branch} (#12): could not close its build-verify sandbox (container is gone)`,
+        `${FIRST.branch} (#12): could not close its sandbox (container is gone)`,
       );
     },
   );
