@@ -53,20 +53,5 @@
     "path": "scripts/pen/tile-diff.mjs",
     "name": "main",
     "crap": 42
-  },
-  {
-    "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-    "name": "<arrow>",
-    "crap": 90
-  },
-  {
-    "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-    "name": "control",
-    "crap": 30
-  },
-  {
-    "path": "scripts/pen/tiles-from-dom/extract-page.mjs",
-    "name": "stripes",
-    "crap": 42
   }
 ]
