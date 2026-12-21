@@ -94,6 +94,51 @@ describe('timeoutProblems', () => {
     ]);
   });
 
+  it.each(["'testTimeout': 5_000", '"testTimeout": 5_000'])(
+    'fails a quoted key below the floor: %s',
+    (written) => {
+      // Arrange
+      const text = config(written);
+
+      // Act
+      const problems = timeoutProblems(text);
+
+      // Assert
+      expect(problems).toEqual([
+        'testTimeout is 5000 ms, below the preset floor of 20000',
+      ]);
+    },
+  );
+
+  it.each([
+    'testTimeout',
+    "testTimeout, environment: 'node'",
+    'globals: true, testTimeout',
+  ])('fails a shorthand key, whose value the scan cannot see: { %s }', (written) => {
+    // Arrange
+    const text = config(written);
+
+    // Act
+    const problems = timeoutProblems(text);
+
+    // Assert
+    expect(problems).toEqual([
+      'testTimeout is `testTimeout`, not a number literal the scan can judge',
+    ]);
+  });
+
+  it('passes a timeout named only as a value or an import', () => {
+    // Arrange
+    const text =
+      "import { hookTimeout } from './waits';\n" + config('testTimeout: 20_000');
+
+    // Act
+    const problems = timeoutProblems(text);
+
+    // Assert
+    expect(problems).toEqual([]);
+  });
+
   it('fails a config that does not extend the preset: it waits vitest’s 5 s', () => {
     // Arrange
     const text = [

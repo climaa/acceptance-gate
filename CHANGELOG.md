@@ -12,6 +12,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - **census no longer takes a page it skips locally for a removed one.** A route under `localSkip` is built from made-up content, so its local sitemap lists other pages than production's. The published pages then read as removed and not released, and one over the line opened no gap. A skipped page is now unmeasured with its reason, and production decides.
 - **census no longer times out on a page that leaves a prefetch unread.** The browser never reports the end of a request whose answer the page does not read, as Next.js does with some link prefetches, so the measurer waited for it until its limit. Such a request is now over once its answer has been sent whole.
 - **The gate refuses a tier that does not exist, and says when a receipt was not written.** `pnpm gate --tier ful` ran the fast checks and left a receipt no `--verify` could read, and `--verify --tier ful` took a fast receipt for an answer. Both are now refused. When git could not write the receipt, the gate still said it had; it now says it did not, with git's reason.
+- **The timeout check no longer passes a quoted or a shorthand timeout.** A vitest config with a quoted `'testTimeout'` or a shorthand `{ testTimeout }` passed without being judged, whatever it waited. A quoted key is now read like any other, and a shorthand is refused, because its value is written somewhere else.
 
 ## v1.20.0 — census measures how much a page moves while it loads
 
