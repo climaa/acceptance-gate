@@ -144,9 +144,9 @@ function commandLoads(
   const configs = CONFIG_EXTENSIONS.map((ext) =>
     posix.join(manifest.dir, `${binary}.config${ext}`),
   );
-  const read = cli?.reads;
+  const reads = cli?.reads;
   const dir =
-    read && posix.join(manifest.dir, flagValue(args, read.flags) ?? read.otherwise);
+    reads && posix.join(manifest.dir, flagValue(args, reads.flags) ?? reads.otherwise);
   return {
     entries: tracked.filter(
       (file) =>
@@ -160,7 +160,7 @@ function commandLoads(
 /** `from '…'`, `import '…'`, `import('…')`, `require('…')`: every specifier a source names. */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"\n]+)['"]/g;
 
-export function importSpecifiers(source: string): string[] {
+function importSpecifiers(source: string): string[] {
   return [...source.matchAll(SPECIFIER)].map((m) => m[1]!);
 }
 
@@ -224,13 +224,13 @@ function manifestLoads(
     trackedSet,
     read,
   );
-  const named = [
+  const dependencies = [
     ...loads.flatMap((l) => l.dependencies),
     ...[...reached.packages].filter((p) => manifest.declared.has(p)),
   ];
   return {
     files: [...reached.files],
-    dependencies: named.map((name) => `${manifest.path}:${name}`),
+    dependencies: dependencies.map((name) => `${manifest.path}:${name}`),
   };
 }
 
