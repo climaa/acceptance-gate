@@ -81,6 +81,7 @@ import {
   auditScenarios,
   countScenarios,
 } from '../lib/collect/acceptance.ts';
+import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
@@ -646,6 +647,13 @@ function groupsOf(report) {
       },
     ]),
   );
+}
+
+/** fallow's reports without the hidden couplings the config accepts, each stale pair logged. */
+function acceptedReports(reports) {
+  const read = withoutAcceptedCouplings(reports, CONFIG.acceptedCouplings ?? []);
+  for (const line of read.stale) log(`stale, remove it from the config: ${line}`);
+  return read.reports;
 }
 
 /** fallow's reports; `coverage` is the merged map, absent when no suite ran. */
@@ -1386,7 +1394,9 @@ export function main() {
   const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
   const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
-  const reports = list.some((ws) => !isPython(ws)) ? fallowReports(coverage) : undefined;
+  const reports = list.some((ws) => !isPython(ws))
+    ? acceptedReports(fallowReports(coverage))
+    : undefined;
   const python = list.some(isPython) ? pythonReports(list) : undefined;
   const findings = withPythonFindings(reports, python?.reports);
   // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.

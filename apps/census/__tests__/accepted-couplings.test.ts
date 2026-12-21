@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+
+import { withoutAcceptedCouplings } from '@/lib/accepted-couplings.ts';
+import type { FallowReports } from '@/lib/collect/health.ts';
+
+const FIXTURES = 'apps/e2e/steps/acceptance/fixtures.ts';
+const INTEGRITY = 'apps/e2e/scripts/suite-integrity.mjs';
+
+const coupling = (partner: string) =>
+  `Changes with ${partner} in 12 commits (62% coupling) without an import, make the dependency explicit or move the shared logic into one module`;
+
+const target = (path: string, recommendation: string) => ({
+  path,
+  priority: 10,
+  effort: 'medium',
+  recommendation,
+});
+
+/** fallow's health report, trimmed to its targets: the only field the filter reads. */
+const reportsWith = (targets: ReturnType<typeof target>[] | undefined) =>
+  ({ health: { targets } }) as unknown as FallowReports;
+
+const ACCEPTED = [
+  {
+    paths: [FIXTURES, INTEGRITY] as [string, string],
+    reason: 'One scenario, two counts.',
+  },
+];
+
+describe('withoutAcceptedCouplings', () => {
+  it("drops an accepted pair's coupling targets and keeps every other target on the same file", () => {
+    // Arrange
+    const unused = target(
+      FIXTURES,
+      'Remove 2 unused exports to reduce surface area (10% dead)',
+    );
+    const otherPartner = target(FIXTURES, coupling('console.ts'));
+    const reports = reportsWith([
+      target(FIXTURES, coupling('suite-integrity.mjs')),
+      unused,
+      otherPartner,
+      target(INTEGRITY, coupling('fixtures.ts')),
+    ]);
+
+    // Act
+    const { reports: kept } = withoutAcceptedCouplings(reports, ACCEPTED);
+
+    // Assert
+    expect(kept.health.targets).toEqual([unused, otherPartner]);
+  });
+
+  it('reads a partner fallow names by a longer part of its path', () => {
+    // Arrange
+    const reports = reportsWith([target(INTEGRITY, coupling('acceptance/fixtures.ts'))]);
+
+    // Act
+    const { reports: kept, stale } = withoutAcceptedCouplings(reports, ACCEPTED);
+
+    // Assert
+    expect({ targets: kept.health.targets, stale }).toEqual({ targets: [], stale: [] });
+  });
+
+  it('keeps a coupling whose partner only shares the accepted file’s name', () => {
+    // Arrange
+    const elsewhere = target(FIXTURES, coupling('other/suite-integrity.mjs'));
+    const reports = reportsWith([elsewhere]);
+
+    // Act
+    const { reports: kept } = withoutAcceptedCouplings(reports, ACCEPTED);
+
+    // Assert
+    expect(kept.health.targets).toEqual([elsewhere]);
+  });
+
+  it('names an accepted pair fallow does not report as stale', () => {
+    // Arrange
+    const reports = reportsWith([target(FIXTURES, coupling('console.ts'))]);
+
+    // Act
+    const { stale } = withoutAcceptedCouplings(reports, ACCEPTED);
+
+    // Assert
+    expect(stale).toEqual([
+      `acceptedCouplings.0: fallow reports no hidden coupling between ${FIXTURES} and ${INTEGRITY}`,
+    ]);
+  });
+
+  it('names every accepted pair as stale when fallow reports no target at all', () => {
+    // Arrange: fallow leaves `targets` out of a report with none.
+    const reports = reportsWith(undefined);
+
+    // Act
+    const { reports: kept, stale } = withoutAcceptedCouplings(reports, ACCEPTED);
+
+    // Assert
+    expect({ targets: kept.health.targets, stale: stale.length }).toEqual({
+      targets: [],
+      stale: 1,
+    });
+  });
+
+  it('leaves the reports as they are when nothing is accepted', () => {
+    // Arrange
+    const reports = reportsWith([target(FIXTURES, coupling('suite-integrity.mjs'))]);
+
+    // Act
+    const read = withoutAcceptedCouplings(reports, []);
+
+    // Assert
+    expect(read).toEqual({ reports, stale: [] });
+  });
+});
