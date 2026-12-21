@@ -1,4 +1,7 @@
-FROM node:22-bookworm
+# The Node `.nvmrc` declares, not the floating `22`: the gate refuses to run on
+# another major.minor (scripts/gate/node-version.mjs), and `22` moved to 22.24
+# while `.nvmrc` said 22.23. Bump the two together.
+FROM node:22.23.4-bookworm
 
 # Install system dependencies.
 # tini: a minimal init/zombie-reaper used as PID 1 (see ENTRYPOINT). The agent
