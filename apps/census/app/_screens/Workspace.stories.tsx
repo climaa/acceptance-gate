@@ -6,6 +6,7 @@ import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
 import { withFrameworks } from './frameworks';
+import { withLayoutShift } from './layout-shift';
 import { sampleOf } from './sample';
 
 /** `/[workspace]`: one workspace, detailed. Baselined, as a screen is, at both viewports. */
@@ -104,4 +105,17 @@ export const ExpoRouter = {
 export const Spa = {
   ...inCensus(FRAMEWORKS_FRAME, '/legacy'),
   args: { view: pageOf('legacy', FRAMEWORKS.measurement) },
+};
+
+/**
+ * The sample with the blog's layout shift measured (`layout-shift.ts`). The frame is
+ * read from the same measurement, so the sidebar counts the gaps the page lists.
+ */
+const SHIFTED = withLayoutShift(committed);
+const SHIFTED_FRAME = homeView(SHIFTED, Date.parse('2026-11-20T20:00:00.000Z'));
+
+/** `@gate/blog` with its Layout shift card: a row per state, its fold closed. */
+export const LayoutShift = {
+  ...inCensus(SHIFTED_FRAME, '/blog'),
+  args: { view: pageOf('blog', SHIFTED.measurement) },
 };

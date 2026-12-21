@@ -129,6 +129,13 @@ export {
   type PenaltyBarsProps,
 } from './PenaltyBars/PenaltyBars';
 export {
+  ShiftBar,
+  SHIFT_BAR_END,
+  shiftBarPlace,
+  type ShiftBarBand,
+  type ShiftBarProps,
+} from './ShiftBar/ShiftBar';
+export {
   ProfileBar,
   formatShare,
   profileSegments,

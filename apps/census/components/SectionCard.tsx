@@ -8,6 +8,8 @@ export interface SectionCardProps {
   /** The title's id, for a link to jump to it: focusable, so the jump lands on it. */
   titleId?: string;
   description?: ReactNode;
+  /** Under the description, in the heading: what the card counts and was read from. */
+  details?: ReactNode;
   /** Beside the heading, on its right: a range control. */
   aside?: ReactNode;
   /** The framework the card was measured in, drawn as a watermark at its top right. */
@@ -21,6 +23,7 @@ export function SectionCard({
   title,
   titleId,
   description,
+  details,
   aside,
   mark,
   className,
@@ -43,6 +46,7 @@ export function SectionCard({
               {description}
             </Text>
           )}
+          {details}
         </header>
         {aside}
         {mark !== undefined && (

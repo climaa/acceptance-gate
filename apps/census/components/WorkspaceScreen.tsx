@@ -1,4 +1,4 @@
-import { Badge, EmptyState, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
+import { Badge, EmptyState, Link, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
 import type { IcicleTone } from '@gate/ui';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
@@ -9,6 +9,7 @@ import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
 import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections';
+import { LayoutShift } from './LayoutShift';
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
@@ -185,6 +186,31 @@ function FilesTable({ data }: Of<'files'>) {
   );
 }
 
+function GapTitle({
+  gap,
+}: {
+  gap: WorkspaceView['gaps']['groups'][number]['rows'][number];
+}) {
+  const title = (
+    <CopyButton
+      className="census-gap__title"
+      text={gap.title}
+      label={`Copy "${gap.title}" as an issue title`}
+    >
+      {gap.title}
+    </CopyButton>
+  );
+  if (gap.seeIn === undefined) return title;
+  return (
+    <div className="census-gap__linked">
+      {title}
+      <Link href={gap.seeIn.href} className="census-jump">
+        {gap.seeIn.label}
+      </Link>
+    </div>
+  );
+}
+
 function Gaps({ data }: Of<'gaps'>) {
   return (
     <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
@@ -204,13 +230,7 @@ function Gaps({ data }: Of<'gaps'>) {
           <ul className="census-gaps__rows">
             {group.rows.map((gap) => (
               <li key={gap.id} id={gap.anchor} className="census-gap census-gap--own">
-                <CopyButton
-                  className="census-gap__title"
-                  text={gap.title}
-                  label={`Copy "${gap.title}" as an issue title`}
-                >
-                  {gap.title}
-                </CopyButton>
+                <GapTitle gap={gap} />
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
                 <CopyPrompt
                   app={gap.title}
@@ -259,6 +279,7 @@ export function WorkspaceScreen({
         cards={view.states.frameworks}
         {...(view.states.next === null ? { titleId: WORKSPACE_SECTION.states.id } : {})}
       />
+      {view.layoutShift !== null && <LayoutShift view={view.layoutShift} />}
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}
       {view.tileDistances !== null && <TileDistances data={view.tileDistances} />}

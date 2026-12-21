@@ -12,6 +12,7 @@ export type SectionKey =
   | 'files'
   | 'gaps'
   | 'states'
+  | 'shift'
   | 'screens'
   | 'components'
   | 'boards'
@@ -24,6 +25,7 @@ export const WORKSPACE_SECTION: Record<SectionKey, { id: string; label: string }
   files: { id: 'census-files-title', label: 'files' },
   gaps: { id: 'census-gaps-title', label: 'gaps' },
   states: { id: 'census-states-title', label: 'states' },
+  shift: { id: 'census-shift-title', label: 'layout shift' },
   screens: { id: 'census-inventory-title', label: 'screens' },
   components: { id: 'census-inventory-title', label: 'components' },
   boards: { id: 'census-boards-title', label: 'boards' },
@@ -41,6 +43,7 @@ export function workspaceSections(view: WorkspaceView): SectionKey[] {
     ['files', view.files !== null],
     ['gaps', true],
     ['states', states],
+    ['shift', view.layoutShift !== null],
     [inventory, view.inventory !== null],
     ['boards', view.boards !== null],
     ['tiles', view.tileDistances !== null],

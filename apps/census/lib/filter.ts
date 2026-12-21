@@ -18,6 +18,7 @@ import {
 import { gapPrompt } from './gap-prompt.ts';
 import { openUrls } from './layout-shift.ts';
 import { workspaceHref } from './workspace-address.ts';
+import { WORKSPACE_SECTION } from './workspace-sections.ts';
 
 export interface HomeFilter {
   dimension: Dimension | null;
@@ -36,6 +37,7 @@ export interface GapRow {
   kind: string;
   title: string;
   workspace: string;
+  /** Its workspace's page; a layout-shift gap's, at the card that draws its figure. */
   workspaceHref: string;
   /** The `/sc:implement` prompt the row's copy button hands out (gap-prompt.ts). */
   prompt: string;
@@ -82,6 +84,13 @@ export function filterAt(pathname: string): HomeFilter | null {
 
 export const gapAnchor = (id: string) => `gap-${id}`;
 
+/** The link to a gap's row on the page that lists it. */
+export const gapHash = (id: string) => `#${encodeURIComponent(gapAnchor(id))}`;
+
+/** A layout-shift gap leads to the card its figure is drawn on, any other to the page. */
+const cardOf = (kind: string) =>
+  kind === 'layout-shift' ? `#${WORKSPACE_SECTION.shift.id}` : '';
+
 /** Every gap, in the file's order, with the category of its workspace. */
 export function gapRows(measurement: Measurement): GapRow[] {
   const workspaces = new Map(measurement.workspaces.map((ws) => [ws.name, ws]));
@@ -96,7 +105,7 @@ export function gapRows(measurement: Measurement): GapRow[] {
       kind: gap.kind,
       title: gap.title,
       workspace: gap.workspace,
-      workspaceHref: workspaceHref(measurement, ws),
+      workspaceHref: `${workspaceHref(measurement, ws)}${cardOf(gap.kind)}`,
       prompt: gapPrompt({ ...gap, urls: openUrls(ws, gap) }, ws.path),
     };
   });

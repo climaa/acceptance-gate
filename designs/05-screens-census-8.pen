@@ -96,7 +96,7 @@
                         "mode": "light"
                       },
                       "width": 1280,
-                      "height": 5815,
+                      "height": 5816,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "none",
@@ -9607,7 +9607,7 @@
                         "mode": "light"
                       },
                       "width": 390,
-                      "height": 8006,
+                      "height": 8005,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "none",

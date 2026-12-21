@@ -39,5 +39,7 @@
 /* Spaced sections, the Tiles section and its distances, the Table on a phone and
    from 768 px. */
 @import './styles/sections.css';
+/* The Layout shift card, and the links between it and its gaps. */
+@import './styles/layout-shift.css';
 /* A framework card's two pies. */
 @import './styles/frameworks.css';
