@@ -8,6 +8,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 ## Unreleased
 
 - **census no longer reads the console's layout shift too low.** The measurer took any page marked `x-nextjs-prerender` as sent whole. The console's pages carry that mark in production and still send their second part later, so it was not held back and their figures came out too low. A page now also needs an `etag` to count as whole.
+- **census files a rewritten address under its own route on the local side too.** Only production says which route it matched, so a site that serves `/models` from `/[lang]/models` had its local figure filed under `/[lang]`, and that filing won over production's. The local side is now told what production said.
 
 ## v1.20.0 — census measures how much a page moves while it loads
 

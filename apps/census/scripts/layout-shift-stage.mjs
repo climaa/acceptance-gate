@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import {
   INSTALL_BROWSER,
   NO_BROWSER,
+  rewritesIn,
   withKnownRoutes,
   withLocalOnly,
   withoutGone,
@@ -243,17 +244,23 @@ const askedOn = (side) =>
   side?.state === 'measured' ? listedOn(side).map(({ read }) => read.url) : [];
 
 /** Both sides as the measurer read them; local only when it has something to add. */
-function readSides(kit, app, { entry, release, routes, control, dir }) {
-  const read = (source, asked) =>
+function readSides(kit, app, { entry, release, previous, routes, control, dir }) {
+  const read = (source, known) =>
     control
       ? unmeasured(control)
-      : readSide(kit, { app, source, dir, input: { serve: entry, routes, asked } });
-  const production = release && read('production', []);
+      : readSide(kit, { app, source, dir, input: { serve: entry, routes, ...known } });
+  const production = release && read('production', {});
   if (release?.unreleased.state === 'none') return { production };
   const local =
     entry.local === false
       ? unmeasured('its serve entry says it is not built here')
-      : read('local', askedOn(production));
+      : read('local', {
+          asked: askedOn(production),
+          rewrites: rewritesIn(
+            [previous?.local, previous?.production?.result, production],
+            routes.local,
+          ),
+        });
   return { production, local };
 }
 

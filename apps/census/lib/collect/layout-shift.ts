@@ -483,6 +483,30 @@ export function withKnownRoutes(
   );
 }
 
+/**
+ * The addresses a site answers with another path's page, and the route of each, as
+ * its measured sides filed them; the last side to read an address wins. Only a host
+ * that states what it matched can file one under a route that does not fit it, and
+ * `next start` states nothing, so the local side is told.
+ */
+export function rewritesIn(
+  sides: readonly (ShiftSide | undefined)[],
+  routes: readonly string[],
+): Record<string, string> {
+  const filed = new Map(
+    sides
+      .flatMap((side) => (side?.state === 'measured' ? listedOn(side) : []))
+      .flatMap(({ route, read }) =>
+        route !== undefined && read.state === 'measured' ? [[read.url, route]] : [],
+      ),
+  );
+  return Object.fromEntries(
+    [...filed].filter(
+      ([url, route]) => routes.includes(route) && routeOf(url, [route]) === undefined,
+    ),
+  );
+}
+
 /** Why nothing was measured when the machine has no browser, and what puts one there. */
 export const NO_BROWSER = 'no browser installed';
 export const INSTALL_BROWSER =

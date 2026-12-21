@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  rewritesIn,
   withKnownRoutes,
   withLocalOnly,
   withoutGone,
@@ -165,6 +166,43 @@ describe('withKnownRoutes', () => {
 
     // Assert
     expect(filed).toEqual(side({}, { '/': 0.2 }));
+  });
+});
+
+/** What the local server is told, since it never says which route it matched. */
+describe('rewritesIn', () => {
+  const routes = ['/[lang]', '/[lang]/models'];
+  const rewritten = side({ '/[lang]/models': { '/models': 0.2, '/es/models': 0 } });
+
+  it('names the route of an address that does not fit it, and no other', () => {
+    // Act
+    const rewrites = rewritesIn([undefined, failed('x'), rewritten], routes);
+
+    // Assert
+    expect(rewrites).toEqual({ '/models': '/[lang]/models' });
+  });
+
+  it('keeps the route an address had when the last side did not read it', () => {
+    // Arrange
+    const missed = side({ '/[lang]': { '/models': 'timed out' } });
+
+    // Act & Assert
+    expect(rewritesIn([rewritten, missed], routes)).toEqual({
+      '/models': '/[lang]/models',
+    });
+  });
+
+  it('drops it once a later side reads the address under its own route', () => {
+    // Arrange
+    const direct = side({ '/[lang]': { '/models': 0 } });
+
+    // Act & Assert
+    expect(rewritesIn([rewritten, direct], routes)).toEqual({});
+  });
+
+  it('drops a route the checkout no longer has', () => {
+    // Act & Assert
+    expect(rewritesIn([rewritten], ['/[lang]'])).toEqual({});
   });
 });
 
