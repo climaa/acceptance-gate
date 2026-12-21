@@ -7,20 +7,98 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- **Every app says which release it is, in its HTML.** The blog, the manual, census and the console each state `<meta name="app-version">`, their own manifest's version, and `<meta name="app-commit">`, the commit the build was cut from. A build with no `VERCEL_GIT_COMMIT_SHA` prints no commit tag. Nothing on screen changes.
-- **Census can measure how much a deployed page moves while it loads.** `apps/census/scripts/layout-shift.mjs` opens each page of a site in a real browser, through a proxy that makes its fonts, images, data and streamed HTML arrive late, and records the Cumulative Layout Shift per URL on a phone and on desktop. Before it reads any site it reads control pages whose figure is known by arithmetic, and gives no figure at all if one comes back wrong.
-- **The layout shift measurer can also build the app and measure it locally.** `--source local --root <checkout>` runs the app's own build script, then `next start` on a free loopback port, each in a process group of its own with only `PATH`, `HOME` and the stated env. It asks the local server for production's URLs and its own sitemap's, under production's host name. An untracked `.env` file in the app, a failed build, a server that never starts, or a route listed in `localSkip` leaves that part unmeasured with its reason. One clean-up closes the browser, the proxies and the server's process group whatever ends the run, a signal or the loss of its parent process included, and it ends even when the server ignores SIGTERM.
-- **Census knows what an app's layout shift comes to.** A measurement can now hold, per app, what production and the local build each read for every URL. One table decides what a URL reads as: over the line, worse if released, fixed and not released, removed, new. A route with an open URL is one `layout-shift` gap, whose copied command names each open URL, its value, the element that moved and how to check it again locally. Five rules refuse a record that contradicts itself. A repository says how its apps are measured under `serve` in its `census.config.json`; this one's four sites are in `apps/census/serve.json`, and a wrong entry there stops the run by name. The committed measurement, the pages and the Visual headline are unchanged.
-- **`pnpm census:measure` reads every served app for layout shift.** Before it builds Storybook, a new stage asks each published site which commit it was built from, and lists what changed since then in the app, its production dependencies and what its build reads. Production is always read. The local build is read too when there is unreleased code, or when that cannot be known. An app, a side or a browser that fails leaves that part unmeasured with its reason, and the rest of the measurement goes on. A gap whose URL stops answering is logged as not confirmed, never as closed. A repository with no Storybook skips the stage, and an audit never runs it. No measurement with it is committed yet.
-- **An audit sets generated code aside.** A tracked file a tool writes, read from its name (`*.gen.ts`, `*.generated.ts`, `*_pb2.py`) or from a comment in its first lines (`@generated`, `auto-generated`, `DO NOT EDIT`), files no `over-ceiling` or `duplicate-block` gap and names no refactoring target: a block it shares with one written file is no gap, and one two written files share counts their copies alone. Its dead files and dependencies are still gaps, and fallow's health score still counts it, since re-scoring would mean writing into the checkout. The report's Scope states how many lines in how many files were set aside.
-- **A level-1 audit no longer calls what a framework loads by convention dead.** A react-email workspace's `emails/` templates and what they import, the `env.py` and `versions/` under an `alembic.ini`'s `script_location`, and a `<binary>.config.ts` a `package.json` script's CLI reads by name are no `dead-file`; a dependency a script calls only through its binary, or that such a file imports, is no `unused-dependency`. All of it is read from tracked files, running nothing; a file nothing loads is still dead.
-- **Census lists the lines of code that may shift a page.** Every workspace with a measured Visual now records each `<img>` without both `width` and `height`, and each `<Suspense>` whose fallback draws nothing, by file and line. It is read from the source of `.tsx`, `.jsx` and `.mdx` files alone, so it needs no browser and no serve entry. Tags that spread props, comments, MDX code, tests, stories and `_screens/` are left out. A size given by CSS is not seen, so a row is a risk and may be a false alarm: it opens no gap and moves no headline. Each row has a `/sc:improve` command that asks to check the CSS first. No measurement with it is committed yet.
-- **A level-1 audit counts a Playwright or Cypress suite as spec files, for the repository.** Its tests cannot be counted without running it, so each spec file used to read as one scenario, and every deployed app was credited with all of them. Each app's Acceptance is now unmeasured, with the reason `6 Playwright spec files, counted for the repository: level 1 counts files, not scenarios, and ties none to one app`, and the audit report's Scope states the same sentence. A Gherkin suite's figures are unchanged.
-- **An app's page on census shows how much each route moves.** A Layout shift card, after Screen states, draws one bar per route against the 0.1 and 0.25 lines: the gaps first, then what is not confirmed, then the rest, ten at a time and never a gap folded. Each row says which side its figure is of and what the other side read, names the element that moved with a button that copies its whole selector, and links to its gap, whose row links back. Under the routes it lists the lines of code that may shift the page, each with a command to copy. The card says it is a lab worst case, not field data. A workspace with neither a reading nor such a line has no card, and an app that is not set up to be served shows its files alone. The bar is `ShiftBar`, a new molecule.
-- **The Sandcastle sandbox runs the Node `.nvmrc` declares.** Its image was built on the floating `node:22`, which moved to 22.24, so the gate refused every `pnpm gate` an agent ran in it. The image is pinned to `.nvmrc`'s version, and a test keeps the two together.
-- **The blog's images no longer push the text down when they arrive late.** The four `<img>` of two posts, _the research said GlitchTip_ and _design first_, now state their file's `width` and `height`, and an image inside `Prose` keeps its shape with `height: auto`. They look as they did. A test in census fails on any post with an `<img>` that lacks either.
-- **A hidden coupling explained once stays out of census's refactoring targets.** `acceptedCouplings` in census's config lists pairs of files, in either order, each with a mandatory `reason`. Measuring drops the hidden-coupling target of an accepted pair from the targets, the counts and the copied prompts, and keeps every other kind on the same file. A pair fallow no longer reports is named as stale in the log. The key is optional, so a child's config parses as before.
-- **Sandcastle's implementer is asked for a CHANGELOG line with every change.** It used to write one only when the issue's body said so.
+## v1.20.0 — census measures how much a page moves while it loads
+
+_Released 2026-12-21._
+
+Thirty-eight PRs since [v1.19.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.19.0) (#1237 → #1280), and one story: **census can now say how much a page moves under its reader while it loads, and refuses to say it when it cannot trust its own eyes.** It opens each page of a deployed app in a real browser, through a proxy that makes the fonts, images, data and streamed HTML arrive late, and records the Cumulative Layout Shift per URL, on a phone and on desktop. Before it reads any site it reads control pages whose figure is known by arithmetic. One wrong control and there is no figure at all.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                      | PRs                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| The measurer: `apps/census/scripts/layout-shift.mjs` reads a published site, or builds the app and serves it locally, and proves on its control pages that it is not blind before each run | #1259, #1261               |
+| What a figure comes to: per URL, over the line, worse if released, fixed and not released, removed or new; a route with an open URL is one `layout-shift` gap with a command to copy       | #1264                      |
+| `pnpm census:measure` reads every served app in production, and its local build too when there is unreleased code or that cannot be known                                                  | #1265                      |
+| Every app states its release and its commit in its HTML, as `app-version` and `app-commit`, which is how census learns what production runs                                                | #1258                      |
+| The lines of code that may shift a page, an `<img>` without its size or a `<Suspense>` with an empty fallback, listed by file and line                                                     | #1266                      |
+| The Layout shift card on an app's page, one bar per route against the 0.1 and 0.25 lines, and its bar, `ShiftBar`, a new `packages/ui` molecule; drawn on the boards first                 | #1273, #1275, #1276, #1277 |
+| `acceptedCouplings`: a hidden coupling explained once, with a mandatory reason, stays out of census's refactoring targets                                                                  | #1267                      |
+
+The first thing the measurer found was on the blog. Four images in two posts stated no size, so the text under them jumped when they arrived: 0.173 on a phone and 0.132 on desktop in one post, 0.095 and 0.072 in the other. They now state their size, and a local build reads 0 on a phone in both posts, and 0.009 and 0 on desktop (#1279). A test fails any post whose `<img>` lacks a width or a height.
+
+### Fixes and upkeep
+
+- **Audits of other repositories.** A repository with no Storybook can be measured at level 4 (#1256). A level-1 audit no longer calls what a framework loads by convention dead (#1271), counts a Playwright or Cypress suite as spec files for the repository instead of crediting every app with all of them (#1272), and sets generated code aside from its duplication, complexity and refactoring findings (#1274).
+- **Sandcastle.** A sandbox that fails to close no longer ends the rescue or fails a finished issue (#1249, #1250). A build that times out or errors keeps its log (#1253). A `max` effort refused at start names its variables (#1255). The sandbox image runs the Node `.nvmrc` declares (#1278), and the implementer is asked for a changelog line with every change (#1280).
+- **Tests where there were none.** The orchestrator's git and gh lookups, its rescue, shutdown, build step and model overrides now run in tests (#1247, #1248, #1251, #1252, #1254), as do the gate's throwaway worktree (#1244) and the pixel-perfect script's reading and printing (#1246). The CRAP gate's frozen list went from 20 entries to 11.
+- **Boards.** `01-atoms`, `02-molecules` and `03-organisms` are paged, so each exports at 1× or more (#1240, #1241). The manual home, the player, the site header and the console's dashboard, report and shot tiles are redrawn to match their pages (#1237, #1238, #1239).
+- A failed `--at` checkout no longer leaves its temp directory (#1245). Every `fflate` resolves to 0.8.4, past the ZIP64 unzip advisory (#1262). `extractPage`, one 635-line function, is one module per kind of paint (#1257). The narration voice's full design is written down (#1263).
+
+### Thirteen manifests
+
+All thirteen move from 1.19.0 to 1.20.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Eighteen baselines joined and none left, so 500 becomes 518: fourteen of `ShiftBar` and the four of the Layout shift screen. The budget was raised from 40,000,000 to 43,000,000 bytes to fit them (#1275), and the corpus is 42,447,850.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 66 components, 84 story files and 518 baselines were brought current in the index inside the cycle (#1276). These were still wrong:
+
+| Claim                                                | Corrected to                                                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 95 / 1393                   | **109 / 1574**, of which 77 files are the orchestrator's own, 31 test `scripts/` and one the pixel-perfect skill |
+| `packages/ui` 77 / 1280                              | **78 / 1295**                                                                                                    |
+| `apps/blog` 37 / 775 (772 passed)                    | **38 / 780 (777 passed)**                                                                                        |
+| `apps/storybook` 18 / 502                            | **18 / 526**                                                                                                     |
+| `apps/visual-diff-ui` 107 / 1646                     | **108 / 1668**                                                                                                   |
+| `apps/manual` 27 / 304                               | **28 / 309**                                                                                                     |
+| `apps/census` 93 / 1436                              | **117 / 2071**                                                                                                   |
+| the CRAP gate's frozen list, 20 entries              | **11 entries**                                                                                                   |
+| "the twelve manifests" in the line on `RELEASING.md` | **thirteen**                                                                                                     |
+| README: 65 components                                | **66 components**                                                                                                |
+| README: twenty-eight exported boards                 | **thirty-four**                                                                                                  |
+
+Unchanged and checked:
+
+- `packages/visual-diff` 12 / 547, and the console's `pixel` project 1 / 6;
+- `apps/e2e` 7 / 152;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**The figure is a lab worst case, not field data.** Every response is made late on purpose, in a fixed order. It says how far a page can move, never how far it moved for a reader.
+
+**The console's comparison page is over the line on desktop.** `/report/[id]/compare/[key]` reads 0.132 against a limit of 0.1, and 0.072 on a phone; read again in production on 21 December 2026, the same in all three passes. The element that moves is the comparison dialog's surface. Why it moves is not traced yet.
+
+**No committed measurement holds a layout shift yet.** The first one is taken after this release, because production has to run it before census can read which commit it serves. Until then no page of the public census shows the card.
+
+**The list of code that may shift a page has false alarms.** It reads the source and does not see a size given by CSS. A row is a risk to check: it opens no gap.
+
+**A renamed route can close a gap by name alone.** If a route changes its name and its open URL is not measured in that same run, the old gap is logged as closed. The URL itself stays recorded as not confirmed.
+
+**Census's Overview scrolls sideways at 768 px.** Its tiles do not fit at that width, with or without the new card.
+
+**The corpus is 552 kB under its budget.** A few more screens will need it raised again.
+
+**Two coverage floors are stale.** `scripts/` measures 85 % of statements over a floor of 26, and `.sandcastle/` 96 % over 59.
+
+**Google grants no explicit licence to redistribute the «G».** `PROVENANCE.md` still records the source and states that MIT does not cover the file.
+
+**The console's tour video is English only.** No Spanish narration has been recorded.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- the level-1 audit has not been piloted on a public repository (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.19.0...v1.20.0
 
 ## v1.19.0 — the design system learns to sign in: GoogleSignInButton and AuthFrame
 
