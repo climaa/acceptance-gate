@@ -5641,6 +5641,973 @@
             },
             {
               "type": "frame",
+              "id": "YF99M",
+              "name": "molecules-shiftbar--good",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "yBjJO",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--good"
+                },
+                {
+                  "type": "frame",
+                  "id": "ShhZi",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "F5j0k",
+                      "name": "molecules__desktop__light__molecules-shiftbar--good",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a3q2xG",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "GfhJp",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "DKYip",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 79,
+                              "height": 12,
+                              "fill": "$success-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "J0Rx5",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "wNVXk",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "JMoiS",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "xzDLq",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "X5TSqO",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ZymwN",
+                      "type": "ref",
+                      "ref": "F5j0k",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--good",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GQMST",
+              "name": "molecules-shiftbar--needs-work",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mtBWs",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--needs-work"
+                },
+                {
+                  "type": "frame",
+                  "id": "Gwtkn",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YaPEW",
+                      "name": "molecules__desktop__light__molecules-shiftbar--needs-work",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mjUjE",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "h1kJP3",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "TPjdJ",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 173,
+                              "height": 12,
+                              "fill": "$warning-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "v26B8",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Y0GkkT",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "i8ovWR",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "BARgW",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "nDc8E",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "vGrzQ",
+                      "type": "ref",
+                      "ref": "YaPEW",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--needs-work",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tAGXQ",
+              "name": "molecules-shiftbar--poor",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "BmhKu",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--poor"
+                },
+                {
+                  "type": "frame",
+                  "id": "ZiMYw",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bQekA",
+                      "name": "molecules__desktop__light__molecules-shiftbar--poor",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "c4O07e",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "Xt94p",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Mdw0H",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 312,
+                              "height": 12,
+                              "fill": "$danger-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "s0ZoW",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "whLBP",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "ap45y",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "Lnvyj",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "zcJga",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "zeUPb",
+                      "type": "ref",
+                      "ref": "bQekA",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--poor",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "YM7k7",
+              "name": "molecules-shiftbar--past-scale",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mqLrK",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--past-scale"
+                },
+                {
+                  "type": "frame",
+                  "id": "dkMKI",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JxHEL",
+                      "name": "molecules__desktop__light__molecules-shiftbar--past-scale",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "S7CSkc",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "D7X0sO",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "uQQ86",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 400,
+                              "height": 12,
+                              "fill": "$danger-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "pYd6h",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "bdZdm",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "cBxfr",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "VfFnw",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "aOCN2",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "l6cYf",
+                              "x": 386,
+                              "y": 6,
+                              "name": "cut",
+                              "width": 3,
+                              "height": 16,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "N8WPU",
+                              "x": 378,
+                              "y": 6,
+                              "name": "cut",
+                              "width": 3,
+                              "height": 16,
+                              "fill": "$bg"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "F1MGKM",
+                      "type": "ref",
+                      "ref": "JxHEL",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--past-scale",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vjUdm",
+                      "name": "molecules__mobile__light__molecules-shiftbar--past-scale",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 358,
+                      "height": 46,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NBrNo",
+                          "name": "ShiftBar",
+                          "width": 358,
+                          "height": 46,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "xW4nJ",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 358,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "EUt8M",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 358,
+                              "height": 12,
+                              "fill": "$danger-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "vw4xg",
+                              "x": 88,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "uNn0W",
+                              "x": 90,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "QZVo5",
+                              "x": 222,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "N35DzD",
+                              "x": 224,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "l3uHwJ",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "cMzQd",
+                              "x": 344,
+                              "y": 6,
+                              "name": "cut",
+                              "width": 3,
+                              "height": 16,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "yRYgy",
+                              "x": 336,
+                              "y": 6,
+                              "name": "cut",
+                              "width": 3,
+                              "height": 16,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "text",
+                              "id": "IYcSC",
+                              "x": 90,
+                              "y": 28,
+                              "name": "tick",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "0.1"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iAm5p",
+                              "x": 224,
+                              "y": 28,
+                              "name": "tick",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "0.25"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gABgZ",
+                      "type": "ref",
+                      "ref": "vjUdm",
+                      "name": "molecules__mobile__dark__molecules-shiftbar--past-scale",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Wz9WZ",
+              "name": "molecules-shiftbar--removed",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "oCj7A",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--removed"
+                },
+                {
+                  "type": "frame",
+                  "id": "Ll289",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A7sgx",
+                      "name": "molecules__desktop__light__molecules-shiftbar--removed",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "h0cVu",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "gDCgh",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "khdaB",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 172,
+                              "height": 12,
+                              "stroke": "$text-muted",
+                              "strokeWidth": 1.5,
+                              "fill": "$bg",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "QkPWR",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "bnDEy",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "MprrW",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "ICsjG",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "uoLyU",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "E0Hs68",
+                      "type": "ref",
+                      "ref": "A7sgx",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--removed",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w3Uo7f",
+              "name": "molecules-shiftbar--zero",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "X7g65J",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--zero"
+                },
+                {
+                  "type": "frame",
+                  "id": "m2zyb",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "JF49m",
+                      "name": "molecules__desktop__light__molecules-shiftbar--zero",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 28,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "b6zGps",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 28,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "MB9hY",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "etNB4",
+                              "x": 98,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "rI4z6",
+                              "x": 100,
+                              "y": 0,
+                              "name": "line 0.1",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "EA58k",
+                              "x": 248,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "HPQS6",
+                              "x": 250,
+                              "y": 0,
+                              "name": "line 0.25",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "h7jwe",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aMfpv",
+                      "type": "ref",
+                      "ref": "JF49m",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--zero",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "XrHb0",
               "name": "molecules-sparkstat--default",
               "layout": "vertical",

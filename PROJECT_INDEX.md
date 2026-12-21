@@ -194,7 +194,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - `apps/storybook/src/docs/` — the published written half: System Design, Atomic Design, QA, DevOps, Skills
 - `packages/visual-diff/README.md` — capture matrix, determinism controls, exit codes, and why the job never joins `gate.needs`
 - `apps/e2e/README.md` — the three-layer split, the tag→project matrix and the two visual-diff worlds
-- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-7`, the blog's on `05-screens-blog-1`–`-2`, the manual's on `05-screens-manual-1`–`-2`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
+- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-8`, the blog's on `05-screens-blog-1`–`-2`, the manual's on `05-screens-manual-1`–`-2`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
 
 ## 🧪 Tests
 
