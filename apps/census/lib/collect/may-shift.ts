@@ -7,6 +7,9 @@
  * A tag that spreads props is left out, since what it spreads cannot be known.
  * So are comments, MDX code, tests, stories and the screens under `_screens/`,
  * none of which a reader is served.
+ *
+ * Not seen: a fallback that draws nothing in another way than `{null}`
+ * (`{undefined}`, `<></>`), and a `Suspense` imported under another name.
  */
 import ts from 'typescript';
 
@@ -45,11 +48,41 @@ function withoutFences(mdx: string): string {
 }
 
 /**
- * The MDX with what is not JSX blanked, every offset and line kept. A comment
- * inside an `export` is still read as text.
+ * The MDX with what is not JSX blanked, every offset and line kept. Only a
+ * `{/* … *\/}` comment is: a tag in a `//` one, inside an `export`, still counts.
  */
 const readable = (mdx: string) =>
   withoutFences(mdx.replace(FRONTMATTER, blank)).replace(COMMENT_OR_SPAN, blank);
+
+type Attributes = ReadonlyMap<string, ts.JsxAttribute>;
+type Cause = MayShiftRow['cause'];
+
+/** Whether an attribute is written as `{null}`. */
+const isNull = ({ initializer }: ts.JsxAttribute) =>
+  initializer !== undefined &&
+  ts.isJsxExpression(initializer) &&
+  initializer.expression?.kind === ts.SyntaxKind.NullKeyword;
+
+const unsized = (given: Attributes): Cause | undefined =>
+  given.has('width') && given.has('height') ? undefined : 'image-without-size';
+
+function withoutFallback(given: Attributes): Cause | undefined {
+  const fallback = given.get('fallback');
+  return fallback === undefined || isNull(fallback)
+    ? 'suspense-without-fallback'
+    : undefined;
+}
+
+/** Each tag looked for, by the name it is written with, and why it may shift the page. */
+const RULES: ReadonlyMap<string, (given: Attributes) => Cause | undefined> = new Map([
+  ['img', unsized],
+  ['Suspense', withoutFallback],
+  ['React.Suspense', withoutFallback],
+]);
+
+const NAMES = [...RULES.keys()].map((name) => name.replace('.', String.raw`\.`));
+/** Where one of those tags opens, in MDX. */
+const MDX_TAG = new RegExp(String.raw`(?<!\\)<(?:${NAMES.join('|')})(?=[\s/>])`, 'g');
 
 /** Every JSX tag in a TSX or JSX source, in order. */
 function tagsIn(source: string): { tag: Tag; at: number }[] {
@@ -67,11 +100,10 @@ function tagsIn(source: string): { tag: Tag; at: number }[] {
 /** The same in MDX, whose prose is no TypeScript: each tag is parsed from where it opens. */
 function mdxTagsIn(source: string): { tag: Tag; at: number }[] {
   const text = readable(source);
-  return [...text.matchAll(/(?<!\\)<(?:img|(?:React\.)?Suspense)(?=[\s/>])/g)].flatMap(
-    ({ index }) =>
-      tagsIn(text.slice(index))
-        .filter(({ at }) => at === 0)
-        .map(({ tag }) => ({ tag, at: index })),
+  return [...text.matchAll(MDX_TAG)].flatMap(({ index }) =>
+    tagsIn(text.slice(index))
+      .filter(({ at }) => at === 0)
+      .map(({ tag }) => ({ tag, at: index })),
   );
 }
 
@@ -82,26 +114,13 @@ const nameOf = (name: ts.Node): string => {
   return `${nameOf(name.expression)}.${name.name.text}`;
 };
 
-/** Whether an attribute is written as `{null}`. */
-const isNull = ({ initializer }: ts.JsxAttribute) =>
-  initializer !== undefined &&
-  ts.isJsxExpression(initializer) &&
-  initializer.expression?.kind === ts.SyntaxKind.NullKeyword;
-
 /** Why a tag may shift the page, if it may. */
-function causeOf(tag: Tag): MayShiftRow['cause'] | undefined {
+function causeOf(tag: Tag): Cause | undefined {
   const properties = tag.attributes.properties;
   const attributes = properties.filter(ts.isJsxAttribute);
   if (attributes.length < properties.length) return undefined;
   const given = new Map(attributes.map((a) => [nameOf(a.name), a]));
-  const name = nameOf(tag.tagName);
-  if (name === 'img')
-    return given.has('width') && given.has('height') ? undefined : 'image-without-size';
-  if (name !== 'Suspense' && name !== 'React.Suspense') return undefined;
-  const fallback = given.get('fallback');
-  return fallback === undefined || isNull(fallback)
-    ? 'suspense-without-fallback'
-    : undefined;
+  return RULES.get(nameOf(tag.tagName))?.(given);
 }
 
 const lineAt = (source: string, at: number) => source.slice(0, at).split('\n').length;
