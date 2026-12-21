@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { ALL, foldInventory, INCOMPLETE } from '@/lib/inventory.ts';
 import type { InventoryItem, Measurement, Workspace } from '@/lib/measurement.ts';
 import {
-  ALL,
-  foldInventory,
-  INCOMPLETE,
   workspaceHref,
   workspaceParams,
   workspaceSlug,

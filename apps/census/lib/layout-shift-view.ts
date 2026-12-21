@@ -29,6 +29,7 @@ import type {
   ShiftSide,
   Workspace,
 } from './measurement.ts';
+import { capitalized, counted } from './words.ts';
 
 /** The rows a list shows before it folds. */
 const SHOWN = 10;
@@ -120,9 +121,6 @@ export interface LayoutShiftView {
   mayShift: MayShiftView | null;
 }
 
-const count = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const figure = (value: number) => value.toFixed(3);
 
 /* ── One route ───────────────────────────────────────────────────────── */
@@ -215,8 +213,8 @@ const joined = (parts: readonly (string | undefined)[], by: string) =>
 function notAskedLine({ notAsked }: RouteVerdict): string {
   const reasons = new Set(notAsked.map(({ reason }) => reason));
   return reasons.size === 1
-    ? capital([...reasons][0]!)
-    : capital(notAsked.map(({ side, reason }) => `${side}: ${reason}`).join('; '));
+    ? capitalized([...reasons][0]!)
+    : capitalized(notAsked.map(({ side, reason }) => `${side}: ${reason}`).join('; '));
 }
 
 function stateLine(verdict: RouteVerdict, shift: LayoutShift): string {
@@ -224,18 +222,18 @@ function stateLine(verdict: RouteVerdict, shift: LayoutShift): string {
   if (shown === undefined) return notAskedLine(verdict);
   const [head, detail] = stateParts(shown, route, shift);
   const waiting = unconfirmed.includes(shown.url) ? LAST_TIME : undefined;
-  return capital(joined([head, joined([detail, waiting], '; ')], ' · '));
+  return capitalized(joined([head, joined([detail, waiting], '; ')], ' · '));
 }
 
 /** The addresses beside the shown one, counted; nothing when it stands for them all. */
 function moreLine({ shown, others, unconfirmed }: RouteVerdict): string | undefined {
   const waiting = unconfirmed.filter((url) => url !== shown?.url).length;
   const parts = [
-    others.over > 0 && `${count(others.over, 'more URL')} over ${GOOD}`,
+    others.over > 0 && `${counted(others.over, 'more URL')} over ${GOOD}`,
     others.notMeasured > 0 &&
-      `${count(others.notMeasured, shown?.shown ? 'URL' : 'more URL')} not measured`,
-    waiting > 0 && `${count(waiting, 'more URL')} not confirmed`,
-    others.removed > 0 && `${count(others.removed, 'URL')} removed, not released`,
+      `${counted(others.notMeasured, shown?.shown ? 'URL' : 'more URL')} not measured`,
+    waiting > 0 && `${counted(waiting, 'more URL')} not confirmed`,
+    others.removed > 0 && `${counted(others.removed, 'URL')} removed, not released`,
   ].filter((part) => part !== false);
   return parts.length === 0 ? undefined : parts.join(' · ');
 }
@@ -307,8 +305,8 @@ function fold<Row>(rows: readonly Row[], shown: number, noun: string) {
         ? null
         : {
             rows: hidden,
-            show: `Show ${count(hidden.length, `more ${noun}`)}`,
-            hide: `Hide ${count(hidden.length, noun)}`,
+            show: `Show ${counted(hidden.length, `more ${noun}`)}`,
+            hide: `Hide ${counted(hidden.length, noun)}`,
           },
   };
 }
@@ -349,7 +347,7 @@ function countsOf(routes: readonly RouteVerdict[]): ShiftBadge[] {
   const settled = routes.length > 0 && waiting === 0 && unknown === 0;
   return [
     {
-      label: count(gaps, 'gap'),
+      label: counted(gaps, 'gap'),
       tone: gaps > 0 ? 'danger' : settled ? 'success' : 'neutral',
     },
     ...(waiting > 0
@@ -386,12 +384,14 @@ function failure(shift: LayoutShift): string {
     return read?.state === 'unmeasured' ? [{ side, reason: read.reason }] : [];
   });
   return new Set(reasons.map(({ reason }) => reason)).size === 1
-    ? capital(reasons[0]!.reason)
-    : capital(reasons.map(({ side, reason }) => `${side}: ${reason}`).join('; '));
+    ? capitalized(reasons[0]!.reason)
+    : capitalized(reasons.map(({ side, reason }) => `${side}: ${reason}`).join('; '));
 }
 
 const group = (rows: ShiftRow[], state: string) =>
-  rows.length === 0 ? null : { heading: `${count(rows.length, 'route')} ${state}`, rows };
+  rows.length === 0
+    ? null
+    : { heading: `${counted(rows.length, 'route')} ${state}`, rows };
 
 function readingsOf(
   shift: LayoutShift,
@@ -413,7 +413,7 @@ function readingsOf(
       notConfirmed: group(
         drawn(ordered).map((row) => ({
           ...row,
-          state: `${capital(LAST_TIME)}, and not measured since`,
+          state: `${capitalized(LAST_TIME)}, and not measured since`,
         })),
         'not confirmed',
       ),
@@ -454,7 +454,7 @@ function mayShiftOf(ws: Workspace): MayShiftView | null {
     };
   });
   return {
-    heading: `${count(rows.length, 'place')} in the code may shift`,
+    heading: `${counted(rows.length, 'place')} in the code may shift`,
     caption:
       'Read in the source, not measured. A risk, not a shift that was seen; it opens no gap.',
     ...fold(rows, SHOWN, 'place'),

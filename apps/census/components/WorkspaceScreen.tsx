@@ -233,7 +233,6 @@ function Gaps({ data }: Of<'gaps'>) {
                 <GapTitle gap={gap} />
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
                 <CopyPrompt
-                  app={gap.title}
                   prompt={gap.prompt}
                   label={`Copy /sc:implement prompt for "${gap.title}"`}
                   statusClassName="ds-visually-hidden"

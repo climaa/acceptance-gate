@@ -37,6 +37,8 @@ import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 import { holds } from './workspace-path.ts';
+import { ALL, type FilterOption, INCOMPLETE, type InventoryRow } from './inventory.ts';
+import { plural } from './words.ts';
 
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
@@ -53,7 +55,6 @@ const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
  */
 const SET_VIEWER = '/api/visual-diff/set/baselines';
 const FILES_SHOWN = 12;
-const INVENTORY_SHOWN = 10;
 /** The tile distances the workspace page lists: the farthest, as the board draws them. */
 const TILES_SHOWN = 5;
 
@@ -139,30 +140,6 @@ export interface GapGroup {
   }[];
 }
 
-export interface InventoryRow {
-  key: string;
-  name: string;
-  tier: string;
-  story: boolean;
-  tiled: boolean;
-  baselined: boolean;
-  /** A story, a tile and a baseline: folded behind the "more" line past the first ten. */
-  complete: boolean;
-  links: { label: string; href: string }[];
-}
-
-/** One option of a table's filter: `value` is what it switches on, `label` what it says. */
-export interface FilterOption {
-  value: string;
-  label: string;
-}
-
-/** The filter value every table starts on. */
-export const ALL = 'all';
-
-/** The value a table's filter switches to for its incomplete rows. */
-export const INCOMPLETE = 'incomplete';
-
 export interface BoardViewRow extends BoardRow {
   complete: boolean;
   links: { label: string; href: string }[];
@@ -234,7 +211,6 @@ export interface WorkspaceView {
 
 const sum = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
 const thousands = (n: number) => n.toLocaleString('en-US');
-const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 
 const toolsLine = (m: Measurement) =>
@@ -700,32 +676,6 @@ function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] 
     noun: screens ? 'screen' : 'component',
     rows: items.map((item) => inventoryRow(m, ws, item)),
     tiers: tierOptions(items, items.length - done),
-  };
-}
-
-const picks = (row: InventoryRow, filter: string) =>
-  filter === ALL || (filter === INCOMPLETE ? !row.complete : row.tier === filter);
-
-/**
- * The rows a filter shows: its first ten, and every incomplete one after them, so a
- * gap is never folded away; the rest are counted on the "more" line. `expanded`
- * shows every row the filter picks.
- */
-export function foldInventory(
-  rows: readonly InventoryRow[],
-  filter: string,
-  noun: 'component' | 'screen',
-  expanded = false,
-): { rows: InventoryRow[]; more: string | null } {
-  const picked = rows.filter((row) => picks(row, filter));
-  const shown = expanded
-    ? picked
-    : picked.filter((row, i) => i < INVENTORY_SHOWN || !row.complete);
-  const folded = picked.length - shown.length;
-  return {
-    rows: shown,
-    more:
-      folded === 0 ? null : `${folded} more ${plural(folded, noun)}, each with all three`,
   };
 }
 

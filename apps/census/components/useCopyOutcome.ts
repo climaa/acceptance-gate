@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { copyText } from '@/lib/clipboard.ts';
+import { capitalized } from '@/lib/words.ts';
 
 /** How long the check and "… copied", or the failure, stay before the status empties. */
 export const COPIED_MS = 2000;
@@ -20,7 +21,7 @@ export const copyStatus = (outcome: CopyOutcome, what: CopiedThing = 'prompt'): 
   outcome === 'idle'
     ? ''
     : outcome === 'copied'
-      ? `${what.charAt(0).toUpperCase()}${what.slice(1)} copied`
+      ? `${capitalized(what)} copied`
       : `Copy failed — select the ${what} and copy it`;
 
 /**

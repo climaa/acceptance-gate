@@ -13,13 +13,12 @@ import {
 } from '@gate/ui';
 import {
   ALL,
-  type BoardViewRow,
   type FilterOption,
   foldInventory,
   INCOMPLETE,
   type InventoryRow,
-  type WorkspaceView,
-} from '@/lib/workspace.ts';
+} from '@/lib/inventory.ts';
+import type { BoardViewRow, WorkspaceView } from '@/lib/workspace.ts';
 import { type SectionKey, WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { FIGURE, MARK, OPEN } from './columns';
 import { SectionHeading } from './SectionHeading';

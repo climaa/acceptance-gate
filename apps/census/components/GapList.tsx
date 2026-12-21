@@ -123,12 +123,13 @@ export function GapList({ gaps, filter }: GapListProps) {
                 >
                   {gap.title}
                 </CopyButton>
+                {/* Not next/link: its navigation scrolls to the card the address names but
+                    leaves the focus on the body, where a page load lands it on the title. */}
                 <a className="census-gap__workspace" href={gap.workspaceHref}>
                   {gap.workspace}
                 </a>
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
                 <CopyPrompt
-                  app={gap.title}
                   prompt={gap.prompt}
                   label={`Copy /sc:implement prompt for "${gap.title}"`}
                   statusClassName="ds-visually-hidden"
