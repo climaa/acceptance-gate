@@ -20,6 +20,7 @@ describe('an <img>', () => {
     ['states its width alone', '<img src="a.png" width={2} />', [[1, IMAGE]]],
     ['states its height alone', '<img src="a.png" height={1} />', [[1, IMAGE]]],
     ['spreads its props', '<img src="a.png" {...props} />', []],
+    ['is another library’s', '<motion.img src="a.png" />', []],
     ['is only named by a longer tag', '<imgs /> ', []],
   ])('that %s', (_, tag, rows) => {
     // Act
@@ -72,6 +73,15 @@ describe('an <img>', () => {
 describe('an <img> in MDX', () => {
   it.each([
     ['a fence', '```html\n<img src="a.png" />\n```'],
+    ['an empty fence', '```\n```'],
+    ['an empty fence before a full one', '```js\n```\n\n```\n<img />\n```'],
+    ['a fence with Windows line ends', '```\r\n<img />\r\n```\r'],
+    ['a fence in a quote', '> ```\n> <img />\n> ```'],
+    ['a fence that holds the other kind', '```\n~~~\n<img />\n```'],
+    ['a fence that holds an opening one', '```md\n```js\n<img />\n```'],
+    ['a code span of three backticks', '```<img />``` is the tag.'],
+    ['the frontmatter', '---\ntitle: "<img />"\n---'],
+    ['an empty frontmatter', '---\n---'],
     ['a fence of tildes', '~~~\n<img src="a.png" />\n~~~'],
     ['a longer fence that holds a shorter one', '````\n```\n<img />\n```\n<img />\n````'],
     ['a fence in a list', '- ```html\n  <img src="a.png" />\n  ```'],
@@ -126,6 +136,7 @@ describe('a <Suspense>', () => {
       '<React.Suspense></React.Suspense>',
       [[1, SUSPENSE]],
     ],
+    ['another library’s name', '<Other.Suspense></Other.Suspense>', []],
     ['a real fallback', '<Suspense fallback={<Skeleton />}><A /></Suspense>', []],
     ['spread props', '<Suspense {...props}><A /></Suspense>', []],
   ])('with %s', (_, tag, rows) => {

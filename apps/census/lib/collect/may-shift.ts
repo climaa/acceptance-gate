@@ -17,13 +17,39 @@ type Tag = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
 const PAGE_SOURCE = /\.(tsx|jsx|mdx)$/;
 const NOT_SERVED = /(^|\/)(__tests__|_screens)\/|\.(test|spec|stories)\.\w+$/;
 
-/** An MDX fence to its closing line or the end, a `{/* comment *\/}`, or a code span within one paragraph. */
-const MDX_UNREAD =
-  /^[ \t>]*(?:(?:[-*+]|\d+\.)[ \t]+)?(`{3,}|~{3,})[^\n]*(?:\n[^]*?(?:\n[ \t>]*\1[`~]*[ \t]*(?=\n|$)|$(?![^]))|$(?![^]))|\{\s*\/\*[^]*?\*\/\s*\}|(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[^])*?(?<!`)\2(?!`)/gm;
+/** The opening line of an MDX code fence, in a quote or a list item too. */
+const FENCE_OPENS = /^[ \t>]*(?:(?:[-*+]|\d+\.)[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})/;
+const FENCE_CLOSES = /^[ \t>]*(`{3,}|~{3,})\s*$/;
+const FRONTMATTER = /^---[ \t]*\r?\n(?:[^]*?\n)?---[ \t]*(?=\r?\n|$)/;
+const COMMENT = /\{\s*\/\*[^]*?\*\/\s*\}/;
+/** Backticks to as many backticks, within one paragraph. */
+const CODE_SPAN = /(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[^])*?(?<!`)\1(?!`)/;
+const COMMENT_OR_SPAN = new RegExp(`${COMMENT.source}|${CODE_SPAN.source}`, 'g');
 
-/** The MDX with what is not JSX blanked, every offset and line kept. */
+const blank = (text: string) => text.replace(/[^\n]/g, ' ');
+
+/** The MDX with its fenced code blanked; a fence nothing closes runs to the end. */
+function withoutFences(mdx: string): string {
+  let open: string | undefined;
+  return mdx
+    .split('\n')
+    .map((line) => {
+      if (open === undefined) {
+        open = FENCE_OPENS.exec(line)?.[1];
+        return open === undefined ? line : blank(line);
+      }
+      if (FENCE_CLOSES.exec(line)?.[1]?.startsWith(open)) open = undefined;
+      return blank(line);
+    })
+    .join('\n');
+}
+
+/**
+ * The MDX with what is not JSX blanked, every offset and line kept. A comment
+ * inside an `export` is still read as text.
+ */
 const readable = (mdx: string) =>
-  mdx.replace(MDX_UNREAD, (unread) => unread.replace(/[^\n]/g, ' '));
+  withoutFences(mdx.replace(FRONTMATTER, blank)).replace(COMMENT_OR_SPAN, blank);
 
 /** Every JSX tag in a TSX or JSX source, in order. */
 function tagsIn(source: string): { tag: Tag; at: number }[] {
@@ -49,9 +75,11 @@ function mdxTagsIn(source: string): { tag: Tag; at: number }[] {
   );
 }
 
-const nameOf = (name: ts.JsxTagNameExpression | ts.JsxAttributeName): string => {
+/** `img`, `Suspense` or `React.Suspense`; a tag of any other object keeps its whole name. */
+const nameOf = (name: ts.Node): string => {
   if (ts.isIdentifier(name)) return name.text;
-  return ts.isPropertyAccessExpression(name) ? name.name.text : '';
+  if (!ts.isPropertyAccessExpression(name)) return '';
+  return `${nameOf(name.expression)}.${name.name.text}`;
 };
 
 /** Whether an attribute is written as `{null}`. */
@@ -69,7 +97,7 @@ function causeOf(tag: Tag): MayShiftRow['cause'] | undefined {
   const name = nameOf(tag.tagName);
   if (name === 'img')
     return given.has('width') && given.has('height') ? undefined : 'image-without-size';
-  if (name !== 'Suspense') return undefined;
+  if (name !== 'Suspense' && name !== 'React.Suspense') return undefined;
   const fallback = given.get('fallback');
   return fallback === undefined || isNull(fallback)
     ? 'suspense-without-fallback'
