@@ -109,6 +109,16 @@ function answer(said: Answer, out: string): Ran {
   return said.ran;
 }
 
+/** Git for real but for its fetch, and pnpm listing the blog alone. */
+function otherTool(command: string, args: string[], options: object) {
+  if (command === 'pnpm')
+    return { status: 0, stdout: JSON.stringify([{ path: path.join(root, APP) }]) };
+  if (args[0] !== 'fetch') return spawnSync(command, args, options);
+  calls.push(args);
+  fetch();
+  return { status: 0 };
+}
+
 function stage(
   world: Partial<World> = {},
   {
@@ -124,24 +134,20 @@ function stage(
     local: good,
     ...world,
   };
-  const run = (command: string, args: string[], options: { timeout?: number }) => {
-    const name = `${command === process.execPath ? 'measurer' : command} ${args[command === process.execPath ? 1 : 0]}`;
-    limits.set(name, options.timeout);
-    if (broken.includes(name)) return { status: 128, stdout: '', stderr: 'it broke' };
-    if (command === 'git' && args[0] === 'fetch') {
-      calls.push(args);
-      fetch();
-      return { status: 0 };
-    }
-    if (command === 'git') return spawnSync(command, args, options);
-    if (command === 'pnpm')
-      return { status: 0, stdout: JSON.stringify([{ path: path.join(root, APP) }]) };
-    const [, ...asked] = args;
+  const measurer = (asked: string[]) => {
     calls.push(asked);
     if (asked[0] === '--tags') return tags;
     if (asked[0] === '--self-check') return control;
     const out = asked[asked.indexOf('--out') + 1]!;
     return answer(asked.includes('local') ? local : production, out);
+  };
+  const run = (command: string, args: string[], options: { timeout?: number }) => {
+    const isMeasurer = command === process.execPath;
+    const asked = isMeasurer ? args.slice(1) : args;
+    const name = `${isMeasurer ? 'measurer' : command} ${asked[0]}`;
+    limits.set(name, options.timeout);
+    if (broken.includes(name)) return { status: 128, stdout: '', stderr: 'it broke' };
+    return isMeasurer ? measurer(asked) : otherTool(command, args, options);
   };
   return layoutShiftStage({
     root,
