@@ -41,6 +41,7 @@ import {
   type TrendSeries,
 } from './trend.ts';
 import { holds } from './workspace-path.ts';
+import { capitalized } from './words.ts';
 
 export const WINDOW = `${WINDOW_DAYS} d`;
 export const MEASURE_COMMAND = 'pnpm census:measure';
@@ -561,7 +562,7 @@ function deadRows(m: Measurement): NamedCount[] {
 export function penaltyLabel(name: string): string {
   if (name === 'unit size') return 'Function size';
   if (name === 'structural') return 'Structure';
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
 }
 
 function stylingOf(m: Measurement): Overview['styling'] {

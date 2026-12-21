@@ -28,7 +28,6 @@ export function RefactorTargets({
             <Badge tone="dashed">{t.effort}</Badge>
             <span className="census-target__priority">{t.priority}</span>
             <CopyPrompt
-              app={t.path}
               prompt={t.prompt}
               label={`Copy SuperClaude prompt for ${t.path}`}
               statusClassName="ds-visually-hidden"

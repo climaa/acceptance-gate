@@ -111,7 +111,6 @@ function Notes({ row }: { row: ShiftRow }) {
             moved: <Breakable as="selector" text={row.moved.short} />
           </Mono>
           <CopyPrompt
-            app={row.route}
             prompt={row.moved.full}
             label={`Copy the selector of what moved on ${row.route}`}
             copies="selector"
@@ -280,7 +279,6 @@ function Places({
       {rows.map((row) => (
         <li key={row.id}>
           <CopyPrompt
-            app={row.place}
             prompt={row.prompt}
             label={row.label}
             statusClassName="ds-visually-hidden"

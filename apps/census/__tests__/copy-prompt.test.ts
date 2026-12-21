@@ -73,7 +73,6 @@ describe('CopyPrompt', () => {
     const mountGap = () =>
       render(
         createElement(CopyPrompt, {
-          app: '@gate/ui: Stack has no story',
           prompt: '/sc:implement add a story for Stack',
           label: 'Copy /sc:implement prompt for "@gate/ui: Stack has no story"',
           statusClassName: 'ds-visually-hidden',
