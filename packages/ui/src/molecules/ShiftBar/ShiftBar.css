@@ -79,9 +79,6 @@
   position: absolute;
   inset-block-start: 100%;
   inset-inline-start: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
   color: var(--color-text-muted);
 }
 

@@ -205,9 +205,6 @@
     display: grid;
     grid-template-columns: var(--census-shift-columns);
     column-gap: var(--space-6);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: var(--leading-normal);
     color: var(--color-text-muted);
   }
 

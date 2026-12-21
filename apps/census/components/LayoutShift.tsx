@@ -48,14 +48,16 @@ function Axis() {
   return (
     <div className="census-shift__axis" aria-hidden="true">
       <div>
-        <span>0</span>
-        <span style={{ insetInlineStart: shiftBarPlace(GOOD) }}>
+        <Text variant="label">0</Text>
+        <Text variant="label" style={{ insetInlineStart: shiftBarPlace(GOOD) }}>
           &gt;{GOOD} needs work
-        </span>
-        <span style={{ insetInlineStart: shiftBarPlace(NEEDS_WORK) }}>
+        </Text>
+        <Text variant="label" style={{ insetInlineStart: shiftBarPlace(NEEDS_WORK) }}>
           &gt;{NEEDS_WORK} poor
-        </span>
-        <span className="census-shift__axis-end">{SHIFT_BAR_END}+</span>
+        </Text>
+        <Text variant="label" className="census-shift__axis-end">
+          {SHIFT_BAR_END}+
+        </Text>
       </div>
     </div>
   );

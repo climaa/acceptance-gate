@@ -1,5 +1,7 @@
 import { clsx } from 'clsx';
 
+import { Text } from '../../atoms/Text/Text';
+
 /** Where the axis ends. A value past it fills the bar, and two cuts say it goes on. */
 export const SHIFT_BAR_END = 0.4;
 
@@ -44,7 +46,9 @@ export function ShiftBar({ value, band, lines, className }: ShiftBarProps) {
           className="ds-shift-bar__line"
           style={{ insetInlineStart: shiftBarPlace(line) }}
         >
-          <span className="ds-shift-bar__tick">{line}</span>
+          <Text variant="label" className="ds-shift-bar__tick">
+            {line}
+          </Text>
         </span>
       ))}
       {value > SHIFT_BAR_END && (
