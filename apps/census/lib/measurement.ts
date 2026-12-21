@@ -242,6 +242,7 @@ const layoutShift = z.object({
 
 /** A line of source that may make a page move: a risk read in the code, not a reading. */
 const mayShiftRow = z.object({
+  /** Relative to the workspace. */
   file: z.string().min(1),
   line: z.number().int().positive(),
   cause: z.enum(['image-without-size', 'suspense-without-fallback']),
@@ -496,6 +497,7 @@ export type ShiftUrl = z.infer<typeof shiftUrl>;
 export type ShiftRoute = z.infer<typeof shiftRoute>;
 export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
+export type MayShiftRow = z.infer<typeof mayShiftRow>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;
