@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "1a9fe2ddf7a7e0a47d9b6bbeb505f4383b99639d",
-  "measuredAt": "2026-12-21T14:02:10.537Z",
+  "commit": "12a64053d1c51bbd117703e38d97720132d2c7bf",
+  "measuredAt": "2026-12-21T14:52:20.014Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
@@ -1562,7 +1562,7 @@
                       {
                         "state": "measured",
                         "url": "/blog/the-tour-was-tested-and-its-words-were-wrong",
-                        "mobile": 0.026,
+                        "mobile": 0.039,
                         "desktop": 0.004,
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose"
                       },
@@ -1631,7 +1631,7 @@
                       {
                         "state": "measured",
                         "url": "/blog/the-migration-that-passed-ci",
-                        "mobile": 0.045,
+                        "mobile": 0.026,
                         "desktop": 0.012,
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose"
                       },
@@ -3939,9 +3939,9 @@
             "production": {
               "url": "https://census.carloslima.dev",
               "version": "1.20.0",
-              "commit": "3a363583678d6f24ea2dee218e8e24dea5174177",
+              "commit": "12a64053d1c51bbd117703e38d97720132d2c7bf",
               "unreleased": {
-                "state": "some"
+                "state": "none"
               },
               "result": {
                 "state": "measured",
@@ -3955,7 +3955,7 @@
                         "url": "/",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                       }
                     ]
                   },
@@ -3981,7 +3981,7 @@
                         "state": "measured",
                         "url": "/e2e",
                         "mobile": 0,
-                        "desktop": 0.006,
+                        "desktop": 0.007,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
                       },
                       {
@@ -4002,14 +4002,14 @@
                         "state": "measured",
                         "url": "/visual-diff-ui",
                         "mobile": 0.034,
-                        "desktop": 0,
+                        "desktop": 0.012,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles"
                       },
                       {
                         "state": "measured",
                         "url": "/links",
                         "mobile": 0,
-                        "desktop": 0.008,
+                        "desktop": 0.006,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
                       },
                       {
@@ -4018,6 +4018,13 @@
                         "mobile": 0,
                         "desktop": 0.009,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
+                      },
+                      {
+                        "state": "measured",
+                        "url": "/manual-kit",
+                        "mobile": 0.031,
+                        "desktop": 0.011,
+                        "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles"
                       },
                       {
                         "state": "measured",
@@ -4071,14 +4078,15 @@
                         "state": "measured",
                         "url": "/category/packages",
                         "mobile": 0,
-                        "desktop": 0
+                        "desktop": 0,
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
                         "url": "/category/apps",
                         "mobile": 0,
-                        "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "desktop": 0.011,
+                        "moved": "html>body>div.census-shell>div.census-shell__column>main.census-main>div.census-bento"
                       },
                       {
                         "state": "measured",
@@ -4098,28 +4106,28 @@
                         "url": "/dimension/code",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/visual",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/acceptance",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/health",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                       }
                     ]
                   },
@@ -4131,8 +4139,7 @@
                         "state": "measured",
                         "url": "/dimension/code/category/packages",
                         "mobile": 0,
-                        "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "desktop": 0
                       },
                       {
                         "state": "measured",
@@ -4146,7 +4153,7 @@
                         "url": "/dimension/acceptance/category/packages",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "#census-gaps-title>span.ds-badge.ds-badge--danger"
+                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                       },
                       {
                         "state": "measured",
@@ -4160,21 +4167,21 @@
                         "url": "/dimension/code/category/apps",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/visual/category/apps",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/acceptance/category/apps",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
@@ -4194,14 +4201,14 @@
                         "url": "/dimension/visual/category/scripts",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "#census-gaps-title>span.ds-badge.ds-badge--danger"
+                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/acceptance/category/scripts",
                         "mobile": 0,
                         "desktop": 0,
-                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                        "moved": "#census-gaps-title>span.ds-badge.ds-badge--danger"
                       },
                       {
                         "state": "measured",
@@ -4215,275 +4222,6 @@
                 ],
                 "unmatched": []
               }
-            },
-            "local": {
-              "state": "measured",
-              "routes": [
-                {
-                  "state": "asked",
-                  "route": "/",
-                  "urls": [
-                    {
-                      "state": "measured",
-                      "url": "/",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    }
-                  ]
-                },
-                {
-                  "state": "asked",
-                  "route": "/[workspace]",
-                  "urls": [
-                    {
-                      "state": "measured",
-                      "url": "/blog",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/census",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/e2e",
-                      "mobile": 0,
-                      "desktop": 0.007,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/manual",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/storybook",
-                      "mobile": 0,
-                      "desktop": 0.011,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/visual-diff-ui",
-                      "mobile": 0.034,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/links",
-                      "mobile": 0,
-                      "desktop": 0.008,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/logger",
-                      "mobile": 0,
-                      "desktop": 0.009,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/tsconfig",
-                      "mobile": 0.002,
-                      "desktop": 0,
-                      "moved": "main.census-main.census-workspace>section.census-card>div.census-empty.ds-empty>p.ds-empty__message"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/ui",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/visual-diff",
-                      "mobile": 0,
-                      "desktop": 0.011,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/scripts",
-                      "mobile": 0,
-                      "desktop": 0.007,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/sandcastle",
-                      "mobile": 0,
-                      "desktop": 0.009,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/pixel-perfect-session",
-                      "mobile": 0,
-                      "desktop": 0.028,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
-                    }
-                  ]
-                },
-                {
-                  "state": "asked",
-                  "route": "/category/[category]",
-                  "urls": [
-                    {
-                      "state": "measured",
-                      "url": "/category/packages",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/category/apps",
-                      "mobile": 0,
-                      "desktop": 0
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/category/scripts",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    }
-                  ]
-                },
-                {
-                  "state": "asked",
-                  "route": "/dimension/[dimension]",
-                  "urls": [
-                    {
-                      "state": "measured",
-                      "url": "/dimension/code",
-                      "mobile": 0,
-                      "desktop": 0
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/visual",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/acceptance",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/health",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    }
-                  ]
-                },
-                {
-                  "state": "asked",
-                  "route": "/dimension/[dimension]/category/[category]",
-                  "urls": [
-                    {
-                      "state": "measured",
-                      "url": "/dimension/code/category/packages",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/visual/category/packages",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/acceptance/category/packages",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/health/category/packages",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/code/category/apps",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/visual/category/apps",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/acceptance/category/apps",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/health/category/apps",
-                      "mobile": 0,
-                      "desktop": 0
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/code/category/scripts",
-                      "mobile": 0,
-                      "desktop": 0
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/visual/category/scripts",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/acceptance/category/scripts",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/dimension/health/category/scripts",
-                      "mobile": 0,
-                      "desktop": 0
-                    }
-                  ]
-                }
-              ],
-              "unmatched": []
             },
             "unconfirmed": []
           }
