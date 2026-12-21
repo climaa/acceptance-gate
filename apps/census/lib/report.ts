@@ -248,6 +248,22 @@ function acceptanceLine(level: number, discovery: Discovery): string[] {
   return counted === undefined ? [] : [`- Acceptance: ${counted}`];
 }
 
+const thousands = new Intl.NumberFormat('en-US');
+
+/**
+ * The generated source the audit set aside (lib/collect/generated.ts): none of
+ * it files a gap or names a refactoring target, though fallow still weighs it.
+ */
+function generatedLine(measurement: Measurement): string[] {
+  const generated = measurement.audit?.generated;
+  if (generated === undefined) return [];
+  if (generated.files === 0) return ['- Generated code set aside: none found'];
+  const files = generated.files === 1 ? '1 file' : `${generated.files} files`;
+  return [
+    `- Generated code set aside: ${thousands.format(generated.lines)} lines in ${files} a tool writes, named so or headed so; they file no gap and name no refactoring target, though fallow still weighs them in its own figures`,
+  ];
+}
+
 function scope(measurement: Measurement, discovery: Discovery): string {
   const level = measurement.level ?? 4;
   const tools = Object.entries(measurement.tools).map(([tool, v]) => `${tool} ${v}`);
@@ -264,6 +280,7 @@ function scope(measurement: Measurement, discovery: Discovery): string {
     `- Measured at: ${measurement.measuredAt}`,
     `- Tools: ${tools.join(', ') || 'none recorded'}`,
     ...acceptanceLine(level, discovery),
+    ...generatedLine(measurement),
     missing.length > 0
       ? `- What discovery could not settle:\n${missing.join('\n')}`
       : '- What discovery could not settle: nothing',
