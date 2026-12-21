@@ -238,7 +238,12 @@ const everyRoute = (routes) => [
 
 /** Each viewport of a URL left out on purpose, with the reason. */
 const skipped = (url, why) =>
-  VIEWPORT_NAMES.map((viewport) => ({ url, viewport, reason: `skipped: ${why}` }));
+  VIEWPORT_NAMES.map((viewport) => ({
+    url,
+    viewport,
+    reason: `skipped: ${why}`,
+    skipped: true,
+  }));
 
 /**
  * One side, from the URLs it is asked for: each one loaded, those worth it again,

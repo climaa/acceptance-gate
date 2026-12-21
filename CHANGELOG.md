@@ -9,6 +9,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **census no longer reads the console's layout shift too low.** The measurer took any page marked `x-nextjs-prerender` as sent whole. The console's pages carry that mark in production and still send their second part later, so it was not held back and their figures came out too low. A page now also needs an `etag` to count as whole.
 - **census files a rewritten address under its own route on the local side too.** Only production says which route it matched, so a site that serves `/models` from `/[lang]/models` had its local figure filed under `/[lang]`, and that filing won over production's. The local side is now told what production said.
+- **census no longer takes a page it skips locally for a removed one.** A route under `localSkip` is built from made-up content, so its local sitemap lists other pages than production's. The published pages then read as removed and not released, and one over the line opened no gap. A skipped page is now unmeasured with its reason, and production decides.
 
 ## v1.20.0 — census measures how much a page moves while it loads
 

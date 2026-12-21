@@ -204,6 +204,25 @@ describe('main --source local', () => {
     expect(asked().map((job) => job.url)).not.toContain('/b');
   });
 
+  it('leaves production’s address of a skipped route unmeasured, though its own sitemap lists others', async () => {
+    // Arrange
+    const localSkip = { '/blog/[slug]': 'built from fixture posts' };
+
+    // Act
+    const { side } = await runLocal(
+      { url: PRODUCTION, localSkip },
+      { asked: ['/blog/published'] },
+    );
+
+    // Assert
+    const reason = 'skipped: built from fixture posts';
+    expect(side.routes[1].urls).toEqual([
+      { state: 'unmeasured', url: '/blog/a', reason },
+      { state: 'unmeasured', url: '/blog/published', reason },
+    ]);
+    expect(asked().map((job) => job.url)).not.toContain('/blog/published');
+  });
+
   it('builds nothing in a checkout whose app has an untracked .env file', async () => {
     // Arrange
     writeFileSync(path.join(web.root, web.app, '.env.local'), 'TOKEN=x');

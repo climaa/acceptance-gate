@@ -466,6 +466,25 @@ describe('shiftSide', () => {
     });
   });
 
+  it('never states absent a skipped URL, whatever its side’s sitemap lists', () => {
+    // Arrange
+    const loads = failed('/blog/gone', 'skipped: built from fixture posts').map(
+      (load) => ({ ...load, skipped: true }) as Load,
+    );
+
+    // Act
+    const result = shiftSide(loads, of(['/blog/gone']));
+
+    // Assert
+    expect(result).toHaveProperty('routes.0.urls', [
+      {
+        state: 'unmeasured',
+        url: '/blog/gone',
+        reason: 'skipped: built from fixture posts',
+      },
+    ]);
+  });
+
   it('says a URL was not asked for, when its side cannot state it absent', () => {
     // Arrange
     const unknown = { urls: ['/blog/new'], routes: ROUTES, side: { sitemap: [] } };
