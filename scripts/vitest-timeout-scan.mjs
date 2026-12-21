@@ -5,7 +5,7 @@
 // the floor is 20 s; this is the tripwire that keeps a workspace from quietly
 // going back to vitest's 5 s, as vitest-control-scan keeps `.only` out.
 //
-// It reads text, not the resolved config: a `testTimeout:` or `hookTimeout:`
+// It reads text, not the resolved config: a `testTimeout` or `hookTimeout`
 // whose value is not a number literal is refused rather than passed unjudged,
 // and a config that never imports the preset is refused, because it waits
 // vitest's defaults whatever it writes.
@@ -28,8 +28,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE_CONFIG = /^vitest\.config\.[cm]?[jt]s$/;
 const ROOT_CONFIG = /^vitest\.(?:[\w-]+\.)?config\.[cm]?[jt]s$/;
 
-/** `testTimeout: 5_000,` — the key and its value up to the next `,` or `}`. */
-const TIMEOUT = /\b(testTimeout|hookTimeout)\s*:\s*([^,}\n]+)/g;
+/** `testTimeout: 5_000,` — the key, quoted or not, and its value up to the next
+ *  `,` or `}`. */
+const TIMEOUT = /\b(testTimeout|hookTimeout)['"]?\s*:\s*([^,}\n]+)/g;
+
+/** `{ testTimeout }` — a shorthand key: its value is written somewhere else. */
+const SHORTHAND = /[{,]\s*(testTimeout|hookTimeout)(?=\s*[,}])/g;
+
+/** An import up to its specifier: `import { testTimeout }` configures nothing. */
+const IMPORT_CLAUSE = /^\s*import\b[^'"]*/gm;
 
 const NUMBER = /^\d[\d_]*$/;
 
@@ -68,8 +75,9 @@ export function timeoutProblems(text) {
     .filter((line) => !COMMENT_LINE.test(line))
     .join('\n');
 
-  const timeouts = [...code.matchAll(TIMEOUT)].map(([, key = '', value = '']) =>
-    timeoutProblem(key, value.trim()),
+  const config = code.replaceAll(IMPORT_CLAUSE, '');
+  const timeouts = [...config.matchAll(TIMEOUT), ...config.matchAll(SHORTHAND)].map(
+    ([, key = '', value = key]) => timeoutProblem(key, value.trim()),
   );
 
   return [
