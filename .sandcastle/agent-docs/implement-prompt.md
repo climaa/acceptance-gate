@@ -125,6 +125,10 @@ Root scripts traverse the full monorepo and take minutes. Avoid them when a filt
 
 When an issue asks for `pnpm gate`: in this sandbox it runs every check but e2e (the image has no browser; the host push runs e2e) and writes no receipt. A red there is the change's, never the environment's.
 
+## CHANGELOG
+
+Every change adds its own line to `CHANGELOG.md`, whether or not the issue asks for one: one bullet at the end of the list under `## Unreleased`, in the same commit as the work. Say what changed for whoever uses it, in the style of the bullets already there, not which files moved. Only add: never edit or reorder a line that is there, because the host's merge queue resolves a conflict in this file only when both sides added lines.
+
 ## COMMIT
 
 Never pass `--no-verify` to `git commit` or `git push`. If a hook fails, fix it or stop — do not bypass.
