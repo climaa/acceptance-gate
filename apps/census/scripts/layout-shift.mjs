@@ -8,6 +8,13 @@
 //     --in <file.json> --out <file.json> [--checked]
 //   node scripts/layout-shift.mjs --app <workspace> --source local --root <checkout> \
 //     --in <file.json> --out <file.json> [--checked]
+//   node scripts/layout-shift.mjs --tags <https address>
+//
+// census's layout shift stage (scripts/layout-shift-stage.mjs) spawns it for each.
+//
+// `--tags` asks for the site's first page and prints one line of JSON: the version
+// and the commit its HTML states, or `{"reason": …}` when it could not be read, and
+// then exits 1. It opens no browser.
 //
 // `--self-check` reads the control pages of fixtures/layout-shift/ and nothing
 // else. It exits 1 unless each one reads its known figure, and the two that have
@@ -60,6 +67,8 @@ import {
   CONTROL_PAGES,
   CONTROL_STYLES_HELD,
   controlProblem,
+  INSTALL_BROWSER,
+  NO_BROWSER,
   PASSES,
   recorded,
   shiftSide,
@@ -72,6 +81,7 @@ import {
   sitemapPaths,
   withOptOut,
 } from '../lib/collect/route-urls.ts';
+import { publishedIn } from '../lib/collect/unreleased.ts';
 import { createCleanUp, stopOn } from './layout-shift/clean-up.mjs';
 import { measureUrl } from './layout-shift/page.mjs';
 import {
@@ -83,7 +93,6 @@ import {
 } from './layout-shift/server.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/layout-shift', import.meta.url));
-const INSTALL = 'pnpm --filter @gate/visual-diff exec playwright install chromium';
 
 const log = (line) => console.log(line);
 
@@ -342,8 +351,8 @@ export function browserReason(cause) {
   const message = String(cause.message);
   if (!message.includes("Executable doesn't exist"))
     return `the browser did not start: ${message.split('\n')[0]}`;
-  log(`No browser installed. Install it with: ${INSTALL}`);
-  return 'no browser installed';
+  log(`No browser installed. Install it with: ${INSTALL_BROWSER}`);
+  return NO_BROWSER;
 }
 
 /** The control pages, then the app: the side measured, or the reason it is not. */
@@ -392,6 +401,7 @@ export function readCommand(args) {
       options: {
         'self-check': { type: 'boolean', default: false },
         checked: { type: 'boolean', default: false },
+        tags: { type: 'string' },
         app: { type: 'string' },
         source: { type: 'string' },
         root: { type: 'string' },
@@ -403,6 +413,10 @@ export function readCommand(args) {
     return { problem: cause.message };
   }
   if (values['self-check']) return { selfCheck: true };
+  if (values.tags !== undefined)
+    return URL.parse(values.tags)?.protocol === 'https:'
+      ? { tags: values.tags }
+      : { problem: `--tags ${values.tags}: expected an https address` };
   const missing = ['app', 'source', 'in', 'out'].find((name) => !values[name]);
   if (missing) return { problem: `--${missing} is missing` };
   if (!['production', 'local'].includes(values.source))
@@ -421,6 +435,32 @@ function readInput(file, source) {
   if (source === 'production' && parsed.data.serve.url === undefined)
     throw new Error(`${file}: production needs serve.url`);
   return parsed.data;
+}
+
+/** A browser's name: some sites answer another with a page of its own. */
+const USER_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
+/** What the site's first page says about its build, or why it could not be read. */
+async function readTags(site, limit) {
+  const { origin } = new URL(site);
+  const answer = await fetch(`${origin}${withOptOut('/')}`, {
+    headers: { 'user-agent': USER_AGENT },
+    signal: AbortSignal.timeout(limit),
+  });
+  // Another host's page, a login's for one, says nothing about this site.
+  const ended = answer.url ? new URL(answer.url).origin : origin;
+  if (ended !== origin) return { reason: `production redirects to ${ended}` };
+  if (!answer.ok) return { reason: `production answered ${answer.status}` };
+  return publishedIn(await answer.text());
+}
+
+async function runTags(site) {
+  const tags = await readTags(site, CONDITIONS.urlBase).catch((cause) => ({
+    reason: `production did not answer: ${cause.cause?.message ?? cause.message}`,
+  }));
+  log(JSON.stringify(tags));
+  return tags.reason === undefined ? 0 : 1;
 }
 
 async function runSelfCheck() {
@@ -478,6 +518,7 @@ export async function main(args = process.argv.slice(2), options = {}) {
     log(command.problem);
     return 2;
   }
+  if (command.tags) return runTags(command.tags);
   return command.selfCheck ? runSelfCheck() : runApp(command, options);
 }
 

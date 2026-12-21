@@ -51,6 +51,7 @@ const config = defineConfig({
         'lib/**/*.{ts,tsx}',
         'scripts/discover.mjs',
         'scripts/layout-shift.mjs',
+        'scripts/layout-shift-stage.mjs',
         'scripts/layout-shift/*.mjs',
         'scripts/measure.mjs',
         'scripts/report.mjs',

@@ -338,6 +338,62 @@ describe('main --app', () => {
   });
 });
 
+describe('main --tags', () => {
+  const COMMIT = 'c'.repeat(40);
+  const page = `<body><meta name="app-version" content="1.19.0"/><meta name="app-commit" content="${COMMIT}"/>`;
+  const answers = (answer: () => Response | Promise<Response>) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => answer()),
+    );
+
+  it('prints the version and the commit of the first page, asked for as an uncounted visit', async () => {
+    // Arrange
+    answers(() => new Response(page));
+
+    // Act
+    const code = await main(['--tags', `${SITE}/blog`]);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(JSON.parse(lines[0]!)).toEqual({ version: '1.19.0', commit: COMMIT });
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe(`${SITE}/?va-disable=1`);
+    expect(fake.launch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'an error page, whatever it states',
+      () => new Response(page, { status: 404 }),
+      'production answered 404',
+    ],
+    [
+      'another site’s page',
+      () =>
+        Object.defineProperty(new Response(page), 'url', {
+          value: 'https://login.example.org/',
+        }),
+      'production redirects to https://login.example.org',
+    ],
+    [
+      'no answer',
+      () =>
+        Promise.reject(new TypeError('fetch failed', { cause: new Error('ENOTFOUND') })),
+      'production did not answer: ENOTFOUND',
+    ],
+  ])('prints why it could not, and exits 1, for %s', async (_what, answer, reason) => {
+    // Arrange
+    answers(answer);
+
+    // Act
+    const code = await main(['--tags', SITE]);
+
+    // Assert
+    expect(code).toBe(1);
+    expect(JSON.parse(lines[0]!)).toEqual({ reason });
+  });
+});
+
 describe('main with a wrong command', () => {
   it.each([
     ['nothing to do', [], '--app is missing'],
@@ -355,6 +411,11 @@ describe('main with a wrong command', () => {
       'a production side given a checkout',
       ['--app', 'a', '--source', 'production', '--root', '.', '--in', 'i', '--out', 'o'],
       '--root is for local: production is not built here',
+    ],
+    [
+      'tags of an address that is not https',
+      ['--tags', 'http://site.example.com'],
+      '--tags http://site.example.com: expected an https address',
     ],
     ['an unknown flag', ['--fast'], expect.stringContaining('--fast')],
   ])('exits 2 for %s', async (_what, args, message) => {

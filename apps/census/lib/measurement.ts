@@ -199,7 +199,7 @@ const shiftRoute = z.discriminatedUnion('state', [
   }),
 ]);
 
-const shiftSide = z.discriminatedUnion('state', [
+export const shiftSideSchema = z.discriminatedUnion('state', [
   z.object({
     state: z.literal('measured'),
     routes: z.array(shiftRoute),
@@ -229,11 +229,11 @@ const layoutShift = z.object({
       version: z.string().min(1).optional(),
       commit: z.string().min(1).optional(),
       unreleased,
-      result: shiftSide,
+      result: shiftSideSchema,
     })
     .optional(),
   /** Absent: not run, since nothing is unreleased. */
-  local: shiftSide.optional(),
+  local: shiftSideSchema.optional(),
   /** The addresses whose gap was open and that have not been measured since. */
   unconfirmed: z.array(z.object({ route: z.string().min(1), url: z.string().min(1) })),
   /** Route → a note that it is already being worked on. It closes nothing. */
@@ -494,7 +494,7 @@ export type MeasuredUrl = z.infer<typeof measuredUrl>;
 export type UnmeasuredUrl = z.infer<typeof unmeasuredUrl>;
 export type ShiftUrl = z.infer<typeof shiftUrl>;
 export type ShiftRoute = z.infer<typeof shiftRoute>;
-export type ShiftSide = z.infer<typeof shiftSide>;
+export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
