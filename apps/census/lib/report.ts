@@ -13,6 +13,7 @@
  * verdict, all from outside this repository, and writes what this returns
  * outside it too: the verdict, its limits and the report are private.
  */
+import { specFilesCounted } from './collect/acceptance.ts';
 import type { Discovery } from './discover.ts';
 import type { Gap, GapKind, Measurement } from './measurement.ts';
 
@@ -238,6 +239,15 @@ function section(heading: string, blocks: readonly string[], none: string): stri
   return [`## ${heading}`, ...(blocks.length > 0 ? blocks : [none])].join('\n\n');
 }
 
+/**
+ * What level 1 counted of a Playwright or Cypress suite, for the repository: the
+ * sentence each deployed app's Acceptance shows in the console, word for word.
+ */
+function acceptanceLine(level: number, discovery: Discovery): string[] {
+  const counted = level === 1 ? specFilesCounted(discovery.acceptance) : undefined;
+  return counted === undefined ? [] : [`- Acceptance: ${counted}`];
+}
+
 function scope(measurement: Measurement, discovery: Discovery): string {
   const level = measurement.level ?? 4;
   const tools = Object.entries(measurement.tools).map(([tool, v]) => `${tool} ${v}`);
@@ -253,6 +263,7 @@ function scope(measurement: Measurement, discovery: Discovery): string {
     `- Commit: \`${measurement.commit}\``,
     `- Measured at: ${measurement.measuredAt}`,
     `- Tools: ${tools.join(', ') || 'none recorded'}`,
+    ...acceptanceLine(level, discovery),
     missing.length > 0
       ? `- What discovery could not settle:\n${missing.join('\n')}`
       : '- What discovery could not settle: nothing',

@@ -78,7 +78,7 @@ import {
 import {
   acceptanceValues,
   auditAcceptanceValues,
-  auditScenarios,
+  auditSuiteCount,
   countScenarios,
 } from '../lib/collect/acceptance.ts';
 import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
@@ -947,16 +947,19 @@ function acceptanceInputs() {
   return { values: acceptanceValues(features.counts, CONFIG), suite: features.suite };
 }
 
-/** Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from the text. */
+/**
+ * Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from
+ * the text, a Playwright or Cypress suite's spec files counted for the repository.
+ */
 function auditAcceptance() {
   const sources =
     DISCOVERY.acceptance.kind === 'gherkin'
       ? tracked('*.feature').map((file) => readFileSync(join(ROOT, file), 'utf8'))
       : [];
-  const scenarios = auditScenarios(DISCOVERY.acceptance, sources);
+  const suite = auditSuiteCount(DISCOVERY.acceptance, sources);
   return {
-    values: auditAcceptanceValues(DISCOVERY.acceptance, scenarios, CONFIG),
-    suite: scenarios,
+    values: auditAcceptanceValues(DISCOVERY.acceptance, suite, CONFIG),
+    suite,
   };
 }
 

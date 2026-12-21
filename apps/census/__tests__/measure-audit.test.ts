@@ -274,7 +274,7 @@ describe('census:measure in audit mode', () => {
       expect(Object.keys(written().tools)).toEqual(['fallow', 'node']);
     });
 
-    it('leaves Code and Visual unmeasured, naming the level, and credits the app with the discovered specs', async () => {
+    it('leaves Code and Visual unmeasured, naming the level, and Acceptance with the spec files counted for the repository', async () => {
       await measure();
 
       expect(written().workspaces).toEqual([
@@ -295,9 +295,9 @@ describe('census:measure in audit mode', () => {
             },
             acceptance: {
               dimension: 'acceptance',
-              state: 'measured',
-              scenarios: 3,
-              features: [],
+              state: 'unmeasured',
+              reason:
+                '3 Playwright spec files, counted for the repository: level 1 counts files, not scenarios, and ties none to one app',
             },
             health: expect.objectContaining({ dimension: 'health' }),
           },
