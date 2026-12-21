@@ -79,6 +79,9 @@ const { fake, libs } = vi.hoisted(() => {
         distance: 0.6,
         sizeDelta: null as string | null,
       })),
+      repositoryHealth: vi.fn((_reports: { health: { targets?: unknown[] } }) => ({
+        score: 90,
+      })),
       codeValue: vi.fn((_summary: unknown, _dir: string, opts: unknown) => ({
         dimension: 'code',
         state: 'measured',
@@ -175,7 +178,7 @@ vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
 }));
 vi.mock('../lib/collect/health.ts', () => ({
   fileFacts: () => ({ facts: true }),
-  repositoryHealth: () => ({ score: 90 }),
+  repositoryHealth: libs.repositoryHealth,
   workspaceHealth: () => ({ dimension: 'health' }),
 }));
 vi.mock('../lib/collect/prerequisites.ts', () => ({
@@ -1092,6 +1095,60 @@ describe('census:measure', () => {
         k.startsWith(path.join(DATA, 'look')),
       );
       expect(look).toEqual([]);
+    });
+
+    describe('with hidden couplings it accepts', () => {
+      const PAIR = {
+        paths: ['apps/web/a.ts', 'scripts/b.mjs'],
+        reason: 'One release bumps both.',
+      };
+      const coupling = (partner: string) =>
+        `Changes with ${partner} in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module`;
+
+      beforeEach(() => {
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ ...CHILD_CONFIG, acceptedCouplings: [PAIR] }),
+        );
+      });
+
+      it('hands Health no target an accepted pair explains', async () => {
+        // Arrange
+        const kept = { path: 'apps/web/a.ts', recommendation: coupling('c.ts') };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  targets: [
+                    { path: 'apps/web/a.ts', recommendation: coupling('b.mjs') },
+                    kept,
+                  ],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health.targets).toEqual([kept]);
+        expect(logged()).not.toContain('stale');
+      });
+
+      it('names a pair fallow does not report as stale, and still writes', async () => {
+        // Act: the stand-in fallow reports no target at all.
+        await measure();
+
+        // Assert
+        expect(logged()).toContain(
+          'acceptedCouplings.0: fallow reports no hidden coupling between apps/web/a.ts and scripts/b.mjs',
+        );
+        expect(writtenThere().repo).toBe('climaa/landing-lab');
+      });
     });
 
     it('runs every tool inside the checkout, its reports under --out', async () => {

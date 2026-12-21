@@ -250,6 +250,44 @@ describe('readConfig', () => {
     // Assert
     expect(problems).toEqual(['noStory.apps/docs: apps/docs is not a workspace']);
   });
+
+  it('accepts a hidden coupling stated with its reason', () => {
+    // Arrange
+    const value = {
+      ...VALID,
+      acceptedCouplings: [
+        { paths: ['apps/web/a.ts', 'scripts/b.mjs'], reason: 'One release bumps both.' },
+      ],
+    };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it.each([
+    ['without a reason', { paths: ['apps/web/a.ts', 'scripts/b.mjs'] }, 'reason'],
+    [
+      'with a blank reason',
+      { paths: ['apps/web/a.ts', 'scripts/b.mjs'], reason: '  ' },
+      'reason',
+    ],
+    [
+      'of one file with itself',
+      { paths: ['apps/web/a.ts', 'apps/web/a.ts'], reason: 'x' },
+      'paths',
+    ],
+  ])('refuses an accepted coupling %s', (_, entry, field) => {
+    // Arrange & Act
+    const problems = problemsOf({ ...VALID, acceptedCouplings: [entry] });
+
+    // Assert
+    expect(problems.map((p) => p.split(':')[0])).toEqual([
+      `acceptedCouplings.0.${field}`,
+    ]);
+  });
 });
 
 describe('DEFAULT_CONFIG', () => {
@@ -284,6 +322,15 @@ describe('DEFAULT_CONFIG', () => {
           'ShotContents',
         ],
       },
+      acceptedCouplings: [
+        {
+          paths: [
+            'apps/e2e/steps/acceptance/fixtures.ts',
+            'apps/e2e/scripts/suite-integrity.mjs',
+          ],
+          reason: expect.stringContaining('EXPECTED_SCENARIOS'),
+        },
+      ],
     });
   });
 
