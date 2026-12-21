@@ -450,6 +450,8 @@ export const measurementSchema = z.object({
       repo: z.string().nullable(),
       commit,
       missing: z.array(z.object({ field: z.string().min(1), why: z.string().min(1) })),
+      /** The generated source set aside from its gaps (lib/collect/generated.ts). */
+      generated: z.object({ files: count, lines: count }).optional(),
     })
     .optional(),
 });

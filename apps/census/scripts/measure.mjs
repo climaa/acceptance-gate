@@ -85,6 +85,11 @@ import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
+import {
+  generatedFiles,
+  pythonWithoutGenerated,
+  withoutGenerated,
+} from '../lib/collect/generated.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import {
   NO_PYTHON,
@@ -751,7 +756,7 @@ function complexipy(paths, scratch) {
  * --root. What each printed is kept in the scratch directory. vulture exits 3
  * when it finds dead code and 1 on a file it cannot parse, reporting the rest.
  */
-function pythonReports(list, loads) {
+function pythonReports(list, loads, generated) {
   const scratch = join(OUT, 'python');
   mkdirSync(scratch, { recursive: true });
   const files = pythonFiles(
@@ -777,7 +782,9 @@ function pythonReports(list, loads) {
   writeFileSync(join(scratch, 'vulture.txt'), outputs.vulture);
   const sources = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
   const read = readPythonReports(outputs, ROOT, sources);
-  return { reports: withoutLoadedModules(read, loads.files) };
+  return {
+    reports: pythonWithoutGenerated(withoutLoadedModules(read, loads.files), generated),
+  };
 }
 
 function storybookStories() {
@@ -1376,7 +1383,7 @@ const NO_SOURCES = {
 };
 
 /** An audit's level and what its discovery said; nothing outside audit mode. */
-const auditFields = () =>
+const auditFields = (generated) =>
   DISCOVERY
     ? {
         level: LEVEL,
@@ -1384,6 +1391,7 @@ const auditFields = () =>
           repo: DISCOVERY.repo,
           commit: DISCOVERY.commit,
           missing: DISCOVERY.missing,
+          generated: { files: generated.files.size, lines: generated.lines },
         },
       }
     : {};
@@ -1394,6 +1402,9 @@ const auditGaps = (reports) => ({
   reports,
   suite: DISCOVERY?.acceptance.kind !== 'none',
 });
+
+/** Outside an audit, nothing is set aside as generated. */
+const NO_GENERATED = { files: new Set(), lines: 0 };
 
 /** What a run whose level leaves the layout shift stage out has of it. */
 const NO_SHIFTS = { shifts: new Map() };
@@ -1411,10 +1422,15 @@ export function main() {
   const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
   // What a framework or a CLI loads by convention is not dead, though nothing imports it.
   const loads = conventionLoads(tracked('.'), readTracked);
+  // An audit sets a tool's output aside: nobody can act on it by hand.
+  const generated = DISCOVERY ? generatedFiles(tracked('.'), readTracked) : NO_GENERATED;
   const reports = list.some((ws) => !isPython(ws))
-    ? withoutConventionLoads(acceptedReports(fallowReports(coverage)), loads)
+    ? withoutGenerated(
+        withoutConventionLoads(acceptedReports(fallowReports(coverage)), loads),
+        generated,
+      )
     : undefined;
-  const python = list.some(isPython) ? pythonReports(list, loads) : undefined;
+  const python = list.some(isPython) ? pythonReports(list, loads, generated) : undefined;
   const findings = withPythonFindings(reports, python?.reports);
   // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.
   const storybook = STAGES.storybook && CONFIG.storybook !== null;
@@ -1456,7 +1472,7 @@ export function main() {
     health: withPythonHealth(reports && repositoryHealth(reports), python?.reports),
     workspaces: measured.workspaces,
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),
-    ...auditFields(),
+    ...auditFields(generated),
   };
   const overCeiling = findings.complexity.findings.filter((f) => f.cognitive > 20).length;
   const point = historyPoint(

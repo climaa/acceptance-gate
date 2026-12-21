@@ -564,6 +564,37 @@ describe('renderReport', () => {
     expect(scope).not.toContain('- Acceptance:');
   });
 
+  it('states how many lines of generated code the audit set aside, in how many files', () => {
+    // Arrange
+    const measurement = measurementWith(GAPS);
+    measurement.audit = {
+      ...measurement.audit!,
+      generated: { files: 12, lines: 3184 },
+    };
+
+    // Act
+    const report = renderReport({ measurement, discovery: DISCOVERY, verdict: VERDICT });
+
+    // Assert
+    expect(sectionOf(report, 'Scope')).toContain(
+      '- Generated code set aside: 3,184 lines in 12 files a tool writes, named so or headed so; they file no gap and name no refactoring target, though fallow still weighs them in its own figures\n',
+    );
+  });
+
+  it('says no generated code was found when the audit set none aside', () => {
+    // Arrange
+    const measurement = measurementWith(GAPS);
+    measurement.audit = { ...measurement.audit!, generated: { files: 0, lines: 0 } };
+
+    // Act
+    const report = renderReport({ measurement, discovery: DISCOVERY, verdict: VERDICT });
+
+    // Assert
+    expect(sectionOf(report, 'Scope')).toContain(
+      '- Generated code set aside: none found\n',
+    );
+  });
+
   it('reads a measurement with no level as level 4, every level run', () => {
     // Arrange
     const discovery = { ...DISCOVERY, missing: [] };
