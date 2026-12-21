@@ -234542,7 +234542,7 @@
                           "fontSize": 12,
                           "fontWeight": "normal",
                           "lineHeight": 1.5,
-                          "content": "files alone, app · an app with no serve entry"
+                          "content": "files alone, app · an app with no serve entry; example file names"
                         },
                         {
                           "type": "frame",
@@ -234729,7 +234729,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/qa/TileDiff.mdx:11",
+                                                      "content": "app/example-01/page.tsx:10",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -234813,7 +234813,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.\nmdx:20",
+                                                      "content": "app/example-02/page.tsx:11",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -234826,7 +234826,7 @@
                                                       "fontSize": 14,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "<img> without width and height",
+                                                      "content": "<Suspense> without a fallback",
                                                       "textGrowth": "fixed-width"
                                                     }
                                                   ]
@@ -234897,7 +234897,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.\nmdx:50",
+                                                      "content": "app/example-03/page.tsx:12",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -234981,7 +234981,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.\nmdx:109",
+                                                      "content": "app/example-04/page.tsx:13",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -234994,7 +234994,7 @@
                                                       "fontSize": 14,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "<img> without width and height",
+                                                      "content": "<Suspense> without a fallback",
                                                       "textGrowth": "fixed-width"
                                                     }
                                                   ]
@@ -235065,7 +235065,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.\nmdx:135",
+                                                      "content": "app/example-05/page.tsx:14",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -235259,7 +235259,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/qa/TileDiff.mdx:11",
+                                                      "content": "app/example-01/page.tsx:10",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -235343,7 +235343,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.mdx:20",
+                                                      "content": "app/example-02/page.tsx:11",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -235356,7 +235356,7 @@
                                                       "fontSize": 14,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "<img> without width and height",
+                                                      "content": "<Suspense> without a fallback",
                                                       "textGrowth": "fixed-width"
                                                     }
                                                   ]
@@ -235427,7 +235427,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.mdx:50",
+                                                      "content": "app/example-03/page.tsx:12",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -235511,7 +235511,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.mdx:109",
+                                                      "content": "app/example-04/page.tsx:13",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {
@@ -235524,7 +235524,7 @@
                                                       "fontSize": 14,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "<img> without width and height",
+                                                      "content": "<Suspense> without a fallback",
                                                       "textGrowth": "fixed-width"
                                                     }
                                                   ]
@@ -235595,7 +235595,7 @@
                                                       "fontSize": 12,
                                                       "fontWeight": "normal",
                                                       "lineHeight": 1.5,
-                                                      "content": "src/docs/system-design/Overview.mdx:135",
+                                                      "content": "app/example-05/page.tsx:14",
                                                       "textGrowth": "fixed-width"
                                                     },
                                                     {

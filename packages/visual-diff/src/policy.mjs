@@ -471,8 +471,13 @@ export const EXIT = {
  *  TourStep and Player had photographed an empty frame (the story handed `<img>` the
  *  import's object, not its `src`), and their twenty-two variants, with Player's four
  *  silent ones, now hold a photograph of the console each. Measured in the pinned
- *  container at 39.4 MB; StillFigure's and Player's twelve took it from 37.6 MB. */
-export const BASELINE_BUDGET_BYTES = 40_000_000;
+ *  container at 39.4 MB; StillFigure's and Player's twelve took it from 37.6 MB.
+ *  43 MB for census's `workspace--layout-shift`, raised before its stories are written:
+ *  its tiles are 1280 × 5815 and 390 × 8006, projected at the densest census workspace
+ *  screen's bytes per pixel to 2.6 MB for the four PNGs, over a set of 39.8 MB. Its bar's
+ *  fourteen molecule PNGs weigh a few KB each. The PR that commits them lowers this if
+ *  they measure less. */
+export const BASELINE_BUDGET_BYTES = 43_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,
