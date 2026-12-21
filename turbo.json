@@ -151,6 +151,7 @@
         "$TURBO_ROOT$/apps/e2e/features/**/*.feature",
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/apps/*/app/**/page.tsx",
+        "$TURBO_ROOT$/apps/blog/content/posts/**",
         "$TURBO_ROOT$/visual-diff.config.json",
         "$TURBO_ROOT$/designs/exports/**",
         "$TURBO_ROOT$/packages/visual-diff/__baselines__/**"

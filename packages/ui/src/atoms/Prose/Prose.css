@@ -30,6 +30,14 @@
   margin-top: var(--space-5);
 }
 
+/* An article's image states its file's pixels as `width` and `height`, which
+   reserve its space before it arrives. base.css caps the width alone, so without
+   this the stated height would hold and stretch it. `:where()` for the reason
+   above: a component's own class, in a later sheet, still sizes its image. */
+.ds-prose :where(img) {
+  height: auto;
+}
+
 /* Headings are the display face; body text is not. Both heading rules carry the
    family explicitly — an MDX article inherits --font-sans from `body` like every
    other block, and --weight-semibold is the one weight Fraunces ships. */
