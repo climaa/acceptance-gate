@@ -98,9 +98,33 @@ async function sendDocument(res, answer, body, release) {
 }
 
 /**
+ * Which addresses are being answered, and when each was last answered whole. The
+ * browser reports no end for a fetch whose body the page never reads, as Next leaves
+ * some prefetches, so only the side that sends it knows that nothing more will come.
+ */
+function followAnswers() {
+  const open = new Map();
+  const sent = new Map();
+  return {
+    begin(url, res) {
+      open.set(url, (open.get(url) ?? 0) + 1);
+      res.on('close', () => {
+        open.set(url, open.get(url) - 1);
+        if (res.writableFinished) sent.set(url, Date.now());
+      });
+    },
+    /** When a request made at `since` had its whole answer; undefined while it is owed. */
+    sentAt(url, since) {
+      const at = sent.get(url);
+      return open.get(url) === 0 && at >= since ? at : undefined;
+    },
+  };
+}
+
+/**
  * @param {{ origin: string, host?: string, release: object }} options `origin` is
  *   the server asked, `host` the name it is asked by: production's, on both sides.
- * @returns the proxy's own address, what it has `seen`, and `close`.
+ * @returns the proxy's own address, what it has `seen`, `sentAt`, and `close`.
  */
 export async function startProxy({ origin, host = new URL(origin).host, release }) {
   const upstream = new URL(origin);
@@ -116,6 +140,7 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
   // The site as its readers know it: production's, or the server's own when it has none.
   const site = host === upstream.host ? upstream.origin : `https://${host}`;
   const asking = new Set();
+  const answers = followAnswers();
   let base;
 
   const count = (kind) => {
@@ -175,6 +200,7 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
   }
 
   const server = http.createServer((req, res) => {
+    answers.begin(req.url, res);
     if (req.url.startsWith('/_vercel/')) {
       res.writeHead(404).end();
       return;
@@ -209,6 +235,7 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
   const proxy = {
     base,
     seen,
+    sentAt: answers.sentAt,
     close() {
       open.delete(proxy);
       // An event stream, or a request nobody answers, would keep the process alive.

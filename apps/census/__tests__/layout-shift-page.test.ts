@@ -59,6 +59,8 @@ interface Drawn {
   image?: { path: string; top: number; height?: string };
   /** A fetch the page shifts for once it has its answer. */
   data?: string;
+  /** The page never reads that answer, so the browser never says it is over. */
+  unread?: boolean;
   /** Milliseconds the browser takes to open its page. */
   opens?: number;
   asks?: { type: string; url: string };
@@ -152,7 +154,7 @@ function standIn(drawn: Drawn = {}) {
         void get(data, 'empty').then(
           () => {
             value = 0.2;
-            heard.requestfinished!(request);
+            if (!drawn.unread) heard.requestfinished!(request);
           },
           // A request the proxy still holds is cut when the load is over.
           () => undefined,
@@ -304,6 +306,18 @@ describe('measureUrl', () => {
     // Arrange
     const origin = await startSite({ '/data': { after: 200 } });
     const { browser } = standIn({ data: '/data' });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin });
+
+    // Assert
+    expect(load).toMatchObject({ value: 0.2 });
+  });
+
+  it('comes to rest once an answer the page never reads has been sent whole', async () => {
+    // Arrange
+    const origin = await startSite({ '/data': { after: 200 } });
+    const { browser } = standIn({ data: '/data', unread: true });
 
     // Act
     const { load } = await measureUrl(browser, { ...job, origin });
