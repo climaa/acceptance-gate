@@ -20,16 +20,12 @@ import type { FallowReports } from './collect/health.ts';
 import { readRecommendation } from './recommendation.ts';
 
 const repoPath = z.string().min(1);
+const WHY = 'a sentence that says why the two change together without an import';
 
 /** One pair, in either order, and why the two change together without an import. */
 export const acceptedCoupling = z.strictObject({
   paths: z.tuple([repoPath, repoPath]).refine(([a, b]) => a !== b, 'two different files'),
-  reason: z
-    .string({
-      error: 'a sentence that says why the two change together without an import',
-    })
-    .trim()
-    .min(1, 'a sentence that says why the two change together without an import'),
+  reason: z.string({ error: WHY }).trim().min(1, WHY),
 });
 
 export type AcceptedCoupling = z.infer<typeof acceptedCoupling>;
@@ -50,7 +46,7 @@ type Target = NonNullable<FallowReports['health']['targets']>[number];
 
 // fallow names the partner by the shortest end of its path that tells it apart,
 // often its file name alone.
-const names = (path: string, partner: string) =>
+const isNamedBy = (path: string, partner: string) =>
   path === partner || path.endsWith(`/${partner}`);
 
 /** Whether `target` is the hidden coupling between the two files of `pair`. */
@@ -58,8 +54,8 @@ function couples({ paths: [a, b] }: AcceptedCoupling, target: Target): boolean {
   const read = readRecommendation(target.recommendation);
   if (read.kind !== 'coupling') return false;
   return (
-    (target.path === a && names(b, read.partner)) ||
-    (target.path === b && names(a, read.partner))
+    (target.path === a && isNamedBy(b, read.partner)) ||
+    (target.path === b && isNamedBy(a, read.partner))
   );
 }
 
