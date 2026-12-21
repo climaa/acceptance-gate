@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **census no longer reads the console's layout shift too low.** The measurer took any page marked `x-nextjs-prerender` as sent whole. The console's pages carry that mark in production and still send their second part later, so it was not held back and their figures came out too low. A page now also needs an `etag` to count as whole.
+
 ## v1.20.0 — census measures how much a page moves while it loads
 
 _Released 2026-12-21._
