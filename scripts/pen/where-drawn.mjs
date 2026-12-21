@@ -78,12 +78,14 @@ function parseArgs(argv) {
   return { designs: resolve(argv[at + 1] ?? ''), names: argv.toSpliced(at, 2) };
 }
 
-function main() {
-  const { designs, names } = parseArgs(process.argv.slice(2));
+/** @param {string[]} args @returns {number} The exit code. */
+export function main(args) {
+  const { designs, names } = parseArgs(args);
   if (names.length === 0) {
     console.error(USAGE);
-    process.exit(2);
+    return 2;
   }
+
   const boards = readdirSync(designs)
     .filter((file) => file.endsWith('.pen'))
     .sort();
@@ -93,6 +95,9 @@ function main() {
       console.log(line(row));
     }
   }
+  return 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  process.exitCode = main(process.argv.slice(2));
+}
