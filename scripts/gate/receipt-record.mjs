@@ -64,11 +64,20 @@ export function recordReceipt(root, tier, timings) {
 
   const sha = head.stdout.trim();
 
-  spawnSync(
+  const noted = spawnSync(
     'git',
     ['notes', `--ref=${NOTES_REF}`, 'add', '-f', '-m', noteFor(sha, tier, timings), sha],
     { cwd: root, encoding: 'utf8' },
   );
+
+  // The checks passed either way, so this is said and not failed on.
+  if (noted.status !== 0) {
+    process.stdout.write(
+      `  no receipt written: git notes failed\n  ${(noted.stderr ?? '').trim()}\n`,
+    );
+
+    return;
+  }
 
   process.stdout.write(`  receipt written for ${sha.slice(0, 7)} (${tier})\n`);
 }
