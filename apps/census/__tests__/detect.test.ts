@@ -40,6 +40,7 @@ function checkoutOf(files: Tree): Checkout {
     has: (path) => paths.some((f) => f === path || f.startsWith(`${path}/`)),
     featureNames: features(files).map((f) => String(f.split('/').at(-1)).slice(0, -8)),
     routes: () => [],
+    tracks: (path) => paths.some((f) => f === path || f.startsWith(`${path}/`)),
   };
 }
 
@@ -110,14 +111,17 @@ describe('featureApp', () => {
   const apps = { web: 'apps/web', admin: 'apps/admin', 'admin-tools': 'apps/tools' };
 
   it('gives a feature to the app whose workspace holds it', () => {
+    // Act & Assert
     expect(featureApp('apps/admin/e2e/checkout.feature', apps)).toBe('admin');
   });
 
   it('else to the app a folder of its path is named after, the nearest first', () => {
+    // Act & Assert
     expect(featureApp('e2e/features/web/admin/orders.feature', apps)).toBe('admin');
   });
 
   it('else to the app its name is or starts with, the longest key winning', () => {
+    // Act & Assert
     expect(featureApp('e2e/features/web.feature', apps)).toBe('web');
     expect(featureApp('e2e/features/admin-tools-export.feature', apps)).toBe(
       'admin-tools',
@@ -125,20 +129,24 @@ describe('featureApp', () => {
   });
 
   it('never reads a name that merely begins with a key as that app', () => {
+    // Act & Assert
     expect(featureApp('e2e/features/webhooks.feature', apps)).toBeUndefined();
   });
 
   it('else to the one app there is', () => {
+    // Act & Assert
     expect(featureApp('e2e/features/smoke.feature', { web: 'apps/web' })).toBe('web');
   });
 
   it('else to none', () => {
+    // Act & Assert
     expect(featureApp('e2e/features/smoke.feature', apps)).toBeUndefined();
   });
 });
 
 describe('isLocalFeature', () => {
   it('is a feature under a local/ folder, and no other', () => {
+    // Act & Assert
     expect(isLocalFeature('apps/e2e/features/local/flow.feature')).toBe(true);
     expect(isLocalFeature('apps/e2e/features/local.feature')).toBe(false);
   });

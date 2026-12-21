@@ -52,6 +52,7 @@ function checkout(
     has: (path) => present.has(path),
     featureNames: over.featureNames ?? ['smoke', 'visual-diff-flow'],
     routes: (path) => (path === 'apps/web' ? ['/', '/blog', '/blog/[slug]'] : []),
+    tracks: () => true,
   };
 }
 
@@ -484,6 +485,7 @@ describe('configFromDiscovery', () => {
 
 describe('a census.config.json that leaves fields out (overrides)', () => {
   it('reads a file with every required field as complete, as every one written before discovery is', () => {
+    // Act & Assert
     expect(statesEveryField(VALID)).toBe(true);
     expect(statesEveryField(DEFAULT_CONFIG)).toBe(true);
   });
@@ -498,6 +500,7 @@ describe('a census.config.json that leaves fields out (overrides)', () => {
   });
 
   it('leaves a value that is not an object to the whole-file check, which names it', () => {
+    // Act & Assert
     expect(statesEveryField('nope')).toBe(true);
   });
 

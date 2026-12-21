@@ -16,6 +16,7 @@ import {
   type Measurement,
 } from './measurement.ts';
 import { gapPrompt } from './gap-prompt.ts';
+import { openUrls } from './layout-shift.ts';
 import { workspaceHref } from './workspace-address.ts';
 
 export interface HomeFilter {
@@ -96,7 +97,7 @@ export function gapRows(measurement: Measurement): GapRow[] {
       title: gap.title,
       workspace: gap.workspace,
       workspaceHref: workspaceHref(measurement, ws),
-      prompt: gapPrompt(gap, ws.path),
+      prompt: gapPrompt({ ...gap, urls: openUrls(ws, gap) }, ws.path),
     };
   });
 }

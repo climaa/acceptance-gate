@@ -207,7 +207,8 @@ _Avoid_: audit, scan, collect.
 
 **measurement**:
 The committed file every dimension's numbers come from, at one commit. One per
-repository.
+repository. A layout shift read in production can belong to another commit, the
+published one: the measurement then names that one beside it.
 _Avoid_: report, which is the console's; snapshot, which is retired; coverage,
 which is one dimension, not the whole.
 
@@ -229,6 +230,21 @@ _Avoid_: tier, group, area.
 One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
+
+**layout shift**:
+How much a page moves while its responses arrive late, per address and viewport,
+read from the real app in a browser: 0 when nothing moves. A worst case made on
+purpose, never what readers' own browsers report. Past its line the address's
+route is a gap.
+_Avoid_: CLS alone in prose, which readers take for the field figure; diff and
+tile distance, which compare two images.
+
+**serve entry**:
+What a repository states about one of its apps so that its layout shift can be
+measured: where it is published, and how it is built and started locally. An app
+with none is left out on purpose. Unrelated to a _served repository_, which is
+about whose consoles this one serves.
+_Avoid_: served app; server.
 
 **integration test**:
 A vitest case whose file reaches past the code under test into something real:

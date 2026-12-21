@@ -16,6 +16,7 @@ import {
   gapPrompt,
   maintainabilityPrompt,
 } from './gap-prompt.ts';
+import { openUrls } from './layout-shift.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -590,7 +591,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       anchor: gapAnchor(g.id),
       title: g.title,
       kind: g.kind,
-      prompt: gapPrompt(g, ws.path),
+      prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };

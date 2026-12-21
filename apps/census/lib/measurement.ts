@@ -48,6 +48,7 @@ export const GAP_KINDS = [
   ...CENSUS_GAP_KINDS,
   ...AUDIT_GAP_KINDS,
   'tile-mismatch',
+  'layout-shift',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -158,6 +159,94 @@ const tileDistance = z.object({
   sizeDelta: z.string().min(1).optional(),
 });
 
+/** Three decimals, enforced: the recorded value is the one that is judged, so it is rounded once. */
+const shift = z
+  .number()
+  .nonnegative()
+  .refine((v) => Math.round(v * 1000) / 1000 === v, 'at most three decimals');
+
+/** One address on one side, by its path; `moved` is the element that moved, not what pushed it. */
+const measuredUrl = z.object({
+  state: z.literal('measured'),
+  url: z.string().min(1),
+  mobile: shift,
+  desktop: shift,
+  moved: z.string().min(1).optional(),
+});
+const unmeasuredUrl = z.object({
+  state: z.literal('unmeasured'),
+  url: z.string().min(1),
+  reason: z.string().min(1),
+});
+/** `absent` is a stated fact: that side does not have the address. */
+const shiftUrl = z.discriminatedUnion('state', [
+  measuredUrl,
+  unmeasuredUrl,
+  z.object({ state: z.literal('absent'), url: z.string().min(1) }),
+]);
+
+const shiftRoute = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('asked'),
+    route: z.string().min(1),
+    urls: z.array(shiftUrl).min(1),
+  }),
+  /** A parameterised route nothing lists an address of. */
+  z.object({
+    state: z.literal('not-asked'),
+    route: z.string().min(1),
+    reason: z.string().min(1),
+  }),
+]);
+
+const shiftSide = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('measured'),
+    routes: z.array(shiftRoute),
+    /** The addresses no known route answers, each with its figures or its reason. */
+    unmatched: z.array(z.discriminatedUnion('state', [measuredUrl, unmeasuredUrl])),
+  }),
+  z.object({ state: z.literal('unmeasured'), reason: z.string().min(1) }),
+]);
+
+/** Whether the checkout has code the published commit does not. */
+const unreleased = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('none') }),
+  z.object({ state: z.literal('some') }),
+  z.object({ state: z.literal('unknown'), reason: z.string().min(1) }),
+]);
+
+/**
+ * How much an app's pages move while their responses arrive late (CONTEXT.md,
+ * _layout shift_), as each side read it. What the two come to, per address and per
+ * route, is worked out by `layout-shift.ts` and never stored: a copy could disagree.
+ */
+const layoutShift = z.object({
+  /** Absent: the app states no published address. */
+  production: z
+    .object({
+      url: z.string().min(1),
+      version: z.string().min(1).optional(),
+      commit: z.string().min(1).optional(),
+      unreleased,
+      result: shiftSide,
+    })
+    .optional(),
+  /** Absent: not run, since nothing is unreleased. */
+  local: shiftSide.optional(),
+  /** The addresses whose gap was open and that have not been measured since. */
+  unconfirmed: z.array(z.object({ route: z.string().min(1), url: z.string().min(1) })),
+  /** Route → a note that it is already being worked on. It closes nothing. */
+  worked: z.record(z.string().min(1), z.string().min(1)).optional(),
+});
+
+/** A line of source that may make a page move: a risk read in the code, not a reading. */
+const mayShiftRow = z.object({
+  file: z.string().min(1),
+  line: z.number().int().positive(),
+  cause: z.enum(['image-without-size', 'suspense-without-fallback']),
+});
+
 /** A router's route counts where it has no loading file. */
 const errorRoutes = z.object({ total: count, error: stateCount, notFound: stateCount });
 
@@ -199,6 +288,10 @@ const visualValue = z.discriminatedUnion('state', [
     boards: z.array(boardRow).optional(),
     /** Every baselined variant of the workspace's stories with a tile, farthest first. */
     tileDistances: z.array(tileDistance).optional(),
+    /** Absent: the app has no serve entry, or the stage did not run. */
+    layoutShift: layoutShift.optional(),
+    /** `[]`: looked and found none. Absent: written before it was looked for. */
+    mayShift: z.array(mayShiftRow).optional(),
   }),
   ...reasoned('visual'),
 ]);
@@ -397,6 +490,12 @@ export type FileValue = z.infer<typeof fileValue>;
 export type InventoryItem = z.infer<typeof inventoryItem>;
 export type BoardRow = z.infer<typeof boardRow>;
 export type TileDistance = z.infer<typeof tileDistance>;
+export type MeasuredUrl = z.infer<typeof measuredUrl>;
+export type UnmeasuredUrl = z.infer<typeof unmeasuredUrl>;
+export type ShiftUrl = z.infer<typeof shiftUrl>;
+export type ShiftRoute = z.infer<typeof shiftRoute>;
+export type ShiftSide = z.infer<typeof shiftSide>;
+export type LayoutShift = z.infer<typeof layoutShift>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;
