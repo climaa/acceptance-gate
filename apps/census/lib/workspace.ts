@@ -17,6 +17,7 @@ import {
   maintainabilityPrompt,
 } from './gap-prompt.ts';
 import { openUrls } from './layout-shift.ts';
+import { layoutShiftView, type LayoutShiftView } from './layout-shift-view.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -30,6 +31,7 @@ import {
 import { healthSource, kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
+import { gapCardHash } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
@@ -126,7 +128,15 @@ export interface FileRow {
 export interface GapGroup {
   dimension: Dimension;
   label: string;
-  rows: { id: string; anchor: string; title: string; kind: string; prompt: string }[];
+  rows: {
+    id: string;
+    anchor: string;
+    title: string;
+    kind: string;
+    prompt: string;
+    /** A layout-shift gap's way back to the card its figure is drawn on. */
+    seeIn?: { href: string; label: string };
+  }[];
 }
 
 export interface InventoryRow {
@@ -184,6 +194,8 @@ export interface WorkspaceView {
   gaps: { count: number; groups: GapGroup[] };
   /** Its own Screen states cards, after its gaps: an app's routes, never the repository's. */
   states: WorkspaceStates;
+  /** How far its routes move, and the code that may move them; `null` with neither. */
+  layoutShift: LayoutShiftView | null;
   inventory: {
     heading: 'Components' | 'Screens';
     count: number;
@@ -582,6 +594,12 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
   };
 }
 
+/** A gap's way back to the card that draws its figure, for the kinds that have one. */
+function seeIn(kind: string) {
+  const href = gapCardHash(kind);
+  return href === undefined ? {} : { seeIn: { href, label: 'See it in Layout shift' } };
+}
+
 function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
   const groups = DIMENSIONS.map((dimension) => ({
     dimension,
@@ -592,6 +610,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       title: g.title,
       kind: g.kind,
       prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
+      ...seeIn(g.kind),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };
@@ -790,6 +809,7 @@ export function workspaceView(
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
     states: workspaceStatesOf(m, ws.name, map),
+    layoutShift: layoutShiftView(m, ws),
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),
     tileDistances: tileDistancesOf(ws),

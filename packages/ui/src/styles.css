@@ -71,6 +71,7 @@
 @import './molecules/TrendChart/TrendChart.css';
 @import './molecules/Icicle/Icicle.css';
 @import './molecules/PenaltyBars/PenaltyBars.css';
+@import './molecules/ShiftBar/ShiftBar.css';
 @import './molecules/ProfileBar/ProfileBar.css';
 @import './molecules/Hotspots/Hotspots.css';
 @import './molecules/StatePies/StatePies.css';

@@ -167,7 +167,10 @@ export interface RouteVerdict {
   shown?: UrlVerdict;
   /** Every open address, the highest first. */
   open: UrlVerdict[];
-  /** The addresses beside the shown one. A removed one is never counted as over. */
+  /**
+   * The addresses beside the shown one. A removed one is never counted as over, and
+   * one that is not confirmed is counted there and not as not measured.
+   */
   others: { over: number; notMeasured: number; removed: number };
   /** Its addresses whose gap was open and that have not been measured since. */
   unconfirmed: string[];
@@ -296,7 +299,8 @@ function routeVerdict(
     open,
     others: {
       over: rest.filter((v) => v.gap).length,
-      notMeasured: rest.filter((v) => v.shown === undefined).length,
+      notMeasured: rest.filter((v) => v.shown === undefined && !waiting.has(v.url))
+        .length,
       removed: rest.filter((v) => v.reads === 'removed-not-released').length,
     },
     unconfirmed: ranked.map((v) => v.url).filter((url) => waiting.has(url)),

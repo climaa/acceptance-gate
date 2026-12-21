@@ -1,11 +1,3 @@
 {
-  "stories": [
-    "molecules-shiftbar--good",
-    "molecules-shiftbar--needs-work",
-    "molecules-shiftbar--past-scale",
-    "molecules-shiftbar--poor",
-    "molecules-shiftbar--removed",
-    "molecules-shiftbar--zero",
-    "screens-census-workspace--layout-shift"
-  ]
+  "stories": []
 }

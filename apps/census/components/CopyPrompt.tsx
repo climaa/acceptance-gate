@@ -4,7 +4,7 @@ import { IconButton } from '@gate/ui';
 import type { ReactNode } from 'react';
 
 import { CheckGlyph, ClipboardGlyph } from './CopyGlyphs';
-import { copyStatus, useCopyOutcome } from './useCopyOutcome';
+import { type CopiedThing, copyStatus, useCopyOutcome } from './useCopyOutcome';
 
 export interface CopyPromptProps {
   /** What the row names; it goes into the button's accessible name. */
@@ -13,6 +13,8 @@ export interface CopyPromptProps {
   prompt: string;
   /** The button's accessible name, when "prompt for <app>" does not say it. */
   label?: string;
+  /** What the status calls the text: a prompt, unless told. */
+  copies?: CopiedThing;
   /** The route list the row shows between the button and its status. */
   children?: ReactNode;
   /**
@@ -35,6 +37,7 @@ export function CopyPrompt({
   app,
   prompt,
   label,
+  copies = 'prompt',
   children,
   statusClassName = 'census-routes__status',
 }: CopyPromptProps) {
@@ -56,7 +59,7 @@ export function CopyPrompt({
         <span className="census-routes__routes">{children}</span>
       )}
       <span role="status" className={statusClassName}>
-        {copyStatus(outcome)}
+        {copyStatus(outcome, copies)}
       </span>
     </>
   );

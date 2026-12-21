@@ -10,7 +10,7 @@ export const COPIED_MS = 2000;
 export type CopyOutcome = 'idle' | 'copied' | 'failed';
 
 /** What a census copy control copies, as its status names it. */
-export type CopiedThing = 'prompt' | 'command';
+export type CopiedThing = 'prompt' | 'command' | 'selector';
 
 /**
  * What the status says after each outcome, for what was copied; empty at rest,
@@ -20,7 +20,7 @@ export const copyStatus = (outcome: CopyOutcome, what: CopiedThing = 'prompt'): 
   outcome === 'idle'
     ? ''
     : outcome === 'copied'
-      ? `${what === 'prompt' ? 'Prompt' : 'Command'} copied`
+      ? `${what.charAt(0).toUpperCase()}${what.slice(1)} copied`
       : `Copy failed — select the ${what} and copy it`;
 
 /**
