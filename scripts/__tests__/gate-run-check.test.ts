@@ -202,4 +202,20 @@ describe('runCheck, through run', () => {
     expect(out).not.toContain('→ never');
     expect(logged()).toEqual([]);
   });
+
+  it.each([{ argv: ['--tier', 'ful'] }, { argv: ['--verify', 'HEAD', '--tier', 'ful'] }])(
+    'refuses a tier that does not exist and runs nothing, for $argv',
+    ({ argv }) => {
+      // Arrange
+      manifest.checks = [check({ command: logs('ran') })];
+
+      // Act
+      const code = run(argv);
+
+      // Assert
+      expect(code).toBe(2);
+      expect(out).toBe('✗ gate refused: --tier ful is not a tier; it is fast or full\n');
+      expect(logged()).toEqual([]);
+    },
+  );
 });

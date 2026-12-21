@@ -89,6 +89,12 @@ function runPlan({ checks, receipt }, { at, tier }, waitedMs) {
 export function run(argv) {
   const args = parseArgs(argv);
 
+  if (args.problem !== undefined) {
+    process.stdout.write(`✗ gate refused: ${args.problem}\n`);
+
+    return EXIT.broken;
+  }
+
   if (args.verify !== undefined) {
     return reportReceipt(args.verify, args.demanded) ? EXIT.ok : EXIT.failed;
   }
