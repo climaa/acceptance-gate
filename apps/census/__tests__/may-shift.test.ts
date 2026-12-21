@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { visualHeadline } from '@/lib/assemble.ts';
@@ -198,6 +200,21 @@ describe('the files read', () => {
     // Assert
     expect(read).toEqual(served);
     expect(rows.map((row) => row.file)).toEqual(served);
+  });
+});
+
+describe('the blog’s posts', () => {
+  it('state both dimensions of every <img>, so no late image moves the text', () => {
+    // Arrange
+    const dir = path.resolve(import.meta.dirname, '../../blog/content/posts');
+    const posts = readdirSync(dir).filter((file) => file.endsWith('.mdx'));
+
+    // Act
+    const rows = mayShift(posts, (file) => readFileSync(path.join(dir, file), 'utf8'));
+
+    // Assert
+    expect(posts).not.toEqual([]);
+    expect(rows.filter(({ cause }) => cause === IMAGE)).toEqual([]);
   });
 });
 
