@@ -96,7 +96,7 @@ Unchanged and checked:
 
 - census's search index still loads with every page;
 - the sidebar's drawer still does not trap focus on a phone;
-- the level-1 audit has not been piloted on a public repository (Issue #1112).
+- the level-1 audit has been piloted on one public repository; whether to offer it is not decided yet (Issue #1112).
 
 **Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.19.0...v1.20.0
 
