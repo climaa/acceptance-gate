@@ -112,10 +112,14 @@ describe('startProxy', () => {
     expect(proxy.seen.delayed).toEqual({});
   });
 
-  it('sends the shell of a streamed page, and the rest when it is released', async () => {
+  it.each([
+    ['with no word on how it is sent', {}],
+    // The console's in production, 21 Dec 2026: prerendered, and still in two parts.
+    ['marked as prerendered, with no etag', { 'x-nextjs-prerender': '1' }],
+  ])('sends the shell of a page %s, and the rest later', async (_what, headers) => {
     // Arrange
     const { proxy, release, letGo } = await openProxy((_req, res) =>
-      res.end(`${SHELL}${LATE}`),
+      res.writeHead(200, headers).end(`${SHELL}${LATE}`),
     );
 
     // Act
@@ -134,7 +138,9 @@ describe('startProxy', () => {
   it('sends whole a page its server sends whole', async () => {
     // Arrange
     const { proxy, release } = await openProxy((_req, res) =>
-      res.writeHead(200, { 'x-nextjs-prerender': '1' }).end(`${SHELL}${LATE}`),
+      res
+        .writeHead(200, { 'x-nextjs-prerender': '1', etag: '"1"' })
+        .end(`${SHELL}${LATE}`),
     );
 
     // Act

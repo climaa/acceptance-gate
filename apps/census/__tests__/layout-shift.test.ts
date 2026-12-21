@@ -47,10 +47,16 @@ describe('urlLimit', () => {
 
 describe('isStreamed', () => {
   it.each([
-    ['neither header', {}, true],
-    ['only the prerendered one', { 'x-nextjs-prerender': '1' }, false],
+    ['none of the headers', {}, true],
+    ['prerendered and an etag', { 'x-nextjs-prerender': '1', etag: '"1"' }, false],
+    ['prerendered and no etag', { 'x-nextjs-prerender': '1' }, true],
     ['only the postponed one', { 'x-nextjs-postponed': '1' }, true],
-    ['both', { 'x-nextjs-prerender': '1', 'x-nextjs-postponed': '1' }, true],
+    ['only an etag', { etag: '"1"' }, true],
+    [
+      'prerendered, postponed and an etag',
+      { 'x-nextjs-prerender': '1', 'x-nextjs-postponed': '1', etag: '"1"' },
+      true,
+    ],
   ])('with %s', (_what, headers, expected) => {
     // Arrange & Act
     const streamed = isStreamed(headers);

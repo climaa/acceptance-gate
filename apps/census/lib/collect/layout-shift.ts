@@ -70,13 +70,17 @@ export const urlLimit = (
 type Headers = Readonly<Record<string, string | string[] | undefined>>;
 
 /**
- * Whether a server sends a page in pieces. Next marks a page it holds whole with
- * `x-nextjs-prerender`, and one with a part still to come with
- * `x-nextjs-postponed`. With neither, it is taken as streamed.
+ * Whether a server sends a page in pieces. A page is whole when it is marked as
+ * prerendered (`x-nextjs-prerender`), nothing says a part is still to come
+ * (`x-nextjs-postponed`), and it has an `etag`: a server cannot name the bytes of an
+ * answer it has not finished. The mark alone is not enough. Vercel also puts it on a
+ * page whose shell is held and whose rest is sent after. Any doubt reads as streamed,
+ * which `cutAt` then answers from the markup.
  */
 export const isStreamed = (headers: Headers) =>
   headers['x-nextjs-postponed'] !== undefined ||
-  headers['x-nextjs-prerender'] === undefined;
+  headers['x-nextjs-prerender'] === undefined ||
+  headers.etag === undefined;
 
 const SEGMENT = '<div hidden id="S:';
 const BOOTSTRAP = 'id="_R_"';
