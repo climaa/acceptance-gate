@@ -13,11 +13,12 @@
  * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
  * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
  * Files table copy for any file, whatever its figure. Nor is `targetPrompt`,
- * which a Health section's refactor target row copies.
+ * which a Health section's refactor target row copies, nor `mayShiftPrompt`, which
+ * a line that may shift the page copies.
  */
 import { BOARD_CHECK } from './gaps.ts';
 import type { OpenUrl } from './layout-shift.ts';
-import type { GapKind } from './measurement.ts';
+import type { GapKind, MayShiftRow } from './measurement.ts';
 import { readRecommendation } from './recommendation.ts';
 
 /** `a`, `a and b`, `a, b and c`. */
@@ -131,6 +132,22 @@ export function maintainabilityPrompt(path: string, file: string): string {
  */
 export function crapPrompt(path: string, file: string): string {
   return `/sc:improve ${inRepo(path, file)} --type maintainability --safe`;
+}
+
+const MAY_SHIFT: Readonly<Record<MayShiftRow['cause'], (line: number) => string>> = {
+  'image-without-size': (line) =>
+    `the <img> at line ${line} may shift the page when it arrives, since it does not state both width and height: first check whether CSS already gives it its size, and only if it does not, reserve its space with the width and height of the image, keeping its proportions where CSS caps its width`,
+  'suspense-without-fallback': (line) =>
+    `the <Suspense> at line ${line} may shift the page when its content arrives, since its fallback draws nothing: first check whether CSS already holds that space or the content takes none, and only if neither is so, reserve it with a fallback of the content's size`,
+};
+
+/**
+ * The command a line that may shift the page copies: a safe performance pass, in
+ * SuperClaude's `/sc:improve` syntax. The line is a risk read in the code, which
+ * does not see CSS, so it asks for that check before any change.
+ */
+export function mayShiftPrompt(path: string, { file, line, cause }: MayShiftRow): string {
+  return `/sc:improve ${inRepo(path, file)} --type performance --safe ${MAY_SHIFT[cause](line)}`;
 }
 
 /** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */
