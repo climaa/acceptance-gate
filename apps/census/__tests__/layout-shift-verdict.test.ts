@@ -82,6 +82,7 @@ describe('decideUrl', () => {
     [OVER, GOOD, 'some', 'fixed-not-released', false, 'local'],
     [OVER, GOOD, 'unknown', 'local-differs', true, 'production'],
     [GOOD, LOST, 'some', 'good', false, 'production', 'local-not-measured'],
+    [OVER, LOST, 'some', 'over', true, 'production', 'local-not-measured'],
     [OVER, LOST, 'unknown', 'over', true, 'production', 'local-not-measured'],
     [GOOD, 'absent', 'some', 'removed-not-released', false, 'production'],
     [OVER, 'absent', 'some', 'removed-not-released', false, 'production'],

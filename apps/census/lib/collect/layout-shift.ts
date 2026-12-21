@@ -260,7 +260,12 @@ export type Load = {
   matched?: string;
 } & (
   | { value: number; moved?: string; reason?: undefined }
-  | { reason: string; value?: undefined }
+  | {
+      reason: string;
+      value?: undefined;
+      /** Left out on purpose (`localSkip`): this side's content is not the real one. */
+      skipped?: true;
+    }
 );
 
 type ReadLoad = Extract<Load, { value: number }>;
@@ -345,8 +350,10 @@ export function shiftSide(
       continue;
     }
     const status = own.find((load) => load.status !== undefined)?.status;
+    // A skipped route's sitemap lists made-up content, so it cannot say what is gone.
+    const skipped = own.some((load) => load.value === undefined && load.skipped);
     const absent =
-      record.state === 'unmeasured' && isAbsent({ url, route, status }, side);
+      record.state === 'unmeasured' && !skipped && isAbsent({ url, route, status }, side);
     asked.set(route, [
       ...(asked.get(route) ?? []),
       absent ? { state: 'absent', url } : record,
