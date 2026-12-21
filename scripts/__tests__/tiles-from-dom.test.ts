@@ -5,8 +5,15 @@ import * as svg from '../pen/tiles-from-dom/svg.mjs';
 // @ts-expect-error — plain .mjs that runs in the browser, no declaration file.
 import { extractPage } from '../pen/tiles-from-dom/extract-page.mjs';
 
-const { createTables, lightPreview, pairThemes, readSentinel, renderTile, sentinel } =
-  svg;
+const {
+  createTables,
+  element,
+  lightPreview,
+  pairThemes,
+  readSentinel,
+  renderTile,
+  sentinel,
+} = svg;
 
 /**
  * A tile drawn from a rendered story reaches Pen as an SVG whose colours are
@@ -80,6 +87,84 @@ describe('sentinels', () => {
     expect(written).toBe('#000011');
     expect(long).toEqual({ flag: 0, style: 0, slot: 0x10, alpha: 128 / 255 });
     expect(short).toEqual({ flag: 0, style: 0, slot: 0x10, alpha: 1 });
+  });
+});
+
+describe('element', () => {
+  const box = { x: 1.234, y: 2, w: 30, h: 40 };
+  const oval = { x: 5, y: 6, rx: 3, ry: 2 };
+  const line = { d: 'M1 1L2 2', cap: 'round', join: 'miter' };
+
+  it.each([
+    [
+      'a filled rect',
+      { t: 'r', ...box },
+      '<rect x="1.23" y="2" width="30" height="40" fill="#000001"/>',
+    ],
+    [
+      'a rounded outline',
+      { t: 's', ...box, rad: 4, sw: 1.5 },
+      '<rect x="1.23" y="2" width="30" height="40" rx="4" fill="none" stroke="#000001" stroke-width="1.5"/>',
+    ],
+    [
+      'a filled ellipse',
+      { t: 'e', ...oval },
+      '<ellipse cx="5" cy="6" rx="3" ry="2" fill="#000001"/>',
+    ],
+    [
+      'an ellipse outline',
+      { t: 'es', ...oval, sw: 1 },
+      '<ellipse cx="5" cy="6" rx="3" ry="2" fill="none" stroke="#000001" stroke-width="1"/>',
+    ],
+    ['a filled path', { t: 'p', d: 'M1 1L2 2Z' }, '<path d="M1 1L2 2Z" fill="#000001"/>'],
+    [
+      'a stroked path with its cap and join',
+      { t: 'ps', ...line, sw: 2 },
+      '<path d="M1 1L2 2" fill="none" stroke="#000001" stroke-width="2" stroke-linecap="round" stroke-linejoin="miter"/>',
+    ],
+  ])('writes %s', (_, op, expected) => {
+    // Arrange & Act
+    const out = element(op, '#000001', 1);
+
+    // Assert
+    expect(out).toBe(expected);
+  });
+
+  it('carries a translucent colour as the opacity of what it paints, fill or stroke', () => {
+    // Arrange
+    const fill = { t: 'e', ...oval };
+    const stroke = { t: 'es', ...oval, sw: 1 };
+
+    // Act
+    const filled = element(fill, '#000001', 0.12345);
+    const stroked = element(stroke, '#000001', 0.5);
+
+    // Assert
+    expect(filled).toContain('fill="#000001" fill-opacity="0.123"/>');
+    expect(stroked).toContain('stroke-width="1" stroke-opacity="0.5"/>');
+    expect(stroked).not.toContain('fill-opacity');
+  });
+
+  it('writes text with its letter spacing and italic, escaping what XML reserves', () => {
+    // Arrange
+    const op = { ...label(INK, '<a> & "b"'), it: true };
+
+    // Act
+    const out = element(op, '#000001', 1);
+
+    // Assert
+    expect(out).toBe(
+      '<text x="4" y="12" font-family="Inter" font-size="13" font-weight="400" letter-spacing="0.6"' +
+        ' font-style="italic" fill="#000001" xml:space="preserve">&lt;a&gt; &amp; &quot;b&quot;</text>',
+    );
+  });
+
+  it('refuses an operation it has no element for, naming it', () => {
+    // Arrange
+    const op = { t: 'img' };
+
+    // Act & Assert
+    expect(() => element(op, '#000001', 1)).toThrow('no SVG element for operation "img"');
   });
 });
 

@@ -5,7 +5,7 @@
 import { element } from './element.mjs';
 import { readSentinel, sentinel } from './sentinels.mjs';
 
-/** @typedef {import('./pair-themes.mjs').Pair} Pair */
+/** @typedef {import('./types.mjs').Pair} Pair */
 
 /** Operations Pen cannot draw from an SVG; reported, never written. */
 export const UNDRAWN = new Set(['img', 'g']);

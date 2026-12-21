@@ -2,9 +2,9 @@
 //
 // The colour palette and the text styles one run's tiles share.
 
-/** @typedef {import('./pair-themes.mjs').Op} Op */
-/** @typedef {import('./pair-themes.mjs').Pair} Pair */
-/** @typedef {import('./pair-themes.mjs').Rgba} Rgba */
+/** @typedef {import('./types.mjs').Op} Op */
+/** @typedef {import('./types.mjs').Pair} Pair */
+/** @typedef {import('./types.mjs').Rgba} Rgba */
 
 /** @param {Rgba | null} c @returns {string | null} */
 export const hex = (c) =>

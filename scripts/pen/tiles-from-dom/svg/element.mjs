@@ -2,7 +2,7 @@
 //
 // One drawing operation as the SVG element Pen imports.
 
-/** @typedef {import('./pair-themes.mjs').Op} Op */
+/** @typedef {import('./types.mjs').Op} Op */
 
 const n2 = (v) => +(v ?? 0).toFixed(2);
 /** @param {string} s */

@@ -2,12 +2,8 @@
 //
 // Pairs a story's light and dark drawing operations, one to the other.
 
-/** @typedef {[number, number, number, number]} Rgba */
-/** @typedef {{ t: string, c: Rgba | null, x?: number, y?: number, w?: number, h?: number,
- *   rx?: number, ry?: number, rad?: number, sw?: number, d?: string, s?: string,
- *   ff?: string, fs?: number, fw?: string, it?: boolean, ls?: number, cap?: string,
- *   join?: string, src?: string, img?: string }} Op */
-/** @typedef {{ op: Op, light: Rgba | null, dark: Rgba | null, flag: 0 | 1 | 2 }} Pair */
+/** @typedef {import('./types.mjs').Op} Op */
+/** @typedef {import('./types.mjs').Pair} Pair */
 
 /** The key two renders of one story share for the same operation: its kind, its
  *  rounded box and its text or path. A colour is deliberately not part of it.
