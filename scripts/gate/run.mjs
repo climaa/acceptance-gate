@@ -19,28 +19,19 @@
 // sits on `main`. A hook that verified the working tree would there be testing
 // `main` and reporting green for a branch whose contents it never read.
 //
-// The orchestrator is carried in this repo but is not yet driving it, so today
-// every push is of the branch you are on and `--at` never fires. It is here
-// because the hook cannot tell the two cases apart at the moment it has to
-// decide, and a verification that is only correct while nobody uses the other
-// path is not one.
-import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The work lives beside this file: `args.mjs` reads the arguments, `checks.mjs`
+// runs the checks, `receipt-report.mjs` answers `--verify` and `receipt-record.mjs`
+// writes what a run leaves behind. This file is the command, and importing it runs
+// the gate; import those instead.
 import { fileURLToPath } from 'node:url';
 
-import { withoutAmbientGit } from './git-env.mjs';
-import {
-  acquire,
-  formatDuration,
-  lockPath,
-  release,
-  releaseOnExit,
-  stopSignalExit,
-} from './lock.mjs';
+import { parseArgs } from './args.mjs';
+import { runChecks } from './checks.mjs';
+import { acquire, lockPath, release, releaseOnExit } from './lock.mjs';
 import { CHECKS, checksFor } from './manifest.mjs';
 import { compareNodeVersion, readNvmrc } from './node-version.mjs';
-import { findReceipt, NOTES_REF, noteFor, TIMINGS_ENV, treeOf } from './receipt.mjs';
+import { recordReceipt, reportTimings } from './receipt-record.mjs';
+import { reportReceipt } from './receipt-report.mjs';
 import { planFor } from './sandbox.mjs';
 import { worktreeAt } from './worktree.mjs';
 
@@ -51,228 +42,58 @@ const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 /** Same shape as `packages/visual-diff/src/policy.mjs` — one exit vocabulary. */
 const EXIT = { ok: 0, failed: 1, broken: 2 };
 
-/** @param {readonly string[]} argv */
-function parse(argv) {
-  const at = argv.indexOf('--at');
-  const tier = argv.indexOf('--tier');
-
-  const verify = argv.indexOf('--verify');
-
-  return {
-    list: argv.includes('--list'),
-    wait: !argv.includes('--no-wait'),
-    verify:
-      verify === -1
-        ? undefined
-        : // `--tier` after `--verify` is the tier DEMANDED, not the tier to run.
-          (argv[verify + 1] ?? 'HEAD').startsWith('--')
-          ? 'HEAD'
-          : (argv[verify + 1] ?? 'HEAD'),
-    at: at === -1 ? undefined : argv[at + 1],
-    tier: /** @type {'fast' | 'full'} */ (
-      tier === -1 ? 'fast' : (argv[tier + 1] ?? 'fast')
-    ),
-  };
-}
-
 /**
- * A check's outcome; a number is the exit code of a step a stop signal ended.
+ * The plan's checks, in the working tree or in a worktree at `at`, and what the
+ * run leaves behind. The caller holds the machine's lock.
  *
- * @typedef {'passed' | 'failed' | number} Outcome
- */
-
-/**
- * One check, in `root`. Inherits stdio: the point of a local gate is that the
- * failure reads the same as it does when run by hand.
- *
- * @param {import('./manifest.mjs').Check} check
- * @param {string} root
- * @returns {Outcome}
- */
-function runCheck(check, root) {
-  const cwd = check.cwd === undefined ? root : join(root, check.cwd);
-  const steps =
-    check.setup === undefined ? [check.command] : [check.setup, check.command];
-
-  process.stdout.write(`\n→ ${check.name}\n`);
-
-  for (const step of steps) {
-    // `withoutAmbientGit`: a hook exports GIT_DIR, and a check that inherited
-    // it would run git against the repository being pushed rather than the one
-    // it is looking at (#163).
-    const result = spawnSync(step, {
-      cwd,
-      shell: true,
-      stdio: 'inherit',
-      env: withoutAmbientGit(),
-    });
-
-    // Ctrl-C reaches the step and this process alike, but the lock's signal
-    // listener cannot run while `spawnSync` blocks, so the runner stops here
-    // itself and exits as the signal would have made it.
-    const stopped = stopSignalExit(result);
-
-    if (stopped !== undefined) return stopped;
-
-    if (result.status !== 0) {
-      process.stdout.write(`\n✗ ${check.name} — ${check.why}\n`);
-
-      return 'failed';
-    }
-  }
-
-  return 'passed';
-}
-
-/**
- * Every check runs even after one fails, mirroring the workflow's
- * `fail-fast: false`: one push should report every problem it has, not the
- * first one alphabetically. A stop signal ends the run at once.
- *
- * @param {readonly import('./manifest.mjs').Check[]} checks
- * @param {string} root
- * @returns {{ failed: import('./manifest.mjs').Check[], stopped?: number }}
- */
-function runChecks(checks, root) {
-  /** @type {import('./manifest.mjs').Check[]} */
-  const failed = [];
-
-  for (const check of checks) {
-    const outcome = runCheck(check, root);
-
-    if (typeof outcome === 'number') return { failed, stopped: outcome };
-    if (outcome === 'failed') failed.push(check);
-  }
-
-  return { failed };
-}
-
-/**
- * Say how long the gate waited and ran, and hand both to the hook that asked.
- *
- * @param {import('./receipt.mjs').Timings} timings
- * @returns {void}
- */
-function reportTimings(timings) {
-  process.stdout.write(
-    `  waited ${formatDuration(timings.waitedMs)} for the machine's gate lock, ` +
-      `ran ${formatDuration(timings.ranMs)}\n`,
-  );
-
-  const file = process.env[TIMINGS_ENV];
-
-  if (file !== undefined && file !== '') writeFileSync(file, JSON.stringify(timings));
-}
-
-/**
- * Was this tree ever verified?
- *
- * BY TREE, NOT BY COMMIT, and that is the whole of it. A receipt is written on
- * the branch tip that was pushed; a squash-merge then lands a NEW commit that no
- * note is attached to, so `git notes show main` answers "no note found" for a
- * tree the gate did check. Asking by tree finds the receipt that vouches for it.
- *
- * This does not re-run anything and cannot: it reports what a machine claimed,
- * which is what a receipt is. A tree with no receipt is a tree nothing here can
- * speak for — it may have been verified on someone else's machine and never
- * published, or pushed with `SC_SKIP_GATE=1`, or never checked at all.
- *
- * @param {string} ref
+ * @param {ReturnType<typeof planFor>} plan
+ * @param {Pick<import('./args.mjs').GateArgs, 'at' | 'tier'>} args
+ * @param {number} waitedMs
  * @returns {number}
  */
-function reportReceipt(ref, wanted) {
-  const receipt = findReceipt(ref);
+function runPlan({ checks, receipt }, { at, tier }, waitedMs) {
+  const started = Date.now();
+  const tree = at === undefined ? undefined : worktreeAt(at);
 
-  if (receipt === null) {
-    process.stdout.write(
-      `✗ no receipt for ${ref} (tree ${treeOf(ref).slice(0, 12)})\n` +
-        `  nothing here can say this tree was verified. \`git fetch origin ` +
-        `'refs/notes/*:refs/notes/*'\` first if the receipt was written elsewhere.\n`,
-    );
+  try {
+    const { failed, stopped } = runChecks(checks, tree?.root ?? REPO_ROOT);
 
-    return EXIT.failed;
+    // Stopped by a signal: exit as it would have, with the lock released.
+    if (stopped !== undefined) return stopped;
+
+    const timings = { waitedMs, ranMs: Date.now() - started };
+
+    reportTimings(timings);
+
+    if (failed.length > 0) {
+      process.stdout.write(
+        `\n✗ gate (${tier}) — ${failed.map((c) => c.name).join(', ')}\n`,
+      );
+
+      return EXIT.failed;
+    }
+
+    process.stdout.write(`\n✓ gate (${tier}) — ${checks.length} check(s)\n`);
+
+    // Only for a run of the working tree. `--at` checks a throwaway worktree at
+    // another commit, and HEAD is not what was verified there.
+    if (at === undefined && receipt) recordReceipt(REPO_ROOT, tier, timings);
+
+    return EXIT.ok;
+  } finally {
+    tree?.dispose();
   }
-
-  const via = receipt.sha.slice(0, 7);
-
-  // Asking for `full` and getting `fast` is a real answer, not a missing one:
-  // the tree was checked, but not by the check that reads pixels.
-  if (wanted === 'full' && receipt.tier !== 'full') {
-    process.stdout.write(
-      `✗ ${ref} verified at the ${receipt.tier} tier, not full — ` +
-        `receipt on ${via}, ${receipt.at}\n` +
-        `  the differ never ran for this tree. \`pnpm gate --tier full\` writes ` +
-        `the stronger receipt.\n`,
-    );
-
-    return EXIT.failed;
-  }
-
-  process.stdout.write(
-    `✓ ${ref} verified (${receipt.tier}) — receipt on ${via}, ${receipt.at}\n`,
-  );
-
-  return EXIT.ok;
-}
-
-/**
- * Write a receipt for HEAD after a passing run, so a tier the hook never runs
- * can still leave evidence.
- *
- * ONLY WHEN THE WORKING TREE IS CLEAN, which is the whole condition. This runner
- * checks the working tree; HEAD's tree is a different object the moment anything
- * is uncommitted, and a receipt naming HEAD after checking something else would
- * be precisely the false claim the receipt exists to prevent. A dirty tree gets
- * the run and no note.
- *
- * @param {'fast' | 'full'} tier
- * @param {import('./receipt.mjs').Timings} timings
- * @returns {void}
- */
-function recordReceipt(tier, timings) {
-  const status = spawnSync('git', ['status', '--porcelain'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
-
-  if (status.status !== 0) return;
-
-  if (status.stdout.trim() !== '') {
-    process.stdout.write(
-      `  no receipt written: the working tree is dirty, so HEAD is not what ran\n`,
-    );
-
-    return;
-  }
-
-  const head = spawnSync('git', ['rev-parse', 'HEAD'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
-
-  if (head.status !== 0) return;
-
-  const sha = head.stdout.trim();
-
-  spawnSync(
-    'git',
-    ['notes', `--ref=${NOTES_REF}`, 'add', '-f', '-m', noteFor(sha, tier, timings), sha],
-    { cwd: REPO_ROOT, encoding: 'utf8' },
-  );
-
-  process.stdout.write(`  receipt written for ${sha.slice(0, 7)} (${tier})\n`);
 }
 
 /** @param {readonly string[]} argv @returns {number} */
 export function run(argv) {
-  const { list, wait, verify, at, tier } = parse(argv);
+  const args = parseArgs(argv);
 
-  if (verify !== undefined) {
-    // `--tier` alongside `--verify` names the tier required of the receipt.
-    return reportReceipt(verify, argv.includes('--tier') ? tier : undefined);
+  if (args.verify !== undefined) {
+    return reportReceipt(args.verify, args.demanded) ? EXIT.ok : EXIT.failed;
   }
 
-  if (list) {
+  if (args.list) {
     process.stdout.write(`${JSON.stringify(CHECKS)}\n`);
 
     return EXIT.ok;
@@ -283,7 +104,11 @@ export function run(argv) {
   // follow it. `--list` and `--verify` above read data and run nothing, so they
   // answer on any Node. Under `--at`, the `.nvmrc` of the commit being verified:
   // the receipt is for that tree, so the tree's declared Node is the one to match.
-  const node = compareNodeVersion(readNvmrc(REPO_ROOT, at), process.version, at);
+  const node = compareNodeVersion(
+    readNvmrc(REPO_ROOT, args.at),
+    process.version,
+    args.at,
+  );
 
   if (!node.ok) {
     process.stdout.write(node.message);
@@ -293,8 +118,7 @@ export function run(argv) {
 
   // Inside the Sandcastle sandbox: every check but e2e, and no receipt — see
   // `sandbox.mjs`. On the host this is the tier's checks, and a receipt.
-  const plan = planFor(checksFor(tier), process.env);
-  const { checks } = plan;
+  const plan = planFor(checksFor(args.tier), process.env);
 
   if (plan.note !== undefined) process.stdout.write(`${plan.note}\n`);
 
@@ -302,8 +126,8 @@ export function run(argv) {
   const held = acquire({
     path: lock,
     checkout: REPO_ROOT.replace(/\/$/, ''),
-    tier,
-    wait,
+    tier: args.tier,
+    wait: args.wait,
   });
 
   if (!held.ok) {
@@ -314,37 +138,9 @@ export function run(argv) {
 
   releaseOnExit(lock);
 
-  const started = Date.now();
-  const tree = at === undefined ? undefined : worktreeAt(at);
-  const root = tree?.root ?? REPO_ROOT;
-
   try {
-    const { failed, stopped } = runChecks(checks, root);
-
-    // Stopped by a signal: exit as it would have, with the lock released.
-    if (stopped !== undefined) return stopped;
-
-    const timings = { waitedMs: held.waitedMs, ranMs: Date.now() - started };
-
-    reportTimings(timings);
-
-    if (failed.length === 0) {
-      process.stdout.write(`\n✓ gate (${tier}) — ${checks.length} check(s)\n`);
-
-      // Only for a run of the working tree. `--at` checks a throwaway worktree at
-      // another commit, and HEAD is not what was verified there.
-      if (at === undefined && plan.receipt) recordReceipt(tier, timings);
-
-      return EXIT.ok;
-    }
-
-    process.stdout.write(
-      `\n✗ gate (${tier}) — ${failed.map((c) => c.name).join(', ')}\n`,
-    );
-
-    return EXIT.failed;
+    return runPlan(plan, args, held.waitedMs);
   } finally {
-    tree?.dispose();
     release(lock);
   }
 }
