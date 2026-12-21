@@ -78,7 +78,7 @@ import {
 import {
   acceptanceValues,
   auditAcceptanceValues,
-  auditScenarios,
+  auditSuiteCount,
   countScenarios,
 } from '../lib/collect/acceptance.ts';
 import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
@@ -95,6 +95,7 @@ import {
   withPythonHealth,
   withoutLoadedModules,
 } from '../lib/collect/python-health.ts';
+import { mayShift } from '../lib/collect/may-shift.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
@@ -939,6 +940,18 @@ function withBoards(value, ws, boards) {
   return rows.length === 0 ? value : { ...value, boards: rows };
 }
 
+/**
+ * The value with the lines of the workspace's source that may shift a page, when it
+ * is measured: read from the files alone, so with no serve entry, browser or stage.
+ */
+function withMayShift(value, ws) {
+  if (value.state !== 'measured') return value;
+  const root = within(ws.path, '');
+  const files = tracked(ws.path).map((file) => file.slice(root.length));
+  const read = (file) => readFileSync(join(ROOT, ws.path, file), 'utf8');
+  return { ...value, mayShift: mayShift(files, read) };
+}
+
 /** Every deployed app's Acceptance value, and the scenarios the acceptance suite runs. */
 function acceptanceInputs() {
   if (DISCOVERY) return auditAcceptance();
@@ -946,16 +959,19 @@ function acceptanceInputs() {
   return { values: acceptanceValues(features.counts, CONFIG), suite: features.suite };
 }
 
-/** Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from the text. */
+/**
+ * Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from
+ * the text, a Playwright or Cypress suite's spec files counted for the repository.
+ */
 function auditAcceptance() {
   const sources =
     DISCOVERY.acceptance.kind === 'gherkin'
       ? tracked('*.feature').map((file) => readFileSync(join(ROOT, file), 'utf8'))
       : [];
-  const scenarios = auditScenarios(DISCOVERY.acceptance, sources);
+  const suite = auditSuiteCount(DISCOVERY.acceptance, sources);
   return {
-    values: auditAcceptanceValues(DISCOVERY.acceptance, scenarios, CONFIG),
-    suite: scenarios,
+    values: auditAcceptanceValues(DISCOVERY.acceptance, suite, CONFIG),
+    suite,
   };
 }
 
@@ -1198,7 +1214,7 @@ function measureWorkspaces(list, inputs) {
       : unbuiltVisual(ws);
     visual.value = withLayoutShift(
       withTileDistances(
-        withBoards(visual.value, ws, inputs.boards),
+        withMayShift(withBoards(visual.value, ws, inputs.boards), ws),
         ws,
         inputs.stories,
         inputs.tileScores,

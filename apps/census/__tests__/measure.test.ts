@@ -875,6 +875,75 @@ describe('census:measure', () => {
     });
   });
 
+  describe('the files that may shift', () => {
+    const rowsOf = (path: string) =>
+      (dimension('visual')[path] as { mayShift?: unknown }).mayShift;
+    const NOTICE = {
+      file: 'app/page.tsx',
+      line: 2,
+      cause: 'suspense-without-fallback',
+    };
+
+    beforeEach(() => {
+      fake.visualState = 'measured';
+      fake.files.set(
+        at('apps/census/app/page.tsx'),
+        'export default () => (\n  <Suspense fallback={null}><Notice /></Suspense>\n);',
+      );
+    });
+
+    it('are listed in a measured Visual, and an empty list says none was found', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(rowsOf('apps/e2e')).toEqual([]);
+    });
+
+    it('are not looked for where Visual is not measured', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(dimension('visual')['apps/storybook']!.state).toBe('not-applicable');
+      expect(rowsOf('apps/storybook')).toBeUndefined();
+    });
+
+    it('are listed for an app with no serve entry', async () => {
+      // Arrange
+      fake.files.set(at('apps/census/serve.json'), '{}');
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(dimension('visual')['apps/census']).not.toHaveProperty('layoutShift');
+    });
+
+    it.each([
+      ['no browser is installed', 'The control failed: no browser installed\n'],
+      ['a control page read wrong', 'The control failed: control.html read 0\n'],
+    ])('are listed when %s', async (_, said) => {
+      // Arrange
+      fake.spawn.mockImplementation((command, args, opts) =>
+        command === process.execPath && args[1] === '--self-check'
+          ? { status: 1, stdout: said, stderr: '' }
+          : spawnTools(command, args, opts),
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(dimension('visual')['apps/census']).toMatchObject({
+        layoutShift: { local: { state: 'unmeasured' } },
+      });
+    });
+  });
+
   describe('on a dirty tree', () => {
     it('refuses before running anything', async () => {
       // Arrange

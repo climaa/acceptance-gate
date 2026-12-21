@@ -66,11 +66,12 @@ export function acceptanceValues(
 }
 
 /**
- * The scenarios a level-1 audit counts: a Gherkin suite's from its `.feature`
- * sources, as above; a Playwright or Cypress suite's one per spec file the
- * discovery counted, since its tests cannot be counted without running it.
+ * What a level-1 audit counts of the acceptance suite, for the repository: a
+ * Gherkin suite's scenarios from its `.feature` sources, as above; a Playwright
+ * or Cypress suite's spec files as the discovery counted them, since its tests
+ * cannot be counted without running it. `specFilesCounted` says which.
  */
-export function auditScenarios(
+export function auditSuiteCount(
   acceptance: DiscoveredAcceptance,
   featureSources: readonly string[],
 ): number {
@@ -78,19 +79,51 @@ export function auditScenarios(
   return featureSources.reduce((sum, source) => sum + countScenarios(source), 0);
 }
 
+const SPEC_FILE_SUITES = { playwright: 'Playwright', cypress: 'Cypress' } as const;
+
+/**
+ * What a level-1 audit counted of a Playwright or Cypress suite, in the words
+ * both the console and the report show: spec files, never scenarios, and for
+ * the repository, since nothing ties a spec file to one app. `undefined` for a
+ * Gherkin suite, whose scenarios are counted, and for no suite at all.
+ */
+export function specFilesCounted(acceptance: DiscoveredAcceptance): string | undefined {
+  if (acceptance.kind !== 'playwright' && acceptance.kind !== 'cypress') return undefined;
+  const n = acceptance.specs;
+  return (
+    `${n} ${SPEC_FILE_SUITES[acceptance.kind]} spec ${n === 1 ? 'file' : 'files'}, ` +
+    'counted for the repository: level 1 counts files, not scenarios, and ties none to one app'
+  );
+}
+
+function auditValue(
+  acceptance: DiscoveredAcceptance,
+  scenarios: number,
+): AcceptanceValue {
+  if (acceptance.kind === 'none')
+    return {
+      dimension: 'acceptance',
+      state: 'unmeasured',
+      reason: 'No acceptance suite',
+    };
+  const counted = specFilesCounted(acceptance);
+  if (counted !== undefined)
+    return { dimension: 'acceptance', state: 'unmeasured', reason: counted };
+  return { dimension: 'acceptance', state: 'measured', scenarios, features: [] };
+}
+
 /**
  * Every deployed app's Acceptance value in a level-1 audit, where nothing says
- * which app a scenario visits: each is credited with every scenario counted, or
- * left unmeasured when the repository has no acceptance suite at all.
+ * which app a scenario visits. A Gherkin suite's scenarios are credited to each;
+ * a Playwright or Cypress suite's spec files to none, each app left unmeasured
+ * with what was counted for the repository; no suite at all leaves each
+ * unmeasured for that.
  */
 export function auditAcceptanceValues(
   acceptance: DiscoveredAcceptance,
   scenarios: number,
   map: Pick<FeatureMap, 'apps'>,
 ): Record<string, AcceptanceValue> {
-  const value: AcceptanceValue =
-    acceptance.kind === 'none'
-      ? { dimension: 'acceptance', state: 'unmeasured', reason: 'No acceptance suite' }
-      : { dimension: 'acceptance', state: 'measured', scenarios, features: [] };
+  const value = auditValue(acceptance, scenarios);
   return Object.fromEntries(Object.values(map.apps).map((path) => [path, { ...value }]));
 }
