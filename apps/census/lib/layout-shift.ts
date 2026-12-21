@@ -329,6 +329,64 @@ export function shiftVerdict(shift: LayoutShift): ShiftVerdict {
   };
 }
 
+/** The side that confirms what was open: production, or the only one there is. */
+const confirmingSide = ({ production, local }: Omit<LayoutShift, 'unconfirmed'>) =>
+  production ? production.result : local;
+
+const openIn = (shift: LayoutShift) =>
+  shiftVerdict(shift).routes.flatMap(({ route, open }) =>
+    open.map(({ url }) => ({ route, url })),
+  );
+
+/**
+ * The addresses whose gap was open, or already not confirmed, in the previous
+ * measurement and that the confirming side did not measure in this one. One leaves
+ * when that side measures it, states it absent or no longer lists it, or when its
+ * gap is open again. A side that failed as a whole settles none.
+ */
+export function unconfirmedIn(
+  previous: LayoutShift | undefined,
+  now: Omit<LayoutShift, 'unconfirmed'>,
+): LayoutShift['unconfirmed'] {
+  if (previous === undefined) return [];
+  const waiting = new Map(
+    [...previous.unconfirmed, ...openIn(previous)].map((w) => [w.url, w]),
+  );
+  const open = new Set(openIn({ ...now, unconfirmed: [] }).map(({ url }) => url));
+  const side = confirmingSide(now);
+  const missed =
+    side?.state === 'measured'
+      ? new Set(
+          listedOn(side)
+            .filter(({ read }) => read.state === 'unmeasured')
+            .map(({ read }) => read.url),
+        )
+      : undefined;
+  return [...waiting.values()].filter(
+    ({ url }) => !open.has(url) && (missed === undefined || missed.has(url)),
+  );
+}
+
+/**
+ * The `worked` notes that can go: their route has no gap, and every address of it
+ * reads good on the confirming side.
+ */
+export function finishedNotes(shift: LayoutShift): string[] {
+  const side = confirmingSide(shift);
+  if (side?.state !== 'measured') return [];
+  const gaps = new Set(openIn(shift).map(({ route }) => route));
+  return Object.keys(shift.worked ?? {}).filter((route) => {
+    const reads = listedOn(side)
+      .filter((listed) => listed.route === route && listed.read.state !== 'absent')
+      .map(({ read }) => measured(read));
+    return (
+      !gaps.has(route) &&
+      reads.length > 0 &&
+      reads.every((read) => read !== undefined && !isOver(read))
+    );
+  });
+}
+
 /** A workspace's recorded layout shift; none when Visual is unmeasured or holds none. */
 export const layoutShiftOf = (ws: Workspace): LayoutShift | undefined =>
   ws.dimensions.visual.state === 'measured'

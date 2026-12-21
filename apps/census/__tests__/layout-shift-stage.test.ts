@@ -1,0 +1,587 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { measurementDiff } from '@/lib/assemble.ts';
+import { deriveGaps } from '@/lib/gaps.ts';
+import type { LayoutShift, Measurement, ShiftSide } from '@/lib/measurement.ts';
+import { validateMeasurement } from '@/lib/validate.ts';
+
+import { layoutShiftStage } from '../scripts/layout-shift-stage.mjs';
+import { sample } from './sample';
+import { failed, side, SLUG } from './shift-samples.ts';
+
+/**
+ * The stage that has every app read and makes a record of it. Git is real, on a
+ * repository of its own; the measurer, pnpm and `git fetch` are stand-ins, so no
+ * browser opens and nothing reaches the network.
+ */
+const APP = 'apps/blog';
+const URL = 'https://blog.example.com';
+const GAP = `layout-shift:${APP}:${SLUG}`;
+
+type Ran = {
+  status: number | null;
+  stdout?: string;
+  signal?: string;
+  error?: Error & { code?: string };
+};
+/** What the measurer does for one side: the side it writes, or how its process ends. */
+type Answer = ShiftSide | { ran: Ran; wrote?: string; pgid?: number };
+interface World {
+  tags: Ran;
+  control: Ran;
+  production: Answer;
+  local: Answer;
+}
+
+let root: string;
+let deployed: string;
+let lines: string[];
+let calls: string[][];
+let killed: [number, string][];
+let fetch: () => void;
+
+const git = (...args: string[]) =>
+  execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
+const write = (file: string, text: string) => {
+  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  writeFileSync(path.join(root, file), text);
+};
+function commit(files: Record<string, string>): string {
+  for (const [file, text] of Object.entries(files)) write(file, text);
+  git('add', '-A');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'x');
+  return git('rev-parse', 'HEAD');
+}
+const states = (published: object): Ran => ({
+  status: 0,
+  stdout: JSON.stringify(published),
+});
+
+beforeEach(() => {
+  root = mkdtempSync(path.join(tmpdir(), 'layout-shift-stage-'));
+  lines = [];
+  calls = [];
+  killed = [];
+  fetch = () => undefined;
+  execFileSync('git', ['init', '-q', root]);
+  deployed = commit({
+    '.gitignore': 'storybook-static/\n.census/\n',
+    [`${APP}/package.json`]: '{"name":"@x/blog"}',
+    [`${APP}/app/page.tsx`]: 'one',
+    [`${APP}/app/blog/[slug]/page.tsx`]: 'one',
+    [`${APP}/app/[...missing]/page.tsx`]:
+      'export default function Missing() {\n  notFound();\n}\n',
+  });
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+/** Code in this checkout that is not published. */
+const changeTheApp = () => commit({ [`${APP}/app/new/page.tsx`]: 'two' });
+
+const good = side({ '/': { '/': 0 }, [SLUG]: { '/blog/a': 0.02, '/blog/b': 0 } });
+const over = side({ '/': { '/': 0 }, [SLUG]: { '/blog/a': 0.173, '/blog/b': 0 } });
+
+function answer(said: Answer, out: string): Ran {
+  if ('state' in said) {
+    writeFileSync(out, JSON.stringify(said));
+    return { status: said.state === 'measured' ? 0 : 1, stdout: '/blog/a mobile: 0\n' };
+  }
+  if (said.wrote !== undefined) writeFileSync(out, said.wrote);
+  if (said.pgid !== undefined) writeFileSync(`${out}.pgid`, `${said.pgid}\n`);
+  return said.ran;
+}
+
+function stage(
+  world: Partial<World> = {},
+  {
+    entry = {},
+    config = {},
+    before,
+  }: { entry?: object; config?: object; before?: Measurement } = {},
+) {
+  const { tags, control, production, local }: World = {
+    tags: states({ version: '1.0.0', commit: deployed }),
+    control: { status: 0, stdout: '' },
+    production: good,
+    local: good,
+    ...world,
+  };
+  const run = (command: string, args: string[], options: object) => {
+    if (command === 'git' && args[0] === 'fetch') {
+      calls.push(args);
+      fetch();
+      return { status: 0 };
+    }
+    if (command === 'git') return spawnSync(command, args, options);
+    if (command === 'pnpm')
+      return { status: 0, stdout: JSON.stringify([{ path: path.join(root, APP) }]) };
+    const [, ...asked] = args;
+    calls.push(asked);
+    if (asked[0] === '--tags') return tags;
+    if (asked[0] === '--self-check') return control;
+    const out = asked[asked.indexOf('--out') + 1]!;
+    return answer(asked.includes('local') ? local : production, out);
+  };
+  return layoutShiftStage({
+    root,
+    out: path.join(root, '.census'),
+    config: {
+      storybook: 'apps/storybook',
+      serve: { [APP]: { url: URL, ...entry } },
+      ...config,
+    },
+    before,
+    log: (line: string) => void lines.push(line),
+    run: run as unknown as typeof spawnSync,
+    kill: (pid: number, signal: string) => void killed.push([pid, signal]),
+  });
+}
+
+/** A whole measurement holding what the stage read of the blog, as the run would write it. */
+function measurementOf(shift: LayoutShift | undefined): Measurement {
+  const { measurement } = structuredClone(sample());
+  const blog = measurement.workspaces.find((ws) => ws.path === APP)!;
+  if (shift) Object.assign(blog.dimensions.visual, { layoutShift: shift });
+  const gaps = deriveGaps([blog], {}).filter((gap) => gap.kind === 'layout-shift');
+  return { ...measurement, gaps: [...measurement.gaps, ...gaps] };
+}
+
+/** A run after `before`: its measurement, refused by no rule, and what became of the gaps. */
+function rerun(world: Partial<World>, before?: Measurement) {
+  const shift = stage(world, { before }).shifts.get(APP)!;
+  const measurement = measurementOf(shift);
+  expect(validateMeasurement(measurement)).toEqual([]);
+  return { shift, measurement, diff: measurementDiff(before, measurement) };
+}
+
+const sidesRead = () => calls.filter(([flag]) => flag === '--app').map((args) => args[3]);
+const inputOf = (source: string) =>
+  JSON.parse(
+    readFileSync(
+      path.join(root, `.census/layout-shift/apps_blog.${source}.in.json`),
+      'utf8',
+    ),
+  );
+
+describe('layoutShiftStage, which sides it reads', () => {
+  it('reads production alone when nothing is unreleased', () => {
+    // Act
+    const { shifts } = stage();
+
+    // Assert
+    expect(calls.map(([flag]) => flag)).toEqual(['--tags', '--self-check', '--app']);
+    expect(shifts.get(APP)).toEqual({
+      production: {
+        url: URL,
+        version: '1.0.0',
+        commit: deployed,
+        unreleased: { state: 'none' },
+        result: good,
+      },
+      unconfirmed: [],
+    });
+  });
+
+  it('reads both with unreleased code, each with the routes of its own commit', () => {
+    // Arrange
+    changeTheApp();
+
+    // Act
+    const { shifts } = stage();
+
+    // Assert
+    expect(sidesRead()).toEqual(['production', 'local']);
+    expect(inputOf('local')).toMatchObject({
+      routes: { local: ['/', SLUG, '/new'], production: ['/', SLUG] },
+      asked: ['/', '/blog/a', '/blog/b'],
+    });
+    expect(shifts.get(APP)).toMatchObject({
+      production: { unreleased: { state: 'some' } },
+      local: good,
+    });
+  });
+
+  it('reads both when the version could not be read, and claims no published route', () => {
+    // Arrange
+    const tags = { status: 1, stdout: '{"reason":"production answered 503"}' };
+
+    // Act
+    const { shifts } = stage({ tags });
+
+    // Assert
+    expect(inputOf('production').routes.production).toBeUndefined();
+    expect(shifts.get(APP)!.production!.unreleased).toEqual({
+      state: 'unknown',
+      reason: 'production answered 503',
+    });
+    expect(shifts.get(APP)!.local).toEqual(good);
+  });
+
+  it('reads local alone for an app with no address', () => {
+    // Act
+    const { shifts } = stage({}, { config: { serve: { [APP]: {} } } });
+
+    // Assert
+    expect(calls.map(([flag]) => flag)).toEqual(['--self-check', '--app']);
+    expect(shifts.get(APP)).toEqual({ local: good, unconfirmed: [] });
+  });
+
+  it('leaves local unmeasured, not absent, for an app that is not built here', () => {
+    // Arrange
+    changeTheApp();
+
+    // Act
+    const { shifts } = stage({}, { entry: { local: false } });
+
+    // Assert
+    expect(sidesRead()).toEqual(['production']);
+    expect(shifts.get(APP)!.local).toEqual(
+      failed('its serve entry says it is not built here'),
+    );
+  });
+
+  it('gives production its entry for an address only local lists', () => {
+    // Arrange
+    changeTheApp();
+    const local = side({ [SLUG]: { '/blog/a': 0, '/blog/b': 0, '/blog/new': 0 } });
+
+    // Act
+    const { shift } = rerun({ local });
+
+    // Assert
+    expect(shift.production!.result).toMatchObject({
+      routes: [
+        { route: '/' },
+        { route: SLUG, urls: [{}, {}, { state: 'absent', url: '/blog/new' }] },
+      ],
+    });
+  });
+
+  it('leaves out, and names, an address no side has any more', () => {
+    // Arrange
+    const production = side({ '/': { '/': 0 }, [SLUG]: { '/blog/old': 'absent' } });
+
+    // Act
+    const { shift } = rerun({ production });
+
+    // Assert
+    expect(JSON.stringify(shift)).not.toContain('/blog/old');
+    expect(lines.join('\n')).toContain('/blog/old is on no side any more');
+  });
+});
+
+describe('layoutShiftStage, the tag of a version', () => {
+  const tags = states({ version: '1.0.0' });
+  const TAG = 'refs/tags/v1.0.0';
+
+  it('fetches the one it needs when it is missing, and no other', () => {
+    // Arrange
+    fetch = () => void git('tag', 'v1.0.0', deployed);
+
+    // Act
+    const { shifts } = stage({ tags });
+
+    // Assert
+    expect(calls[1]).toEqual(['fetch', '--no-tags', 'origin', `${TAG}:${TAG}`]);
+    expect(shifts.get(APP)!.production!.unreleased).toEqual({ state: 'none' });
+  });
+
+  it('fetches none when git has it, or when a commit is stated', () => {
+    // Arrange
+    git('tag', 'v1.0.0', deployed);
+
+    // Act
+    stage({ tags });
+    stage();
+
+    // Assert
+    expect(calls.some(([first]) => first === 'fetch')).toBe(false);
+  });
+
+  it('does not know what is unreleased when it cannot be fetched', () => {
+    // Act
+    const { shifts } = stage({ tags });
+
+    // Assert
+    expect(shifts.get(APP)!.production!.unreleased).toEqual({
+      state: 'unknown',
+      reason: 'production states no commit, and git has no tag v1.0.0',
+    });
+  });
+});
+
+describe('layoutShiftStage, the Storybook build on disk', () => {
+  const BUILD = 'apps/storybook/storybook-static/index.json';
+
+  it('is removed, and nothing beside it', () => {
+    // Arrange
+    write(BUILD, '{}');
+    write('apps/storybook/main.ts', '');
+
+    // Act
+    stage();
+
+    // Assert
+    expect(existsSync(path.join(root, path.dirname(BUILD)))).toBe(false);
+    expect(existsSync(path.join(root, 'apps/storybook/main.ts'))).toBe(true);
+  });
+
+  it('stays, and the log says so, when git does not ignore it', () => {
+    // Arrange
+    write('.gitignore', '.census/\n');
+    write(BUILD, '{}');
+
+    // Act
+    stage();
+
+    // Assert
+    expect(existsSync(path.join(root, BUILD))).toBe(true);
+    expect(lines.join('\n')).toContain('git does not ignore it');
+  });
+});
+
+describe('layoutShiftStage, skipped', () => {
+  it('builds and starts nothing in a repository with no Storybook, and says why', () => {
+    // Act
+    const { shifts } = stage({}, { config: { storybook: null } });
+
+    // Assert
+    expect(calls).toEqual([]);
+    expect(shifts.size).toBe(0);
+    expect(lines).toEqual([
+      expect.stringContaining('skipped, the repository has no Storybook'),
+    ]);
+  });
+
+  it('does nothing in a repository with no serve entry', () => {
+    // Act
+    const { shifts } = stage({}, { config: { serve: undefined } });
+
+    // Assert
+    expect(calls).toEqual([]);
+    expect(shifts.size).toBe(0);
+  });
+});
+
+describe('layoutShiftStage, when something fails', () => {
+  const timedOut = Object.assign(new Error('spawnSync ETIMEDOUT'), { code: 'ETIMEDOUT' });
+
+  it.each<[string, Answer, string]>([
+    [
+      'a timeout that returns status 0, whatever was written',
+      { ran: { status: 0, error: timedOut }, wrote: JSON.stringify(good) },
+      'timed out',
+    ],
+    ['a signal', { ran: { status: null, signal: 'SIGKILL' } }, 'stopped by SIGKILL'],
+    [
+      'output that is not JSON',
+      { ran: { status: 0 }, wrote: 'Segmentation fault' },
+      'the measurer wrote no JSON',
+    ],
+    [
+      'JSON that is no side',
+      { ran: { status: 0 }, wrote: '{"state":"measured"}' },
+      'the measurer wrote no side',
+    ],
+    ['nothing written', { ran: { status: 2 } }, 'the measurer exited 2, with no side'],
+    ['a side it could not measure', failed('the build failed'), 'the build failed'],
+  ])('leaves the side unmeasured after %s', (_what, production, reason) => {
+    // Act
+    const { shift } = rerun({ production });
+
+    // Assert
+    expect(shift.production!.result).toEqual(failed(reason));
+  });
+
+  it('stops the server a killed measurer left running', () => {
+    // Arrange
+    changeTheApp();
+    const local = { ran: { status: null, error: timedOut }, pgid: 4242 };
+
+    // Act
+    stage({ local });
+
+    // Assert
+    expect(killed).toEqual([[-4242, 'SIGKILL']]);
+  });
+
+  it.each([0, 1])('never signals group %i, which is not a server’s', (pgid) => {
+    // Act
+    stage({ production: { ran: { status: 1 }, pgid } });
+
+    // Assert
+    expect(killed).toEqual([]);
+  });
+
+  it('reads no app when the control fails, and gives every side that reason', () => {
+    // Arrange
+    changeTheApp();
+    const said = 'The control failed: control.html (mobile) read 0, not 0.168';
+
+    // Act
+    const { shift } = rerun({
+      control: { status: 1, stdout: `✗ control.html\n${said}\n` },
+    });
+
+    // Assert
+    const reason = 'the control failed: control.html (mobile) read 0, not 0.168';
+    expect(sidesRead()).toEqual([]);
+    expect(shift.production!.result).toEqual(failed(reason));
+    expect(shift.local).toEqual(failed(reason));
+  });
+
+  it('ends by saying there is no browser, and how to install one', () => {
+    // Arrange
+    const control = { status: 1, stdout: 'The control failed: no browser installed\n' };
+
+    // Act
+    const { shifts, lastLine } = stage({ control });
+
+    // Assert
+    expect(shifts.get(APP)!.production!.result).toEqual(failed('no browser installed'));
+    expect(lastLine).toContain('playwright install chromium');
+  });
+
+  it('goes on to the next app after one that cannot be read at all', () => {
+    // Arrange: git has no tree for an app whose directory is not tracked.
+    const serve = { 'apps/broken': { url: URL }, [APP]: { url: URL } };
+
+    // Act
+    const { shifts } = stage({}, { config: { serve } });
+
+    // Assert
+    expect(shifts.get('apps/broken')!.production!.unreleased.state).toBe('unknown');
+    expect(shifts.get(APP)!.production!.result).toEqual(good);
+  });
+
+  it('logs the seconds of each side', () => {
+    // Act
+    stage();
+
+    // Assert
+    expect(lines).toContainEqual(
+      expect.stringMatching(/apps\/blog, production: measured, \d+ s$/),
+    );
+  });
+});
+
+describe('layoutShiftStage, a gap from one run to the next', () => {
+  const missed = side({
+    '/': { '/': 0 },
+    [SLUG]: { '/blog/a': 'timed out', '/blog/b': 0 },
+  });
+  const waiting = [{ route: SLUG, url: '/blog/a' }];
+
+  it('is not closed when its one address is missed and the others read good', () => {
+    // Arrange
+    const first = rerun({ production: over });
+
+    // Act
+    const second = rerun({ production: missed }, first.measurement);
+
+    // Assert
+    expect(first.diff.opened).toContain(GAP);
+    expect(second.shift.unconfirmed).toEqual(waiting);
+    expect(second.diff).toMatchObject({ closed: [], notConfirmed: [GAP] });
+  });
+
+  it('is not closed by a third run that misses it too, and is by the one that measures it', () => {
+    // Arrange
+    const first = rerun({ production: over });
+    const second = rerun({ production: missed }, first.measurement);
+
+    // Act
+    const third = rerun({ production: missed }, second.measurement);
+    const fourth = rerun({ production: good }, third.measurement);
+
+    // Assert
+    expect(third.shift.unconfirmed).toEqual(waiting);
+    expect(third.diff).toMatchObject({ closed: [], notConfirmed: [GAP] });
+    expect(fourth.shift.unconfirmed).toEqual([]);
+    expect(fourth.diff).toMatchObject({ closed: [GAP], notConfirmed: [] });
+  });
+
+  it('is closed when its address is gone from the sitemap', () => {
+    // Arrange
+    const first = rerun({ production: over });
+    const production = side({ '/': { '/': 0 }, [SLUG]: { '/blog/b': 0 } });
+
+    // Act
+    const second = rerun({ production }, first.measurement);
+
+    // Assert
+    expect(second.shift.unconfirmed).toEqual([]);
+    expect(second.diff.closed).toEqual([GAP]);
+  });
+
+  it.each<[string, Partial<World>]>([
+    ['the control fails', { control: { status: 1, stdout: '' } }],
+    ['production is not measured', { production: failed('timed out') }],
+  ])('is not closed when %s', (_what, world) => {
+    // Arrange
+    const first = rerun({ production: over });
+
+    // Act
+    const second = rerun(world, first.measurement);
+
+    // Assert
+    expect(second.shift.unconfirmed).toEqual(waiting);
+    expect(second.diff).toMatchObject({ closed: [], notConfirmed: [GAP] });
+  });
+
+  it('keeps its route when only production says which one answers its address', () => {
+    // Arrange: a site that answers `/` with a route of another name.
+    const first = rerun({ production: side({ [SLUG]: { '/odd': 0.2 } }) });
+    changeTheApp();
+
+    // Act
+    const second = rerun(
+      { production: failed('timed out'), local: side({}, { '/odd': 0.2 }) },
+      first.measurement,
+    );
+
+    // Assert
+    expect(second.measurement.gaps.map((gap) => gap.id)).toContain(GAP);
+    expect(second.diff.closed).toEqual([]);
+  });
+
+  it('is no longer measured, not closed, once its app has no serve entry', () => {
+    // Arrange
+    const first = rerun({ production: over });
+
+    // Act
+    const { shifts } = stage({}, { before: first.measurement, config: { serve: {} } });
+    const diff = measurementDiff(first.measurement, measurementOf(shifts.get(APP)));
+
+    // Assert
+    expect(lines.join('\n')).toContain(`${APP} is no longer measured`);
+    expect(diff).toMatchObject({ closed: [], notMeasured: [GAP] });
+  });
+
+  it('keeps the note of a gap being worked on, and says when it can go', () => {
+    // Arrange
+    const entry = { worked: { [SLUG]: 'PR #1250' } };
+
+    // Act
+    const open = stage({ production: over }, { entry }).shifts.get(APP)!;
+    const said = lines.join('\n');
+    stage({ production: good }, { entry });
+
+    // Assert
+    expect(open.worked).toEqual(entry.worked);
+    expect(said).not.toContain('can go');
+    expect(lines.join('\n')).toContain(`${SLUG} reads good now`);
+  });
+});

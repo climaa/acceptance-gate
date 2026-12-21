@@ -27,6 +27,8 @@ const { fake, libs } = vi.hoisted(() => {
   return {
     fake: {
       files,
+      /** What it deleted, so a stand-in build can put it back. */
+      removed: new Map<string, string>(),
       /** What it wrote into the workspace: the two committed files, never its `.census/` scratch. */
       written: new Map<string, string>(),
       git: {
@@ -97,7 +99,12 @@ vi.mock('node:fs', () => {
       return text;
     },
     readdirSync: (p: string) => under(p).map((k) => k.slice(p.length + 1)),
-    rmSync: (p: string) => under(p).forEach((k) => fake.files.delete(k)),
+    realpathSync: (p: string) => p,
+    rmSync: (p: string) =>
+      under(p).forEach((k) => {
+        fake.removed.set(k, fake.files.get(k)!);
+        fake.files.delete(k);
+      }),
     mkdirSync: () => undefined,
     writeFileSync: (p: string, text: string) => {
       fake.files.set(p, text);
@@ -144,7 +151,12 @@ vi.mock('../lib/config.ts', () => ({
 vi.mock('../lib/assemble.ts', () => ({
   categoryOf: (p: string) => (p.startsWith('apps/') ? 'apps' : 'other'),
   gapCounts: () => ({ 'uncovered-file': 1 }),
-  gapDiff: () => ({ opened: ['opened-gap'], closed: ['closed-gap'] }),
+  measurementDiff: () => ({
+    opened: ['opened-gap'],
+    closed: ['closed-gap'],
+    notConfirmed: ['waiting-gap'],
+    notMeasured: ['dropped-gap'],
+  }),
   historyPoint: libs.historyPoint,
   withPoint: libs.withPoint,
 }));
@@ -333,6 +345,10 @@ function spawnTools(
 ) {
   if (command === 'npx' || args[1] === 'fallow')
     return { status: 1, stdout: JSON.stringify(FALLOW_REPORT), stderr: '' };
+  // The build the layout shift stage removed is put back, as Turbo does from its cache.
+  if (args[1] === 'run' && args[2] === 'build')
+    for (const [file, text] of fake.removed)
+      if (file.includes('/storybook-static/')) fake.files.set(file, text);
   if (args[1] === 'turbo')
     return { status: 0, stdout: args.includes('--dry=json') ? DRY_RUN : '', stderr: '' };
   if (args[0] !== 'exec') return { status: 0, stdout: '', stderr: '' };
@@ -379,6 +395,7 @@ describe('census:measure', () => {
   beforeEach(() => {
     fake.files.clear();
     fake.written.clear();
+    fake.removed.clear();
     fake.git.dirty = '';
     fake.visualState = 'app';
     suiteReport = TOTAL_ONLY;
@@ -692,6 +709,8 @@ describe('census:measure', () => {
       expect(logged()).toContain('1 gaps at abc1234');
       expect(logged()).toContain('+ opened-gap');
       expect(logged()).toContain('- closed-gap');
+      expect(logged()).toContain('? waiting-gap: not confirmed');
+      expect(logged()).toContain('? dropped-gap: no longer measured');
     });
 
     it('starts a history when none is committed', async () => {
@@ -769,6 +788,83 @@ describe('census:measure', () => {
       // Assert
       expect(logged()).toContain('--root /nowhere does not exist');
       expect(logged()).not.toContain('serve.json');
+    });
+  });
+
+  describe('the layout shift stage', () => {
+    /** Each measurer call's own arguments, in order, and the Storybook build among them. */
+    const steps = () =>
+      fake.spawn.mock.calls.flatMap(([command, args]) => {
+        const [, second, third] = args as string[];
+        if (command === process.execPath) return [second!];
+        return second === 'run' && third === 'build' ? ['storybook build'] : [];
+      });
+    /** The measurer finds every control page right and reads census as `side`. */
+    const readsCensus = (side: object, control = { status: 0, stdout: '' }) =>
+      fake.spawn.mockImplementation((command, args, opts) => {
+        if (command !== process.execPath) return spawnTools(command, args, opts);
+        if (args[1] === '--self-check') return { ...control, stderr: '' };
+        if (args[1] === '--tags') return { status: 0, stdout: '{}', stderr: '' };
+        fake.files.set(args[args.indexOf('--out') + 1], JSON.stringify(side));
+        return { status: 0, stdout: '', stderr: '' };
+      });
+
+    it('puts what each side read in the app’s measured Visual', async () => {
+      // Arrange
+      fake.visualState = 'measured';
+      const side = { state: 'measured', routes: [], unmatched: [] };
+      readsCensus(side);
+
+      // Act
+      await measure();
+
+      // Assert
+      const visual = dimension('visual')['apps/census'] as { layoutShift?: unknown };
+      expect(visual.layoutShift).toMatchObject({
+        production: { url: 'https://census.example.com', result: side },
+        local: side,
+        unconfirmed: [],
+      });
+    });
+
+    it('runs before Storybook is built, with no build of it on disk', async () => {
+      // Arrange
+      const build = at('apps/storybook/storybook-static/index.json');
+      const onDisk: boolean[] = [];
+      readsCensus({ state: 'measured', routes: [], unmatched: [] });
+      const run = fake.spawn.getMockImplementation()!;
+      fake.spawn.mockImplementation((command, args, opts) => {
+        if (args[1] === '--app') onDisk.push(fake.files.has(build));
+        return run(command, args, opts);
+      });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(steps()).toEqual([
+        '--tags',
+        '--self-check',
+        '--app',
+        '--app',
+        'storybook build',
+      ]);
+      expect(onDisk).toEqual([false, false]);
+    });
+
+    it('finishes without a browser, and says so on its last line', async () => {
+      // Arrange
+      const said = 'The control failed: no browser installed\n';
+      readsCensus({}, { status: 1, stdout: said });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(fake.written.has(MEASUREMENT)).toBe(true);
+      expect(String(stderr.mock.calls.at(-1)![0])).toContain(
+        'no browser installed. Install it: pnpm',
+      );
     });
   });
 
@@ -1089,6 +1185,7 @@ describe('census:measure', () => {
         reason: 'The repository has no Storybook',
       });
       expect(turboRuns().join('\n')).not.toContain('storybook');
+      expect(logged()).toContain('layout shift: skipped');
     });
 
     it('tells the validator what the checkout holds', async () => {

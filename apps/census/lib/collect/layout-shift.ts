@@ -7,7 +7,13 @@
  * conditions are the same for every repository: never a field of its config.
  * Nothing here opens a browser; scripts/layout-shift.mjs does.
  */
-import type { MeasuredUrl, ShiftSide, ShiftUrl, UnmeasuredUrl } from '../measurement.ts';
+import type {
+  MeasuredUrl,
+  ShiftRoute,
+  ShiftSide,
+  ShiftUrl,
+  UnmeasuredUrl,
+} from '../measurement.ts';
 import { isAbsent, routeOf, type SidePages } from './route-urls.ts';
 
 /** Milliseconds, unless the name says otherwise. */
@@ -359,6 +365,134 @@ export function shiftSide(
     unmatched,
   };
 }
+
+type MeasuredSide = Extract<ShiftSide, { state: 'measured' }>;
+type Unmatched = MeasuredSide['unmatched'][number];
+
+/** An address of a side, and the route it is filed under; none when no route answers it. */
+type Filed = { route: string; read: ShiftUrl } | { route?: undefined; read: Unmatched };
+
+const filedOn = (side: MeasuredSide): Filed[] => [
+  ...side.routes.flatMap((r) =>
+    r.state === 'asked' ? r.urls.map((read) => ({ route: r.route, read })) : [],
+  ),
+  ...side.unmatched.map((read) => ({ read })),
+];
+
+/** A side from its addresses. A route of `side` left with none is one nobody lists. */
+function refiled(side: MeasuredSide, filed: readonly Filed[]): MeasuredSide {
+  const asked = new Map<string, ShiftUrl[]>();
+  const unmatched: Unmatched[] = [];
+  for (const { route, read } of filed) {
+    if (route === undefined) unmatched.push(read);
+    else asked.set(route, [...(asked.get(route) ?? []), read]);
+  }
+  const names = new Set([...side.routes.map((r) => r.route), ...asked.keys()]);
+  const routes = [...names].sort().map((route): ShiftRoute => {
+    const urls = asked.get(route);
+    if (urls !== undefined) return { state: 'asked', route, urls };
+    const known = side.routes.find((r) => r.route === route);
+    return known?.state === 'not-asked'
+      ? known
+      : { state: 'not-asked', route, reason: NOT_ASKED };
+  });
+  return { state: 'measured', routes, unmatched };
+}
+
+/**
+ * Production with an entry for each address only local lists. It was not asked for
+ * one, so it is absent there when the published code or its sitemap says so, and
+ * not measured otherwise. `routes` are the published commit's, none when that is
+ * not known; `paths` are the config's, which say nothing about the sitemap.
+ */
+export function withLocalOnly(
+  production: ShiftSide,
+  local: ShiftSide | undefined,
+  { routes, paths = [] }: { routes?: readonly string[]; paths?: readonly string[] },
+): ShiftSide {
+  if (production.state !== 'measured' || local?.state !== 'measured') return production;
+  const own = filedOn(production);
+  const known = new Set(own.map(({ read }) => read.url));
+  const side = {
+    ...(routes && { routes }),
+    sitemap: [...known].filter((url) => !paths.includes(url)),
+  };
+  const missing = filedOn(local)
+    .filter(({ read }) => !known.has(read.url) && read.state !== 'absent')
+    .map(({ route, read: { url } }): Filed => {
+      const read = { state: 'unmeasured' as const, url, reason: NOT_LISTED };
+      if (route === undefined) return { read };
+      return isAbsent({ url, route }, side)
+        ? { route, read: { state: 'absent', url } }
+        : { route, read };
+    });
+  return refiled(production, [...own, ...missing]);
+}
+
+/**
+ * The sides without the addresses that are absent from every one that ran: a path
+ * of the config that nothing answers any more. `gone` names them.
+ */
+export function withoutGone<Sides extends Record<string, ShiftSide | undefined>>(
+  sides: Sides,
+): { sides: Sides; gone: string[] } {
+  const ran = Object.values(sides).filter((side) => side !== undefined);
+  const absent = ran.map(
+    (side) =>
+      new Set(
+        side.state === 'measured'
+          ? filedOn(side).flatMap(({ read }) =>
+              read.state === 'absent' ? [read.url] : [],
+            )
+          : [],
+      ),
+  );
+  const gone = [...(absent[0] ?? [])].filter((url) => absent.every((a) => a.has(url)));
+  if (gone.length === 0) return { sides, gone };
+  const kept = Object.entries(sides).map(([name, side]) => [
+    name,
+    side?.state === 'measured'
+      ? refiled(
+          side,
+          filedOn(side).filter(({ read }) => !gone.includes(read.url)),
+        )
+      : side,
+  ]);
+  return { sides: Object.fromEntries(kept) as Sides, gone };
+}
+
+/**
+ * A side with its unmatched addresses filed under the route the previous
+ * measurement had for them, while the app still has it. Only production says which
+ * route it matched, so on a run where it does not answer, local's reading of such
+ * an address would lose its route, and the gap would read as closed.
+ */
+export function withKnownRoutes(
+  side: ShiftSide,
+  previous: readonly (ShiftSide | undefined)[],
+  routes: readonly string[],
+): ShiftSide {
+  if (side.state !== 'measured' || side.unmatched.length === 0) return side;
+  const known = new Map(
+    previous
+      .flatMap((p) => (p?.state === 'measured' ? filedOn(p) : []))
+      .flatMap(({ route, read }) =>
+        route !== undefined && routes.includes(route) ? [[read.url, route]] : [],
+      ),
+  );
+  return refiled(
+    side,
+    filedOn(side).map((filed) => {
+      const route = filed.route ?? known.get(filed.read.url);
+      return route === undefined ? filed : { route, read: filed.read };
+    }),
+  );
+}
+
+/** Why nothing was measured when the machine has no browser, and what puts one there. */
+export const NO_BROWSER = 'no browser installed';
+export const INSTALL_BROWSER =
+  'pnpm --filter @gate/visual-diff exec playwright install chromium';
 
 /**
  * The control pages (fixtures/layout-shift/), each with the figure its boxes

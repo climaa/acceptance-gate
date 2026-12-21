@@ -13,6 +13,10 @@
 // that commit) unless `--allow-dirty` is passed, and it writes nothing when either
 // file fails validation: it prints every failing path and exits 1.
 //
+// Each app with a serve entry is also read in a browser, as published and as built
+// here, for how much its pages shift (scripts/layout-shift-stage.mjs). That stage
+// spawns its measurer and waits for it: this file stays synchronous.
+//
 // `--root <checkout> --out <dir>` measures ANOTHER checkout with this code: a
 // repository seeded from this one, which carries a `census.config.json` at its
 // root (lib/config.ts) and none of census. Both files, a copy of the config, its
@@ -67,8 +71,8 @@ import { chartScaleCss } from '../lib/chart-scale.ts';
 import {
   categoryOf,
   gapCounts,
-  gapDiff,
   historyPoint,
+  measurementDiff,
   withPoint,
 } from '../lib/assemble.ts';
 import {
@@ -129,6 +133,7 @@ import {
   stagesFor,
 } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
+import { layoutShiftStage } from './layout-shift-stage.mjs';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FALLOW_VERSION = '3.36.0';
@@ -860,6 +865,13 @@ function withTileDistances(value, ws, stories, scores) {
   return rows.length === 0 ? value : { ...value, tileDistances: rows };
 }
 
+/** The value with how much the app's pages shift, when it is measured and the stage read it. */
+function withLayoutShift(value, ws, shifts) {
+  const layoutShift = shifts.get(ws.path);
+  if (value.state !== 'measured' || layoutShift === undefined) return value;
+  return { ...value, layoutShift };
+}
+
 /** The console's two board lists: the boards it opens, from the served repository's
  *  config, and the story sample's tile maps, read as text. `null` in a checkout with
  *  no console. */
@@ -1164,11 +1176,15 @@ function measureWorkspaces(list, inputs) {
     const visual = inputs.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
-    visual.value = withTileDistances(
-      withBoards(visual.value, ws, inputs.boards),
+    visual.value = withLayoutShift(
+      withTileDistances(
+        withBoards(visual.value, ws, inputs.boards),
+        ws,
+        inputs.stories,
+        inputs.tileScores,
+      ),
       ws,
-      inputs.stories,
-      inputs.tileScores,
+      inputs.shifts,
     );
     subjects[ws.path] = visual.subjects;
     return {
@@ -1220,12 +1236,14 @@ function report(measurement, before) {
   const counts = gapCounts(measurement.gaps);
   log(`${measurement.gaps.length} gaps at ${measurement.commit.slice(0, 7)}`);
   for (const [kind, n] of Object.entries(counts)) log(`  ${kind.padEnd(22)} ${n}`);
-  const diff = gapDiff(before?.gaps, measurement.gaps);
+  const diff = measurementDiff(before, measurement);
   log(
     `against the committed measurement: ${diff.opened.length} opened, ${diff.closed.length} closed`,
   );
   for (const id of diff.opened) log(`  + ${id}`);
   for (const id of diff.closed) log(`  - ${id}`);
+  for (const id of diff.notConfirmed) log(`  ? ${id}: not confirmed, so not closed`);
+  for (const id of diff.notMeasured) log(`  ? ${id}: no longer measured, so not closed`);
 }
 
 function write(measurement, history) {
@@ -1341,6 +1359,9 @@ const auditGaps = (reports) => ({
   suite: DISCOVERY?.acceptance.kind !== 'none',
 });
 
+/** What a run whose level leaves the layout shift stage out has of it. */
+const NO_SHIFTS = { shifts: new Map() };
+
 export function main() {
   target();
   refuseDirtyTree();
@@ -1357,6 +1378,11 @@ export function main() {
   const findings = withPythonFindings(reports, python?.reports);
   // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.
   const storybook = STAGES.storybook && CONFIG.storybook !== null;
+  const before = readCommitted('measurement.json');
+  // Before the Storybook build: a build on disk changes what the console draws.
+  const layoutShift = STAGES.layoutShift
+    ? layoutShiftStage({ root: ROOT, out: OUT, config: CONFIG, before, log })
+    : NO_SHIFTS;
   const stories = storybook ? storybookStories() : [];
   const visual = storybook ? visualSources() : NO_SOURCES;
   const scores = storybook ? tileScores(visual.baselines) : new Map();
@@ -1372,6 +1398,7 @@ export function main() {
     sources,
     boards: storybook ? boardInputs(stories) : null,
     tileScores: scores,
+    shifts: layoutShift.shifts,
     acceptance: acceptance.values,
   });
   const measurement = {
@@ -1397,9 +1424,9 @@ export function main() {
     { dupPct: reports?.health.vital_signs.duplication_pct, overCeiling },
     CONFIG,
   );
-  const before = readCommitted('measurement.json');
   write(measurement, withPoint(readCommitted('history.json'), point));
   report(measurement, before);
+  if (layoutShift.lastLine) log(layoutShift.lastLine);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
