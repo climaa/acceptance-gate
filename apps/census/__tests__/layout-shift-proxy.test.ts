@@ -187,6 +187,45 @@ describe('startProxy', () => {
     expect(headers).not.toHaveProperty('etag');
   });
 
+  it('says when an answer has been sent whole, and not while another is owed', async () => {
+    // Arrange
+    const { proxy, letGo, release } = await openProxy((_req, res) => res.end('x'));
+    const since = Date.now();
+    const calls = (times: number) =>
+      vi.waitFor(() => expect(release.data).toHaveBeenCalledTimes(times));
+
+    // Act
+    const first = ask(`${proxy.base}/d`, asked('empty'));
+    await calls(1);
+    const held = proxy.sentAt('/d', since);
+    letGo('data');
+    await first.whole;
+    await vi.waitFor(() => expect(proxy.sentAt('/d', since)).toBeDefined());
+    const sent = proxy.sentAt('/d', since)!;
+    const second = ask(`${proxy.base}/d`, asked('empty'));
+    await calls(2);
+    const heldAgain = proxy.sentAt('/d', since);
+    letGo('data');
+    await second.whole;
+
+    // Assert
+    expect(sent).toBeGreaterThanOrEqual(since);
+    expect([held, heldAgain]).toEqual([undefined, undefined]);
+    expect(proxy.sentAt('/d', Date.now() + 1000)).toBeUndefined();
+  });
+
+  it('never says so of an answer that was cut', async () => {
+    // Arrange
+    const { proxy } = await openProxy((req) => req.socket.destroy());
+
+    // Act
+    await ask(`${proxy.base}/d`, asked('empty')).whole.catch(() => undefined);
+    await vi.waitFor(() => expect(proxy.seen.failed).toHaveLength(1));
+
+    // Assert
+    expect(proxy.sentAt('/d', 0)).toBeUndefined();
+  });
+
   it("refuses Vercel's own paths without asking the site", async () => {
     // Arrange
     const { proxy, site } = await openProxy((_req, res) => res.end());

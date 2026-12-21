@@ -118,7 +118,11 @@ function followRequests({ page, traffic }) {
   page.on('request', (request) => {
     // An event stream never ends.
     if (request.resourceType() !== 'eventsource')
-      traffic.pending.set(request, request.url());
+      traffic.pending.set(request, {
+        url: request.url(),
+        type: request.resourceType(),
+        since: Date.now(),
+      });
     traffic.last = Date.now();
   });
   page.on('requestfinished', ended);
@@ -143,16 +147,33 @@ async function watchImages(load) {
   }
 }
 
+/** A request as the proxy was asked for it: no origin, no fragment. */
+const askedAs = ({ proxy }, url) => url.slice(proxy.base.length).split('#')[0];
+
+/**
+ * Drops the fetches whose answer has been sent whole: the browser never says that one
+ * is over when the page does not read its body, and the page would never be at rest.
+ */
+function dropSent(load) {
+  const { proxy, traffic } = load;
+  for (const [request, { url, type, since }] of traffic.pending) {
+    const at = type === 'fetch' ? proxy.sentAt(askedAs(load, url), since) : undefined;
+    if (at === undefined) continue;
+    traffic.pending.delete(request);
+    traffic.last = Math.max(traffic.last, at);
+  }
+}
+
 /** A request the page is still owed, and not a late image that waits its turn. */
-const isOwed = ({ proxy, release }, url) =>
-  !release.waiting().includes(url.slice(proxy.base.length).split('#')[0]);
+const isOwed = (load, { url }) => !load.release.waiting().includes(askedAs(load, url));
 
 /** At rest: painted, and no shift and no request for `quiet`, the images that wait their turn apart. */
 async function atRest(load, quiet = CONDITIONS.quiet) {
   const { page, traffic } = load;
   for (;;) {
     const meter = await page.evaluate(readMeter);
-    const pending = [...traffic.pending.values()].some((url) => isOwed(load, url));
+    dropSent(load);
+    const pending = [...traffic.pending.values()].some((asked) => isOwed(load, asked));
     const still = Math.min(Date.now() - traffic.last, meter.now - meter.lastShift);
     if (meter.painted && !pending && still > quiet) return meter;
     if (!meter.painted && Date.now() - load.ready > CONDITIONS.neverPaints)
