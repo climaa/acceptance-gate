@@ -31,7 +31,7 @@ export function publishedIn(html: string): Published {
 }
 
 /** What git can say about the checkout. */
-export interface History {
+export interface GitHistory {
   /** Whether git has what a commit or a tag names. */
   resolves(ref: string): boolean;
   /** The repo-relative files that differ between `ref` and HEAD. */
@@ -66,7 +66,7 @@ function isBuiltFrom(file: string, { app, dependencies, reads = [] }: BuiltFrom)
 /** The published commit as git names it, or why it is not known. */
 function deployedRef(
   { version, commit }: Published,
-  { resolves }: Pick<History, 'resolves'>,
+  { resolves }: Pick<GitHistory, 'resolves'>,
 ): { ref: string } | { reason: string } {
   // A commit git lacks is not replaced by the tag: that would be other code.
   if (commit !== undefined)
@@ -84,7 +84,7 @@ function deployedRef(
 /** What is unreleased, and the published commit when it is known. */
 export function unreleasedOf(
   published: Published,
-  history: History,
+  history: GitHistory,
   builtFrom: BuiltFrom,
 ): { unreleased: Unreleased; deployed?: string } {
   const deployed = deployedRef(published, history);
