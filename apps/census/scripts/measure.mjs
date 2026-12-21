@@ -259,6 +259,37 @@ function enterAudit({ config, level }) {
   STAGES = plan;
 }
 
+/** What the config's rules ask of the checkout, given its `.feature` files. */
+const checkoutFacts = (featureFiles) => ({
+  has: (path) => existsSync(join(ROOT, path)),
+  featureNames: featureFiles.map(featureName),
+  routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
+  tracks: (path) => tracked(path).length > 0,
+});
+
+/**
+ * This repository's config: the constants, with its apps' serve entries laid over
+ * them from a file of their own (lib/config.ts, `serve`); or exit naming every problem.
+ */
+function ownConfig() {
+  const file = join(DATA, 'serve.json');
+  let serve;
+  try {
+    serve = readJson(file);
+  } catch (error) {
+    fail(`${file} cannot be read: ${error.message}`);
+  }
+  const read = readConfig(
+    { ...DEFAULT_CONFIG, serve },
+    checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
+  );
+  if (read.problems)
+    fail(
+      `this repository's config, with ${file}, has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
+    );
+  return read.config;
+}
+
 /**
  * The checkout's config: its own `census.config.json` when that states every
  * field, else what its tracked files say with whatever the file states laid over
@@ -276,11 +307,10 @@ function checkoutConfig() {
     }
   }
   if (!present || !statesEveryField(value)) return discoveredConfig(file, present, value);
-  const read = readConfig(value, {
-    has: (path) => existsSync(join(ROOT, path)),
-    featureNames: tracked('apps/e2e/features/**/*.feature').map(featureName),
-    routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
-  });
+  const read = readConfig(
+    value,
+    checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
+  );
   if (read.problems)
     fail(
       `${file} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
@@ -331,15 +361,9 @@ function discoveredConfig(file, present, value) {
   const detected = detectConfig(discovery, featureFiles, stated.overrides);
   const problems =
     detected.problems ??
-    configProblems(
-      detected.config,
-      {
-        has: (path) => existsSync(join(ROOT, path)),
-        featureNames: featureFiles.map(featureName),
-        routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
-      },
-      { everyFeature: stated.overrides.features !== undefined },
-    );
+    configProblems(detected.config, checkoutFacts(featureFiles), {
+      everyFeature: stated.overrides.features !== undefined,
+    });
   if (problems.length > 0)
     fail(
       `the discovered config has ${problems.length} problem(s); state the field in ${file} to settle it:\n  ${problems.join('\n  ')}`,
@@ -365,12 +389,15 @@ function discoveredConfig(file, present, value) {
   return config;
 }
 
-/** Point the run at another checkout when `--root` and `--out` say so. */
+/** Point the run at another checkout when `--root` and `--out` say so; else read this one's config. */
 function target() {
   const root = pathFlag('--root');
   const out = pathFlag('--out');
   const audit = auditFlags(root !== undefined || out !== undefined);
-  if (root === undefined && out === undefined) return;
+  if (root === undefined && out === undefined) {
+    CONFIG = ownConfig();
+    return;
+  }
   if (root === undefined || out === undefined)
     fail(
       '--root <checkout> and --out <dir> go together: one names what is measured, the other where it is written',

@@ -145,6 +145,7 @@ describe('themeOf', () => {
     ['story-missing', 'UI states'],
     ['board-incomplete', 'UI states'],
     ['tile-mismatch', 'UI states'],
+    ['layout-shift', 'UI states'],
     ['acceptance-missing', 'Acceptance'],
     ['app-unvisited', 'Acceptance'],
   ] as const)('files %s under %s', (kind, theme) => {

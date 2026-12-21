@@ -7,6 +7,7 @@
  * conditions are the same for every repository: never a field of its config.
  * Nothing here opens a browser; scripts/layout-shift.mjs does.
  */
+import type { MeasuredUrl, ShiftSide, ShiftUrl, UnmeasuredUrl } from '../measurement.ts';
 import { isAbsent, routeOf, type SidePages } from './route-urls.ts';
 
 /** Milliseconds, unless the name says otherwise. */
@@ -285,31 +286,6 @@ export function toRepeat(first: readonly Load[], routes: readonly string[]): str
   for (const { url } of worst.values()) repeated.add(url);
   return [...repeated];
 }
-
-export interface MeasuredUrl {
-  state: 'measured';
-  url: string;
-  mobile: number;
-  desktop: number;
-  /** The element that moved, not the one that pushed it; the worse viewport's. */
-  moved?: string;
-}
-export interface UnmeasuredUrl {
-  state: 'unmeasured';
-  url: string;
-  reason: string;
-}
-export type ShiftUrl = MeasuredUrl | UnmeasuredUrl | { state: 'absent'; url: string };
-export type ShiftRoute =
-  | { state: 'asked'; route: string; urls: ShiftUrl[] }
-  | { state: 'not-asked'; route: string; reason: string };
-export type ShiftSide =
-  | {
-      state: 'measured';
-      routes: ShiftRoute[];
-      unmatched: (MeasuredUrl | UnmeasuredUrl)[];
-    }
-  | { state: 'unmeasured'; reason: string };
 
 const NOT_LISTED = 'not asked for: only the other side lists it';
 const NOT_ASKED = 'No known URL: neither the sitemap nor the config names one';

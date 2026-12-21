@@ -31,6 +31,36 @@ export const CHECKOUT_CONFIG = 'census.config.json';
 
 const text = z.string().min(1);
 
+/** A path of a site: `/blog/a`. */
+const sitePath = z.string().startsWith('/', 'a path starts with /');
+/** Route → a sentence about it. */
+const routeNotes = z.record(sitePath, text);
+
+/** One app's serve entry (CONTEXT.md, _serve entry_). */
+const serveEntry = z.strictObject({
+  /** Where it is published. Without it, only the local side is measured. */
+  url: z.url({ protocol: /^https$/, error: 'expected an https address' }).optional(),
+  /** `false`: never build or start it here. */
+  local: z.boolean().optional(),
+  /** For the local build and server. Never a secret: the file is committed. */
+  env: z.record(text, z.string()).optional(),
+  /** Addresses of parameterised routes that no sitemap lists. */
+  paths: z.array(sitePath).optional(),
+  /** Tracked paths its build reads outside its workspace and its packages. */
+  reads: z
+    .array(
+      text.refine(
+        (p) => !p.startsWith('/') && !p.split('/').includes('..'),
+        'a path from the root of the repository',
+      ),
+    )
+    .optional(),
+  /** Route → why what it draws locally is not the real thing. */
+  localSkip: routeNotes.optional(),
+  /** Route → a note that its gap is already being worked on. It closes nothing. */
+  worked: routeNotes.optional(),
+});
+
 const configSchema = z.strictObject({
   /** `owner/name` on GitHub, as the measurement names it. */
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'expected owner/name'),
@@ -56,6 +86,13 @@ const configSchema = z.strictObject({
    * they draw no pixels a capture can hold (`FeatureMap.noStory`).
    */
   noStory: z.record(text, z.array(text)).optional(),
+  /**
+   * Deployed-app workspace path → how its layout shift is measured. An app with
+   * no entry takes no part. This repository's own are in `apps/census/serve.json`,
+   * not in `DEFAULT_CONFIG`: a note under `worked` is data, and a change under
+   * `lib/` has every repository measured again.
+   */
+  serve: z.record(text, serveEntry).optional(),
 });
 
 export type CensusConfig = z.infer<typeof configSchema> & FeatureMap;
@@ -84,6 +121,8 @@ export interface Checkout {
   featureNames: readonly string[];
   /** The route URLs of the App Router app at a workspace path, as `routeStates` writes them. */
   routes(workspace: string): readonly string[];
+  /** Whether git tracks a file at a repo-relative path, or under it. */
+  tracks(path: string): boolean;
 }
 
 function pathProblems(config: CensusConfig, checkout: Checkout): string[] {
@@ -145,6 +184,42 @@ function noLoadingProblems(config: CensusConfig, checkout: Checkout): string[] {
   });
 }
 
+type ServeEntry = z.infer<typeof serveEntry>;
+
+/** What is wrong with one app's entry, once the app is known to be deployed. */
+function serveEntryProblems(
+  path: string,
+  { url, local, reads = [], ...entry }: ServeEntry,
+  checkout: Checkout,
+): string[] {
+  const known = new Set(checkout.routes(path));
+  return [
+    ...(url === undefined && local === false
+      ? [`serve.${path}: no url and local is false, so nothing is measured`]
+      : []),
+    ...reads.flatMap((read, index) =>
+      checkout.tracks(read)
+        ? []
+        : [`serve.${path}.reads.${index}: git tracks no file at ${read}`],
+    ),
+    ...(['localSkip', 'worked'] as const).flatMap((field) =>
+      Object.keys(entry[field] ?? {})
+        .filter((route) => !known.has(route))
+        .map((route) => `serve.${path}.${field}: ${route} is not a route of ${path}`),
+    ),
+  ];
+}
+
+/** A `serve` key that is no deployed app, or an entry its app cannot answer for. */
+function serveProblems(config: CensusConfig, checkout: Checkout): string[] {
+  const deployed = new Set(Object.values(config.apps));
+  return Object.entries(config.serve ?? {}).flatMap(([path, entry]) =>
+    deployed.has(path)
+      ? serveEntryProblems(path, entry, checkout)
+      : [`serve.${path}: ${path} is not in apps`],
+  );
+}
+
 /** A `noStory` key that is no workspace of the checkout. */
 function noStoryProblems(config: CensusConfig, checkout: Checkout): string[] {
   return Object.keys(config.noStory ?? {}).flatMap((path) =>
@@ -185,6 +260,7 @@ export function configProblems(
     ...featureProblems(config, checkout, everyFeature),
     ...noLoadingProblems(config, checkout),
     ...noStoryProblems(config, checkout),
+    ...serveProblems(config, checkout),
   ];
 }
 

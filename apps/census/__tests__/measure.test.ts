@@ -49,6 +49,7 @@ const { fake, libs } = vi.hoisted(() => {
             has: (p: string) => boolean;
             featureNames: string[];
             routes: (workspace: string) => readonly string[];
+            tracks: (path: string) => boolean;
           },
         ): { config?: unknown; problems?: string[] } => ({ config: value }),
       ),
@@ -239,6 +240,9 @@ const FALLOW_REPORT = {
   vital_signs: { duplication_pct: 1.5 },
 };
 
+/** This repository's own serve entries, as `serve.json` holds them. */
+const SERVE = { 'apps/census': { url: 'https://census.example.com' } };
+
 /**
  * A small repository: census (measured, with an app route), storybook (no vitest
  * config), e2e (a config with no coverage block), an empty app, packages/ui
@@ -265,6 +269,7 @@ function seedRepository(base = ROOT) {
   json('apps/storybook/storybook-static/index.json', { stories: [] });
   json('designs/exports/census.tiles.json', { tiles: { 'census--home': {} } });
   json('apps/census/measurement.json', { gaps: [] });
+  json('apps/census/serve.json', SERVE);
   fake.files.set(at('apps/e2e/features/acceptance/census.feature'), '2');
   fake.files.set(at('apps/e2e/features/smoke.feature'), '5');
   for (const file of [
@@ -706,6 +711,64 @@ describe('census:measure', () => {
       // Assert
       expect(turboRuns()).toEqual([]);
       expect(libs.testPrerequisites).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('this repository’s serve entries (serve.json)', () => {
+    it('lays them over the default config, checked against the checkout', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      const [value, checkout] = libs.readConfig.mock.calls[0]!;
+      expect(value).toEqual({ ...HOME_CONFIG, serve: SERVE });
+      expect(checkout.featureNames).toEqual(['census', 'smoke']);
+      expect(checkout.tracks('apps/census')).toBe(true);
+      expect(checkout.tracks('designs/nowhere')).toBe(false);
+      expect(libs.validateMeasurement.mock.calls[0]![1]).toEqual({
+        ...HOME_CONFIG,
+        serve: SERVE,
+      });
+    });
+
+    it('stops before any suite runs when an entry is wrong, naming it', async () => {
+      // Arrange
+      libs.readConfig.mockReturnValueOnce({
+        problems: ['serve.apps/cencus: apps/cencus is not in apps'],
+      });
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain(MEASUREMENT.replace('measurement.json', 'serve.json'));
+      expect(logged()).toContain('serve.apps/cencus: apps/cencus is not in apps');
+      expect(fake.spawn).not.toHaveBeenCalled();
+    });
+
+    it('stops when the file is not JSON', async () => {
+      // Arrange
+      fake.files.set(at('apps/census/serve.json'), '{ nope');
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain('serve.json cannot be read');
+      expect(fake.spawn).not.toHaveBeenCalled();
+    });
+
+    it('are never read for another checkout', async () => {
+      // Arrange
+      fake.files.delete(at('apps/census/serve.json'));
+      process.argv = [...process.argv, '--root', '/nowhere', '--out', '/out'];
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain('--root /nowhere does not exist');
+      expect(logged()).not.toContain('serve.json');
     });
   });
 

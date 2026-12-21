@@ -24,6 +24,7 @@ import {
   FEATURE_MAP,
   type FeatureMap,
 } from './features.ts';
+import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
 import type { Gap, GapKind, Workspace } from './measurement.ts';
 import { holds } from './workspace-path.ts';
 
@@ -132,7 +133,14 @@ function visualGaps(
         title: `${ws.name}: ${route.route} has no ${state} state`,
       })),
   );
-  return [...incomplete, ...unstoried, ...routes, ...boardGaps(ws), ...tileGaps(ws)];
+  return [
+    ...incomplete,
+    ...unstoried,
+    ...routes,
+    ...boardGaps(ws),
+    ...tileGaps(ws),
+    ...shiftGaps(ws),
+  ];
 }
 
 /** What a board lacks, as a gap title says it; gap-prompt.ts reads a title back through it. */
@@ -172,6 +180,25 @@ function tileGaps(ws: Workspace): Draft[] {
     idSubject: row.key,
     title: `${row.key}: ${row.distance} % from its tile on ${row.board}`,
   }));
+}
+
+/** One gap per route some address of which shifts past the line, whatever their number. */
+function shiftGaps(ws: Workspace): Draft[] {
+  const shift = layoutShiftOf(ws);
+  if (shift === undefined) return [];
+  return shiftVerdict(shift).routes.flatMap(({ route, open }) => {
+    const worst = open[0]?.shown;
+    if (worst === undefined) return [];
+    return [
+      {
+        dimension: 'visual' as const,
+        kind: 'layout-shift' as const,
+        subject: route,
+        idSubject: route,
+        title: `${ws.name}: ${route} shifts ${worseOf(worst.read).value} when responses arrive late`,
+      },
+    ];
+  });
 }
 
 function acceptanceGaps(
