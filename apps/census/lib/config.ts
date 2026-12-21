@@ -22,6 +22,7 @@
  */
 import { z } from 'zod';
 
+import { ACCEPTED_COUPLINGS, acceptedCoupling } from './accepted-couplings.ts';
 import { PSEUDO_WORKSPACES } from './assemble.ts';
 import { discoverySchema, type Discovery } from './discover.ts';
 import { FEATURE_MAP, NO_LOADING, NO_STORY, type FeatureMap } from './features.ts';
@@ -93,6 +94,12 @@ const configSchema = z.strictObject({
    * `lib/` has every repository measured again.
    */
   serve: z.record(text, serveEntry).optional(),
+  /**
+   * Hidden couplings fallow reports that are explained, each two repo-relative
+   * paths in either order and a `reason`: their coupling targets are left out of
+   * what is recorded (`lib/accepted-couplings.ts`).
+   */
+  acceptedCouplings: z.array(acceptedCoupling).optional(),
 });
 
 export type CensusConfig = z.infer<typeof configSchema> & FeatureMap;
@@ -111,6 +118,10 @@ export const DEFAULT_CONFIG: CensusConfig = {
   noStory: Object.fromEntries(
     Object.entries(NO_STORY).map(([path, components]) => [path, [...components]]),
   ),
+  acceptedCouplings: ACCEPTED_COUPLINGS.map(({ paths: [a, b], reason }) => ({
+    paths: [a, b],
+    reason,
+  })),
 };
 
 /** What the measure step found in the checkout, for the rules a shape cannot check. */
