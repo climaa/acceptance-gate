@@ -29,15 +29,17 @@
 //                "env": { "DATA_DIR": "fixtures/empty" },
 //                "localSkip": { "/changelog": "built from fixture releases" } },
 //     "routes": { "local": ["/", "/report/[id]"], "production": ["/"] },
-//     "asked": ["/", "/blog/a"] }
+//     "asked": ["/", "/blog/a"],
+//     "rewrites": { "/": "/[locale]" } }
 //
 // `routes.local` is what the checkout has; `routes.production`, what the published
 // commit has, left out when that commit is not known. `asked` is what production
 // was asked for, so the local side is asked for the same URLs and its own
-// sitemap's. `--out` gets that side as the measurement holds it: every URL with its
-// figures, with the reason it has none, or as absent. Exit 0 when the side was
-// measured, 1 when it was not (the file then holds the reason), 2 when the command
-// is wrong.
+// sitemap's. `rewrites` is the route production said answers an address that does
+// not fit it: `next start` never says, so the local side is told. `--out` gets that
+// side as the measurement holds it: every URL with its figures, with the reason it
+// has none, or as absent. Exit 0 when the side was measured, 1 when it was not (the
+// file then holds the reason), 2 when the command is wrong.
 //
 // `--source local` builds the app in `--root` with its own build script, then
 // serves it with `next start` on a free port of the loopback. Both run in a
@@ -106,6 +108,7 @@ const inputSchema = z.object({
   }),
   routes: z.object({ local: z.array(path), production: z.array(path).optional() }),
   asked: z.array(path).default([]),
+  rewrites: z.record(path, path).default({}),
 });
 
 /** `work` over every job, so many at a time; the results in the jobs' order. */
@@ -239,23 +242,30 @@ const skipped = (url, why) =>
 
 /**
  * One side, from the URLs it is asked for: each one loaded, those worth it again,
- * and the record. `skip` maps a route to why its URLs are not loaded on this side.
+ * and the record. `skip` maps a route to why its URLs are not loaded on this side,
+ * and `rewrites` an address to the route that answers it, where the server does not say.
  */
 async function measureSide(
   browser,
-  { origin, host, urls, every, side, until, limits, skip = {} },
+  { origin, host, urls, every, side, until, limits, skip = {}, rewrites = {} },
 ) {
   // A URL that only a route this side's code lacks would answer is absent, and not asked for.
   const ownRoutes = side.routes ?? every;
   const own = urls.filter(
-    (url) => routeOf(url, ownRoutes) !== undefined || routeOf(url, every) === undefined,
+    (url) =>
+      routeOf(url, ownRoutes, rewrites[url]) !== undefined ||
+      routeOf(url, every, rewrites[url]) === undefined,
   );
-  const why = (url) => skip[routeOf(url, every)];
+  const why = (url) => skip[routeOf(url, every, rewrites[url])];
+  const matched = (load) => ({ matched: rewrites[load.url], ...load });
   const loadAll = (list) =>
     pooled(
       list.flatMap((url) => VIEWPORT_NAMES.map((viewport) => ({ url, viewport }))),
       CONDITIONS.contexts,
-      (job) => measureUrl(browser, { ...job, origin, host, until, limits }),
+      async (job) => {
+        const pass = await measureUrl(browser, { ...job, origin, host, until, limits });
+        return { ...pass, load: matched(pass.load) };
+      },
     );
   const first = await loadAll(own.filter((url) => why(url) === undefined));
   const again = toRepeat(
@@ -272,7 +282,7 @@ async function measureSide(
   return shiftSide(
     [
       ...passes.map((pass) => pass.load),
-      ...left.flatMap((url) => skipped(url, why(url))),
+      ...left.flatMap((url) => skipped(url, why(url))).map(matched),
     ],
     { urls, routes: every, side },
   );
@@ -306,7 +316,7 @@ export async function measureLocal(
   input,
   { root, app, cleanUp, limits = CONDITIONS },
 ) {
-  const { serve, routes, asked } = input;
+  const { serve, routes, asked, rewrites } = input;
   const until = Date.now() + limits.app;
   const cwd = join(root, app);
   const env = childEnv(serve.env);
@@ -343,7 +353,17 @@ export async function measureLocal(
   const every = everyRoute(routes);
   const urls = knownUrls(every, [...sitemap, ...asked], serve.paths);
   const skip = serve.localSkip;
-  return measureSide(browser, { origin, host, urls, every, side, until, limits, skip });
+  return measureSide(browser, {
+    origin,
+    host,
+    urls,
+    every,
+    side,
+    until,
+    limits,
+    skip,
+    rewrites,
+  });
 }
 
 /** Why there is no browser. Playwright names a missing one only in its message. */

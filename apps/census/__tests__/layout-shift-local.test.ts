@@ -64,7 +64,12 @@ const SITEMAP = `<loc>${PRODUCTION}/</loc><loc>${PRODUCTION}/blog/a</loc>`;
 /** The local command over the fake app; the exit code and the side it wrote. */
 async function runLocal(
   serve: object,
-  { modes = {}, asked: production = [] as string[], limits = LIMITS } = {},
+  {
+    modes = {},
+    asked: production = [] as string[],
+    rewrites = {} as Record<string, string>,
+    limits = LIMITS,
+  } = {},
 ) {
   const [file, out] = [path.join(web.root, 'in.json'), path.join(web.root, 'out.json')];
   writeFileSync(
@@ -73,6 +78,7 @@ async function runLocal(
       serve: { ...serve, env: web.env({ SITEMAP, ...modes }) },
       routes: { local: ['/', '/blog/[slug]', '/changelog'] },
       asked: production,
+      rewrites,
     }),
   );
   const args = ['--app', web.app, '--source', 'local', '--root', web.root];
@@ -148,6 +154,54 @@ describe('main --source local', () => {
       ],
     });
     expect(asked().map((job) => job.url)).not.toContain('/changelog');
+  });
+
+  it('files an address under the route production said answers it, absent when nothing does here', async () => {
+    // Arrange
+    readings(({ url }) =>
+      url === '/gone' ? { reason: 'answered 404', status: 404 } : { value: 0 },
+    );
+    const rewrites = { '/b': '/blog/[slug]', '/gone': '/blog/[slug]' };
+
+    // Act
+    const { side } = await runLocal(
+      { url: PRODUCTION },
+      { asked: ['/b', '/gone'], rewrites },
+    );
+
+    // Assert
+    expect(side.routes[1]).toEqual({
+      state: 'asked',
+      route: '/blog/[slug]',
+      urls: [
+        { state: 'measured', url: '/blog/a', mobile: 0, desktop: 0 },
+        { state: 'measured', url: '/b', mobile: 0, desktop: 0 },
+        { state: 'absent', url: '/gone' },
+      ],
+    });
+    expect(side.unmatched).toEqual([]);
+  });
+
+  it('skips a rewritten address by the route that answers it', async () => {
+    // Arrange
+    const localSkip = { '/blog/[slug]': 'built from fixture posts' };
+
+    // Act
+    const { side } = await runLocal(
+      { url: PRODUCTION, localSkip },
+      {
+        modes: { SITEMAP: `<loc>${PRODUCTION}/b</loc>` },
+        rewrites: { '/b': '/blog/[slug]' },
+      },
+    );
+
+    // Assert
+    expect(side.routes[1].urls).toContainEqual({
+      state: 'unmeasured',
+      url: '/b',
+      reason: 'skipped: built from fixture posts',
+    });
+    expect(asked().map((job) => job.url)).not.toContain('/b');
   });
 
   it('builds nothing in a checkout whose app has an untracked .env file', async () => {

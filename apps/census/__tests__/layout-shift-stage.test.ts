@@ -221,11 +221,23 @@ describe('layoutShiftStage, which sides it reads', () => {
     expect(inputOf('local')).toMatchObject({
       routes: { local: ['/', SLUG, '/new'], production: ['/', SLUG] },
       asked: ['/', '/blog/a', '/blog/b'],
+      rewrites: {},
     });
     expect(shifts.get(APP)).toMatchObject({
       production: { unreleased: { state: 'some' } },
       local: good,
     });
+  });
+
+  it('tells the local side which route production said answers an address', () => {
+    // Arrange
+    changeTheApp();
+
+    // Act
+    stage({ production: side({ '/': { '/': 0 }, [SLUG]: { '/a': 0, '/blog/b': 0 } }) });
+
+    // Assert
+    expect(inputOf('local').rewrites).toEqual({ '/a': SLUG });
   });
 
   it('reads both when the version could not be read, and claims no published route', () => {
