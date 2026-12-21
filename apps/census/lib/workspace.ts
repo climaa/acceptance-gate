@@ -31,7 +31,7 @@ import {
 import { healthSource, kilo, penaltyLabel } from './overview.ts';
 import { type TargetView, targetViews } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
-import { WORKSPACE_SECTION } from './workspace-sections.ts';
+import { gapCardHash } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
@@ -594,10 +594,11 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
   };
 }
 
-const LAYOUT_SHIFT_LINK = {
-  href: `#${WORKSPACE_SECTION.shift.id}`,
-  label: 'See it in Layout shift',
-};
+/** A gap's way back to the card that draws its figure, for the kinds that have one. */
+function seeIn(kind: string) {
+  const href = gapCardHash(kind);
+  return href === undefined ? {} : { seeIn: { href, label: 'See it in Layout shift' } };
+}
 
 function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
   const groups = DIMENSIONS.map((dimension) => ({
@@ -609,7 +610,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       title: g.title,
       kind: g.kind,
       prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
-      ...(g.kind === 'layout-shift' && { seeIn: LAYOUT_SHIFT_LINK }),
+      ...seeIn(g.kind),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };

@@ -57,3 +57,10 @@ export const sectionLinks = (keys: readonly SectionKey[]) =>
     label: WORKSPACE_SECTION[key].label,
     href: `#${WORKSPACE_SECTION[key].id}`,
   }));
+
+/**
+ * Where on its workspace's page a gap of `kind` has its figure drawn: a layout-shift
+ * gap's card. Undefined for a kind whose row says it all.
+ */
+export const gapCardHash = (kind: string): string | undefined =>
+  kind === 'layout-shift' ? `#${WORKSPACE_SECTION.shift.id}` : undefined;
