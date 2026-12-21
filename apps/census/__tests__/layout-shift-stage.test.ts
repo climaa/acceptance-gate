@@ -13,6 +13,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { measurementDiff } from '@/lib/assemble.ts';
+import { CONDITIONS } from '@/lib/collect/layout-shift.ts';
 import { deriveGaps } from '@/lib/gaps.ts';
 import type { LayoutShift, Measurement, ShiftSide } from '@/lib/measurement.ts';
 import { validateMeasurement } from '@/lib/validate.ts';
@@ -51,6 +52,9 @@ let lines: string[];
 let calls: string[][];
 let killed: [number, string][];
 let fetch: () => void;
+/** The commands that fail, by their first words; and the time each command was given. */
+let broken: string[];
+let limits: Map<string, number | undefined>;
 
 const git = (...args: string[]) =>
   execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -75,6 +79,8 @@ beforeEach(() => {
   calls = [];
   killed = [];
   fetch = () => undefined;
+  broken = [];
+  limits = new Map();
   execFileSync('git', ['init', '-q', root]);
   deployed = commit({
     '.gitignore': 'storybook-static/\n.census/\n',
@@ -118,7 +124,10 @@ function stage(
     local: good,
     ...world,
   };
-  const run = (command: string, args: string[], options: object) => {
+  const run = (command: string, args: string[], options: { timeout?: number }) => {
+    const name = `${command === process.execPath ? 'measurer' : command} ${args[command === process.execPath ? 1 : 0]}`;
+    limits.set(name, options.timeout);
+    if (broken.includes(name)) return { status: 128, stdout: '', stderr: 'it broke' };
     if (command === 'git' && args[0] === 'fetch') {
       calls.push(args);
       fetch();
@@ -310,6 +319,17 @@ describe('layoutShiftStage, the tag of a version', () => {
     expect(calls.some(([first]) => first === 'fetch')).toBe(false);
   });
 
+  it('is asked for once, however many apps are published at that version', () => {
+    // Arrange
+    const serve = { 'apps/manual': { url: URL }, [APP]: { url: URL } };
+
+    // Act
+    stage({ tags }, { config: { serve } });
+
+    // Assert
+    expect(calls.filter(([first]) => first === 'fetch')).toHaveLength(1);
+  });
+
   it('does not know what is unreleased when it cannot be fetched', () => {
     // Act
     const { shifts } = stage({ tags });
@@ -454,8 +474,75 @@ describe('layoutShiftStage, when something fails', () => {
     expect(lastLine).toContain('playwright install chromium');
   });
 
-  it('goes on to the next app after one that cannot be read at all', () => {
-    // Arrange: git has no tree for an app whose directory is not tracked.
+  it('leaves every side unmeasured with the reason when git cannot list the app', () => {
+    // Arrange
+    broken = ['git ls-tree'];
+
+    // Act
+    const released = rerun({}).shift;
+    const unknown = rerun({ tags: states({}) }).shift;
+    const unpublished = stage({}, { config: { serve: { [APP]: {} } } }).shifts.get(APP)!;
+
+    // Assert
+    const reason = failed('git ls-tree failed: it broke');
+    expect(sidesRead()).toEqual([]);
+    expect(released.production!.result).toEqual(reason);
+    expect(released.local).toBeUndefined();
+    expect(unknown.production!.result).toEqual(reason);
+    expect(unknown.local).toEqual(reason);
+    expect(unpublished).toEqual({ local: reason, unconfirmed: [] });
+  });
+
+  it('does not close a gap of an app git cannot list', () => {
+    // Arrange
+    const first = rerun({ production: over });
+    broken = ['git ls-tree'];
+
+    // Act
+    const second = rerun({}, first.measurement);
+
+    // Assert
+    expect(second.diff).toMatchObject({ closed: [], notConfirmed: [GAP] });
+  });
+
+  it.each([
+    ['pnpm does not list the app', 'pnpm --filter-prod', 'pnpm did not list'],
+    ['git cannot compare', 'git diff', 'git diff failed: it broke'],
+    ['the page’s version is not readable', 'measurer --tags', 'the answer is not JSON'],
+  ])(
+    'reads both sides when %s: what is unreleased is not known',
+    (_what, name, reason) => {
+      // Arrange
+      broken = [name];
+
+      // Act
+      const { shift } = rerun({});
+
+      // Assert
+      expect(shift.production!.unreleased).toEqual({
+        state: 'unknown',
+        reason: expect.stringContaining(reason),
+      });
+      expect(sidesRead()).toEqual(['production', 'local']);
+    },
+  );
+
+  it('gives every command an end: a minute, and the measurer more than an app’s own limit', () => {
+    // Act
+    stage({ tags: states({ version: '1.0.0' }) });
+
+    // Assert
+    const ofMeasurer = [...limits].filter(([name]) => name.startsWith('measurer'));
+    const others = [...limits].filter(([name]) => !name.startsWith('measurer'));
+    expect(others.map(([name]) => name)).toEqual(
+      expect.arrayContaining(['git fetch', 'pnpm --filter-prod', 'git ls-tree']),
+    );
+    expect(new Set(others.map(([, limit]) => limit))).toEqual(new Set([60_000]));
+    expect(ofMeasurer.every(([, limit]) => limit! > CONDITIONS.app)).toBe(true);
+  });
+
+  it('goes on to the next app after one git does not track', () => {
+    // Arrange
     const serve = { 'apps/broken': { url: URL }, [APP]: { url: URL } };
 
     // Act

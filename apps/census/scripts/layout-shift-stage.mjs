@@ -29,12 +29,19 @@ import {
 import { routerFiles, withoutMissPages } from '../lib/collect/router-files.ts';
 import { pagesRouteStates, routeStates } from '../lib/collect/routes.ts';
 import { unreleasedOf } from '../lib/collect/unreleased.ts';
-import { finishedNotes, layoutShiftOf, unconfirmedIn } from '../lib/layout-shift.ts';
+import {
+  finishedNotes,
+  layoutShiftOf,
+  listedOn,
+  unconfirmedIn,
+} from '../lib/layout-shift.ts';
 import { shiftSideSchema } from '../lib/measurement.ts';
 
 const MEASURER = fileURLToPath(new URL('./layout-shift.mjs', import.meta.url));
 /** Longer than the measurer gives an app, so it ends by itself unless it is stuck. */
 const LIMIT = 15 * 60_000;
+/** For git and pnpm: a fetch with no network, or one asking for a password, never ends. */
+const COMMAND_LIMIT = 60_000;
 const BIG = 256 * 1024 * 1024;
 /** What the measurer needs of the shell. What it starts gets less (its own `childEnv`). */
 const ENV = ['PATH', 'HOME', 'TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH'];
@@ -44,7 +51,13 @@ const unmeasured = (reason) => ({ state: 'unmeasured', reason });
 /** Everything a step needs from outside: the checkout, the log, and how a command runs. */
 function tools({ root, log, run }) {
   const spawn = (command, args, options = {}) =>
-    run(command, args, { cwd: root, encoding: 'utf8', maxBuffer: BIG, ...options });
+    run(command, args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: BIG,
+      timeout: COMMAND_LIMIT,
+      ...options,
+    });
 
   const tryGit = (...args) => spawn('git', args);
   /** What git printed; it throws when git refused. */
@@ -75,7 +88,7 @@ function tools({ root, log, run }) {
     return { status: result.status, stdout: result.stdout };
   }
 
-  return { root, log, spawn, tryGit, git, measurer };
+  return { root, log, spawn, tryGit, git, measurer, fetched: new Set() };
 }
 
 const lines = (text, by = '\0') => text.split(by).filter(Boolean);
@@ -104,11 +117,15 @@ function readPublished({ measurer }, url) {
   }
 }
 
-/** Whether git has a ref. The tag of a version is fetched when it is missing, and no other. */
-function resolves({ tryGit, log }, ref) {
+/**
+ * Whether git has a ref. The tag of a version is fetched when it is missing, once
+ * for all the apps, and no other.
+ */
+function resolves({ tryGit, log, fetched }, ref) {
   const has = () => tryGit('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
   if (has().status === 0) return true;
-  if (!ref.startsWith('refs/tags/')) return false;
+  if (!ref.startsWith('refs/tags/') || fetched.has(ref)) return false;
+  fetched.add(ref);
   log(`layout shift: fetching ${ref}`);
   tryGit('fetch', '--no-tags', 'origin', `${ref}:${ref}`);
   return has().status === 0;
@@ -123,7 +140,7 @@ function dependenciesOf({ root, spawn }, app) {
   const { name } = JSON.parse(readFileSync(join(root, app, 'package.json'), 'utf8'));
   const args = ['--filter-prod', `${name}...`, 'ls', '--depth', '-1', '--json'];
   const result = spawn('pnpm', args);
-  const listed = result.status === 0 ? JSON.parse(result.stdout) : [];
+  const listed = !result.error && result.status === 0 ? JSON.parse(result.stdout) : [];
   const from = realpathSync(root);
   const paths = listed.map(({ path }) => relative(from, realpathSync(path)) || '.');
   if (!paths.includes(app)) throw new Error(`pnpm did not list what ${app} depends on`);
@@ -223,12 +240,7 @@ function controlFailure({ measurer, log }) {
 
 /** Every address a side was asked for. */
 const askedOn = (side) =>
-  side?.state === 'measured'
-    ? [
-        ...side.routes.flatMap((r) => (r.state === 'asked' ? r.urls : [])),
-        ...side.unmatched,
-      ].map(({ url }) => url)
-    : [];
+  side?.state === 'measured' ? listedOn(side).map(({ read }) => read.url) : [];
 
 /** Both sides as the measurer read them; local only when it has something to add. */
 function readSides(kit, app, { entry, release, routes, control, dir }) {

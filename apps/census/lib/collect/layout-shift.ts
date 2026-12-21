@@ -7,6 +7,7 @@
  * conditions are the same for every repository: never a field of its config.
  * Nothing here opens a browser; scripts/layout-shift.mjs does.
  */
+import { type Filed, listedOn, type MeasuredSide } from '../layout-shift.ts';
 import type {
   MeasuredUrl,
   ShiftRoute,
@@ -366,18 +367,7 @@ export function shiftSide(
   };
 }
 
-type MeasuredSide = Extract<ShiftSide, { state: 'measured' }>;
 type Unmatched = MeasuredSide['unmatched'][number];
-
-/** An address of a side, and the route it is filed under; none when no route answers it. */
-type Filed = { route: string; read: ShiftUrl } | { route?: undefined; read: Unmatched };
-
-const filedOn = (side: MeasuredSide): Filed[] => [
-  ...side.routes.flatMap((r) =>
-    r.state === 'asked' ? r.urls.map((read) => ({ route: r.route, read })) : [],
-  ),
-  ...side.unmatched.map((read) => ({ read })),
-];
 
 /** A side from its addresses. A route of `side` left with none is one nobody lists. */
 function refiled(side: MeasuredSide, filed: readonly Filed[]): MeasuredSide {
@@ -411,13 +401,13 @@ export function withLocalOnly(
   { routes, paths = [] }: { routes?: readonly string[]; paths?: readonly string[] },
 ): ShiftSide {
   if (production.state !== 'measured' || local?.state !== 'measured') return production;
-  const own = filedOn(production);
+  const own = listedOn(production);
   const known = new Set(own.map(({ read }) => read.url));
   const side = {
     ...(routes && { routes }),
     sitemap: [...known].filter((url) => !paths.includes(url)),
   };
-  const missing = filedOn(local)
+  const missing = listedOn(local)
     .filter(({ read }) => !known.has(read.url) && read.state !== 'absent')
     .map(({ route, read: { url } }): Filed => {
       const read = { state: 'unmeasured' as const, url, reason: NOT_LISTED };
@@ -441,7 +431,7 @@ export function withoutGone<Sides extends Record<string, ShiftSide | undefined>>
     (side) =>
       new Set(
         side.state === 'measured'
-          ? filedOn(side).flatMap(({ read }) =>
+          ? listedOn(side).flatMap(({ read }) =>
               read.state === 'absent' ? [read.url] : [],
             )
           : [],
@@ -454,7 +444,7 @@ export function withoutGone<Sides extends Record<string, ShiftSide | undefined>>
     side?.state === 'measured'
       ? refiled(
           side,
-          filedOn(side).filter(({ read }) => !gone.includes(read.url)),
+          listedOn(side).filter(({ read }) => !gone.includes(read.url)),
         )
       : side,
   ]);
@@ -475,14 +465,14 @@ export function withKnownRoutes(
   if (side.state !== 'measured' || side.unmatched.length === 0) return side;
   const known = new Map(
     previous
-      .flatMap((p) => (p?.state === 'measured' ? filedOn(p) : []))
+      .flatMap((p) => (p?.state === 'measured' ? listedOn(p) : []))
       .flatMap(({ route, read }) =>
         route !== undefined && routes.includes(route) ? [[read.url, route]] : [],
       ),
   );
   return refiled(
     side,
-    filedOn(side).map((filed) => {
+    listedOn(side).map((filed) => {
       const route = filed.route ?? known.get(filed.read.url);
       return route === undefined ? filed : { route, read: filed.read };
     }),

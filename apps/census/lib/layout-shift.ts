@@ -196,10 +196,15 @@ interface Listed {
   local?: ShiftUrl;
 }
 
-type MeasuredSide = Extract<ShiftSide, { state: 'measured' }>;
+export type MeasuredSide = Extract<ShiftSide, { state: 'measured' }>;
 
-/** Every address of a side with the route it is filed under; none when no route answers it. */
-const listedOn = (side: MeasuredSide): { route?: string; read: ShiftUrl }[] => [
+/** An address of a side, and the route it is filed under; none when no route answers it. */
+export type Filed =
+  | { route: string; read: ShiftUrl }
+  | { route?: undefined; read: MeasuredSide['unmatched'][number] };
+
+/** Every address of a side that ran. */
+export const listedOn = (side: MeasuredSide): Filed[] => [
   ...side.routes.flatMap((r) =>
     r.state === 'asked' ? r.urls.map((read) => ({ route: r.route, read })) : [],
   ),
