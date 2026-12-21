@@ -84,6 +84,7 @@ import {
 import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
+import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import {
   NO_PYTHON,
@@ -92,6 +93,7 @@ import {
   readPythonReports,
   withPythonFindings,
   withPythonHealth,
+  withoutLoadedModules,
 } from '../lib/collect/python-health.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
@@ -648,6 +650,15 @@ function groupsOf(report) {
   );
 }
 
+/** A tracked file's text, or `undefined` when it cannot be read (lib/collect/conventions.ts). */
+function readTracked(file) {
+  try {
+    return readFileSync(join(ROOT, file), 'utf8');
+  } catch {
+    return undefined;
+  }
+}
+
 /** fallow's reports without the hidden couplings the config accepts, each stale pair logged. */
 function acceptedReports(reports) {
   const read = withoutAcceptedCouplings(reports, CONFIG.acceptedCouplings ?? []);
@@ -739,7 +750,7 @@ function complexipy(paths, scratch) {
  * --root. What each printed is kept in the scratch directory. vulture exits 3
  * when it finds dead code and 1 on a file it cannot parse, reporting the rest.
  */
-function pythonReports(list) {
+function pythonReports(list, loads) {
   const scratch = join(OUT, 'python');
   mkdirSync(scratch, { recursive: true });
   const files = pythonFiles(
@@ -764,7 +775,8 @@ function pythonReports(list) {
   writeFileSync(join(scratch, 'radon-cc.json'), outputs.cc);
   writeFileSync(join(scratch, 'vulture.txt'), outputs.vulture);
   const sources = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
-  return { reports: readPythonReports(outputs, ROOT, sources) };
+  const read = readPythonReports(outputs, ROOT, sources);
+  return { reports: withoutLoadedModules(read, loads.files) };
 }
 
 function storybookStories() {
@@ -1381,10 +1393,12 @@ export function main() {
   const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
   const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
+  // What a framework or a CLI loads by convention is not dead, though nothing imports it.
+  const loads = conventionLoads(tracked('.'), readTracked);
   const reports = list.some((ws) => !isPython(ws))
-    ? acceptedReports(fallowReports(coverage))
+    ? withoutConventionLoads(acceptedReports(fallowReports(coverage)), loads)
     : undefined;
-  const python = list.some(isPython) ? pythonReports(list) : undefined;
+  const python = list.some(isPython) ? pythonReports(list, loads) : undefined;
   const findings = withPythonFindings(reports, python?.reports);
   // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.
   const storybook = STAGES.storybook && CONFIG.storybook !== null;
