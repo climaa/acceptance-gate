@@ -48,10 +48,5 @@
     "path": "scripts/pen/place-tiles.js",
     "name": "<arrow>",
     "crap": 37.1
-  },
-  {
-    "path": "scripts/pen/tile-diff.mjs",
-    "name": "main",
-    "crap": 42
   }
 ]

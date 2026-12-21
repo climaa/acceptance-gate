@@ -60,7 +60,10 @@ function sizeOf(file) {
       'v:0',
       '-show_entries',
       'stream=width,height',
-    ].concat(['-of', 'csv=p=0:s=x', file]),
+      '-of',
+      'csv=p=0:s=x',
+      file,
+    ],
     { encoding: 'utf8' },
   );
   const [width = 0, height = 0] = out.trim().split('x').map(Number);
@@ -72,8 +75,24 @@ function ffmpeg(args) {
   return execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], { encoding: 'utf8' });
 }
 
-/** @param {readonly string[]} argv @returns {number} */
-function main(argv) {
+/** Writes the difference of two images to `out`, over the area they share.
+ *  @param {string} tile @param {string} screenshot @param {Size} shared @param {string} out */
+function writeDiff(tile, screenshot, shared, out) {
+  ffmpeg(['-i', tile, '-i', screenshot, '-filter_complex', diffGraph(shared), out]);
+}
+
+/** The mean brightness of an image on disk, null when ffmpeg prints none.
+ *  @param {string} image @returns {number | null} */
+function brightnessOf(image) {
+  const filters = 'format=gray,signalstats,metadata=print:file=-';
+  return meanBrightness(ffmpeg(['-i', image, '-vf', filters, '-f', 'null', '-']));
+}
+
+/** @param {Size} size @returns {string} */
+const label = ({ width, height }) => `${width}x${height}`;
+
+/** @param {readonly string[]} argv @returns {number} The exit code. */
+export function main(argv) {
   const [tile, screenshot, out = tile && defaultOut(tile)] = argv;
   if (!tile || !screenshot || !out) {
     process.stderr.write(`${USAGE}\n`);
@@ -82,19 +101,11 @@ function main(argv) {
   const tileSize = sizeOf(tile);
   const shotSize = sizeOf(screenshot);
   const shared = sharedSize(tileSize, shotSize);
-  ffmpeg(['-i', tile, '-i', screenshot, '-filter_complex', diffGraph(shared), out]);
-  const stats = ffmpeg(
-    ['-i', out, '-vf', 'format=gray,signalstats,metadata=print:file=-'].concat([
-      '-f',
-      'null',
-      '-',
-    ]),
-  );
-  const mean = meanBrightness(stats);
+  writeDiff(tile, screenshot, shared, out);
+  const mean = brightnessOf(out);
   process.stdout.write(
     `${out}\n` +
-      `tile ${tileSize.width}x${tileSize.height}, screenshot ${shotSize.width}x${shotSize.height}, ` +
-      `compared ${shared.width}x${shared.height}\n` +
+      `tile ${label(tileSize)}, screenshot ${label(shotSize)}, compared ${label(shared)}\n` +
       `mean difference ${mean ?? 'unknown'}\n`,
   );
   return 0;
