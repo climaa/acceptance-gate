@@ -333,11 +333,18 @@ const DRY_RUN = JSON.stringify({ tasks: ['the-dry-run'] });
 const flag = (args: string[], name: string) =>
   args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1);
 
-/** The tools as they behave on a green tree: vitest leaves its reports, fallow prints JSON. */
 /** What every stand-in vitest run reports; a test may swap it. */
 const TOTAL_ONLY: object = { numTotalTests: 3 };
 let suiteReport: object = TOTAL_ONLY;
 
+/** A build puts back what the layout shift stage removed, as Turbo does from its cache. */
+function restoreStorybook(args: string[]) {
+  if (args[1] !== 'run' || args[2] !== 'build') return;
+  for (const [file, text] of fake.removed)
+    if (file.includes('/storybook-static/')) fake.files.set(file, text);
+}
+
+/** The tools as they behave on a green tree: vitest leaves its reports, fallow prints JSON. */
 function spawnTools(
   command: string,
   args: string[],
@@ -345,10 +352,7 @@ function spawnTools(
 ) {
   if (command === 'npx' || args[1] === 'fallow')
     return { status: 1, stdout: JSON.stringify(FALLOW_REPORT), stderr: '' };
-  // The build the layout shift stage removed is put back, as Turbo does from its cache.
-  if (args[1] === 'run' && args[2] === 'build')
-    for (const [file, text] of fake.removed)
-      if (file.includes('/storybook-static/')) fake.files.set(file, text);
+  restoreStorybook(args);
   if (args[1] === 'turbo')
     return { status: 0, stdout: args.includes('--dry=json') ? DRY_RUN : '', stderr: '' };
   if (args[0] !== 'exec') return { status: 0, stdout: '', stderr: '' };
