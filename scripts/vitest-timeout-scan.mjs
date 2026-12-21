@@ -39,6 +39,24 @@ const PRESET_IMPORT = /from\s+['"](?:\.\.?\/)+vitest\.shared\.mjs['"]/;
 const COMMENT_LINE = /^\s*(?:\/\/|\/?\*)/;
 
 /**
+ * What is wrong with one timeout as a config writes it; null when it passes.
+ *
+ * @param {string} key  `testTimeout` or `hookTimeout`.
+ * @param {string} value  The source text of its value.
+ * @returns {string | null}
+ */
+function timeoutProblem(key, value) {
+  if (!NUMBER.test(value)) {
+    return `${key} is \`${value}\`, not a number literal the scan can judge`;
+  }
+  const ms = Number(value.replaceAll('_', ''));
+
+  return ms < TIMEOUT_FLOOR_MS
+    ? `${key} is ${ms} ms, below the preset floor of ${TIMEOUT_FLOOR_MS}`
+    : null;
+}
+
+/**
  * What is wrong with one config's timeouts, as sentences; none when it passes.
  *
  * @param {string} text  A vitest config.
@@ -50,17 +68,9 @@ export function timeoutProblems(text) {
     .filter((line) => !COMMENT_LINE.test(line))
     .join('\n');
 
-  const timeouts = [...code.matchAll(TIMEOUT)].map(([, key, raw]) => {
-    const value = (raw ?? '').trim();
-    if (!NUMBER.test(value)) {
-      return `${key} is \`${value}\`, not a number literal the scan can judge`;
-    }
-    const ms = Number(value.replaceAll('_', ''));
-
-    return ms < TIMEOUT_FLOOR_MS
-      ? `${key} is ${ms} ms, below the preset floor of ${TIMEOUT_FLOOR_MS}`
-      : null;
-  });
+  const timeouts = [...code.matchAll(TIMEOUT)].map(([, key = '', value = '']) =>
+    timeoutProblem(key, value.trim()),
+  );
 
   return [
     ...(PRESET_IMPORT.test(code)
@@ -110,51 +120,53 @@ export function vitestConfigs(root = ROOT) {
   ];
 }
 
-/** The file arguments, or every config; exits 2 when there is nothing to judge.
- *  @returns {string[]} */
-function filesToScan() {
-  const files =
-    process.argv.length > 2
-      ? process.argv.slice(2).map((file) => resolve(file))
-      : vitestConfigs();
-
+/**
+ * The scan's exit code and what it prints, for the files named or, when none
+ * is, for every config under `root`.
+ *
+ * @param {string[]} args  The file arguments.
+ * @param {string} [root]
+ * @returns {{ code: 0 | 1 | 2, message: string }}
+ */
+export function scan(args, root = ROOT) {
+  const files = args.length > 0 ? args.map((file) => resolve(file)) : vitestConfigs(root);
   if (files.length === 0) {
-    console.error(
-      'vitest-timeout-scan: no vitest config found. A scan that reads nothing proves nothing',
-    );
-    process.exit(2);
+    return {
+      code: 2,
+      message:
+        'vitest-timeout-scan: no vitest config found. A scan that reads nothing proves nothing',
+    };
   }
 
   const missing = files.filter((file) => !existsSync(file));
   if (missing.length > 0) {
-    console.error(
-      `vitest-timeout-scan: no such file ${missing.map((file) => relative(ROOT, file)).join(', ')}`,
-    );
-    process.exit(2);
+    const names = missing.map((file) => relative(root, file)).join(', ');
+
+    return { code: 2, message: `vitest-timeout-scan: no such file ${names}` };
   }
-
-  return files;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = filesToScan();
 
   const findings = files.flatMap((file) =>
     timeoutProblems(readFileSync(file, 'utf8')).map(
-      (problem) => `  ${relative(ROOT, file)} — ${problem}`,
+      (problem) => `  ${relative(root, file)} — ${problem}`,
     ),
   );
-
   if (findings.length > 0) {
-    console.error(findings.join('\n'));
-    console.error(
+    const summary =
       `vitest-timeout-scan: ${findings.length} problem(s). Extend vitest.shared.mjs and ` +
-        `wait at least ${TIMEOUT_FLOOR_MS} ms; raise a timeout, never lower it`,
-    );
-    process.exit(1);
+      `wait at least ${TIMEOUT_FLOOR_MS} ms; raise a timeout, never lower it`;
+
+    return { code: 1, message: [...findings, summary].join('\n') };
   }
 
-  console.log(
-    `vitest-timeout-scan: ${files.length} config(s), every timeout at or above ${TIMEOUT_FLOOR_MS} ms`,
-  );
+  return {
+    code: 0,
+    message: `vitest-timeout-scan: ${files.length} config(s), every timeout at or above ${TIMEOUT_FLOOR_MS} ms`,
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { code, message } = scan(process.argv.slice(2));
+  if (code === 0) console.log(message);
+  else console.error(message);
+  process.exitCode = code;
 }
