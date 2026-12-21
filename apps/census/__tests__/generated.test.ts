@@ -206,11 +206,11 @@ describe('a level-1 audit with generated code set aside', () => {
     };
 
     // Act
-    const read = pythonWithoutGenerated(python, {
+    const reports = pythonWithoutGenerated(python, {
       files: new Set(['app/models_pb2.py']),
     });
 
     // Assert
-    expect(read.functions.map((f) => f.path)).toEqual(['app/crud.py']);
+    expect(reports.functions.map((f) => f.path)).toEqual(['app/crud.py']);
   });
 });
