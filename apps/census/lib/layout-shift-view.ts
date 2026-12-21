@@ -11,7 +11,9 @@ import { mayShiftPrompt } from './gap-prompt.ts';
 import {
   type Band,
   bandOf,
+  GOOD,
   layoutShiftOf,
+  NEEDS_WORK,
   type Reads,
   type RouteVerdict,
   shiftVerdict,
@@ -125,7 +127,7 @@ const figure = (value: number) => value.toFixed(3);
 
 /* ── One route ───────────────────────────────────────────────────────── */
 
-const LAST_TIME = 'over 0.1 last time';
+const LAST_TIME = `over ${GOOD} last time`;
 
 const BAND: Record<Band, ShiftBadge> = {
   good: { label: 'good', tone: 'success' },
@@ -229,7 +231,7 @@ function stateLine(verdict: RouteVerdict, shift: LayoutShift): string {
 function moreLine({ shown, others, unconfirmed }: RouteVerdict): string | undefined {
   const waiting = unconfirmed.filter((url) => url !== shown?.url).length;
   const parts = [
-    others.over > 0 && `${count(others.over, 'more URL')} over 0.1`,
+    others.over > 0 && `${count(others.over, 'more URL')} over ${GOOD}`,
     others.notMeasured > 0 &&
       `${count(others.notMeasured, shown?.shown ? 'URL' : 'more URL')} not measured`,
     waiting > 0 && `${count(waiting, 'more URL')} not confirmed`,
@@ -421,7 +423,7 @@ function readingsOf(
   return {
     state: 'measured',
     counts: countsOf(routes),
-    bands: 'good ≤0.1 · needs work ≤0.25 · poor above',
+    bands: `good ≤${GOOD} · needs work ≤${NEEDS_WORK} · poor above`,
     source: sourceLine(shift, commit),
     ...fold(drawn(read), Math.max(SHOWN, kept), 'route'),
     notMeasured: group(drawn(ordered.filter((r) => !r.shown?.shown)), 'not measured'),

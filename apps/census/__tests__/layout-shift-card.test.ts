@@ -103,6 +103,23 @@ describe('LayoutShift', () => {
     expect(new Set(labels).size).toBe(4);
   });
 
+  it('folds the lines past the tenth, each still with a command of its own', () => {
+    // Arrange
+    const mayShift = card.mayShift!;
+    const hidden = { ...mayShift.rows[0]!, id: 'eleventh', label: 'Copy the eleventh' };
+    const folded = { rows: [hidden], show: 'Show 1 more place', hide: 'Hide 1 place' };
+
+    // Act
+    mount({ ...card, readings: null, mayShift: { ...mayShift, folded } });
+
+    // Assert
+    const more = list('More places that may shift');
+    expect(more.closest('details')?.querySelector('summary')?.textContent).toBe(
+      'Show 1 more placeHide 1 place',
+    );
+    expect(more.querySelector('button')?.ariaLabel).toBe('Copy the eleventh');
+  });
+
   it('says why nothing was measured, and still lists the code', () => {
     // Arrange
     const notConfirmed = {
