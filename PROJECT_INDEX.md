@@ -141,7 +141,8 @@ packages/
 designs/               <stem>.pen per board (Pencil source) + exports/*.png + template/
 scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-gate.mjs
                        (the health gate) · index-integrity.mjs (this file, checked
-                       against the repo it describes) · board-scale-integrity.mjs ·
+                       against the repo it describes) · board-scale-integrity.mjs
+                       (the boards check, one module per rule in board-integrity/) ·
                        apply-ruleset.mjs · pen/ (board export, tiles, and
                        `pnpm boards:sync`, which copies foundations' variables
                        into every board)

@@ -103,6 +103,7 @@
         "$TURBO_ROOT$/designs/exports/**",
         "$TURBO_ROOT$/designs/*-stories.json",
         "$TURBO_ROOT$/scripts/board-scale-integrity.mjs",
+        "$TURBO_ROOT$/scripts/board-integrity/**",
         "$TURBO_ROOT$/packages/visual-diff/src/policy.mjs",
         "$TURBO_ROOT$/packages/visual-diff/src/storybook-index.mjs"
       ],
