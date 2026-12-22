@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { isDocsOnlyDiff } from '../sandcastle-build-verify.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * Whether a branch may skip `pnpm build`, asked of real git on a scratch
@@ -34,6 +35,7 @@ describe('isDocsOnlyDiff', () => {
     dir = path.join(root, 'checkout');
     const remote = path.join(root, 'remote.git');
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
+    disableAutoGc(remote);
     execFileSync('git', ['init', '-q', '-b', 'main', dir]);
     git(dir, ['config', 'user.email', 'test@example.com']);
     git(dir, ['config', 'user.name', 'Sandcastle Test']);
@@ -46,7 +48,7 @@ describe('isDocsOnlyDiff', () => {
 
   afterEach(() => {
     process.chdir(startedIn);
-    fs.rmSync(root, { recursive: true, force: true });
+    removeScratch(root);
   });
 
   it('is true for a branch that touched only docs', () => {

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync as realSpawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,6 +13,8 @@ import {
   it,
   vi,
 } from 'vitest';
+
+import { disableAutoGc, removeScratch } from '../../.sandcastle/__tests__/scratch-remote';
 
 /**
  * Verifying one pushed sha. `verify` is what `run` calls per ref line: a sha
@@ -137,7 +139,7 @@ describe('verify, through run', () => {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
-    rmSync(repo, { recursive: true, force: true });
+    removeScratch(repo);
   });
 
   afterAll(() => {
@@ -267,6 +269,7 @@ describe('verify, through run', () => {
     const remote = mkdtempSync(join(tmpdir(), 'gate-pre-push-remote-'));
     const { GIT_DIR: _dir, GIT_WORK_TREE: _tree, ...unscoped } = process.env;
     execFileSync('git', ['init', '--quiet', '--bare', remote], { env: unscoped });
+    disableAutoGc(remote);
 
     try {
       // Act
@@ -280,7 +283,7 @@ describe('verify, through run', () => {
       });
       expect(JSON.parse(published.stdout)).toMatchObject({ tier: 'fast' });
     } finally {
-      rmSync(remote, { recursive: true, force: true });
+      removeScratch(remote);
     }
   });
 });
