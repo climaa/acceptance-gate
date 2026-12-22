@@ -73,13 +73,16 @@ describe('stylingView priorities', () => {
       { unusedClasses: [{ path: 'a.css', line: 1, name: 'old' }] },
       'verify',
     ],
-  ] satisfies [string, Partial<StylingFindings>, string][])('reads %s as %s', (_, found, priority) => {
-    // Act
-    const { split } = viewOf(found);
+  ] satisfies [string, Partial<StylingFindings>, string][])(
+    'reads %s as %s',
+    (_, found, priority) => {
+      // Act
+      const { split } = viewOf(found);
 
-    // Assert
-    expect(Object.entries(split!).filter(([, n]) => n > 0)[0]![0]).toBe(priority);
-  });
+      // Assert
+      expect(Object.entries(split!).filter(([, n]) => n > 0)[0]![0]).toBe(priority);
+    },
+  );
 });
 
 describe('stylingView items', () => {
