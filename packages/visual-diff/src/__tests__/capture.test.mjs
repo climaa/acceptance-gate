@@ -1328,7 +1328,17 @@ describe('traceNodes', () => {
         if (method === 'DOM.getDocument') return { root: { nodeId: 1 } };
         if (method === 'DOM.querySelectorAll') return { nodeIds };
         if (method === 'CSS.getMatchedStylesForNode')
-          return { matchedCSSRules: [], at: params.nodeId };
+          return {
+            matchedCSSRules: [
+              {
+                rule: {
+                  origin: 'regular',
+                  style: { cssProperties: [{ name: 'padding', value: '8px 16px' }] },
+                },
+              },
+            ],
+            inherited: [{ matchedCSSRules: [] }],
+          };
         if (method === 'Accessibility.getPartialAXTree') {
           return {
             nodes: [{ role: { value: 'button' }, name: { value: `n${params.nodeId}` } }],
@@ -1357,6 +1367,33 @@ describe('traceNodes', () => {
 
     // Assert
     expect(traced.map((node) => node.ax.name)).toEqual(['n11', 'n12']);
+  });
+
+  // A node's payload carries every rule its ancestors matched, and holding a screen's
+  // worth of them on four pages at once ran the console's capture out of heap.
+  it('keeps the winning declarations of a node, never the payload they were read from', async () => {
+    // Arrange
+    const cdp = fakeCdp([11]);
+    const padding = (text) => ({ text, origin: 'regular' });
+    const unset = { text: null, origin: 'unknown' };
+
+    // Act
+    const traced = await traceNodes(cdp, ROOMY);
+
+    // Assert
+    expect(traced).toEqual([
+      {
+        declarations: {
+          'padding-top': padding('8px'),
+          'padding-right': padding('16px'),
+          'padding-bottom': padding('8px'),
+          'padding-left': padding('16px'),
+          'row-gap': unset,
+          'column-gap': unset,
+        },
+        ax: { role: 'button', name: 'n11' },
+      },
+    ]);
   });
 
   it('enables the DOM before CSS, which refuses to start without it', async () => {

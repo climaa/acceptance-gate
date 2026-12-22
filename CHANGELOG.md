@@ -13,6 +13,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - **census no longer times out on a page that leaves a prefetch unread.** The browser never reports the end of a request whose answer the page does not read, as Next.js does with some link prefetches, so the measurer waited for it until its limit. Such a request is now over once its answer has been sent whole.
 - **The gate refuses a tier that does not exist, and says when a receipt was not written.** `pnpm gate --tier ful` ran the fast checks and left a receipt no `--verify` could read, and `--verify --tier ful` took a fast receipt for an answer. Both are now refused. When git could not write the receipt, the gate still said it had; it now says it did not, with git's reason.
 - **The timeout check no longer passes a quoted or a shorthand timeout.** A vitest config with a quoted `'testTimeout'` or a shorthand `{ testTimeout }` passed without being judged, whatever it waited. A quoted key is now read like any other, and a shorthand is refused, because its value is written somewhere else.
+- **The console's capture no longer runs out of memory on a full set.** The token ledger held every node's whole matched styles until its screen was traced, and four large screens at once passed Node's 2 GB heap. It now keeps only the declarations it reads: on eight census variants the heap's peak falls from 976 MB to 63 MB, and the ledgers are byte for byte the same.
 
 ## v1.20.0 — census measures how much a page moves while it loads
 
