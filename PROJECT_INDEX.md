@@ -133,7 +133,7 @@ packages/
                        (24 atoms · 30 molecules · 10 organisms · 2 templates); every
                        one storied but Stack, the layout primitive with nothing
                        of its own to capture
-  visual-diff/         the self-built visual-regression CLI + 538 committed baselines;
+  visual-diff/         the self-built visual-regression CLI + 554 committed baselines;
                        a console capture records a token ledger beside every
                        screenshot, each spacing reading classified against the
                        design-token scale
@@ -209,7 +209,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - Workspace suites, all in the `test` gate job: `packages/ui` 78 files / 1295 tests (70% coverage floor), `apps/blog` 38 / 780 (777 passed, 3 skipped — one per draft post), `packages/visual-diff` 12 / 547, `apps/storybook` 18 / 526, `apps/visual-diff-ui` 108 / 1668, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 32, `apps/manual` 28 / 309, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, `apps/e2e` 7 / 152 (the analytics guard, the suite-integrity checks, the visual-diff seed's logic and the `docs` lane's stills), `apps/census` 117 / 2071
 - Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 97/93/98/98, `apps/visual-diff-ui` 92/87/92/93, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/manual-kit` 98/95/98/98, `packages/visual-diff` 90/86/91/91, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
 - `apps/e2e`: 105 acceptance scenarios (197 tests) across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, census, the manual's tour and Storybook's theme address — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing. A third, the `docs` lane (`playwright.docs.config.ts`), holds no scenario: it takes the manual's stills for `pnpm manual:stills`, refuses `CI` too, and is in no gate list
-- `packages/visual-diff`: 538 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
+- `packages/visual-diff`: 554 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
 ## 🔗 Key Dependencies
 

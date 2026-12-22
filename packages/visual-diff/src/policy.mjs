@@ -477,8 +477,11 @@ export const EXIT = {
  *  pinned container, taking the set from 39.8 to 42.4 MB.
  *  45 MB for census's dead code pages: four screens (`sample`, `none`, `exports`,
  *  `files`) at both viewports in both themes, and the pie they draw, measured 1.7 MB
- *  together in the pinned container, taking the set from 42.4 to 44.2 MB. */
-export const BASELINE_BUDGET_BYTES = 45_000_000;
+ *  together in the pinned container, taking the set from 42.4 to 44.2 MB.
+ *  47 MB for census's styling health pages: four screens (`sample`, `duplicate-blocks`,
+ *  `complex-selectors`, `unused-classes`) at both viewports in both themes, measured
+ *  1.7 MB together in the pinned container, taking the set from 44.2 to 45.9 MB. */
+export const BASELINE_BUDGET_BYTES = 47_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,
