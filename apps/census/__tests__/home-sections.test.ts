@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import {
+  DeadCodeCard,
   GapPillsCard,
   HealthCard,
   HealthPair,
   PyramidCard,
 } from '@/components/HomeSections';
+import type { Overview } from '@/lib/overview.ts';
 
 const PYRAMID = {
   bands: [
@@ -57,7 +59,7 @@ describe('the home cards that compare the dimensions', () => {
   });
 });
 
-const DEAD = {
+const DEAD: NonNullable<Overview['dead']> = {
   rows: [{ name: 'Unused types', detail: 'types nothing references', value: '2' }],
   boundariesConfigured: true,
 };
@@ -102,6 +104,46 @@ describe('the dead code and styling health pair', () => {
 
     // Assert
     expect(html).toBe('');
+  });
+});
+
+describe('the dead code card', () => {
+  const card = (data: NonNullable<Overview['dead']>) =>
+    renderToStaticMarkup(createElement(DeadCodeCard, { data }));
+
+  it('gives a button to the rows that copy a command and none to the rest', () => {
+    // Arrange
+    const rows = [
+      { ...DEAD.rows[0]!, prompt: '/sc:cleanup --type code --safe remove them' },
+      { name: 'Circular dependencies', detail: 'import cycles', value: '0' },
+    ];
+
+    // Act
+    const html = card({ rows, boundariesConfigured: true });
+
+    // Assert
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Copy /sc:cleanup prompt for unused types"');
+  });
+
+  it('gives the boundaries note a button while none is configured', () => {
+    // Act
+    const html = card({
+      ...DEAD,
+      boundariesConfigured: false,
+      boundariesPrompt: '/sc:implement propose them',
+    });
+
+    // Assert
+    expect(html).toContain('aria-label="Copy /sc:implement prompt for boundaries"');
+  });
+
+  it('drops the note and its button once boundaries are configured', () => {
+    // Act
+    const html = card({ ...DEAD, boundariesPrompt: '/sc:implement propose them' });
+
+    // Assert
+    expect(html).not.toContain('boundaries');
   });
 });
 

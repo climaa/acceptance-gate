@@ -9,6 +9,8 @@ import {
   StatePies,
   StoriesList,
 } from '@gate/ui';
+import clsx from 'clsx';
+
 import { PyramidFigure } from '@/app/_components/PyramidScene';
 import { codeCoverageWords, coverageWords } from '@/lib/category-view.ts';
 import { LinkedCoverageList, LinkedGapPills, LinkedTable } from './DimensionLink';
@@ -20,6 +22,7 @@ import {
   type Overview,
   type StatesView,
 } from '@/lib/overview.ts';
+import { CopyPrompt } from './CopyPrompt';
 import { RefactorTargets } from './RefactorTargets';
 import { NEXT_STATES_TITLE, RefreshableStates } from './RefreshableStates';
 import { RouteRows } from './RouteRows';
@@ -332,7 +335,23 @@ export function HealthCard({ data }: Of<'health'>) {
   );
 }
 
+/** The button that copies a row's command, named for the row it fixes. */
+function CopyFix({ prompt, name }: { prompt: string; name: string }) {
+  return (
+    <CopyPrompt
+      prompt={prompt}
+      label={`Copy ${prompt.split(' ')[0]} prompt for ${name.toLowerCase()}`}
+      statusClassName="ds-visually-hidden"
+    />
+  );
+}
+
+/**
+ * Named counts, one a row. Where any row copies a command, a row that copies none
+ * keeps the button's place empty, so the figures stay in one column.
+ */
 function CountRows({ rows }: { rows: readonly NamedCount[] }) {
+  const copies = rows.some((row) => row.prompt !== undefined);
   return (
     <ul className="census-counts">
       {rows.map((row) => (
@@ -344,7 +363,10 @@ function CountRows({ rows }: { rows: readonly NamedCount[] }) {
           {row.share !== undefined && (
             <Meter className="census-count__meter" label={row.name} value={row.share} />
           )}
-          <span className="census-count__value">{row.value}</span>
+          <span className={clsx('census-count__value', copies && 'census-count__fix')}>
+            {row.value}
+            {row.prompt !== undefined && <CopyFix prompt={row.prompt} name={row.name} />}
+          </span>
         </li>
       ))}
     </ul>
@@ -361,8 +383,13 @@ export function DeadCodeCard({ data }: Of<'dead'>) {
       <CountRows rows={data.rows} />
       {!data.boundariesConfigured && (
         <div className="census-boundaries">
-          <Badge tone="dashed">boundaries not configured</Badge>
-          <p className="census-caption">architecture rules are not measured</p>
+          <div className="census-boundaries__note">
+            <Badge tone="dashed">boundaries not configured</Badge>
+            <p className="census-caption">architecture rules are not measured</p>
+          </div>
+          {data.boundariesPrompt !== undefined && (
+            <CopyFix prompt={data.boundariesPrompt} name="boundaries" />
+          )}
         </div>
       )}
     </SectionCard>

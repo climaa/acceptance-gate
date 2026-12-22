@@ -268,6 +268,15 @@ describe('overviewOf a Python-only repository: health', () => {
     ]);
   });
 
+  it('copies commands that read vulture, and none for the boundaries only fallow checks', () => {
+    // Act & Assert
+    expect(view.dead!.rows.map((r) => r.prompt)).toEqual([
+      expect.stringContaining('vulture==2.16'),
+      expect.stringContaining('vulture==2.16'),
+    ]);
+    expect(view.dead).not.toHaveProperty('boundariesPrompt');
+  });
+
   it('dashes the fallow score in the metrics table', () => {
     // Act & Assert
     expect(view.metrics.find((r) => r.key === 'score')?.value).toBe('—');
@@ -432,7 +441,7 @@ describe('overviewOf the sample: health', () => {
     const rows = overviewOf(measurement, history).dead!.rows;
 
     // Assert
-    expect(rows.slice(0, 2)).toEqual([
+    expect(rows.slice(0, 2)).toMatchObject([
       { name: 'Unused files', detail: '49 of 822', value: '6%', share: 6 },
       { name: 'Unused exports', detail: '76 of 1,752', value: '4.3%', share: 4.3 },
     ]);
@@ -444,16 +453,18 @@ describe('overviewOf the sample: health', () => {
     const rows = view.dead!.rows;
 
     // Assert
-    expect(rows[0]).toEqual({
+    expect(rows[0]).toMatchObject({
       name: 'Unused files',
       detail: 'files nothing imports',
       value: '49',
     });
-    expect(rows[1]).toEqual({
+    expect(rows[0]).not.toHaveProperty('share');
+    expect(rows[1]).toMatchObject({
       name: 'Unused exports',
       detail: 'exports nothing imports',
       value: '76',
     });
+    expect(rows[1]).not.toHaveProperty('share');
   });
 
   it('keeps the plain count when there was nothing to take a share of', () => {

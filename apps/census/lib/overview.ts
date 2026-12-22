@@ -6,6 +6,7 @@
  */
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
+import { boundariesPrompt, deadCodePrompt, type DeadCount } from './dead-code-prompt.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
@@ -83,6 +84,8 @@ export interface NamedCount {
   value: string;
   /** 0–100, for a count that is part of a measured total. */
   share?: number;
+  /** The SuperClaude command the row copies; none where there is nothing to fix. */
+  prompt?: string;
 }
 
 export interface PyramidView {
@@ -134,7 +137,12 @@ export interface Overview {
     interfacing?: readonly [number, number, number, number];
     sparks: SparkView[];
   } | null;
-  dead: { rows: NamedCount[]; boundariesConfigured: boolean } | null;
+  dead: {
+    rows: NamedCount[];
+    boundariesConfigured: boolean;
+    /** The command the boundaries note copies, where fallow ran. */
+    boundariesPrompt?: string;
+  } | null;
   styling: {
     score: number;
     grade: string;
@@ -538,24 +546,51 @@ function shareRow(
 const countRow = (name: string, detail: string, count: number | undefined) =>
   count === undefined ? [] : [{ name, detail, value: String(count) }];
 
-function deadRows(m: Measurement): NamedCount[] {
-  const { dead } = m.health;
+/** `row` with the command it copies, or as it was where it copies none. */
+const withPrompt = (row: NamedCount, prompt: string | undefined): NamedCount =>
+  prompt === undefined ? row : { ...row, prompt };
+
+function deadRows({ health: { dead }, tools }: Measurement): NamedCount[] {
+  const prompted = (kind: DeadCount, rows: readonly NamedCount[]) =>
+    rows.map((row) => withPrompt(row, deadCodePrompt(kind, dead[kind], tools)));
   return [
-    shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles),
-    shareRow(
-      'Unused exports',
-      'exports nothing imports',
-      dead.exports,
-      dead.totalExports,
+    ...prompted('files', [
+      shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles),
+    ]),
+    ...prompted('exports', [
+      shareRow(
+        'Unused exports',
+        'exports nothing imports',
+        dead.exports,
+        dead.totalExports,
+      ),
+    ]),
+    ...prompted(
+      'types',
+      countRow('Unused types', 'types nothing references', dead.types),
     ),
-    ...countRow('Unused types', 'types nothing references', dead.types),
-    ...countRow(
-      'Unlisted dependencies',
-      'imported, missing from package.json',
-      dead.unlistedDeps,
+    ...prompted(
+      'unlistedDeps',
+      countRow(
+        'Unlisted dependencies',
+        'imported, missing from package.json',
+        dead.unlistedDeps,
+      ),
     ),
-    ...countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
+    ...prompted(
+      'cycles',
+      countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
+    ),
   ];
+}
+
+function deadOf(m: Measurement): NonNullable<Overview['dead']> {
+  const prompt = boundariesPrompt(m.tools);
+  return {
+    rows: deadRows(m),
+    boundariesConfigured: m.health.dead.boundaries === true,
+    ...(prompt === undefined ? {} : { boundariesPrompt: prompt }),
+  };
 }
 
 /** fallow's penalty name as the card reads it: `dead surface` → `Dead surface`. */
@@ -756,7 +791,7 @@ export function overviewOf(
     stories: storiesOf(m),
     trend: trendSeries(history),
     health: healthOf(m, history),
-    dead: { rows: deadRows(m), boundariesConfigured: m.health.dead.boundaries === true },
+    dead: deadOf(m),
     styling: stylingOf(m),
     hotspots: hotspotsOf(m),
     codeCoverage: codeCoverageOf(m),
