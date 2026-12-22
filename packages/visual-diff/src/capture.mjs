@@ -26,7 +26,7 @@ import {
   isRenderedPhase,
   shotsEqual,
 } from './determinism.mjs';
-import { axOf, buildLedger, ledgerExpression } from './ledger.mjs';
+import { axOf, buildLedger, declarationsOf, ledgerExpression } from './ledger.mjs';
 import {
   ABSENT_TAG,
   MOBILE_ABSENT_TAG,
@@ -638,7 +638,12 @@ export async function traceNodes(cdp, budget, now = () => performance.now()) {
       nodeId,
       fetchRelatives: false,
     });
-    traced.push({ matched, ax: axOf(tree) });
+    // Reduced here, never held: a payload runs to hundreds of kilobytes, and a screen's
+    // worth of them on every worker page at once outgrows the heap.
+    traced.push({
+      declarations: declarationsOf(matched, LEDGER.properties),
+      ax: axOf(tree),
+    });
   }
 
   return traced;
