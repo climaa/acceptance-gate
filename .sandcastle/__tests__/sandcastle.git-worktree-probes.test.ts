@@ -11,6 +11,7 @@ import {
   remoteBranchTip,
   worktreeReapBlockerFor,
 } from '../sandcastle-git.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * The git lookups that read the process's own checkout, against a scratch
@@ -53,6 +54,7 @@ describe('git lookups on the host checkout', () => {
     dir = path.join(root, 'checkout');
     remote = path.join(root, 'remote.git');
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote]);
+    disableAutoGc(remote);
     execFileSync('git', ['init', '-q', '-b', 'main', dir]);
     git(dir, ['config', 'user.email', 'test@example.com']);
     git(dir, ['config', 'user.name', 'Sandcastle Test']);
@@ -64,7 +66,7 @@ describe('git lookups on the host checkout', () => {
 
   afterEach(() => {
     process.chdir(startedIn);
-    fs.rmSync(root, { recursive: true, force: true });
+    removeScratch(root);
   });
 
   function outsideAnyRepository(): void {

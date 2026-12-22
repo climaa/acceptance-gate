@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { branchDiffIsEmpty, probeBranchDiffEmpty } from '../sandcastle-git.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * REAL behavioural tests against a scratch git repo — no mocks.
@@ -34,6 +35,7 @@ function scratchRepo(): { dir: string; remote: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sandcastle-diff-'));
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'sandcastle-remote-'));
   execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote], { stdio: 'pipe' });
+  disableAutoGc(remote);
   git(dir, ['init', '-q', '-b', 'main']);
   git(dir, ['config', 'user.email', 'test@example.com']);
   git(dir, ['config', 'user.name', 'Sandcastle Test']);
@@ -52,8 +54,8 @@ describe('probeBranchDiffEmpty', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(remote, { recursive: true, force: true });
+    removeScratch(dir);
+    removeScratch(remote);
   });
 
   it('reports an add-then-revert pair as empty even though commits exist', () => {
@@ -144,8 +146,8 @@ describe('branchDiffIsEmpty', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(remote, { recursive: true, force: true });
+    removeScratch(dir);
+    removeScratch(remote);
   });
 
   it('is true for an add-then-revert branch', () => {
