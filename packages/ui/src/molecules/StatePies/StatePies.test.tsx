@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { StatePies, pieSlices, slicePath } from './StatePies';
+import { slicePath } from '../Pie/slices';
+import { StatePies, pieSlices } from './StatePies';
 
 afterEach(cleanup);
 
@@ -37,19 +38,19 @@ describe('pieSlices', () => {
 
 describe('slicePath', () => {
   it('draws a quarter from the top to the right as an arc from the centre', () => {
-    const path = slicePath({ source: 'own', start: 0, end: 0.25 });
+    const path = slicePath({ start: 0, end: 0.25 });
 
     expect(path).toBe('M 50 50 L 50 0 A 50 50 0 0 1 100 50 Z');
   });
 
   it('takes the long way round for a slice over half the pie', () => {
-    const path = slicePath({ source: 'none', start: 0.25, end: 1 });
+    const path = slicePath({ start: 0.25, end: 1 });
 
     expect(path).toBe('M 50 50 L 100 50 A 50 50 0 1 1 50 0 Z');
   });
 
   it('draws a whole pie as a circle, which one arc cannot close', () => {
-    const path = slicePath({ source: 'inherited', start: 0, end: 1 });
+    const path = slicePath({ start: 0, end: 1 });
 
     expect(path).toBe('M 50 0 A 50 50 0 1 1 50 100 A 50 50 0 1 1 50 0 Z');
   });

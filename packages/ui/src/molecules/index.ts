@@ -152,14 +152,14 @@ export {
   type HotspotDot,
   type HotspotsProps,
 } from './Hotspots/Hotspots';
+export { Pie, PieSwatch, type PieProps, type PieSlice, type PieTone } from './Pie/Pie';
 export {
   StatePies,
   pieSlices,
-  slicePath,
   type BoundarySource,
-  type PieSlice,
   type RouteState,
   type StatePiesProps,
+  type StateSlice,
 } from './StatePies/StatePies';
 export {
   StillFigure,

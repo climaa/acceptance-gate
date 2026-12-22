@@ -1,0 +1,66 @@
+/* The board's 200px pie on a phone and 240px from a tablet up. The ground is the
+   empty state: with nothing to count no slice covers it. Forced colours would
+   repaint the swatches as the page, so they keep their own. */
+.ds-pie {
+  display: block;
+  inline-size: calc(var(--space-16) * 3 + var(--space-2));
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+  forced-color-adjust: none;
+}
+
+@media (width >= 768px) {
+  .ds-pie {
+    inline-size: calc(var(--space-16) * 3 + var(--space-12));
+  }
+}
+
+.ds-pie__slice--chart {
+  fill: var(--color-chart);
+}
+
+.ds-pie__slice--chart-2 {
+  fill: var(--color-chart-2);
+}
+
+.ds-pie__slice--chart-3 {
+  fill: var(--color-chart-3);
+}
+
+.ds-pie__slice--chart-4 {
+  fill: var(--color-chart-4);
+}
+
+.ds-pie__slice--rest {
+  fill: var(--color-text-muted);
+}
+
+.ds-pie-swatch {
+  flex: none;
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: var(--color-border-strong);
+  forced-color-adjust: none;
+}
+
+.ds-pie-swatch--chart {
+  background-color: var(--color-chart);
+}
+
+.ds-pie-swatch--chart-2 {
+  background-color: var(--color-chart-2);
+}
+
+.ds-pie-swatch--chart-3 {
+  background-color: var(--color-chart-3);
+}
+
+.ds-pie-swatch--chart-4 {
+  background-color: var(--color-chart-4);
+}
+
+.ds-pie-swatch--rest {
+  background-color: var(--color-text-muted);
+}

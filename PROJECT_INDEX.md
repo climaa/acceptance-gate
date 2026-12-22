@@ -129,7 +129,7 @@ packages/
   logger/              the shared error/warn/info logger: silent in production, and
                        `error()` always forwards to a reporter — with the Bugsink
                        adapter behind `@gate/logger/bugsink`, inert until a DSN exists
-  ui/                  design system: tokens.css + 66 components in 4 tiers
+  ui/                  design system: tokens.css + 67 components in 4 tiers
                        (24 atoms · 30 molecules · 10 organisms · 2 templates); every
                        one storied but Stack, the layout primitive with nothing
                        of its own to capture
