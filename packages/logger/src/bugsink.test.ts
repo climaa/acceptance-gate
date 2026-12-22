@@ -75,6 +75,27 @@ describe('toReport', () => {
     expect(report.extra).toEqual(['trailing']);
   });
 
+  it('falls back to a plain string for a value JSON cannot write', () => {
+    // Arrange
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+
+    // Act
+    const report = toReport([cyclic]);
+
+    // Assert
+    expect(report.error.message).toBe('[object Object]');
+  });
+
+  // JSON.stringify answers undefined here rather than a string.
+  it('names an undefined first argument', () => {
+    // Arrange & Act
+    const report = toReport([undefined]);
+
+    // Assert
+    expect(report.error.message).toBe('undefined');
+  });
+
   it('still produces an Error when nothing was forwarded at all', () => {
     // Arrange & Act
     const report = toReport([]);
@@ -124,6 +145,33 @@ describe('createBugsinkReporter', () => {
 
     // Act & Assert
     expect(() => createBugsinkReporter(tracker)('boom')).not.toThrow();
+  });
+
+  // No prototype means no toString, so String() throws on it as JSON does.
+  it('still captures a value that neither JSON nor String can write', () => {
+    // Arrange
+    const tracker = fakeTracker();
+    const bare: Record<string, unknown> = Object.create(null);
+    bare.self = bare;
+
+    // Act
+    createBugsinkReporter(tracker)(bare);
+
+    // Assert
+    expect(tracker.captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ message: '[object Object]' }),
+      undefined,
+    );
+  });
+
+  // A revoked proxy throws on any look at it, `instanceof` included.
+  it('does not throw when an argument cannot even be inspected', () => {
+    // Arrange
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+
+    // Act & Assert
+    expect(() => createBugsinkReporter(fakeTracker())(proxy)).not.toThrow();
   });
 
   it('does not throw, or leave a rejection unhandled, when the flush fails', () => {

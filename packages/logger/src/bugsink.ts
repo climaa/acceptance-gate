@@ -52,13 +52,22 @@ const NO_ARGUMENTS = 'logger.error() called with no arguments';
 
 const isError = (value: unknown): value is Error => value instanceof Error;
 
+/** `String()` throws on an object with no usable `toString`, a null prototype included. */
+const stringOf = (value: unknown): string => {
+  try {
+    return String(value);
+  } catch {
+    return Object.prototype.toString.call(value);
+  }
+};
+
 /** A message for something that was never an Error, without throwing on a cycle. */
 const messageOf = (value: unknown): string => {
   if (typeof value === 'string') return value;
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {
-    return String(value);
+    return stringOf(value);
   }
 };
 
@@ -88,8 +97,8 @@ export const toReport = (data: readonly unknown[]): Report => {
 export const createBugsinkReporter =
   (tracker: Tracker): Reporter =>
   (...data) => {
-    const { error, extra } = toReport(data);
     try {
+      const { error, extra } = toReport(data);
       tracker.captureException(
         error,
         extra.length > 0 ? { extra: { arguments: extra } } : undefined,
