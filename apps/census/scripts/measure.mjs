@@ -81,7 +81,10 @@ import {
   auditSuiteCount,
   countScenarios,
 } from '../lib/collect/acceptance.ts';
-import { withoutAcceptedCouplings } from '../lib/accepted-couplings.ts';
+import {
+  withoutAcceptedCouplings,
+  withoutOwnSheetCouplings,
+} from '../lib/accepted-couplings.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
@@ -665,11 +668,14 @@ function readTracked(file) {
   }
 }
 
-/** fallow's reports without the hidden couplings the config accepts, each stale pair logged. */
+/**
+ * fallow's reports without the hidden couplings the config accepts, each stale pair
+ * logged, nor those between a component and its own sheet.
+ */
 function acceptedReports(reports) {
   const read = withoutAcceptedCouplings(reports, CONFIG.acceptedCouplings ?? []);
   for (const line of read.stale) log(`stale, remove it from the config: ${line}`);
-  return read.reports;
+  return withoutOwnSheetCouplings(read.reports, (path) => existsSync(join(ROOT, path)));
 }
 
 /** fallow's reports; `coverage` is the merged map, absent when no suite ran. */

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { withoutAcceptedCouplings } from '@/lib/accepted-couplings.ts';
+import {
+  withoutAcceptedCouplings,
+  withoutOwnSheetCouplings,
+} from '@/lib/accepted-couplings.ts';
 import type { FallowReports } from '@/lib/collect/health.ts';
 
 const FIXTURES = 'apps/e2e/steps/acceptance/fixtures.ts';
@@ -108,5 +111,69 @@ describe('withoutAcceptedCouplings', () => {
 
     // Assert
     expect(read).toEqual({ reports, stale: [] });
+  });
+});
+
+describe('withoutOwnSheetCouplings', () => {
+  const SIDEBAR = 'packages/ui/src/organisms/Sidebar/Sidebar';
+  const has = (path: string) => path === `${SIDEBAR}.css`;
+
+  it.each(['.tsx', '.test.tsx'])(
+    "drops the coupling of a component's %s with the sheet beside it",
+    (extension) => {
+      // Arrange
+      const reports = reportsWith([
+        target(`${SIDEBAR}${extension}`, coupling('Sidebar.css')),
+        target(`${SIDEBAR}${extension}`, coupling('Sidebar/Sidebar.css')),
+      ]);
+
+      // Act
+      const kept = withoutOwnSheetCouplings(reports, has);
+
+      // Assert
+      expect(kept.health.targets).toEqual([]);
+    },
+  );
+
+  it('keeps every other target, on the component or on another file', () => {
+    // Arrange
+    const others = [
+      target(`${SIDEBAR}.tsx`, coupling('globals.css')),
+      target(`${SIDEBAR}.tsx`, coupling('other/Sidebar.css')),
+      target(
+        `${SIDEBAR}.tsx`,
+        'Remove 2 unused exports to reduce surface area (10% dead)',
+      ),
+      target('apps/census/components/Home.tsx', coupling('Sidebar.css')),
+      target('packages/ui/src/organisms/Sidebar/groups.ts', coupling('Sidebar.css')),
+    ];
+
+    // Act
+    const kept = withoutOwnSheetCouplings(reportsWith(others), has);
+
+    // Assert
+    expect(kept.health.targets).toEqual(others);
+  });
+
+  it('keeps a component coupled with a sheet of its name in another directory', () => {
+    // Arrange: fallow names the partner by its file name alone.
+    const elsewhere = target('apps/web/components/Sidebar.tsx', coupling('Sidebar.css'));
+
+    // Act
+    const kept = withoutOwnSheetCouplings(reportsWith([elsewhere]), has);
+
+    // Assert
+    expect(kept.health.targets).toEqual([elsewhere]);
+  });
+
+  it('leaves the reports as they are when fallow reports no target', () => {
+    // Arrange
+    const reports = reportsWith(undefined);
+
+    // Act
+    const kept = withoutOwnSheetCouplings(reports, has);
+
+    // Assert
+    expect(kept).toBe(reports);
   });
 });
