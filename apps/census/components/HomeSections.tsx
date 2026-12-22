@@ -401,6 +401,7 @@ export function StylingCard({ data }: Of<'styling'>) {
   return (
     <SectionCard
       title="Styling health"
+      {...(data.href === undefined ? {} : { titleHref: data.href })}
       description="fallow --css: how well the CSS keeps to the design tokens."
     >
       <PenalisedScore data={data} />

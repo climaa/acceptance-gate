@@ -1,4 +1,4 @@
-/* The dead code pages under Health, and the rows that link to them. Written for a
+/* The dead code and styling pages under Health, and the rows that link to them. Written for a
    phone first: a wider screen adds its columns. */
 
 /* A row that opens a page: the link is the name, its hit area the row. */
@@ -58,7 +58,7 @@
   color: var(--color-text-muted);
 }
 
-/* By priority: a rule between rows on a phone, four columns from a tablet up. */
+/* By priority: a rule between rows on a phone, a column each from a tablet up. */
 .census-priority {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -122,7 +122,7 @@
 }
 
 .census-kind__name,
-.census-dead-item__text {
+.census-finding__text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -132,7 +132,7 @@
 }
 
 .census-kind__name span,
-.census-dead-item__text span {
+.census-finding__text span {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
@@ -145,8 +145,8 @@
 }
 
 /* A kind's findings, one card per priority. */
-.census-dead__head,
-.census-dead-item {
+.census-findings__head,
+.census-finding {
   /* The copy button's status is visually hidden, absolutely: kept here. */
   position: relative;
   display: flex;
@@ -155,7 +155,7 @@
   gap: var(--space-2);
 }
 
-.census-dead__title {
+.census-findings__title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -164,30 +164,30 @@
   font-weight: var(--weight-bold);
 }
 
-.census-card:has(> .census-dead__head) {
+.census-card:has(> .census-findings__head) {
   gap: var(--space-3);
 }
 
-.census-dead-item {
+.census-finding {
   padding-block: var(--space-3);
   border-block-start: 1px solid var(--color-border);
 }
 
-.census-dead-item:last-child {
+.census-finding:last-child {
   padding-block-end: 0;
 }
 
-.census-dead-item:focus-visible {
+.census-finding:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
 /* A path has no space to break at. */
-.census-dead-item__text > * {
+.census-finding__text > * {
   overflow-wrap: anywhere;
 }
 
-.census-dead-item__text strong {
+.census-finding__text strong {
   font-family: var(--font-mono);
   font-weight: var(--weight-semibold);
 }
@@ -197,6 +197,10 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-6);
+  }
+
+  .census-priorities--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .census-priority {
@@ -224,14 +228,14 @@
   }
 
   /* The board's columns: 240px of name, 360px where the name is a path. */
-  .census-dead-item__text {
+  .census-finding__text {
     display: grid;
     grid-template-columns: calc(var(--space-16) * 3 + var(--space-12)) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-4);
   }
 
-  .census-dead--files .census-dead-item__text {
+  .census-findings--wide .census-finding__text {
     grid-template-columns: min(calc(var(--space-16) * 5 + var(--space-10)), 50%) minmax(
         0,
         1fr

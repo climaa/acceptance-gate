@@ -8,6 +8,9 @@ import {
 } from '@/lib/collect/health.ts';
 
 /** The fields census reads from fallow 3.36.0's JSON, trimmed to a repository of three files. */
+/** Where a styling finding is; these tests only count them. */
+const FOUND = { path: 'a.css', line: 1, value: 'selector complexity 5' };
+
 const REPORTS: FallowReports = {
   health: {
     summary: { coverage_model: 'istanbul' },
@@ -64,17 +67,18 @@ const REPORTS: FallowReports = {
       penalties: { duplication: 1, dead_surface: 0.3, broken_references: 0 },
     },
     styling_findings: [
-      { code: 'css-token-drift' },
-      { code: 'css-duplicate-block' },
-      { code: 'css-selector-complexity', sub_kind: 'complex-selector' },
-      { code: 'css-selector-complexity', sub_kind: 'complex-selector' },
-      { code: 'css-selector-complexity', sub_kind: 'important-density' },
+      { ...FOUND, code: 'css-token-drift' },
+      { ...FOUND, code: 'css-duplicate-block' },
+      { ...FOUND, code: 'css-selector-complexity', sub_kind: 'complex-selector' },
+      { ...FOUND, code: 'css-selector-complexity', sub_kind: 'complex-selector' },
+      { ...FOUND, code: 'css-selector-complexity', sub_kind: 'important-density' },
     ],
     css_analytics: {
       files: [
-        { analytics: { important_declarations: 2 } },
-        { analytics: { important_declarations: 1 } },
+        { path: 'a.css', analytics: { important_declarations: 2 } },
+        { path: 'b.css', analytics: { important_declarations: 1 } },
       ],
+      unreferenced_css_classes: [{ class: 'old', path: 'a.css', line: 9 }],
     },
   },
   complexity: {
@@ -161,6 +165,7 @@ describe('repositoryHealth', () => {
       duplicateBlocks: 1,
       complexSelectors: 2,
       important: 3,
+      unusedClasses: 1,
       penalties: [
         { name: 'duplication', points: 1 },
         { name: 'dead surface', points: 0.3 },

@@ -92,6 +92,8 @@ const nextConfig = {
     '/dimension/[dimension]': ['./measurement.json', './history.json'],
     '/dimension/health/dead-code': ['./measurement.json', './history.json'],
     '/dimension/health/dead-code/[kind]': ['./measurement.json', './history.json'],
+    '/dimension/health/styling': ['./measurement.json', './history.json'],
+    '/dimension/health/styling/[kind]': ['./measurement.json', './history.json'],
     '/category/[category]': ['./measurement.json', './history.json'],
     '/dimension/[dimension]/category/[category]': [
       './measurement.json',

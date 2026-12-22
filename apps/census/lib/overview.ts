@@ -6,9 +6,10 @@
  */
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
-import { DEAD_CODE_HREF, type DeadKind, deadKindHref } from './dead-code-pages.ts';
+import { DEAD_PAGES, type DeadKind } from './dead-code-pages.ts';
 import { boundariesPrompt } from './dead-code-prompt.ts';
 import { type DeadCodeView, deadCodeView } from './dead-code-view.ts';
+import type { FindingsView } from './findings.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
@@ -31,6 +32,8 @@ import {
   type History,
   type Measurement,
 } from './measurement.ts';
+import { STYLING_PAGES, type StylingKind } from './styling-pages.ts';
+import { type StylingView, stylingView } from './styling-view.ts';
 import { summaryOf, type Summary } from './summary.ts';
 import { workspaceHref } from './workspace-address.ts';
 import { WORKSPACE_SECTION } from './workspace-sections.ts';
@@ -156,6 +159,10 @@ export interface Overview {
     /** Empty when the measurement recorded none. */
     penalties: { name: string; points: number }[];
     findings: NamedCount[];
+    /** The page over every kind; none where the measurement kept no paths. */
+    href?: string;
+    /** What the styling health pages draw. */
+    pages: StylingView;
   } | null;
   hotspots: {
     dots: {
@@ -553,11 +560,15 @@ const countRow = (name: string, detail: string, count: number | undefined) =>
   count === undefined ? [] : [{ name, detail, value: String(count) }];
 
 /** `row` over the page of its kind: the split by priority and the link, where it has them. */
-function linked(kind: DeadKind, pages: DeadCodeView, row: NamedCount): NamedCount {
+function linked<K extends string>(
+  kind: K,
+  pages: FindingsView<K>,
+  row: NamedCount,
+): NamedCount {
   const listed = pages.rows.find((r) => r.kind === kind);
   return listed?.href === undefined || listed.split === null
     ? row
-    : { ...row, detail: listed.split, href: deadKindHref(kind) };
+    : { ...row, detail: listed.split, href: listed.href };
 }
 
 function deadRows({ health: { dead } }: Measurement, pages: DeadCodeView): NamedCount[] {
@@ -600,7 +611,7 @@ function deadOf(m: Measurement): NonNullable<Overview['dead']> {
   return {
     rows: deadRows(m, pages),
     pages,
-    ...(pages.split === null ? {} : { href: DEAD_CODE_HREF }),
+    ...(pages.split === null ? {} : { href: DEAD_PAGES.href }),
     boundariesConfigured: m.health.dead.boundaries === true,
     ...(prompt === undefined ? {} : { boundariesPrompt: prompt }),
   };
@@ -613,9 +624,46 @@ export function penaltyLabel(name: string): string {
   return capitalized(name);
 }
 
+type Styling = NonNullable<Measurement['health']['styling']>;
+
+function stylingRows(styling: Styling, pages: StylingView): NamedCount[] {
+  const kinds: [StylingKind, NamedCount[]][] = [
+    [
+      'token-drift',
+      countRow(
+        'Token drift',
+        'raw value where a design token exists',
+        styling.tokenDrift,
+      ),
+    ],
+    [
+      'duplicate-blocks',
+      countRow('Duplicate blocks', 'same declarations twice', styling.duplicateBlocks),
+    ],
+    [
+      'complex-selectors',
+      countRow(
+        'Complex selectors',
+        "over fallow's selector complexity",
+        styling.complexSelectors,
+      ),
+    ],
+    [
+      'important',
+      countRow('!important', 'declarations that force a win', styling.important),
+    ],
+    [
+      'unused-classes',
+      countRow('Unused classes', 'classes no file names', styling.unusedClasses),
+    ],
+  ];
+  return kinds.flatMap(([kind, rows]) => rows.map((row) => linked(kind, pages, row)));
+}
+
 function stylingOf(m: Measurement): Overview['styling'] {
-  const styling = m.health.styling;
-  if (styling === undefined) return null;
+  const { styling } = m.health;
+  const pages = stylingView(m);
+  if (styling === undefined || pages === null) return null;
   const fallow = m.tools.fallow === undefined ? '' : ` · fallow ${m.tools.fallow}`;
   return {
     score: styling.score,
@@ -625,28 +673,9 @@ function stylingOf(m: Measurement): Overview['styling'] {
       name: penaltyLabel(p.name),
       points: p.points,
     })),
-    findings: [
-      {
-        name: 'Token drift',
-        detail: 'raw value where a design token exists',
-        value: String(styling.tokenDrift),
-      },
-      {
-        name: 'Duplicate blocks',
-        detail: 'same declarations twice',
-        value: String(styling.duplicateBlocks),
-      },
-      {
-        name: 'Complex selectors',
-        detail: "over fallow's selector complexity",
-        value: String(styling.complexSelectors),
-      },
-      {
-        name: '!important',
-        detail: 'declarations that force a win',
-        value: String(styling.important),
-      },
-    ],
+    findings: stylingRows(styling, pages),
+    pages,
+    ...(pages.split === null ? {} : { href: STYLING_PAGES.href }),
   };
 }
 

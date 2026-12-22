@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  boundariesPrompt,
-  findingPrompt,
-  type Priority,
-  priorityPrompt,
-} from '@/lib/dead-code-prompt.ts';
+import { boundariesPrompt, DEAD_WORK } from '@/lib/dead-code-prompt.ts';
+import { findingPrompt, type Priority, priorityPrompt } from '@/lib/findings.ts';
 import type { DeadKind } from '@/lib/dead-code-pages.ts';
 
 const FINDING = { subject: 'run (lib/a.ts:3)', path: 'lib/a.ts' };
@@ -27,7 +23,7 @@ describe('findingPrompt', () => {
     'opens %s of %s priority with its command, then the finding',
     (kind, priority, opening) => {
       // Act
-      const prompt = findingPrompt(kind, priority, FINDING);
+      const prompt = findingPrompt(DEAD_WORK, kind, priority, FINDING);
 
       // Assert
       expect(prompt.startsWith(`${opening}run (lib/a.ts:3): `)).toBe(true);
@@ -36,7 +32,7 @@ describe('findingPrompt', () => {
 
   it('keeps the code of an export its own file uses', () => {
     // Act
-    const prompt = findingPrompt('exports', 'low', FINDING);
+    const prompt = findingPrompt(DEAD_WORK, 'exports', 'low', FINDING);
 
     // Assert
     expect(prompt).toContain('drop only the export and keep the code');
@@ -44,7 +40,7 @@ describe('findingPrompt', () => {
 
   it('checks a file in doubt before it is deleted', () => {
     // Act
-    const prompt = findingPrompt('files', 'verify', FINDING);
+    const prompt = findingPrompt(DEAD_WORK, 'files', 'verify', FINDING);
 
     // Assert
     expect(prompt).toContain('delete it only if nothing does');
@@ -52,16 +48,19 @@ describe('findingPrompt', () => {
 
   it('refuses a priority the kind never has', () => {
     // Act & Assert
-    expect(() => findingPrompt('cycles', 'low', FINDING)).toThrow('no cycles finding');
+    expect(() => findingPrompt(DEAD_WORK, 'cycles', 'low', FINDING)).toThrow(
+      'no cycles finding',
+    );
   });
 });
 
 describe('priorityPrompt', () => {
   it('asks once and lists every finding, one a line', () => {
     // Act
-    const [ask, ...rows] = priorityPrompt('exports', 'low', ['a (x:1)', 'b (y:2)']).split(
-      '\n',
-    );
+    const [ask, ...rows] = priorityPrompt(DEAD_WORK, 'exports', 'low', [
+      'a (x:1)',
+      'b (y:2)',
+    ]).split('\n');
 
     // Assert
     expect(ask).toMatch(

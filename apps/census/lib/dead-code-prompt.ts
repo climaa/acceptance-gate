@@ -1,25 +1,12 @@
 /**
- * The SuperClaude prompts the dead code pages copy: one per finding, one for all of
- * a priority, and the card's one for boundaries nobody configured. What a finding
- * asks for follows from its kind and its priority (dead-code-view.ts): code nothing
+ * What the dead code pages' SuperClaude prompts ask for, laid out by findings.ts, and
+ * the card's one for boundaries nobody configured. What a finding asks for follows from its kind and its priority (dead-code-view.ts): code nothing
  * uses is deleted, an export its own file uses only loses the keyword, and a file
  * that something may load by name is checked before anything is deleted.
  */
 import type { DeadKind } from './dead-code-pages.ts';
+import type { Priority, Work, WorkOf } from './findings.ts';
 import type { Measurement } from './measurement.ts';
-
-export const PRIORITIES = ['high', 'medium', 'low', 'verify'] as const;
-export type Priority = (typeof PRIORITIES)[number];
-
-interface Work {
-  /** The SuperClaude command and its flags, apart so that one finding's path fits between. */
-  command: '/sc:cleanup' | '/sc:implement';
-  flags: string;
-  /** What to do, before the findings' names. */
-  verb: string;
-  /** What to check, and what each finding becomes. */
-  then: string;
-}
 
 const CODE = '--type code --safe ';
 
@@ -44,7 +31,7 @@ const EXPORTS: Partial<Record<Priority, Work>> = {
   },
 };
 
-const WORK: Readonly<Record<DeadKind, Partial<Record<Priority, Work>>>> = {
+export const DEAD_WORK: WorkOf<DeadKind> = {
   files: {
     medium: {
       command: '/sc:cleanup',
@@ -78,36 +65,6 @@ const WORK: Readonly<Record<DeadKind, Partial<Record<Priority, Work>>>> = {
     },
   },
 };
-
-const workOf = (kind: DeadKind, priority: Priority): Work => {
-  const work = WORK[kind][priority];
-  if (work === undefined) throw new Error(`no ${kind} finding is ${priority}`);
-  return work;
-};
-
-/** The prompt for one finding; `path` is the command's target where it takes one. */
-export function findingPrompt(
-  kind: DeadKind,
-  priority: Priority,
-  { subject, path }: { subject: string; path?: string },
-): string {
-  const { command, flags, verb, then } = workOf(kind, priority);
-  const target = path === undefined || command === '/sc:implement' ? '' : `${path} `;
-  return `${command} ${target}${flags}${verb} ${subject}: ${then}`;
-}
-
-/** The prompt for every finding of one priority, listed one a line. */
-export function priorityPrompt(
-  kind: DeadKind,
-  priority: Priority,
-  subjects: readonly string[],
-): string {
-  const { command, flags, verb, then } = workOf(kind, priority);
-  return [
-    `${command} ${flags}${verb} each of these, one at a time: ${then}`,
-    ...subjects.map((subject) => `- ${subject}`),
-  ].join('\n');
-}
 
 /** The prompt for boundaries nobody configured; none where fallow, which checks them, did not run. */
 export function boundariesPrompt({ fallow }: Measurement['tools']): string | undefined {
