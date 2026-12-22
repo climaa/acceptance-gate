@@ -9,7 +9,7 @@ import sitemap from '@/app/sitemap';
 const ORIGIN = 'https://census.carloslima.dev';
 
 describe('app/sitemap', () => {
-  it('lists the home and each dimension’s page, each again per category, and every workspace page the build prerenders, once each', async () => {
+  it('lists the home and each dimension’s page, each again per category, the dead code pages, and every workspace page the build prerenders, once each', async () => {
     const params = await generateStaticParams();
 
     const urls = (await sitemap()).map(({ url }) => url);
@@ -27,6 +27,9 @@ describe('app/sitemap', () => {
       ...pages.slice(1).map((page) => `${ORIGIN}${page}`),
       ...['packages', 'apps', 'scripts'].flatMap((category) =>
         pages.map((page) => `${ORIGIN}${page}/category/${category}`),
+      ),
+      ...['', '/files', '/exports', '/types', '/unlisted-dependencies', '/cycles'].map(
+        (kind) => `${ORIGIN}/dimension/health/dead-code${kind}`,
       ),
       ...params.map(({ workspace }) => `${ORIGIN}/${workspace}`),
     ]);

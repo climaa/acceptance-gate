@@ -26,6 +26,7 @@ import { CopyPrompt } from './CopyPrompt';
 import { RefactorTargets } from './RefactorTargets';
 import { NEXT_STATES_TITLE, RefreshableStates } from './RefreshableStates';
 import { RouteRows } from './RouteRows';
+import { RowChevron, RowName } from './RowLink';
 import { SectionCard } from './SectionCard';
 import { TallIcicle } from './TallIcicle';
 
@@ -335,37 +336,31 @@ export function HealthCard({ data }: Of<'health'>) {
   );
 }
 
-/** The button that copies a row's command, named for the row it fixes. */
-function CopyFix({ prompt, name }: { prompt: string; name: string }) {
-  return (
-    <CopyPrompt
-      prompt={prompt}
-      label={`Copy ${prompt.split(' ')[0]} prompt for ${name.toLowerCase()}`}
-      statusClassName="ds-visually-hidden"
-    />
-  );
-}
-
 /**
- * Named counts, one a row. Where any row copies a command, a row that copies none
- * keeps the button's place empty, so the figures stay in one column.
+ * Named counts, one a row. Where any row opens a page, a row that opens none keeps
+ * the chevron's place empty, so the figures stay in one column.
  */
 function CountRows({ rows }: { rows: readonly NamedCount[] }) {
-  const copies = rows.some((row) => row.prompt !== undefined);
+  const links = rows.some((row) => row.href !== undefined);
   return (
     <ul className="census-counts">
       {rows.map((row) => (
-        <li key={row.name} className="census-count">
+        <li
+          key={row.name}
+          className={clsx('census-count', row.href !== undefined && 'census-row-link')}
+        >
           <span className="census-count__name">
-            <strong>{row.name}</strong>
+            <strong>
+              <RowName href={row.href}>{row.name}</RowName>
+            </strong>
             <span>{row.detail}</span>
           </span>
           {row.share !== undefined && (
             <Meter className="census-count__meter" label={row.name} value={row.share} />
           )}
-          <span className={clsx('census-count__value', copies && 'census-count__fix')}>
+          <span className="census-count__value">
             {row.value}
-            {row.prompt !== undefined && <CopyFix prompt={row.prompt} name={row.name} />}
+            {links && <RowChevron href={row.href} />}
           </span>
         </li>
       ))}
@@ -378,6 +373,7 @@ export function DeadCodeCard({ data }: Of<'dead'>) {
   return (
     <SectionCard
       title="Dead code"
+      {...(data.href === undefined ? {} : { titleHref: data.href })}
       description="What nothing imports. Each one is a removal or an issue."
     >
       <CountRows rows={data.rows} />
@@ -388,7 +384,11 @@ export function DeadCodeCard({ data }: Of<'dead'>) {
             <p className="census-caption">architecture rules are not measured</p>
           </div>
           {data.boundariesPrompt !== undefined && (
-            <CopyFix prompt={data.boundariesPrompt} name="boundaries" />
+            <CopyPrompt
+              prompt={data.boundariesPrompt}
+              label="Copy /sc:implement prompt for boundaries"
+              statusClassName="ds-visually-hidden"
+            />
           )}
         </div>
       )}

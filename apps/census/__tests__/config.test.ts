@@ -309,6 +309,8 @@ describe('DEFAULT_CONFIG', () => {
           '/category/[category]',
           '/dimension/[dimension]',
           '/dimension/[dimension]/category/[category]',
+          '/dimension/health/dead-code',
+          '/dimension/health/dead-code/[kind]',
         ],
       },
       noStory: {

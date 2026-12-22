@@ -27,6 +27,8 @@ const ROUTES = [
     'dimension/[dimension]/category/[category]',
     '/dimension/[dimension]/category/[category]',
   ],
+  ['dimension/health/dead-code', '/dimension/health/dead-code'],
+  ['dimension/health/dead-code/[kind]', '/dimension/health/dead-code/[kind]'],
 ] as const;
 
 /** `a/b` → `.`, `a`, `a/b`: the route's directory and each one above it. */

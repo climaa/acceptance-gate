@@ -1,10 +1,13 @@
 import clsx from 'clsx';
+import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 
-import { type Framework, FrameworkMark, Text } from '@gate/ui';
+import { type Framework, FrameworkMark, Link, Text } from '@gate/ui';
 
 export interface SectionCardProps {
   title: string;
+  /** The page the card opens, which its title links to. */
+  titleHref?: string;
   /** The title's id, for a link to jump to it: focusable, so the jump lands on it. */
   titleId?: string;
   description?: ReactNode;
@@ -21,6 +24,7 @@ export interface SectionCardProps {
 /** One card of the home: a mono caps heading, its line, then the figure. */
 export function SectionCard({
   title,
+  titleHref,
   titleId,
   description,
   details,
@@ -39,7 +43,13 @@ export function SectionCard({
             className="census-card__title"
             {...(titleId === undefined ? {} : { id: titleId, tabIndex: -1 })}
           >
-            {title}
+            {titleHref === undefined ? (
+              title
+            ) : (
+              <Link as={NextLink} href={titleHref}>
+                {title}
+              </Link>
+            )}
           </Text>
           {description !== undefined && (
             <Text variant="body-sm" className="census-card__description">

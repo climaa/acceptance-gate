@@ -6,7 +6,9 @@
  */
 import type { IcicleNode, IcicleTone } from '@gate/ui';
 
-import { boundariesPrompt, deadCodePrompt, type DeadCount } from './dead-code-prompt.ts';
+import { DEAD_CODE_HREF, type DeadKind, deadKindHref } from './dead-code-pages.ts';
+import { boundariesPrompt } from './dead-code-prompt.ts';
+import { type DeadCodeView, deadCodeView } from './dead-code-view.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
@@ -84,8 +86,8 @@ export interface NamedCount {
   value: string;
   /** 0–100, for a count that is part of a measured total. */
   share?: number;
-  /** The SuperClaude command the row copies; none where there is nothing to fix. */
-  prompt?: string;
+  /** The page that lists what the row counts; none where there is nothing to list. */
+  href?: string;
 }
 
 export interface PyramidView {
@@ -139,6 +141,10 @@ export interface Overview {
   } | null;
   dead: {
     rows: NamedCount[];
+    /** The page over every kind; none where the measurement kept no paths. */
+    href?: string;
+    /** What the dead code pages draw. */
+    pages: DeadCodeView;
     boundariesConfigured: boolean;
     /** The command the boundaries note copies, where fallow ran. */
     boundariesPrompt?: string;
@@ -546,48 +552,55 @@ function shareRow(
 const countRow = (name: string, detail: string, count: number | undefined) =>
   count === undefined ? [] : [{ name, detail, value: String(count) }];
 
-/** `row` with the command it copies, or as it was where it copies none. */
-const withPrompt = (row: NamedCount, prompt: string | undefined): NamedCount =>
-  prompt === undefined ? row : { ...row, prompt };
+/** `row` over the page of its kind: the split by priority and the link, where it has them. */
+function linked(kind: DeadKind, pages: DeadCodeView, row: NamedCount): NamedCount {
+  const listed = pages.rows.find((r) => r.kind === kind);
+  return listed?.href === undefined || listed.split === null
+    ? row
+    : { ...row, detail: listed.split, href: deadKindHref(kind) };
+}
 
-function deadRows({ health: { dead }, tools }: Measurement): NamedCount[] {
-  const prompted = (kind: DeadCount, rows: readonly NamedCount[]) =>
-    rows.map((row) => withPrompt(row, deadCodePrompt(kind, dead[kind], tools)));
-  return [
-    ...prompted('files', [
-      shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles),
-    ]),
-    ...prompted('exports', [
-      shareRow(
-        'Unused exports',
-        'exports nothing imports',
-        dead.exports,
-        dead.totalExports,
-      ),
-    ]),
-    ...prompted(
-      'types',
-      countRow('Unused types', 'types nothing references', dead.types),
-    ),
-    ...prompted(
-      'unlistedDeps',
+function deadRows({ health: { dead } }: Measurement, pages: DeadCodeView): NamedCount[] {
+  const kinds: [DeadKind, NamedCount[]][] = [
+    [
+      'files',
+      [shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles)],
+    ],
+    [
+      'exports',
+      [
+        shareRow(
+          'Unused exports',
+          'exports nothing imports',
+          dead.exports,
+          dead.totalExports,
+        ),
+      ],
+    ],
+    ['types', countRow('Unused types', 'types nothing references', dead.types)],
+    [
+      'unlisted-dependencies',
       countRow(
         'Unlisted dependencies',
         'imported, missing from package.json',
         dead.unlistedDeps,
       ),
-    ),
-    ...prompted(
+    ],
+    [
       'cycles',
       countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
-    ),
+    ],
   ];
+  return kinds.flatMap(([kind, rows]) => rows.map((row) => linked(kind, pages, row)));
 }
 
 function deadOf(m: Measurement): NonNullable<Overview['dead']> {
   const prompt = boundariesPrompt(m.tools);
+  const pages = deadCodeView(m);
   return {
-    rows: deadRows(m),
+    rows: deadRows(m, pages),
+    pages,
+    ...(pages.split === null ? {} : { href: DEAD_CODE_HREF }),
     boundariesConfigured: m.health.dead.boundaries === true,
     ...(prompt === undefined ? {} : { boundariesPrompt: prompt }),
   };

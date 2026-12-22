@@ -231,6 +231,12 @@ One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
 
+**priority**:
+How much one piece of dead code matters, decided by census and not by fallow:
+high, medium, low, or _to verify_ for one that something probably loads by name.
+Never a gap: dead code opens none.
+_Avoid_: severity, which is fallow's and the same for every one; bucket; level.
+
 **layout shift**:
 How much a page moves while its responses arrive late, per address and viewport,
 read from the real app in a browser: 0 when nothing moves. A worst case made on

@@ -9,7 +9,9 @@ import {
   HealthPair,
   PyramidCard,
 } from '@/components/HomeSections';
+import { deadCodeView } from '@/lib/dead-code-view.ts';
 import type { Overview } from '@/lib/overview.ts';
+import { sample } from './sample';
 
 const PYRAMID = {
   bands: [
@@ -61,6 +63,7 @@ describe('the home cards that compare the dimensions', () => {
 
 const DEAD: NonNullable<Overview['dead']> = {
   rows: [{ name: 'Unused types', detail: 'types nothing references', value: '2' }],
+  pages: deadCodeView(sample().measurement),
   boundariesConfigured: true,
 };
 
@@ -111,19 +114,32 @@ describe('the dead code card', () => {
   const card = (data: NonNullable<Overview['dead']>) =>
     renderToStaticMarkup(createElement(DeadCodeCard, { data }));
 
-  it('gives a button to the rows that copy a command and none to the rest', () => {
+  it('links its title and each row that lists something, and no other', () => {
     // Arrange
     const rows = [
-      { ...DEAD.rows[0]!, prompt: '/sc:cleanup --type code --safe remove them' },
+      { ...DEAD.rows[0]!, href: '/dimension/health/dead-code/types' },
       { name: 'Circular dependencies', detail: 'import cycles', value: '0' },
     ];
 
     // Act
-    const html = card({ rows, boundariesConfigured: true });
+    const html = card({ ...DEAD, rows, href: '/dimension/health/dead-code' });
 
     // Assert
-    expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain('aria-label="Copy /sc:cleanup prompt for unused types"');
+    expect(html.match(/href="[^"]+"/g)).toEqual([
+      'href="/dimension/health/dead-code"',
+      'href="/dimension/health/dead-code/types"',
+    ]);
+    expect(html.match(/<svg/g)).toHaveLength(1);
+    expect(html).not.toContain('<button');
+  });
+
+  it('links nothing where the measurement kept no paths', () => {
+    // Act
+    const html = card(DEAD);
+
+    // Assert
+    expect(html).not.toContain('href=');
+    expect(html).not.toContain('census-row-link');
   });
 
   it('gives the boundaries note a button while none is configured', () => {

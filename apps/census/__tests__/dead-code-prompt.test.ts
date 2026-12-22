@@ -2,89 +2,79 @@ import { describe, expect, it } from 'vitest';
 
 import {
   boundariesPrompt,
-  deadCodePrompt,
-  type DeadCount,
+  findingPrompt,
+  type Priority,
+  priorityPrompt,
 } from '@/lib/dead-code-prompt.ts';
+import type { DeadKind } from '@/lib/dead-code-pages.ts';
 
-const FALLOW = { fallow: '3.36.0' };
-const VULTURE = { vulture: '2.16' };
+const FINDING = { subject: 'run (lib/a.ts:3)', path: 'lib/a.ts' };
 
-describe('deadCodePrompt', () => {
-  it.each<[DeadCount, string, string]>([
-    ['files', '/sc:cleanup --type files --safe --interactive ', 'unused_files'],
-    ['exports', '/sc:cleanup --type code --safe ', 'unused_exports'],
-    ['types', '/sc:cleanup --type code --safe ', 'unused_types'],
-    ['unlistedDeps', '/sc:implement ', 'unlisted_dependencies'],
-    ['cycles', '/sc:implement ', 'circular_dependencies'],
-  ])('opens %s with its command and says where its list is', (kind, command, key) => {
+describe('findingPrompt', () => {
+  it.each<[DeadKind, Priority, string]>([
+    ['files', 'medium', '/sc:cleanup lib/a.ts --type files --safe delete '],
+    ['files', 'verify', '/sc:cleanup lib/a.ts --type files --safe --interactive verify '],
+    ['exports', 'medium', '/sc:cleanup lib/a.ts --type code --safe delete '],
+    ['types', 'low', '/sc:cleanup lib/a.ts --type code --safe stop exporting '],
+    [
+      'exports',
+      'verify',
+      '/sc:cleanup lib/a.ts --type code --safe --interactive verify ',
+    ],
+    ['unlisted-dependencies', 'high', '/sc:implement declare '],
+    ['cycles', 'high', '/sc:implement break the import cycle '],
+  ])(
+    'opens %s of %s priority with its command, then the finding',
+    (kind, priority, opening) => {
+      // Act
+      const prompt = findingPrompt(kind, priority, FINDING);
+
+      // Assert
+      expect(prompt.startsWith(`${opening}run (lib/a.ts:3): `)).toBe(true);
+    },
+  );
+
+  it('keeps the code of an export its own file uses', () => {
     // Act
-    const prompt = deadCodePrompt(kind, 3, FALLOW)!;
+    const prompt = findingPrompt('exports', 'low', FINDING);
 
     // Assert
-    expect(prompt.startsWith(command)).toBe(true);
-    expect(prompt).toContain(
-      `listed under ${key} in npx -y fallow@3.36.0 dead-code --format json: `,
+    expect(prompt).toContain('drop only the export and keep the code');
+  });
+
+  it('checks a file in doubt before it is deleted', () => {
+    // Act
+    const prompt = findingPrompt('files', 'verify', FINDING);
+
+    // Assert
+    expect(prompt).toContain('delete it only if nothing does');
+  });
+
+  it('refuses a priority the kind never has', () => {
+    // Act & Assert
+    expect(() => findingPrompt('cycles', 'low', FINDING)).toThrow('no cycles finding');
+  });
+});
+
+describe('priorityPrompt', () => {
+  it('asks once and lists every finding, one a line', () => {
+    // Act
+    const [ask, ...rows] = priorityPrompt('exports', 'low', ['a (x:1)', 'b (y:2)']).split(
+      '\n',
     );
-  });
-
-  it('asks for a check by name before a file is deleted', () => {
-    // Act
-    const prompt = deadCodePrompt('files', 56, FALLOW);
 
     // Assert
-    expect(prompt).toContain('the 56 files nothing imports');
-    expect(prompt).toContain(
-      'first check whether a script, a config, a glob or a framework loads each one by name; delete it only if nothing does',
+    expect(ask).toMatch(
+      /^\/sc:cleanup --type code --safe stop exporting each of these, one at a time: /,
     );
-  });
-
-  it('names one of a kind in the singular', () => {
-    // Act
-    const prompt = deadCodePrompt('types', 1, FALLOW);
-
-    // Assert
-    expect(prompt).toContain('the 1 exported type nothing references');
-  });
-
-  it.each([0, undefined])('copies nothing for a count of %s', (count) => {
-    // Act
-    const prompt = deadCodePrompt('cycles', count, FALLOW);
-
-    // Assert
-    expect(prompt).toBeUndefined();
-  });
-
-  it('reads vulture alone in a Python-only repository', () => {
-    // Act
-    const prompt = deadCodePrompt('exports', 7, VULTURE);
-
-    // Assert
-    expect(prompt).toContain('uvx --from vulture==2.16 vulture .');
-    expect(prompt).not.toContain('npx');
-  });
-
-  it('reads both tools in a mixed repository', () => {
-    // Act
-    const prompt = deadCodePrompt('files', 7, { ...FALLOW, ...VULTURE });
-
-    // Assert
-    expect(prompt).toContain('npx -y fallow@3.36.0');
-    expect(prompt).toContain('uvx --from vulture==2.16');
-  });
-
-  it('copies nothing where no recorded tool can list the count', () => {
-    // Act
-    const prompt = deadCodePrompt('types', 2, VULTURE);
-
-    // Assert
-    expect(prompt).toBeUndefined();
+    expect(rows).toEqual(['- a (x:1)', '- b (y:2)']);
   });
 });
 
 describe('boundariesPrompt', () => {
   it('proposes boundaries and stops for the owner', () => {
     // Act
-    const prompt = boundariesPrompt(FALLOW);
+    const prompt = boundariesPrompt({ fallow: '3.36.0' });
 
     // Assert
     expect(prompt).toMatch(/^\/sc:implement propose the architecture boundaries/);
@@ -94,7 +84,7 @@ describe('boundariesPrompt', () => {
 
   it('copies nothing where fallow did not run', () => {
     // Act
-    const prompt = boundariesPrompt(VULTURE);
+    const prompt = boundariesPrompt({ vulture: '2.16' });
 
     // Assert
     expect(prompt).toBeUndefined();

@@ -90,6 +90,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/': ['./measurement.json', './history.json'],
     '/dimension/[dimension]': ['./measurement.json', './history.json'],
+    '/dimension/health/dead-code': ['./measurement.json', './history.json'],
+    '/dimension/health/dead-code/[kind]': ['./measurement.json', './history.json'],
     '/category/[category]': ['./measurement.json', './history.json'],
     '/dimension/[dimension]/category/[category]': [
       './measurement.json',

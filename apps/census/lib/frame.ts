@@ -3,10 +3,24 @@
  * sidebar row is current, and which band sits under the top bar. Pure, so the
  * shell only reads it: the home and each filter page light a dimension and
  * offer the filters, with a category's own counts on a category's page; a
- * workspace page lights its workspace and only dates the measurement; an
- * address no page answers lights nothing and offers no filter.
+ * workspace page lights its workspace and only dates the measurement; a dead
+ * code page, the repository's alone, lights Health and does the same; an address
+ * no page answers lights nothing and offers no filter.
  */
-import { categoryHref, filterAt, filterHref, type HomeFilter } from './filter.ts';
+import {
+  DEAD_CODE_HREF,
+  DEAD_CODE_TITLE,
+  DEAD_KIND_NAME,
+  type DeadKind,
+  deadPageAt,
+} from './dead-code-pages.ts';
+import {
+  categoryHref,
+  dimensionHref,
+  filterAt,
+  filterHref,
+  type HomeFilter,
+} from './filter.ts';
 import type { BandFilters, ShellDimension, ShellView, ShellWorkspace } from './home.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 import { sectionLinks } from './workspace-sections.ts';
@@ -54,6 +68,18 @@ function filterCrumbs({ dimension, category }: HomeFilter): Crumb[] {
     : [{ label, href: filterHref({ dimension, category: null }) }, { label: category }];
 }
 
+/** A dead code page's crumbs, under Health. */
+function deadCrumbs(kind: DeadKind | null): Crumb[] {
+  const health = { label: DIMENSION_LABEL.health, href: dimensionHref('health') };
+  return kind === null
+    ? [health, { label: DEAD_CODE_TITLE }]
+    : [
+        health,
+        { label: DEAD_CODE_TITLE, href: DEAD_CODE_HREF },
+        { label: DEAD_KIND_NAME[kind].crumb },
+      ];
+}
+
 /** What the frame draws of the repository, or of the filter's category on its pages. */
 function partOf(view: ShellView, { category }: HomeFilter) {
   if (view.state === 'empty') return { ...view, filters: null };
@@ -85,6 +111,15 @@ export function frameAt(
         { label: here.name },
       ],
       workspaces: view.workspaces.map((ws) => rowOf(ws, ws === here)),
+    };
+  }
+  const dead = deadPageAt(at);
+  if (dead !== null) {
+    return {
+      ...unlit,
+      breadcrumb: [...root, ...deadCrumbs(dead.kind)],
+      dimensions: view.dimensions.map((d) => ({ ...d, current: d.id === 'health' })),
+      workspaces: view.workspaces.map((ws) => rowOf(ws, false)),
     };
   }
   if (filterAt(at) === null) {
