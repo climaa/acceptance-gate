@@ -1,0 +1,22 @@
+{
+  "board": "05-screens-census-9 — Screens",
+  "scale": 1.36556,
+  "tiles": {
+    "screens__desktop__dark__screens-census-deadcode--exports": [1901, 3944, 1748, 1659],
+    "screens__desktop__dark__screens-census-deadcode--files": [1901, 6123, 1748, 1460],
+    "screens__desktop__dark__screens-census-deadcode--none": [1901, 2177, 1748, 1244],
+    "screens__desktop__dark__screens-census-deadcode--sample": [1901, 377, 1748, 1244],
+    "screens__desktop__light__screens-census-deadcode--exports": [87, 3944, 1748, 1659],
+    "screens__desktop__light__screens-census-deadcode--files": [87, 6123, 1748, 1460],
+    "screens__desktop__light__screens-census-deadcode--none": [87, 2177, 1748, 1244],
+    "screens__desktop__light__screens-census-deadcode--sample": [87, 377, 1748, 1244],
+    "screens__mobile__dark__screens-census-deadcode--exports": [4312, 3944, 533, 2072],
+    "screens__mobile__dark__screens-census-deadcode--files": [4312, 6123, 533, 1981],
+    "screens__mobile__dark__screens-census-deadcode--none": [4312, 2177, 533, 1659],
+    "screens__mobile__dark__screens-census-deadcode--sample": [4312, 377, 533, 1692],
+    "screens__mobile__light__screens-census-deadcode--exports": [3714, 3944, 533, 2072],
+    "screens__mobile__light__screens-census-deadcode--files": [3714, 6123, 533, 1981],
+    "screens__mobile__light__screens-census-deadcode--none": [3714, 2177, 533, 1659],
+    "screens__mobile__light__screens-census-deadcode--sample": [3714, 377, 533, 1692]
+  }
+}

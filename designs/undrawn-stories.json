@@ -1,10 +1,3 @@
 {
-  "stories": [
-    "molecules-pie--default",
-    "molecules-pie--empty",
-    "screens-census-deadcode--exports",
-    "screens-census-deadcode--files",
-    "screens-census-deadcode--none",
-    "screens-census-deadcode--sample"
-  ]
+  "stories": []
 }

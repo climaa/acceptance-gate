@@ -3960,6 +3960,216 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "rDh0U",
+              "name": "molecules-pie--default",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "exlWO",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-pie--default"
+                },
+                {
+                  "type": "frame",
+                  "id": "V4uAHg",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DWwR1",
+                      "name": "molecules__desktop__light__molecules-pie--default",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 240,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CBOrG",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Pie",
+                          "width": 240,
+                          "height": 240,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "YFDMv",
+                              "x": 0,
+                              "y": 0,
+                              "name": "ground",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "r8muq",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice exports",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$chart",
+                              "startAngle": 90,
+                              "sweepAngle": -156.41379310344828
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "xYDC3",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice files",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$chart-2",
+                              "startAngle": -66.41379310344828,
+                              "sweepAngle": -139.0344827586207
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "Wxk92",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice dependencies",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$chart-4",
+                              "startAngle": -205.44827586206898,
+                              "sweepAngle": -29.79310344827586
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "hDZub",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice types",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$chart-3",
+                              "startAngle": -235.24137931034485,
+                              "sweepAngle": -19.862068965517242
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "PqSRk",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice cycles",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$text-muted",
+                              "startAngle": -255.1034482758621,
+                              "sweepAngle": -14.89655172413793
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "fpUbl",
+                      "type": "ref",
+                      "ref": "DWwR1",
+                      "name": "molecules__desktop__dark__molecules-pie--default",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZI7Qx",
+              "name": "molecules-pie--empty",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "IbfjL",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-pie--empty"
+                },
+                {
+                  "type": "frame",
+                  "id": "VSmwT",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "T7utZ",
+                      "name": "molecules__desktop__light__molecules-pie--empty",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 240,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L8Mw0f",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Pie",
+                          "width": 240,
+                          "height": 240,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "S6x7aP",
+                              "x": 0,
+                              "y": 0,
+                              "name": "ground",
+                              "width": 240,
+                              "height": 240,
+                              "fill": "$border-strong"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "PQvzj",
+                      "type": "ref",
+                      "ref": "T7utZ",
+                      "name": "molecules__desktop__dark__molecules-pie--empty",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
