@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "d1f0b88fa7b3739ffcedde95dcc0fe5ff0110e0a",
-  "measuredAt": "2026-12-22T15:29:57.388Z",
+  "commit": "c353bfb57d82aa95cb12c12195c0e87171be6e75",
+  "measuredAt": "2026-12-22T17:02:11.253Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
@@ -10,16 +10,16 @@
     "node": "22.23.4"
   },
   "pyramid": {
-    "unit": 9245,
-    "visual": 538,
+    "unit": 9302,
+    "visual": 554,
     "acceptance": 105,
     "vitest": {
-      "unit": 5410,
-      "integration": 3835
+      "unit": 5462,
+      "integration": 3840
     }
   },
   "health": {
-    "score": 85.4,
+    "score": 85.3,
     "grade": "A",
     "penalties": [
       {
@@ -28,7 +28,7 @@
       },
       {
         "name": "coupling",
-        "points": 1.9
+        "points": 2
       },
       {
         "name": "maintainability",
@@ -53,27 +53,28 @@
       "types": 1,
       "unlistedDeps": 2,
       "cycles": 0,
-      "totalFiles": 1508,
-      "totalExports": 3519,
+      "totalFiles": 1525,
+      "totalExports": 3546,
       "boundaries": false
     },
     "duplication": {
       "semanticPct": 7.9,
-      "mildPct": 1.5,
+      "mildPct": 1.4,
       "lines": 1525,
       "groups": 34
     },
     "styling": {
-      "score": 96.2,
+      "score": 96.3,
       "grade": "A",
       "tokenDrift": 1,
       "duplicateBlocks": 18,
       "complexSelectors": 146,
       "important": 2,
+      "unusedClasses": 29,
       "penalties": [
         {
           "name": "duplication",
-          "points": 2.8
+          "points": 2.7
         },
         {
           "name": "dead surface",
@@ -91,18 +92,1228 @@
           "name": "structural",
           "points": 0
         }
-      ]
+      ],
+      "findings": {
+        "tokenDrift": [
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 71,
+            "value": "font-size: 0.875em",
+            "token": {
+              "name": "--text-sm",
+              "value": "0.875rem"
+            },
+            "verify": true
+          }
+        ],
+        "duplicateBlocks": [
+          {
+            "declarations": 6,
+            "places": [
+              {
+                "path": "packages/ui/src/molecules/CalloutList/CalloutList.css",
+                "line": 9
+              },
+              {
+                "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+                "line": 37
+              },
+              {
+                "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+                "line": 53
+              },
+              {
+                "path": "packages/ui/src/molecules/PenaltyBars/PenaltyBars.css",
+                "line": 25
+              },
+              {
+                "path": "packages/ui/src/molecules/RoleChoiceCard/RoleChoiceCard.css",
+                "line": 38
+              },
+              {
+                "path": "packages/ui/src/molecules/StoriesList/StoriesList.css",
+                "line": 30
+              },
+              {
+                "path": "packages/ui/src/molecules/Transcript/Transcript.css",
+                "line": 23
+              }
+            ]
+          },
+          {
+            "declarations": 7,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 84
+              },
+              {
+                "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+                "line": 21
+              },
+              {
+                "path": "packages/ui/src/molecules/StatTile/StatTile.css",
+                "line": 36
+              },
+              {
+                "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+                "line": 28
+              }
+            ]
+          },
+          {
+            "declarations": 9,
+            "places": [
+              {
+                "path": "packages/ui/src/organisms/Player/Player.css",
+                "line": 160
+              },
+              {
+                "path": "packages/ui/src/organisms/Table/Table.css",
+                "line": 117
+              },
+              {
+                "path": "packages/ui/src/utilities.css",
+                "line": 7
+              }
+            ]
+          },
+          {
+            "declarations": 8,
+            "places": [
+              {
+                "path": "apps/census/app/styles/phone.css",
+                "line": 453
+              },
+              {
+                "path": "apps/census/app/styles/sections.css",
+                "line": 60
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/visual-diff-ui/app/styles/modal.css",
+                "line": 13
+              },
+              {
+                "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+                "line": 126
+              },
+              {
+                "path": "packages/ui/src/organisms/Table/Table.css",
+                "line": 75
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+                "line": 122
+              },
+              {
+                "path": "packages/ui/src/molecules/StoriesList/StoriesList.css",
+                "line": 66
+              },
+              {
+                "path": "packages/ui/src/organisms/Sidebar/Sidebar.css",
+                "line": 57
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 501
+              },
+              {
+                "path": "apps/census/app/styles/findings.css",
+                "line": 148
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 553
+              },
+              {
+                "path": "apps/census/app/styles/gaps.css",
+                "line": 120
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "apps/census/app/styles/workspace.css",
+                "line": 80
+              },
+              {
+                "path": "apps/census/app/styles/workspace.css",
+                "line": 108
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "apps/visual-diff-ui/app/styles/cards.css",
+                "line": 128
+              },
+              {
+                "path": "apps/visual-diff-ui/app/styles/set.css",
+                "line": 151
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "packages/ui/src/molecules/StatePies/StatePies.css",
+                "line": 13
+              },
+              {
+                "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+                "line": 63
+              }
+            ]
+          },
+          {
+            "declarations": 5,
+            "places": [
+              {
+                "path": "packages/ui/src/organisms/SearchPalette/SearchPalette.css",
+                "line": 170
+              },
+              {
+                "path": "packages/ui/src/organisms/Sidebar/Sidebar.css",
+                "line": 204
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 55
+              },
+              {
+                "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+                "line": 12
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 277
+              },
+              {
+                "path": "apps/census/app/styles/phone.css",
+                "line": 266
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 299
+              },
+              {
+                "path": "apps/census/app/styles/phone.css",
+                "line": 291
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 431
+              },
+              {
+                "path": "packages/ui/src/atoms/Text/Text.css",
+                "line": 80
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/census/app/styles/desktop.css",
+                "line": 48
+              },
+              {
+                "path": "apps/census/app/styles/sections.css",
+                "line": 117
+              }
+            ]
+          },
+          {
+            "declarations": 4,
+            "places": [
+              {
+                "path": "apps/visual-diff-ui/app/styles/run-panel.css",
+                "line": 46
+              },
+              {
+                "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+                "line": 19
+              }
+            ]
+          }
+        ],
+        "complexSelectors": [
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 138,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 142,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 162,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 175,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 197,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 203,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 208,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 213,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 218,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 223,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 230,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 234,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 239,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 243,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 247,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 251,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 255,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 260,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 264,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 268,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 272,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 277,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 284,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 289,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 293,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 299,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 457,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 461,
+            "complexity": 10
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 485,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/desktop.css",
+            "line": 61,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/findings.css",
+            "line": 50,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/findings.css",
+            "line": 167,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/layout-shift.css",
+            "line": 109,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/layout-shift.css",
+            "line": 167,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/layout-shift.css",
+            "line": 194,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 43,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 86,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 165,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 197,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 208,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 236,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 384,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 418,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 465,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 470,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 484,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 488,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 494,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 498,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 519,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 523,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 528,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 532,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 536,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 542,
+            "complexity": 9
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 49,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 71,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 75,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 79,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 86,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 90,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 97,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 20,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 71,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 248,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 261,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 267,
+            "complexity": 9
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 272,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 276,
+            "complexity": 9
+          },
+          {
+            "path": "apps/census/app/styles/workspace.css",
+            "line": 162,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/modal.css",
+            "line": 334,
+            "complexity": 5
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 280,
+            "complexity": 5
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 326,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 331,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 336,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 341,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 346,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 352,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 357,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 363,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 368,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 374,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 379,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 385,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 390,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 396,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 401,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 408,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 413,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 418,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 424,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 429,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 437,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 442,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 447,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 453,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 458,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 474,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 478,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 482,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 486,
+            "complexity": 11
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 492,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 498,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 504,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 508,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 512,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 516,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 522,
+            "complexity": 12
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 528,
+            "complexity": 12
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 534,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 539,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 544,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 549,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 554,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 559,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 565,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 570,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 575,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 582,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 587,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 592,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 619,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 623,
+            "complexity": 12
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 629,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 633,
+            "complexity": 11
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 639,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 644,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 650,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 657,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/wide.css",
+            "line": 230,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 25,
+            "complexity": 7
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 29,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 67,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 89,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/atoms/TriStateCheckbox/TriStateCheckbox.css",
+            "line": 61,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/atoms/TriStateCheckbox/TriStateCheckbox.css",
+            "line": 72,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/CodeBlock/CodeBlock.css",
+            "line": 55,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/CodeBlock/CodeBlock.css",
+            "line": 59,
+            "complexity": 8
+          },
+          {
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 82,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/GapPills/GapPills.css",
+            "line": 18,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/molecules/StepList/StepList.css",
+            "line": 51,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/organisms/Player/Player.css",
+            "line": 125,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/organisms/Table/Table.css",
+            "line": 85,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/organisms/TopBar/TopBar.css",
+            "line": 121,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/organisms/TopBar/TopBar.css",
+            "line": 131,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/organisms/TopBar/TopBar.css",
+            "line": 135,
+            "complexity": 6
+          }
+        ],
+        "important": [
+          {
+            "path": "packages/ui/src/tokens.css",
+            "line": 387,
+            "properties": [
+              "animation-duration",
+              "transition-duration"
+            ],
+            "reducedMotion": true,
+            "verify": true
+          }
+        ],
+        "unusedClasses": [
+          {
+            "name": "ds-meter--chart-2",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 15,
+            "builtIn": "apps/census/lib/collect/styling.ts"
+          },
+          {
+            "name": "ds-meter--chart-3",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 19,
+            "builtIn": "apps/census/lib/collect/styling.ts"
+          },
+          {
+            "name": "ds-meter--chart-4",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 23,
+            "builtIn": "apps/census/lib/collect/styling.ts"
+          },
+          {
+            "name": "ds-text--heading-1",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 16,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--heading-3",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 32,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--body-sm",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 53,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--caption-strong",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 70,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-2",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 112,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-3",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 115,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-4",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 118,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-highlights__key--chart-2",
+            "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+            "line": 91,
+            "builtIn": "packages/ui/src/molecules/Highlights/Highlights.tsx"
+          },
+          {
+            "name": "ds-highlights__key--chart-3",
+            "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+            "line": 95,
+            "builtIn": "packages/ui/src/molecules/Highlights/Highlights.tsx"
+          },
+          {
+            "name": "ds-highlights__key--chart-4",
+            "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+            "line": 99,
+            "builtIn": "packages/ui/src/molecules/Highlights/Highlights.tsx"
+          },
+          {
+            "name": "ds-icicle__cell--heat-1",
+            "path": "packages/ui/src/molecules/Icicle/Icicle.css",
+            "line": 92,
+            "builtIn": "apps/census/components/TallIcicle.tsx"
+          },
+          {
+            "name": "ds-icicle__cell--heat-2",
+            "path": "packages/ui/src/molecules/Icicle/Icicle.css",
+            "line": 96,
+            "builtIn": "apps/census/components/TallIcicle.tsx"
+          },
+          {
+            "name": "ds-icicle__cell--heat-3",
+            "path": "packages/ui/src/molecules/Icicle/Icicle.css",
+            "line": 100,
+            "builtIn": "apps/census/components/TallIcicle.tsx"
+          },
+          {
+            "name": "ds-icicle__cell--heat-4",
+            "path": "packages/ui/src/molecules/Icicle/Icicle.css",
+            "line": 104,
+            "builtIn": "apps/census/components/TallIcicle.tsx"
+          },
+          {
+            "name": "ds-pie__slice--chart-2",
+            "path": "packages/ui/src/molecules/Pie/Pie.css",
+            "line": 23,
+            "builtIn": "packages/ui/src/molecules/Pie/Pie.tsx"
+          },
+          {
+            "name": "ds-pie__slice--chart-3",
+            "path": "packages/ui/src/molecules/Pie/Pie.css",
+            "line": 27,
+            "builtIn": "packages/ui/src/molecules/Pie/Pie.tsx"
+          },
+          {
+            "name": "ds-pie__slice--chart-4",
+            "path": "packages/ui/src/molecules/Pie/Pie.css",
+            "line": 31,
+            "builtIn": "packages/ui/src/molecules/Pie/Pie.tsx"
+          },
+          {
+            "name": "ds-pie-swatch--chart-2",
+            "path": "packages/ui/src/molecules/Pie/Pie.css",
+            "line": 52,
+            "builtIn": "packages/ui/src/molecules/Pie/Pie.tsx"
+          },
+          {
+            "name": "ds-pie-swatch--chart-3",
+            "path": "packages/ui/src/molecules/Pie/Pie.css",
+            "line": 56,
+            "builtIn": "packages/ui/src/molecules/Pie/Pie.tsx"
+          },
+          {
+            "name": "ds-profile-bar__band--very-high",
+            "path": "packages/ui/src/molecules/ProfileBar/ProfileBar.css",
+            "line": 79,
+            "builtIn": "packages/ui/src/molecules/ProfileBar/ProfileBar.tsx"
+          },
+          {
+            "name": "ds-shift-bar--needs-work",
+            "path": "packages/ui/src/molecules/ShiftBar/ShiftBar.css",
+            "line": 38,
+            "builtIn": "packages/ui/src/molecules/ShiftBar/ShiftBar.tsx"
+          },
+          {
+            "name": "ds-test-pyramid__band--chart-2",
+            "path": "packages/ui/src/molecules/TestPyramid/TestPyramid.css",
+            "line": 20,
+            "builtIn": "packages/ui/src/molecules/TestPyramid/TestPyramid.tsx"
+          },
+          {
+            "name": "ds-test-pyramid__band--chart-3",
+            "path": "packages/ui/src/molecules/TestPyramid/TestPyramid.css",
+            "line": 24,
+            "builtIn": "packages/ui/src/molecules/TestPyramid/TestPyramid.tsx"
+          },
+          {
+            "name": "ds-trend-chart__hue--chart-2",
+            "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+            "line": 164,
+            "builtIn": "packages/ui/src/molecules/TrendChart/TrendChart.tsx"
+          },
+          {
+            "name": "ds-trend-chart__hue--chart-3",
+            "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+            "line": 168,
+            "builtIn": "packages/ui/src/molecules/TrendChart/TrendChart.tsx"
+          },
+          {
+            "name": "ds-trend-chart__hue--chart-4",
+            "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+            "line": 172,
+            "builtIn": "packages/ui/src/molecules/TrendChart/TrendChart.tsx"
+          }
+        ]
+      }
     },
     "hotspots": [
       {
         "path": "apps/census/scripts/measure.mjs",
-        "churn": 38,
+        "churn": 39,
         "complexity": 188
       },
       {
         "path": "apps/census/lib/overview.ts",
-        "churn": 28,
-        "complexity": 75
+        "churn": 29,
+        "complexity": 77
       },
       {
         "path": "apps/census/lib/workspace.ts",
@@ -110,14 +1321,14 @@
         "complexity": 84
       },
       {
+        "path": "apps/census/components/HomeSections.tsx",
+        "churn": 30,
+        "complexity": 32
+      },
+      {
         "path": "apps/census/__tests__/workspace.test.ts",
         "churn": 21,
         "complexity": 19
-      },
-      {
-        "path": "apps/census/components/HomeSections.tsx",
-        "churn": 29,
-        "complexity": 31
       },
       {
         "path": "apps/census/__tests__/measure.test.ts",
@@ -126,7 +1337,7 @@
       },
       {
         "path": "apps/census/__tests__/overview.test.ts",
-        "churn": 21,
+        "churn": 22,
         "complexity": 2
       },
       {
@@ -165,11 +1376,6 @@
         "complexity": 20
       },
       {
-        "path": "apps/census/lib/config.ts",
-        "churn": 10,
-        "complexity": 34
-      },
-      {
         "path": "apps/census/lib/collect/layout-shift.ts",
         "churn": 7,
         "complexity": 92
@@ -180,14 +1386,19 @@
         "complexity": 54
       },
       {
-        "path": "apps/census/lib/assemble.ts",
-        "churn": 7,
-        "complexity": 16
+        "path": "apps/census/lib/config.ts",
+        "churn": 10,
+        "complexity": 34
       },
       {
         "path": "packages/visual-diff/src/policy.mjs",
-        "churn": 29,
+        "churn": 30,
         "complexity": 25
+      },
+      {
+        "path": "apps/census/lib/assemble.ts",
+        "churn": 7,
+        "complexity": 16
       },
       {
         "path": "apps/visual-diff-ui/components/BoardPane.tsx",
@@ -203,16 +1414,16 @@
         "recommendation": "3 complex functions lack test coverage path, add tests before modifying"
       },
       {
+        "path": "apps/census/components/HomeSections.tsx",
+        "priority": 32.1,
+        "effort": "medium",
+        "recommendation": "Changes with globals.css in 21 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/e2e/pages/link-preview.ts",
         "priority": 32,
         "effort": "medium",
         "recommendation": "Remove 3 unused exports to reduce surface area (100% dead)"
-      },
-      {
-        "path": "apps/census/components/HomeSections.tsx",
-        "priority": 31.3,
-        "effort": "medium",
-        "recommendation": "Changes with globals.css in 21 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/e2e/pages/console.ts",
@@ -222,7 +1433,7 @@
       },
       {
         "path": "apps/census/components/WorkspaceScreen.tsx",
-        "priority": 28.2,
+        "priority": 28.1,
         "effort": "medium",
         "recommendation": "Changes with workspace.test.ts in 11 commits (58% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -240,13 +1451,13 @@
       },
       {
         "path": "apps/census/components/DimensionScreen.tsx",
-        "priority": 24.6,
+        "priority": 24.5,
         "effort": "medium",
         "recommendation": "Changes with home-sections.test.ts in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/lib/figures.ts",
-        "priority": 24.5,
+        "priority": 24.4,
         "effort": "medium",
         "recommendation": "Split high-impact file (147 LOC), 5 dependents amplify every change"
       },
@@ -264,9 +1475,21 @@
       },
       {
         "path": "apps/census/lib/gaps.ts",
-        "priority": 33.1,
+        "priority": 33,
         "effort": "high",
         "recommendation": "Changes with validate.ts in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/lib/styling-view.ts",
+        "priority": 21.8,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (269 LOC), 3 dependents amplify every change"
+      },
+      {
+        "path": "apps/census/lib/dead-code-view.ts",
+        "priority": 20.6,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (205 LOC), 3 dependents amplify every change"
       },
       {
         "path": "apps/visual-diff-ui/components/SetsTable.tsx",
@@ -282,7 +1505,7 @@
       },
       {
         "path": "apps/census/lib/validate.ts",
-        "priority": 29.8,
+        "priority": 29.7,
         "effort": "high",
         "recommendation": "Changes with gaps.ts in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -317,22 +1540,28 @@
         "recommendation": "Changes with sandcastle-stranded-branches.mts in 6 commits (63% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/lib/collect/code.ts",
-        "priority": 18.3,
-        "effort": "medium",
-        "recommendation": "Split high-impact file (158 LOC), 4 dependents amplify every change"
-      },
-      {
         "path": "apps/census/lib/discover.ts",
         "priority": 27.2,
         "effort": "high",
         "recommendation": "Split high-impact file (964 LOC), 12 dependents amplify every change"
       },
       {
+        "path": "apps/census/lib/collect/code.ts",
+        "priority": 18.2,
+        "effort": "medium",
+        "recommendation": "Split high-impact file (158 LOC), 4 dependents amplify every change"
+      },
+      {
         "path": "apps/census/app/layout.tsx",
         "priority": 17.5,
         "effort": "medium",
         "recommendation": "Changes with next.config.mjs in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/lib/words.ts",
+        "priority": 25.8,
+        "effort": "high",
+        "recommendation": "Split high-impact file (11 LOC), 9 dependents amplify every change"
       },
       {
         "path": "apps/census/scripts/layout-shift/release.mjs",
@@ -342,7 +1571,7 @@
       },
       {
         "path": "apps/visual-diff-ui/components/CurrentJob.tsx",
-        "priority": 24.4,
+        "priority": 24.3,
         "effort": "high",
         "recommendation": "Changes with route.ts in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -378,7 +1607,7 @@
       },
       {
         "path": "apps/census/__tests__/measure.test.ts",
-        "priority": 19.4,
+        "priority": 19.3,
         "effort": "high",
         "recommendation": "Changes with measure.mjs in 18 commits (64% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -390,39 +1619,45 @@
       },
       {
         "path": "apps/manual/content/tour.ts",
-        "priority": 18.5,
+        "priority": 18.4,
         "effort": "high",
         "recommendation": "Changes with StartScreen.tsx in 5 commits (53% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/OverlayStage.tsx",
-        "priority": 12.3,
+        "priority": 12.2,
         "effort": "medium",
         "recommendation": "Changes with shot-tools.test.tsx in 7 commits (61% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/manual/__tests__/pages.test.ts",
-        "priority": 11.1,
+        "priority": 11,
         "effort": "medium",
         "recommendation": "Changes with globals.css in 6 commits (67% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/__tests__/workspace.test.ts",
-        "priority": 16.3,
+        "priority": 16.1,
         "effort": "high",
         "recommendation": "Changes with WorkspaceScreen.tsx in 11 commits (58% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/__tests__/home-sections.test.ts",
+        "priority": 10.8,
+        "effort": "medium",
+        "recommendation": "Changes with DimensionScreen.tsx in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/visual-diff-ui/__tests__/served-config.test.ts",
+        "priority": 10.8,
+        "effort": "medium",
+        "recommendation": "Changes with board-sample.ts in 10 commits (74% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/components/ReportsTable.tsx",
         "priority": 10.7,
         "effort": "medium",
         "recommendation": "Changes with console.test.tsx in 7 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/visual-diff-ui/__tests__/served-config.test.ts",
-        "priority": 10.6,
-        "effort": "medium",
-        "recommendation": "Changes with board-sample.ts in 9 commits (72% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/lib/measurement.ts",
@@ -437,12 +1672,6 @@
         "recommendation": "Changes with next.config.mjs in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/census/__tests__/home-sections.test.ts",
-        "priority": 9.4,
-        "effort": "medium",
-        "recommendation": "Changes with DimensionScreen.tsx in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
         "priority": 9.4,
         "effort": "medium",
@@ -455,14 +1684,8 @@
         "recommendation": "Changes with designs-route.test.ts in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
-        "path": "apps/visual-diff-ui/app/_screens/board-sample.ts",
-        "priority": 8.9,
-        "effort": "medium",
-        "recommendation": "Changes with served-config.test.ts in 9 commits (72% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
-        "priority": 13,
+        "priority": 12.9,
         "effort": "high",
         "recommendation": "Changes with SetsTable.tsx in 8 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -473,8 +1696,14 @@
         "recommendation": "Changes with layout.tsx in 5 commits (59% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/visual-diff-ui/app/_screens/board-sample.ts",
+        "priority": 8.5,
+        "effort": "medium",
+        "recommendation": "Changes with served-config.test.ts in 10 commits (74% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/e2e/__tests__/suite-integrity.test.ts",
-        "priority": 8.3,
+        "priority": 8.2,
         "effort": "medium",
         "recommendation": "Changes with fixtures.ts in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -492,13 +1721,13 @@
       },
       {
         "path": "apps/visual-diff-ui/__tests__/shot-tools.test.tsx",
-        "priority": 10,
+        "priority": 9.9,
         "effort": "high",
         "recommendation": "Changes with OverlayStage.tsx in 7 commits (61% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/capture-set.test.ts",
-        "priority": 9.6,
+        "priority": 9.5,
         "effort": "high",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
@@ -901,7 +2130,7 @@
         {
           "path": "apps/census/lib/frame.ts",
           "name": "MISS_LABEL",
-          "line": 51,
+          "line": 40,
           "usedInFile": true
         },
         {
@@ -2206,7 +3435,7 @@
                       {
                         "state": "measured",
                         "url": "/blog/the-tour-was-tested-and-its-words-were-wrong",
-                        "mobile": 0.039,
+                        "mobile": 0.026,
                         "desktop": 0.004,
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose"
                       },
@@ -2290,8 +3519,7 @@
                         "state": "measured",
                         "url": "/blog/visual-regression-with-agents",
                         "mobile": 0,
-                        "desktop": 0,
-                        "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p>TEXT"
+                        "desktop": 0
                       }
                     ]
                   },
@@ -2329,7 +3557,7 @@
                         "state": "measured",
                         "url": "/changelog",
                         "mobile": 0,
-                        "desktop": 0.03,
+                        "desktop": 0.028,
                         "moved": "#main>div.changelog-layout>div.changelog-layout__main>div.ds-stack>div.ds-stack"
                       }
                     ]
@@ -2576,7 +3804,7 @@
                     {
                       "state": "measured",
                       "url": "/blog/the-tour-was-tested-and-its-words-were-wrong",
-                      "mobile": 0.039,
+                      "mobile": 0.026,
                       "desktop": 0.004,
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose"
                     },
@@ -2645,7 +3873,7 @@
                     {
                       "state": "measured",
                       "url": "/blog/the-migration-that-passed-ci",
-                      "mobile": 0.026,
+                      "mobile": 0.045,
                       "desktop": 0.012,
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose"
                     },
@@ -2660,7 +3888,8 @@
                       "state": "measured",
                       "url": "/blog/visual-regression-with-agents",
                       "mobile": 0,
-                      "desktop": 0
+                      "desktop": 0,
+                      "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p>TEXT"
                     }
                   ]
                 },
@@ -2866,7 +4095,7 @@
                     {
                       "state": "measured",
                       "url": "/tags/sandcastle",
-                      "mobile": 0.036,
+                      "mobile": 0.028,
                       "desktop": 0,
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5"
                     },
@@ -2949,8 +4178,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 5231,
-            "total": 5335,
+            "covered": 5418,
+            "total": 5522,
             "pct": 98.1
           },
           "floor": 73,
@@ -3059,15 +4288,37 @@
               "path": "app/dimension/health/dead-code/[kind]/page.tsx",
               "group": "app",
               "lines": {
-                "covered": 8,
-                "total": 8,
+                "covered": 9,
+                "total": 9,
                 "pct": 100
               },
-              "maintainability": 89.1,
+              "maintainability": 89.2,
               "crap": 2
             },
             {
               "path": "app/dimension/health/dead-code/page.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 91.6,
+              "crap": 1
+            },
+            {
+              "path": "app/dimension/health/styling/[kind]/page.tsx",
+              "group": "app",
+              "lines": {
+                "covered": 9,
+                "total": 9,
+                "pct": 100
+              },
+              "maintainability": 89.2,
+              "crap": 2
+            },
+            {
+              "path": "app/dimension/health/styling/page.tsx",
               "group": "app",
               "lines": {
                 "covered": 2,
@@ -3191,11 +4442,11 @@
               "path": "app/sitemap.ts",
               "group": "app",
               "lines": {
-                "covered": 7,
-                "total": 7,
+                "covered": 8,
+                "total": 8,
                 "pct": 100
               },
-              "maintainability": 89.3,
+              "maintainability": 87.5,
               "crap": 1
             },
             {
@@ -3288,23 +4539,12 @@
               "path": "components/DeadCodeScreen.tsx",
               "group": "components",
               "lines": {
-                "covered": 29,
-                "total": 29,
+                "covered": 5,
+                "total": 5,
                 "pct": 100
               },
-              "maintainability": 85.9,
-              "crap": 6
-            },
-            {
-              "path": "components/DeadItems.tsx",
-              "group": "components",
-              "lines": {
-                "covered": 10,
-                "total": 10,
-                "pct": 100
-              },
-              "maintainability": 90.3,
-              "crap": 3
+              "maintainability": 90.8,
+              "crap": 4
             },
             {
               "path": "components/DimensionLink.tsx",
@@ -3351,6 +4591,28 @@
               "crap": 2
             },
             {
+              "path": "components/FindingItems.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 10,
+                "total": 10,
+                "pct": 100
+              },
+              "maintainability": 90.3,
+              "crap": 3
+            },
+            {
+              "path": "components/FindingsScreen.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 27,
+                "total": 27,
+                "pct": 100
+              },
+              "maintainability": 87.5,
+              "crap": 6
+            },
+            {
               "path": "components/GapList.tsx",
               "group": "components",
               "lines": {
@@ -3380,7 +4642,7 @@
                 "total": 46,
                 "pct": 97.8
               },
-              "maintainability": 84.2,
+              "maintainability": 83.9,
               "crap": 6
             },
             {
@@ -3481,6 +4743,17 @@
               },
               "maintainability": 95,
               "crap": 1
+            },
+            {
+              "path": "components/StylingScreen.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 5,
+                "total": 5,
+                "pct": 100
+              },
+              "maintainability": 90.9,
+              "crap": 4
             },
             {
               "path": "components/SummaryCard.tsx",
@@ -3677,8 +4950,8 @@
                 "total": 43,
                 "pct": 100
               },
-              "maintainability": 90.5,
-              "crap": 7
+              "maintainability": 88.5,
+              "crap": 8
             },
             {
               "path": "lib/collect/layout-shift.ts",
@@ -3780,6 +5053,17 @@
               "crap": 4
             },
             {
+              "path": "lib/collect/styling.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 61,
+                "total": 61,
+                "pct": 100
+              },
+              "maintainability": 86.9,
+              "crap": 8
+            },
+            {
               "path": "lib/collect/test-kinds.ts",
               "group": "lib",
               "lines": {
@@ -3871,33 +5155,31 @@
               "path": "lib/dead-code-pages.ts",
               "group": "lib",
               "lines": {
-                "covered": 11,
-                "total": 11,
+                "covered": 1,
+                "total": 1,
                 "pct": 100
-              },
-              "maintainability": 92.5,
-              "crap": 4
+              }
             },
             {
               "path": "lib/dead-code-prompt.ts",
               "group": "lib",
               "lines": {
-                "covered": 16,
-                "total": 16,
+                "covered": 5,
+                "total": 5,
                 "pct": 100
               },
-              "maintainability": 93.2,
-              "crap": 3
+              "maintainability": 93.6,
+              "crap": 2
             },
             {
               "path": "lib/dead-code-view.ts",
               "group": "lib",
               "lines": {
-                "covered": 89,
-                "total": 89,
+                "covered": 58,
+                "total": 58,
                 "pct": 100
               },
-              "maintainability": 85.5,
+              "maintainability": 83.5,
               "crap": 6
             },
             {
@@ -3967,15 +5249,26 @@
               "crap": 6
             },
             {
+              "path": "lib/findings.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 44,
+                "total": 44,
+                "pct": 100
+              },
+              "maintainability": 92.1,
+              "crap": 5
+            },
+            {
               "path": "lib/frame.ts",
               "group": "lib",
               "lines": {
-                "covered": 31,
-                "total": 31,
+                "covered": 29,
+                "total": 29,
                 "pct": 100
               },
-              "maintainability": 77.4,
-              "crap": 5
+              "maintainability": 76.2,
+              "crap": 6
             },
             {
               "path": "lib/framework-states.ts",
@@ -4033,6 +5326,17 @@
               "crap": 3
             },
             {
+              "path": "lib/kind-pages.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 11,
+                "total": 11,
+                "pct": 100
+              },
+              "maintainability": 90.8,
+              "crap": 4
+            },
+            {
               "path": "lib/layout-shift-view.ts",
               "group": "lib",
               "lines": {
@@ -4080,8 +5384,8 @@
               "path": "lib/measurement.ts",
               "group": "lib",
               "lines": {
-                "covered": 44,
-                "total": 44,
+                "covered": 48,
+                "total": 48,
                 "pct": 100
               },
               "maintainability": 99.7,
@@ -4113,11 +5417,11 @@
               "path": "lib/overview.ts",
               "group": "lib",
               "lines": {
-                "covered": 159,
-                "total": 159,
+                "covered": 162,
+                "total": 162,
                 "pct": 100
               },
-              "maintainability": 83,
+              "maintainability": 82.3,
               "crap": 10
             },
             {
@@ -4229,6 +5533,37 @@
               },
               "maintainability": 98.7,
               "crap": 1
+            },
+            {
+              "path": "lib/styling-pages.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 1,
+                "total": 1,
+                "pct": 100
+              }
+            },
+            {
+              "path": "lib/styling-prompt.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 6,
+                "total": 6,
+                "pct": 100
+              },
+              "maintainability": 95.3,
+              "crap": 1
+            },
+            {
+              "path": "lib/styling-view.ts",
+              "group": "lib",
+              "lines": {
+                "covered": 89,
+                "total": 89,
+                "pct": 100
+              },
+              "maintainability": 82.3,
+              "crap": 9
             },
             {
               "path": "lib/summary.ts",
@@ -4454,8 +5789,8 @@
               "path": "scripts/measure.mjs",
               "group": "scripts",
               "lines": {
-                "covered": 487,
-                "total": 499,
+                "covered": 488,
+                "total": 500,
                 "pct": 97.6
               },
               "maintainability": 79.8,
@@ -4478,33 +5813,33 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 55,
-            "storied": 53,
-            "tiled": 13,
-            "baselined": 53,
-            "matched": 13
+            "total": 59,
+            "storied": 57,
+            "tiled": 15,
+            "baselined": 57,
+            "matched": 15
           },
           "screens": {
-            "stories": 18,
-            "tiled": 14,
-            "baselined": 18,
-            "matched": 14
+            "stories": 22,
+            "tiled": 18,
+            "baselined": 22,
+            "matched": 18
           },
           "routes": {
-            "total": 7,
+            "total": 9,
             "loading": {
               "own": 0,
               "inherited": 0,
-              "none": 7
+              "none": 9
             },
             "error": {
               "own": 1,
-              "inherited": 6,
+              "inherited": 8,
               "none": 0
             },
             "notFound": {
               "own": 1,
-              "inherited": 6,
+              "inherited": 8,
               "none": 0
             }
           },
@@ -4513,7 +5848,8 @@
               "name": "screens-census-deadcode--sample",
               "tier": "screens",
               "story": "screens-census-deadcode--sample",
-              "tiled": false,
+              "tiled": true,
+              "board": "05-screens-census-9",
               "baselined": true,
               "docs": "screens-census-deadcode--docs",
               "shot": "screens__desktop__light__screens-census-deadcode--sample"
@@ -4522,7 +5858,8 @@
               "name": "screens-census-deadcode--none",
               "tier": "screens",
               "story": "screens-census-deadcode--none",
-              "tiled": false,
+              "tiled": true,
+              "board": "05-screens-census-9",
               "baselined": true,
               "docs": "screens-census-deadcode--docs",
               "shot": "screens__desktop__light__screens-census-deadcode--none"
@@ -4531,7 +5868,8 @@
               "name": "screens-census-deadcode--exports",
               "tier": "screens",
               "story": "screens-census-deadcode--exports",
-              "tiled": false,
+              "tiled": true,
+              "board": "05-screens-census-9",
               "baselined": true,
               "docs": "screens-census-deadcode--docs",
               "shot": "screens__desktop__light__screens-census-deadcode--exports"
@@ -4540,7 +5878,8 @@
               "name": "screens-census-deadcode--files",
               "tier": "screens",
               "story": "screens-census-deadcode--files",
-              "tiled": false,
+              "tiled": true,
+              "board": "05-screens-census-9",
               "baselined": true,
               "docs": "screens-census-deadcode--docs",
               "shot": "screens__desktop__light__screens-census-deadcode--files"
@@ -4614,6 +5953,42 @@
               "baselined": true,
               "docs": "screens-census-notfound--docs",
               "shot": "screens__desktop__light__screens-census-notfound--default"
+            },
+            {
+              "name": "screens-census-styling--sample",
+              "tier": "screens",
+              "story": "screens-census-styling--sample",
+              "tiled": false,
+              "baselined": true,
+              "docs": "screens-census-styling--docs",
+              "shot": "screens__desktop__light__screens-census-styling--sample"
+            },
+            {
+              "name": "screens-census-styling--duplicate-blocks",
+              "tier": "screens",
+              "story": "screens-census-styling--duplicate-blocks",
+              "tiled": false,
+              "baselined": true,
+              "docs": "screens-census-styling--docs",
+              "shot": "screens__desktop__light__screens-census-styling--duplicate-blocks"
+            },
+            {
+              "name": "screens-census-styling--complex-selectors",
+              "tier": "screens",
+              "story": "screens-census-styling--complex-selectors",
+              "tiled": false,
+              "baselined": true,
+              "docs": "screens-census-styling--docs",
+              "shot": "screens__desktop__light__screens-census-styling--complex-selectors"
+            },
+            {
+              "name": "screens-census-styling--unused-classes",
+              "tier": "screens",
+              "story": "screens-census-styling--unused-classes",
+              "tiled": false,
+              "baselined": true,
+              "docs": "screens-census-styling--docs",
+              "shot": "screens__desktop__light__screens-census-styling--unused-classes"
             },
             {
               "name": "screens-census-workspace--sample",
@@ -4752,6 +6127,14 @@
               "screens": true
             },
             {
+              "stem": "05-screens-census-9",
+              "png": true,
+              "json": true,
+              "tiles": true,
+              "console": true,
+              "screens": true
+            },
+            {
               "stem": "x-census-pages",
               "png": true,
               "json": true,
@@ -4763,40 +6146,76 @@
           "mayShift": [],
           "tileDistances": [
             {
-              "key": "screens__desktop__light__screens-census-home--stale",
-              "board": "05-screens-census-3",
-              "distance": 17.5,
-              "sizeDelta": "1281×5041 → 1280×5055"
-            },
-            {
-              "key": "screens__desktop__light__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 17.1,
-              "sizeDelta": "1280×5230 → 1280×5244"
-            },
-            {
               "key": "screens__desktop__dark__screens-census-home--stale",
               "board": "05-screens-census-3",
-              "distance": 16.6,
-              "sizeDelta": "1281×5041 → 1280×5055"
+              "distance": 14.2,
+              "sizeDelta": "1280×5055 → 1280×5077"
             },
             {
-              "key": "screens__desktop__dark__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 16.5,
-              "sizeDelta": "1280×5230 → 1280×5244"
+              "key": "screens__desktop__light__screens-census-home--stale",
+              "board": "05-screens-census-3",
+              "distance": 13.9,
+              "sizeDelta": "1280×5055 → 1280×5077"
             },
             {
               "key": "screens__desktop__dark__screens-census-home--sample",
               "board": "05-screens-census-1",
-              "distance": 15.2,
-              "sizeDelta": "1280×4972 → 1280×4986"
+              "distance": 13.8,
+              "sizeDelta": "1280×4986 → 1280×5008"
             },
             {
               "key": "screens__desktop__light__screens-census-home--sample",
               "board": "05-screens-census-1",
-              "distance": 14.5,
-              "sizeDelta": "1280×4972 → 1280×4986"
+              "distance": 13.2,
+              "sizeDelta": "1280×4986 → 1280×5008"
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 13.1,
+              "sizeDelta": "1280×5244 → 1280×5266"
+            },
+            {
+              "key": "screens__desktop__light__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 12.6,
+              "sizeDelta": "1280×5244 → 1280×5266"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--sample",
+              "board": "05-screens-census-1",
+              "distance": 8.3,
+              "sizeDelta": "390×8291 → 390×8351"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--stale",
+              "board": "05-screens-census-3",
+              "distance": 8.3,
+              "sizeDelta": "390×8369 → 390×8429"
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 8.3,
+              "sizeDelta": "390×8291 → 390×8351"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--sample",
+              "board": "05-screens-census-1",
+              "distance": 8.1,
+              "sizeDelta": "390×8291 → 390×8351"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--stale",
+              "board": "05-screens-census-3",
+              "distance": 8.1,
+              "sizeDelta": "390×8369 → 390×8429"
+            },
+            {
+              "key": "screens__mobile__light__screens-census-home--summary-open",
+              "board": "05-screens-census-5",
+              "distance": 8.1,
+              "sizeDelta": "390×8291 → 390×8351"
             },
             {
               "key": "screens__desktop__dark__screens-census-home--filtered",
@@ -4915,46 +6334,10 @@
               "distance": 1.1
             },
             {
-              "key": "screens__mobile__dark__screens-census-home--sample",
-              "board": "05-screens-census-1",
-              "distance": 0.7,
-              "sizeDelta": "391×8283 → 390×8291"
-            },
-            {
-              "key": "screens__mobile__dark__screens-census-home--stale",
-              "board": "05-screens-census-3",
-              "distance": 0.7,
-              "sizeDelta": "390×8361 → 390×8369"
-            },
-            {
-              "key": "screens__mobile__dark__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 0.7,
-              "sizeDelta": "391×8283 → 390×8291"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-home--stale",
-              "board": "05-screens-census-3",
-              "distance": 0.7,
-              "sizeDelta": "390×8361 → 390×8369"
-            },
-            {
               "key": "screens__mobile__light__screens-census-workspace--expo-router",
               "board": "05-screens-census-2",
               "distance": 0.7,
               "sizeDelta": "390×4251 → 390×4250"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-home--sample",
-              "board": "05-screens-census-1",
-              "distance": 0.6,
-              "sizeDelta": "391×8283 → 390×8291"
-            },
-            {
-              "key": "screens__mobile__light__screens-census-home--summary-open",
-              "board": "05-screens-census-5",
-              "distance": 0.6,
-              "sizeDelta": "391×8283 → 390×8291"
             },
             {
               "key": "screens__mobile__light__screens-census-workspace--spa",
@@ -4991,6 +6374,26 @@
               "sizeDelta": "391×4568 → 390×4568"
             },
             {
+              "key": "screens__desktop__dark__screens-census-deadcode--exports",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-deadcode--files",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-deadcode--none",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__dark__screens-census-deadcode--sample",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
               "key": "screens__desktop__dark__screens-census-home--category",
               "board": "05-screens-census-7",
               "distance": 0
@@ -4998,8 +6401,7 @@
             {
               "key": "screens__desktop__dark__screens-census-home--empty",
               "board": "05-screens-census-3",
-              "distance": 0,
-              "sizeDelta": "1281×800 → 1280×800"
+              "distance": 0
             },
             {
               "key": "screens__desktop__dark__screens-census-notfound--default",
@@ -5013,6 +6415,26 @@
               "distance": 0
             },
             {
+              "key": "screens__desktop__light__screens-census-deadcode--exports",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__light__screens-census-deadcode--files",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__light__screens-census-deadcode--none",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__desktop__light__screens-census-deadcode--sample",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
               "key": "screens__desktop__light__screens-census-home--category",
               "board": "05-screens-census-7",
               "distance": 0
@@ -5020,8 +6442,7 @@
             {
               "key": "screens__desktop__light__screens-census-home--empty",
               "board": "05-screens-census-3",
-              "distance": 0,
-              "sizeDelta": "1281×800 → 1280×800"
+              "distance": 0
             },
             {
               "key": "screens__desktop__light__screens-census-notfound--default",
@@ -5032,6 +6453,26 @@
             {
               "key": "screens__desktop__light__screens-census-workspace--layout-shift",
               "board": "05-screens-census-8",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-deadcode--exports",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-deadcode--files",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-deadcode--none",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__dark__screens-census-deadcode--sample",
+              "board": "05-screens-census-9",
               "distance": 0
             },
             {
@@ -5058,6 +6499,26 @@
             {
               "key": "screens__mobile__dark__screens-census-workspace--unmeasured",
               "board": "05-screens-census-4",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-deadcode--exports",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-deadcode--files",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-deadcode--none",
+              "board": "05-screens-census-9",
+              "distance": 0
+            },
+            {
+              "key": "screens__mobile__light__screens-census-deadcode--sample",
+              "board": "05-screens-census-9",
               "distance": 0
             },
             {
@@ -5168,7 +6629,7 @@
                       {
                         "state": "measured",
                         "url": "/manual-kit",
-                        "mobile": 0.031,
+                        "mobile": 0.032,
                         "desktop": 0.011,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles"
                       },
@@ -5341,7 +6802,8 @@
                         "state": "measured",
                         "url": "/dimension/code/category/scripts",
                         "mobile": 0,
-                        "desktop": 0
+                        "desktop": 0,
+                        "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                       },
                       {
                         "state": "measured",
@@ -5361,8 +6823,7 @@
                         "state": "measured",
                         "url": "/dimension/health/category/scripts",
                         "mobile": 0,
-                        "desktop": 0,
-                        "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                        "desktop": 0
                       }
                     ]
                   },
@@ -5401,6 +6862,42 @@
                         "url": "/dimension/health/dead-code/cycles"
                       }
                     ]
+                  },
+                  {
+                    "state": "asked",
+                    "route": "/dimension/health/styling",
+                    "urls": [
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling"
+                      }
+                    ]
+                  },
+                  {
+                    "state": "asked",
+                    "route": "/dimension/health/styling/[kind]",
+                    "urls": [
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling/token-drift"
+                      },
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling/duplicate-blocks"
+                      },
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling/complex-selectors"
+                      },
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling/important"
+                      },
+                      {
+                        "state": "absent",
+                        "url": "/dimension/health/styling/unused-classes"
+                      }
+                    ]
                   }
                 ],
                 "unmatched": []
@@ -5417,8 +6914,7 @@
                       "state": "measured",
                       "url": "/",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                      "desktop": 0
                     }
                   ]
                 },
@@ -5437,8 +6933,8 @@
                       "state": "measured",
                       "url": "/census",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
+                      "desktop": 0.005,
+                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
                     },
                     {
                       "state": "measured",
@@ -5485,7 +6981,7 @@
                     {
                       "state": "measured",
                       "url": "/manual-kit",
-                      "mobile": 0.032,
+                      "mobile": 0.031,
                       "desktop": 0.011,
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles"
                     },
@@ -5500,8 +6996,8 @@
                       "state": "measured",
                       "url": "/ui",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "#census-overview>span.ds-badge.ds-badge--neutral"
+                      "desktop": 0.005,
+                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card"
                     },
                     {
                       "state": "measured",
@@ -5541,8 +7037,7 @@
                       "state": "measured",
                       "url": "/category/packages",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "desktop": 0
                     },
                     {
                       "state": "measured",
@@ -5569,7 +7064,7 @@
                       "url": "/dimension/code",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                     },
                     {
                       "state": "measured",
@@ -5583,14 +7078,13 @@
                       "url": "/dimension/acceptance",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                     },
                     {
                       "state": "measured",
                       "url": "/dimension/health",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                      "desktop": 0
                     }
                   ]
                 },
@@ -5623,15 +7117,14 @@
                       "state": "measured",
                       "url": "/dimension/health/category/packages",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "desktop": 0
                     },
                     {
                       "state": "measured",
                       "url": "/dimension/code/category/apps",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                     },
                     {
                       "state": "measured",
@@ -5645,14 +7138,13 @@
                       "url": "/dimension/acceptance/category/apps",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented"
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
                     },
                     {
                       "state": "measured",
                       "url": "/dimension/health/category/apps",
                       "mobile": 0,
-                      "desktop": 0,
-                      "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link"
+                      "desktop": 0
                     },
                     {
                       "state": "measured",
@@ -5731,6 +7223,56 @@
                       "desktop": 0
                     }
                   ]
+                },
+                {
+                  "state": "asked",
+                  "route": "/dimension/health/styling",
+                  "urls": [
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling",
+                      "mobile": 0,
+                      "desktop": 0
+                    }
+                  ]
+                },
+                {
+                  "state": "asked",
+                  "route": "/dimension/health/styling/[kind]",
+                  "urls": [
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling/token-drift",
+                      "mobile": 0,
+                      "desktop": 0
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling/duplicate-blocks",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb"
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling/complex-selectors",
+                      "mobile": 0,
+                      "desktop": 0
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling/important",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb"
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/dimension/health/styling/unused-classes",
+                      "mobile": 0,
+                      "desktop": 0
+                    }
+                  ]
                 }
               ],
               "unmatched": []
@@ -5749,12 +7291,12 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 86.1,
+          "score": 85.8,
           "grade": "A",
           "overCeiling": 0,
           "deadFiles": 2,
           "deadExports": 7,
-          "refactorTargets": 22,
+          "refactorTargets": 25,
           "penalties": [
             {
               "name": "unit size",
@@ -5762,11 +7304,11 @@
             },
             {
               "name": "coupling",
-              "points": 1.9
+              "points": 2.3
             },
             {
               "name": "unused deps",
-              "points": 1.7
+              "points": 1.6
             },
             {
               "name": "dead exports",
@@ -10484,9 +12026,9 @@
           "components": {
             "total": 67,
             "storied": 67,
-            "tiled": 66,
+            "tiled": 67,
             "baselined": 67,
-            "matched": 66
+            "matched": 67
           },
           "inventory": [
             {
@@ -10863,7 +12405,8 @@
               "name": "Pie",
               "tier": "molecules",
               "story": "molecules-pie--default",
-              "tiled": false,
+              "tiled": true,
+              "board": "02-molecules-3",
               "baselined": true,
               "docs": "molecules-pie--docs",
               "shot": "molecules__desktop__light__molecules-pie--default"
@@ -11276,9 +12819,26 @@
               "sizeDelta": "358×627 → 358×629"
             },
             {
+              "key": "molecules__desktop__light__molecules-videofacade--default",
+              "board": "02-molecules-3",
+              "distance": 9.9
+            },
+            {
               "key": "organisms__desktop__light__organisms-panzoom--with-crop",
               "board": "03-organisms-1",
               "distance": 8.5
+            },
+            {
+              "key": "molecules__desktop__light__molecules-tourcard--default",
+              "board": "02-molecules-3",
+              "distance": 8.1,
+              "sizeDelta": "1248×322 → 1248×324"
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-tourcard--default",
+              "board": "02-molecules-3",
+              "distance": 8,
+              "sizeDelta": "1248×322 → 1248×324"
             },
             {
               "key": "organisms__mobile__dark__organisms-panzoom--following-a-view",
@@ -11286,33 +12846,16 @@
               "distance": 7.9
             },
             {
-              "key": "molecules__desktop__light__molecules-transcript--default",
-              "board": "02-molecules-3",
-              "distance": 7.8,
-              "sizeDelta": "1248×282 → 1248×267"
-            },
-            {
               "key": "molecules__desktop__dark__molecules-transcript--default",
               "board": "02-molecules-3",
-              "distance": 7.7,
+              "distance": 7.3,
               "sizeDelta": "1248×282 → 1248×267"
             },
             {
-              "key": "molecules__desktop__light__molecules-videofacade--default",
+              "key": "molecules__desktop__light__molecules-transcript--default",
               "board": "02-molecules-3",
-              "distance": 7.7
-            },
-            {
-              "key": "molecules__desktop__dark__molecules-tourcard--default",
-              "board": "02-molecules-3",
-              "distance": 7.3,
-              "sizeDelta": "1248×322 → 1248×324"
-            },
-            {
-              "key": "molecules__desktop__light__molecules-tourcard--default",
-              "board": "02-molecules-3",
-              "distance": 6.8,
-              "sizeDelta": "1248×322 → 1248×324"
+              "distance": 7.2,
+              "sizeDelta": "1248×282 → 1248×267"
             },
             {
               "key": "molecules__desktop__dark__molecules-pagination--last-page",
@@ -11353,6 +12896,11 @@
               "key": "organisms__mobile__dark__organisms-panzoom--zoomed",
               "board": "03-organisms-1",
               "distance": 3.4
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-steplist--scenario",
+              "board": "02-molecules-3",
+              "distance": 3
             },
             {
               "key": "molecules__desktop__light__molecules-steplist--scenario",
@@ -11406,6 +12954,12 @@
               "distance": 1.5
             },
             {
+              "key": "molecules__desktop__dark__molecules-steplist--with-a-table",
+              "board": "02-molecules-3",
+              "distance": 1.3,
+              "sizeDelta": "1248×236 → 1248×240"
+            },
+            {
               "key": "molecules__desktop__light__molecules-steplist--with-a-table",
               "board": "02-molecules-3",
               "distance": 1.3,
@@ -11437,17 +12991,6 @@
               "distance": 0.9
             },
             {
-              "key": "molecules__desktop__dark__molecules-steplist--scenario",
-              "board": "02-molecules-3",
-              "distance": 0.8
-            },
-            {
-              "key": "molecules__desktop__dark__molecules-steplist--with-a-table",
-              "board": "02-molecules-3",
-              "distance": 0.6,
-              "sizeDelta": "1248×236 → 1248×240"
-            },
-            {
               "key": "organisms__mobile__light__organisms-player--silent",
               "board": "03-organisms-3",
               "distance": 0.6
@@ -11473,9 +13016,9 @@
               "distance": 0.5
             },
             {
-              "key": "molecules__desktop__light__molecules-stillfigure--current-callout",
+              "key": "molecules__desktop__light__molecules-stillfigure--default",
               "board": "02-molecules-3",
-              "distance": 0.2,
+              "distance": 0.3,
               "sizeDelta": "1248×800 → 1248×801"
             },
             {
@@ -12281,6 +13824,16 @@
               "distance": 0
             },
             {
+              "key": "molecules__desktop__dark__molecules-pie--default",
+              "board": "02-molecules-3",
+              "distance": 0
+            },
+            {
+              "key": "molecules__desktop__dark__molecules-pie--empty",
+              "board": "02-molecules-3",
+              "distance": 0
+            },
+            {
               "key": "molecules__desktop__dark__molecules-postcard--default",
               "board": "02-molecules-2",
               "distance": 0,
@@ -12568,6 +14121,16 @@
               "distance": 0
             },
             {
+              "key": "molecules__desktop__light__molecules-pie--default",
+              "board": "02-molecules-3",
+              "distance": 0
+            },
+            {
+              "key": "molecules__desktop__light__molecules-pie--empty",
+              "board": "02-molecules-3",
+              "distance": 0
+            },
+            {
               "key": "molecules__desktop__light__molecules-postcard--default",
               "board": "02-molecules-2",
               "distance": 0,
@@ -12672,7 +14235,7 @@
               "sizeDelta": "1248×117 → 1248×118"
             },
             {
-              "key": "molecules__desktop__light__molecules-stillfigure--default",
+              "key": "molecules__desktop__light__molecules-stillfigure--current-callout",
               "board": "02-molecules-3",
               "distance": 0,
               "sizeDelta": "1248×800 → 1248×801"
@@ -14534,36 +16097,36 @@
   ],
   "gaps": [
     {
-      "id": "component-incomplete:apps/census:screens-census-deadcode--sample",
+      "id": "component-incomplete:apps/census:screens-census-styling--sample",
       "workspace": "@gate/census",
       "dimension": "visual",
       "kind": "component-incomplete",
-      "subject": "screens-census-deadcode--sample",
-      "title": "screens-census-deadcode--sample: no tile"
+      "subject": "screens-census-styling--sample",
+      "title": "screens-census-styling--sample: no tile"
     },
     {
-      "id": "component-incomplete:apps/census:screens-census-deadcode--none",
+      "id": "component-incomplete:apps/census:screens-census-styling--duplicate-blocks",
       "workspace": "@gate/census",
       "dimension": "visual",
       "kind": "component-incomplete",
-      "subject": "screens-census-deadcode--none",
-      "title": "screens-census-deadcode--none: no tile"
+      "subject": "screens-census-styling--duplicate-blocks",
+      "title": "screens-census-styling--duplicate-blocks: no tile"
     },
     {
-      "id": "component-incomplete:apps/census:screens-census-deadcode--exports",
+      "id": "component-incomplete:apps/census:screens-census-styling--complex-selectors",
       "workspace": "@gate/census",
       "dimension": "visual",
       "kind": "component-incomplete",
-      "subject": "screens-census-deadcode--exports",
-      "title": "screens-census-deadcode--exports: no tile"
+      "subject": "screens-census-styling--complex-selectors",
+      "title": "screens-census-styling--complex-selectors: no tile"
     },
     {
-      "id": "component-incomplete:apps/census:screens-census-deadcode--files",
+      "id": "component-incomplete:apps/census:screens-census-styling--unused-classes",
       "workspace": "@gate/census",
       "dimension": "visual",
       "kind": "component-incomplete",
-      "subject": "screens-census-deadcode--files",
-      "title": "screens-census-deadcode--files: no tile"
+      "subject": "screens-census-styling--unused-classes",
+      "title": "screens-census-styling--unused-classes: no tile"
     },
     {
       "id": "layout-shift:apps/visual-diff-ui:/report/[id]/compare/[key]",
@@ -14572,22 +16135,6 @@
       "kind": "layout-shift",
       "subject": "/report/[id]/compare/[key]",
       "title": "@gate/visual-diff-ui: /report/[id]/compare/[key] shifts 0.132 when responses arrive late"
-    },
-    {
-      "id": "component-incomplete:packages/ui:molecules-pie--default",
-      "workspace": "@gate/ui",
-      "dimension": "visual",
-      "kind": "component-incomplete",
-      "subject": "molecules-pie--default",
-      "title": "molecules-pie--default: no tile"
-    },
-    {
-      "id": "component-incomplete:packages/ui:molecules-pie--empty",
-      "workspace": "@gate/ui",
-      "dimension": "visual",
-      "kind": "component-incomplete",
-      "subject": "molecules-pie--empty",
-      "title": "molecules-pie--empty: no tile"
     }
   ]
 }
