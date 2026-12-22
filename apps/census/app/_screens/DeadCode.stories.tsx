@@ -1,5 +1,5 @@
 import { DeadCodeScreen, DeadKindScreen } from '@/components/DeadCodeScreen';
-import { DEAD_CODE_HREF, deadKindHref } from '@/lib/dead-code-pages.ts';
+import { DEAD_PAGES } from '@/lib/dead-code-pages.ts';
 import { homeView } from '@/lib/home.ts';
 import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
@@ -38,7 +38,7 @@ const viewOf = (health: object) =>
 const SAMPLE = viewOf(measurement.health);
 
 export const Sample = {
-  ...inCensus(SAMPLE, DEAD_CODE_HREF),
+  ...inCensus(SAMPLE, DEAD_PAGES.href),
   args: { view: SAMPLE },
 };
 
@@ -57,20 +57,20 @@ const CLEAN = viewOf({
 });
 
 export const None = {
-  ...inCensus(CLEAN, DEAD_CODE_HREF),
+  ...inCensus(CLEAN, DEAD_PAGES.href),
   args: { view: CLEAN },
 };
 
 /** Exports: what nothing uses apart from the surplus exports, a long list folded. */
 export const Exports = {
-  ...inCensus(SAMPLE, deadKindHref('exports')),
+  ...inCensus(SAMPLE, DEAD_PAGES.hrefOf('exports')),
   args: { view: SAMPLE },
   render: () => <DeadKindScreen view={SAMPLE} kind="exports" />,
 };
 
 /** Files: one row a folder, with why each is in doubt. */
 export const Files = {
-  ...inCensus(SAMPLE, deadKindHref('files')),
+  ...inCensus(SAMPLE, DEAD_PAGES.hrefOf('files')),
   args: { view: SAMPLE },
   render: () => <DeadKindScreen view={SAMPLE} kind="files" />,
 };

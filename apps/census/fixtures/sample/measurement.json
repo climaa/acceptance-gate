@@ -794,7 +794,548 @@
       "tokenDrift": 1,
       "duplicateBlocks": 4,
       "complexSelectors": 71,
-      "important": 1
+      "important": 1,
+      "unusedClasses": 12,
+      "findings": {
+        "tokenDrift": [
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 71,
+            "value": "font-size: 0.875em",
+            "token": {
+              "name": "--text-sm",
+              "value": "0.875rem"
+            },
+            "verify": true
+          }
+        ],
+        "duplicateBlocks": [
+          {
+            "declarations": 6,
+            "places": [
+              {
+                "path": "packages/ui/src/molecules/CalloutList/CalloutList.css",
+                "line": 9
+              },
+              {
+                "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+                "line": 37
+              },
+              {
+                "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+                "line": 53
+              },
+              {
+                "path": "packages/ui/src/molecules/PenaltyBars/PenaltyBars.css",
+                "line": 25
+              },
+              {
+                "path": "packages/ui/src/molecules/RoleChoiceCard/RoleChoiceCard.css",
+                "line": 38
+              },
+              {
+                "path": "packages/ui/src/molecules/StoriesList/StoriesList.css",
+                "line": 30
+              },
+              {
+                "path": "packages/ui/src/molecules/Transcript/Transcript.css",
+                "line": 23
+              }
+            ]
+          },
+          {
+            "declarations": 7,
+            "places": [
+              {
+                "path": "apps/census/app/styles/cards.css",
+                "line": 84
+              },
+              {
+                "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+                "line": 21
+              },
+              {
+                "path": "packages/ui/src/molecules/StatTile/StatTile.css",
+                "line": 36
+              },
+              {
+                "path": "packages/ui/src/molecules/TrendChart/TrendChart.css",
+                "line": 28
+              }
+            ]
+          },
+          {
+            "declarations": 9,
+            "places": [
+              {
+                "path": "packages/ui/src/organisms/Player/Player.css",
+                "line": 160
+              },
+              {
+                "path": "packages/ui/src/organisms/Table/Table.css",
+                "line": 117
+              },
+              {
+                "path": "packages/ui/src/utilities.css",
+                "line": 7
+              }
+            ]
+          },
+          {
+            "declarations": 8,
+            "places": [
+              {
+                "path": "apps/census/app/styles/phone.css",
+                "line": 453
+              },
+              {
+                "path": "apps/census/app/styles/sections.css",
+                "line": 60
+              }
+            ]
+          }
+        ],
+        "complexSelectors": [
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 138,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 162,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 197,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 208,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 218,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 230,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 239,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 247,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 255,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 264,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 272,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 284,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 293,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 457,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/cards.css",
+            "line": 485,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/dead-code.css",
+            "line": 167,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/layout-shift.css",
+            "line": 109,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/layout-shift.css",
+            "line": 194,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 86,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 197,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 236,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 418,
+            "complexity": 8
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 470,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 488,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 498,
+            "complexity": 7
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 523,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 532,
+            "complexity": 6
+          },
+          {
+            "path": "apps/census/app/styles/phone.css",
+            "line": 542,
+            "complexity": 9
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 71,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 79,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/sections.css",
+            "line": 90,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 20,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 248,
+            "complexity": 5
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 267,
+            "complexity": 9
+          },
+          {
+            "path": "apps/census/app/styles/shell.css",
+            "line": 276,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/modal.css",
+            "line": 334,
+            "complexity": 5
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 326,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 336,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 346,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 357,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 368,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 379,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 390,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 401,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 413,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 424,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 437,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 447,
+            "complexity": 14
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 458,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 478,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 486,
+            "complexity": 11
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 498,
+            "complexity": 13
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 508,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 516,
+            "complexity": 10
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 528,
+            "complexity": 12
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 539,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 549,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 559,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 570,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 582,
+            "complexity": 7
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 592,
+            "complexity": 9
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 623,
+            "complexity": 12
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 633,
+            "complexity": 11
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 644,
+            "complexity": 8
+          },
+          {
+            "path": "apps/visual-diff-ui/app/styles/set.css",
+            "line": 657,
+            "complexity": 8
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 25,
+            "complexity": 7
+          },
+          {
+            "path": "packages/ui/src/atoms/Prose/Prose.css",
+            "line": 67,
+            "complexity": 5
+          },
+          {
+            "path": "packages/ui/src/atoms/TriStateCheckbox/TriStateCheckbox.css",
+            "line": 61,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/CodeBlock/CodeBlock.css",
+            "line": 55,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 82,
+            "complexity": 6
+          },
+          {
+            "path": "packages/ui/src/molecules/StepList/StepList.css",
+            "line": 51,
+            "complexity": 6
+          }
+        ],
+        "important": [
+          {
+            "path": "packages/ui/src/tokens.css",
+            "line": 387,
+            "properties": ["animation-duration"],
+            "reducedMotion": true,
+            "verify": true
+          }
+        ],
+        "unusedClasses": [
+          {
+            "name": "ds-meter--chart-2",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 15,
+            "builtIn": "packages/ui/src/atoms/Meter/Meter.tsx"
+          },
+          {
+            "name": "ds-meter--chart-3",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 19,
+            "builtIn": "packages/ui/src/atoms/Meter/Meter.tsx"
+          },
+          {
+            "name": "ds-meter--chart-4",
+            "path": "packages/ui/src/atoms/Meter/Meter.css",
+            "line": 23,
+            "builtIn": "packages/ui/src/atoms/Meter/Meter.tsx"
+          },
+          {
+            "name": "ds-text--heading-1",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 16,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--heading-3",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 32,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--body-sm",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 53,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-text--caption-strong",
+            "path": "packages/ui/src/atoms/Text/Text.css",
+            "line": 70,
+            "builtIn": "packages/ui/src/atoms/Text/Text.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-2",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 112,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-3",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 115,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-coverage-list__key--chart-4",
+            "path": "packages/ui/src/molecules/CoverageList/CoverageList.css",
+            "line": 118,
+            "builtIn": "packages/ui/src/molecules/CoverageList/CoverageList.tsx"
+          },
+          {
+            "name": "ds-highlights__key--chart-2",
+            "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+            "line": 91,
+            "builtIn": "packages/ui/src/molecules/Highlights/Highlights.tsx"
+          },
+          {
+            "name": "ds-highlights__key--chart-3",
+            "path": "packages/ui/src/molecules/Highlights/Highlights.css",
+            "line": 95,
+            "builtIn": "packages/ui/src/molecules/Highlights/Highlights.tsx"
+          }
+        ]
+      }
     },
     "hotspots": [
       {

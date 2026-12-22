@@ -395,7 +395,20 @@ describe('overviewOf the sample: health', () => {
       ['2 high', '/dimension/health/dead-code/unlisted-dependencies'],
       ['import cycles between modules', undefined],
     ]);
-    expect(view.styling?.findings.map((f) => f.value)).toEqual(['1', '4', '71', '1']);
+    expect(view.styling?.findings.map((f) => f.value)).toEqual([
+      '1',
+      '4',
+      '71',
+      '1',
+      '12',
+    ]);
+    expect(view.styling!.findings.map((f) => [f.detail, f.href])).toEqual([
+      ['1 to verify', '/dimension/health/styling/token-drift'],
+      ['3 medium · 1 low', '/dimension/health/styling/duplicate-blocks'],
+      ['19 medium · 52 low', '/dimension/health/styling/complex-selectors'],
+      ['1 to verify', '/dimension/health/styling/important'],
+      ['12 to verify', '/dimension/health/styling/unused-classes'],
+    ]);
     expect(view.styling?.source).toBe('of 100 · fallow 3.36.0');
   });
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@gate/ui';
-import { type DeadItem, foldItems } from '@/lib/dead-code-view.ts';
+import { type FindingItem, foldItems } from '@/lib/findings.ts';
 import { CopyPrompt } from './CopyPrompt';
 
 /**
@@ -11,7 +11,7 @@ import { CopyPrompt } from './CopyPrompt';
  * that copies its prompt. A long list is folded; opening it moves the focus to the
  * first row it reveals, since the button that had it is gone.
  */
-export function DeadItems({ items }: { items: readonly DeadItem[] }) {
+export function FindingItems({ items }: { items: readonly FindingItem[] }) {
   const [expanded, setExpanded] = useState(false);
   const revealed = useRef<HTMLLIElement>(null);
   const { shown, more } = foldItems(items, expanded);
@@ -23,14 +23,14 @@ export function DeadItems({ items }: { items: readonly DeadItem[] }) {
 
   return (
     <>
-      <ul className="census-dead-items">
+      <ul className="census-findings__items">
         {shown.map((item, i) => (
           <li
             key={`${item.name} ${item.detail}`}
-            className="census-dead-item"
+            className="census-finding"
             {...(expanded && i === first ? { ref: revealed, tabIndex: -1 } : {})}
           >
-            <span className="census-dead-item__text">
+            <span className="census-finding__text">
               <strong>{item.name}</strong>
               <span>{item.detail}</span>
             </span>

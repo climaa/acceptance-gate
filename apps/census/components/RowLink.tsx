@@ -3,7 +3,7 @@ import NextLink from 'next/link';
 
 /**
  * A row that opens a page: the link is on its name, so that is what it is called,
- * and its hit area is the whole row (`.census-row-link`, app/styles/dead-code.css).
+ * and its hit area is the whole row (`.census-row-link`, app/styles/findings.css).
  */
 export function RowName({
   href,

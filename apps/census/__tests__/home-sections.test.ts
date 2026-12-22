@@ -10,6 +10,7 @@ import {
   PyramidCard,
 } from '@/components/HomeSections';
 import { deadCodeView } from '@/lib/dead-code-view.ts';
+import { stylingView } from '@/lib/styling-view.ts';
 import type { Overview } from '@/lib/overview.ts';
 import { sample } from './sample';
 
@@ -67,7 +68,7 @@ const DEAD: NonNullable<Overview['dead']> = {
   boundariesConfigured: true,
 };
 
-const STYLING = {
+const STYLING: NonNullable<Overview['styling']> = {
   score: 98.7,
   grade: 'A',
   source: 'of 100 · fallow 3.36.0',
@@ -75,6 +76,7 @@ const STYLING = {
   findings: [
     { name: 'Token drift', detail: 'raw value where a design token exists', value: '1' },
   ],
+  pages: stylingView(sample().measurement)!,
 };
 
 const pair = (dead: typeof DEAD | null, styling: typeof STYLING | null) =>

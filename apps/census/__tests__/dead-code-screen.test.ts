@@ -131,13 +131,13 @@ describe('DeadKindScreen', () => {
   it('folds a long list, and moves the focus to the first row it reveals', () => {
     // Arrange
     kind('exports');
-    expect(host.querySelectorAll('.census-dead-item')).toHaveLength(3 + 5);
+    expect(host.querySelectorAll('.census-finding')).toHaveLength(3 + 5);
 
     // Act
     act(() => button('Show 68 more')!.click());
 
     // Assert
-    const rows = host.querySelectorAll('.census-dead-item');
+    const rows = host.querySelectorAll('.census-finding');
     expect(rows).toHaveLength(76);
     expect(document.activeElement).toBe(rows[3 + 5]);
     expect(button('Show 68 more')).toBeUndefined();
@@ -153,7 +153,7 @@ describe('DeadKindScreen', () => {
 
     // Assert
     expect(host.textContent).toContain(message);
-    expect(host.querySelectorAll('.census-dead-item')).toHaveLength(0);
+    expect(host.querySelectorAll('.census-finding')).toHaveLength(0);
   });
 
   it('is the empty page, under its own title, with nothing committed', () => {

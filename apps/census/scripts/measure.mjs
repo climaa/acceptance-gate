@@ -1464,6 +1464,7 @@ export function main() {
     shifts: layoutShift.shifts,
     acceptance: acceptance.values,
   });
+  const checkout = { tracked: tracked('.'), read: readTracked };
   const measurement = {
     schema: 1,
     repo: CONFIG.repo,
@@ -1477,11 +1478,11 @@ export function main() {
       ...vitestKinds(runs),
     },
     health: {
-      ...withPythonHealth(reports && repositoryHealth(reports), python?.reports),
-      deadCode: deadCode(reports?.dead, python?.reports, {
-        tracked: tracked('.'),
-        read: readTracked,
-      }),
+      ...withPythonHealth(
+        reports && repositoryHealth(reports, checkout),
+        python?.reports,
+      ),
+      deadCode: deadCode(reports?.dead, python?.reports, checkout),
     },
     workspaces: measured.workspaces,
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),

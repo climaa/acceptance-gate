@@ -232,9 +232,10 @@ where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
 
 **priority**:
-How much one piece of dead code matters, decided by census and not by fallow:
-high, medium, low, or _to verify_ for one that something probably loads by name.
-Never a gap: dead code opens none.
+How much one piece of dead code or one styling finding matters, decided by census
+and not by fallow: high, medium, low, or _to verify_ for one that is probably there
+on purpose or loaded by name. A styling finding is never high. Never a gap: neither
+opens one.
 _Avoid_: severity, which is fallow's and the same for every one; bucket; level.
 
 **layout shift**:

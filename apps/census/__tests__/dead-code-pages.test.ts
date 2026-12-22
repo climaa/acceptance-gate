@@ -8,7 +8,7 @@ import DeadKindPage, {
   generateMetadata,
   generateStaticParams,
 } from '@/app/dimension/health/dead-code/[kind]/page';
-import { DEAD_KINDS, deadPageAt } from '@/lib/dead-code-pages.ts';
+import { DEAD_PAGES } from '@/lib/dead-code-pages.ts';
 import { NO_FILTER } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
 import { homeView } from '@/lib/home.ts';
@@ -27,20 +27,6 @@ const at = (kind: string) =>
   ({
     params: Promise.resolve({ kind }),
   }) as PageProps<'/dimension/health/dead-code/[kind]'>;
-
-describe('deadPageAt', () => {
-  it.each([
-    [PARENT, { kind: null }],
-    [`${PARENT}/exports`, { kind: 'exports' }],
-    [`${PARENT}/everything`, null],
-    [`${PARENT}/exports/more`, null],
-    [`${PARENT}s`, null],
-    ['/dimension/health', null],
-  ])('reads %s as %o', (pathname, page) => {
-    // Act & Assert
-    expect(deadPageAt(pathname)).toEqual(page);
-  });
-});
 
 describe('the frame on a dead code page', () => {
   const frame = (pathname: string) =>
@@ -74,7 +60,7 @@ describe('the frame on a dead code page', () => {
 describe('the dead code routes', () => {
   it('prerenders one page per kind', () => {
     // Act & Assert
-    expect(generateStaticParams()).toEqual(DEAD_KINDS.map((kind) => ({ kind })));
+    expect(generateStaticParams()).toEqual(DEAD_PAGES.kinds.map((kind) => ({ kind })));
   });
 
   it('titles each page with its name, at its own address', async () => {

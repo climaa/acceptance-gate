@@ -1,14 +1,22 @@
 import type { MetadataRoute } from 'next';
 
-import { DEAD_CODE_HREF, DEAD_KINDS, deadKindHref } from '@/lib/dead-code-pages.ts';
+import { DEAD_PAGES } from '@/lib/dead-code-pages.ts';
 import { filterHref } from '@/lib/filter.ts';
+import type { KindPages } from '@/lib/kind-pages.ts';
 import { CATEGORIES, DIMENSIONS } from '@/lib/measurement.ts';
 import { absoluteUrl } from '@/lib/site.ts';
+import { STYLING_PAGES } from '@/lib/styling-pages.ts';
 import { loadWorkspaceParams } from './workspace-view';
+
+/** The page over every kind of a Health card's findings, then one per kind. */
+const pagesOf = <K extends string>({ href, kinds, hrefOf }: KindPages<K>) => [
+  href,
+  ...kinds.map(hrefOf),
+];
 
 /**
  * Every address census has: the home and one page per dimension, each again per
- * category, the dead code pages under Health, and one page per workspace the
+ * category, the dead code and styling pages under Health, and one page per workspace the
  * committed measurement lists. Read from the same params `generateStaticParams`
  * returns, so a workspace with a page cannot be left out of here.
  *
@@ -24,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...filters.map((filter) => ({ url: absoluteUrl(filterHref(filter)) })),
-    ...[DEAD_CODE_HREF, ...DEAD_KINDS.map(deadKindHref)].map((href) => ({
+    ...[...pagesOf(DEAD_PAGES), ...pagesOf(STYLING_PAGES)].map((href) => ({
       url: absoluteUrl(href),
     })),
     ...params.map(({ workspace }) => ({ url: absoluteUrl(`/${workspace}`) })),

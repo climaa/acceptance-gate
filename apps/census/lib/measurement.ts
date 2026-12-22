@@ -376,6 +376,42 @@ const deadCode = z.object({
   cycles: z.array(z.object({ files: z.array(relativePath).min(1) })),
 });
 
+const line = z.number().int().nonnegative();
+const place = z.object({ path: relativePath, line });
+/** fallow asks to verify it before changing it: probably on purpose. */
+const verify = z.boolean().optional();
+
+/** The styling findings by path, with what tells their priority (lib/collect/styling.ts). */
+const stylingFindings = z.object({
+  tokenDrift: z.array(
+    place.extend({
+      /** The declaration: `font-size: 0.875em`. */
+      value: z.string().min(1),
+      token: z.object({ name: z.string().min(1), value: z.string() }).optional(),
+      verify,
+    }),
+  ),
+  duplicateBlocks: z.array(
+    z.object({ declarations: count, places: z.array(place).min(1), verify }),
+  ),
+  complexSelectors: z.array(place.extend({ complexity: count, verify })),
+  important: z.array(
+    place.extend({
+      properties: z.array(z.string().min(1)).min(1),
+      /** Its rule turns motion off for readers who ask for it. */
+      reducedMotion: z.boolean().optional(),
+      verify,
+    }),
+  ),
+  unusedClasses: z.array(
+    place.extend({
+      name: z.string().min(1),
+      /** The first tracked file that builds the start of its name. */
+      builtIn: relativePath.optional(),
+    }),
+  ),
+});
+
 /**
  * The repository's Health. fallow measures every field of it; a repository with no
  * JavaScript or TypeScript is measured by the Python tools alone
@@ -417,7 +453,9 @@ const repositoryHealth = z.object({
       complexSelectors: count,
       important: count,
       // Optional: measurements written before these were recorded have none.
+      unusedClasses: count.optional(),
       penalties: penalties.optional(),
+      findings: stylingFindings.optional(),
     })
     .optional(),
   hotspots: z.array(
@@ -538,6 +576,7 @@ export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
 export type MayShiftRow = z.infer<typeof mayShiftRow>;
 export type DeadCode = z.infer<typeof deadCode>;
+export type StylingFindings = z.infer<typeof stylingFindings>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;

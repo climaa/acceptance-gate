@@ -1,3 +1,8 @@
 {
-  "stories": []
+  "stories": [
+    "screens-census-styling--sample",
+    "screens-census-styling--duplicate-blocks",
+    "screens-census-styling--complex-selectors",
+    "screens-census-styling--unused-classes"
+  ]
 }
