@@ -31,15 +31,18 @@
 // 2026-10-14 the API began refusing the image's CLI 2.1.233 ("version 2.1.280
 // or newer is required"), every planner iteration failed with a 400 before any
 // work, and the image passed this guard all the while. So the guard also probes
-// `claude --version` and reads the image's `Created` time; a broken CLI or an
-// image older than SANDCASTLE_IMAGE_MAX_AGE_DAYS (default 14) is rebuilt with
-// `--no-cache`, since a cached install.sh layer would reinstall the same old
-// CLI. The CLI version is logged on every start, so a run log always names it.
+// `claude --version` and reads the image's `Created` time; a broken CLI, one
+// below MIN_CLAUDE_CODE_VERSION (the models' own minimum: an image two days old
+// can miss it) or an image older than SANDCASTLE_IMAGE_MAX_AGE_DAYS (default 14)
+// is rebuilt with `--no-cache`, since a cached install.sh layer would reinstall
+// the same old CLI. The CLI version is logged on every start, so a run log always
+// names it.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sandcastleImageName } from './sandcastle-lifecycle.mts';
+import { MIN_CLAUDE_CODE_VERSION } from './sandcastle-model-overrides.mts';
 
 /**
  * Read the pinned pnpm version (bare semver, e.g. `11.17.0`) from
@@ -110,6 +113,11 @@ function imageClaudeVersion(imageName: string): string | null {
   }
 }
 
+/** Whether `version` comes before `minimum`, both `X.Y.Z`, compared as numbers. */
+function isOlder(version: string, minimum: string): boolean {
+  return version.localeCompare(minimum, 'en', { numeric: true }) < 0;
+}
+
 /** When the image was built, or `null` when it is absent or unreadable. */
 function imageCreated(imageName: string): Date | null {
   try {
@@ -162,7 +170,7 @@ export interface RebuildOptions {
  * Dockerfile has zero `COPY` lines, so it needs no context at all; the stdin
  * form sends none.
  *
- * `noCache` is set when the CLI is broken or the image is too old: the CLI's
+ * `noCache` is set when the CLI is broken or too old, or the image is: the CLI's
  * install line never changes, so a cached layer would hand back the same CLI.
  */
 function rebuildImage(
@@ -192,6 +200,8 @@ export interface EnsureImageFreshnessOptions {
   now?: Date;
   /** Image age limit in days (defaults to `readMaxAgeDays()`). */
   maxAgeDays?: number;
+  /** The oldest CLI allowed (defaults to `MIN_CLAUDE_CODE_VERSION`). */
+  minClaude?: string;
   /** Injectable rebuild (defaults to `rebuildImage`) — for testing. */
   rebuild?: (imageName: string, dockerfilePath: string, opts: RebuildOptions) => void;
   logger?: Pick<Console, 'log' | 'warn'>;
@@ -203,8 +213,12 @@ function staleImageReason(
   created: Date | null,
   now: Date,
   maxAgeDays: number,
+  minClaude: string,
 ): string | null {
   if (claude === null) return 'has no working claude';
+  if (isOlder(claude, minClaude)) {
+    return `runs Claude Code ${claude}, below the ${minClaude} its models need`;
+  }
   if (created === null) return null;
   const ageDays = Math.floor((now.getTime() - created.getTime()) / DAY_MS);
   return ageDays > maxAgeDays ? `is ${ageDays} days old (limit ${maxAgeDays})` : null;
@@ -223,11 +237,12 @@ function pnpmDriftWarning(
 
 /**
  * Startup guard: verify the running sandbox image's pnpm matches the repo pin,
- * its Claude Code CLI runs, and it is no older than the age limit; rebuild
- * (with `--no-cache` for the CLI or the age) before any agent starts. Throws —
+ * its Claude Code CLI runs and is recent enough for the models, and it is no
+ * older than the age limit; rebuild (with `--no-cache` for the CLI or the age)
+ * before any agent starts. Throws —
  * refusing to start — if a rebuilt image still disagrees with the pnpm pin
  * (e.g. the Dockerfile pins a pnpm that contradicts package.json) or still has
- * no working `claude`.
+ * no working `claude`, or one below the minimum.
  */
 export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}): void {
   const {
@@ -239,6 +254,7 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
     probeCreated = imageCreated,
     now = new Date(),
     maxAgeDays = readMaxAgeDays(),
+    minClaude = MIN_CLAUDE_CODE_VERSION,
     rebuild = rebuildImage,
     logger = console,
   } = options;
@@ -246,7 +262,13 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
   const pinned = readPinnedPnpmVersion(packageJsonPath);
   const current = probe(imageName);
   const claude = probeClaude(imageName);
-  const stale = staleImageReason(claude, probeCreated(imageName), now, maxAgeDays);
+  const stale = staleImageReason(
+    claude,
+    probeCreated(imageName),
+    now,
+    maxAgeDays,
+    minClaude,
+  );
 
   if (current === pinned && stale === null) {
     logger.log(
@@ -281,6 +303,14 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
       `Image ${imageName} still has no working claude after a --no-cache rebuild. ` +
         `Refusing to start: every agent would fail before any work. ` +
         `Check the Claude Code install line in ${dockerfilePath}.`,
+    );
+  }
+
+  if (isOlder(claudeAfter, minClaude)) {
+    throw new Error(
+      `Image ${imageName} still runs Claude Code ${claudeAfter} after a --no-cache rebuild, ` +
+        `but its models need ${minClaude}. Refusing to start: the API may reject every agent. ` +
+        `Check which release the install line in ${dockerfilePath} serves.`,
     );
   }
 
