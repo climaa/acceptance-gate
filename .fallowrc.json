@@ -51,6 +51,10 @@
   //                                 run by the merger; see
   //                                 .sandcastle/agent-docs/merge-prompt.md Step 5
   //
+  //   apps/e2e/steps/**/*.steps.ts  loaded by playwright-bdd, through the `steps`
+  //                                 glob of apps/e2e/playwright.config.ts and
+  //                                 playwright.local.config.ts
+  //
   // `entry` and not `ignorePatterns`: these files are not exceptions to the
   // analysis, they are roots of it. Declaring them keeps what they import
   // (`@gate/visual-diff/commands`, and so on) reachable, which an ignore would
@@ -60,11 +64,15 @@
   // Listed individually rather than as `**/scripts/*.mjs`: a glob would also
   // adopt every future script, which is how a real dead file gets to look
   // spawned. A new spawned script should have to say so here.
+  // The step files are the one glob, because a glob is how playwright-bdd loads
+  // them: a new step file is a root the moment it exists. `*.steps.ts` and not
+  // the whole folder, so each lane's `fixtures.ts` is still judged by its imports.
   "entry": [
     "apps/visual-diff-ui/scripts/capture-set.mjs",
     "apps/census/scripts/measure.mjs",
     "apps/census/scripts/layout-shift.mjs",
     "apps/e2e/scripts/seed-visual-diff.mjs",
+    "apps/e2e/steps/**/*.steps.ts",
     "apps/manual/scripts/stills.mjs",
     "apps/manual/scripts/narrate.mts",
     "apps/manual/scripts/export.mts",
