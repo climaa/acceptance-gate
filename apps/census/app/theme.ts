@@ -1,4 +1,4 @@
-import { THEME_STORAGE_KEY } from '@gate/ui';
+import { applyTheme, THEME_STORAGE_KEY, type Theme } from '@gate/ui';
 
 /** The key as a JS literal: this script is text until the browser parses it. */
 const KEY = JSON.stringify(THEME_STORAGE_KEY);
@@ -13,3 +13,21 @@ const KEY = JSON.stringify(THEME_STORAGE_KEY);
 export const THEME_SCRIPT =
   `try{if(localStorage.getItem(${KEY})==='dark')` +
   `document.documentElement.dataset.theme='dark'}catch(e){}`;
+
+/**
+ * `THEME_SCRIPT`'s rule as code, for `app/global-error.tsx`: React builds that
+ * document instead of parsing it, so the script never runs there.
+ * `__tests__/theme.test.ts` holds the two to the same answers.
+ */
+export function resolveTheme(): Theme {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+/** The theme a document React built rather than parsed has to be given. */
+export function applyStoredTheme(): void {
+  applyTheme(resolveTheme());
+}

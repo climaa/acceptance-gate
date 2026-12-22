@@ -76,10 +76,13 @@ const nextConfig = {
   // why at length), so the flag could only be satisfied with casts.
   // The design system and the logger ship as uncompiled TypeScript.
   transpilePackages: ['@gate/logger', '@gate/ui'],
-  // The commit the root layout states (`app-commit`), fixed when the build runs: a
-  // page rendered again later would otherwise read it off the server's environment,
-  // and name whatever that holds. Unset is `''`, which prints no tag.
   env: {
+    // Defined even when unset, so a build with no DSN drops the browser's SDK
+    // instead of shipping it to every reader: apps/blog/next.config.mjs has why.
+    NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
   },
   // The pages regenerate about daily (app/home-view.ts) and re-read the files
