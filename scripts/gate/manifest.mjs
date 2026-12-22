@@ -7,11 +7,11 @@
 // from 20 to 26 Oct and are on again: the hook stops a push, and `main`'s
 // ruleset requires `pr.yml`'s `gate` job before a merge.
 //
-// `pr.yml` is written out by hand and runs the checks below. `checksMatrix`
-// builds its `checks` matrix from this list for the day the workflow reads it,
-// so a hook and a workflow cannot become two grammars that drift. A slow check
-// added here is paid on every push by every person and by every Sandcastle
-// branch.
+// `pr.yml` is written out by hand and runs the checks below. Nothing generates
+// it: `scripts/__tests__/gate-workflow.test.ts` compares the two and fails when
+// either changes alone. Where CI runs a check differently on purpose, the check
+// says so here, as `ciCommand` or `ciSetup`, with the reason. A slow check added
+// here is paid on every push by every person and by every Sandcastle branch.
 //
 // ONE GATE PER MACHINE, across checkouts. `run.mjs` takes a lock outside every
 // checkout (`~/.cache/acceptance-gate/gate.lock`, one name for this repository
@@ -28,6 +28,12 @@
 // second, and is how a push that may have to wait its turn should be made.
 
 /**
+ * What CI runs instead of the local gate, and why the two differ.
+ *
+ * @typedef {{ run: string, why: string }} CiDifference
+ */
+
+/**
  * @typedef {object} Check
  * @property {string} name        Stable id. Appears in CI as the job leg name.
  * @property {string} command     Run through the repo's package manager, from `cwd`.
@@ -35,6 +41,9 @@
  *   `fast` runs on every push. `full` is opt-in — see the tier note below.
  * @property {string} [cwd]       Repo-relative. Defaults to the repo root.
  * @property {string} [setup]     Run once before `command`, for a check that needs it.
+ * @property {CiDifference} [ciCommand]  `pr.yml`'s command, where it is not `command`.
+ *   Read by `checksMatrix` and the workflow test, never by `run.mjs`.
+ * @property {CiDifference} [ciSetup]    The same, for `setup`.
  * @property {'checks' | 'own'} job
  *   Which CI job runs it. `checks` legs share one matrix because their steps are
  *   byte-identical; `own` is for a check needing something of its own — a
@@ -88,6 +97,10 @@ export const CHECKS = [
     name: 'test',
     job: 'checks',
     command: 'pnpm turbo run test --concurrency=${TURBO_CONCURRENCY:-50%}',
+    ciCommand: {
+      run: 'pnpm turbo run test',
+      why: 'A runner holds one leg alone; the bound is for a machine that runs several suites at once.',
+    },
     tier: 'fast',
     why: 'Unit and component suites, per workspace.',
   },
@@ -147,10 +160,19 @@ export const CHECKS = [
     why: 'The Gherkin acceptance suite — product requirements, not style.',
   },
   {
+    // No `setup`: visual-diff-container.mjs brings the Storybook build up to date
+    // itself, through turbo, before it starts the container.
     name: 'visual-diff',
     job: 'own',
     command: 'node scripts/visual-diff-container.mjs check',
-    setup: 'pnpm --filter @gate/storybook build',
+    ciCommand: {
+      run: 'pnpm visual-diff',
+      why: 'The job already runs inside the pinned container, so it calls the differ itself.',
+    },
+    ciSetup: {
+      run: 'pnpm turbo run build --filter=@gate/storybook',
+      why: 'The container script, which builds Storybook locally, is not what CI runs.',
+    },
     tier: 'full',
     needsDocker: true,
     why: 'Screenshot corpus. Slow and Docker-bound — see the tier note above.',
@@ -163,17 +185,15 @@ export function checksFor(tier) {
 }
 
 /**
- * The `checks` matrix, in the shape GitHub Actions wants for `include`.
+ * The `checks` matrix `pr.yml` has to hold, in the shape of its `include`.
  *
- * The workflow reads this rather than restating the list in YAML: two copies of
- * the gate is exactly the drift this manifest exists to prevent, and the copy in
- * YAML is the one nobody can run locally to compare.
+ * The workflow restates it in YAML and does not read it. The copy in YAML is the
+ * one nobody can run locally, so `gate-workflow.test.ts` compares it with this.
  *
  * @returns {readonly { name: string, run: string }[]}
  */
 export function checksMatrix() {
-  return CHECKS.filter((check) => check.job === 'checks').map(({ name, command }) => ({
-    name,
-    run: command,
-  }));
+  return CHECKS.filter((check) => check.job === 'checks').map(
+    ({ name, command, ciCommand }) => ({ name, run: ciCommand?.run ?? command }),
+  );
 }
