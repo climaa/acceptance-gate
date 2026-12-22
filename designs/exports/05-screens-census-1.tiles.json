@@ -1,10 +1,10 @@
 {
   "board": "05-screens-census-1 — Screens",
-  "scale": 0.950014,
+  "scale": 0.949136,
   "tiles": {
-    "screens__desktop__dark__screens-census-home--sample": [1322, 262, 1216, 4723],
-    "screens__desktop__light__screens-census-home--sample": [61, 262, 1216, 4723],
-    "screens__mobile__dark__screens-census-home--sample": [3000, 262, 371, 7869],
-    "screens__mobile__light__screens-census-home--sample": [2584, 262, 371, 7869]
+    "screens__desktop__dark__screens-census-home--sample": [1321, 262, 1215, 4732],
+    "screens__desktop__light__screens-census-home--sample": [61, 262, 1215, 4732],
+    "screens__mobile__dark__screens-census-home--sample": [2997, 262, 370, 7869],
+    "screens__mobile__light__screens-census-home--sample": [2582, 262, 370, 7869]
   }
 }
