@@ -107,6 +107,8 @@ const FALLOW_REPORT = {
   ],
   unused_files: [{ path: 'lib/old.ts' }],
   unused_exports: [],
+  unused_types: [],
+  unlisted_dependencies: [],
   unused_dependencies: [{ package_name: 'lodash', path: 'package.json' }],
   unused_dev_dependencies: [],
   unused_optional_dependencies: [],
@@ -782,12 +784,19 @@ describe('census:measure at level 1 over Python', () => {
     it('gives the repository no score, and its history point no Health headline', async () => {
       await measure();
 
-      expect(written().health).toEqual({
+      const { deadCode, ...health } = written().health;
+      expect(health).toEqual({
         penalties: [],
         dead: { files: 2, exports: 7, totalFiles: 5, totalExports: 9 },
         hotspots: [],
         refactorTargets: [],
       });
+      // The lists hold what the counts say.
+      expect(deadCode!.files.map((f) => f.path)).toEqual([
+        'backend/app/dead.py',
+        'lib/pkg/core.py',
+      ]);
+      expect(deadCode!.exports).toHaveLength(7);
       const history = JSON.parse(fake.files.get(path.join(DATA, 'history.json'))!) as {
         points: { dimensions: { health: number | null }; fallow: unknown }[];
       };

@@ -93,6 +93,7 @@ import {
   pythonWithoutGenerated,
   withoutGenerated,
 } from '../lib/collect/generated.ts';
+import { deadCode } from '../lib/collect/dead-code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import {
   NO_PYTHON,
@@ -1475,7 +1476,13 @@ export function main() {
       acceptance: acceptance.suite,
       ...vitestKinds(runs),
     },
-    health: withPythonHealth(reports && repositoryHealth(reports), python?.reports),
+    health: {
+      ...withPythonHealth(reports && repositoryHealth(reports), python?.reports),
+      deadCode: deadCode(reports?.dead, python?.reports, {
+        tracked: tracked('.'),
+        read: readTracked,
+      }),
+    },
     workspaces: measured.workspaces,
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),
     ...auditFields(generated),

@@ -250,6 +250,11 @@ type Measurement = {
 
 /** What `fallow … --format json` prints: one report shape answers every call. */
 const FALLOW_REPORT = {
+  unused_files: [],
+  unused_exports: [],
+  unused_types: [],
+  unlisted_dependencies: [],
+  circular_dependencies: [],
   groups: [{ key: 'apps', health_score: { score: 80, grade: 'B', penalties: {} } }],
   findings: [{ cognitive: 25 }, { cognitive: 5 }],
   vital_signs: { duplication_pct: 1.5 },
