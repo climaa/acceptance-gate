@@ -22,9 +22,10 @@ import { ERROR_ACTION, ERROR_NOTE, ERROR_TITLE } from '@/lib/site';
  * text to the platform's logs under `error.digest`, so showing either would give
  * the reader a string that says nothing or belongs in a log. Reporting is the
  * opposite act. `logger.error` prints under `next dev` and is silent in a
- * production build, handing the error to a reporter instead — a no-op until an
- * error tracker claims the slot. The `Error` goes over as itself rather than as
- * a formatted string: a string would cost the reporter the stack.
+ * production build, handing the error to a reporter instead: Bugsink where the
+ * build has a DSN (`instrumentation-client.ts`), and nothing where it has none.
+ * The `Error` goes over as itself rather than as a formatted string: a string
+ * would cost the reporter the stack.
  *
  * Keyed on `error`, so a re-render reports nothing and a second, different
  * failure in the same boundary reports again.

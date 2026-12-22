@@ -246,25 +246,67 @@ describe('installBugsink', () => {
     expect(tracker.captureException).toHaveBeenCalledTimes(1);
   });
 
+  // The browser's load is still in flight while React hydrates, which is when a
+  // boundary reports a page that failed on arrival.
+  it('delivers what was logged while the SDK was loading, once and in order', async () => {
+    // Arrange
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const tracker = fakeTracker();
+    const first = new Error('first');
+    const second = new Error('second');
+    let arrive: (sdk: Tracker) => void = () => {};
+    const installing = installBugsink({
+      dsn: DSN,
+      load: () => new Promise<Tracker>((resolve) => (arrive = resolve)),
+    });
+    logger.error(first);
+    logger.error(second);
+
+    // Act
+    arrive(tracker);
+    await installing;
+
+    // Assert
+    expect(
+      vi.mocked(tracker.captureException).mock.calls.map(([error]) => error),
+    ).toEqual([first, second]);
+  });
+
   it('reports rather than throws when the SDK cannot be loaded', async () => {
     // Arrange
     const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const install = vi.fn();
 
     // Act
     const installed = await installBugsink({
+      dsn: DSN,
+      load: () => Promise.reject(new Error('module not found')),
+    });
+
+    // Assert
+    expect(installed).toBe(false);
+    expect(printed).toHaveBeenCalledWith(
+      'bugsink reporter not installed',
+      expect.any(Error),
+    );
+  });
+
+  // Otherwise every later error would be held for the life of the page.
+  it('stops holding reports', async () => {
+    // Arrange
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const install = vi.fn();
+
+    // Act
+    await installBugsink({
       dsn: DSN,
       load: () => Promise.reject(new Error('module not found')),
       install,
     });
 
     // Assert
-    expect(installed).toBe(false);
-    expect(install).not.toHaveBeenCalled();
-    expect(printed).toHaveBeenCalledWith(
-      'bugsink reporter not installed',
-      expect.any(Error),
-    );
+    const [holding, dropping] = install.mock.calls.map(([reporter]) => reporter);
+    expect(install).toHaveBeenCalledTimes(2);
+    expect(dropping).not.toBe(holding);
   });
 });
 

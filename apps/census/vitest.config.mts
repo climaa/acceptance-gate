@@ -49,6 +49,9 @@ const config = defineConfig({
         'app/**/*.{ts,tsx}',
         'components/**/*.tsx',
         'lib/**/*.{ts,tsx}',
+        // The two realm entry points, which Next loads and nothing imports.
+        'instrumentation.ts',
+        'instrumentation-client.ts',
         'scripts/discover.mjs',
         'scripts/layout-shift.mjs',
         'scripts/layout-shift-stage.mjs',
