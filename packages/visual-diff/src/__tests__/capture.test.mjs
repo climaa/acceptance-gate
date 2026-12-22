@@ -1274,6 +1274,22 @@ describe(`the ledger of a story that declares ${UNMEASURED_TAG}`, () => {
     });
   });
 
+  it('keeps the ledger and warns of nothing when an untagged story is measured', async () => {
+    // Act
+    const after = await afterShot(
+      fakePage([ELEMENT]),
+      unmeasured(false),
+      { ledger: true },
+      steps,
+    );
+
+    // Assert
+    expect({
+      elements: after.ledger?.elements.length,
+      warning: after.ledgerWarning,
+    }).toEqual({ elements: 1, warning: null });
+  });
+
   it('still warns on an empty walk when the story is not tagged', async () => {
     // Act
     const after = await afterShot(
