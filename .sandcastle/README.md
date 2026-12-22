@@ -56,13 +56,13 @@ gh issue edit 2079 --add-label "sc:implementer:opus-5"        # then the previou
 SC_MERGER_MODEL=sonnet-5 SC_MERGER_EFFORT=medium pnpm sandcastle   # per run: merger rollback
 ```
 
-Accepted models are `opus-5-5` / `opus-5` / `sonnet-5-5` / `sonnet-5` (aliases or
-canonical ids); efforts are `low|medium|high|xhigh|max`, with `max` Opus-only. Anything
-else **fails the run before a sandbox is created** — a typo must never silently fall
-back to the expensive default. `gh issue edit --add-label` also refuses labels that do
-not exist, which is a second, free typo guard. The vocabulary is already created; to
-recreate it, note the braces — in zsh `"$r:effort"` is parsed as a `:e` modifier and
-silently produces `sc:ffort:…`:
+Accepted models are `opus-5-6`, `opus-5-5`, `opus-5` and the same three of `sonnet`
+(aliases or canonical ids); efforts are `low|medium|high|xhigh|max`, with `max`
+Opus-only. Anything else **fails the run before a sandbox is created** — a typo must
+never silently fall back to the expensive default. `gh issue edit --add-label` also
+refuses labels that do not exist, which is a second, free typo guard. The vocabulary is
+already created; to recreate it, note the braces — in zsh `"$r:effort"` is parsed as a
+`:e` modifier and silently produces `sc:ffort:…`:
 
 ```bash
 for r in implementer reviewer; do
