@@ -208,11 +208,11 @@ export function withoutLoadedModules(
 }
 
 /** The functions and classes vulture reports unused: the Python dead exports. */
-const deadDefinitions = (reports: PythonReports) =>
+export const deadDefinitions = (reports: PythonReports) =>
   reports.unused.filter((u) => u.kind === 'function' || u.kind === 'class');
 
 /** The modules every top-level name of which vulture reports unused, by path. */
-function deadModules(reports: PythonReports): string[] {
+export function deadModules(reports: PythonReports): string[] {
   const unused = new Set(reports.unused.map((u) => `${u.path}:${u.name}`));
   return [...reports.definitions]
     .filter(([path, definitions]) => {

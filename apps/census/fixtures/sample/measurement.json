@@ -70,6 +70,718 @@
       "unlistedDeps": 2,
       "cycles": 0
     },
+    "deadCode": {
+      "files": [
+        {
+          "path": "apps/blog/content/posts/e2e-draft-fixture.mdx",
+          "wholeFolder": true,
+          "namedIn": "apps/blog/__tests__/e2e-draft-fixture.test.ts"
+        },
+        {
+          "path": "apps/blog/content/posts/gherkin-specs-that-survive.mdx",
+          "wholeFolder": true,
+          "namedIn": "apps/blog/__tests__/tags.test.ts"
+        },
+        {
+          "path": "apps/blog/content/posts/the-changelog-is-the-first-page-they-open.mdx",
+          "wholeFolder": true,
+          "namedIn": "RELEASING.md"
+        },
+        {
+          "path": "apps/blog/content/posts/the-merge-that-passed-and-did-not-ship.mdx",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/blog/content/posts/the-migration-that-passed-ci.mdx",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/blog/content/posts/the-research-said-glitchtip.mdx",
+          "wholeFolder": true,
+          "namedIn": "apps/census/__tests__/layout-shift-card.test.ts"
+        },
+        {
+          "path": "apps/blog/content/posts/the-tour-was-tested-and-its-words-were-wrong.mdx",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/blog/content/posts/visual-regression-with-agents.mdx",
+          "wholeFolder": true,
+          "namedIn": ".github/workflows/pr.yml"
+        },
+        {
+          "path": "apps/blog/content/posts/what-is-sandcastle.mdx",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/census/fixtures/layout-shift/late-font.css",
+          "wholeFolder": true,
+          "namedIn": "apps/census/fixtures/layout-shift/late-font.html"
+        },
+        {
+          "path": "apps/census/fixtures/layout-shift/page.css",
+          "wholeFolder": true,
+          "namedIn": "apps/blog/__tests__/blog-paging.test.tsx"
+        },
+        {
+          "path": "apps/e2e/pages/about.ts",
+          "namedIn": "apps/e2e/steps/acceptance/about.steps.ts"
+        },
+        {
+          "path": "apps/e2e/pages/blog-index.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/changelog.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/chrome.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/comparison-modal.ts",
+          "namedIn": "apps/e2e/pages/shot-view.ts"
+        },
+        {
+          "path": "apps/e2e/pages/console.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/giscus.ts",
+          "namedIn": "apps/blog/__tests__/changelog-sync-button.test.ts"
+        },
+        {
+          "path": "apps/e2e/pages/link-preview.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/post.ts",
+          "namedIn": "apps/census/__tests__/visual.test.ts"
+        },
+        {
+          "path": "apps/e2e/pages/report.ts",
+          "namedIn": "apps/census/__tests__/report.test.ts"
+        },
+        {
+          "path": "apps/e2e/pages/set-viewer.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/pages/shot-view.ts",
+          "namedIn": "apps/e2e/steps/acceptance/fixtures.ts"
+        },
+        {
+          "path": "apps/e2e/playwright.docs.config.ts",
+          "namedIn": ".fallowrc.json"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/a11y.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/visual-diff-a11y.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/about.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/blog.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/blog/__tests__/e2e-draft-fixture.test.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/census.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/changelog-comments.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/fixtures.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/a11y.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/link-preview.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/manual.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/smoke.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/a11y.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/storybook.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-a11y.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-console.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/scripts/lib/seed-visual-diff-core.mjs"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-design.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-report.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/visual-diff-design.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-sample.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-share.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/visual-diff-design.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-shot.steps.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/visual-diff-tokens.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/acceptance/visual-diff-tokens.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/local/blog-content.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "apps/e2e/steps/local/fixtures.ts",
+          "wholeFolder": true,
+          "namedIn": "apps/e2e/steps/acceptance/a11y.steps.ts"
+        },
+        {
+          "path": "apps/e2e/steps/local/visual-diff-flow.steps.ts",
+          "wholeFolder": true
+        },
+        {
+          "path": "scripts/pen/check-colours.js",
+          "wholeFolder": true,
+          "namedIn": "designs/STANDARD.md"
+        },
+        {
+          "path": "scripts/pen/export-boards.js",
+          "wholeFolder": true,
+          "namedIn": ".claude/skills/pixel-perfect-session/SKILL.md"
+        },
+        {
+          "path": "scripts/pen/paste-tiles.mjs",
+          "namedIn": "designs/STANDARD.md"
+        },
+        {
+          "path": "scripts/pen/place-tiles.js",
+          "wholeFolder": true,
+          "namedIn": ".github/workflows/tiles-from-dom.yml"
+        }
+      ],
+      "exports": [
+        {
+          "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
+          "name": "averageCell",
+          "line": 58,
+          "usedInFile": false
+        },
+        {
+          "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
+          "name": "groundOf",
+          "line": 256,
+          "usedInFile": true
+        },
+        {
+          "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
+          "name": "isInk",
+          "line": 262,
+          "usedInFile": true
+        },
+        {
+          "path": ".claude/skills/pixel-perfect-session/scripts/tile-rows.mjs",
+          "name": "columnHasInk",
+          "line": 297,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-additive-merge.mts",
+          "name": "ADDITIVE_FILES",
+          "line": 46,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-main-receipt.mts",
+          "name": "FIX_COMMANDS",
+          "line": 61,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-main-receipt.mts",
+          "name": "MERGE_NOTES",
+          "line": 69,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-main-receipt.mts",
+          "name": "originHead",
+          "line": 110,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-pr-queue.mts",
+          "name": "MAX_QUEUE_PASSES",
+          "line": 315,
+          "usedInFile": true
+        },
+        {
+          "path": ".sandcastle/sandcastle-pr-queue.mts",
+          "name": "resolvedConflictComment",
+          "line": 356,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/changelog-sync-asset.ts",
+          "name": "UNDRIVEN_STATES",
+          "line": 74,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/giscus.ts",
+          "name": "GISCUS_REPO",
+          "line": 75,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/giscus.ts",
+          "name": "GISCUS_CATEGORY",
+          "line": 101,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/giscus.ts",
+          "name": "giscusTheme",
+          "line": 140,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/site.ts",
+          "name": "CONSOLE_LINK",
+          "line": 50,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/lib/site.ts",
+          "name": "STORYBOOK_URL",
+          "line": 53,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/scripts/still-from-lottie.mjs",
+          "name": "unzipEntry",
+          "line": 137,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/blog/scripts/still-from-lottie.mjs",
+          "name": "LOTTIE_PATH",
+          "line": 593,
+          "usedInFile": false
+        },
+        {
+          "path": "apps/census/components/HomeSections.tsx",
+          "name": "StylingCard",
+          "line": 399,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/lib/collect/layout-shift.ts",
+          "name": "REPEAT_FROM",
+          "line": 54,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/lib/collect/layout-shift.ts",
+          "name": "CONTROL_TOLERANCE",
+          "line": 562,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/lib/filter.ts",
+          "name": "GAPS_SHOWN",
+          "line": 162,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/lib/frame.ts",
+          "name": "MISS_LABEL",
+          "line": 37,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/scripts/layout-shift/clean-up.mjs",
+          "name": "SIGNALS",
+          "line": 11,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/census/scripts/layout-shift/server.mjs",
+          "name": "startGroup",
+          "line": 107,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/e2e/pages/storybook.ts",
+          "name": "STORY_ID",
+          "line": 17,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/e2e/scripts/lib/seed-visual-diff-core.mjs",
+          "name": "MIN_SET_BYTES",
+          "line": 43,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/e2e/scripts/lib/suite-integrity-core.mjs",
+          "name": "CONTROL_TAGS",
+          "line": 42,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/e2e/support/stills-lane.ts",
+          "name": "CALLOUT_HEAD_PX",
+          "line": 155,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/allowlist.ts",
+          "name": "TOUR_SLUG",
+          "line": 63,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/export.ts",
+          "name": "EXPORT_USAGE",
+          "line": 26,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/export.ts",
+          "name": "FRAME",
+          "line": 30,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/export.ts",
+          "name": "VOICE_LEAD_SECONDS",
+          "line": 38,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/export.ts",
+          "name": "VOICE_TAIL_SECONDS",
+          "line": 39,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/export.ts",
+          "name": "LOUDNORM",
+          "line": 42,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/narrate.ts",
+          "name": "VOICESTUDIO_HOST",
+          "line": 20,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/narrate.ts",
+          "name": "VOICESTUDIO_PORT",
+          "line": 21,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/narrate.ts",
+          "name": "VOICE",
+          "line": 45,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/playback.ts",
+          "name": "SPEEDS",
+          "line": 20,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/playback.ts",
+          "name": "STEP_PARAM",
+          "line": 25,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/share.ts",
+          "name": "SITE_SHARE_IMAGES",
+          "line": 44,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "SITE_URL",
+          "line": 20,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "SITE_TITLE",
+          "line": 26,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "SITE_TAGLINE",
+          "line": 28,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "SITE_DESCRIPTION",
+          "line": 30,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "TITLE_TEMPLATE",
+          "line": 38,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/lib/site.ts",
+          "name": "CONSOLE_LINK",
+          "line": 117,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/manual/scripts/stills-cli.mjs",
+          "name": "USAGE",
+          "line": 8,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/components/ConsoleChrome.tsx",
+          "name": "Brand",
+          "line": 29,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/components/ReportBuckets.tsx",
+          "name": "reportHref",
+          "line": 15,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/components/SetFilterBar.tsx",
+          "name": "FILTER_KEYS",
+          "line": 17,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/components/SetsTable.tsx",
+          "name": "supersededCaptures",
+          "line": 65,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/hooks/useShotWalk.ts",
+          "name": "walkHref",
+          "line": 24,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/lib/ledger.ts",
+          "name": "LedgerReportSchema",
+          "line": 60,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/lib/look.ts",
+          "name": "inlineFonts",
+          "line": 64,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/lib/network.ts",
+          "name": "NetworkTimeout",
+          "line": 18,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/lib/og.tsx",
+          "name": "comparisonCardResponse",
+          "line": 236,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/lib/overlay-params.ts",
+          "name": "MAX_NUDGE",
+          "line": 74,
+          "usedInFile": true
+        },
+        {
+          "path": "apps/visual-diff-ui/scripts/served-differ.mjs",
+          "name": "DIFFER_PACKAGE",
+          "line": 16,
+          "usedInFile": true
+        },
+        {
+          "path": "packages/ui/src/organisms/PanZoom/geometry.ts",
+          "name": "GRID_STEPS",
+          "line": 12,
+          "usedInFile": true
+        },
+        {
+          "path": "packages/ui/src/organisms/PanZoom/geometry.ts",
+          "name": "MIN_GRID_GAP",
+          "line": 16,
+          "usedInFile": true
+        },
+        {
+          "path": "packages/ui/src/organisms/SearchPalette/search.ts",
+          "name": "GROUP_ORDER",
+          "line": 28,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/git-env.mjs",
+          "name": "AMBIENT_GIT_VARIABLES",
+          "line": 33,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/lock.mjs",
+          "name": "LOCK_ENV",
+          "line": 35,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/lock.mjs",
+          "name": "heldSentence",
+          "line": 68,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/lock.mjs",
+          "name": "STOP_SIGNALS",
+          "line": 241,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/manifest.mjs",
+          "name": "checksMatrix",
+          "line": 174,
+          "usedInFile": false
+        },
+        {
+          "path": "scripts/gate/receipt.mjs",
+          "name": "DEFAULT_TIER",
+          "line": 102,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/sandbox.mjs",
+          "name": "SANDBOX_ENV",
+          "line": 17,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/gate/sandbox.mjs",
+          "name": "SANDBOX_SKIPS",
+          "line": 20,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg.mjs",
+          "name": "opKey",
+          "line": 9,
+          "reExport": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg.mjs",
+          "name": "hex",
+          "line": 11,
+          "reExport": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg.mjs",
+          "name": "UNDRAWN",
+          "line": 12,
+          "reExport": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg/pair-themes.mjs",
+          "name": "opKey",
+          "line": 11,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg/tables.mjs",
+          "name": "hex",
+          "line": 10,
+          "usedInFile": true
+        },
+        {
+          "path": "scripts/pen/tiles-from-dom/svg/tile.mjs",
+          "name": "UNDRAWN",
+          "line": 11,
+          "usedInFile": true
+        }
+      ],
+      "types": [
+        {
+          "path": ".sandcastle/sandcastle-pr-queue.mts",
+          "name": "PrMergeState",
+          "line": 20,
+          "usedInFile": true
+        },
+        {
+          "path": "packages/ui/src/molecules/Hotspots/Hotspots.tsx",
+          "name": "HotspotAxis",
+          "line": 20,
+          "usedInFile": true
+        }
+      ],
+      "unlistedDeps": [
+        {
+          "name": "pixelmatch",
+          "importedFrom": [
+            {
+              "path": "scripts/pen/tiles-from-dom.mjs",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "name": "pngjs",
+          "importedFrom": [
+            {
+              "path": "scripts/pen/tiles-from-dom.mjs",
+              "line": 57
+            }
+          ]
+        }
+      ],
+      "cycles": []
+    },
     "duplication": {
       "semanticPct": 6.9,
       "mildPct": 1.6,
@@ -270,7 +982,7 @@
                 "total": 19,
                 "pct": 94.7
               },
-              "maintainability": 84.0,
+              "maintainability": 84,
               "crap": 3.2
             },
             {
@@ -314,7 +1026,7 @@
                 "total": 12,
                 "pct": 100
               },
-              "maintainability": 89.0,
+              "maintainability": 89,
               "crap": 2
             },
             {
@@ -358,7 +1070,7 @@
                 "total": 8,
                 "pct": 0
               },
-              "maintainability": 83.0,
+              "maintainability": 83,
               "crap": 30.6
             },
             {
@@ -369,7 +1081,7 @@
                 "total": 8,
                 "pct": 100
               },
-              "maintainability": 92.0,
+              "maintainability": 92,
               "crap": 1
             },
             {
@@ -479,7 +1191,7 @@
                 "total": 4,
                 "pct": 100
               },
-              "maintainability": 95.0,
+              "maintainability": 95,
               "crap": 1
             },
             {

@@ -175,7 +175,6 @@
   .ds-pair .census-count:has(> .census-count__meter) {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2);
-    align-items: start;
   }
 
   .ds-pair .census-count__meter.ds-meter {
@@ -497,7 +496,17 @@
   --meter-track: var(--color-bg-muted);
 }
 
+/* The note, then its copy button under the rows' own. The button's status is
+   visually hidden, absolutely: kept here. */
 .census-boundaries {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.census-boundaries__note {
   display: flex;
   flex-direction: column;
   align-items: flex-start;

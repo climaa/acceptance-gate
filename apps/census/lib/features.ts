@@ -128,6 +128,8 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
     '/category/[category]',
     '/dimension/[dimension]',
     '/dimension/[dimension]/category/[category]',
+    '/dimension/health/dead-code',
+    '/dimension/health/dead-code/[kind]',
   ],
 };
 

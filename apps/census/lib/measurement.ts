@@ -341,6 +341,41 @@ const workspace = z.object({
   }),
 });
 
+/** An export or a type nothing imports. Neither flag: its own use could not be read. */
+const deadExport = z.object({
+  path: relativePath,
+  name: z.string().min(1),
+  line: z.number().int().nonnegative(),
+  /** Whether its own file still uses it, which leaves only the `export` to remove. */
+  usedInFile: z.boolean().optional(),
+  /** A line that passes on another module's export, and declares nothing. */
+  reExport: z.boolean().optional(),
+});
+
+/** The dead code by path, with what tells its severity (lib/collect/dead-code.ts). */
+const deadCode = z.object({
+  files: z.array(
+    z.object({
+      path: relativePath,
+      /** Every file of its kind in its folder is unused: a glob probably loads them. */
+      wholeFolder: z.boolean().optional(),
+      /** The first tracked file that imports it, itself unused, or that spells its name. */
+      namedIn: relativePath.optional(),
+    }),
+  ),
+  exports: z.array(deadExport),
+  types: z.array(deadExport),
+  unlistedDeps: z.array(
+    z.object({
+      name: z.string().min(1),
+      importedFrom: z.array(
+        z.object({ path: relativePath, line: z.number().int().nonnegative() }),
+      ),
+    }),
+  ),
+  cycles: z.array(z.object({ files: z.array(relativePath).min(1) })),
+});
+
 /**
  * The repository's Health. fallow measures every field of it; a repository with no
  * JavaScript or TypeScript is measured by the Python tools alone
@@ -363,6 +398,8 @@ const repositoryHealth = z.object({
     totalExports: count.optional(),
     boundaries: z.boolean().optional(),
   }),
+  // Optional: measurements written before the paths were kept have only the counts.
+  deadCode: deadCode.optional(),
   duplication: z
     .object({
       semanticPct: percent,
@@ -500,6 +537,7 @@ export type ShiftRoute = z.infer<typeof shiftRoute>;
 export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
 export type MayShiftRow = z.infer<typeof mayShiftRow>;
+export type DeadCode = z.infer<typeof deadCode>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;
 export type Gap = z.infer<typeof gap>;
 export type History = z.infer<typeof historySchema>;

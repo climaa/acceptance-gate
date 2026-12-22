@@ -268,6 +268,13 @@ describe('overviewOf a Python-only repository: health', () => {
     ]);
   });
 
+  it('links no row without paths, and has no prompt for the boundaries only fallow checks', () => {
+    // Act & Assert
+    expect(view.dead!.rows.map((r) => r.href)).toEqual([undefined, undefined]);
+    expect(view.dead).not.toHaveProperty('href');
+    expect(view.dead).not.toHaveProperty('boundariesPrompt');
+  });
+
   it('dashes the fallow score in the metrics table', () => {
     // Act & Assert
     expect(view.metrics.find((r) => r.key === 'score')?.value).toBe('—');
@@ -381,6 +388,13 @@ describe('overviewOf the sample: health', () => {
   it('lists dead code and the styling findings', () => {
     // Act & Assert
     expect(view.dead!.rows.map((d) => d.value)).toEqual(['49', '76', '2', '2', '0']);
+    expect(view.dead!.rows.map((d) => [d.detail, d.href])).toEqual([
+      ['49 to verify', '/dimension/health/dead-code/files'],
+      ['3 medium · 73 low', '/dimension/health/dead-code/exports'],
+      ['2 low', '/dimension/health/dead-code/types'],
+      ['2 high', '/dimension/health/dead-code/unlisted-dependencies'],
+      ['import cycles between modules', undefined],
+    ]);
     expect(view.styling?.findings.map((f) => f.value)).toEqual(['1', '4', '71', '1']);
     expect(view.styling?.source).toBe('of 100 · fallow 3.36.0');
   });
@@ -432,28 +446,48 @@ describe('overviewOf the sample: health', () => {
     const rows = overviewOf(measurement, history).dead!.rows;
 
     // Assert
-    expect(rows.slice(0, 2)).toEqual([
-      { name: 'Unused files', detail: '49 of 822', value: '6%', share: 6 },
-      { name: 'Unused exports', detail: '76 of 1,752', value: '4.3%', share: 4.3 },
+    expect(rows.slice(0, 2)).toMatchObject([
+      { name: 'Unused files', value: '6%', share: 6 },
+      { name: 'Unused exports', value: '4.3%', share: 4.3 },
     ]);
     expect(rows.slice(2).map((r) => r.share)).toEqual([undefined, undefined, undefined]);
   });
 
-  it('keeps the plain count when the measurement recorded no total', () => {
+  it('says what each share is of where the measurement kept no paths to split', () => {
+    // Arrange
+    const { measurement, history } = sample();
+    Object.assign(measurement.health.dead, { totalFiles: 822 });
+    delete measurement.health.deadCode;
+
     // Act
-    const rows = view.dead!.rows;
+    const row = overviewOf(measurement, history).dead!.rows[0];
 
     // Assert
-    expect(rows[0]).toEqual({
+    expect(row).toMatchObject({ detail: '49 of 822', value: '6%' });
+    expect(row).not.toHaveProperty('href');
+  });
+
+  it('keeps the plain count when the measurement recorded no total', () => {
+    // Arrange
+    const { measurement, history } = sample();
+    delete measurement.health.deadCode;
+
+    // Act
+    const rows = overviewOf(measurement, history).dead!.rows;
+
+    // Assert
+    expect(rows[0]).toMatchObject({
       name: 'Unused files',
       detail: 'files nothing imports',
       value: '49',
     });
-    expect(rows[1]).toEqual({
+    expect(rows[0]).not.toHaveProperty('share');
+    expect(rows[1]).toMatchObject({
       name: 'Unused exports',
       detail: 'exports nothing imports',
       value: '76',
     });
+    expect(rows[1]).not.toHaveProperty('share');
   });
 
   it('keeps the plain count when there was nothing to take a share of', () => {

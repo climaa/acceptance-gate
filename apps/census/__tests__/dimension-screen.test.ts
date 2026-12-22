@@ -14,9 +14,11 @@ const screen = (dimension: Dimension, category: Category | null = null) =>
     createElement(DimensionScreen, { view: VIEW, dimension, category }),
   );
 
-/** The caps headings of the cards drawn, in order. */
+/** The caps headings of the cards drawn, in order, a link's words where it is one. */
 const cards = (html: string) =>
-  [...html.matchAll(/census-card__title">([^<]+)</g)].map(([, title]) => title);
+  [...html.matchAll(/census-card__title">(?:<a[^>]*>)?([^<]+)</g)].map(
+    ([, title]) => title,
+  );
 
 /** The name of every coverage row drawn. */
 const coverageRows = (html: string) =>
