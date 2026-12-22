@@ -31,43 +31,76 @@ describe('toReport', () => {
   // The whole reason logger.error takes positional args: the Error is in there
   // somewhere, and it is the only argument carrying a stack.
   it('passes a forwarded Error through, keeping the rest as context', () => {
+    // Arrange
     const failure = new Error('boom');
 
+    // Act
     const report = toReport(['capture set missing', failure, { setId: 'home' }]);
 
+    // Assert
     expect(report.error).toBe(failure);
     expect(report.extra).toEqual(['capture set missing', { setId: 'home' }]);
   });
 
   // captureMessage would lose the stack, so a string is wrapped instead.
   it('wraps a plain-string report in an Error', () => {
+    // Arrange & Act
     const report = toReport(['nothing to compare']);
 
+    // Assert
     expect(report.error).toBeInstanceOf(Error);
     expect(report.error.message).toBe('nothing to compare');
     expect(report.extra).toEqual([]);
   });
 
   it('takes the first Error when several are forwarded', () => {
+    // Arrange
     const first = new Error('first');
     const second = new Error('second');
 
+    // Act
     const report = toReport([first, second]);
 
+    // Assert
     expect(report.error).toBe(first);
     expect(report.extra).toEqual([second]);
   });
 
   it('reads a message off a non-string, non-Error first argument', () => {
+    // Arrange & Act
     const report = toReport([{ code: 'ENOENT' }, 'trailing']);
 
+    // Assert
     expect(report.error.message).toBe('{"code":"ENOENT"}');
     expect(report.extra).toEqual(['trailing']);
   });
 
+  it('falls back to a plain string for a value JSON cannot write', () => {
+    // Arrange
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+
+    // Act
+    const report = toReport([cyclic]);
+
+    // Assert
+    expect(report.error.message).toBe('[object Object]');
+  });
+
+  // JSON.stringify answers undefined here rather than a string.
+  it('names an undefined first argument', () => {
+    // Arrange & Act
+    const report = toReport([undefined]);
+
+    // Assert
+    expect(report.error.message).toBe('undefined');
+  });
+
   it('still produces an Error when nothing was forwarded at all', () => {
+    // Arrange & Act
     const report = toReport([]);
 
+    // Assert
     expect(report.error).toBeInstanceOf(Error);
     expect(report.error.message).toMatch(/no arguments/);
   });
@@ -75,11 +108,14 @@ describe('toReport', () => {
 
 describe('createBugsinkReporter', () => {
   it('captures the recovered Error with the remaining arguments as context', () => {
+    // Arrange
     const tracker = fakeTracker();
     const failure = new Error('boom');
 
+    // Act
     createBugsinkReporter(tracker)('while promoting', failure);
 
+    // Assert
     expect(tracker.captureException).toHaveBeenCalledWith(failure, {
       extra: { arguments: ['while promoting'] },
     });
@@ -88,27 +124,61 @@ describe('createBugsinkReporter', () => {
   // Serverless freezes the moment the response is written, and the reporter is
   // synchronous, so the send is started rather than awaited.
   it('starts a flush after capturing', () => {
+    // Arrange
     const tracker = fakeTracker();
 
+    // Act
     createBugsinkReporter(tracker)(new Error('boom'));
 
+    // Assert
     expect(tracker.flush).toHaveBeenCalledTimes(1);
   });
 
   // A reporter that throws turns a logged error into an unhandled one.
   it('does not throw when the tracker does', () => {
+    // Arrange
     const tracker = fakeTracker({
       captureException: vi.fn(() => {
         throw new Error('transport down');
       }),
     });
 
+    // Act & Assert
     expect(() => createBugsinkReporter(tracker)('boom')).not.toThrow();
   });
 
+  // No prototype means no toString, so String() throws on it as JSON does.
+  it('still captures a value that neither JSON nor String can write', () => {
+    // Arrange
+    const tracker = fakeTracker();
+    const bare: Record<string, unknown> = Object.create(null);
+    bare.self = bare;
+
+    // Act
+    createBugsinkReporter(tracker)(bare);
+
+    // Assert
+    expect(tracker.captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ message: '[object Object]' }),
+      undefined,
+    );
+  });
+
+  // A revoked proxy throws on any look at it, `instanceof` included.
+  it('does not throw when an argument cannot even be inspected', () => {
+    // Arrange
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+
+    // Act & Assert
+    expect(() => createBugsinkReporter(fakeTracker())(proxy)).not.toThrow();
+  });
+
   it('does not throw, or leave a rejection unhandled, when the flush fails', () => {
+    // Arrange
     const tracker = fakeTracker({ flush: vi.fn(() => Promise.reject(new Error('no'))) });
 
+    // Act & Assert
     expect(() => createBugsinkReporter(tracker)('boom')).not.toThrow();
   });
 });
@@ -116,29 +186,37 @@ describe('createBugsinkReporter', () => {
 describe('installBugsink', () => {
   // The case every local run, every CI job and every sandbox takes.
   it('loads no SDK and installs no reporter when the DSN is unset', async () => {
+    // Arrange
     const load = vi.fn();
     const install = vi.fn();
 
+    // Act
     const installed = await installBugsink({ dsn: undefined, load, install });
 
+    // Assert
     expect(installed).toBe(false);
     expect(load).not.toHaveBeenCalled();
     expect(install).not.toHaveBeenCalled();
   });
 
   it('treats a blank DSN as no DSN', async () => {
+    // Arrange
     const load = vi.fn();
 
+    // Act
     const installed = await installBugsink({ dsn: '   ', load, install: vi.fn() });
 
+    // Assert
     expect(installed).toBe(false);
     expect(load).not.toHaveBeenCalled();
   });
 
   // Bugsink does not support traces, and this adds no replay or profiling.
   it('initialises the SDK with the DSN and no tracing', async () => {
+    // Arrange
     const tracker = fakeTracker();
 
+    // Act
     const installed = await installBugsink({
       dsn: DSN,
       load: () => Promise.resolve(tracker),
@@ -146,6 +224,7 @@ describe('installBugsink', () => {
       install: vi.fn(),
     });
 
+    // Assert
     expect(installed).toBe(true);
     expect(tracker.init).toHaveBeenCalledWith({
       dsn: DSN,
@@ -155,25 +234,31 @@ describe('installBugsink', () => {
   });
 
   it('installs into the real reporter slot, so logger.error reaches the tracker', async () => {
+    // Arrange
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const tracker = fakeTracker();
     await installBugsink({ dsn: DSN, load: () => Promise.resolve(tracker) });
 
+    // Act
     logger.error('boom');
 
+    // Assert
     expect(tracker.captureException).toHaveBeenCalledTimes(1);
   });
 
   it('reports rather than throws when the SDK cannot be loaded', async () => {
+    // Arrange
     const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
     const install = vi.fn();
 
+    // Act
     const installed = await installBugsink({
       dsn: DSN,
       load: () => Promise.reject(new Error('module not found')),
       install,
     });
 
+    // Assert
     expect(installed).toBe(false);
     expect(install).not.toHaveBeenCalled();
     expect(printed).toHaveBeenCalledWith(
@@ -186,12 +271,15 @@ describe('installBugsink', () => {
 describe('the adapter under a development logger', () => {
   // The reporter runs before the console does; neither may stand in for the other.
   it('prints exactly once and captures exactly once', () => {
+    // Arrange
     const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
     const tracker = fakeTracker();
     const log = createLogger(createBugsinkReporter(tracker), 'development');
 
+    // Act
     log.error('boom');
 
+    // Assert
     expect(printed).toHaveBeenCalledTimes(1);
     expect(tracker.captureException).toHaveBeenCalledTimes(1);
   });
