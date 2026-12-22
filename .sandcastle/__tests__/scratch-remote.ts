@@ -8,6 +8,9 @@ import { join } from 'node:path';
 const ATTEMPTS = 10;
 const RETRY_DELAY_MS = 50;
 
+const sleep = (ms: number) =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
 /**
  * Stop a bare remote from starting maintenance when it receives a push: it runs
  * detached, outlives the push, and writes while the suite deletes the remote.
@@ -33,12 +36,7 @@ export function removeScratch(dir: string): void {
     } catch (error) {
       const { code } = error as NodeJS.ErrnoException;
       if (code !== 'ENOTEMPTY' || attempt === ATTEMPTS) throw error;
-      Atomics.wait(
-        new Int32Array(new SharedArrayBuffer(4)),
-        0,
-        0,
-        attempt * RETRY_DELAY_MS,
-      );
+      sleep(attempt * RETRY_DELAY_MS);
     }
   }
 }
