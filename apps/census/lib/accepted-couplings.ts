@@ -13,6 +13,10 @@
  * falls under fallow's thresholds as the history grows without either file
  * changing, so a stop could fail a checkout nobody touched. A stale entry hides
  * nothing, since it matches no target; the log line asks for its removal.
+ *
+ * One pair needs no entry: a component, or its test, and the sheet of its name
+ * beside it. Markup and the rules that style it change together by design, and
+ * the import fallow misses is the stylesheet manifest's, which it does not follow.
  */
 import { z } from 'zod';
 
@@ -78,4 +82,28 @@ export function withoutAcceptedCouplings(
   );
   const kept = targets.filter((t) => !accepted.some((pair) => couples(pair, t)));
   return { reports: { ...reports, health: { ...reports.health, targets: kept } }, stale };
+}
+
+/** The sheet that styles a component, from the component's path or its test's. */
+const ownSheet = (path: string) =>
+  /\.tsx$/.test(path) ? path.replace(/(\.test)?\.tsx$/, '.css') : undefined;
+
+/**
+ * fallow's reports without the coupling targets between a component and its own
+ * sheet. `has` says whether the checkout holds a path: fallow often names the
+ * partner by its file name alone, which a sheet in another directory may share.
+ */
+export function withoutOwnSheetCouplings(
+  reports: FallowReports,
+  has: (path: string) => boolean,
+): FallowReports {
+  const { targets } = reports.health;
+  if (targets === undefined) return reports;
+  const kept = targets.filter((target) => {
+    const sheet = ownSheet(target.path);
+    if (sheet === undefined) return true;
+    const read = readRecommendation(target.recommendation);
+    return !(read.kind === 'coupling' && isNamedBy(sheet, read.partner) && has(sheet));
+  });
+  return { ...reports, health: { ...reports.health, targets: kept } };
 }

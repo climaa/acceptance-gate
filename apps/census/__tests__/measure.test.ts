@@ -1208,6 +1208,33 @@ describe('census:measure', () => {
         expect(logged()).not.toContain('stale');
       });
 
+      it('hands Health no component coupled with its own sheet', async () => {
+        // Arrange
+        fake.files.set(there('apps/web/Card.css'), '.card {}');
+        const kept = { path: 'apps/web/Home.tsx', recommendation: coupling('Card.css') };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  targets: [
+                    { path: 'apps/web/Card.tsx', recommendation: coupling('Card.css') },
+                    kept,
+                  ],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health.targets).toEqual([kept]);
+      });
+
       it('names a pair fallow does not report as stale, and still writes', async () => {
         // Act: the stand-in fallow reports no target at all.
         await measure();
