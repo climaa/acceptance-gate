@@ -80,7 +80,8 @@ apps/
                        the stills a person reviews and commits, and
                        `pnpm manual:narrate` asks a local VoiceStudio for clips kept
                        outside the repository; page views tracked on the same terms
-                       as the blog and the console
+                       as the blog and the console; Bugsink error reporting in both
+                       realms, to a project of its own, inert anywhere the DSN is unset
   census/              the repository's census: the measurement
                        schema, its validator and the gap rules (`lib/`), and
                        a page per dimension at `/dimension/<dimension>`, the
@@ -120,7 +121,9 @@ apps/
                        workspace (port 3510), validating both files at build;
                        deployed to census.carloslima.dev with a sitemap,
                        robots.txt and an OG card, page views tracked on the same
-                       terms as the blog and the console
+                       terms as the blog and the console; Bugsink error reporting in
+                       both realms, to a project of its own, inert anywhere the DSN is
+                       unset
 packages/
   manual-kit/          what a manual decides for any product: the Gherkin parse,
                        the tour's shapes, its six refusals (`validateProduct`), the

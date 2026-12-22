@@ -4,22 +4,22 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Logging
 
-Shipped app code in this repo does not print to the console in production. Both Next.js
-surfaces — the blog and the visual-diff console — route everything through one shared
-logger, `@gate/logger`, and a lint rule makes the raw `console` an error everywhere that
-code ships. In development nothing changes: the same calls print exactly what
-`console.error` / `warn` / `info` would have printed. In a production build they print
-nothing — except that `logger.error()` also hands its arguments to a pluggable reporter,
-which is where an error tracker attaches without any call site changing.
+Shipped app code in this repo does not print to the console in production. All four
+Next.js apps — the blog, the visual-diff console, the manual and census — route everything
+through one shared logger, `@gate/logger`, and a lint rule makes the raw `console` an
+error everywhere that code ships. In development nothing changes: the same calls print
+exactly what `console.error` / `warn` / `info` would have printed. In a production build
+they print nothing — except that `logger.error()` also hands its arguments to a pluggable
+reporter, which is where an error tracker attaches without any call site changing.
 
 At the time this landed, shipped code contained zero `console.*` calls, so nothing was
 migrated. The package exists for the next call, not the last one: the lint rule is the
 ratchet, the logger is the outlet.
 
-The first calls are the four error boundaries — `app/error.tsx` and `app/global-error.tsx`
-in each app. Every one of them already knew something had gone wrong and told nobody; each
-now runs `logger.error(error)` in an effect keyed on the `error` prop. The fallback is
-what the reader gets, and the report is what everybody else gets.
+The first calls are the error boundaries — `app/error.tsx` and `app/global-error.tsx` in
+each of the four apps. Every one of them already knew something had gone wrong and told
+nobody; each now runs `logger.error(error)` in an effect keyed on the `error` prop. The
+fallback is what the reader gets, and the report is what everybody else gets.
 
 ## Using it
 
@@ -33,7 +33,7 @@ logger.info('report promoted', reportId); // dev-only print
 
 That is the whole API surface an app author needs. The module is plain ES2022 with no
 dependencies, so the same import works in Server Components, route handlers, `proxy.ts`
-and client components alike — both apps list it in `transpilePackages`, the same
+and client components alike — every app lists it in `transpilePackages`, the same
 source-direct arrangement `@gate/ui` uses.
 
 The three levels differ in exactly one way:
@@ -49,7 +49,8 @@ site that needs structure passes it as arguments — the reporter receives them 
 
 ## The lint rule
 
-Both apps carry the same block in `eslint.config.mjs`:
+Every app carries this block in `eslint.config.mjs`. The blog's and the console's is the
+full one:
 
 ```js
 {
@@ -74,12 +75,15 @@ bypass the reporter, which is the one path errors must not take. `logger.error` 
 jobs; the raw call does neither correctly.
 
 **The boundary is drawn by location, not by exception.** The `files` globs name the four
-shipped-source directories plus the three shipped files that sit at the app root and
-would otherwise slip through: `proxy.ts`, which replaces middleware, and the two
-`instrumentation*` entry points Next loads before anything else. Everything else — `scripts/`,
-`__tests__/`, `*.config.*` — simply never matches, so CLI tooling keeps printing with no
-`eslint-disable` comments anywhere. The seed scripts and local-data helpers under
-`apps/*/scripts/` call `console` today and are meant to.
+shipped-source directories plus the three shipped files that sit at the app root and would
+otherwise slip through: `proxy.ts`, which replaces middleware, and the two
+`instrumentation*` entry points Next loads before anything else. Everything else —
+`scripts/`, `__tests__/`, `*.config.*` — simply never matches, so CLI tooling keeps
+printing with no `eslint-disable` comments anywhere. The manual's list names the
+directories it has (`app/`, `lib/`, `content/`) and the same three files. Census's is
+narrower: `lib/` and the two `instrumentation*` files, so its `app/` and `components/` are
+not held to the rule. The seed scripts and local-data helpers under `apps/*/scripts/` call
+`console` today and are meant to.
 
 The logger package itself has no ESLint config at all, on the `@gate/visual-diff`
 precedent: per-workspace `eslint .` cannot leak the apps' rule into it, and its entire
@@ -127,7 +131,7 @@ SDK — Bugsink is Sentry-compatible and has no SDK of its own. Which tracker, w
 tier, how the instance is provisioned and how to verify the path are
 [Error Tracking](?path=/docs/docs-devops-error-tracking--docs)'s story; this page stays
 on the code. The adapter is
-`@gate/logger/bugsink`, and each app installs it once per realm:
+`@gate/logger/bugsink`, and each of the four apps installs it once per realm:
 
 ```ts
 // apps/blog/instrumentation.ts — the server
@@ -153,7 +157,7 @@ if (process.env.NEXT_PUBLIC_BUGSINK_DSN) {
 ```
 
 Two files because the `globalThis` slot unifies Next's several server-side module graphs
-and cannot cross into the browser. No call site in either app changed.
+and cannot cross into the browser. No call site changed.
 
 ### It does nothing until a DSN exists
 
@@ -183,7 +187,7 @@ Two things combine to cause it, and neither is visible in the source:
   stays a live `process.env` lookup, so the `if` is a runtime branch and nothing can be
   eliminated. That is the opposite of the usual assumption about `NEXT_PUBLIC_`.
 
-The fix is one line in each app's `next.config.mjs`:
+The fix is one line in the `next.config.mjs` of all four apps:
 
 ```js
 env: { NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '' },
@@ -232,6 +236,15 @@ come from the Bugsink author's own guidance:
 The reporter swallows everything the tracker throws. A reporter that throws turns a
 logged error into an unhandled one, at the call site that was being careful.
 
+### What is logged before the SDK arrives
+
+In the browser the SDK is still loading while React hydrates, and that is when a boundary
+reports a page that failed on arrival. `installBugsink` therefore puts a holding reporter
+in the slot before it calls `load()`, and hands over what was held once the SDK is ready.
+Measured on production builds of the manual and census before the hold existed: 12 of 20
+errors thrown in an effect of the first render sent an event. With it, 20 of 20 do, one
+each.
+
 ### The flush, and the one thing to watch
 
 `Reporter` returns `void`, so the send cannot be awaited — the adapter starts a
@@ -242,7 +255,8 @@ it is the first thing to revisit if events go missing.
 
 `instrumentation.ts` also declines the edge runtime outright: `register()` runs once per
 runtime, and `@sentry/node` opens sockets and starts OpenTelemetry, neither of which
-exists there. `proxy.ts` is the only edge code in either app, and it does not report.
+exists there. The only code that could run there is `proxy.ts`, in the apps that have one,
+and it does not report.
 
 Note the asymmetry with the browser file: the server keeps its defaulted `dsn` parameter,
 because `BUGSINK_DSN` is read at request time and there is no bundle to eliminate it
