@@ -5,7 +5,7 @@
 //   pnpm gate                     the fast tier, in the working tree
 //   pnpm gate --tier full         adds visual-diff (needs Docker)
 //   pnpm gate --at <sha>          in a throwaway worktree at that commit
-//   pnpm gate --list              the manifest as JSON, for the CI matrix
+//   pnpm gate --list              the manifest as JSON, to read or to pipe
 //   pnpm gate --verify [ref]      was this tree ever verified? (default HEAD)
 //   pnpm gate --no-wait           refuse at once if another gate holds the machine
 //
