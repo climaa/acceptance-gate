@@ -130,6 +130,10 @@ export interface BugsinkOptions {
 /**
  * Point `logger.error` at Bugsink, if there is a Bugsink to point it at.
  * Returns whether it installed anything.
+ *
+ * Until the SDK arrives, reports are held and then delivered. In the browser it
+ * is still loading while React hydrates, which is exactly when a boundary reports
+ * a page that failed on arrival; without the hold that error reached the no-op.
  */
 export const installBugsink = async ({
   dsn,
@@ -139,12 +143,21 @@ export const installBugsink = async ({
 }: BugsinkOptions): Promise<boolean> => {
   if (!dsn?.trim()) return false;
 
+  const held: (readonly unknown[])[] = [];
+  install((...data) => {
+    held.push(data);
+  });
+
   try {
     const tracker = await load();
     tracker.init({ dsn, tracesSampleRate: 0, environment });
-    install(createBugsinkReporter(tracker));
+    const report = createBugsinkReporter(tracker);
+    install(report);
+    held.forEach((data) => report(...data));
     return true;
   } catch (cause) {
+    // Nobody is coming for what is held, so stop holding.
+    install(() => {});
     // Through the logger rather than the console: an app that cannot reach its
     // error tracker must still boot, and this is exactly the kind of failure
     // the tracker would have been told about had it been reachable.
