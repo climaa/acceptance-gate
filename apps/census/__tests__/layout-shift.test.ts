@@ -452,6 +452,54 @@ describe('shiftSide', () => {
     ]);
   });
 
+  it('does not take one good pass for a figure when the others failed', () => {
+    // Arrange
+    const loads = [
+      ...read('/blog/a', 0.02),
+      ...failed('/blog/a', 'timed out'),
+      ...failed('/blog/a', 'timed out'),
+    ];
+
+    // Act
+    const result = shiftSide(loads, of(['/blog/a']));
+
+    // Assert
+    expect(result).toHaveProperty('routes.0.urls', [
+      { state: 'unmeasured', url: '/blog/a', reason: 'timed out' },
+    ]);
+  });
+
+  it('needs every pass of either viewport for a figure on the line', () => {
+    // Arrange
+    const loads: Load[] = [
+      ...read('/blog/a', 0.1),
+      ...read('/blog/a', 0.1),
+      { url: '/blog/a', viewport: 'mobile', value: 0.1 },
+      { url: '/blog/a', viewport: 'desktop', reason: 'timed out' },
+    ];
+
+    // Act
+    const result = shiftSide(loads, of(['/blog/a']));
+
+    // Assert
+    expect(result).toHaveProperty('routes.0.urls', [
+      { state: 'unmeasured', url: '/blog/a', reason: 'timed out' },
+    ]);
+  });
+
+  it('keeps a figure over the line, whatever the other passes failed at', () => {
+    // Arrange
+    const loads = [...read('/blog/a', 0.139), ...failed('/blog/a', 'timed out')];
+
+    // Act
+    const result = shiftSide(loads, of(['/blog/a']));
+
+    // Assert
+    expect(result).toHaveProperty('routes.0.urls', [
+      { state: 'measured', url: '/blog/a', mobile: 0.139, desktop: 0 },
+    ]);
+  });
+
   it('states absent a URL its side no longer has', () => {
     // Arrange
     const loads = [...failed('/blog/gone', 'answered 404', 404), ...read('/blog/a', 0)];

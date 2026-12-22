@@ -7,7 +7,7 @@
  * conditions are the same for every repository: never a field of its config.
  * Nothing here opens a browser; scripts/layout-shift.mjs does.
  */
-import { type Filed, listedOn, type MeasuredSide } from '../layout-shift.ts';
+import { type Filed, GOOD, listedOn, type MeasuredSide } from '../layout-shift.ts';
 import type {
   MeasuredUrl,
   ShiftRoute,
@@ -306,7 +306,11 @@ export function toRepeat(first: readonly Load[], routes: readonly string[]): str
 const NOT_LISTED = 'not asked for: only the other side lists it';
 const NOT_ASKED = 'No known URL: neither the sitemap nor the config names one';
 
-/** One URL's record: both viewports read at least once, or the reason one was not. */
+/**
+ * One URL's record. A pass that failed might have read higher, so a figure within the
+ * line needs every pass read, at both viewports; one over it stands, since another
+ * pass could only raise it.
+ */
 function urlRecord(url: string, loads: readonly Load[]): MeasuredUrl | UnmeasuredUrl {
   const at = (name: ViewportName) => loads.filter((load) => load.viewport === name);
   const mobile = highest(at('mobile'));
@@ -315,7 +319,11 @@ function urlRecord(url: string, loads: readonly Load[]): MeasuredUrl | Unmeasure
     const [failed] = at(mobile === undefined ? 'mobile' : 'desktop');
     return { state: 'unmeasured', url, reason: failed?.reason ?? NOT_LISTED };
   }
-  const { moved } = desktop.value > mobile.value ? desktop : mobile;
+  const worse = desktop.value > mobile.value ? desktop : mobile;
+  const missed = loads.find((load) => !wasRead(load));
+  if (missed?.reason !== undefined && recorded(worse.value) <= GOOD)
+    return { state: 'unmeasured', url, reason: missed.reason };
+  const { moved } = worse;
   return {
     state: 'measured',
     url,
