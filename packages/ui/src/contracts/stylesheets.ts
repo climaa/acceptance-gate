@@ -102,12 +102,14 @@ export const stylesheetContract = ({
     return index;
   };
 
-  /** Sheets that belong to no component: the tokens, the faces, the globals. */
+  /** Sheets that belong to no component: the tokens, the faces, the globals, and
+   *  where a `ui-extend` restates a shared rule to its own look. */
   const GLOBAL_SHEETS = [
     'fonts.css',
     'tokens.css',
     'base.css',
     'utilities.css',
+    'overrides.css',
     MANIFEST,
   ];
 

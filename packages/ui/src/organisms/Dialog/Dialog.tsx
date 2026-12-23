@@ -11,6 +11,10 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Text } from '../../atoms/Text/Text';
+
+const noop = () => {};
+
 export interface DialogProps {
   /** Closed renders nothing — there is no hidden copy of the dialog in the page. */
   open: boolean;
@@ -25,6 +29,18 @@ export interface DialogProps {
    * dialog is for rather than what it looks like.
    */
   label: string;
+  /**
+   * The heading, drawn in the close button's row as an `h2`. Optional: a caller
+   * that heads its content itself leaves it out and the row holds the button
+   * alone.
+   */
+  title?: ReactNode;
+  /**
+   * `false` while the dialog must not be left, as with a save in flight: the
+   * close button is disabled and `Escape` and the swipe do nothing. The caller
+   * keeps its own controls in step. Defaults to `true`.
+   */
+  dismissible?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -46,6 +62,17 @@ const FOCUSABLE = [
 const focusablesIn = (surface: HTMLElement) => [
   ...surface.querySelectorAll<HTMLElement>(FOCUSABLE),
 ];
+
+/**
+ * Where focus goes on open: the control the caller marked `data-autofocus`, the
+ * field a dialog exists to fill, when it can take focus, else the first tab stop.
+ * An attribute rather than React's `autoFocus`, which focuses on mount, before the
+ * surface below runs and moves focus to its first stop.
+ */
+const initialFocusIn = (surface: HTMLElement) =>
+  surface.querySelector<HTMLElement>(`[data-autofocus]:is(${FOCUSABLE})`) ??
+  focusablesIn(surface)[0] ??
+  surface;
 
 /**
  * The wrap half of the trap. `Tab` leaves the trap from the last stop and
@@ -138,30 +165,31 @@ const useSwipeDismiss = (onDismiss: () => void) => {
  * It renders through a portal into `document.body` rather than where the caller
  * mounted it — see {@link DialogSurface}, which is where that is done and why.
  */
-export function Dialog({ open, onClose, label, children, className }: DialogProps) {
+export function Dialog({ open, ...surfaceProps }: DialogProps) {
   // Everything the dialog does while it exists — the trap, the key listener, the
   // scroll lock — belongs to a component that only exists while it does. Guarding
   // each of those effects on `open` instead would leave the mounted/not-mounted
   // question answered in four places.
   if (!open) return null;
 
-  return (
-    <DialogSurface onClose={onClose} label={label} className={className}>
-      {children}
-    </DialogSurface>
-  );
+  return <DialogSurface {...surfaceProps} />;
 }
 
 function DialogSurface({
   onClose,
   label,
+  title,
+  dismissible = true,
   children,
   className,
 }: Omit<DialogProps, 'open'>) {
   // A state node rather than a ref: the effects below need to run *once the
   // surface exists*, and a ref's mutation is not a dependency React can see.
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);
-  const swipeToDismiss = useSwipeDismiss(onClose);
+  // The dismissals below read this rather than `onClose`, so a dialog that
+  // cannot be left for now drops all three in one place.
+  const dismiss = dismissible ? onClose : noop;
+  const swipeToDismiss = useSwipeDismiss(dismiss);
   const canPortal = useCanPortal();
 
   // Focus in on open, back out on close. The opener is read at the moment the
@@ -171,7 +199,7 @@ function DialogSurface({
     if (!surface) return;
 
     const opener = surface.ownerDocument.activeElement;
-    (focusablesIn(surface)[0] ?? surface).focus();
+    initialFocusIn(surface).focus();
 
     return () => {
       if (opener instanceof HTMLElement) opener.focus();
@@ -185,14 +213,14 @@ function DialogSurface({
     if (!surface) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') return onClose();
+      if (event.key === 'Escape') return dismiss();
       if (event.key === 'Tab') wrapTab(surface, event);
     };
 
     const doc = surface.ownerDocument;
     doc.addEventListener('keydown', onKeyDown);
     return () => doc.removeEventListener('keydown', onKeyDown);
-  }, [surface, onClose]);
+  }, [surface, dismiss]);
 
   // The page behind must not scroll under the sheet. Restored to whatever was
   // there before rather than to `''`, so a consumer that locks the body itself
@@ -233,10 +261,16 @@ function DialogSurface({
         </div>
 
         <div className="ds-dialog__header">
+          {title && (
+            <Text variant="heading-2" as="h2" className="ds-dialog__title">
+              {title}
+            </Text>
+          )}
           <button
             type="button"
             aria-label="close"
             className="ds-dialog__close"
+            disabled={!dismissible}
             onClick={onClose}
           >
             {/* The glyph is decorative — `aria-label` above is the whole name. */}

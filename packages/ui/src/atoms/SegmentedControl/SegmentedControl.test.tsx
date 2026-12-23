@@ -47,20 +47,24 @@ const pressedStates = (container: HTMLElement) =>
 
 describe('SegmentedControl', () => {
   it('names the container group with its label', () => {
+    // Arrange & Act & Assert
     render(<SegmentedControl {...baseProps} />);
 
     group();
   });
 
   it('takes toolbar as the container role when asked', () => {
+    // Arrange & Act & Assert
     render(<SegmentedControl {...baseProps} role="toolbar" />);
 
     screen.getByRole('toolbar', { name: 'Comparison mode' });
   });
 
   it('gives every segment its option label, exactly, as the accessible name', () => {
+    // Arrange & Act
     render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     // The downstream e2e contract is `{ name, exact: true }`; a string `name`
     // here is already exact-matched by Testing Library, and the textContent
     // assertion is what pins the other half of it — no counts, no icon text, no
@@ -73,21 +77,27 @@ describe('SegmentedControl', () => {
   });
 
   it('presses exactly one segment, the one matching value', () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     expect(pressedStates(container)).toEqual(['false', 'true', 'false']);
   });
 
   it('reports the clicked segment’s value to onChange', () => {
+    // Arrange
     const onChange = vi.fn();
     render(<SegmentedControl {...baseProps} onChange={onChange} />);
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'Diff' }));
 
+    // Assert
     expect(onChange).toHaveBeenCalledWith('diff');
   });
 
   it('moves the pressed segment when a controlled parent adopts the change', () => {
+    // Arrange
     function Host() {
       const [value, setValue] = useState<string>('overlay');
 
@@ -96,22 +106,28 @@ describe('SegmentedControl', () => {
 
     const { container } = render(<Host />);
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'Diff' }));
 
+    // Assert
     // Asserted over all three: the previously active segment has to flip to
     // "false", not merely lose a class while two report pressed.
     expect(pressedStates(container)).toEqual(['false', 'false', 'true']);
   });
 
   it('presses nothing when value matches no option', () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} value="a11y" />);
 
+    // Assert
     expect(pressedStates(container)).toEqual(['false', 'false', 'false']);
   });
 
   it('keeps every segment tabbable and out of form submission', () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     for (const button of container.querySelectorAll('button')) {
       // No roving tabindex: this is a button group, and Space/Enter come free
       // from the native button on each of them.
@@ -121,8 +137,10 @@ describe('SegmentedControl', () => {
   });
 
   it('is a button group, never a radio group', () => {
+    // Arrange & Act
     render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     // The comparison-modal e2e contract pins button + aria-pressed on both form
     // factors; radios would make every mode scenario unfindable.
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
@@ -131,38 +149,61 @@ describe('SegmentedControl', () => {
   });
 
   it('carries only the block class when no className is supplied', () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     expect(container.firstElementChild?.className).toBe('ds-segmented');
   });
 
   it('appends a caller-supplied className', () => {
+    // Arrange & Act
     const { container } = render(
       <SegmentedControl {...baseProps} className="u-ml-auto" />,
     );
 
+    // Assert
     expect(container.firstElementChild?.className).toBe('ds-segmented u-ml-auto');
   });
 
   it('renders nothing but the container when given no options', () => {
+    // Arrange & Act
     const { container } = render(
       <SegmentedControl {...baseProps} options={[]} value="" />,
     );
 
+    // Assert
     expect(container.querySelectorAll('button')).toHaveLength(0);
     group();
   });
 
   it('passes axe as a group', async () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} />);
 
+    // Assert
     await expectNoAxeViolations(container);
   });
 
   it('passes axe as a toolbar', async () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...baseProps} role="toolbar" />);
 
+    // Assert
     await expectNoAxeViolations(container);
+  });
+
+  it('marks the strip to fill its container when asked', () => {
+    // Arrange
+    const props = { ...baseProps, fill: true, className: 'u-ml-auto' };
+
+    // Act
+    const { container } = render(<SegmentedControl {...props} />);
+
+    // Assert
+    expect(container.firstElementChild?.className).toBe(
+      'ds-segmented ds-segmented--fill u-ml-auto',
+    );
   });
 });
 
@@ -183,6 +224,7 @@ describe('SegmentedControl', () => {
  */
 describe('the capture contract', () => {
   it('is captured at every viewport, with the string policy.mjs declares', () => {
+    // Arrange & Act & Assert
     expect(meta.tags).toEqual([ALL_VIEWPORTS_TAG]);
   });
 });
@@ -196,8 +238,10 @@ describe('SegmentedControl with link segments', () => {
   const links = { label: 'Category', options: PAGES, value: 'apps' };
 
   it('renders a segment with an href as a link to it, named by its label alone', () => {
+    // Arrange & Act
     render(<SegmentedControl {...links} />);
 
+    // Assert
     for (const page of PAGES) {
       const link = screen.getByRole('link', { name: page.label });
 
@@ -208,9 +252,13 @@ describe('SegmentedControl with link segments', () => {
   });
 
   it('marks the selected link as the current page, and never as pressed', () => {
+    // Arrange
     const { container } = render(<SegmentedControl {...links} />);
 
+    // Act
     const anchors = [...container.querySelectorAll('a')];
+
+    // Assert
     expect(anchors.map((a) => a.getAttribute('aria-current'))).toEqual([
       null,
       'page',
@@ -220,8 +268,10 @@ describe('SegmentedControl with link segments', () => {
   });
 
   it('marks no link current when value matches no option', () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...links} value="packages" />);
 
+    // Assert
     expect(container.querySelector('[aria-current]')).toBeNull();
   });
 
@@ -242,19 +292,24 @@ describe('SegmentedControl with link segments', () => {
   });
 
   it('keeps a segment without an href a button beside the links', () => {
+    // Arrange
     const onChange = vi.fn();
     const mixed = [...PAGES, { value: 'more', label: 'More' }];
     render(<SegmentedControl {...links} options={mixed} onChange={onChange} />);
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
 
+    // Assert
     expect(onChange).toHaveBeenCalledWith('more');
     expect(screen.getAllByRole('link')).toHaveLength(3);
   });
 
   it('has no accessibility violation as a strip of links', async () => {
+    // Arrange & Act
     const { container } = render(<SegmentedControl {...links} />);
 
+    // Assert
     await expectNoAxeViolations(container);
   });
 });

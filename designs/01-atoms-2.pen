@@ -3509,6 +3509,266 @@
             },
             {
               "type": "frame",
+              "id": "Vy7Vs",
+              "name": "atoms-segmentedcontrol--fill",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "yKClQ",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-segmentedcontrol--fill"
+                },
+                {
+                  "type": "frame",
+                  "id": "pe9At",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZKwjW",
+                      "name": "atoms__desktop__light__atoms-segmentedcontrol--fill",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 42,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "b4nCx",
+                          "name": "SegmentedControl",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$bg-muted",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "mnqtb",
+                              "name": "row",
+                              "width": "fill_container",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "D4F5j",
+                                  "name": "Segment Everyone",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000000D",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 1
+                                    },
+                                    "blur": 2
+                                  },
+                                  "stroke": "$border",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    4,
+                                    13
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "T0Cmek",
+                                      "name": "Label Everyone",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Everyone"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h0gYq",
+                                  "name": "Segment Paid subscribers",
+                                  "width": "fill_container",
+                                  "height": 32,
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    4,
+                                    13
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "gaqLV",
+                                      "name": "Label Paid subscribers",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Paid subscribers"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "wohj2",
+                      "type": "ref",
+                      "ref": "ZKwjW",
+                      "name": "atoms__desktop__dark__atoms-segmentedcontrol--fill",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "knVu6",
+                      "name": "atoms__mobile__light__atoms-segmentedcontrol--fill",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 358,
+                      "height": 50,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "rZ8H3",
+                          "name": "SegmentedControl",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$bg-muted",
+                          "cornerRadius": 8,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RoAuu",
+                              "name": "row",
+                              "width": "fill_container",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "J4ImR",
+                                  "name": "Segment Everyone",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "#0000000D",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 1
+                                    },
+                                    "blur": 2
+                                  },
+                                  "stroke": "$border",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    4,
+                                    13
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "jyD4H",
+                                      "name": "Label Everyone",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Everyone"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gKd3V",
+                                  "name": "Segment Paid subscribers",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    4,
+                                    13
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "l1gXm",
+                                      "name": "Label Paid subscribers",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "Paid subscribers"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "YViJF",
+                      "type": "ref",
+                      "ref": "knVu6",
+                      "name": "atoms__mobile__dark__atoms-segmentedcontrol--fill",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "BcTFK",
               "name": "atoms-skeleton--line",
               "layout": "vertical",

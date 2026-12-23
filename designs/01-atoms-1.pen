@@ -1789,6 +1789,133 @@
             },
             {
               "type": "frame",
+              "id": "X1hCR",
+              "name": "atoms-emptystate--with-title",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "EHZ5c",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "atoms-emptystate--with-title"
+                },
+                {
+                  "type": "frame",
+                  "id": "wgvRH",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MmRoM",
+                      "name": "atoms__desktop__light__atoms-emptystate--with-title",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 217,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "epCPd",
+                          "name": "EmptyState",
+                          "width": "fill_container",
+                          "fill": "$bg-subtle",
+                          "cornerRadius": 12,
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 32,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "pn9LX",
+                              "name": "Icon",
+                              "width": 32,
+                              "height": 32,
+                              "library": "lucide",
+                              "icon": "triangle",
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fSCHo",
+                              "name": "Title",
+                              "fill": "$text",
+                              "fontFamily": "$font-body",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "lineHeight": 1.5,
+                              "content": "No posts yet."
+                            },
+                            {
+                              "type": "text",
+                              "id": "Cth76",
+                              "name": "Message",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "Write one and publish it."
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C3GorY",
+                              "name": "Button",
+                              "height": 40,
+                              "stroke": "$accent",
+                              "strokeWidth": 1,
+                              "fill": "$accent",
+                              "cornerRadius": 8,
+                              "padding": [
+                                8,
+                                16
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "H3ldd",
+                                  "name": "Label",
+                                  "fill": "$text-inverted",
+                                  "fontFamily": "$font-body",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "lineHeight": 1.5,
+                                  "content": "New post"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "AakHA",
+                      "type": "ref",
+                      "ref": "MmRoM",
+                      "name": "atoms__desktop__dark__atoms-emptystate--with-title",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "dLNbp",
               "name": "atoms-frameworkmark--marks",
               "layout": "vertical",
