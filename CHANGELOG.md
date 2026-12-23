@@ -7,10 +7,76 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards.
-- A blog post on the same subject: the colours that are copied by hand, why they are checked and not generated, and the copies that are still loose.
-- **An error report no longer carries who the visitor is.** The tracker's SDK gathers IP addresses, cookies, headers, request bodies and query strings by default. The logger now turns all of it off and cuts each request down to its address and method. An app can add a filter of its own.
-- `scripts/logger-sync.mjs` says which child projects hold an older copy of the logger.
+## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
+
+_Released 2026-12-23._
+
+Three PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.21.0) (#1322 → #1324), and one story: **a copy that nothing compares drifts without a sound.** The colours copied by hand out of `tokens.css` now have a page that says who copies them and what goes red when one is late, and a post that says why they are checked rather than generated. The logger had been copied into the child projects and had drifted into four versions; this one is their union, and a script now names the copies that are behind. The same release stops an error report from carrying who the visitor is.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                         | PRs   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| No visitor data in an error report: the SDK is told to gather no IP address, cookies, headers, bodies or queries, every request is cut to its address and method, and an app can bring `beforeSend` and `beforeBreadcrumb` filters of its own | #1324 |
+| `scripts/logger-sync.mjs` names each child project whose copy of `packages/logger` differs from this one                                                                                                                                      | #1324 |
+
+The copies had drifted into four versions of `bugsink.ts`, each holding a fix the others lacked. The adapter is now their union: errors held until the SDK loads, a reporter that never throws, filters an app can bring, and a request scrub that is always on. The scrub also drops the query from the address, which in the browser is part of the page's own URL. What still leaves is what the code itself wrote: the error's message and stack, the other arguments given to `logger.error`, and breadcrumbs.
+
+### Docs
+
+- **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards; where a drawing and the sheet disagree, the sheet wins (#1322).
+- A blog post on the same subject: the colours that are copied by hand, why they are checked and not generated, what the first run found, and the copies that are still loose (#1323).
+
+### Thirteen manifests
+
+All thirteen move from 1.21.0 to 1.22.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+No baseline joined or left: 554, at 45,883,391 bytes against a budget of 47,000,000.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off, on Node 22.23.4.
+
+| Claim                               | Corrected to                                                     |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| the orchestrator's suite 113 / 1684 | **114 / 1693**, of which `scripts/` now has 36 files, up from 35 |
+| `apps/blog` 39 / 782 (779 passed)   | **39 / 789 (786 passed)**                                        |
+| `apps/storybook` 18 / 540           | **18 / 546**                                                     |
+| `packages/logger` 3 / 38            | **3 / 47**                                                       |
+| 21 docs pages in Storybook          | **22**, with Token Flow                                          |
+
+Unchanged and checked:
+
+- `packages/ui` 79 / 1302, `packages/visual-diff` 12 / 551, `apps/visual-diff-ui` 109 / 1674 and its `pixel` project 1 / 6, `apps/manual` 30 / 318, `apps/census` 132 / 2254, `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios, 554 baselines, 87 story files, 36 exported boards and 10 entries in the CRAP gate's frozen list.
+
+### Known gaps
+
+**Two children still hold an older logger.** `logger-sync.mjs` read every child's `origin/main` on release day: trucutru differs in `analytics.ts`, `bugsink.ts` and `bugsink.test.ts`, and torn in those and `analytics.test.ts`. The other four are in sync.
+
+**Some token copies have no check.** The site icons, the changelog animation and the palette's swatches copy colours from `tokens.css`, and nothing compares them. Token Flow lists them.
+
+**One census test is slow under load.** In the full run, `layout-shift-local.test.ts` timed out at 20 s on _serves the app under its own name when it has no production_; census alone then passed 2254 of 2254.
+
+**Carried over from v1.21.0:**
+
+- no error has reached the tracker from production yet, and a test event per app is still to be sent;
+- the tracker undercounts readers, because ad blockers stop its requests;
+- the console's comparison page reads 0.132 against a layout shift limit of 0.1 on desktop;
+- census's committed measurement still lists four styling screens as undrawn;
+- census's priorities come from rules, not from use, and its layout shift figure is a lab worst case;
+- two coverage floors are stale: `scripts/` and `.sandcastle/`;
+- a renamed route can close a layout shift gap by name alone;
+- census's Overview scrolls sideways at 768 px;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified;
+- whether to offer the level-1 audit is not decided (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.21.0...v1.22.0
 
 ## v1.21.0 — census says what to fix first, and the manual and census report their own errors
 
