@@ -13,6 +13,7 @@ import { REPOSITORY } from './repository.ts';
 
 export const CORE_PACKAGES: readonly string[] = [
   'packages/logger',
+  'packages/manual-kit',
   'packages/tsconfig',
   'packages/ui',
   'packages/visual-diff',
