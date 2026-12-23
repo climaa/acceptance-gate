@@ -20,7 +20,7 @@ import { disableAutoGc, removeScratch } from '../../.sandcastle/__tests__/scratc
  * Verifying one pushed sha. `verify` is what `run` calls per ref line: a sha
  * whose tree already carries a receipt passes as it is, the Sandcastle sandbox
  * refuses one that does not, and the host runs `run.mjs` — over the working tree
- * when the sha is HEAD, with `--at <sha>` otherwise — and writes the receipt
+ * when the sha is HEAD and nothing is uncommitted, with `--at <sha>` otherwise — and writes the receipt
  * only when that run passed.
  *
  * It runs in process, so v8 coverage sees it. git is real, against a throwaway
@@ -248,6 +248,37 @@ describe('verify, through run', () => {
     expect(runner.calls[0]?.args).toEqual(['--at', older]);
     expect(receiptOf(older)).toMatchObject({ tier: 'fast' });
   });
+
+  it.each([
+    {
+      state: 'an edit',
+      dirty: () => writeFileSync(join(repo, 'tracked.txt'), 'edited\n'),
+    },
+    {
+      state: 'an untracked file',
+      dirty: () => writeFileSync(join(repo, 'stray.txt'), 'stray\n'),
+    },
+  ])(
+    'runs the gate at HEAD, not over the working tree, with $state in it',
+    ({ dirty }) => {
+      // Arrange
+      writeFileSync(join(repo, 'tracked.txt'), 'committed\n');
+      git('add', 'tracked.txt');
+      const head = commit('head');
+      dirty();
+
+      // Act
+      const code = run(refLine(head), undefined);
+
+      // Assert
+      expect(code).toBe(0);
+      expect(runner.calls[0]?.args).toEqual(['--at', head]);
+      expect(out).toContain(
+        `gate: uncommitted changes here, so ${head.slice(0, 7)} is verified in a worktree`,
+      );
+      expect(receiptOf(head)).toMatchObject({ tier: 'fast' });
+    },
+  );
 
   it('writes no receipt when the gate fails', () => {
     // Arrange
