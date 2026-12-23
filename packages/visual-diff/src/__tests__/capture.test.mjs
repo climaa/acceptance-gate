@@ -1463,6 +1463,24 @@ describe('traceNodes', () => {
     expect(traced).toHaveLength(857);
   });
 
+  // The 2026-12-23 set, captured two minutes after the machine started: the same screens
+  // that cost 12-28 ms a node on a quiet host cost up to 85, and 50 ms a node cut them.
+  // The 20-element story is the floor's case: a cold host cut one at its 9th element.
+  it.each([
+    { walk: 'a small story', nodes: 20, costMs: 111 },
+    { walk: "the console's expanded shot", nodes: 128, costMs: 85 },
+    { walk: "census's largest screen", nodes: 926, costMs: 85 },
+  ])('traces the whole walk of $walk on a loaded host', async ({ nodes, costMs }) => {
+    // Arrange
+    const cdp = fakeCdp(Array.from({ length: nodes }, (_, at) => at + 1));
+
+    // Act
+    const traced = await traceNodes(cdp, LEDGER.trace, ticking(costMs));
+
+    // Assert
+    expect(traced).toHaveLength(nodes);
+  });
+
   it('still stops a runaway trace at the ceiling', async () => {
     // Arrange
     const nodeIds = Array.from({ length: 250 }, (_, at) => at + 1);
