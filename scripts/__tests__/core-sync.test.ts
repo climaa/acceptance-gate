@@ -1,23 +1,25 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
 import {
+  PACKAGES,
   checkChild,
   drifted,
   exitCode,
-  loggerSources,
+  coreSources,
   withoutScope,
   // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
-} from '../logger-sync.mjs';
+} from '../core-sync.mjs';
 
 let dir: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'logger-sync-'));
+  dir = mkdtempSync(join(tmpdir(), 'core-sync-'));
 });
 
 afterEach(() => {
@@ -31,8 +33,16 @@ const git = (cwd: string, ...args: string[]) =>
     { cwd, stdio: 'ignore' },
   );
 
-/** A repository whose `origin` is itself, with one logger source committed on `main`. */
-function repository(name: string, scope: string, source: string): string {
+/**
+ * A repository whose `origin` is itself, with one logger source committed on `main`
+ * and whatever else `files` names.
+ */
+function repository(
+  name: string,
+  scope: string,
+  source: string,
+  files: Record<string, string> = {},
+): string {
   const repo = join(dir, name);
   mkdirSync(join(repo, 'packages/logger/src'), { recursive: true });
   writeFileSync(
@@ -40,6 +50,10 @@ function repository(name: string, scope: string, source: string): string {
     JSON.stringify({ name: `${scope}/logger` }),
   );
   writeFileSync(join(repo, 'packages/logger/src/index.ts'), source);
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(repo, file)), { recursive: true });
+    writeFileSync(join(repo, file), text);
+  }
   git(repo, 'init', '--quiet', '--initial-branch=main');
   git(repo, 'remote', 'add', 'origin', repo);
   git(repo, 'add', '.');
@@ -60,7 +74,73 @@ describe('withoutScope', () => {
   });
 });
 
+describe('PACKAGES', () => {
+  it('is every package census calls core', () => {
+    // Arrange & Act
+    const packages = [...PACKAGES].sort();
+
+    // Assert
+    expect(packages).toEqual([...CORE_PACKAGES].sort());
+  });
+});
+
+describe('coreSources', () => {
+  it('leaves out what each repository states for itself', () => {
+    // Arrange
+    const repo = repository('repo', '@gate', 'same\n', {
+      'packages/tsconfig/base.json': '{}',
+      'packages/tsconfig/package.json': '{}',
+      'packages/logger/vitest.config.ts': 'own',
+      'packages/visual-diff/src/project.mjs': 'own',
+      'packages/visual-diff/src/__tests__/project.test.mjs': 'own',
+      'packages/visual-diff/__baselines__/a.png': 'own',
+      'packages/visual-diff/src/policy.mjs': 'shared',
+      'packages/ui-extend/src/index.ts': 'own',
+    });
+
+    // Act
+    const files = [...coreSources(repo).keys()];
+
+    // Assert
+    expect(files).toEqual([
+      'packages/logger/src/index.ts',
+      'packages/tsconfig/base.json',
+      'packages/visual-diff/src/policy.mjs',
+    ]);
+  });
+});
+
 describe('drifted', () => {
+  it('passes over the manual kit in a child that has none of it', () => {
+    // Arrange
+    const parent = new Map([
+      ['packages/logger/src/index.ts', '1'],
+      ['packages/manual-kit/src/index.ts', '1'],
+    ]);
+    const child = new Map([['packages/logger/src/index.ts', '1']]);
+
+    // Act
+    const files = drifted(parent, child);
+
+    // Assert
+    expect(files).toEqual([]);
+  });
+
+  it('names a manual kit file missing from a child that has the rest', () => {
+    // Arrange
+    const parent = new Map([
+      ['packages/manual-kit/src/a.ts', '1'],
+      ['packages/manual-kit/src/b.ts', '1'],
+    ]);
+    const child = new Map([['packages/manual-kit/src/a.ts', '1']]);
+
+    // Act
+    const files = drifted(parent, child);
+
+    // Assert
+    expect(files).toEqual(['packages/manual-kit/src/b.ts']);
+  });
+
   it('names a file that differs and one that either side lacks', () => {
     // Arrange
     const parent = new Map([
@@ -85,7 +165,7 @@ describe('drifted', () => {
 describe('checkChild', () => {
   it('is in sync when only the scope differs', () => {
     // Arrange
-    const parent = loggerSources(repository('parent', '@gate', '// @gate/logger\n'));
+    const parent = coreSources(repository('parent', '@gate', '// @gate/logger\n'));
     const child = repository('child', '@torn', '// @torn/logger\n');
 
     // Act
@@ -97,19 +177,19 @@ describe('checkChild', () => {
 
   it('names the file that drifted', () => {
     // Arrange
-    const parent = loggerSources(repository('parent', '@gate', 'new\n'));
+    const parent = coreSources(repository('parent', '@gate', 'new\n'));
     const child = repository('child', '@torn', 'old\n');
 
     // Act
     const result = checkChild(parent, child);
 
     // Assert
-    expect(result).toEqual({ state: 'drifted', detail: 'index.ts' });
+    expect(result).toEqual({ state: 'drifted', detail: 'packages/logger/src/index.ts' });
   });
 
   it('reads origin/main, not what is uncommitted in the checkout', () => {
     // Arrange
-    const parent = loggerSources(repository('parent', '@gate', 'same\n'));
+    const parent = coreSources(repository('parent', '@gate', 'same\n'));
     const child = repository('child', '@torn', 'same\n');
     writeFileSync(join(child, 'packages/logger/src/index.ts'), 'edited\n');
 

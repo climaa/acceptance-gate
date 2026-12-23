@@ -184,7 +184,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - **`scripts/complexity-gate.mjs`** — cognitive-complexity ceiling of 20 per function; workspace mode for turbo, `--scope` mode for `.sandcastle/`
 - `scripts/vitest-control-scan.mjs` — `health:check` step: no `.skip`/`.todo`/`.only`/`.skipIf`/`.runIf` Vitest call in a unit test without a same-line `// reason:`
 - `scripts/release-age.mjs` — `health:check` step: `pnpm-workspace.yaml` writes `minimumReleaseAge` at 4320 or more (three days; pnpm 11's default is 1440)
-- `scripts/logger-sync.mjs` — run by hand after a port and at a release: which child projects' `packages/logger/src` differs from this one's, scope aside. In no gate, because CI cannot read the children
+- `scripts/core-sync.mjs` — run by hand after a port and at a release: which files of the core packages differ in each child project, scope aside, but for the few each repository states for itself. In no gate, because CI cannot read the children
 - `scripts/vitest-timeout-scan.mjs` — `health:check` step: every `vitest.config.*` (and the root's `vitest.sandcastle.config.mts`) imports the preset from `vitest.shared.mjs` and writes no `testTimeout`/`hookTimeout` below its 20 s floor
 
 ## 🔧 Configuration
