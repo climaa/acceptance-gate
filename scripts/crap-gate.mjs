@@ -13,6 +13,10 @@
 // predate the gate, each with its CRAP when it was frozen. A listed function may
 // go down, never up. A missing list is an empty one, so every offender is new.
 //
+// The core's own offenders (`scripts/`, the orchestrator, the skill) are listed apart,
+// in crap-frozen-core.json, which travels with the core: a project that copies those
+// files cannot change them, so it could neither cover such a function nor list it.
+//
 // Coverage that is not real fails loud instead of passing: with no map, fallow
 // estimates coverage from the import graph, and a gate scored on that estimate
 // would pass or fail for reasons no test explains.
@@ -25,7 +29,7 @@
 // analyses no JSON: such an entry would count as a file of the map fallow did not
 // match, so it is dropped here, as data and not code.
 //
-// `--freeze` writes the frozen list from the same score, each value rounded up
+// `--freeze` writes the frozen lists from the same score, each value rounded up
 // to one decimal. Once the list exists it only shrinks: a run may lower a value
 // or drop an entry whose function fell under 30, and is refused, writing
 // nothing, when it would add an entry or raise a value. The list is written by
@@ -54,7 +58,16 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const MAX_CRAP = 30;
 
+/** The frozen offenders that are this repository's own. */
 export const FROZEN_FILE = 'scripts/gate/crap-frozen.json';
+
+/** The core's, the same in every project that copies it. */
+export const CORE_FROZEN_FILE = 'scripts/gate/crap-frozen-core.json';
+
+const CORE = /^(scripts|\.sandcastle|\.claude\/skills\/pixel-perfect-session)\//;
+
+/** Which list holds the function at `path`. @param {string} path */
+const listFor = (path) => (CORE.test(path) ? CORE_FROZEN_FILE : FROZEN_FILE);
 
 /** What census measures: its workspaces and the pseudo-workspaces its shared config covers. */
 export const SCOPE = [
@@ -329,43 +342,50 @@ export function freezeLines(refused) {
   return [
     `✗ crap --freeze refused: the frozen list only shrinks, and ${refused.length} function(s) would grow it`,
     ...lines,
-    `  ${FROZEN_FILE} is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
+    `  The frozen list is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
   ];
 }
 
 /**
- * Writes the list `found` freezes to over the one at `root`, unless it would
- * grow it. Prints the verdict and returns the exit code.
+ * Writes the list `found` freezes to over the one at `root`, each entry to the file
+ * that holds it, unless it would grow it. Prints the verdict and returns the exit code.
  *
  * @param {string} root
  * @param {Finding[]} found
  * @returns {0 | 1}
  */
 function freeze(root, found) {
-  const file = join(root, FROZEN_FILE);
-  const frozen = existsSync(file) ? readFrozen(root) : null;
+  const files = [FROZEN_FILE, CORE_FROZEN_FILE];
+  const frozen = files.some((file) => existsSync(join(root, file)))
+    ? readFrozen(root)
+    : null;
   const { list, refused } = freezeList(found, frozen);
   if (refused.length > 0) {
     for (const line of freezeLines(refused)) console.error(line);
     return 1;
   }
-  writeFileSync(file, `${JSON.stringify(list, null, 2)}\n`);
+  for (const file of files) {
+    const held = list.filter(({ path }) => listFor(path) === file);
+    writeFileSync(join(root, file), `${JSON.stringify(held, null, 2)}\n`);
+  }
   const was = frozen === null ? 'none' : String(frozen.length);
   console.log(
-    `✓ crap --freeze wrote ${FROZEN_FILE}: ${list.length} function(s), was ${was}.`,
+    `✓ crap --freeze wrote ${files.join(' and ')}: ${list.length} function(s), was ${was}.`,
   );
   return 0;
 }
 
 /**
- * The frozen list at `root`; empty when the file does not exist.
+ * The frozen list at `root`, both files as one; a file that does not exist is empty.
  *
  * @param {string} root
  * @returns {FrozenEntry[]}
  */
 export function readFrozen(root) {
-  const file = join(root, FROZEN_FILE);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+  return [FROZEN_FILE, CORE_FROZEN_FILE]
+    .map((file) => join(root, file))
+    .filter((file) => existsSync(file))
+    .flatMap((file) => JSON.parse(readFileSync(file, 'utf8')));
 }
 
 /**

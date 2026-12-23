@@ -3,12 +3,22 @@ import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as integrity from '../board-scale-integrity.mjs';
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as policy from '../../packages/visual-diff/src/policy.mjs';
+
+// Two apps with screens, whichever this repository has: the join below is asked about a
+// screen drawn on another app's board, and a repository may have one app.
+vi.mock('../../packages/visual-diff/src/project.mjs', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  APP_ROOTS: [
+    ['apps', 'visual-diff-ui', 'app'],
+    ['apps', 'blog', 'app'],
+  ],
+}));
 
 const {
   filesIn,

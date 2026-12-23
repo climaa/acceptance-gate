@@ -197,7 +197,7 @@ describe('vitestConfigs', () => {
     ]);
   });
 
-  it('finds at least the nine vitest configs in this repository', () => {
+  it('finds the root config and a workspace’s in this repository', () => {
     // Arrange
     const root = resolve(__dirname, '../..');
 
@@ -205,7 +205,8 @@ describe('vitestConfigs', () => {
     const files: string[] = vitestConfigs(root);
 
     // Assert
-    expect(files.length).toBeGreaterThanOrEqual(9);
+    expect(files).toContain(join(root, 'vitest.sandcastle.config.mts'));
+    expect(files).toContain(join(root, 'packages/ui/vitest.config.ts'));
   });
 });
 

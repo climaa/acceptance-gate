@@ -23,7 +23,8 @@ findings, never from ambition.
 - **`node scripts/crap-gate.mjs`** (the gate's `crap` check) — **CRAP 30** per
   function, CRAP = CC² × (1 − coverage)³ + CC, scored on the coverage maps the
   `test` and `sandcastle` checks write. A function at 30 or more fails unless it is
-  on the frozen list (`scripts/gate/crap-frozen.json`) at or under its value. The
+  on the frozen list at or under its value: `scripts/gate/crap-frozen.json`, or
+  `crap-frozen-core.json` beside it for the scripts every repository shares. The
   list **only shrinks**: it is written by `node scripts/crap-gate.mjs --freeze`,
   never by hand, and `--freeze` refuses to add an entry or raise one. The remedy is
   **tests first, then extraction**: cover the function, and only if it still scores

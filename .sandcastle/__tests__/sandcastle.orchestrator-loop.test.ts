@@ -61,7 +61,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     ensureImageFreshness: vi.fn(),
     startingMain: vi.fn(() => 'aaaaaaa1'),
     hostReceiptProbe: vi.fn(() => ({
-      fetch: () => ({ main: true, notes: true }),
+      refresh: () => ({ main: true, notes: true }),
       head: () => 'aaaaaaa1',
       verify: () => 'verified' as const,
     })),
@@ -772,7 +772,7 @@ describe('runOrchestrator', () => {
       // Arrange
       const deps = fakeDeps({
         hostReceiptProbe: vi.fn(() => ({
-          fetch: () => ({ main: true, notes: true }),
+          refresh: () => ({ main: true, notes: true }),
           head: () => 'bbbbbbb2',
           verify: () => 'verified' as const,
         })),
