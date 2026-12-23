@@ -18,8 +18,9 @@ There is no server to run. The instance is Bugsink's hosted offering on its free
 evaluation tier: 15K events a month, a single user, no credit card. Each app that
 reports has a Bugsink project of its own, `acceptance-gate-blog` being the first, and its
 DSN goes in that app's Vercel project — `BUGSINK_DSN` (server) and
-`NEXT_PUBLIC_BUGSINK_DSN` (browser), production only, both marked Sensitive. An app whose
-Vercel project has neither variable reports nothing.
+`NEXT_PUBLIC_BUGSINK_DSN` (browser), production only. The first is a Secret; the second is
+a Config value, because Vercel refuses to hide a variable that the browser can read. An app
+whose Vercel project has neither variable reports nothing.
 
 That production-only scoping is the entire control surface. Local dev, CI, preview
 deployments and sandbox agents have no DSN, so
@@ -79,12 +80,13 @@ The whole sequence, should the instance ever need recreating:
    visibility, the latest (value-normalised) grouping mechanism, the stock rate limits.
    The SDK-setup page shows the DSN immediately.
 3. **Set each DSN in Vercel** on its own app's project, production environment only, as
-   both `NEXT_PUBLIC_BUGSINK_DSN` and `BUGSINK_DSN`, marked Sensitive. The values are
-   identical; the two names exist because the browser and server halves read different
-   variables — see [Logging](?path=/docs/docs-devops-logging--docs) for why the public one
-   must also be defined (possibly empty) in `next.config.mjs`. That define is already
-   committed in every app that has the wiring: re-provisioning changes no code, and the
-   Vercel variables plus a redeploy are the whole procedure.
+   `BUGSINK_DSN`, of type Secret, and `NEXT_PUBLIC_BUGSINK_DSN`, of type Config: Vercel
+   refuses a Secret whose name carries a public prefix. The values are identical; the
+   two names exist because the browser and server halves read different variables — see
+   [Logging](?path=/docs/docs-devops-logging--docs) for why the public one must also be
+   defined (possibly empty) in `next.config.mjs`. That define is already committed in
+   every app that has the wiring: re-provisioning changes no code, and the Vercel
+   variables plus a redeploy are the whole procedure.
 4. **Redeploy.** The browser half is a build-time constant, so the DSN takes effect on
    the next production build, not the next request. On the Hobby plan, confirm that
    deploy actually ran — a day that exhausts the deploy budget fails silently.
