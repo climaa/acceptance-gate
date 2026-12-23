@@ -3,13 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accept, capture, check, defaultDeps, mismatchedHostKeys } from '../commands.mjs';
-import {
-  BASELINE_BUDGET_BYTES,
-  BASELINE_PNG_BUDGET_BYTES,
-  EXIT,
-  HOST,
-  PATHS,
-} from '../policy.mjs';
+import { BASELINE_BUDGET_BYTES, EXIT, HOST, PATHS, pngBudgetOf } from '../policy.mjs';
 
 const ROOT = '/repo';
 const at = (relative) => path.join(ROOT, relative);
@@ -200,10 +194,13 @@ function deps({
 
 describe('check', () => {
   it('is broken when there is no Storybook build to capture', async () => {
+    // Arrange
     const gate = deps({ fs: fakeFs() });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain(
       `no Storybook build at ${PATHS.storybookStatics[0]}`,
@@ -211,63 +208,82 @@ describe('check', () => {
   });
 
   it('is broken when the build contains no story', async () => {
+    // Arrange
     const docsOnly = indexJson([{ ...STORY, type: 'docs' }]);
     const gate = deps({ fs: fakeFs({ [INDEX_PATH]: docsOnly }) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
   });
 
   it('is broken when --filter matches no story, rather than passing on an empty run', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     const result = await check(gate, { rootDir: ROOT, filter: 'no-such-story' });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain('no-such-story');
   });
 
   it('is broken when the theme sanity gate trips', async () => {
+    // Arrange
     const oneShotForEveryTheme = () => new Uint8Array([1, 2, 3]);
     const gate = deps({ capture: fakeCapture(oneShotForEveryTheme) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain('theme');
   });
 
   it('exits clean when every variant is unchanged', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.ok);
   });
 
   it('exits 1 when a variant changed', async () => {
+    // Arrange
     const gate = deps({ compare: () => changedRows() });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.diff);
   });
 
   it('narrows the capture plan to the stories --filter names', async () => {
+    // Arrange
     const two = indexJson([
       STORY,
       { ...STORY, id: 'atoms-badge--default', title: 'Atoms/Badge' },
     ]);
     const gate = deps({ fs: fakeFs({ [INDEX_PATH]: two }) });
 
+    // Act
     await check(gate, { rootDir: ROOT, filter: 'badge' });
-
     const ids = new Set(gate.captured[0].variants.map((variant) => variant.id));
+
+    // Assert
     expect([...ids]).toEqual(['atoms-badge--default']);
   });
 
   it('compares a filtered run only against the baselines that run covers', async () => {
+    // Arrange
     // Without this, `--filter button` reports every other committed baseline as
     // `removed` and exits 1 — a narrowed run failing over the stories it deliberately
     // did not capture.
@@ -279,12 +295,15 @@ describe('check', () => {
     });
     const gate = deps({ fs });
 
+    // Act
     await check(gate, { rootDir: ROOT, filter: 'button' });
 
+    // Assert
     expect([...gate.compared[0].baselines.keys()]).toEqual([KEYS[0]]);
   });
 
   it('lists the stories held back by the skip tag rather than hiding the hole', async () => {
+    // Arrange
     const skipped = {
       ...STORY,
       id: 'atoms-spinner--default',
@@ -292,17 +311,22 @@ describe('check', () => {
     };
     const gate = deps({ fs: fakeFs({ [INDEX_PATH]: indexJson([STORY, skipped]) }) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.summary.warnings.join(' ')).toContain('atoms-spinner--default');
   });
 
   it('is broken when every story the run covers is skipped', async () => {
+    // Arrange
     const skipped = { ...STORY, tags: ['visual-diff:skip'] };
     const gate = deps({ fs: fakeFs({ [INDEX_PATH]: indexJson([skipped]) }) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
   });
 
@@ -310,10 +334,13 @@ describe('check', () => {
    *  is stamped with how long producing the others took. A writer that emitted it first
    *  would report a run that had not finished. */
   it('writes summary.md, one PNG per failing variant, then the record', async () => {
+    // Arrange
     const gate = deps({ compare: () => changedRows() });
 
+    // Act
     await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect([...gate.fs.writes.keys()]).toEqual([
       at(PATHS.summaryMd),
       path.join(at(PATHS.diffs), `${KEYS[0]}.png`),
@@ -322,22 +349,28 @@ describe('check', () => {
   });
 
   it('records the host and the browser the shots were actually taken with', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     const { summary } = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(summary.env).toEqual({ ...HOST_ENV, chromium: CHROMIUM });
   });
 
   it('closes the static server even when the capture throws', async () => {
+    // Arrange
     const gate = deps({
       capture: async () => {
         throw new Error('the browser died mid-run');
       },
     });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(gate.served[0].open).toBe(false);
   });
@@ -381,10 +414,13 @@ describe('check over more than one Storybook build', () => {
   });
 
   it('compares the captures of both builds in one run', async () => {
+    // Arrange
     const gate = twoBuilds();
 
+    // Act
     await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(gate.compared[0].captures.map(({ key }) => key)).toEqual([
       ...KEYS,
       'atoms__desktop__light__native-atoms-button--primary',
@@ -426,21 +462,27 @@ describe('check over more than one Storybook build', () => {
   });
 
   it('is broken when the first build lists no story, whatever a later one holds', async () => {
+    // Arrange
     const gate = twoBuilds({
       [at(`${WEB}/index.json`)]: JSON.stringify({ v: 5, entries: {} }),
     });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain('the Storybook build is empty');
   });
 
   it('is broken when two builds list one story id', async () => {
+    // Arrange
     const gate = twoBuilds({ [at(`${NATIVE}/index.json`)]: indexJson([STORY]) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain(`more than one Storybook build lists ${STORY.id}`);
   });
@@ -458,91 +500,118 @@ describe('check host guard', () => {
     });
 
   it('refuses to compare against baselines captured on another host', async () => {
+    // Arrange
     const gate = deps({ fs: withBaselines(otherHost) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain('darwin');
   });
 
   it('still exits 1 on a mismatched host once the mismatch is allowed', async () => {
+    // Arrange
     // The whole point of the flag: it downgrades the mismatch, never the verdict. An
     // unconditional 0 here would turn the gate off for every CI run carrying the
     // environment variable.
     const gate = deps({ fs: withBaselines(otherHost), compare: () => changedRows() });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT, allowHostMismatch: true });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.diff);
   });
 
   it('exits 0 with an advisory warning when the allowed mismatch found no diff', async () => {
+    // Arrange
     const gate = deps({ fs: withBaselines(otherHost) });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT, allowHostMismatch: true });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.ok);
     expect(result.summary.warnings.join(' ')).toContain('darwin');
   });
 
   it('reads the same permission out of the environment turbo forwards', async () => {
+    // Arrange
     const gate = deps({ fs: withBaselines(otherHost) });
     gate.env = { VISUAL_DIFF_ALLOW_HOST_MISMATCH: '1' };
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.ok);
   });
 
   it('takes VISUAL_DIFF_ALLOW_HOST_MISMATCH literally, never as truthiness', async () => {
+    // Arrange
     const gate = deps({ fs: withBaselines(otherHost) });
     gate.env = { VISUAL_DIFF_ALLOW_HOST_MISMATCH: 'false' };
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
   });
 
   it('warns rather than blocks when committed baselines record no host at all', async () => {
+    // Arrange
     const fs = withBaselines();
     fs.store.delete(at(PATHS.baselineEnv));
     const gate = deps({ fs });
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.ok);
     expect(result.summary.warnings.join(' ')).toContain('BASELINE_ENV.json');
   });
 
   it('says nothing about the host on a first run, with no baselines to compare to', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     const result = await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.summary.warnings).toEqual([]);
   });
 });
 
 describe('mismatchedHostKeys', () => {
   it('names every field of the stamp that disagrees', () => {
+    // Arrange & Act
     const mismatched = mismatchedHostKeys(
       { ...HOST_ENV, arch: 'arm64', playwright: '1.61.0' },
       HOST_ENV,
     );
 
+    // Assert
     expect(mismatched).toEqual(['arch', 'playwright']);
   });
 
   it('treats an unrecorded field as a mismatch — a stamp that omits it proves nothing', () => {
+    // Arrange & Act
     const { platform: _dropped, ...partial } = HOST_ENV;
 
+    // Assert
     expect(mismatchedHostKeys(partial, HOST_ENV)).toEqual(['platform']);
   });
 
   it('ignores the browser build, which the compared image already pins', () => {
+    // Arrange & Act
     const recorded = { ...HOST_ENV, chromium: '140.0.0.0' };
 
+    // Assert
     expect(mismatchedHostKeys(recorded, { ...HOST_ENV, chromium: CHROMIUM })).toEqual([]);
   });
 });
@@ -556,19 +625,25 @@ describe('accept', () => {
     });
 
   it('writes one baseline per captured variant', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.ok);
     expect(result.written).toEqual(KEYS);
   });
 
   it('prunes a baseline no story claims any more', async () => {
+    // Arrange
     const gate = deps({ fs: withOrphan() });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.pruned).toEqual(['atoms__desktop__light__atoms-retired--story']);
     expect(gate.fs.removed).toEqual([
       baselineAt('atoms__desktop__light__atoms-retired--story'),
@@ -576,19 +651,25 @@ describe('accept', () => {
   });
 
   it('prunes nothing under --filter, which only ever covers part of the corpus', async () => {
+    // Arrange
     const gate = deps({ fs: withOrphan() });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT, filter: 'button' });
 
+    // Assert
     expect(result.pruned).toEqual([]);
     expect(gate.fs.removed).toEqual([]);
   });
 
   it('restamps BASELINE_ENV.json with the host and browser that captured', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(JSON.parse(String(gate.fs.writes.get(at(PATHS.baselineEnv))))).toEqual({
       ...HOST_ENV,
       chromium: CHROMIUM,
@@ -596,50 +677,60 @@ describe('accept', () => {
   });
 
   it('refuses, writing nothing, when one PNG is over the per-file budget', async () => {
+    // Arrange
     const gate = deps({
-      capture: fakeCapture(shotOfBytes(BASELINE_PNG_BUDGET_BYTES + 1)),
+      capture: fakeCapture(shotOfBytes(pngBudgetOf(KEYS[0]) + 1)),
     });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain(KEYS[0]);
     expect(gate.fs.writes.size).toBe(0);
   });
 
   it('refuses, writing nothing, when the corpus is over budget', async () => {
+    // Arrange
     // Every PNG is under the per-file cap: it is the set that does not fit, which is
     // the failure the corpus budget exists for. An atom is two PNGs, one per theme,
     // so one story past half as many as the corpus holds at the cap.
-    const fit = Math.floor(BASELINE_BUDGET_BYTES / BASELINE_PNG_BUDGET_BYTES / 2);
+    const fit = Math.floor(BASELINE_BUDGET_BYTES / pngBudgetOf(KEYS[0]) / 2);
     const stories = Array.from({ length: fit + 1 }, (_, index) => ({
       ...STORY,
       id: `atoms-button--variant-${index}`,
     }));
     const gate = deps({
       fs: fakeFs({ [INDEX_PATH]: indexJson(stories) }),
-      capture: fakeCapture(shotOfBytes(BASELINE_PNG_BUDGET_BYTES)),
+      capture: fakeCapture(shotOfBytes(pngBudgetOf(KEYS[0]))),
     });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(result.message).toContain('budget');
     expect(gate.fs.writes.size).toBe(0);
   });
 
   it('refuses, writing nothing, when a variant failed to capture', async () => {
+    // Arrange
     const gate = deps({
       capture: fakeCapture(shotFor, { bucket: 'errored', error: 'story never rendered' }),
     });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(gate.fs.writes.size).toBe(0);
   });
 
   it('leaves the committed baselines untouched when the capture itself throws', async () => {
+    // Arrange
     const gate = deps({
       fs: withOrphan(),
       capture: async () => {
@@ -647,19 +738,24 @@ describe('accept', () => {
       },
     });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(gate.fs.writes.size).toBe(0);
     expect(gate.fs.removed).toEqual([]);
   });
 
   it('refuses, writing nothing, when a sanity gate proves the run blind', async () => {
+    // Arrange
     const oneShotForEveryTheme = () => new Uint8Array([1, 2, 3]);
     const gate = deps({ capture: fakeCapture(oneShotForEveryTheme) });
 
+    // Act
     const result = await accept(gate, { rootDir: ROOT });
 
+    // Assert
     expect(result.exitCode).toBe(EXIT.broken);
     expect(gate.fs.writes.size).toBe(0);
   });
@@ -698,10 +794,13 @@ describe('the timing a run records', () => {
   });
 
   it('reports each phase as the span it actually took', async () => {
+    // Arrange
     clock(1000, 1700, 1750, 1800);
 
+    // Act
     const { summary } = await check(deps(), { rootDir: ROOT });
 
+    // Assert
     expect(summary.timing).toEqual({
       captureMs: 700,
       compareMs: 50,
@@ -714,18 +813,23 @@ describe('the timing a run records', () => {
    *  could come in under its own parts would make comparing two runs unreadable. All
    *  three phases now, so a report phase that went missing could not hide inside it. */
   it('covers every phase with the total', async () => {
+    // Arrange
     clock(0, 400, 900, 1000);
 
+    // Act
     const { timing } = (await check(deps(), { rootDir: ROOT })).summary;
 
+    // Assert
     expect(timing.totalMs).toBeGreaterThanOrEqual(
       timing.captureMs + timing.compareMs + timing.reportMs,
     );
   });
 
   it('reports three whole numbers of milliseconds on a real clock', async () => {
+    // Arrange & Act
     const { timing } = (await check(deps(), { rootDir: ROOT })).summary;
 
+    // Assert
     for (const span of [
       timing.captureMs,
       timing.compareMs,
@@ -742,11 +846,14 @@ describe('the timing a run records', () => {
    *  off the returned object — is the point: a stamp applied after serialisation would
    *  satisfy every assertion above and still write a file with no timing in it. */
   it('carries the timing into the file it writes, not just the returned object', async () => {
+    // Arrange
     const gate = deps({ compare: () => changedRows() });
 
+    // Act
     const { summary } = await check(gate, { rootDir: ROOT });
     const written = JSON.parse(String(gate.fs.writes.get(at(PATHS.summaryJson))));
 
+    // Assert
     expect(written.timing).toEqual(summary.timing);
     expect(written.timing.reportMs).toBeGreaterThanOrEqual(0);
   });
@@ -754,8 +861,10 @@ describe('the timing a run records', () => {
   /** Optional by design — see the `SummaryTiming` typedef. `schemaVersion` stays 1
    *  because a reader that has never heard of the field parses the file unchanged. */
   it('adds the field without bumping the schema every reader checks', async () => {
+    // Arrange & Act
     const { summary } = await check(deps(), { rootDir: ROOT });
 
+    // Assert
     expect(summary.schemaVersion).toBe(1);
   });
 });
@@ -775,29 +884,38 @@ describe('the ledger flag', () => {
   };
 
   it('is forwarded by the capture step to the browser run when a caller asks for it', async () => {
+    // Arrange
     const driver = fakeDriver();
 
+    // Act
     await capture(
       { variants: [], baseUrl: 'http://127.0.0.1:4242', ledger: true },
       driver,
     );
 
+    // Assert
     expect(driver.shot[0]?.ledger).toBe(true);
   });
 
   it('stays off in the capture step unless asked for', async () => {
+    // Arrange
     const driver = fakeDriver();
 
+    // Act
     await capture({ variants: [], baseUrl: 'http://127.0.0.1:4242' }, driver);
 
+    // Assert
     expect(driver.shot[0]?.ledger).toBe(false);
   });
 
   it('is never asked for by check, so the CI run is the run it always was', async () => {
+    // Arrange
     const gate = deps();
 
+    // Act
     await check(gate, { rootDir: ROOT });
 
+    // Assert
     expect(gate.captured[0]).not.toHaveProperty('ledger');
   });
 });
