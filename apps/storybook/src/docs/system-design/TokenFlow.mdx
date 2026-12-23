@@ -1,0 +1,135 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Mermaid } from '../Mermaid';
+
+<Meta title="Docs/System Design/Token Flow" />
+
+# Token flow
+
+[`packages/ui/src/tokens.css`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui/src/tokens.css)
+is the one place a design token has a value. This page follows that value out of the file:
+who reads it, who has to copy it by hand, what goes red when a copy is late, and which
+copies nothing checks. The values themselves are on
+[Tokens](?path=/docs/docs-system-design-tokens--docs), read live from the sheet.
+
+## The two layers
+
+A raw step names a colour. A role names a job. Components take roles only, so the dark
+theme is the same component with its roles pointed at other steps.
+
+<Mermaid
+  chart={`
+flowchart LR
+    subgraph raw["Raw steps, private to tokens.css"]
+        T["--c-terra-500"]
+        G["--c-green-500"]
+    end
+    R["--color-accent<br/>the role"]
+    T -->|":root, light"| R
+    G -->|"[data-theme='dark']"| R
+    R --> B["Button.css"]
+    R --> L["Link.css"]
+`}
+/>
+
+[`tokens.test.ts`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui/src/__tests__/tokens.test.ts)
+holds the sheet to its own rules: no raw step used outside it, no raw step without a role,
+every colour role remapped in dark, and text that clears WCAG AA in both themes.
+
+## Who reads it, and who copies it
+
+A **reader** resolves the custom property, so it follows a change by itself. A **copy**
+repeats the value, because the tool that draws it cannot resolve a CSS custom property or
+because the repetition is deliberate. A copy is only as good as the check that ties it.
+
+<Mermaid
+  chart={`
+flowchart TD
+    S[("tokens.css")]
+    S -->|"var(), getComputedStyle, ?raw"| R["<b>Readers</b><br/>· component sheets<br/>· Tokens page: colour, type size<br/>· token ledger: spacing<br/>· the blog's Mermaid diagrams<br/>· census's 3D pyramid"]
+    S -.->|"by hand"| C["<b>Copies a check holds</b><br/>· colour variables of the boards<br/>· CARD, in four social cards<br/>· CODE_GROUND, in the blog"]
+    S -.->|"by hand"| L["<b>Copies nothing checks</b><br/>· site icons<br/>· changelog animation<br/>· raw swatches on 00-foundations"]
+`}
+/>
+
+Why each one is a copy:
+
+- **The boards** (`designs/*.pen`). Pencil has variables of its own and reads no stylesheet.
+- **The social cards** (`CARD` in `apps/*/lib/og.tsx`). satori, which draws them, resolves no
+  custom property.
+- **The code slab** (`CODE_GROUND` in `shiki-contrast.ts`). On purpose: a constant that read
+  the sheet could not notice the sheet moving.
+- **The site icons** (`apps/*/app/icon.svg` and the raster icons beside it). A browser draws
+  an icon outside the page, where the page's properties do not reach.
+- **The changelog animation** (`changelog-sync.lottie`). A Lottie theme stores its colours as
+  numbers.
+
+The two consoles can also serve **another repository's** `tokens.css` after this one, so a
+served repository is shown in its own colours. That sheet is neither a reader nor a copy of
+this one: it overrides it, property by property, through the cascade.
+
+## What catches a drift
+
+Change one raw step in the sheet and nothing else, and these are the checks that can go red:
+
+<Mermaid
+  chart={`
+flowchart LR
+    X["One value changes<br/>in tokens.css"] --> BC["boards:check"]
+    X --> OG["og-colours.test.ts<br/>in each of four apps"]
+    X --> SH["shiki-contrast.test.ts"]
+    X --> TT["tokens.test.ts"]
+    BC -->|"a board variable differs,<br/>light or dark"| RED["The gate is red"]
+    OG -->|"a card colour differs"| RED
+    SH -->|"the code slab differs"| RED
+    TT -->|"a contrast falls below AA"| RED
+`}
+/>
+
+Each one fires only if the step you changed is one it covers. `--c-terra-500` stops
+`boards:check` and all four card tests, and leaves the code slab's test green.
+
+- **`boards:check`** compares the colour variables of `00-foundations.pen` with the
+  `--color-*` roles, by name and by theme
+  ([`tokens.mjs`](https://github.com/climaa/acceptance-gate/blob/main/scripts/board-integrity/tokens.mjs)).
+  The other boards are held to `00-foundations`, so one comparison covers them all. A name
+  only one side has must be stated there with its reason, and a reason that stops being true
+  fails too.
+- **`og-colours.test.ts`** compares `CARD` with the light theme, the only one a card is drawn
+  in. It also searches the file for any other colour, so one added later cannot go untied.
+- **`shiki-contrast.test.ts`** compares `CODE_GROUND` with `--color-code-bg` in both themes.
+
+None of them repairs anything. A red check names the copy to edit.
+
+## Changing a colour
+
+1. Edit the raw step or the role in `tokens.css`.
+2. Edit the same colour in `designs/00-foundations.pen`: the variable, and the raw swatch if
+   the step has one.
+3. Quit Pen, then run `pnpm boards:sync`. It copies the variables into every other board
+   file.
+4. Export the boards again. Every file carries the variables, so a recolour touches every
+   board that draws with them. The steps are in
+   [`designs/STANDARD.md`](https://github.com/climaa/acceptance-gate/blob/main/designs/STANDARD.md).
+5. If the colour is one of theirs, edit the four `CARD` constants, `CODE_GROUND`, the site
+   icons and the changelog animation.
+6. Run `pnpm gate`. The capture will then show every story that moved: new baselines are a
+   reviewer's decision, never part of the edit
+   ([Visual Diff Workflow](?path=/docs/docs-qa-visual-diff-workflow--docs)).
+
+## What nothing checks
+
+Green does not cover these. Look at them by hand when a colour changes.
+
+- **The icons and the animation.** No test compares them with the sheet.
+- **The raw swatches on `00-foundations`.** They are exempt from the board's colour rule
+  because they show the palette itself. On 23 December 2026, 24 of the 49 showed a colour no
+  raw step has any more.
+- **A stale board export.** The check compares a PNG's size with the size its board asks for,
+  not its colours.
+- **A card colour inside a longer string**, such as `border: '2px solid red'`. The finder sees
+  a hex, a colour function, or a string given straight to a colour property.
+- **Sizes and font names.** Only colours are compared between the boards and the sheet.
+
+Why these copies are checked rather than generated from one source is an argument, not a
+mechanism, so it is not made here. In short: the sheet has one platform to serve, the web.
