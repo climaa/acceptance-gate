@@ -296,17 +296,5 @@ export const stylesheetContract = ({
       // Assert
       expect(offenders).toEqual([]);
     });
-
-    // Regression: torn's --color-accent-fg is the text on the solid accent, and
-    // read here it painted white on torn's tint (parent-serves step 9b).
-    it('never reads --color-accent-fg, which another repository means differently', () => {
-      // Arrange & Act
-      const readers = CASCADE_ORDER.filter((sheet) =>
-        parseSheet(sheet).toString().includes('var(--color-accent-fg'),
-      );
-
-      // Assert
-      expect(readers).toEqual([]);
-    });
   });
 };

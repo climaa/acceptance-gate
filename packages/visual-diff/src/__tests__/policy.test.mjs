@@ -310,7 +310,7 @@ describe('variantKey / parseVariantKey', () => {
     expect(parsed).toBeNull();
   });
 
-  it('reads every committed baseline back as a variant with no locale', () => {
+  it('reads every committed baseline back as a variant, in a locale only where there are several', () => {
     // Arrange
     const keys = readdirSync(new URL('../../__baselines__/', import.meta.url))
       .filter((name) => name.endsWith('.png'))
@@ -321,8 +321,9 @@ describe('variantKey / parseVariantKey', () => {
 
     // Assert
     expect(keys.length).toBeGreaterThan(0);
-    expect(parsed.every((variant) => variant !== null && !('locale' in variant))).toBe(
-      true,
+    expect(parsed).not.toContain(null);
+    expect(parsed.some((variant) => variant && 'locale' in variant)).toBe(
+      LOCALES.length > 1,
     );
   });
 });
