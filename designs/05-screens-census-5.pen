@@ -437,12 +437,12 @@
                               "id": "WAzqa",
                               "x": 20,
                               "y": 345.1000003814697,
-                              "name": "packages",
-                              "fill": "$text-muted",
+                              "name": "core",
+                              "fill": "$text",
                               "fontFamily": "$font-body",
                               "fontSize": 12,
                               "fontWeight": "700",
-                              "content": "packages"
+                              "content": "core"
                             },
                             {
                               "type": "rectangle",
@@ -471,7 +471,7 @@
                               "type": "rectangle",
                               "id": "RdQ7G",
                               "x": 20,
-                              "y": 410.5,
+                              "y": 536.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -482,7 +482,7 @@
                               "type": "text",
                               "id": "T9nhqJ",
                               "x": 36,
-                              "y": 405.76000022888184,
+                              "y": 531.7600002288818,
                               "name": "@gate/links",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -494,7 +494,7 @@
                               "type": "rectangle",
                               "id": "E7vXK9",
                               "x": 20,
-                              "y": 442.5,
+                              "y": 410.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -505,7 +505,7 @@
                               "type": "text",
                               "id": "h99VY2",
                               "x": 36,
-                              "y": 437.76000022888184,
+                              "y": 405.76000022888184,
                               "name": "@gate/logger",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -517,7 +517,7 @@
                               "type": "rectangle",
                               "id": "waFWo",
                               "x": 20,
-                              "y": 474.5,
+                              "y": 442.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -528,7 +528,7 @@
                               "type": "text",
                               "id": "k1hM20",
                               "x": 36,
-                              "y": 469.76000022888184,
+                              "y": 437.76000022888184,
                               "name": "@gate/visual-diff",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -540,7 +540,7 @@
                               "type": "rectangle",
                               "id": "SxgX4",
                               "x": 20,
-                              "y": 506.5,
+                              "y": 474.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -551,7 +551,7 @@
                               "type": "text",
                               "id": "yxmTA",
                               "x": 36,
-                              "y": 501.76000022888184,
+                              "y": 469.76000022888184,
                               "name": "@gate/tsconfig",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -563,7 +563,7 @@
                               "type": "text",
                               "id": "yRoNr",
                               "x": 20,
-                              "y": 535.1000003814697,
+                              "y": 565.1000003814697,
                               "name": "apps",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
@@ -575,7 +575,7 @@
                               "type": "rectangle",
                               "id": "tsAcJ",
                               "x": 20,
-                              "y": 568.5,
+                              "y": 598.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -586,7 +586,7 @@
                               "type": "text",
                               "id": "cLUDM",
                               "x": 36,
-                              "y": 563.7600002288818,
+                              "y": 593.7600002288818,
                               "name": "@gate/visual-diff-ui",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -598,7 +598,7 @@
                               "type": "rectangle",
                               "id": "n0tSk",
                               "x": 20,
-                              "y": 600.5,
+                              "y": 630.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -609,7 +609,7 @@
                               "type": "text",
                               "id": "sXjTr",
                               "x": 36,
-                              "y": 595.7600002288818,
+                              "y": 625.7600002288818,
                               "name": "@gate/blog",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -621,7 +621,7 @@
                               "type": "rectangle",
                               "id": "Y0h2DG",
                               "x": 20,
-                              "y": 632.5,
+                              "y": 662.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -632,7 +632,7 @@
                               "type": "text",
                               "id": "bQQjK",
                               "x": 36,
-                              "y": 627.7600002288818,
+                              "y": 657.7600002288818,
                               "name": "@gate/e2e",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -644,7 +644,7 @@
                               "type": "rectangle",
                               "id": "Ofpag",
                               "x": 20,
-                              "y": 664.5,
+                              "y": 694.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -655,7 +655,7 @@
                               "type": "text",
                               "id": "jxeCo",
                               "x": 36,
-                              "y": 659.7600002288818,
+                              "y": 689.7600002288818,
                               "name": "@gate/manual",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -667,7 +667,7 @@
                               "type": "rectangle",
                               "id": "r2iSF",
                               "x": 20,
-                              "y": 696.5,
+                              "y": 726.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -678,7 +678,7 @@
                               "type": "text",
                               "id": "t0Vy9",
                               "x": 36,
-                              "y": 691.7600002288818,
+                              "y": 721.7600002288818,
                               "name": "@gate/storybook",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -690,7 +690,7 @@
                               "type": "text",
                               "id": "Myneb",
                               "x": 20,
-                              "y": 725.1000003814697,
+                              "y": 755.1000003814697,
                               "name": "scripts",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
@@ -702,7 +702,7 @@
                               "type": "rectangle",
                               "id": "SFB1i",
                               "x": 20,
-                              "y": 758.5,
+                              "y": 788.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -713,7 +713,7 @@
                               "type": "text",
                               "id": "Jly6E",
                               "x": 36,
-                              "y": 753.7600002288818,
+                              "y": 783.7600002288818,
                               "name": "scripts/",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -725,7 +725,7 @@
                               "type": "rectangle",
                               "id": "DC8AN",
                               "x": 20,
-                              "y": 790.5,
+                              "y": 820.5,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -736,7 +736,7 @@
                               "type": "text",
                               "id": "ZPK4L",
                               "x": 36,
-                              "y": 785.7600002288818,
+                              "y": 815.7600002288818,
                               "name": ".sandcastle/",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
@@ -7631,6 +7631,28 @@
                               "height": 56,
                               "fill": "$danger-surface",
                               "cornerRadius": 4
+                            },
+                            {
+                              "type": "text",
+                              "id": "gs05f",
+                              "x": 20,
+                              "y": 503.1000003814697,
+                              "name": "packages",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "content": "packages"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "bc7y7",
+                              "x": 10,
+                              "y": 366.5000003814697,
+                              "name": "core rule",
+                              "width": 2,
+                              "height": 127.95999984741218,
+                              "fill": "$accent"
                             }
                           ]
                         }
@@ -15523,40 +15545,6 @@
           "theme": {
             "mode": "dark",
             "look": "portafolio"
-          }
-        }
-      ]
-    },
-    "chart-strong": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#1F4466",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#B3D1EF",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
-    },
-    "chart-soft": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#5F86AD",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#4F86BD",
-          "theme": {
-            "mode": "dark"
           }
         }
       ]

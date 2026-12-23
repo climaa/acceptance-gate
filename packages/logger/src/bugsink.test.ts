@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createLogger, logger, type Reporter } from './index';
-import { createBugsinkReporter, installBugsink, toReport, type Tracker } from './bugsink';
+import {
+  createBugsinkReporter,
+  installBugsink,
+  scrubRequest,
+  toReport,
+  type EventFilter,
+  type Tracker,
+  type TrackerEvent,
+  type TrackerOptions,
+} from './bugsink';
 
 /**
  * The half of the Bugsink wiring that runs everywhere. The SDK itself is an
@@ -21,6 +30,20 @@ const fakeTracker = (overrides: Partial<Tracker> = {}) => ({
 });
 
 const DSN = 'https://key@bugsink.example.com/1';
+
+/** The options the SDK was started with, given what the app passed. */
+const initOptions = async (
+  filters: Pick<TrackerOptions, 'beforeBreadcrumb'> & { beforeSend?: EventFilter },
+): Promise<TrackerOptions> => {
+  const init = vi.fn<Tracker['init']>();
+  await installBugsink({
+    dsn: DSN,
+    load: () => Promise.resolve(fakeTracker({ init })),
+    install: vi.fn(),
+    ...filters,
+  });
+  return init.mock.calls[0]![0];
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -183,6 +206,62 @@ describe('createBugsinkReporter', () => {
   });
 });
 
+describe('scrubRequest', () => {
+  // A server SDK attaches the incoming request to an event, and its body is where
+  // what a visitor typed travels.
+  it('keeps the address and method of the request, and nothing else', () => {
+    // Arrange
+    const event = {
+      message: 'save failed',
+      request: {
+        url: 'https://app.example.com/cases',
+        method: 'POST',
+        data: '{"alias":"sentinel"}',
+        cookies: { session: 'sentinel' },
+        headers: { cookie: 'session=sentinel' },
+        query_string: 'alias=sentinel',
+      },
+    };
+
+    // Act
+    const sent = scrubRequest(event);
+
+    // Assert
+    expect(sent).toEqual({
+      message: 'save failed',
+      request: { url: 'https://app.example.com/cases', method: 'POST' },
+    });
+  });
+
+  // In the browser the address is the page's own, query and fragment included.
+  it.each(['?alias=sentinel', '#sentinel', '?a=1#sentinel'])(
+    'cuts %s off the address',
+    (tail) => {
+      // Arrange
+      const event: TrackerEvent = {
+        request: { url: `https://app.example.com/x${tail}` },
+      };
+
+      // Act
+      const sent = scrubRequest(event);
+
+      // Assert
+      expect(sent).toEqual({ request: { url: 'https://app.example.com/x' } });
+    },
+  );
+
+  it('passes an event with no request through unchanged', () => {
+    // Arrange
+    const event: TrackerEvent = { message: 'boom' };
+
+    // Act
+    const sent = scrubRequest(event);
+
+    // Assert
+    expect(sent).toBe(event);
+  });
+});
+
 describe('installBugsink', () => {
   // The case every local run, every CI job and every sandbox takes.
   it('loads no SDK and installs no reporter when the DSN is unset', async () => {
@@ -212,7 +291,7 @@ describe('installBugsink', () => {
   });
 
   // Bugsink does not support traces, and this adds no replay or profiling.
-  it('initialises the SDK with the DSN and no tracing', async () => {
+  it('initialises the SDK with the DSN, no tracing and nothing personal', async () => {
     // Arrange
     const tracker = fakeTracker();
 
@@ -230,7 +309,67 @@ describe('installBugsink', () => {
       dsn: DSN,
       tracesSampleRate: 0,
       environment: 'production',
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+      },
+      beforeSend: expect.any(Function),
+      beforeBreadcrumb: undefined,
     });
+  });
+
+  it('scrubs the request of an app that brings no filter', async () => {
+    // Arrange
+    const { beforeSend } = await initOptions({});
+
+    // Act
+    const sent = beforeSend({ request: { url: 'https://app.example.com/x?a=1' } });
+
+    // Assert
+    expect(sent).toEqual({ request: { url: 'https://app.example.com/x' } });
+  });
+
+  it('scrubs the request before an app’s filter sees the event', async () => {
+    // Arrange
+    const seen: TrackerEvent[] = [];
+    const { beforeSend } = await initOptions({
+      beforeSend: (event) => {
+        seen.push(event);
+        return { ...event, message: 'filtered' };
+      },
+    });
+
+    // Act
+    const sent = beforeSend({ request: { url: 'https://app.example.com/x?a=1' } });
+
+    // Assert
+    expect(seen).toEqual([{ request: { url: 'https://app.example.com/x' } }]);
+    expect(sent).toMatchObject({ message: 'filtered' });
+  });
+
+  it('lets an app’s filter drop the event', async () => {
+    // Arrange
+    const { beforeSend } = await initOptions({ beforeSend: () => null });
+
+    // Act
+    const sent = beforeSend({ message: 'boom' });
+
+    // Assert
+    expect(sent).toBeNull();
+  });
+
+  it('hands an app’s breadcrumb filter to the SDK unchanged', async () => {
+    // Arrange
+    const beforeBreadcrumb = () => null;
+
+    // Act
+    const options = await initOptions({ beforeBreadcrumb });
+
+    // Assert
+    expect(options.beforeBreadcrumb).toBe(beforeBreadcrumb);
   });
 
   it('installs into the real reporter slot, so logger.error reaches the tracker', async () => {

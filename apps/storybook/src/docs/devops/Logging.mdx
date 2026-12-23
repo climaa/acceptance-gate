@@ -236,6 +236,19 @@ come from the Bugsink author's own guidance:
 The reporter swallows everything the tracker throws. A reporter that throws turns a
 logged error into an unhandled one, at the call site that was being careful.
 
+### What an event carries, and what it does not
+
+The SDK gathers the visitor's IP address, cookies, headers, request bodies and query
+strings unless it is told not to. The adapter tells it not to, through `dataCollection`,
+and then `scrubRequest` cuts the request of every event down to its address and method,
+with nothing after a `?` or a `#`. No app has to ask for either.
+
+What still leaves is what the code itself wrote: the error's message and stack, every
+other argument given to `logger.error`, and breadcrumbs, which hold the pages visited and
+the selectors clicked. Do not log what a visitor typed. An app that cannot promise that
+passes its own `beforeSend` or `beforeBreadcrumb` to `installBugsink`. `beforeSend` runs
+after `scrubRequest`, and an event it drops, or throws on, is not sent.
+
 ### What is logged before the SDK arrives
 
 In the browser the SDK is still loading while React hydrates, and that is when a boundary

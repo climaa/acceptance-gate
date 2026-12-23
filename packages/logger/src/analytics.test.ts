@@ -138,7 +138,7 @@ describe('when it cannot decide', () => {
 });
 
 /**
- * apps/storybook ships this function as source text. A reference to anything
+ * A Storybook head may ship this function as source text. A reference to anything
  * outside its own body — the module constant above, an import — would be a
  * ReferenceError swallowed by its own catch: the opt-out would silently stop
  * working. Rebuilt in an empty scope, it has to behave exactly the same.

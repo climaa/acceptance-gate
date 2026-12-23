@@ -25,8 +25,8 @@ function view(change: (ws: Workspace) => Workspace = (ws) => ws): WorkspaceView 
   return v;
 }
 
-/** The files table: each file's coverage, maintainability and CRAP as pills. */
-describe('WorkspaceScreen files table', () => {
+/** The page's title, and the files table's coverage, maintainability and CRAP pills. */
+describe('WorkspaceScreen', () => {
   let host: HTMLDivElement;
   let root: Root;
 
@@ -68,5 +68,16 @@ describe('WorkspaceScreen files table', () => {
 
     // Assert
     expect(firstRow()).toEqual(['96.9%', '—not measured', '—not measured']);
+  });
+
+  it.each([
+    { core: true, title: '@gate/ui packages core' },
+    { core: false, title: '@gate/ui packages' },
+  ])('titles the page “$title” when core is $core', ({ core, title }) => {
+    // Arrange / Act
+    act(() => root.render(createElement(WorkspaceScreen, { view: { ...view(), core } })));
+
+    // Assert
+    expect(host.querySelector('.census-workspace__title')?.textContent).toBe(title);
   });
 });

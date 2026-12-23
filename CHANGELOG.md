@@ -7,24 +7,174 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- **Sandcastle can route an issue to Opus 5.6 or Sonnet 5.6, and refuses an image whose Claude Code is too old for them.** The defaults stay on the 5.5 models: `sc:implementer:opus-5-6` and its siblings opt one issue in. The 5.6 models need Claude Code 2.1.354, and the freshness check looked only at whether `claude` ran and how old the image was, so a two-day-old image on 2.1.353 passed. It now rebuilds an image below the minimum, and refuses to start if the rebuild is still below it.
-- **census no longer asks to untangle a component from its own stylesheet.** `Sidebar.tsx` and `Sidebar.css` change together by design, and the sheet reaches the page through the `styles.css` manifest, which fallow does not follow, so census listed the pair as a hidden coupling with a prompt to fix it. A component or its test, paired with the sheet of its name beside it, now stays out of the refactoring targets.
-- **census no longer reads the console's layout shift too low.** The measurer took any page marked `x-nextjs-prerender` as sent whole. The console's pages carry that mark in production and still send their second part later, so it was not held back and their figures came out too low. A page now also needs an `etag` to count as whole.
-- **census files a rewritten address under its own route on the local side too.** Only production says which route it matched, so a site that serves `/models` from `/[lang]/models` had its local figure filed under `/[lang]`, and that filing won over production's. The local side is now told what production said.
-- **census no longer takes a page it skips locally for a removed one.** A route under `localSkip` is built from made-up content, so its local sitemap lists other pages than production's. The published pages then read as removed and not released, and one over the line opened no gap. A skipped page is now unmeasured with its reason, and production decides.
-- **census no longer times out on a page that leaves a prefetch unread.** The browser never reports the end of a request whose answer the page does not read, as Next.js does with some link prefetches, so the measurer waited for it until its limit. Such a request is now over once its answer has been sent whole.
-- **census no longer takes one good pass for a figure when the others failed.** A page near the line is read three times and the highest reading kept, but a pass that failed was dropped in silence: one low reading and two timeouts were recorded as measured, and could close an open gap with nothing fixed. Such a page is now unmeasured with its reason, so its gap waits as not confirmed. A reading over the line still counts, since another pass could only raise it.
-- **The gate refuses a tier that does not exist, and says when a receipt was not written.** `pnpm gate --tier ful` ran the fast checks and left a receipt no `--verify` could read, and `--verify --tier ful` took a fast receipt for an answer. Both are now refused. When git could not write the receipt, the gate still said it had; it now says it did not, with git's reason.
-- **The timeout check no longer passes a quoted or a shorthand timeout.** A vitest config with a quoted `'testTimeout'` or a shorthand `{ testTimeout }` passed without being judged, whatever it waited. A quoted key is now read like any other, and a shorthand is refused, because its value is written somewhere else.
-- **The console's capture no longer runs out of memory on a full set.** The token ledger held every node's whole matched styles until its screen was traced, and four large screens at once passed Node's 2 GB heap. It now keeps only the declarations it reads: on eight census variants the heap's peak falls from 976 MB to 63 MB, and the ledgers are byte for byte the same.
-- **The gate no longer fails at random while a test deletes its scratch remote.** After a push, git can go on tidying the receiving repository in the background, and a file it wrote during the cleanup failed the test, turned `sandcastle` and `crap` red and refused the push. The scratch remotes no longer start that work, and their cleanup tries again when a file arrives late.
-- **census lists its dead code by priority, each piece with its own command.** The Dead code card's title opens `/dimension/health/dead-code`, which counts it by priority and draws it as a pie by kind, and each row opens its kind: files, exports, types, unlisted dependencies and import cycles. fallow gives every one the same severity, so census reads the source to tell them apart: high can break an install, a build or a run; medium is code nothing uses; low is code that stays and only loses its export; and a file that a glob, a config or a framework probably loads is to verify, never to delete. Every item copies a SuperClaude prompt with its path, and each priority one for all of it. `measurement.json` now keeps the paths behind the counts; until a repository is measured again its rows open nothing. The boundaries note copies a prompt too, which stops for review.
-- **census lists its styling findings the same way.** The Styling health card's title opens `/dimension/health/styling`, and each row opens its kind: token drift, duplicate blocks, complex selectors, `!important`, and unused classes, a new row that shows what the card's dead surface points are for. A block written three times or more, or a selector of complexity ten or more, is medium; the rest is low; and what is probably on purpose is to verify, such as an `!important` that turns motion off. For each unused class census names the file that builds its name from parts, so a class in use is not deleted by mistake. Selectors are grouped by stylesheet, one prompt each. `measurement.json` now keeps the paths behind these counts too; until a repository is measured again its rows open nothing.
-- **census no longer takes the e2e step files for dead code.** playwright-bdd loads them through a glob, so fallow saw files nothing imports, and called what only they use dead too: census asked to remove three exports of `link-preview.ts` that the steps import. The step files are now entry points in `.fallowrc.json`.
-- **The manual and census can report their errors to Bugsink, as the blog does.** Both apps logged what their error pages caught and had no reporter, so a failure in production was told to nobody. Each now reports to a Bugsink project of its own where its DSN is set, and with none it ships no SDK. Census also gains the screen for an error in its root layout, which fell back to Next's built-in page.
-- **An error on the first render is no longer lost before the tracker loads.** In the browser the SDK is still loading while the page hydrates, and what a boundary logged then reached no reporter: on production builds of the manual and census, 8 of 20 such errors sent nothing. The logger now holds them until the SDK arrives. The blog installs its reporter the same way, so it gains the same hold.
-- **A design-system hook with a missing dependency now stops at lint.** `packages/ui` linted its layering and nothing about hooks, so an effect that left out a value it reads passed the gate. The two hook rules, `rules-of-hooks` and `exhaustive-deps`, are now errors there. They found nothing to fix in its components or tests.
 - **The token ledger is no longer cut short because the machine is busy.** Its trace may run for a time sized to the elements a story draws, and that time was measured on a quiet machine. A capture started two minutes after boot ran up to five times slower, so 16 variants were traced in part and four warnings said their light and dark were not compared. The limit now allows for a loaded machine, and still stops a trace that has gone wrong. A normal capture takes the same time.
+
+## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
+
+_Released 2026-12-23._
+
+Four PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.21.0) (#1322 → #1326), and one story: **a copy that nothing compares drifts without a sound.** The colours copied by hand out of `tokens.css` now have a page that says who copies them and what goes red when one is late, and a post that says why they are checked rather than generated. The logger had been copied into the child projects and had drifted into four versions; this one is their union, and a script now names the copies that are behind. Census lists the packages every child keeps a copy of apart from a repository's own, because a gap in one of them is fixed here, never where it shows. The same release stops an error report from carrying who the visitor is.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                         | PRs   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| No visitor data in an error report: the SDK is told to gather no IP address, cookies, headers, bodies or queries, every request is cut to its address and method, and an app can bring `beforeSend` and `beforeBreadcrumb` filters of its own | #1324 |
+| `scripts/logger-sync.mjs` names each child project whose copy of `packages/logger` differs from this one                                                                                                                                      | #1324 |
+| Census puts the core packages, the four every child project keeps a copy of, in a group of their own at the top of the sidebar, and marks each one's page with a `core` badge                                                                 | #1326 |
+
+The copies had drifted into four versions of `bugsink.ts`, each holding a fix the others lacked. The adapter is now their union: errors held until the SDK loads, a reporter that never throws, filters an app can bring, and a request scrub that is always on. The scrub also drops the query from the address, which in the browser is part of the page's own URL. What still leaves is what the code itself wrote: the error's message and stack, the other arguments given to `logger.error`, and breadcrumbs.
+
+### Docs
+
+- **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards; where a drawing and the sheet disagree, the sheet wins (#1322).
+- A blog post on the same subject: the colours that are copied by hand, why they are checked and not generated, what the first run found, and the copies that are still loose (#1323).
+
+### Thirteen manifests
+
+All thirteen move from 1.21.0 to 1.22.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+No baseline joined or left: 554. #1326 accepted 52 again, the sidebar's and census's screens, so the corpus goes from 45,883,391 bytes to 45,930,904, against a budget of 47,000,000. On the boards, `03-organisms-2`, nine of census's ten screen boards and `x-census-pages` were drawn again; they are still 36.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off, on Node 22.23.4.
+
+| Claim                               | Corrected to                                                     |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| the orchestrator's suite 113 / 1684 | **114 / 1693**, of which `scripts/` now has 36 files, up from 35 |
+| `packages/ui` 79 / 1302             | **79 / 1303**                                                    |
+| `apps/census` 132 / 2254            | **133 / 2268**                                                   |
+| `apps/blog` 39 / 782 (779 passed)   | **39 / 789 (786 passed)**                                        |
+| `apps/storybook` 18 / 540           | **18 / 546**                                                     |
+| `packages/logger` 3 / 38            | **3 / 47**                                                       |
+| 21 docs pages in Storybook          | **22**, with Token Flow                                          |
+
+Unchanged and checked:
+
+- `packages/visual-diff` 12 / 551, `apps/visual-diff-ui` 109 / 1674 and its `pixel` project 1 / 6, `apps/manual` 30 / 318, `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios, 554 baselines, 87 story files, 36 exported boards and 10 entries in the CRAP gate's frozen list.
+
+### Known gaps
+
+**Two children still hold an older logger.** `logger-sync.mjs` read every child's `origin/main` on release day: trucutru differs in `analytics.ts`, `bugsink.ts` and `bugsink.test.ts`, and torn in those and `analytics.test.ts`. The other four are in sync.
+
+**Some token copies have no check.** The site icons, the changelog animation and the palette's swatches copy colours from `tokens.css`, and nothing compares them. Token Flow lists them.
+
+**One census test is slow under load.** In the full run, `layout-shift-local.test.ts` timed out at 20 s on _serves the app under its own name when it has no production_; census alone then passed 2254 of 2254, before #1326 joined the release.
+
+**Carried over from v1.21.0:**
+
+- no error has reached the tracker from production yet, and a test event per app is still to be sent;
+- the tracker undercounts readers, because ad blockers stop its requests;
+- the console's comparison page reads 0.132 against a layout shift limit of 0.1 on desktop;
+- census's committed measurement still lists four styling screens as undrawn;
+- census's priorities come from rules, not from use, and its layout shift figure is a lab worst case;
+- two coverage floors are stale: `scripts/` and `.sandcastle/`;
+- a renamed route can close a layout shift gap by name alone;
+- census's Overview scrolls sideways at 768 px;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified;
+- whether to offer the level-1 audit is not decided (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.21.0...v1.22.0
+
+## v1.21.0 — census says what to fix first, and the manual and census report their own errors
+
+_Released 2026-12-23._
+
+Thirty-seven PRs since [v1.20.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.20.0) (#1283 → #1320), and one story: **a count nobody can act on, and an error nobody hears about, are the same fault.** Census counted dead code and styling findings and stopped there. It now opens each count, says which piece matters first and copies the command that deals with it. The manual and census caught their readers' errors and told nobody. Each now reports to an error tracker of its own.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                        | PRs                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Dead code by priority: a page for all of it, one per kind, and a command per piece, with `Pie`, a new `packages/ui` molecule; its tiles on the boards                        | #1305, #1307, #1308        |
+| Styling findings the same way: token drift, duplicate blocks, complex selectors, `!important` and unused classes; its tiles on the boards                                    | #1309, #1311               |
+| The manual and census hand their errors to Bugsink, each to a project of its own, and census gains the screen for an error in its root layout                                | #1314                      |
+| Drift that stops at the gate: hooks in `packages/ui`, board colours against `tokens.css`, social card colours against their tokens, and `pr.yml` against the gate's own list | #1315, #1316, #1319, #1320 |
+| Sandcastle can run an issue on the 5.6 models, and refuses a Claude Code too old for them                                                                                    | #1302                      |
+
+fallow gives every dead piece the same severity, so census reads the source to tell them apart. **High** can break an install, a build or a run. **Medium** is code nothing uses. **Low** is code that stays and only loses its export. A file that a glob, a config or a framework probably loads is **to verify**, never to delete. Styling follows the same scale without a high: a block written three times or more, or a selector of complexity ten or more, is medium, and an `!important` that turns motion off is to verify.
+
+Reporting the errors turned up a fault in the logger itself. The tracker's SDK is still loading while a page hydrates, so what an error boundary logged on the first render reached no reporter: on production builds of the manual and census, 8 of 20 such errors sent nothing. The logger now holds them until the SDK arrives, and all 40 thrown afterwards were sent. The blog uses the same function, so it gains the same hold. With no DSN set, an app ships no SDK at all.
+
+### Fixes and upkeep
+
+- **Layout shift, read right.** The first measurements of real sites (#1283, #1285) found faults in the measurer. It read the console too low, because it took a page sent in two parts for a whole one (#1284). It also filed a rewritten address under the wrong route (#1286), took a page skipped on purpose for a removed one (#1287), timed out on a prefetch the page never read (#1290), and accepted one good pass when the others had failed (#1312).
+- **census no longer asks for harm.** A component and its own stylesheet are not a hidden coupling (#1301). The acceptance suite's step files are entry points, not dead code: census had asked to remove three exports that they import (#1313).
+- **Capture.** The token ledger keeps only the declarations it reads, so capturing a full set no longer runs out of memory: on eight census variants the heap's peak falls from 976 MB to 63 MB, with identical ledgers (#1300). An untagged story that measures something is tested to raise no stale-tag warning (#1304).
+- **The gate.** A tier that does not exist is refused, and a receipt git did not write is not announced (#1293). The timeout check reads a quoted key and refuses a shorthand one (#1296). A test's scratch remote survives a late write from git (#1303).
+- **The logger** never throws on what it is handed, not even a revoked proxy (#1299).
+- **Scripts, one job per module:** the gate's runner (#1292), the boards check (#1291) and the tile writer (#1289, #1294). `place-tiles.js`, `where-drawn`, `tile-diff` and the timeout scan are tested directly (#1288, #1295, #1297, #1298), and the CRAP gate's frozen list goes from 11 entries to 10.
+- `tokens.css` is commented in English throughout, and says why dark has its own danger red (#1317). Census was measured again with the paths behind its new pages (#1306, #1310).
+- The error tracking page no longer asks to mark `NEXT_PUBLIC_BUGSINK_DSN` as Sensitive: Vercel refuses that for a variable the browser can read.
+
+### Thirteen manifests
+
+All thirteen move from 1.20.0 to 1.21.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Thirty-six baselines joined and none left, so 518 becomes 554: census's dead code and styling screens, and `Pie`. The budget is now 47,000,000 bytes and the corpus is 45,883,391.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 67 components and 554 baselines were brought current inside the cycle. These were still wrong:
+
+| Claim                                   | Corrected to                                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 109 / 1574     | **113 / 1684**, of which 77 files are the orchestrator's own, 35 test `scripts/` and one the pixel-perfect skill |
+| `packages/ui` 78 / 1295                 | **79 / 1302**                                                                                                    |
+| `apps/blog` 38 / 780 (777 passed)       | **39 / 782 (779 passed)**                                                                                        |
+| `packages/visual-diff` 12 / 547         | **12 / 551**                                                                                                     |
+| `apps/storybook` 18 / 526               | **18 / 540**                                                                                                     |
+| `apps/visual-diff-ui` 108 / 1668        | **109 / 1674**                                                                                                   |
+| `packages/logger` 3 / 32                | **3 / 38**                                                                                                       |
+| `apps/manual` 28 / 309                  | **30 / 318**                                                                                                     |
+| `apps/census` 117 / 2071                | **132 / 2254**                                                                                                   |
+| 84 story files                          | **87**                                                                                                           |
+| 30 molecules                            | **31**, which is what the total of 67 already said                                                               |
+| the CRAP gate's frozen list, 11 entries | **10 entries**                                                                                                   |
+| README: thirty-four exported boards     | **thirty-six**                                                                                                   |
+| README: the gate runs nine checks       | **ten**; its list left out `crap`                                                                                |
+
+Unchanged and checked:
+
+- `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, and the console's `pixel` project 1 / 6;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**No error has reached the tracker from production yet.** Both apps were proved against a local server, and production reports only from this release on. A test event per app is still to be sent.
+
+**The tracker undercounts readers.** Ad blockers stop its requests, so its browser figures prove that an error exists, never how often it happens.
+
+**The console's comparison page is over the line on desktop.** `/report/[id]/compare/[key]` reads 0.132 against a limit of 0.1. Why it moves is not traced yet. It is census's one open layout shift gap.
+
+**Census's committed measurement is older than this release.** It still lists four styling screens as undrawn, and #1311 drew them. The next measurement closes them.
+
+**Priorities come from rules, not from use.** Census reads the source and cannot see what is loaded by a name built at run time. That is why _to verify_ exists.
+
+**The layout shift figure is a lab worst case, not field data,** and the list of code that may shift a page has false alarms.
+
+**Two coverage floors are stale.** `scripts/` measures 89 % of statements over a floor of 26, and `.sandcastle/` 96 % over 59.
+
+**Carried over from v1.20.0:**
+
+- a renamed route can close a layout shift gap by name alone;
+- census's Overview scrolls sideways at 768 px;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified;
+- whether to offer the level-1 audit is not decided (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.20.0...v1.21.0
 
 ## v1.20.0 — census measures how much a page moves while it loads
 

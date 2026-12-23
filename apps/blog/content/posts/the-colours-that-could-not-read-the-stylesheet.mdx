@@ -1,0 +1,145 @@
+---
+title: 'The colours that could not read the stylesheet'
+description: 'One CSS file decides every colour in this design system, and several things still repeat its values by hand. Two of those copies now have a check that stops the merge when they drift. Building it taught me that checking can be enough without generating, that a red result has to be read, and that three groups of copies still have nobody watching.'
+date: '2026-12-23'
+tags: ['design-systems', 'testing', 'quality']
+draft: false
+---
+
+Every colour in this design system is decided in one file,
+[`tokens.css`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui/src/tokens.css).
+Its header says so: "Single source of truth". Components take their colours from it through
+`var()`, so changing one line recolours all of them.
+
+That is true of everything that can read CSS. Some of the things I draw with cannot.
+
+## One source, and copies anyway
+
+The design boards are Pencil files. Pencil has variables, but they are its own: it does not
+open a stylesheet. The social cards, the images you see when a link is shared, are drawn by
+satori, which does not resolve CSS custom properties. So the colours are written again in
+both places, by hand.
+
+Until this week the boards were compared only with each other, and the cards with nothing. A
+change in the sheet would have left 36 board files drawing the old colour and every shared
+link wearing it, with all the checks green. Those values had not drifted yet. Nothing would
+have said so if they had.
+
+So these are the readers and the copies, as of today:
+
+```mermaid
+flowchart TD
+  sheet[("tokens.css")]
+  sheet -->|"read"| readers["<b>Follow by themselves</b><br/>components<br/>docs pages<br/>the diagrams in this post"]
+  sheet -.->|"by hand"| tied["<b>Copies with a check</b><br/>design boards<br/>four social cards<br/>the code block's ground"]
+  sheet -.->|"by hand"| loose["<b>Copies with none</b><br/>site icons<br/>an animation<br/>palette swatches"]
+```
+
+## Generate or check
+
+The usual answer to this is to generate the copies.
+[Style Dictionary](https://styledictionary.com/) is the well-known tool for it: the tokens
+live in a neutral file, and a build writes the CSS, the Android XML, the iOS constants,
+whatever each platform needs. No copy is written by hand, so none can be late.
+
+```mermaid
+flowchart TD
+  subgraph generate [Generate]
+    json[("tokens.json")] --> build["build"]
+    build --> out["CSS, iOS,<br/>Android"]
+  end
+  subgraph check [Check]
+    source[("tokens.css")] -.->|"by hand"| copy["a copy"]
+    source --> compare{"equal?"}
+    copy --> compare
+    compare -->|"no"| red["the merge stops"]
+  end
+```
+
+I kept the check. This repository ships to one platform, the web, and the web already
+reads the source without a build step. A generator would add a file format, a build and a
+dependency in front of a stylesheet that works, to serve four cards' worth of constants and a
+drawing tool. Its own documentation also says, as I read it on 23 December 2026, that the
+latest standard token format, 2025.10,
+[does not have full support yet](https://styledictionary.com/info/dtcg/).
+
+The price is real: a check repairs nothing. It says which copy is late, and I still edit it.
+With a phone app beside the site, or a second repository taking its tokens from the same
+file, I would generate them.
+
+## What the first run found
+
+[PR #1319](https://github.com/climaa/acceptance-gate/pull/1319) compares the boards' colour
+variables with the sheet, in light and in dark. There were 38 on both sides, and all 38 were
+already equal. The check I wrote to find wrong values found none.
+
+What it found were wrong **names**. The boards declared `chart-strong` and `chart-soft`, two
+colours the sheet leaves out on purpose. No drawing used them. They were an offer to whoever
+drew next: take this colour, which no component can wear.
+
+Six more names exist only on the boards for good reasons, such as the paper the tiles sit on.
+Those are listed in the check, each with its reason. The list is held to account too: a name
+that both sides have, or that neither has, fails until it is struck off. A list of exceptions
+that nobody has to maintain ends up excusing everything.
+
+[PR #1320](https://github.com/climaa/acceptance-gate/pull/1320) does the same for the four
+cards, 21 colours in all. Each card has two tests. One says these constants equal these
+tokens. The other searches the file for any colour that is not one of the constants, because
+the first test would never notice a new one.
+
+## A red result has to be read
+
+A check that has never failed proves little, so each of these was made to fail before it
+merged: change one digit of the terracotta in the sheet, and run them. The boards answer with
+a sentence:
+
+```
+00-foundations.pen: accent is #713520 in light, but tokens.css says --color-accent is #713521
+```
+
+Later I had the proof repeated from a clean checkout. The card tests came back red, all four,
+as expected. They also came back red with nothing changed.
+
+The tests were fine. Running one test file by itself leaves most of the app uncovered, so the
+coverage floor failed the run and the exit code was 1 either way. Four "reds" proved nothing
+until the coverage was switched off and the control came back green. An exit code says that
+something failed. It does not say it was the thing you broke, and only the run without the
+fault tells you that.
+
+## What the measurements say, and what they do not
+
+This repository measures itself, in an app called census. This is its page for `@gate/ui`,
+the package the token file lives in:
+
+<img src="/images/census/gate-ui-2026-12-22.jpg" width="1124" height="416" alt="The census page for the package @gate/ui, measured at commit c353bfb on 22 December 2026. Code: 99.3 percent, 989 of 996 lines, over a floor of 70. Visual: 67 of 67 components with a story, a tile and a baseline. Acceptance: not applicable, not a deployed app. Health: 0 functions over the complexity ceiling of 20." />
+
+That was commit `c353bfb`, on 22 December 2026;
+[the live page](https://census.carloslima.dev/ui?utm_source=blog) will have moved on.
+
+The numbers are good, and none of them is about the tokens. Coverage counts lines of
+TypeScript, and a stylesheet has none. The 67 components are the ones that wear the colours,
+not the colours. The figure that comes closest is on
+[another page](https://census.carloslima.dev/dimension/health/styling?utm_source=blog): one
+possible token drift in the whole repository, a font size in the prose styles, marked _to
+verify_ because it is probably there on purpose.
+
+I could have put that screenshot above the paragraph about drift and let it look like
+evidence. It is evidence about the package. The evidence about the copies is the two checks.
+
+## What is still loose
+
+Writing [the documentation for this](https://storybook.carloslima.dev/?path=/docs/docs-system-design-token-flow--docs)
+meant listing every copy, and the list was longer than the one I had checks for:
+
+- the **site icons** of the four apps repeat four colours each, and no test opens them;
+- the **changelog animation** carries its own colours inside the file;
+- on the palette board, **24 of the 49 swatches** show a colour the sheet no longer has. They
+  are exempt from the board rules because they show the palette itself, so the exemption hid
+  exactly the thing it was about.
+
+None of that is fixed yet. It is written down where the next person to change a colour will
+look, which is a weaker thing than a check, and I would rather say so.
+
+What I would keep is the order. First ask who reads the source and who repeats it; that list
+is worth more than the tool. Then tie each copy with the cheapest thing that goes red. Then
+break it once, with a control beside it, and read what comes back.

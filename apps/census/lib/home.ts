@@ -4,6 +4,7 @@
  * is decided once, at build.
  */
 import type { Committed } from './committed.ts';
+import { isCore } from './core-packages.ts';
 import { categoryOverview, narrowMeasurement } from './category-view.ts';
 import {
   CATEGORIES,
@@ -49,6 +50,8 @@ export interface ShellWorkspace {
   name: string;
   href: string;
   category: Workspace['category'];
+  /** Listed under the sidebar's `core`, whatever its category (`core-packages.ts`). */
+  core: boolean;
   /** Its Code dimension's state: gaps and the coverage floor never change it. */
   status: Workspace['dimensions']['code']['state'];
   /** Its page's sections, which the sidebar lists while that page is open. */
@@ -189,6 +192,7 @@ function shellWorkspaces(measurement: Measurement, sectioned: boolean): ShellWor
       name: ws.name,
       href: workspaceHref(measurement, ws),
       category: ws.category,
+      core: isCore(measurement, ws),
       status: ws.dimensions.code.state,
       sections: view === null ? [] : workspaceSections(view),
     };
