@@ -226,6 +226,13 @@ _Avoid_: layer, tier (atomic design's), mode.
 One of the three groups a workspace belongs to: packages, apps, scripts.
 _Avoid_: tier, group, area.
 
+**core package**:
+A package this repository shares with its child projects, each of which keeps a
+copy at the same path: the logger, the interface, the differ and the compiler
+settings. Still in the category `packages`; census lists it apart.
+_Avoid_: shared package, which any `packages/*` is within its own repository;
+core for a fourth category.
+
 **gap**:
 One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.

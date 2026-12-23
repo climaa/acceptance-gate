@@ -239,6 +239,20 @@
   gap: 0;
 }
 
+/* The rule hangs outside the rows, so a core name keeps the width of any other. */
+.ds-sidebar__group--core {
+  --ds-sidebar-core-rule: calc(var(--space-1) / 2);
+}
+
+.ds-sidebar__group--core .ds-sidebar__category {
+  color: var(--color-text);
+}
+
+.ds-sidebar__group--core .ds-sidebar__list {
+  margin-inline-start: calc(-1 * var(--ds-sidebar-core-rule));
+  border-inline-start: var(--ds-sidebar-core-rule) solid var(--color-accent);
+}
+
 .ds-sidebar__workspace {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
