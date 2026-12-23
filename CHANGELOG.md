@@ -11,6 +11,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
 
+- **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.
+
 - **A bucket chip is named by what it shows.** Its accessible name was the bucket word alone, with the count as a description, so a reader who says "click changed 17" found no such button (WCAG 2.5.3, a default axe rule since 4.14). The name is now the word and then the count, and nothing drawn moves.
 
 - **The core's own tests hold in every repository that copies it.** Three knew only this one: one Storybook, one language, and no component of its own that reads `--color-accent-fg`.
