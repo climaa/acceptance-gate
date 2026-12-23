@@ -1,7 +1,10 @@
 // @ts-check
 //
 // What `pnpm gate`'s arguments ask for. `run.mjs`'s header lists them.
-import { TIERS_BY_STRENGTH } from './receipt.mjs';
+import { TIERS } from './project.mjs';
+
+/** The tier a bare `pnpm gate` runs: the weakest. */
+const DEFAULT_TIER = TIERS[0] ?? 'fast';
 
 /** The argument after `flag`, or `undefined` without the flag or a value.
  *  @param {readonly string[]} argv @param {string} flag @returns {string | undefined} */
@@ -21,14 +24,18 @@ function verifyRef(argv) {
   return ref === undefined || ref.startsWith('--') ? 'HEAD' : ref;
 }
 
+/** `fast or full`, `fast, release or full`.
+ *  @param {readonly string[]} names @returns {string} */
+const listed = (names) => names.join(', ').replace(/, ([^,]*)$/, ' or $1');
+
 /** A tier nobody defined, as a sentence. Run as `fast` it would leave a receipt
  *  naming a tier no `--verify` looks for, and beside `--verify` it would let a
  *  fast receipt answer for whatever was meant.
  *  @param {string} tier @returns {string | undefined} */
 const tierProblem = (tier) =>
-  TIERS_BY_STRENGTH.some((known) => known === tier)
+  TIERS.includes(tier)
     ? undefined
-    : `--tier ${tier} is not a tier; it is fast or full`;
+    : `--tier ${tier} is not a tier; it is ${listed(TIERS)}`;
 
 /**
  * @typedef {object} GateArgs
@@ -36,8 +43,8 @@ const tierProblem = (tier) =>
  * @property {boolean} wait
  * @property {string | undefined} verify  The ref to look a receipt up for.
  * @property {string | undefined} at      The commit to check in a worktree.
- * @property {'fast' | 'full'} tier       The tier to run.
- * @property {'fast' | 'full' | undefined} demanded
+ * @property {string} tier       The tier to run.
+ * @property {string | undefined} demanded
  *   The tier only if one was named: beside `--verify`, `--tier` is the tier
  *   required of the receipt, not the tier to run.
  * @property {string | undefined} problem  Why these arguments ask for nothing.
@@ -45,7 +52,7 @@ const tierProblem = (tier) =>
 
 /** @param {readonly string[]} argv @returns {GateArgs} */
 export function parseArgs(argv) {
-  const tier = /** @type {'fast' | 'full'} */ (valueAfter(argv, '--tier') ?? 'fast');
+  const tier = valueAfter(argv, '--tier') ?? DEFAULT_TIER;
 
   return {
     list: argv.includes('--list'),

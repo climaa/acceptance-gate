@@ -5,7 +5,9 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { withoutAmbientGit } from './git-env.mjs';
-import { stopSignalExit } from './lock.mjs';
+import { formatDuration, stopSignalExit } from './lock.mjs';
+import { CHECK_ENV } from './project.mjs';
+import { withLocalTurboCache } from './turbo-env.mjs';
 
 /**
  * A check's outcome; a number is the exit code of a step a stop signal ended.
@@ -36,7 +38,7 @@ function runCheck(check, root) {
       cwd,
       shell: true,
       stdio: 'inherit',
-      env: withoutAmbientGit(),
+      env: { ...CHECK_ENV, ...withLocalTurboCache(withoutAmbientGit()) },
     });
 
     // Ctrl-C reaches the step and this process alike, but the lock's signal
@@ -59,22 +61,32 @@ function runCheck(check, root) {
 /**
  * Every check runs even after one fails, mirroring the workflow's
  * `fail-fast: false`: one push should report every problem it has, not the
- * first one alphabetically. A stop signal ends the run at once.
+ * first one alphabetically. A stop signal ends the run at once. Each check's time
+ * is printed as it ends and kept, so that a gate getting slower has a name.
  *
  * @param {readonly import('./manifest.mjs').Check[]} checks
  * @param {string} root
- * @returns {{ failed: import('./manifest.mjs').Check[], stopped?: number }}
+ * @returns {{ failed: import('./manifest.mjs').Check[],
+ *             durationsMs: Record<string, number>, stopped?: number }}
  */
 export function runChecks(checks, root) {
   /** @type {import('./manifest.mjs').Check[]} */
   const failed = [];
+  /** @type {Record<string, number>} */
+  const durationsMs = {};
 
   for (const check of checks) {
+    const started = Date.now();
     const outcome = runCheck(check, root);
 
-    if (typeof outcome === 'number') return { failed, stopped: outcome };
+    if (typeof outcome === 'number') return { failed, durationsMs, stopped: outcome };
+
+    const took = Date.now() - started;
+
+    durationsMs[check.name] = took;
+    process.stdout.write(`  ${check.name} took ${formatDuration(took)}\n`);
     if (outcome === 'failed') failed.push(check);
   }
 
-  return { failed };
+  return { failed, durationsMs };
 }

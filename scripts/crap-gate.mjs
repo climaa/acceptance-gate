@@ -48,6 +48,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const MAX_CRAP = 30;
@@ -56,15 +58,12 @@ export const FROZEN_FILE = 'scripts/gate/crap-frozen.json';
 
 /** What census measures: its workspaces and the pseudo-workspaces its shared config covers. */
 export const SCOPE = [
-  'apps/',
-  'packages/',
+  ...WORKSPACE_PARENTS.map((parent) => `${parent}/`),
   'scripts/',
+  'tools/',
   '.sandcastle/',
   '.claude/skills/pixel-perfect-session/',
 ];
-
-/** The directories whose children each run a vitest suite of their own. */
-const WORKSPACE_PARENTS = ['apps', 'packages'];
 
 /** The configs that make a directory a suite: the root's hermetic one, a workspace's own. */
 const ROOT_CONFIG = 'vitest.sandcastle.config.mts';
