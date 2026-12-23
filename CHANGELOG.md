@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
+
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
 
 - **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.
