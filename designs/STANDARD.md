@@ -90,6 +90,13 @@ file and its exports are one name. The boards, in order:
   `00-foundations.pen` is the source: change a variable there, quit Pen, and run
   `pnpm boards:sync` to copy it into every other board file. The `boards` check hashes each file's own variables and themes and fails on
   a copy that differs from `00-foundations.pen`'s.
+- **A colour is changed in `tokens.css`, not on the board.** Before it copies,
+  `pnpm boards:sync` sets each colour that `00-foundations.pen` and `tokens.css` both have
+  from its `--color-*` role, in light and in dark. It writes only the `parent` look's
+  entries: a child's look keeps its values and their place. A name only one side has is
+  left alone, and a difference of case alone is not written. `pnpm boards:sync --check`
+  names each colour and board that differs and writes nothing. It does not export: after
+  a recolour, the boards still have to be exported again (§ Exports and sidecars).
 - **Components a board instances live in that board's file.** A board that draws instances
   of reusable components (`05-pages`, `06-flows-decisions` and `x-visual-diff-pages` here)
   keeps its own `Components` frame beside the board. It is not exported.
