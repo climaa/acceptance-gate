@@ -148,18 +148,24 @@ afterEach(() => {
 
 describe('the result sections', () => {
   it('leads with the accessibility region', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const regions = tierRegions();
 
+    // Assert
     expect(namesOf(regions)[0]).toBe('Accessibility');
   });
 
   it('names one region per tier that has variants', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const regions = tierRegions();
 
+    // Assert
     expect(namesOf(regions)).toEqual([
       'Accessibility',
       'molecules',
@@ -169,81 +175,103 @@ describe('the result sections', () => {
   });
 
   it('keeps an a11y variant out of the tier section its pixels would put it in', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const a11y = within(main()).getByRole('region', { name: 'Accessibility' });
     const organisms = within(main()).getByRole('region', { name: 'organisms' });
 
+    // Assert
     expect(within(a11y).getAllByRole('article')).toHaveLength(1);
     expect(within(organisms).getAllByRole('article')).toHaveLength(1);
   });
 
   it('counts a section against its own variants', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const organisms = within(main()).getByRole('region', { name: 'organisms' });
 
+    // Assert
     expect(within(organisms).getByRole('heading', { level: 2 }).textContent).toContain(
       '(1) 0/1',
     );
   });
 
   it('collapses a section out of the DOM rather than hiding it', () => {
+    // Arrange
     renderReport();
     const organisms = within(main()).getByRole('region', { name: 'organisms' });
 
+    // Act
     fireEvent.click(
       within(organisms).getByRole('button', { name: 'collapse organisms' }),
     );
 
+    // Assert
     expect(within(organisms).queryAllByRole('article')).toHaveLength(0);
   });
 });
 
 describe('the bucket chip row', () => {
   it('leads with a11y when the bucket is not empty', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const chips = within(buckets()).getAllByRole('button');
 
-    expect(namesOf(chips)[0]).toBe('a11y');
+    // Assert
+    expect(chips[0]?.textContent).toMatch(/^a11y /);
   });
 
   it('leaves a11y in its own place when nothing is inaccessible', () => {
+    // Arrange
     renderReport({
       ...REPORT,
       counts: { ...REPORT.counts, a11y: 0 },
       variants: [CHANGED],
     });
 
+    // Act
     const chips = within(buckets()).getAllByRole('button');
 
-    expect(namesOf(chips)[0]).toBe('changed');
+    // Assert
+    expect(chips[0]?.textContent).toMatch(/^changed /);
   });
 
   // `changed` is a substring of `unchanged`, and the two are the verdicts this
-  // whole gate exists to keep apart. Their names are exact, never derived from
-  // the chips' contents.
+  // whole gate exists to keep apart. A chip's name is what it shows, so the two are
+  // told apart by how it starts.
   it('names changed and unchanged as two different chips', () => {
+    // Arrange
     renderReport();
 
-    const changed = within(buckets()).getByRole('button', { name: 'changed' });
-    const unchanged = within(buckets()).getByRole('button', { name: 'unchanged' });
+    // Act
+    const changed = within(buckets()).getByRole('button', { name: /^changed / });
+    const unchanged = within(buckets()).getByRole('button', { name: /^unchanged / });
 
+    // Assert
     expect(changed).not.toBe(unchanged);
   });
 
   it('filters the sections down to the bucket that was picked', () => {
+    // Arrange
     renderReport();
 
-    fireEvent.click(within(buckets()).getByRole('button', { name: 'removed' }));
+    // Act
+    fireEvent.click(within(buckets()).getByRole('button', { name: /^removed / }));
 
+    // Assert
     expect(namesOf(tierRegions())).toEqual(['molecules']);
   });
 
   // A clean run writes no variants at all — every one of them matched. The
   // report still opens, and says so rather than reading as an empty filter.
   it('says nothing moved when the run produced no variants', () => {
+    // Arrange & Act
     renderReport({
       ...REPORT,
       exitCode: 0,
@@ -251,6 +279,7 @@ describe('the bucket chip row', () => {
       variants: [],
     });
 
+    // Assert
     expect(screen.getByText(/every variant matched its baseline/)).toBeTruthy();
   });
 
@@ -258,6 +287,7 @@ describe('the bucket chip row', () => {
   // toggle, a next-unreviewed button and collapse all — controls with nothing to
   // act on, under a note saying there is nothing to review.
   it('draws no review controls when the run wrote no rows', () => {
+    // Arrange & Act
     renderReport({
       ...REPORT,
       exitCode: 0,
@@ -265,6 +295,7 @@ describe('the bucket chip row', () => {
       variants: [],
     });
 
+    // Assert
     expect({
       next: screen.queryByRole('button', { name: /next unreviewed/ }),
       collapse: screen.queryByRole('button', { name: /collapse all/ }),
@@ -273,10 +304,13 @@ describe('the bucket chip row', () => {
   });
 
   it('says why the unchanged bucket has nothing to open', () => {
+    // Arrange
     renderReport();
 
-    fireEvent.click(within(buckets()).getByRole('button', { name: 'unchanged' }));
+    // Act
+    fireEvent.click(within(buckets()).getByRole('button', { name: /^unchanged / }));
 
+    // Assert
     expect(screen.getByText(/counted, never written/)).toBeTruthy();
   });
 });
@@ -286,14 +320,18 @@ describe('the report header', () => {
   // mutation, so the header draws no delete there — and the template draws none
   // unless its caller says the console can change things.
   it('offers no delete on a console that can change nothing', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
 
+    // Assert
     expect(within(header).queryByRole('button', { name: 'delete report' })).toBeNull();
   });
 
   it('offers the report its own delete on a console that can change it', () => {
+    // Arrange
     setSearchParams('');
     render(
       <main>
@@ -301,16 +339,21 @@ describe('the report header', () => {
       </main>,
     );
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
 
+    // Assert
     expect(within(header).getByRole('button', { name: 'delete report' })).toBeDefined();
   });
 
   it('identifies both capture sets', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
 
+    // Assert
     expect(header.textContent).toContain('main-2026-08-17');
     expect(header.textContent).toContain('f2570e1');
     expect(header.textContent).toContain('main-2026-08-13');
@@ -322,11 +365,14 @@ describe('the report header', () => {
   // The fold sits inside the landmark, so what the report says it ran with is the
   // same either way.
   it('folds the run parameters behind one disclosure, closed by default', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
     const details = within(header).getByText('report details').closest('details');
 
+    // Assert
     expect(details?.hasAttribute('open')).toBe(false);
     expect(details?.textContent).toContain('thresholds');
   });
@@ -334,11 +380,14 @@ describe('the report header', () => {
   // Which two sets were compared is what a reader arriving at a shared link needs
   // first, so the sides stay outside the fold and are never hidden by it.
   it('names both capture sets outside the folded disclosure', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
     const details = within(header).getByText('report details').closest('details');
 
+    // Assert
     expect(details?.textContent).not.toContain('main-2026-08-17');
     expect(details?.textContent).not.toContain('main-2026-08-13');
     expect(header.textContent).toContain('main-2026-08-17');
@@ -346,20 +395,26 @@ describe('the report header', () => {
   });
 
   it('carries the report id as the page heading', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const heading = screen.getByRole('heading', { level: 1 });
 
+    // Assert
     expect(heading.textContent).toBe(REPORT_ID);
   });
 
   // A report outlives the sets it was built from — a pruned label is still half
   // the comparison, and a header that dropped it would be hiding one side.
   it('keeps a side whose label the registry no longer holds', () => {
+    // Arrange
     renderReport(REPORT, 'main-2026-08-17__pruned-2026-08-01');
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
 
+    // Assert
     expect(header.textContent).toContain('pruned-2026-08-01');
     expect(within(header).getByText(/no capture set recorded/)).toBeTruthy();
   });
@@ -368,6 +423,7 @@ describe('the report header', () => {
   // recorded under this label" for the canonical corpus, which is not in the
   // capture registry by design.
   it('names the canonical corpus as such, with the commit that accepted it', () => {
+    // Arrange
     renderReport(REPORT, 'baselines__main-2026-08-17', {
       label: 'baselines',
       sha: 'cb2012f',
@@ -376,8 +432,10 @@ describe('the report header', () => {
       bytes: 2_200_000,
     });
 
+    // Act
     const header = screen.getByRole('region', { name: 'report' });
 
+    // Assert
     expect({
       canonical: header.textContent?.includes('canonical'),
       accepted: header.textContent?.includes('cb2012f'),
@@ -389,17 +447,22 @@ describe('the report header', () => {
 
 describe('the corpus warnings', () => {
   it('names the unstable stories, undismissably', () => {
+    // Arrange
     renderReport();
 
+    // Act
     const note = screen.getByRole('note', { name: 'corpus warnings' });
 
+    // Assert
     expect(note.textContent).toContain(WARNING);
     expect(within(note).queryByRole('button')).toBeNull();
   });
 
   it('renders nothing at all for a run that recorded none', () => {
+    // Arrange & Act
     renderReport({ ...REPORT, warnings: [] });
 
+    // Assert
     expect(screen.queryByRole('note', { name: 'corpus warnings' })).toBeNull();
   });
 });

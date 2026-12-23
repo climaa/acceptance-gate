@@ -16,16 +16,18 @@ const TONES: BucketChipTone[] = ['danger', 'accent', 'neutral', 'muted', 'a11y']
 const OTHER_TONES = TONES.filter((tone) => tone !== 'a11y');
 
 describe('BucketChip', () => {
-  it('renders a button whose accessible name is exactly the label', () => {
-    // The count is beside the label inside the chip, so a name taken from the
-    // chip's contents would read `changed 17`. Downstream filters query these
-    // chips by exact name, which that spelling would never match.
+  it('names the button by its visible text, the label then the count', () => {
+    // Arrange & Act
+    // WCAG 2.5.3: the visible text must be part of the accessible name, so the
+    // count is in the name rather than hidden behind an `aria-label`.
     render(<BucketChip tone="danger" label="changed" count={17} />);
 
-    expect(screen.getByRole('button', { name: 'changed' })).toBeDefined();
+    // Assert
+    expect(screen.getByRole('button', { name: 'changed 17' })).toBeDefined();
   });
 
-  it('distinguishes `changed` from `unchanged` by exact name', () => {
+  it('distinguishes `changed` from `unchanged` by the start of the name', () => {
+    // Arrange & Act
     render(
       <>
         <BucketChip tone="danger" label="changed" count={17} />
@@ -33,38 +35,48 @@ describe('BucketChip', () => {
       </>,
     );
 
+    // Assert
     // `getByRole` throws on more than one match, so each of these asserts that
     // the substring relationship between the two labels does not leak.
-    expect(screen.getByRole('button', { name: 'changed' }).textContent).toBe('changed17');
-    expect(screen.getByRole('button', { name: 'unchanged' }).textContent).toBe(
-      'unchanged89',
+    expect(screen.getByRole('button', { name: /^changed / }).textContent).toBe(
+      'changed 17',
+    );
+    expect(screen.getByRole('button', { name: /^unchanged / }).textContent).toBe(
+      'unchanged 89',
     );
   });
 
   it('renders the count in the element carrying the tabular-numerals treatment', () => {
+    // Arrange
     const { container } = render(<BucketChip tone="neutral" label="total" count={106} />);
 
+    // Act
     const count = container.querySelector('.ds-bucket-chip__count');
 
+    // Assert
     expect(count?.textContent).toBe('106');
   });
 
-  it('describes the button by its count, so the number is still announced', () => {
-    const { container } = render(<BucketChip tone="neutral" label="total" count={106} />);
+  it('carries no aria-label or aria-describedby, so the name is the visible text', () => {
+    // Arrange
+    render(<BucketChip tone="neutral" label="total" count={106} />);
 
-    const button = screen.getByRole('button', { name: 'total' });
-    const count = container.querySelector('.ds-bucket-chip__count');
+    // Act
+    const button = screen.getByRole('button', { name: 'total 106' });
 
-    expect(button.getAttribute('aria-describedby')).toBe(count?.id);
-    // An empty id would make the reference dangle rather than resolve.
-    expect(count?.id).toBeTruthy();
+    // Assert
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it.each(TONES)('maps the %s tone to its modifier class', (tone) => {
+    // Arrange
     render(<BucketChip tone={tone} label="changed" count={1} />);
 
-    const chip = screen.getByRole('button', { name: 'changed' });
+    // Act
+    const chip = screen.getByRole('button', { name: /^changed / });
 
+    // Assert
     // Exact, not `toContain`: an omitted `className` must be filtered out rather
     // than joined in as a trailing empty or `undefined` class.
     expect(chip.className).toBe(`ds-bucket-chip ds-bucket-chip--${tone}`);
@@ -73,58 +85,73 @@ describe('BucketChip', () => {
   // The exclusivity the tone exists for: an accessibility failure must not be
   // able to borrow the look of a pixel bucket, or vice versa.
   it.each(OTHER_TONES)('does not emit the a11y modifier class for %s', (tone) => {
+    // Arrange & Act
     const { container } = render(<BucketChip tone={tone} label="changed" count={1} />);
 
+    // Assert
     expect(container.querySelector('.ds-bucket-chip--a11y')).toBeNull();
   });
 
   it('reflects `pressed` into aria-pressed', () => {
+    // Arrange & Act
     render(<BucketChip tone="danger" label="changed" count={1} pressed />);
 
+    // Assert
     expect(
-      screen.getByRole('button', { name: 'changed' }).getAttribute('aria-pressed'),
+      screen.getByRole('button', { name: /^changed / }).getAttribute('aria-pressed'),
     ).toBe('true');
   });
 
   it('emits aria-pressed="false" when explicitly unpressed', () => {
+    // Arrange & Act
     render(<BucketChip tone="danger" label="changed" count={1} pressed={false} />);
 
+    // Assert
     expect(
-      screen.getByRole('button', { name: 'changed' }).getAttribute('aria-pressed'),
+      screen.getByRole('button', { name: /^changed / }).getAttribute('aria-pressed'),
     ).toBe('false');
   });
 
   it('emits no aria-pressed attribute when `pressed` is absent', () => {
+    // Arrange & Act
     // A chip that is only a summary is not a toggle; `aria-pressed="false"` would
     // announce a filter that does not exist.
     render(<BucketChip tone="danger" label="changed" count={1} />);
 
+    // Assert
     expect(
-      screen.getByRole('button', { name: 'changed' }).hasAttribute('aria-pressed'),
+      screen.getByRole('button', { name: /^changed / }).hasAttribute('aria-pressed'),
     ).toBe(false);
   });
 
   it('is a type="button", so a chip inside a form submits nothing', () => {
+    // Arrange & Act
     render(<BucketChip tone="danger" label="changed" count={1} />);
 
-    expect(screen.getByRole('button', { name: 'changed' }).getAttribute('type')).toBe(
+    // Assert
+    expect(screen.getByRole('button', { name: /^changed / }).getAttribute('type')).toBe(
       'button',
     );
   });
 
   it('calls onClick when activated', () => {
+    // Arrange
     const onClick = vi.fn();
     render(<BucketChip tone="danger" label="changed" count={1} onClick={onClick} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'changed' }));
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /^changed / }));
 
+    // Assert
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it('appends a caller-supplied className after the tone class', () => {
+    // Arrange & Act
     render(<BucketChip tone="danger" label="changed" count={1} className="u-mt-2" />);
 
-    expect(screen.getByRole('button', { name: 'changed' }).className).toBe(
+    // Assert
+    expect(screen.getByRole('button', { name: /^changed / }).className).toBe(
       'ds-bucket-chip ds-bucket-chip--danger u-mt-2',
     );
   });

@@ -7,6 +7,10 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A bucket chip is named by what it shows.** Its accessible name was the bucket word alone, with the count as a description, so a reader who says "click changed 17" found no such button (WCAG 2.5.3, a default axe rule since 4.14). The name is now the word and then the count, and nothing drawn moves.
+
+- **The core's own tests hold in every repository that copies it.** Three knew only this one: one Storybook, one language, and no component of its own that reads `--color-accent-fg`.
+
 - **The differ's own tests hold where each tier has its own size limit.** `BASELINE_PNG_BUDGET_BYTES` may be one number or one per tier, but two tests of `accept` only knew the first, so they failed in a repository that states the second. They now ask for the limit the way `accept` does.
 
 - **The token ledger is no longer cut short because the machine is busy.** Its trace may run for a time sized to the elements a story draws, and that time was measured on a quiet machine. A capture started two minutes after boot ran up to five times slower, so 16 variants were traced in part and four warnings said their light and dark were not compared. The limit now allows for a loaded machine, and still stops a trace that has gone wrong. A normal capture takes the same time.

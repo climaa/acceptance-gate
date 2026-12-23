@@ -5,10 +5,9 @@ import type { Bucket } from '@/lib/summary';
 /**
  * The report's verdict in one row, and the report's filter in the same row.
  *
- * Each chip's accessible name is its bucket word and nothing else, so `changed`
- * and `unchanged` are two different names rather than one substring of the
- * other — the distinction the whole gate turns on, and the reason `BucketChip`
- * takes its name as a prop rather than reading its own contents.
+ * Each chip's accessible name is what it shows, its bucket word and then its count
+ * (`changed 17`): `changed` and `unchanged`, the distinction the whole gate turns on,
+ * differ from the first letter.
  *
  * `total` is the row's "everything" chip: it selects no bucket, which is what
  * the report shows by default, so it is the pressed one until a bucket is

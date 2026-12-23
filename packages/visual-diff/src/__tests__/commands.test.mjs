@@ -165,6 +165,9 @@ function deps({
 
   return {
     ...defaultDeps(),
+    // One build unless a test names more, whatever this repository keeps: the flow over
+    // two has its own describe.
+    storybookStatics: [PATHS.storybookStatics[0]],
     fs,
     served,
     captured,
