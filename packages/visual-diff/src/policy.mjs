@@ -138,12 +138,14 @@ export const COLOR_SCHEME_GLOBAL = 'colorScheme';
 export const LOCALE_GLOBAL = 'locale';
 
 /** The component packages whose `src/<tier>/` folders hold tiered stories: the web
- *  one, and the React Native one a child with a native app keeps beside it, whose
+ *  one every repository shares, the one holding what only this repository draws,
+ *  and the React Native one a child with a native app keeps beside them, whose
  *  stories its own Storybook renders through react-native-web. A repository without
- *  `packages/ui-native` simply has no story there.
+ *  one of them simply has no story there.
  *  @type {readonly (readonly string[])[]} */
 const UI_SRCS = [
   ['packages', 'ui', 'src'],
+  ['packages', 'ui-extend', 'src'],
   ['packages', 'ui-native', 'src'],
 ];
 
@@ -226,7 +228,8 @@ function segmentsOf(storyPath) {
 }
 
 /** The tier a story belongs to, derived from its `importPath`. A story under
- *  `packages/ui/src/<tier>/` is in that tier, and one under an {@link APP_ROOTS}
+ *  `packages/ui/src/<tier>/`, or the same folder of another of {@link UI_SRCS}, is in
+ *  that tier, and one under an {@link APP_ROOTS}
  *  directory is a `screens` story. Anything else — the barrels, a path in another
  *  workspace — is `null` rather than a guess: a story the matrix cannot place is
  *  reported, never captured under a tier it does not have.

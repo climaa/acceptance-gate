@@ -31,6 +31,8 @@ export interface BoardInputs {
   tileKeys: ReadonlyMap<string, readonly string[]>;
   /** Every story id Storybook plans. */
   storyIds: ReadonlySet<string>;
+  /** The workspace the tier boards belong to, `packages/ui` when unsaid (`tierBoardsOwner`). */
+  tierOwner?: string;
 }
 
 /** A tier board, or one of its pages when it outgrew one export (`01-atoms-1`, designs/STANDARD.md, Paging). */
@@ -38,9 +40,19 @@ const TIER_BOARD = /^0[1-4]-[a-z]+(?:-\d+)?$/;
 const SCREENS_BOARD = /^05-screens-([a-z0-9-]+?)(?:-\d+)?$/;
 const PAGES_BOARD = /^x-([a-z0-9-]+)-pages$/;
 
+/**
+ * The workspace the tier boards count under: `packages/ui`, whose stories they draw.
+ * A child that leaves that one to its parent draws its own components alone, so
+ * there they are `packages/ui-extend`'s.
+ */
+export const tierBoardsOwner = (leftOut: readonly { path: string }[]): string =>
+  leftOut.some(({ path }) => path === 'packages/ui')
+    ? 'packages/ui-extend'
+    : 'packages/ui';
+
 /** The workspace path a board belongs to, or `null` when it is the repository's. */
-export function boardOwner(stem: string): string | null {
-  if (TIER_BOARD.test(stem)) return 'packages/ui';
+export function boardOwner(stem: string, tierOwner = 'packages/ui'): string | null {
+  if (TIER_BOARD.test(stem)) return tierOwner;
   const app = SCREENS_BOARD.exec(stem)?.[1] ?? PAGES_BOARD.exec(stem)?.[1];
   return app === undefined ? null : `apps/${app}`;
 }
@@ -74,7 +86,7 @@ function boardRow(stem: string, inputs: BoardInputs): BoardRow {
 /** The boards `workspacePath` owns, by stem, each with its checks. */
 export function workspaceBoards(workspacePath: string, inputs: BoardInputs): BoardRow[] {
   return inputs.stems
-    .filter((stem) => boardOwner(stem) === workspacePath)
+    .filter((stem) => boardOwner(stem, inputs.tierOwner) === workspacePath)
     .sort()
     .map((stem) => boardRow(stem, inputs));
 }

@@ -199,7 +199,7 @@ function variantsOf(entry) {
     // tier anyway would give it a baseline filename that claims a layer it is not in,
     // and the first reader to trust that name is misled by it.
     throw new IndexError(
-      `story ${entry.id} sits outside packages/{ui,ui-native}/src/{${TIERS.join(',')}}: ${entry.importPath}`,
+      `story ${entry.id} sits outside packages/{ui,ui-extend,ui-native}/src/{${TIERS.join(',')}}: ${entry.importPath}`,
     );
   }
 

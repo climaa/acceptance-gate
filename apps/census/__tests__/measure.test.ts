@@ -215,6 +215,7 @@ vi.mock('../lib/collect/visual.ts', () => ({
   storyIdsOf: (keys: string[]) => new Set(keys),
   storyImports: () => [],
   storyParts: () => [],
+  UI_PACKAGES: ['packages/ui', 'packages/ui-extend'],
   uiVisual: () => ({ value: { dimension: 'visual', state: 'ui' }, unstoried: [] }),
 }));
 vi.mock('@gate/visual-diff/tile', () => ({
@@ -1225,6 +1226,23 @@ describe('census:measure', () => {
       const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
       expect(look('tokens.css')).toBe(':root { --y: 2; }');
       expect(look('fonts.css')).toBe('@font-face {}');
+    });
+
+    it('takes the look from packages/ui-extend over what packages/ui still holds', async () => {
+      // Arrange
+      fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
+      fake.files.set(there('packages/ui-extend/src/tokens.css'), ':root { --own: 1; }');
+      fake.files.set(there('packages/ui-extend/src/fonts.css'), '@font-face {}');
+      fake.files.set(there('packages/ui-extend/src/fonts/plex.woff2'), 'wOF2');
+
+      // Act
+      await measure();
+
+      // Assert
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --own: 1; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+      expect(look('fonts/plex.woff2')).toBe('wOF2');
     });
 
     it('leaves no look for a checkout with no design system', async () => {
