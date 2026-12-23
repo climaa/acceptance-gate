@@ -5,6 +5,7 @@
 import { UI_TIERS } from '@gate/visual-diff/policy';
 import tsParser from '@typescript-eslint/parser';
 import boundaries from 'eslint-plugin-boundaries';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 const barrelOf = (tier) => `${tier}-barrel`;
 
@@ -63,6 +64,23 @@ const config = [
     },
     rules: {
       'boundaries/dependencies': ['error', { default: 'disallow', policies }],
+    },
+  },
+  {
+    // Two rules by name, not the plugin's recommended set. That set adds the React
+    // Compiler's rules, which report 9 problems here, in ThemeToggle, PanZoom and
+    // Sidebar: each one asks for a refactor of code that works.
+    //
+    // Stories are left out because `rules-of-hooks` goes by name: to it the
+    // `withThemeReset` decorator of ThemeToggle.stories.tsx is neither a component
+    // nor a hook, so its effect is refused, though Storybook calls it in a render.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.stories.tsx'],
+    languageOptions: { parser: tsParser },
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
 ];
