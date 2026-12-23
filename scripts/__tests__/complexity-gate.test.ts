@@ -76,8 +76,10 @@ describe('complexity-gate', () => {
 
   describe('workspace mode', () => {
     it('runs the installed fallow from the repo root, scoped to the cwd workspace', async () => {
+      // Arrange & Act
       await run({ cwd: `${ROOT}/apps/web` });
 
+      // Assert
       expect(execFileSync).toHaveBeenCalledTimes(1);
       const [bin, args, options] = execFileSync.mock.calls[0]!;
       expect(bin).toBe(FALLOW);
@@ -88,11 +90,13 @@ describe('complexity-gate', () => {
         '--format',
         'json',
         '--quiet',
+        '--no-cache',
       ]);
       expect(options).toMatchObject({ cwd: ROOT, encoding: 'utf8' });
     });
 
     it('passes when no function is over the ceiling', async () => {
+      // Arrange
       execFileSync.mockReturnValue(
         report([
           { name: 'atCeiling', path: 'apps/web/a.ts', line: 1, cognitive: 20 },
@@ -100,27 +104,34 @@ describe('complexity-gate', () => {
         ]),
       );
 
+      // Act
       await run();
 
+      // Assert
       expect(stdout()).toBe('✓ apps/web/ complexity OK — no function over cognitive 20.');
       expect(error).not.toHaveBeenCalled();
       expect(exit).not.toHaveBeenCalled();
     });
 
     it('names the root workspace "./" when run from the repo root', async () => {
+      // Arrange & Act
       await run({ cwd: ROOT });
 
+      // Assert
       expect(execFileSync.mock.calls[0]![1]).toContain('.');
       expect(stdout()).toContain('✓ ./ complexity OK');
     });
 
     it('keeps every finding fallow returns, whatever its path', async () => {
+      // Arrange
       execFileSync.mockReturnValue(
         report([{ name: 'elsewhere', path: 'packages/x/y.ts', line: 3, cognitive: 21 }]),
       );
 
+      // Act
       await run();
 
+      // Assert
       expect(stderr()).toContain('cog 21  elsewhere  (packages/x/y.ts:3)');
       expect(exit).toHaveBeenCalledWith(1);
     });
@@ -128,6 +139,7 @@ describe('complexity-gate', () => {
 
   describe('over the ceiling', () => {
     it('lists every offender, worst first, and exits 1', async () => {
+      // Arrange
       const findings: Finding[] = [
         { name: 'mild', path: 'apps/web/a.ts', line: 10, cognitive: 21 },
         { name: 'fine', path: 'apps/web/b.ts', line: 20, cognitive: 5 },
@@ -135,8 +147,10 @@ describe('complexity-gate', () => {
       ];
       execFileSync.mockReturnValue(report(findings));
 
+      // Act
       await run();
 
+      // Assert
       expect(error.mock.calls.map(([line]) => String(line))).toEqual([
         '✗ cognitive-complexity ceiling (20) exceeded in apps/web/',
         '    cog 44  worst  (apps/web/c.ts:30)',
@@ -150,6 +164,7 @@ describe('complexity-gate', () => {
 
   describe('path mode (--scope)', () => {
     it('analyses the whole repo and keeps only findings under the prefix', async () => {
+      // Arrange
       execFileSync.mockReturnValue(
         report([
           { name: 'inScope', path: '.sandcastle/plan.mts', line: 4, cognitive: 25 },
@@ -158,8 +173,10 @@ describe('complexity-gate', () => {
         ]),
       );
 
+      // Act
       await run({ cwd: ROOT, flags: ['--scope', '.sandcastle'] });
 
+      // Assert
       expect(execFileSync.mock.calls[0]![1]).toEqual([
         'health',
         '--format',
@@ -174,14 +191,17 @@ describe('complexity-gate', () => {
     });
 
     it('does not double a trailing slash, and does not match a sibling prefix', async () => {
+      // Arrange
       execFileSync.mockReturnValue(
         report([
           { name: 'sibling', path: '.sandcastle-old/x.mts', line: 1, cognitive: 99 },
         ]),
       );
 
+      // Act
       await run({ cwd: ROOT, flags: ['--scope', '.sandcastle/'] });
 
+      // Assert
       expect(stdout()).toBe(
         '✓ .sandcastle/ complexity OK — no function over cognitive 20.',
       );
@@ -191,6 +211,7 @@ describe('complexity-gate', () => {
 
   describe('reading fallow', () => {
     it('still gates on the JSON when fallow exits 1 for advisory findings', async () => {
+      // Arrange
       execFileSync.mockImplementation(() => {
         throw Object.assign(new Error('Command failed'), {
           stdout: Buffer.from(
@@ -199,32 +220,41 @@ describe('complexity-gate', () => {
         });
       });
 
+      // Act
       await run();
 
+      // Assert
       expect(stderr()).toContain('cog 30  deep  (apps/web/a.ts:7)');
       expect(exit).toHaveBeenCalledWith(1);
     });
 
     it('rethrows a fallow failure that produced no output', async () => {
+      // Arrange
       execFileSync.mockImplementation(() => {
         throw new Error('spawn EACCES');
       });
 
+      // Act & Assert
       await expect(run()).rejects.toThrow('spawn EACCES');
     });
 
     it('passes when the report carries no findings array', async () => {
+      // Arrange
       execFileSync.mockReturnValue(JSON.stringify({ summary: {} }));
 
+      // Act
       await run();
 
+      // Assert
       expect(stdout()).toContain('✓ apps/web/ complexity OK');
       expect(exit).not.toHaveBeenCalled();
     });
 
     it('fails with an install hint when fallow is not installed', async () => {
+      // Arrange
       stubDisk({ fallow: false });
 
+      // Act & Assert
       await expect(run()).rejects.toThrow(
         `fallow binary not found at ${FALLOW} — run \`pnpm install\` first.`,
       );
@@ -232,8 +262,10 @@ describe('complexity-gate', () => {
     });
 
     it('treats the cwd as the root when no pnpm-workspace.yaml is above it', async () => {
+      // Arrange
       stubDisk({ marker: false });
 
+      // Act & Assert
       await expect(run({ cwd: `${ROOT}/apps/web` })).rejects.toThrow(
         `fallow binary not found at ${ROOT}/apps/web/node_modules/.bin/fallow`,
       );
