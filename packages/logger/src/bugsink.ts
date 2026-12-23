@@ -33,7 +33,61 @@ export interface TrackerOptions {
   /** Always 0 — Bugsink deliberately does not accept traces. */
   readonly tracesSampleRate: 0;
   readonly environment?: string | undefined;
+  readonly dataCollection: DataCollection;
+  /** The last word on every event the SDK sends, its own captures included. */
+  readonly beforeSend: EventFilter;
+  /** The last word on every breadcrumb the SDK records. */
+  readonly beforeBreadcrumb?: BreadcrumbFilter | undefined;
 }
+
+/** Generic, so the SDK's own event type, which has these fields, fits. */
+export type EventFilter = <E extends TrackerEvent>(event: E) => E | null;
+export type BreadcrumbFilter = <B>(breadcrumb: B) => B | null;
+
+/** The slice of an SDK event that a filter reads and rewrites. */
+export interface TrackerEvent {
+  message?: string;
+  exception?: { values?: { type?: string; value?: string }[] };
+  breadcrumbs?: unknown[];
+  extra?: Record<string, unknown>;
+  request?: { url?: string; method?: string };
+}
+
+/** What the SDK may gather on its own. It gathers all of it unless told not to. */
+export interface DataCollection {
+  readonly userInfo: false;
+  readonly cookies: false;
+  readonly httpHeaders: false;
+  /** Mutable, because the SDK's own type is. */
+  readonly httpBodies: never[];
+  readonly urlQueryParams: false;
+}
+
+/**
+ * Off at the source. `scrubRequest` covers the request; these also cover what is
+ * outside it, the visitor's IP address and the queries in breadcrumb URLs.
+ */
+const NOTHING_PERSONAL: DataCollection = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: false,
+  httpBodies: [],
+  urlQueryParams: false,
+};
+
+/**
+ * An event whose request keeps its address and method alone. The body, cookies
+ * and headers go unread, and so does the query, which in the browser is part of
+ * the address. Runs on every event, so it holds whatever an SDK version collects.
+ */
+export const scrubRequest = <E extends TrackerEvent>(event: E): E => {
+  if (!event.request) return event;
+  const { url, method } = event.request;
+  return {
+    ...event,
+    request: { url: url?.split(/[?#]/)[0], method },
+  };
+};
 
 /** What a forwarded argument list becomes: one Error, plus everything else. */
 export interface Report {
@@ -123,8 +177,18 @@ export interface BugsinkOptions {
   readonly load: () => Promise<Tracker>;
   /** Which deployment the event came from; `VERCEL_ENV` on Vercel. */
   readonly environment?: string | undefined;
-  /** Injected so this package's own suite can watch the wiring. */
+  /**
+   * Puts a reporter in the slot, `setReporter` by default. An app can wrap each
+   * one it is given, to act on a report when it is logged rather than when it is
+   * sent.
+   */
   readonly install?: (reporter: Reporter) => void;
+  /**
+   * The app's own rule for what may leave it, run after `scrubRequest`. `null`
+   * drops the event, and so does a filter that throws.
+   */
+  readonly beforeSend?: EventFilter;
+  readonly beforeBreadcrumb?: BreadcrumbFilter;
 }
 
 /**
@@ -140,6 +204,8 @@ export const installBugsink = async ({
   load,
   environment,
   install = setReporter,
+  beforeSend,
+  beforeBreadcrumb,
 }: BugsinkOptions): Promise<boolean> => {
   if (!dsn?.trim()) return false;
 
@@ -150,7 +216,17 @@ export const installBugsink = async ({
 
   try {
     const tracker = await load();
-    tracker.init({ dsn, tracesSampleRate: 0, environment });
+    tracker.init({
+      dsn,
+      tracesSampleRate: 0,
+      environment,
+      dataCollection: NOTHING_PERSONAL,
+      beforeSend: (event) => {
+        const scrubbed = scrubRequest(event);
+        return beforeSend ? beforeSend(scrubbed) : scrubbed;
+      },
+      beforeBreadcrumb,
+    });
     const report = createBugsinkReporter(tracker);
     install(report);
     held.forEach((data) => report(...data));

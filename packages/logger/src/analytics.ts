@@ -16,8 +16,8 @@
  * carries the parameter is itself dropped (`1`) or reported without it (`0`),
  * so the parameter never reaches the dashboard as a page of its own.
  *
- * SELF-CONTAINED ON PURPOSE. apps/storybook inlines this function into its
- * manager's HTML via `.toString()`, where it is re-parsed in an empty scope.
+ * SELF-CONTAINED ON PURPOSE. A Storybook manager's HTML may inline this function
+ * via `.toString()`, where it is re-parsed in an empty scope.
  * So it closes over nothing — the key is a literal, repeated, rather than a
  * module constant — it never throws, and its source never contains `</script`.
  * `OPT_OUT_KEY` below exists for tests and docs to name the key, not for this
