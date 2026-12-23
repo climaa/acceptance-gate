@@ -8695,40 +8695,6 @@
         }
       ]
     },
-    "chart-strong": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#1F4466",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#B3D1EF",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
-    },
-    "chart-soft": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#5F86AD",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#4F86BD",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
-    },
     "chart-2": {
       "type": "color",
       "value": [
