@@ -6,6 +6,7 @@
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
+import { isCore } from './core-packages.ts';
 import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
@@ -163,6 +164,7 @@ export interface WorkspaceView {
   name: string;
   path: string;
   category: Workspace['category'];
+  core: boolean;
   tools: string;
   tiles: TileView[];
   code: CodeSection;
@@ -752,6 +754,7 @@ export function workspaceView(
     name: ws.name,
     path: ws.path,
     category: ws.category,
+    core: isCore(m, ws),
     tools: toolsLine(m),
     tiles: DIMENSIONS.map((d) => tileOf(m, ws, d)),
     code: codeSection(ws),

@@ -11,7 +11,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 _Released 2026-12-23._
 
-Three PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.21.0) (#1322 → #1324), and one story: **a copy that nothing compares drifts without a sound.** The colours copied by hand out of `tokens.css` now have a page that says who copies them and what goes red when one is late, and a post that says why they are checked rather than generated. The logger had been copied into the child projects and had drifted into four versions; this one is their union, and a script now names the copies that are behind. The same release stops an error report from carrying who the visitor is.
+Four PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.21.0) (#1322 → #1326), and one story: **a copy that nothing compares drifts without a sound.** The colours copied by hand out of `tokens.css` now have a page that says who copies them and what goes red when one is late, and a post that says why they are checked rather than generated. The logger had been copied into the child projects and had drifted into four versions; this one is their union, and a script now names the copies that are behind. Census lists the packages every child keeps a copy of apart from a repository's own, because a gap in one of them is fixed here, never where it shows. The same release stops an error report from carrying who the visitor is.
 
 ### What earns the minor
 
@@ -19,6 +19,7 @@ Three PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | No visitor data in an error report: the SDK is told to gather no IP address, cookies, headers, bodies or queries, every request is cut to its address and method, and an app can bring `beforeSend` and `beforeBreadcrumb` filters of its own | #1324 |
 | `scripts/logger-sync.mjs` names each child project whose copy of `packages/logger` differs from this one                                                                                                                                      | #1324 |
+| Census puts the core packages, the four every child project keeps a copy of, in a group of their own at the top of the sidebar, and marks each one's page with a `core` badge                                                                 | #1326 |
 
 The copies had drifted into four versions of `bugsink.ts`, each holding a fix the others lacked. The adapter is now their union: errors held until the SDK loads, a reporter that never throws, filters an app can bring, and a request scrub that is always on. The scrub also drops the query from the address, which in the browser is part of the page's own URL. What still leaves is what the code itself wrote: the error's message and stack, the other arguments given to `logger.error`, and breadcrumbs.
 
@@ -33,7 +34,7 @@ All thirteen move from 1.21.0 to 1.22.0 together. `pnpm install --frozen-lockfil
 
 ### The corpus
 
-No baseline joined or left: 554, at 45,883,391 bytes against a budget of 47,000,000.
+No baseline joined or left: 554. #1326 accepted 52 again, the sidebar's and census's screens, so the corpus goes from 45,883,391 bytes to 45,930,904, against a budget of 47,000,000. On the boards, `03-organisms-2`, nine of census's ten screen boards and `x-census-pages` were drawn again; they are still 36.
 
 ### The index, measured rather than adjusted
 
@@ -42,6 +43,8 @@ Every count was measured again on the release branch with the turbo cache forced
 | Claim                               | Corrected to                                                     |
 | ----------------------------------- | ---------------------------------------------------------------- |
 | the orchestrator's suite 113 / 1684 | **114 / 1693**, of which `scripts/` now has 36 files, up from 35 |
+| `packages/ui` 79 / 1302             | **79 / 1303**                                                    |
+| `apps/census` 132 / 2254            | **133 / 2268**                                                   |
 | `apps/blog` 39 / 782 (779 passed)   | **39 / 789 (786 passed)**                                        |
 | `apps/storybook` 18 / 540           | **18 / 546**                                                     |
 | `packages/logger` 3 / 38            | **3 / 47**                                                       |
@@ -49,7 +52,7 @@ Every count was measured again on the release branch with the turbo cache forced
 
 Unchanged and checked:
 
-- `packages/ui` 79 / 1302, `packages/visual-diff` 12 / 551, `apps/visual-diff-ui` 109 / 1674 and its `pixel` project 1 / 6, `apps/manual` 30 / 318, `apps/census` 132 / 2254, `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10;
+- `packages/visual-diff` 12 / 551, `apps/visual-diff-ui` 109 / 1674 and its `pixel` project 1 / 6, `apps/manual` 30 / 318, `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10;
 - 105 scenarios (197 tests) and 2 local scenarios, 554 baselines, 87 story files, 36 exported boards and 10 entries in the CRAP gate's frozen list.
 
 ### Known gaps
@@ -58,7 +61,7 @@ Unchanged and checked:
 
 **Some token copies have no check.** The site icons, the changelog animation and the palette's swatches copy colours from `tokens.css`, and nothing compares them. Token Flow lists them.
 
-**One census test is slow under load.** In the full run, `layout-shift-local.test.ts` timed out at 20 s on _serves the app under its own name when it has no production_; census alone then passed 2254 of 2254.
+**One census test is slow under load.** In the full run, `layout-shift-local.test.ts` timed out at 20 s on _serves the app under its own name when it has no production_; census alone then passed 2254 of 2254, before #1326 joined the release.
 
 **Carried over from v1.21.0:**
 

@@ -3807,6 +3807,231 @@
                                 },
                                 {
                                   "type": "frame",
+                                  "id": "W90v1d",
+                                  "name": "category core",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    8,
+                                    8,
+                                    4,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FzcP7",
+                                      "name": "t",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "T2NA8",
+                                  "name": "list core",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "lNgyS",
+                                      "name": "NavItem @gate/ui",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "L8u5i",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "I8098Y",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$chart"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "ex5oL",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/ui"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "E3z0wM",
+                                      "name": "NavItem @gate/logger",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "ykXFg",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "XyVNd",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "gqmcR",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/logger"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ZZbKh",
+                                      "name": "NavItem @gate/visual-diff",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "VkLJb",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "nMa3q",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "vUGKG",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "a44ax",
+                                      "name": "NavItem @gate/tsconfig",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "F6iUTT",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "D1yllz",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$border-strong"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "FFhev",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/tsconfig"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "Wg48c",
+                                      "x": -2,
+                                      "y": 0,
+                                      "name": "core rule",
+                                      "layoutPosition": "absolute",
+                                      "width": 2,
+                                      "height": 128,
+                                      "fill": "$accent"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
                                   "id": "gNa38",
                                   "name": "category packages",
                                   "width": "fill_container",
@@ -3827,51 +4052,6 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "packages"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "lNgyS",
-                                  "name": "NavItem @gate/ui",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "L8u5i",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "I8098Y",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$chart"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "ex5oL",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/ui"
-                                        }
-                                      ]
                                     }
                                   ]
                                 },
@@ -3915,141 +4095,6 @@
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
                                           "content": "@gate/links"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "E3z0wM",
-                                  "name": "NavItem @gate/logger",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "ykXFg",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "XyVNd",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "gqmcR",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/logger"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "ZZbKh",
-                                  "name": "NavItem @gate/visual-diff",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "VkLJb",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "nMa3q",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "vUGKG",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/visual-diff"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "a44ax",
-                                  "name": "NavItem @gate/tsconfig",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "F6iUTT",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "D1yllz",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$border-strong"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "FFhev",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/tsconfig"
                                         }
                                       ]
                                     }
@@ -4994,6 +5039,231 @@
                                 },
                                 {
                                   "type": "frame",
+                                  "id": "P46If",
+                                  "name": "category core",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    8,
+                                    8,
+                                    4,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vPCRR",
+                                      "name": "t",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VyUAp",
+                                  "name": "list core",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "jmiha",
+                                      "name": "NavItem @gate/ui",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "r36MX1",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "PeaJh",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$chart"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "L80MdG",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/ui"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Ix4Ke",
+                                      "name": "NavItem @gate/logger",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "nupk9",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "adB1h",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "nQNXg",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/logger"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "IDaTU",
+                                      "name": "NavItem @gate/visual-diff",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "D0UMA",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "O7FlHa",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "hYDS6",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "AmcHe",
+                                      "name": "NavItem @gate/tsconfig",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "sQKe1",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "qxY6Z",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$border-strong"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Pc4fB",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/tsconfig"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "pdeRu",
+                                      "x": -2,
+                                      "y": 0,
+                                      "name": "core rule",
+                                      "layoutPosition": "absolute",
+                                      "width": 2,
+                                      "height": 128,
+                                      "fill": "$accent"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
                                   "id": "U2UvGh",
                                   "name": "category packages",
                                   "width": "fill_container",
@@ -5014,51 +5284,6 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "packages"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "jmiha",
-                                  "name": "NavItem @gate/ui",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "r36MX1",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "PeaJh",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$chart"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "L80MdG",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/ui"
-                                        }
-                                      ]
                                     }
                                   ]
                                 },
@@ -5102,141 +5327,6 @@
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
                                           "content": "@gate/links"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Ix4Ke",
-                                  "name": "NavItem @gate/logger",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "nupk9",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "adB1h",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "nQNXg",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/logger"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "IDaTU",
-                                  "name": "NavItem @gate/visual-diff",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "D0UMA",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "O7FlHa",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "hYDS6",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/visual-diff"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "AmcHe",
-                                  "name": "NavItem @gate/tsconfig",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "sQKe1",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "qxY6Z",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$border-strong"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "Pc4fB",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/tsconfig"
                                         }
                                       ]
                                     }
@@ -6479,6 +6569,394 @@
                                 },
                                 {
                                   "type": "frame",
+                                  "id": "dWKeG",
+                                  "name": "category core",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    8,
+                                    8,
+                                    4,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "l0qZA",
+                                      "name": "t",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xjYgb",
+                                  "name": "list core",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "RzEZt",
+                                      "name": "NavItem @gate/ui",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Pub19",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "a5kj5a",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$chart"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "obYkq",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/ui"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "hiz4d",
+                                      "name": "Workspace @gate/logger current",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "D0g6T",
+                                          "name": "row",
+                                          "width": "fill_container",
+                                          "height": 32,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "KuxGi",
+                                              "name": "link current",
+                                              "width": "fill_container",
+                                              "height": 32,
+                                              "fill": "$bg",
+                                              "cornerRadius": 4,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "VPLnA",
+                                                  "name": "status",
+                                                  "width": 8,
+                                                  "height": 8,
+                                                  "fill": "$danger-text"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "o3Qlf",
+                                                  "name": "label",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "@gate/logger"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "o8R5Wt",
+                                              "name": "toggle",
+                                              "width": 32,
+                                              "height": 32,
+                                              "cornerRadius": 4,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "icon",
+                                                  "id": "JaK0v",
+                                                  "name": "icon chevron-up",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "library": "lucide",
+                                                  "icon": "chevron-up",
+                                                  "fill": "$text-muted"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "h3AggX",
+                                          "name": "sections",
+                                          "width": "fill_container",
+                                          "padding": [
+                                            0,
+                                            0,
+                                            0,
+                                            11
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "an4BF",
+                                              "name": "rule",
+                                              "width": 1,
+                                              "height": "fill_container",
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "g4MCB",
+                                              "name": "section list",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "wuL62",
+                                                  "name": "section overview",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "oG2HF",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#overview"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "InGJ1",
+                                                  "name": "section files",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "J7NB0Q",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#files"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "ZDYNU",
+                                                  "name": "section gaps",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "n7wYn",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#gaps"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "QtNjT",
+                                                  "name": "section screens",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "L81DUd",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#screens"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "m1bKTG",
+                                      "name": "NavItem @gate/visual-diff",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "eYzOT",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "ksaFC",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "SGYWw",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "xCNlQ",
+                                      "name": "NavItem @gate/tsconfig",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "OMEOz",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "T98Xn",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$border-strong"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "O0IV3",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/tsconfig"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "Up5HH",
+                                      "x": -2,
+                                      "y": 0,
+                                      "name": "core rule",
+                                      "layoutPosition": "absolute",
+                                      "width": 2,
+                                      "height": 240,
+                                      "fill": "$accent"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
                                   "id": "aVE7W",
                                   "name": "category packages",
                                   "width": "fill_container",
@@ -6499,51 +6977,6 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "packages"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "RzEZt",
-                                  "name": "NavItem @gate/ui",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "Pub19",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "a5kj5a",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$chart"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "obYkq",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/ui"
-                                        }
-                                      ]
                                     }
                                   ]
                                 },
@@ -6587,141 +7020,6 @@
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
                                           "content": "@gate/links"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "m2dNa",
-                                  "name": "NavItem @gate/logger",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "xjRTU",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "y1JdGi",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "NyljB",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/logger"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "m1bKTG",
-                                  "name": "NavItem @gate/visual-diff",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "eYzOT",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "ksaFC",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "SGYWw",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/visual-diff"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "xCNlQ",
-                                  "name": "NavItem @gate/tsconfig",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "OMEOz",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "T98Xn",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$border-strong"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "O0IV3",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/tsconfig"
                                         }
                                       ]
                                     }
@@ -6799,207 +7097,44 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "hiz4d",
-                                  "name": "Workspace @gate/blog current",
+                                  "id": "m2dNa",
+                                  "name": "NavItem @gate/blog",
                                   "width": "fill_container",
-                                  "layout": "vertical",
+                                  "height": 32,
+                                  "cornerRadius": 4,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "D0g6T",
-                                      "name": "row",
-                                      "width": "fill_container",
-                                      "height": 32,
+                                      "id": "xjRTU",
+                                      "name": "left",
+                                      "gap": 8,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "frame",
-                                          "id": "KuxGi",
-                                          "name": "link current",
-                                          "width": "fill_container",
-                                          "height": 32,
-                                          "fill": "$bg",
-                                          "cornerRadius": 4,
-                                          "gap": 8,
-                                          "padding": [
-                                            0,
-                                            8
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "ellipse",
-                                              "id": "VPLnA",
-                                              "name": "status",
-                                              "width": 8,
-                                              "height": 8,
-                                              "fill": "$danger-text"
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "o3Qlf",
-                                              "name": "label",
-                                              "fill": "$text",
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "700",
-                                              "lineHeight": 1.5,
-                                              "content": "@gate/blog"
-                                            }
-                                          ]
+                                          "type": "ellipse",
+                                          "id": "y1JdGi",
+                                          "name": "status",
+                                          "width": 8,
+                                          "height": 8,
+                                          "fill": "$danger-text"
                                         },
                                         {
-                                          "type": "frame",
-                                          "id": "o8R5Wt",
-                                          "name": "toggle",
-                                          "width": 32,
-                                          "height": 32,
-                                          "cornerRadius": 4,
-                                          "justifyContent": "center",
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "icon",
-                                              "id": "JaK0v",
-                                              "name": "icon chevron-up",
-                                              "width": 16,
-                                              "height": 16,
-                                              "library": "lucide",
-                                              "icon": "chevron-up",
-                                              "fill": "$text-muted"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "h3AggX",
-                                      "name": "sections",
-                                      "width": "fill_container",
-                                      "padding": [
-                                        0,
-                                        0,
-                                        0,
-                                        11
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "rectangle",
-                                          "id": "an4BF",
-                                          "name": "rule",
-                                          "width": 1,
-                                          "height": "fill_container",
-                                          "fill": "$border"
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "g4MCB",
-                                          "name": "section list",
-                                          "width": "fill_container",
-                                          "layout": "vertical",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "wuL62",
-                                              "name": "section overview",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "oG2HF",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#overview"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "InGJ1",
-                                              "name": "section files",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "J7NB0Q",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#files"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "ZDYNU",
-                                              "name": "section gaps",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "n7wYn",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#gaps"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "QtNjT",
-                                              "name": "section screens",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "L81DUd",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#screens"
-                                                }
-                                              ]
-                                            }
-                                          ]
+                                          "type": "text",
+                                          "id": "NyljB",
+                                          "name": "label",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.5,
+                                          "content": "@gate/blog"
                                         }
                                       ]
                                     }
@@ -7829,6 +7964,394 @@
                                 },
                                 {
                                   "type": "frame",
+                                  "id": "Ds6au",
+                                  "name": "category core",
+                                  "width": "fill_container",
+                                  "padding": [
+                                    8,
+                                    8,
+                                    4,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "o0wXC",
+                                      "name": "t",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-body",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "lineHeight": 1.5,
+                                      "content": "core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CZ46S",
+                                  "name": "list core",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "K9S2U",
+                                      "name": "NavItem @gate/ui",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "x3wQUY",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "x8X0K",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$chart"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "j828Qu",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/ui"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "FfSx4",
+                                      "name": "Workspace @gate/logger current",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "BRYpw",
+                                          "name": "row",
+                                          "width": "fill_container",
+                                          "height": 32,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "VEVfc",
+                                              "name": "link current",
+                                              "width": "fill_container",
+                                              "height": 32,
+                                              "fill": "$bg",
+                                              "cornerRadius": 4,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "RxgZW",
+                                                  "name": "status",
+                                                  "width": 8,
+                                                  "height": 8,
+                                                  "fill": "$danger-text"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "h4yjzY",
+                                                  "name": "label",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "@gate/logger"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "buxdp",
+                                              "name": "toggle",
+                                              "width": 32,
+                                              "height": 32,
+                                              "cornerRadius": 4,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "icon",
+                                                  "id": "Lel2P",
+                                                  "name": "icon chevron-up",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "library": "lucide",
+                                                  "icon": "chevron-up",
+                                                  "fill": "$text-muted"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "EXGGx",
+                                          "name": "sections",
+                                          "width": "fill_container",
+                                          "padding": [
+                                            0,
+                                            0,
+                                            0,
+                                            11
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "rectangle",
+                                              "id": "lWdhf",
+                                              "name": "rule",
+                                              "width": 1,
+                                              "height": "fill_container",
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "PaV7F",
+                                              "name": "section list",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "OvHxO",
+                                                  "name": "section overview",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "y2Qge9",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#overview"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "ExjL9",
+                                                  "name": "section files",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "xOKAN",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#files"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "wDR6f",
+                                                  "name": "section gaps",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "QRCQN",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#gaps"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "rgNzk",
+                                                  "name": "section screens",
+                                                  "width": "fill_container",
+                                                  "height": 28,
+                                                  "padding": [
+                                                    0,
+                                                    12
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "GlTEW",
+                                                      "name": "section label",
+                                                      "fill": "$text-muted",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 1.5,
+                                                      "content": "#screens"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "m2DQA",
+                                      "name": "NavItem @gate/visual-diff",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "uIvVx",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "VFk3e",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$danger-text"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Fa1aY",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Pl4mR",
+                                      "name": "NavItem @gate/tsconfig",
+                                      "width": "fill_container",
+                                      "height": 32,
+                                      "cornerRadius": 4,
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "QxkAo",
+                                          "name": "left",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "iuo1E",
+                                              "name": "status",
+                                              "width": 8,
+                                              "height": 8,
+                                              "fill": "$border-strong"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Jiqwy",
+                                              "name": "label",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/tsconfig"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "H1vnjf",
+                                      "x": -2,
+                                      "y": 0,
+                                      "name": "core rule",
+                                      "layoutPosition": "absolute",
+                                      "width": 2,
+                                      "height": 240,
+                                      "fill": "$accent"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
                                   "id": "IKLHu",
                                   "name": "category packages",
                                   "width": "fill_container",
@@ -7849,51 +8372,6 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "packages"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "K9S2U",
-                                  "name": "NavItem @gate/ui",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "x3wQUY",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "x8X0K",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$chart"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "j828Qu",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/ui"
-                                        }
-                                      ]
                                     }
                                   ]
                                 },
@@ -7937,141 +8415,6 @@
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
                                           "content": "@gate/links"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "H9DLpz",
-                                  "name": "NavItem @gate/logger",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "u7oY6",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "xA371",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "GOAz7",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/logger"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "m2DQA",
-                                  "name": "NavItem @gate/visual-diff",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "uIvVx",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "VFk3e",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$danger-text"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "Fa1aY",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/visual-diff"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Pl4mR",
-                                  "name": "NavItem @gate/tsconfig",
-                                  "width": "fill_container",
-                                  "height": 32,
-                                  "cornerRadius": 4,
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    8
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "QxkAo",
-                                      "name": "left",
-                                      "gap": 8,
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "ellipse",
-                                          "id": "iuo1E",
-                                          "name": "status",
-                                          "width": 8,
-                                          "height": 8,
-                                          "fill": "$border-strong"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "Jiqwy",
-                                          "name": "label",
-                                          "fill": "$text-muted",
-                                          "fontFamily": "$font-mono",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "lineHeight": 1.5,
-                                          "content": "@gate/tsconfig"
                                         }
                                       ]
                                     }
@@ -8149,207 +8492,44 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "FfSx4",
-                                  "name": "Workspace @gate/blog current",
+                                  "id": "H9DLpz",
+                                  "name": "NavItem @gate/blog",
                                   "width": "fill_container",
-                                  "layout": "vertical",
+                                  "height": 32,
+                                  "cornerRadius": 4,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "BRYpw",
-                                      "name": "row",
-                                      "width": "fill_container",
-                                      "height": 32,
+                                      "id": "u7oY6",
+                                      "name": "left",
+                                      "gap": 8,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "frame",
-                                          "id": "VEVfc",
-                                          "name": "link current",
-                                          "width": "fill_container",
-                                          "height": 32,
-                                          "fill": "$bg",
-                                          "cornerRadius": 4,
-                                          "gap": 8,
-                                          "padding": [
-                                            0,
-                                            8
-                                          ],
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "ellipse",
-                                              "id": "RxgZW",
-                                              "name": "status",
-                                              "width": 8,
-                                              "height": 8,
-                                              "fill": "$danger-text"
-                                            },
-                                            {
-                                              "type": "text",
-                                              "id": "h4yjzY",
-                                              "name": "label",
-                                              "fill": "$text",
-                                              "fontFamily": "$font-mono",
-                                              "fontSize": 12,
-                                              "fontWeight": "700",
-                                              "lineHeight": 1.5,
-                                              "content": "@gate/blog"
-                                            }
-                                          ]
+                                          "type": "ellipse",
+                                          "id": "xA371",
+                                          "name": "status",
+                                          "width": 8,
+                                          "height": 8,
+                                          "fill": "$danger-text"
                                         },
                                         {
-                                          "type": "frame",
-                                          "id": "buxdp",
-                                          "name": "toggle",
-                                          "width": 32,
-                                          "height": 32,
-                                          "cornerRadius": 4,
-                                          "justifyContent": "center",
-                                          "alignItems": "center",
-                                          "children": [
-                                            {
-                                              "type": "icon",
-                                              "id": "Lel2P",
-                                              "name": "icon chevron-up",
-                                              "width": 16,
-                                              "height": 16,
-                                              "library": "lucide",
-                                              "icon": "chevron-up",
-                                              "fill": "$text-muted"
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "EXGGx",
-                                      "name": "sections",
-                                      "width": "fill_container",
-                                      "padding": [
-                                        0,
-                                        0,
-                                        0,
-                                        11
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "rectangle",
-                                          "id": "lWdhf",
-                                          "name": "rule",
-                                          "width": 1,
-                                          "height": "fill_container",
-                                          "fill": "$border"
-                                        },
-                                        {
-                                          "type": "frame",
-                                          "id": "PaV7F",
-                                          "name": "section list",
-                                          "width": "fill_container",
-                                          "layout": "vertical",
-                                          "children": [
-                                            {
-                                              "type": "frame",
-                                              "id": "OvHxO",
-                                              "name": "section overview",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "y2Qge9",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#overview"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "ExjL9",
-                                              "name": "section files",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "xOKAN",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#files"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "wDR6f",
-                                              "name": "section gaps",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "QRCQN",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#gaps"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "rgNzk",
-                                              "name": "section screens",
-                                              "width": "fill_container",
-                                              "height": 28,
-                                              "padding": [
-                                                0,
-                                                12
-                                              ],
-                                              "alignItems": "center",
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "GlTEW",
-                                                  "name": "section label",
-                                                  "fill": "$text-muted",
-                                                  "fontFamily": "$font-mono",
-                                                  "fontSize": 11,
-                                                  "fontWeight": "normal",
-                                                  "lineHeight": 1.5,
-                                                  "content": "#screens"
-                                                }
-                                              ]
-                                            }
-                                          ]
+                                          "type": "text",
+                                          "id": "GOAz7",
+                                          "name": "label",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.5,
+                                          "content": "@gate/blog"
                                         }
                                       ]
                                     }

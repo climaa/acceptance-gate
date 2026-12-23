@@ -42,6 +42,7 @@ const meta = {
         name: '@gate/ui',
         href: '/packages-ui',
         category: 'packages',
+        core: true,
         status: 'measured',
       },
       {
@@ -54,18 +55,21 @@ const meta = {
         name: '@gate/logger',
         href: '/packages-logger',
         category: 'packages',
+        core: true,
         status: 'unmeasured',
       },
       {
         name: '@gate/visual-diff',
         href: '/packages-visual-diff',
         category: 'packages',
+        core: true,
         status: 'unmeasured',
       },
       {
         name: '@gate/tsconfig',
         href: '/packages-tsconfig',
         category: 'packages',
+        core: true,
         status: 'not-applicable',
       },
       {
@@ -111,7 +115,7 @@ export const Collapsed: Story = {
 export const WorkspaceSections: Story = {
   args: {
     workspaces: meta.args.workspaces.map((workspace) =>
-      workspace.name === '@gate/blog'
+      workspace.name === '@gate/logger'
         ? {
             ...workspace,
             current: true,
