@@ -21,6 +21,11 @@
 // copy of the variables and themes, on purpose (designs/STANDARD.md), and each copy
 // must match 00-foundations.pen's.
 //
+// THE COLOURS. 00-foundations' colour variables mirror packages/ui/src/tokens.css role
+// for role, in light and in dark, and a copy kept by hand drifts in silence: a tile
+// would go on drawing the old colour. Each is compared with its role, and a name only
+// one side has is stated with its reason in board-integrity/tokens.mjs, or is red.
+//
 // THE TILES. A tier board also carries `<board>.tiles.json`: each tile's variant
 // key and its rectangle in that PNG's pixels, which the shot view opens its crop
 // on. Each tile file must state its board's scale, every tile must lie inside
@@ -47,7 +52,7 @@
 //
 // WHY A ROOT TURBO TASK (`boards:check`) AND NOT A WORKSPACE TEST: designs/
 // belongs to no workspace, and the join needs a Storybook build. The task names
-// designs/*.pen, designs/exports/** and this script in its `inputs` and depends on
+// designs/*.pen, designs/exports/**, tokens.css and this script in its `inputs` and depends on
 // `@gate/storybook#build`, so the cache answers only for files it has read.
 //
 // THE RULES ALONE (`--rules-only`). The values and variables rules need nothing but
@@ -75,7 +80,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { planCaptures } from '../packages/visual-diff/src/storybook-index.mjs';
-import { readBoard, variableProblems } from './board-integrity/board-file.mjs';
+import {
+  VARIABLES_SOURCE,
+  readBoard,
+  variableProblems,
+} from './board-integrity/board-file.mjs';
 import {
   BOARD_PNG,
   exportProblems,
@@ -86,6 +95,7 @@ import { ROOT, filesIn, loadBoards, readJson } from './board-integrity/files.mjs
 import { joinProblems, tierBoardOf } from './board-integrity/join.mjs';
 import { rawValueProblems } from './board-integrity/raw-values.mjs';
 import { rulesOnlyReport } from './board-integrity/rules-only.mjs';
+import { tokenProblems } from './board-integrity/tokens.mjs';
 
 export {
   VARIABLES_SOURCE,
@@ -101,10 +111,12 @@ export {
   sizeScaleDeclared,
 } from './board-integrity/raw-values.mjs';
 export { rulesLine, rulesOnlyReport } from './board-integrity/rules-only.mjs';
+export { tokenProblems } from './board-integrity/tokens.mjs';
 
 const DESIGNS = join(ROOT, 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
 const INDEX = join(ROOT, 'apps', 'storybook', 'storybook-static', 'index.json');
+const TOKENS = join(ROOT, 'packages', 'ui', 'src', 'tokens.css');
 const SHARED = join(ROOT, 'designs', 'shared-stories.json');
 const DRAWN_AHEAD = join(ROOT, 'designs', 'drawn-ahead-stories.json');
 const UNDRAWN = join(ROOT, 'designs', 'undrawn-stories.json');
@@ -200,7 +212,8 @@ function printStories() {
   console.log(JSON.stringify(shared, null, 2));
 }
 
-/** Every board file, read: its problems, its tiles and its variables' fingerprint. */
+/** Every board file, read: its problems, its tiles, its variables' fingerprint, and the
+ *  source board's variables themselves. */
 function boardFiles() {
   const { stems, listed, documents, unreadable, untracked, sizes } = loadBoards(ROOT);
   const problems = [
@@ -224,7 +237,8 @@ function boardFiles() {
     fingerprints[stem] = board.fingerprint;
   }
 
-  return { problems, tileNames, fingerprints, stems: listed };
+  const variables = documents[VARIABLES_SOURCE]?.variables;
+  return { problems, tileNames, fingerprints, variables, stems: listed };
 }
 
 function rulesOnly() {
@@ -253,6 +267,7 @@ function main() {
     ...fileProblems(boards.stems, pngStems),
     ...scales.problems,
     ...variableProblems(boards.fingerprints),
+    ...tokenProblems(boards.variables, readFileSync(TOKENS, 'utf8')),
     ...maps.problems,
     ...tierStems.flatMap((stem) =>
       syncProblems(stem, boards.tileNames[stem], maps.tileNames[stem] ?? []),
@@ -277,7 +292,9 @@ function main() {
   }
 
   if (problems.length > 0) {
-    console.error('✗ the design boards disagree with their exports or with Storybook:');
+    console.error(
+      '✗ the design boards disagree with their exports, tokens.css or Storybook:',
+    );
     for (const problem of problems) console.error(`    ${problem}`);
     console.error(
       '  See designs/STANDARD.md: draw the tile, then export the boards again.',
