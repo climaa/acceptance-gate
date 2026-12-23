@@ -553,18 +553,17 @@ export function assertWithinBudget(shots, retainedBytes) {
  *    and the px; anything else off the scale is still reported.
  *  - `trace`: how long the CDP pass may run on one variant, sized to its walk:
  *    `perNodeMs` for each stamped element, never less than `floorMs` nor more than
- *    `ceilingMs`. Measured on the 2026-10-30 set, a screen costs about 13.5 ms a node
- *    (the report screen walked 223 elements, and a flat 1000 ms reached the 74th); a
- *    component story, 37–64 ms for 8–12. 50 ms is over three times the screen's
- *    rate, so the largest storied page — 223 elements, 11.15 s — is traced whole.
- *    Census's screens have since grown to 850–1000 elements, and on the 2026-12-07
- *    set a screen cost 25–40 ms a node under a four-worker capture, nearly all of it
- *    in `CSS.getMatchedStylesForNode` (the accessibility half traced 849 nodes in
- *    half a second, and pipelining the calls bought nothing: the renderer is the
- *    bottleneck). A 20 s ceiling cut those walks at 500–800 elements. 60 s keeps
- *    50 ms a node up to 1200 elements and still stops a trace that has gone wrong.
- *    The floor keeps a small walk from being cut by a cold first call. A walk cut
- *    short reads the rest from the page alone, and its ledger says how far the trace
+ *    `ceilingMs`. It is there to stop a trace that has gone wrong, never one that is
+ *    only slow: a budget no trace spends costs nothing, and one cut short reads the
+ *    rest from the page alone, so its ledger is not compared. So it is sized to a
+ *    loaded host, not to a quiet one. A screen costs 11–21 ms a node on a quiet host,
+ *    nearly all of it in `CSS.getMatchedStylesForNode`, whose payload is mostly the
+ *    rules the ancestors matched; 25–40 ms on the 2026-12-07 set; and up to 91 ms on
+ *    the 2026-12-23 set, captured two minutes after the machine started, where 50 ms a
+ *    node cut 16 variants. The same screens held to one CPU cost up to 179 ms. 250 ms
+ *    clears that, and 300 s keeps it up to 1200 elements (census's largest screen walks
+ *    926). The floor is the same allowance for a story of 20 elements or fewer, where
+ *    one cold first call is most of the walk. Each ledger says how far its trace
  *    reached.
  *  @type {Readonly<{ scalePrefix: string, properties: readonly string[],
  *    tolerancePx: number, decimals: number, nearestTie: 'lower' | 'upper',
@@ -610,7 +609,7 @@ export const LEDGER = Object.freeze({
       reason: 'track inset',
     },
   ]),
-  trace: Object.freeze({ floorMs: 1000, perNodeMs: 50, ceilingMs: 60_000 }),
+  trace: Object.freeze({ floorMs: 5000, perNodeMs: 250, ceilingMs: 300_000 }),
   fileSuffix: '.ledger.json',
   reportDir: 'ledger',
 });
