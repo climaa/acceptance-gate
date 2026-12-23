@@ -21,7 +21,6 @@ const {
   readBoard,
   rulesLine,
   rulesOnlyReport,
-  sizeScaleDeclared,
   syncProblems,
   variableProblems,
 } = integrity;
@@ -552,7 +551,7 @@ describe('rawValueProblems', () => {
     expect(rawValueProblems(board, '01-atoms', colours)).toEqual([]);
   });
 
-  it('asks nothing of sizes until the size scale is declared', () => {
+  it('asks nothing of sizes in a project that does not hold them', () => {
     // Arrange & Act
     const board = boardWith({ name: 'Label', fontSize: 14, gap: 4 });
 
@@ -682,17 +681,6 @@ describe('rulesLine', () => {
     expect(lines).toHaveLength(22);
     expect(lines[1]).toBe('      problem 0');
     expect(lines[21]).toBe('      … 2 more');
-  });
-});
-
-describe('sizeScaleDeclared', () => {
-  it('is on once 00-foundations declares a number variable, and off before', () => {
-    // Arrange & Act & Assert
-    expect({
-      colourOnly: sizeScaleDeclared({ text: { type: 'color', value: '#111111' } }),
-      withScale: sizeScaleDeclared({ 'space-1': { type: 'number', value: 4 } }),
-      none: sizeScaleDeclared(undefined),
-    }).toEqual({ colourOnly: false, withScale: true, none: false });
   });
 });
 

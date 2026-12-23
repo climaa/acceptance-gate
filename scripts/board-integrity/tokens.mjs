@@ -1,5 +1,7 @@
-// 00-foundations' colour variables against packages/ui-extend/src/tokens.css, by role and theme.
+// 00-foundations' colour variables against the token sheet (project.mjs's
+// `TOKEN_SHEET`, tokens.css in every message), by role and theme.
 import { VARIABLES_SOURCE } from './board-file.mjs';
+import { BASE_THEME, COLOUR_PREFIX, ONE_SIDED_COLOURS } from './project.mjs';
 import {
   RULE_NAMES,
   ROLE,
@@ -11,30 +13,13 @@ import {
 } from './sheet.mjs';
 
 const SOURCE = `${VARIABLES_SOURCE}.pen`;
-const LISTED = 'ONE_SIDED_COLOURS (scripts/board-integrity/tokens.mjs)';
-
-const PAGE_FURNITURE =
-  'the board page itself, drawn around the tiles and the same in both themes; no component wears it';
-
-/**
- * The colours only one side has, each with its reason: a board variable no CSS role
- * answers to, or a CSS role no board declares. A name stops belonging here the day
- * both sides have it, or neither, and the check says so.
- */
-const ONE_SIDED_COLOURS = {
-  paper: `${PAGE_FURNITURE}: its ground`,
-  ink: `${PAGE_FURNITURE}: its titles`,
-  'ink-muted': `${PAGE_FURNITURE}: its notes and labels`,
-  'note-border': `${PAGE_FURNITURE}: the outline of a flow, a note or a console piece`,
-  marker: `${PAGE_FURNITURE}: a kicker, or a question left for the reader`,
-  'dialog-scrim':
-    'the dimming behind a dialog, dark in both themes: Dialog.css takes --color-text in light and --color-text-inverted in dark, and one variable cannot name two roles',
-};
+const LISTED = 'ONE_SIDED_COLOURS (scripts/board-integrity/project.mjs)';
 
 /** Names only one side has and nothing states, then stated names that stopped being true.
  *  @param {Set<string>} board @param {Set<string>} sheet
- *  @param {Readonly<Record<string, string>>} oneSided */
-function nameProblems(board, sheet, oneSided) {
+ *  @param {Readonly<Record<string, string>>} oneSided
+ *  @param {(name: string) => string} written @param {string} prefix */
+function nameProblems(board, sheet, oneSided, written, prefix) {
   const stated = Object.keys(oneSided);
   const unstated = (/** @type {Set<string>} */ names, /** @type {Set<string>} */ other) =>
     [...names].filter((name) => !other.has(name) && !stated.includes(name));
@@ -42,11 +27,11 @@ function nameProblems(board, sheet, oneSided) {
   return [
     ...unstated(board, sheet).map(
       (name) =>
-        `${SOURCE} declares the colour ${name}, but tokens.css has no ${ROLE}${name}: take it out, or state why in ${LISTED}`,
+        `${SOURCE} declares the colour ${written(name)}, but tokens.css has no ${ROLE}${name}: take it out, or state why in ${LISTED}`,
     ),
     ...unstated(sheet, board).map(
       (name) =>
-        `tokens.css has ${ROLE}${name}, but ${SOURCE} declares no colour ${name}: add it, or state why in ${LISTED}`,
+        `tokens.css has ${ROLE}${name}, but ${SOURCE} declares no colour ${prefix}${name}: add it, or state why in ${LISTED}`,
     ),
     ...stated
       .filter((name) => board.has(name) === sheet.has(name))
@@ -69,10 +54,15 @@ function nameProblems(board, sheet, oneSided) {
  * @param {Record<string, any> | undefined} variables  00-foundations' variables, or
  *   undefined when the file is missing or unreadable, which other rules name.
  * @param {string} css  tokens.css, as text.
- * @param {Readonly<Record<string, string>>} [oneSided]
+ * @param {{ oneSided?: Readonly<Record<string, string>>,
+ *           base?: Readonly<Record<string, string>>, prefix?: string }} [project]
  * @returns {string[]}
  */
-export function tokenProblems(variables, css, oneSided = ONE_SIDED_COLOURS) {
+export function tokenProblems(
+  variables,
+  css,
+  { oneSided = ONE_SIDED_COLOURS, base = BASE_THEME, prefix = COLOUR_PREFIX } = {},
+) {
   if (variables === undefined) return [];
 
   const { missing, themes } = sheetThemes(css);
@@ -83,23 +73,31 @@ export function tokenProblems(variables, css, oneSided = ONE_SIDED_COLOURS) {
   }
 
   const board = new Set(
-    Object.keys(variables).filter((name) => variables[name].type === 'color'),
+    Object.keys(variables)
+      .filter((name) => variables[name].type === 'color')
+      .map((name) => (name.startsWith(prefix) ? name.slice(prefix.length) : name)),
   );
   const sheet = roleNames(themes.dark);
+
+  /** A role as the board writes it: page furniture carries no prefix. */
+  const written = (/** @type {string} */ name) =>
+    prefix + name in variables ? prefix + name : name;
 
   const drifted = [...board]
     .filter((name) => sheet.has(name))
     .flatMap((name) =>
       Object.entries(themes).flatMap(([mode, declarations]) => {
-        const drawn = oneForm(boardColour(variables[name], mode) ?? 'missing');
+        const drawn = oneForm(
+          boardColour(variables[written(name)], mode, base) ?? 'missing',
+        );
         const shipped = oneForm(resolved(declarations, ROLE + name) ?? 'unresolved');
         return drawn === shipped
           ? []
           : [
-              `${SOURCE}: ${name} is ${drawn} in ${mode}, but tokens.css says ${ROLE}${name} is ${shipped}`,
+              `${SOURCE}: ${written(name)} is ${drawn} in ${mode}, but tokens.css says ${ROLE}${name} is ${shipped}`,
             ];
       }),
     );
 
-  return [...drifted, ...nameProblems(board, sheet, oneSided)];
+  return [...drifted, ...nameProblems(board, sheet, oneSided, written, prefix)];
 }

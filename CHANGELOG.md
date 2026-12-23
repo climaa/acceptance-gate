@@ -19,6 +19,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **A JSON file a test imports no longer counts against the CRAP gate.** Coverage lists it, fallow analyses no JSON, and the gate read the difference as a map that did not match.
 
+- **What a repository answers for its boards is one file.** `scripts/board-integrity/project.mjs` states the token sheet, the theme its colours are read in, the names only one side has, and whether raw sizes are held. The size rule used to turn itself on as soon as `00-foundations` declared a number variable; it is now a switch, off here as before.
+
 - **Exporting several boards at once keeps each one's pixels.** Boards copied from one another share a node id, the only name Pencil can give a PNG, so in one folder each export overwrote the last. Each now waits in a folder of its own, and none is moved until all are there.
 
 - **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.

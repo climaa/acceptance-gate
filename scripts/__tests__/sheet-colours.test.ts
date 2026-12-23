@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as sheetModule from '../pen/sheet-colours.mjs';
 
-const { sheetColours } = sheetModule;
+/** As a repository with a look of its own reads its boards, whatever this one answers. */
+const sheetColours = (source: object, css: string, project = {}) =>
+  sheetModule.sheetColours(source, css, {
+    base: { look: 'parent' },
+    prefix: '',
+    ...project,
+  });
 
 /**
  * The colours `boards:sync` writes into 00-foundations.pen from tokens.css. The
@@ -240,5 +246,36 @@ describe('sheetColours', () => {
 
     // Assert
     expect(result).toEqual({ document: null, changes: [] });
+  });
+
+  it('writes a repository’s own palette, and finds a role behind its prefix', () => {
+    // Arrange
+    const palette = (value: string, name: string) => ({
+      value,
+      theme: { palette: name },
+    });
+    const source = {
+      ...foundations({}),
+      themes: { mode: ['light', 'dark'], palette: ['own', 'other'] },
+      variables: {
+        'color-bg': {
+          type: 'color',
+          value: [palette('#EDE6D6', 'own'), palette('#111111', 'other')],
+        },
+      },
+    };
+
+    // Act
+    const { document } = sheetColours(source, CSS, {
+      base: { palette: 'own' },
+      prefix: 'color-',
+    });
+
+    // Assert
+    expect(document.variables['color-bg'].value).toEqual([
+      palette('#EDE6D6', 'own'),
+      palette('#111111', 'other'),
+      { value: '#141614', theme: { mode: 'dark', palette: 'own' } },
+    ]);
   });
 });

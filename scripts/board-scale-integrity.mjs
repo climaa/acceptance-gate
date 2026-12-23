@@ -21,10 +21,10 @@
 // copy of the variables and themes, on purpose (designs/STANDARD.md), and each copy
 // must match 00-foundations.pen's.
 //
-// THE COLOURS. 00-foundations' colour variables mirror packages/ui-extend/src/tokens.css role
+// THE COLOURS. 00-foundations' colour variables mirror the token sheet role
 // for role, in light and in dark, and a copy kept by hand drifts in silence: a tile
 // would go on drawing the old colour. Each is compared with its role, and a name only
-// one side has is stated with its reason in board-integrity/tokens.mjs, or is red.
+// one side has is stated with its reason in board-integrity/project.mjs, or is red.
 //
 // THE TILES. A tier board also carries `<board>.tiles.json`: each tile's variant
 // key and its rectangle in that PNG's pixels, which the shot view opens its crop
@@ -33,12 +33,12 @@
 // drawn or deleted since the export makes the console crop by a stale map.
 //
 // THE VALUES. A raw hex inside a tile never follows the theme, so every fill and
-// stroke there is a variable unless its node is tagged `colour-exempt:`. Once a
-// project's 00-foundations declares its size scale as number variables, every
+// stroke there is a variable unless its node is tagged `colour-exempt:`. In a
+// project whose board-integrity/project.mjs says so (`HOLD_SIZES`), every
 // size Pencil can bind (font size and weight, line height, letter spacing, gap,
 // padding, radius, stroke width) is held to the same rule, with `size-exempt:` for
-// a drawn stand-in of something CSS computes. A project without that scale (this
-// one, so far) is checked for colours only.
+// a drawn stand-in of something CSS computes. Any other project is checked
+// for colours only.
 //
 // THE JOIN. Read off the board files themselves: every variant Storybook plans
 // has exactly one tile, on its own tier's board; every tile there is a variant
@@ -73,7 +73,8 @@
 // file deleted from disk without `git rm`, and a board that is not JSON, are
 // named in both modes rather than dropped or crashed on.
 //
-// WHERE EACH RULE LIVES. One module per rule in board-integrity/. This file runs them,
+// WHERE EACH RULE LIVES. One module per rule in board-integrity/, and what this
+// repository answers for itself in its project.mjs. This file runs them,
 // holds the checks that read the exports' own files, and names every export, so an
 // importer never needs to know which module holds it.
 import { existsSync, readFileSync } from 'node:fs';
@@ -93,6 +94,7 @@ import {
 } from './board-integrity/export-files.mjs';
 import { ROOT, filesIn, loadBoards, readJson } from './board-integrity/files.mjs';
 import { joinProblems, plannedVariants, tierBoardOf } from './board-integrity/join.mjs';
+import { HOLD_SIZES, TOKEN_SHEET } from './board-integrity/project.mjs';
 import { rawValueProblems } from './board-integrity/raw-values.mjs';
 import { rulesOnlyReport } from './board-integrity/rules-only.mjs';
 import { tokenProblems } from './board-integrity/tokens.mjs';
@@ -105,11 +107,7 @@ export {
 export { fileProblems, syncProblems } from './board-integrity/export-files.mjs';
 export { filesIn, gitNamesIn } from './board-integrity/files.mjs';
 export { TIER_BOARDS, joinProblems, plannedVariants } from './board-integrity/join.mjs';
-export {
-  rawValueProblems,
-  rawValueReport,
-  sizeScaleDeclared,
-} from './board-integrity/raw-values.mjs';
+export { rawValueProblems, rawValueReport } from './board-integrity/raw-values.mjs';
 export { rulesLine, rulesOnlyReport } from './board-integrity/rules-only.mjs';
 export { tokenProblems } from './board-integrity/tokens.mjs';
 
@@ -117,10 +115,8 @@ const DESIGNS = join(ROOT, 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
 /** Each Storybook build's index, in the order the differ captures them. */
 const INDEXES = PATHS.storybookStatics.map((dir) => join(ROOT, dir, 'index.json'));
-/** The repository's own look: apart from the shared components where it has moved. */
-export const TOKENS = ['ui-extend', 'ui']
-  .map((name) => join(ROOT, 'packages', name, 'src', 'tokens.css'))
-  .find((file, i, all) => i === all.length - 1 || existsSync(file));
+/** The token sheet the colours are read from. */
+export const TOKENS = join(ROOT, TOKEN_SHEET);
 const SHARED = join(ROOT, 'designs', 'shared-stories.json');
 const DRAWN_AHEAD = join(ROOT, 'designs', 'drawn-ahead-stories.json');
 const UNDRAWN = join(ROOT, 'designs', 'undrawn-stories.json');
@@ -221,7 +217,7 @@ function printStories() {
 /** Every board file, read: its problems, its tiles, its variables' fingerprint, and the
  *  source board's variables themselves. */
 function boardFiles() {
-  const { stems, listed, documents, unreadable, untracked, sizes } = loadBoards(ROOT);
+  const { stems, listed, documents, unreadable, untracked } = loadBoards(ROOT);
   const problems = [
     ...Object.entries(unreadable).map(([name, why]) => `designs/${name} ${why}`),
     ...untracked.map(
@@ -237,7 +233,7 @@ function boardFiles() {
     const board = readBoard(documents[stem], stem);
     problems.push(
       ...board.problems,
-      ...rawValueProblems(documents[stem], stem, { sizes }),
+      ...rawValueProblems(documents[stem], stem, { sizes: HOLD_SIZES }),
     );
     tileNames[stem] = board.tileNames;
     fingerprints[stem] = board.fingerprint;

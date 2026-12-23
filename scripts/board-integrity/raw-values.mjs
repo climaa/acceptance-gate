@@ -21,15 +21,6 @@ const sizeValues = (value) =>
 const tagged = (node, tag) => (node.context ?? '').includes(`${tag}:`);
 
 /**
- * Whether a project's size scale is on its boards: 00-foundations declares it as
- * number variables. Until it does, the size rule asks nothing of its boards.
- *
- * @param {Record<string, { type?: string }> | undefined} variables  00's variables.
- */
-export const sizeScaleDeclared = (variables) =>
-  Object.values(variables ?? {}).some((variable) => variable.type === 'number');
-
-/**
  * How many raw values a board's tiles hold, by what became of them: named as a
  * problem (`colour`, `size`), let through by a tag (`exempt`), or the board's paper
  * (`chrome`). The `--rules-only` line prints these.
@@ -97,13 +88,13 @@ function rawInTile(stem, root, sizes, tally) {
 }
 
 /**
- * Every raw colour inside a tile, and every raw size once the project's size scale
- * is on its boards (designs/STANDARD.md § Colour, § Sizes). A tile is a reusable
+ * Every raw colour inside a tile, and every raw size in a project that
+ * holds them (designs/STANDARD.md § Colour, § Sizes). A tile is a reusable
  * frame; a `Drawing …` frame on a project board is held to the same rule.
  *
  * @param {{ children?: unknown[] }} document  One board file.
  * @param {string} stem
- * @param {{ sizes: boolean }} rules  Whether sizes are checked (sizeScaleDeclared).
+ * @param {{ sizes: boolean }} rules  Whether sizes are checked (project.mjs's HOLD_SIZES).
  * @returns {string[]}
  */
 export function rawValueProblems(document, stem, { sizes }) {
