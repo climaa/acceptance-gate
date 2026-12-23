@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 
-import { SearchPalette, Sidebar, TopBar, type SearchEntry } from '@gate/ui';
+import { SearchPalette, Sidebar, TopBar, type SearchEntry } from '@gate/ui-extend';
 import type { HomeFilter } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
 import type { ShellView } from '@/lib/home.ts';

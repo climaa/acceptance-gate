@@ -17,7 +17,9 @@ const read = (...segments: string[]) =>
 const withoutComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<!:)\/\/.*/g, '');
 
-const TOKENS = withoutComments(read('..', '..', 'packages', 'ui', 'src', 'tokens.css'));
+const TOKENS = withoutComments(
+  read('..', '..', 'packages', 'ui-extend', 'src', 'tokens.css'),
+);
 
 /** `:root` comes first in the sheet, so a property's first definition is light's. */
 function lightValue(property: string): string | undefined {

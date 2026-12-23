@@ -82,7 +82,7 @@ const USER_AGENT = 'browser default';
  * The report names the step a value is nearest (`--space-4`) and carries no
  * scale — `serializeLedgerReport` writes none — but a step's name IS its value
  * on this scale: `--space-1` is `0.25rem`, 4 px at the root size every capture
- * runs at, and `packages/ui/src/tokens.css` is where that holds. So the signed
+ * runs at, and `packages/ui-extend/src/tokens.css` is where that holds. So the signed
  * difference below is read off the name, which is the only thing a report has.
  */
 const STEP_PX = 4;

@@ -1,5 +1,5 @@
+import { Badge } from '@gate/ui';
 import {
-  Badge,
   Hotspots,
   Meter,
   Pair,
@@ -8,7 +8,7 @@ import {
   SparkStat,
   StatePies,
   StoriesList,
-} from '@gate/ui';
+} from '@gate/ui-extend';
 import clsx from 'clsx';
 
 import { PyramidFigure } from '@/app/_components/PyramidScene';

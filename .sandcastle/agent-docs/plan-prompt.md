@@ -46,7 +46,7 @@ label.
 
 ## STORIES NEED A TILE
 
-A story in `packages/ui` ships with its tile on its tier board (`designs/STANDARD.md`),
+A story in `packages/ui` or `packages/ui-extend` ships with its tile on its tier board (`designs/STANDARD.md`),
 and the gate's `boards` check fails without it. A tile is drawn in the Pencil app, which
 no agent here can reach. So an issue whose work adds a Storybook story, or renames one,
 is attended work unless its body says the tiles are already drawn (naming the PR or

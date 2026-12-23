@@ -1,4 +1,5 @@
-import { Card, CardTitle, Prose, Stack, StepList, type Theme, Thumbnail } from '@gate/ui';
+import { Card, CardTitle, Stack, StepList, type Theme, Thumbnail } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { INTROS } from '@/content/intros';
 import { SCREENSHOTS } from '@/content/screenshots';
 import type { ManualPage } from '@/lib/allowlist';

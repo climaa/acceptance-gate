@@ -8,15 +8,14 @@ import {
   type FocusEvent,
   type ReactNode,
 } from 'react';
+import { Button, Stack } from '@gate/ui';
 import {
-  Button,
   Player,
   Prose,
-  Stack,
   Transcript,
   type PlayerCallout,
   type Still,
-} from '@gate/ui';
+} from '@gate/ui-extend';
 import { takePlaybackRequest } from '@/lib/play-request';
 import {
   isRunning,

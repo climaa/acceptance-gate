@@ -1,5 +1,5 @@
 /**
- * Parses `@gate/ui/tokens.css` for the Tokens docs page. The page imports the
+ * Parses `@gate/ui-extend/tokens.css` for the Tokens docs page. The page imports the
  * sheet as raw text (`?raw`) and renders through these functions rather than
  * retyping any value — tokens.css stays the single source of truth.
  */

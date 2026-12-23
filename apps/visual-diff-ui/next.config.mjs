@@ -70,7 +70,7 @@ const nextConfig = {
   // shared shell. Revisit when the report route gains links of its own.
 
   // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
   // Defined so it can be ELIMINATED. Next inlines a `NEXT_PUBLIC_*` read only
   // when the variable exists; an absent one is left as a live `process.env`
   // lookup, so `instrumentation-client.ts`'s DSN guard stays a runtime branch
@@ -137,10 +137,10 @@ const nextConfig = {
     // path no bundler can follow statically — see lib/og.tsx.
     '/report/[id]/compare/[key]/opengraph-image': [
       './fixtures/**',
-      '../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf',
+      '../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf',
     ],
     // The site card reads only the display face, off its real path — lib/og.tsx.
-    '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/site.png': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
     '/api/sets': ['./fixtures/**'],
     '/api/reports': ['./fixtures/**'],
     '/api/reports/[id]': ['./fixtures/**'],

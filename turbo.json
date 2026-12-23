@@ -104,7 +104,7 @@
         "$TURBO_ROOT$/designs/*-stories.json",
         "$TURBO_ROOT$/scripts/board-scale-integrity.mjs",
         "$TURBO_ROOT$/scripts/board-integrity/**",
-        "$TURBO_ROOT$/packages/ui/src/tokens.css",
+        "$TURBO_ROOT$/packages/ui-extend/src/tokens.css",
         "$TURBO_ROOT$/packages/visual-diff/src/policy.mjs",
         "$TURBO_ROOT$/packages/visual-diff/src/storybook-index.mjs"
       ],
@@ -199,7 +199,8 @@
         "$TURBO_ROOT$/vitest.shared.mjs",
         "$TURBO_ROOT$/.github/workflows/pr.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
-        "$TURBO_ROOT$/packages/ui/src/**/*.css"
+        "$TURBO_ROOT$/packages/ui/src/**/*.css",
+        "$TURBO_ROOT$/packages/ui-extend/src/**/*.css"
       ],
       "outputs": ["coverage/coverage-final.json"]
     },

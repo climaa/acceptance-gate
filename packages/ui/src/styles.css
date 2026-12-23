@@ -1,6 +1,9 @@
 /**
- * @gate/ui — design system stylesheet.
- * Import once, in each app’s root layout.
+ * @gate/ui — the shared components' stylesheet.
+ *
+ * It states no colour, size or face of its own: a repository's `ui-extend` declares
+ * the tokens these rules read, and its `styles.css` imports this one after them. An
+ * app imports that sheet, never this one alone.
  *
  * A manifest, not a stylesheet: every rule lives beside the component that
  * draws it, and this file states nothing but the order they arrive in. That
@@ -10,15 +13,13 @@
  * is why the reset and the shared utilities are sheets of their own rather than
  * being written out here above the components.
  *
- * Every colour in every sheet resolves through a --color-* role from tokens.css
- * — never a literal value, and never a raw palette step (those never leave
- * tokens.css). The only colour keywords used are `transparent`, `none` and
+ * Every colour in every sheet resolves through a --color-* role of that
+ * tokens.css — never a literal value, and never a raw palette step (those never
+ * leave it). The only colour keywords used are `transparent`, `none` and
  * `inherit`: they name an absence rather than a palette value, so there is
  * nothing to tokenize.
  */
 
-@import './fonts.css';
-@import './tokens.css';
 @import './base.css';
 @import './utilities.css';
 
@@ -32,19 +33,12 @@
 @import './atoms/ThemeToggle/ThemeToggle.css';
 @import './atoms/Surface/Surface.css';
 @import './molecules/Card/Card.css';
-@import './molecules/PostMeta/PostMeta.css';
-@import './atoms/Prose/Prose.css';
-@import './molecules/CodeBlock/CodeBlock.css';
 @import './atoms/EmptyState/EmptyState.css';
 @import './atoms/Skeleton/Skeleton.css';
 @import './atoms/SkipLink/SkipLink.css';
 @import './organisms/SiteHeader/SiteHeader.css';
-@import './molecules/TagList/TagList.css';
 @import './molecules/StepList/StepList.css';
-@import './templates/PostTemplate/PostTemplate.css';
 @import './organisms/SiteFooter/SiteFooter.css';
-@import './molecules/PostCard/PostCard.css';
-@import './templates/BlogIndexTemplate/BlogIndexTemplate.css';
 @import './organisms/Table/Table.css';
 @import './atoms/BucketChip/BucketChip.css';
 @import './atoms/Thumbnail/Thumbnail.css';
@@ -54,40 +48,4 @@
 @import './atoms/SegmentedControl/SegmentedControl.css';
 @import './atoms/IconButton/IconButton.css';
 @import './atoms/Spinner/Spinner.css';
-/* After Spinner: its track is restated inside the button at equal specificity. */
-@import './atoms/GoogleSignInButton/GoogleSignInButton.css';
-@import './atoms/FrameworkMark/FrameworkMark.css';
 @import './molecules/Pagination/Pagination.css';
-@import './atoms/Meter/Meter.css';
-@import './atoms/Pair/Pair.css';
-@import './molecules/StatTile/StatTile.css';
-@import './molecules/SparkStat/SparkStat.css';
-@import './molecules/Breadcrumb/Breadcrumb.css';
-@import './molecules/CoverageList/CoverageList.css';
-@import './molecules/GapPills/GapPills.css';
-@import './molecules/Highlights/Highlights.css';
-@import './molecules/StoriesList/StoriesList.css';
-@import './molecules/TestPyramid/TestPyramid.css';
-@import './molecules/TrendChart/TrendChart.css';
-@import './molecules/Icicle/Icicle.css';
-@import './molecules/PenaltyBars/PenaltyBars.css';
-@import './molecules/ShiftBar/ShiftBar.css';
-@import './molecules/ProfileBar/ProfileBar.css';
-@import './molecules/Hotspots/Hotspots.css';
-@import './molecules/StatePies/StatePies.css';
-@import './organisms/SearchPalette/SearchPalette.css';
-@import './organisms/Sidebar/Sidebar.css';
-@import './organisms/TopBar/TopBar.css';
-@import './atoms/CalloutMarker/CalloutMarker.css';
-@import './molecules/StillFigure/StillFigure.css';
-@import './molecules/CalloutList/CalloutList.css';
-@import './molecules/Caption/Caption.css';
-@import './molecules/Transcript/Transcript.css';
-@import './molecules/TourCard/TourCard.css';
-@import './molecules/RoleChoiceCard/RoleChoiceCard.css';
-@import './molecules/VideoFacade/VideoFacade.css';
-@import './organisms/TourStep/TourStep.css';
-@import './atoms/Scrubber/Scrubber.css';
-@import './organisms/Player/Player.css';
-@import './molecules/AuthFrame/AuthFrame.css';
-@import './molecules/Pie/Pie.css';

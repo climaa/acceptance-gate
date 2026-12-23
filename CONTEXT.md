@@ -160,7 +160,7 @@ correctness.
 _Avoid_: wrong, invalid, violation.
 
 **design token**:
-A named value in `packages/ui/src/tokens.css`. Always qualified: the bare word
+A named value in `packages/ui-extend/src/tokens.css`. Always qualified: the bare word
 _token_ also names OAuth, GitHub and Turbo credentials in this repository.
 
 **summary row**, **report card**:
@@ -236,6 +236,12 @@ repository to measure, and its sidebar shows the row _locked_;
 `packages/ui-extend`.
 _Avoid_: shared package, which any `packages/*` is within its own repository;
 core for a fourth category.
+
+**extend package**:
+`packages/ui-extend`: what a repository adds to the shared interface, its own
+components, design tokens and faces. It builds on `packages/ui` and is never read by
+it. Not a core package: each repository's is its own, and is measured where it is.
+_Avoid_: theme, which is light or dark; fork, copy, override.
 
 **gap**:
 One thing a dimension expected and did not find, named by what is missing and

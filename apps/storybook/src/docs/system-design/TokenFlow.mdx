@@ -6,7 +6,7 @@ import { Mermaid } from '../Mermaid';
 
 # Token flow
 
-[`packages/ui/src/tokens.css`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui/src/tokens.css)
+[`packages/ui-extend/src/tokens.css`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui-extend/src/tokens.css)
 is the one place a design token has a value. This page follows that value out of the file:
 who reads it, who has to copy it by hand, what goes red when a copy is late, and which
 copies nothing checks. The values themselves are on
@@ -32,7 +32,7 @@ flowchart LR
 `}
 />
 
-[`tokens.test.ts`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui/src/__tests__/tokens.test.ts)
+[`tokens.test.ts`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui-extend/src/__tests__/tokens.test.ts)
 holds the sheet to its own rules: no raw step used outside it, no raw step without a role,
 every colour role remapped in dark, and text that clears WCAG AA in both themes.
 

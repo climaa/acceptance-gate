@@ -1,5 +1,6 @@
-import { Badge, EmptyState, Link, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
-import type { IcicleTone } from '@gate/ui';
+import { Badge, EmptyState, Link, Table, Text, type BadgeTone } from '@gate/ui';
+import { StatTile } from '@gate/ui-extend';
+import type { IcicleTone } from '@gate/ui-extend';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { MARK, PILL } from './columns';

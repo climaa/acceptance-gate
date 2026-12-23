@@ -4,7 +4,7 @@
  * Built once at build, for the whole repository; a category's page is built
  * from the same measurement kept to its workspaces (`category-view.ts`).
  */
-import type { IcicleNode, IcicleTone } from '@gate/ui';
+import type { IcicleNode, IcicleTone } from '@gate/ui-extend';
 
 import { DEAD_PAGES, type DeadKind } from './dead-code-pages.ts';
 import { boundariesPrompt } from './dead-code-prompt.ts';

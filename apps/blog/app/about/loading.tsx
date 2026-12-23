@@ -1,4 +1,5 @@
-import { Prose, Skeleton, Stack } from '@gate/ui';
+import { Skeleton, Stack } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 
 /**
  * Mirrors AboutScreen's shape: the page title above one column of body lines

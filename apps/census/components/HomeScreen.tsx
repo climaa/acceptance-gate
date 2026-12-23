@@ -1,4 +1,5 @@
-import { CodeBlock, EmptyState, Text } from '@gate/ui';
+import { EmptyState, Text } from '@gate/ui';
+import { CodeBlock } from '@gate/ui-extend';
 import {
   CATEGORY_SECTIONS,
   categorySubtitle,

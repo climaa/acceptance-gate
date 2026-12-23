@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   // The three @fontsource entries are declared but never imported, on purpose:
   // they are the exact-pinned provenance record for the woff2 files committed
-  // under packages/ui/src/fonts/, which is what actually ships. See the
-  // PROVENANCE section of packages/ui/src/fonts.css. Without them here, fallow
+  // under packages/ui-extend/src/fonts/, which is what actually ships. See the
+  // PROVENANCE section of packages/ui-extend/src/fonts.css. Without them here, fallow
   // reports them as unused devDependencies and `fallow fix --yes` deletes the
   // only machine-readable statement of which release those bytes came from.
   //

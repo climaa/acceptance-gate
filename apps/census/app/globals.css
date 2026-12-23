@@ -18,7 +18,7 @@
  * this list and the directory in step.
  */
 
-@import '@gate/ui/styles.css';
+@import '@gate/ui-extend/styles.css';
 
 /* The frame: the shell, the sidebar, the band and its filters, tags, the empty
    and stale states, the header and its Summary. */

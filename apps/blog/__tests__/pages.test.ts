@@ -5,7 +5,7 @@ import { createElement, isValidElement, type ReactElement, type ReactNode } from
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { BlogIndexTemplateProps, PostTemplateProps } from '@gate/ui';
+import type { BlogIndexTemplateProps, PostTemplateProps } from '@gate/ui-extend';
 import AboutPage from '../app/about/page';
 import BlogIndexPage from '../app/blog/page';
 import PostPage, {

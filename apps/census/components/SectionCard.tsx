@@ -2,7 +2,8 @@ import clsx from 'clsx';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 
-import { type Framework, FrameworkMark, Link, Text } from '@gate/ui';
+import { Link, Text } from '@gate/ui';
+import { type Framework, FrameworkMark } from '@gate/ui-extend';
 
 export interface SectionCardProps {
   title: string;

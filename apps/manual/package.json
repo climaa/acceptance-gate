@@ -17,6 +17,7 @@
     "@gate/logger": "workspace:*",
     "@gate/manual-kit": "workspace:*",
     "@gate/ui": "workspace:*",
+    "@gate/ui-extend": "workspace:*",
     "@sentry/browser": "^11.23.0",
     "@sentry/node": "^11.23.0",
     "@vercel/analytics": "^2.0.1",

@@ -21,13 +21,13 @@ export const OG_CONTENT_TYPE = 'image/png';
 
 /**
  * `next/og` reads neither page CSS nor woff2, so the card is handed font bytes
- * directly — `packages/ui/src/fonts/og/` exists for exactly this and documents
+ * directly — `packages/ui-extend/src/fonts/og/` exists for exactly this and documents
  * itself in its own PROVENANCE.md. Off `process.cwd()`, which the build worker,
  * vitest and the deployed function all set to apps/manual.
  *
- * The real path, never the `node_modules/@gate/ui` workspace link. The file
+ * The real path, never the `node_modules/@gate/ui-extend` workspace link. The file
  * tracer records a symlinked file under its target, so the deployed function
- * carries `packages/ui/src/fonts/og/…` and has no `node_modules/@gate/ui` at
+ * carries `packages/ui-extend/src/fonts/og/…` and has no `node_modules/@gate/ui-extend` at
  * all: a read through the link is ENOENT on Vercel, which is how the blog's
  * cards answered 500 (#495).
  */
@@ -36,7 +36,7 @@ export const OG_FONT_PATH = path.join(
   '..',
   '..',
   'packages',
-  'ui',
+  'ui-extend',
   'src',
   'fonts',
   'og',

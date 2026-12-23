@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
-import { Link, Prose, TourStep, VideoFacade } from '@gate/ui';
+import { Link } from '@gate/ui';
+import { Prose, TourStep, VideoFacade } from '@gate/ui-extend';
 import { StartTour } from '@/components/StartTour';
 import type { StartScreenProps } from '@/lib/start';
 

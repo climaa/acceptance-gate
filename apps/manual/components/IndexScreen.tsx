@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
-import { Link, Prose, Stack } from '@gate/ui';
+import { Link, Stack } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { CoverTourCard, type CoverTourCardProps } from '@/components/CoverTourCard';
 
 /** One reference page as the cover lists it. */

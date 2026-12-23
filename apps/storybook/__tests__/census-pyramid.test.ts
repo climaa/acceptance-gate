@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TestPyramid, type PyramidBand } from '@gate/ui';
+import { TestPyramid, type PyramidBand } from '@gate/ui-extend';
 import { describe, expect, it } from 'vitest';
 import { PyramidFigure } from '../.storybook/census-pyramid';
 
@@ -24,20 +24,26 @@ const figure = (bands: PyramidBand[]) =>
 
 describe('the pyramid a census screen story draws', () => {
   it('is the flat figure for the same bands, in the same order, with no scene laid over it', () => {
+    // Arrange & Act
     const html = figure(BANDS);
 
+    // Assert
     expect(html).toBe(renderToStaticMarkup(createElement(TestPyramid, { bands: BANDS })));
   });
 
   it('draws one band per level', () => {
+    // Arrange & Act
     const html = figure(BANDS);
 
+    // Assert
     expect(html.match(/<polygon /g)).toHaveLength(BANDS.length);
   });
 
   it('draws an empty figure, not an error, when census has no bands yet', () => {
+    // Arrange & Act
     const html = figure([]);
 
+    // Assert
     expect({ bands: html.match(/<polygon /g), counts: html.match(/<li /g) }).toEqual({
       bands: null,
       counts: null,

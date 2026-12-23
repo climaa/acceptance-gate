@@ -15,9 +15,9 @@ import { SITE_VERSION } from '@/lib/version';
 // Imported for the URL, not the bytes: the bundler emits the same hashed asset
 // the design system's `@font-face` already points at, so the preload and the
 // stylesheet ask for one file rather than two.
-import bodyFace from '@gate/ui/fonts/atkinson-hyperlegible-latin-400-normal.woff2';
-import bodyBoldFace from '@gate/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
-import displayFace from '@gate/ui/fonts/fraunces-latin-600-normal.woff2';
+import bodyFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-400-normal.woff2';
+import bodyBoldFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
+import displayFace from '@gate/ui-extend/fonts/fraunces-latin-600-normal.woff2';
 import { SiteAnalytics } from './site-analytics';
 import './globals.css';
 

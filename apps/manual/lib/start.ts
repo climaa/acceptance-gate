@@ -5,7 +5,7 @@ import {
   type StillBox,
   type StillsManifest,
 } from '@gate/manual-kit';
-import type { TourStepProps } from '@gate/ui';
+import type { TourStepProps } from '@gate/ui-extend';
 
 import { toStepItems } from '@/components/steps';
 import { TOUR_LEAD, TOUR_TITLE, TOUR_TRAILER, TOUR_VIDEO } from '@/content/tour';

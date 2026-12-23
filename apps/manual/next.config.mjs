@@ -22,7 +22,7 @@ const nextConfig = {
   // asserts each one resolves to a feature that parses.
   // The design system and the manual's kit ship as uncompiled TypeScript
   // (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui'],
+  transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui', '@gate/ui-extend'],
   env: {
     // Defined even when unset, so a build with no DSN drops the browser's SDK
     // instead of shipping it to every reader: apps/blog/next.config.mjs has why.
@@ -33,13 +33,13 @@ const nextConfig = {
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
   },
   experimental: {
-    optimizePackageImports: ['@gate/ui'],
+    optimizePackageImports: ['@gate/ui', '@gate/ui-extend'],
   },
   // The site card reads the display face with `readFile` off a path no bundler
   // can follow statically. Name the file so the function ships the bytes if the
   // card ever renders on demand, instead of 500ing — apps/blog learnt it (#495).
   outputFileTracingIncludes: {
-    '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/site.png': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
   },
 };
 

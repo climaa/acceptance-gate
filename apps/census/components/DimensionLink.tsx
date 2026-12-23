@@ -1,14 +1,12 @@
 'use client';
 
+import { Table, type TableProps, type TableRow } from '@gate/ui';
 import {
   CoverageList,
   type CoverageListProps,
   GapPills,
   type GapPillsProps,
-  Table,
-  type TableProps,
-  type TableRow,
-} from '@gate/ui';
+} from '@gate/ui-extend';
 import { createContext, type ReactNode, useContext, useState } from 'react';
 import type { Dimension } from '@/lib/measurement.ts';
 

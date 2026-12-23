@@ -1,3 +1,5 @@
+// `ui-extend` lints by this same config, through `@gate/ui/eslint`.
+//
 // Tier names are read from policy.mjs and never copied here: `UI_TIERS` is the
 // capture matrix's tiers that are folders of `packages/ui/src` — all of `TIERS` but
 // `screens`, which is the console's own pages — so adding a design-system tier
@@ -49,6 +51,27 @@ const policies = UI_TIERS.flatMap((tier, index) => {
   return [allowFrom(barrelOf(tier), reachableTypes), allowFrom(tier, reachableTypes)];
 });
 
+// The same direction for a component of `ui-extend`, which reaches the shared ones by
+// package name: a specifier the resolver above cannot place, so `boundaries` never
+// sees the edge. The package's own name is refused with the later tiers, since it is
+// every tier at once.
+const acrossPackages = UI_TIERS.map((tier, index) => ({
+  files: [`src/${tier}/**/*.{ts,tsx}`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            regex: `^@[\\w-]+/ui(/(${['index', ...UI_TIERS.slice(index + 1)].join('|')}))?$`,
+            message: `One of the ${tier} may import a shared component of its own tier or an earlier one, by that tier's path.`,
+          },
+        ],
+      },
+    ],
+  },
+}));
+
 const config = [
   // `eslint .` lints everything not ignored. These are never sources.
   { ignores: ['node_modules/**', '.turbo/**', 'coverage/**'] },
@@ -66,6 +89,7 @@ const config = [
       'boundaries/dependencies': ['error', { default: 'disallow', policies }],
     },
   },
+  ...acrossPackages,
   {
     // Two rules by name, not the plugin's recommended set. That set adds the React
     // Compiler's rules, which report 9 problems here, in ThemeToggle, PanZoom and

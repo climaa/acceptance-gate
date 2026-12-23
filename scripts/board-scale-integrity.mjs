@@ -21,7 +21,7 @@
 // copy of the variables and themes, on purpose (designs/STANDARD.md), and each copy
 // must match 00-foundations.pen's.
 //
-// THE COLOURS. 00-foundations' colour variables mirror packages/ui/src/tokens.css role
+// THE COLOURS. 00-foundations' colour variables mirror packages/ui-extend/src/tokens.css role
 // for role, in light and in dark, and a copy kept by hand drifts in silence: a tile
 // would go on drawing the old colour. Each is compared with its role, and a name only
 // one side has is stated with its reason in board-integrity/tokens.mjs, or is red.

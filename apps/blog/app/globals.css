@@ -1,4 +1,4 @@
-@import '@gate/ui/styles.css';
+@import '@gate/ui-extend/styles.css';
 
 main {
   padding-block: var(--space-12);
