@@ -1,0 +1,1 @@
+{"tree":"7a869c4af915a31d05a112f65339a86a1d5f7cb9","at":"2026-12-23T22:48:34.870Z","node":"v22.23.4","tier":"fast","waitedMs":1,"ranMs":93424,"durationsMs":{"lint":1335,"typecheck":341,"build":826,"test":396,"format":8036,"health":10924,"boards":923,"sandcastle":13184,"crap":944,"e2e":56514}}
