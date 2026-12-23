@@ -46,7 +46,9 @@ describe('sandcastle image-freshness guard', () => {
       packageJsonPath: path.join(ROOT, 'package.json'),
       dockerfilePath: path.join(SANDCASTLE, 'Dockerfile'),
       imageName: 'sandcastle:test',
-      // A fresh image with a working CLI, so these cases isolate the pnpm check.
+      // A fresh image with a working CLI and no tool of a repository's own, so these
+      // cases isolate the pnpm check.
+      tools: [],
       probeClaude: () => '2.1.280',
       probeCreated: () => new Date('2026-11-10T00:00:00Z'),
       now: new Date('2026-11-11T00:00:00Z'),
@@ -123,6 +125,7 @@ describe('sandcastle image-freshness guard', () => {
       packageJsonPath: path.join(ROOT, 'package.json'),
       dockerfilePath: path.join(SANDCASTLE, 'Dockerfile'),
       imageName: 'sandcastle:test',
+      tools: [],
       now: new Date('2026-11-11T00:00:00Z'),
       maxAgeDays: 14,
       minClaude: '2.1.280',

@@ -6,10 +6,14 @@ argument-hint: '<shot view URL> [--report] [--png <file>] [--storybook <origin>]
 
 # Pixel perfect session
 
+`PROJECT.md`, beside this file, says what is this repository's own: where its console runs,
+which sheet holds its tokens, where each tier's CSS lives, which tests read it and the
+example a session here can be checked against. Read it before the first step.
+
 One argument starts it: the console's shot view, the page the reader was already looking at.
 
 ```text
-/pixel-perfect-session http://127.0.0.1:3300/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
+/pixel-perfect-session <console>/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
 ```
 
 Its path names the set and the variant key. The script derives the rest from those two and
@@ -21,11 +25,11 @@ A tile on a board is drawn 1:1 with the screenshot the differ takes of its story
 moves the CSS until the screenshot's ink lands on the tile's rows. It uses the design tokens,
 never the tile's literals.
 
-Two rules hold throughout:
+Three rules hold throughout:
 
 - **The tile is the drawing to match, and a foundation outranks it.** Board 00
-  (`designs/00-foundations.pen`) and `packages/ui-extend/src/tokens.css` are decided once. When a
-  tile disagrees with them, the tile is wrong and the code keeps the foundation.
+  (`designs/00-foundations.pen`) and the token sheet are decided once. When a tile disagrees
+  with them, the tile is wrong and the code keeps the foundation.
 - **Nothing is decided by eye.** The overlay shows drift; the pixel rows say how much, and on
   which line.
 - **A tile-mismatch gap asks which side is wrong first.** Census files one when a
@@ -76,7 +80,7 @@ Read the rows with two corrections:
 
 - **Top edge.** The export draws a frame's stroke inside its bounds, while the differ
   photographs the DOM border as a row of its own. At the top edge the tile's rows therefore
-  read **one higher** than the shot's, and a pair reading `+1` is aligned.
+  read **one lower** than the shot's, and a pair reading `+1` is aligned.
 - **Clipping.** A tile is a fixed-height frame that clips. Once the first card drifts, every
   card below drifts one card's worth more. Judge the **first** repeat of a pattern and compute
   the rest.
@@ -144,21 +148,14 @@ here with the report (step 6).
 
 ## 3. Fix, on-token
 
-The tier in the key decides where the CSS lives:
-
-| Tier                                           | Edit                                                                                                                         |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `atoms`, `molecules`, `organisms`, `templates` | The component's CSS in `packages/ui/src/<tier>/` or `packages/ui-extend/src/<tier>/`, beside the `source` the script printed |
-| `screens`                                      | The console's CSS: `apps/visual-diff-ui/app/styles/*.css` and `app/globals.css`, for the component the story renders         |
+The tier in the key decides where the CSS lives: `PROJECT.md` has the table, and the script's
+`source` line names the stories file the sheet sits beside. A component in `packages/ui` is
+the core every repository shares. It is fixed in acceptance-gate, never in a copy: from a
+child project, list the gap for the owner.
 
 Make each change the smallest one that moves the named line. In the comment, say which rows
-it was measured against. Three rules apply:
+it was measured against. Beside the rules in `PROJECT.md`, two apply everywhere:
 
-- **Weights need their family.** `packages/ui-extend/src/__tests__/tokens.test.ts` for the design
-  system's sheets, and `apps/visual-diff-ui/__tests__/styles.test.ts` for the console's, read
-  every rule that declares a `font-weight`. They require the weight to be a token and resolve
-  the family from the **same rule**, assuming the sans when none is declared. A weight on a
-  rule without its `font-family` fails if that family ships no face at that weight.
 - **Spacing is read by the token ledger.** The console's token ledger classifies spacing as
   `token`, `raw-on-scale` or `off-scale`. A literal that is not a token shows up there as a
   finding.
@@ -226,17 +223,3 @@ The report has two tables:
   differ's counts.
 - **For the owner.** What the tile draws against the foundation it contradicts. The pull
   request does not decide these.
-
-## Worked example
-
-`atoms__desktop__light__atoms-badge--accent`, read from the URL at the top of this file:
-
-```text
-ink rows, tile → shot (1 vs 1 runs)
-   1  10–20      9–18       -1
-```
-
-- **Rows.** The label's ink starts at 9 in the shot against 10 in the tile, and ends at 18 against 20. The shot's ink is 10 rows tall to the tile's 11. A top-edge pair reads `+1` when aligned, so the shot sits two rows high, and its line is one row shorter.
-- **Columns.** The ink spans 24 px in the shot against 25 in the tile.
-- **Naming.** Two rows high at the top edge and a shorter line point at the badge's vertical padding and its line-height. A narrower word at the same rows points at a weight or a tracking. The tile's `padding`, `lineHeight`, `fontWeight` and `letterSpacing` decide which, set beside the tokens `packages/ui/src/atoms/Badge` uses.
-- **Classifying.** The badge's `padding-top` is exempt in the token ledger as a "pill half-step". A tile value below it is listed for the owner, not fixed.

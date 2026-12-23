@@ -10,8 +10,8 @@
 // and the tracked `.ts`/`.tsx` outside tests of each app and of both packages.
 //
 // WHAT COUNTS AS DECLARED, for a sheet of app A:
-//   - a custom property declared in packages/ui-extend/src/tokens.css, or in any
-//     other sheet of packages/ui or packages/ui-extend;
+//   - a custom property declared in the token sheet (`TOKEN_SHEET`), or in any
+//     sheet of packages/ui or packages/ui-extend;
 //   - one a component of either package sets from code, as a quoted `style` key
 //     (`'--x': …`) or through `setProperty('--x', …)` — an app's sheet may style
 //     a package component's element, which carries what the component sets, as
@@ -39,6 +39,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { TOKEN_SHEET } from './board-integrity/project.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHARED_PACKAGES = ['packages/ui/', 'packages/ui-extend/'];
@@ -162,7 +164,9 @@ const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 /** Reads the tracked tree into the shape `tokenNameProblems` takes. */
 export function readTree() {
-  const shared = tracked(...SHARED_PACKAGES.map((dir) => `${dir}*.css`)).map(read);
+  const shared = tracked(TOKEN_SHEET, ...SHARED_PACKAGES.map((dir) => `${dir}*.css`)).map(
+    read,
+  );
   const sharedCode = tracked(
     ...SHARED_PACKAGES.flatMap((dir) => [`${dir}*.ts`, `${dir}*.tsx`]),
   )

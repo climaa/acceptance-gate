@@ -229,7 +229,9 @@ describe('runCheck, through run', () => {
 
       // Assert
       expect(code).toBe(2);
-      expect(out).toBe('✗ gate refused: --tier ful is not a tier; it is fast or full\n');
+      expect(out).toMatch(
+        /^✗ gate refused: --tier ful is not a tier; it is fast.* or full\n$/,
+      );
       expect(logged()).toEqual([]);
     },
   );

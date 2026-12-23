@@ -247,7 +247,7 @@ the board files themselves, not an export's account of them. It fails when:
 - a board file's variables differ from `00-foundations.pen`'s;
 - a colour variable of `00-foundations.pen` differs from its role in `tokens.css`, in light
   or in dark, or only one side has the name and
-  [`tokens.mjs`](../scripts/board-integrity/tokens.mjs) does not state why;
+  [`project.mjs`](../scripts/board-integrity/project.mjs) does not state why;
 - a tile or a `Drawing …` frame holds a raw colour, or a raw size once the project's size
   scale is declared (§ Colour, § Sizes);
 - a PNG's size disagrees with its sidecar, or a tile lies outside its PNG;

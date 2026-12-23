@@ -23,30 +23,5 @@
     "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
     "name": "writeSet",
     "crap": 30
-  },
-  {
-    "path": "scripts/board-scale-integrity.mjs",
-    "name": "main",
-    "crap": 42
-  },
-  {
-    "path": "scripts/board-scale-integrity.mjs",
-    "name": "scaleProblems",
-    "crap": 30
-  },
-  {
-    "path": "scripts/board-scale-integrity.mjs",
-    "name": "tileMapProblems",
-    "crap": 90
-  },
-  {
-    "path": "scripts/pen/check-colours.js",
-    "name": "<arrow>",
-    "crap": 90
-  },
-  {
-    "path": "scripts/pen/place-tiles.js",
-    "name": "<arrow>",
-    "crap": 37.1
   }
 ]

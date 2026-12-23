@@ -6,14 +6,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as syncModule from '../pen/sync-variables.mjs';
 
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { COLOUR_PREFIX } from '../board-integrity/project.mjs';
+
 const { main, syncVariables, syncedDocument } = syncModule;
+
+/** The board variable for the role `--color-bg`, as this repository names it. */
+const BG = `${COLOUR_PREFIX}bg`;
 
 const SOURCE = {
   version: '2.26',
   children: [],
   themes: { mode: ['light', 'dark'] },
   variables: {
-    'color-bg': {
+    [BG]: {
       type: 'color',
       value: [{ value: '#ffffff' }, { value: '#000000', theme: { mode: 'dark' } }],
     },
@@ -59,7 +65,7 @@ describe('syncedDocument', () => {
 
   it('replaces a drifted copy and keeps every other key in its place', () => {
     // Arrange
-    const drifted = board({ 'color-bg': { type: 'color', value: '#eeeeee' } });
+    const drifted = board({ [BG]: { type: 'color', value: '#eeeeee' } });
 
     // Act
     const synced = syncedDocument(SOURCE, drifted);
@@ -149,10 +155,10 @@ describe('syncVariables', () => {
   });
 });
 
-/** A sheet whose --color-bg is SOURCE's color-bg in both themes. */
+/** A sheet whose --color-bg is SOURCE's in both themes. */
 const CSS = `
-:root { --c-white: #FFFFFF; --color-color-bg: var(--c-white); }
-[data-theme='dark'] { --color-color-bg: #000000; }
+:root { --c-white: #FFFFFF; --color-bg: var(--c-white); }
+[data-theme='dark'] { --color-bg: #000000; }
 `;
 
 describe('syncVariables, from the sheet', () => {
@@ -182,7 +188,7 @@ describe('syncVariables, from the sheet', () => {
       '00-foundations.pen': SOURCE,
       '01-atoms.pen': board(SOURCE.variables),
     });
-    const css = CSS.replace('--color-color-bg: #000000', '--color-color-bg: #1a1a1a');
+    const css = CSS.replace('--color-bg: #000000', '--color-bg: #1a1a1a');
 
     // Act
     const result = syncVariables(dir, { css });
@@ -193,13 +199,13 @@ describe('syncVariables, from the sheet', () => {
       { value: '#1A1A1A', theme: { mode: 'dark' } },
     ];
     expect(result).toEqual({
-      colours: ['color-bg in dark, #000000 → #1a1a1a'],
+      colours: [`${BG} in dark, #000000 → #1a1a1a`],
       boards: ['01-atoms'],
     });
-    expect(
-      JSON.parse(readPen(dir, '00-foundations.pen')).variables['color-bg'].value,
-    ).toEqual(expected);
-    expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables['color-bg'].value).toEqual(
+    expect(JSON.parse(readPen(dir, '00-foundations.pen')).variables[BG].value).toEqual(
+      expected,
+    );
+    expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables[BG].value).toEqual(
       expected,
     );
   });
@@ -220,7 +226,7 @@ describe('syncVariables, from the sheet', () => {
 
     // Assert
     expect(result).toEqual({
-      colours: ['color-bg in light, #ffffff → #fefefe'],
+      colours: [`${BG} in light, #ffffff → #fefefe`],
       boards: ['01-atoms'],
     });
     expect(

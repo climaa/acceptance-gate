@@ -22,7 +22,8 @@ exist inside the sandbox.
 | `next-partial-prefetching-adoption` | Adopting partial prefetching |
 
 That is the complete current vendored set. `pixel-perfect-session/` sits beside it but is
-this repository's own, so it carries no checksum and is formatted like any other source. `skills/.claude-plugin/` is deliberately not copied — it is
+this repository's own, shared with its child projects but for its `PROJECT.md`, so it
+carries no checksum and is formatted like any other source. `skills/.claude-plugin/` is deliberately not copied — it is
 the marketplace manifest, not a skill.
 
 ## What is deliberately *not* here
