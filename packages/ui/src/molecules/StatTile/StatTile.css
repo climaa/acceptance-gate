@@ -51,7 +51,10 @@
   color: var(--color-text);
 }
 
+/* A detail can name a path, which has no space to break at: whole, it sets a floor
+   under the tile's width and runs it over its neighbour. */
 .ds-stat-tile__detail {
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--color-text-muted);

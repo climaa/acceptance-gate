@@ -27,7 +27,7 @@ import { posix } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import { z } from 'zod';
 
-import { code as withoutComments, hasCoverageBlock } from './collect/code.ts';
+import { code as withoutComments, measuresCoverage } from './collect/code.ts';
 
 /** The repository as `git ls-files` lists it, and a reader for one tracked file. */
 export interface DiscoveryInput {
@@ -683,12 +683,21 @@ function runnerConfig(
   return null;
 }
 
-/** A coverage block in the config, jest's `collectCoverage: true`, or `--coverage` on the test script. */
-function coverageOn(configText: string, manifest: Manifest | null): boolean {
+/**
+ * Coverage in the config or in a preset it extends, jest's `collectCoverage: true`, or
+ * `--coverage` on the test script.
+ */
+function coverageOn(
+  input: DiscoveryInput,
+  config: { path: string; text: string },
+  manifest: Manifest | null,
+): boolean {
   const script = manifest?.scripts?.test;
   return (
-    hasCoverageBlock(configText) ||
-    /["']?collectCoverage["']?\s*:\s*true/.test(withoutComments(configText)) ||
+    measuresCoverage(config.path, (path) =>
+      path === config.path ? config.text : input.read(path),
+    ) ||
+    /["']?collectCoverage["']?\s*:\s*true/.test(withoutComments(config.text)) ||
     (typeof script === 'string' && /--coverage\b/.test(script))
   );
 }
@@ -704,7 +713,7 @@ export function testsAt(input: DiscoveryInput, dir: string): DiscoveredTests {
     workspace: dir,
     runner,
     config: config?.path ?? null,
-    coverage: coverageOn(config?.text ?? '', manifest),
+    coverage: coverageOn(input, config ?? { path: '', text: '' }, manifest),
   };
 }
 
