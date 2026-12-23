@@ -202,7 +202,7 @@
   --color-google-bg: var(--c-google-neutral-100); /* theme-invariant: Google's fill */
   --color-google-text: var(--c-google-grey-900); /* theme-invariant: Google's label */
 
-  /* ---- Espaciado (escala de 4px) ---- */
+  /* ---- Spacing (4px scale) ---- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -214,7 +214,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* ---- Radios ---- */
+  /* ---- Radii ---- */
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -275,7 +275,7 @@
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
 
-  /* ---- Movimiento ---- */
+  /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 120ms;
   --duration-base: 200ms;
@@ -353,10 +353,11 @@
   --color-warning-text: var(--c-amber-300);
   --color-danger-text: var(--c-red-300);
 
-  /* The filled danger button darkens instead of brightening: the light theme's
-   * #ef4444 would glare against the ground, and only a deeper red leaves room
-   * for --c-ink-50 to sit on it (5.8:1 solid, 4.8:1 hover). Hover goes lighter,
-   * matching how --color-accent-hover moves in this theme. */
+  /* The filled danger button, dark. At rest it is nearly light's red, #b91c1c;
+   * the hover is why it has its own pair. Light's hover darkens, which here would
+   * sink the button into the ground, so this one goes lighter, matching how
+   * --color-accent-hover moves in this theme. The solid is deep enough to leave
+   * that step room under --c-ink-50 (5.85:1 solid, 4.83:1 hover). */
   --color-danger-solid: var(--c-red-600);
   --color-danger-solid-hover: var(--c-red-500);
   --color-on-danger-solid: var(--c-ink-50);
