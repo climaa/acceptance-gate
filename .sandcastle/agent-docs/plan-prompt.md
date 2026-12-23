@@ -85,3 +85,25 @@ Output your plan as a JSON object wrapped in `<plan>` tags:
 </plan>
 
 Include only unblocked issues. If every issue is blocked, include the single highest-priority candidate (the one with the fewest or weakest dependencies).
+
+## THE CHECKOUT IS THE DEVELOPER'S OWN
+
+Your workspace is a bind-mount of the developer's real repository, or a worktree
+that shares its `.git/config`. Every git command you run runs on their machine.
+
+**Never run any of these in the workspace:**
+
+- `git init` (or `git init --bare`): it can set `core.bare` on the real
+  repository, and every later `git status` there then fails.
+- `git config user.name` / `git config user.email`: it rewrites the developer's
+  identity and misattributes every commit they make afterwards, silently.
+- `git commit` on `main`, or `git checkout -b` outside the branch you were given.
+- `git reset --hard`, `git push --force`, or anything else that rewrites history
+  you were not asked to rewrite.
+
+All of these have happened and left a real repository broken. **If you need a
+scratch git repository**, make it under `/tmp`, never under your workspace, and
+drive it with `git -C /tmp/<dir>`.
+
+The orchestrator compares `core.bare`, the local identity and `main` before and
+after every run: it puts the first two back and reports the third.

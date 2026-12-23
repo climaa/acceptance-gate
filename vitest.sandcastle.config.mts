@@ -18,6 +18,9 @@ const config = defineConfig({
     ],
     environment: 'node',
     globals: true,
+    // The gate may run this suite from a git hook, whose `GIT_DIR` would send every
+    // fixture's git to the repository being pushed.
+    setupFiles: ['./scripts/__tests__/setup-git-env.ts'],
     coverage: {
       // On for the plain run: thresholds are only evaluated when coverage is
       // enabled, so otherwise the floor would be a comment, not a gate.

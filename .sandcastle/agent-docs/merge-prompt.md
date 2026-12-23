@@ -84,27 +84,25 @@ The comment body goes in on stdin via `--body-file -` because it is multi-line a
 
 ---
 
-## Step 1c — Publish the issue branch (skip the push when it is already published)
+## Step 1c — Confirm the host published the branch (never push it yourself)
 
 Never pass `--no-verify` to `git commit` or `git push`. If a hook fails, fix it or stop — do not bypass.
 
-**Check whether there is actually anything to push.** The host already pushes every completed branch to `origin` before this merger runs (`main.mts` `[ci-trigger]`), so in the normal case the branch is _already published_ and a second push is a no-op. Do not gate `gh pr create` on a redundant push that has nothing to send — skip it. First refresh the tracking ref, then compare:
+**You never run `git push` for an issue branch.** The host pushes every completed branch to `origin` before this merger runs (`[ci-trigger]` in the run log), and that push runs the pre-push gate where the gate can pass. This container has no browser, so a push from here runs the same gate and fails every time. A branch the host did not publish is one its gate refused, or a push that failed there; either way it is the host's to resolve, not yours to retry. First refresh the tracking ref, then compare:
 
 ```bash
 git fetch origin <branch>
 COUNTS=$(git rev-list --left-right --count <branch>...origin/<branch>)
 ```
 
-- If `COUNTS` is `0\t0` (zero ahead, zero behind — the branch is already published and `origin` has nothing extra), **skip the push entirely** and go straight to Step 2. Do not run `git push`. **Only push when there is something to push.**
-- Otherwise (any non-zero count), the local branch has commits that are not on `origin`, so push it:
+- If `COUNTS` is `0\t0` (zero ahead, zero behind — the branch is already published and `origin` holds exactly what the host has), go straight to Step 2.
+- Otherwise — `git fetch` found no such branch on `origin`, or any non-zero count — the host did not publish it. **Do not push.** Take the keep-open path for this issue, once:
 
   ```bash
-  git push origin <branch>
+  gh issue comment <ID> --body "Sandcastle: the host did not publish \`<branch>\` (its pre-push gate refused it, or the push failed on the host — see .sandcastle/logs/ci-trigger.log there). No PR was opened. The branch is on the host; push it from the main checkout once the gate passes."
   ```
 
-If a push you _did_ run fails (non-zero exit), skip to the keep-open path for this issue:
-`gh issue comment <ID> --body "Push of branch <branch> failed. Awaiting manual resolution."`
-Then continue to the next branch.
+  Then continue to the next branch+issue pair. Leave the branch in place.
 
 ---
 
@@ -316,3 +314,25 @@ Then move on to the next branch+issue pair.
 ---
 
 Once you've processed every branch+issue pair, output `<promise>COMPLETE</promise>` on its own line as your **very last characters**. Do not write a summary, explanation, or any text after the token.
+
+## THE CHECKOUT IS THE DEVELOPER'S OWN
+
+Your workspace is a bind-mount of the developer's real repository, or a worktree
+that shares its `.git/config`. Every git command you run runs on their machine.
+
+**Never run any of these in the workspace:**
+
+- `git init` (or `git init --bare`): it can set `core.bare` on the real
+  repository, and every later `git status` there then fails.
+- `git config user.name` / `git config user.email`: it rewrites the developer's
+  identity and misattributes every commit they make afterwards, silently.
+- `git commit` on `main`, or `git checkout -b` outside the branch you were given.
+- `git reset --hard`, `git push --force`, or anything else that rewrites history
+  you were not asked to rewrite.
+
+All of these have happened and left a real repository broken. **If you need a
+scratch git repository**, make it under `/tmp`, never under your workspace, and
+drive it with `git -C /tmp/<dir>`.
+
+The orchestrator compares `core.bare`, the local identity and `main` before and
+after every run: it puts the first two back and reports the third.

@@ -25,6 +25,12 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.
 
+- **A Sandcastle run looks after the checkout it works on.** Its sandboxes mount the developer's own repository, so an agent's stray `git config` or `git init` lands there. The run now compares `core.bare`, the local identity and `main` before and after: it puts the first two back and reports a commit on `main` that origin lacks. The four prompts say what not to run, and the orchestrator ignores a repository inherited from a git hook.
+
+- **The merger no longer pushes.** Its container has no browser, so its gate could not pass there. The host publishes each branch, writes the outcome to `.sandcastle/logs/ci-trigger.log`, and a branch it could not publish gets one comment instead of a PR.
+
+- **`.sandcastle/.env` may name only what a sandbox needs.** Every key in that file reaches every agent, so a run refuses to start when it finds any other.
+
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
 
 - **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.

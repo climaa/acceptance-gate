@@ -148,6 +148,8 @@ Copy `.env.example` to `.env` and fill in:
 | `GH_TOKEN`                | GitHub PAT used by the `gh` CLI for reading issues, opening PRs, and merging. Use a **fine-grained PAT scoped to this repo only** — never a classic `repo`-scope token. See `.env.example`. |
 
 `.env` is gitignored — never commit it.
+Every key in it reaches every sandbox, so a run refuses to start when it names any
+other than these two or a `pnpm_config_*` one (`sandcastle-env-allowlist.mts`).
 
 `TURBO_TOKEN`/`TURBO_TEAM` live in the **repo-root** `.env` (see the root
 `.env.example`) — the split is forced: the package hardcodes this path. Keep
@@ -161,7 +163,7 @@ come from the host shell, so an exported `TURBO_TEAM` cannot redirect this cache
 
 Two directories are created at runtime and are listed in `.gitignore`:
 
-- `logs/` — per-run agent stdout captured by the SDK
+- `logs/` — per-run agent stdout captured by the SDK; `logs/ci-trigger.log` has one line per host push
 - `worktrees/` — Docker bind-mount paths for each sandbox
 
 Delete them freely; they are regenerated on the next run.
