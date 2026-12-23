@@ -104,6 +104,15 @@
 .ds-dialog__header {
   display: flex;
   justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* A title takes the row's free space and pushes the close button to its end;
+   without one the row is the button alone. */
+.ds-dialog__title {
+  flex: 1 1 auto;
+  margin: 0;
 }
 
 .ds-dialog__close {
@@ -126,8 +135,15 @@
     color var(--duration-fast) var(--ease-out);
 }
 
-.ds-dialog__close:hover {
+.ds-dialog__close:hover:not(:disabled) {
   background: var(--color-bg-subtle);
+}
+
+/* Button's own disabled look, so a close that cannot be used now reads like
+   every other control that cannot. */
+.ds-dialog__close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* 768px, the one breakpoint in the system. Above it the sheet becomes a floating

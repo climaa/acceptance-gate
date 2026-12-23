@@ -14,3 +14,12 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+
+/* The reader's colour, bold, one step over the message, which keeps the muted
+   colour as the hint under it. */
+.ds-empty__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}

@@ -21,6 +21,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **The design system is two packages.** `packages/ui` keeps the 25 components every child project uses and becomes the same in all of them. The 42 that only this repository draws move to `packages/ui-extend`, with the tokens and the faces, so a child changes its look without touching the shared code. No screenshot changes.
 
+- **The shared components gain what one child project had added to its copy.** A dialog can carry a title, refuse to close while a save is in flight, and open on the field it exists to fill. An empty list can have a title over its message, a segmented control can span its column, and the site header takes its own controls and a second row. A link drawn as a button is no longer underlined. Nothing changes where these are not used.
+
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
 _Released 2026-12-23._
