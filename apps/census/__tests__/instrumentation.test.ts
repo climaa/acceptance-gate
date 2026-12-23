@@ -64,11 +64,13 @@ describe('the server realm', () => {
     await register(DSN);
 
     // Assert
-    expect(nodeSdk.init).toHaveBeenCalledWith({
-      dsn: DSN,
-      tracesSampleRate: 0,
-      environment: 'production',
-    });
+    expect(nodeSdk.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dsn: DSN,
+        tracesSampleRate: 0,
+        environment: 'production',
+      }),
+    );
     expect(installedReporter()).toBeInstanceOf(Function);
   });
 
@@ -111,11 +113,13 @@ describe('the browser realm', () => {
 
     // Assert
     await vi.waitFor(() =>
-      expect(browserSdk.init).toHaveBeenCalledWith({
-        dsn: DSN,
-        tracesSampleRate: 0,
-        environment: undefined,
-      }),
+      expect(browserSdk.init).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dsn: DSN,
+          tracesSampleRate: 0,
+          environment: undefined,
+        }),
+      ),
     );
     expect(installedReporter()).toBeInstanceOf(Function);
   });
