@@ -11,6 +11,14 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
 
+- **What a repository answers for its gate is one file.** `scripts/gate/project.mjs` states its tiers, its checks and their order, its workspaces and its Storybook builds; the rest of `scripts/gate` is the same in every repository of the family. A shared check that is neither listed nor omitted with a reason stops the gate as it loads, so a new one cannot go missing in silence. `pnpm gate --list` answers as before.
+
+- **The gate says how long each check took, and never reads another team's cache.** Each check's time is printed and kept in the receipt. On a person's machine the checks use turbo's local cache alone: a `TURBO_TEAM` left in a shell profile could turn a check green for work that never ran here.
+
+- **The complexity gate no longer races itself.** Turbo runs it once per workspace, in parallel, and every run wrote the same files under `.fallow/`: some lost the rename and warned. Workspace runs now skip fallow's cache; turbo's own still answers for them.
+
+- **A JSON file a test imports no longer counts against the CRAP gate.** Coverage lists it, fallow analyses no JSON, and the gate read the difference as a map that did not match.
+
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
 
 - **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.

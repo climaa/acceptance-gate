@@ -222,6 +222,22 @@ describe('mergeMaps', () => {
     ]);
     expect(merged[blog]).toEqual(entry(blog));
   });
+
+  it('drops a JSON module a test imported, since fallow analyses no JSON', () => {
+    // Arrange
+    write('apps/web/lib/a.ts');
+    write('apps/web/lib/data.json', '{}');
+    writeMap('apps/web', ['apps/web/lib/a.ts', 'apps/web/lib/data.json']);
+    const maps = [
+      { dir: 'apps/web', file: join(root, 'apps/web/coverage/coverage-final.json') },
+    ];
+
+    // Act
+    const merged = mergeMaps(maps, root);
+
+    // Assert
+    expect(Object.keys(merged)).toEqual([join(root, 'apps/web/lib/a.ts')]);
+  });
 });
 
 describe('coverageProblem', () => {

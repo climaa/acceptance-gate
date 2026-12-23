@@ -20,7 +20,10 @@
 // The maps are merged here because fallow takes one `--coverage`. Each key is an
 // absolute path, and a turbo cache hit restores a map written by another
 // checkout of this repository, whose paths fallow would not match. So every key
-// is moved onto this checkout's root before fallow sees it.
+// is moved onto this checkout's root before fallow sees it. A JSON module a test
+// imports is in the map too, since v8 records every module it loads, and fallow
+// analyses no JSON: such an entry would count as a file of the map fallow did not
+// match, so it is dropped here, as data and not code.
 //
 // `--freeze` writes the frozen list from the same score, each value rounded up
 // to one decimal. Once the list exists it only shrinks: a run may lower a value
@@ -45,6 +48,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const MAX_CRAP = 30;
@@ -53,15 +58,12 @@ export const FROZEN_FILE = 'scripts/gate/crap-frozen.json';
 
 /** What census measures: its workspaces and the pseudo-workspaces its shared config covers. */
 export const SCOPE = [
-  'apps/',
-  'packages/',
+  ...WORKSPACE_PARENTS.map((parent) => `${parent}/`),
   'scripts/',
+  'tools/',
   '.sandcastle/',
   '.claude/skills/pixel-perfect-session/',
 ];
-
-/** The directories whose children each run a vitest suite of their own. */
-const WORKSPACE_PARENTS = ['apps', 'packages'];
 
 /** The configs that make a directory a suite: the root's hermetic one, a workspace's own. */
 const ROOT_CONFIG = 'vitest.sandcastle.config.mts';
@@ -73,6 +75,9 @@ const CONFIG_NAMES = [
 ];
 
 const MAP = join('coverage', 'coverage-final.json');
+
+/** Files a map may carry that fallow analyses none of: data a test imports, not code. */
+const UNSCORED = /\.json$/;
 
 const REMEDY =
   '  Cover these functions with tests first; if one still scores 30 or more, ' +
@@ -138,7 +143,8 @@ export function rebase(key, root, dir) {
 }
 
 /**
- * One coverage map of every file in `maps`, each keyed by its path under `root`.
+ * One coverage map of every file in `maps` fallow can score, each keyed by its
+ * path under `root`.
  *
  * @param {CoverageMap[]} maps
  * @param {string} root
@@ -150,6 +156,7 @@ export function mergeMaps(maps, root) {
   for (const map of maps) {
     const entries = Object.entries(JSON.parse(readFileSync(map.file, 'utf8')));
     for (const [key, entry] of entries) {
+      if (UNSCORED.test(key)) continue;
       const path = rebase(key, root, map.dir);
       if (path !== null) merged[path] = { ...entry, path };
     }
@@ -207,6 +214,14 @@ export function offenders(report) {
 const keyOf = (f) => `${f.path}#${f.name}`;
 
 /**
+ * Each frozen entry's value, by its key.
+ *
+ * @param {FrozenEntry[]} frozen
+ * @returns {Map<string, number>}
+ */
+const limitsOf = (frozen) => new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+
+/**
  * Each offender that is not on the frozen list, or scores above its frozen value.
  *
  * @param {Finding[]} found
@@ -214,7 +229,7 @@ const keyOf = (f) => `${f.path}#${f.name}`;
  * @returns {Failure[]}
  */
 export function judge(found, frozen) {
-  const limits = new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+  const limits = limitsOf(frozen);
   return found
     .map((finding) => ({ finding, frozen: limits.get(keyOf(finding)) ?? null }))
     .filter(({ finding, frozen }) => frozen === null || (finding.crap ?? 0) > frozen)
@@ -266,16 +281,11 @@ export function roundUp(crap) {
 }
 
 /** @param {FrozenEntry} a @param {FrozenEntry} b */
-const byKey = (a, b) =>
-  a.path < b.path
-    ? -1
-    : a.path > b.path
-      ? 1
-      : a.name < b.name
-        ? -1
-        : a.name > b.name
-          ? 1
-          : 0;
+function byKey(a, b) {
+  if (a.path !== b.path) return a.path < b.path ? -1 : 1;
+  if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+  return 0;
+}
 
 /**
  * The list `found` freezes to, and each entry the existing list `frozen` would
@@ -297,7 +307,7 @@ export function freezeList(found, frozen) {
   }
   const list = [...entries.values()].sort(byKey);
   if (frozen === null) return { list, refused: [] };
-  const limits = new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+  const limits = limitsOf(frozen);
   const refused = list
     .map((entry) => ({ entry, frozen: limits.get(keyOf(entry)) ?? null }))
     .filter(({ entry, frozen }) => frozen === null || entry.crap > frozen);
@@ -367,18 +377,24 @@ export function readFrozen(root) {
  * @returns {string}
  */
 function runFallow(root, coverage) {
-  const args = ['exec', 'fallow', 'health', '--coverage', coverage];
+  const args = [
+    'exec',
+    'fallow',
+    'health',
+    '--coverage',
+    coverage,
+    '--max-crap',
+    String(MAX_CRAP),
+    '--format',
+    'json',
+  ];
   try {
-    return execFileSync(
-      'pnpm',
-      [...args, '--max-crap', String(MAX_CRAP), '--format', 'json'],
-      {
-        cwd: root,
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-        stdio: ['ignore', 'pipe', 'ignore'],
-      },
-    );
+    return execFileSync('pnpm', args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
   } catch (err) {
     const stdout = /** @type {{ stdout?: Buffer | string }} */ (err).stdout;
     if (stdout) return stdout.toString();
@@ -411,8 +427,8 @@ function score(root, maps, fallow) {
  * @returns {string | null}
  */
 export function mapsProblem(all) {
-  const missing = all.filter((suite) => !existsSync(suite.file));
   if (all.length === 0) return 'no vitest suite found, so there is no coverage map';
+  const missing = all.filter((suite) => !existsSync(suite.file));
   if (missing.length === 0) return null;
   const names = missing.map((suite) => join(suite.dir || '.', MAP)).join(', ');
   return `no coverage map from ${missing.length} of ${all.length} suite(s): ${names}`;

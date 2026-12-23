@@ -3,7 +3,7 @@
 // Runs the gate — the same checks CI runs, from `manifest.mjs`.
 //
 //   pnpm gate                     the fast tier, in the working tree
-//   pnpm gate --tier full         adds visual-diff (needs Docker)
+//   pnpm gate --tier full         adds the slow checks (visual-diff needs Docker)
 //   pnpm gate --at <sha>          in a throwaway worktree at that commit
 //   pnpm gate --list              the manifest as JSON, to read or to pipe
 //   pnpm gate --verify [ref]      was this tree ever verified? (default HEAD)
@@ -56,12 +56,12 @@ function runPlan({ checks, receipt }, { at, tier }, waitedMs) {
   const tree = at === undefined ? undefined : worktreeAt(at);
 
   try {
-    const { failed, stopped } = runChecks(checks, tree?.root ?? REPO_ROOT);
+    const { failed, durationsMs, stopped } = runChecks(checks, tree?.root ?? REPO_ROOT);
 
     // Stopped by a signal: exit as it would have, with the lock released.
     if (stopped !== undefined) return stopped;
 
-    const timings = { waitedMs, ranMs: Date.now() - started };
+    const timings = { waitedMs, ranMs: Date.now() - started, durationsMs };
 
     reportTimings(timings);
 

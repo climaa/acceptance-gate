@@ -6,13 +6,17 @@ import { parse } from 'yaml';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as manifest from '../gate/manifest.mjs';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { WORKFLOW } from '../gate/project.mjs';
 
 /**
  * The gate is written twice: `scripts/gate/manifest.mjs`, which the pre-push hook
  * runs, and `.github/workflows/pr.yml`, by hand. Nothing generates one from the
  * other, so this holds them together: a check, a command or an order that changes
  * in one alone is a sentence here. Where CI differs on purpose the manifest says
- * so, as `ciCommand` or `ciSetup`. A job may run more steps than its check has.
+ * so, as `ciCommand`, `ciSetup` or `notInCi`. A job may run more steps than its
+ * check has. A repository whose `project.mjs` names the `gate` shape has one job
+ * instead, which runs `pnpm gate`, and there is nothing to restate.
  */
 interface Stated {
   run: string;
@@ -26,6 +30,7 @@ interface Check {
   setup?: string;
   ciCommand?: Stated;
   ciSetup?: Stated;
+  notInCi?: string;
 }
 
 interface Leg {
@@ -42,7 +47,10 @@ interface Job {
 type Jobs = Record<string, Job>;
 
 const CHECKS: readonly Check[] = manifest.CHECKS;
-const OWN = CHECKS.filter((check) => check.job === 'own');
+/** The checks CI runs in a job of their own. */
+const ownJobs = (checks: readonly Check[]) =>
+  checks.filter((check) => check.job === 'own' && check.notInCi === undefined);
+
 const MATRIX: readonly Leg[] = manifest.checksMatrix();
 const AGGREGATOR = 'gate';
 const INFORMATIONAL = 'visual-diff';
@@ -124,38 +132,60 @@ function jobsDrift(jobs: Jobs, checks: readonly Check[]): string[] {
     );
 }
 
+/** The one-job shape: `gate` alone, running the whole gate. */
+function gateDrift(jobs: Jobs): string[] {
+  const names = quote(Object.keys(jobs).sort());
+  const steps = (jobs[AGGREGATOR]?.steps ?? []).map(({ run }) => run?.trim());
+
+  return [
+    ...(names === quote([AGGREGATOR])
+      ? []
+      : [`jobs: the gate shape asks for \`gate\` alone and pr.yml has ${names}`]),
+    ...(steps.includes('pnpm gate') ? [] : ['gate: no step runs `pnpm gate`']),
+  ];
+}
+
 describe('pr.yml against the gate manifest', () => {
-  it('runs the checks matrix the manifest lists, name and command, in order', () => {
+  it('has the shape project.mjs names and runs what the manifest lists', () => {
     // Arrange
     const jobs = readJobs();
+    const own = ownJobs(CHECKS);
 
     // Act
-    const drift = matrixDrift(jobs, MATRIX);
+    const drift =
+      WORKFLOW === 'gate'
+        ? gateDrift(jobs)
+        : [...matrixDrift(jobs, MATRIX), ...ownDrift(jobs, own), ...jobsDrift(jobs, own)];
+
+    // Assert
+    expect(drift).toEqual([]);
+  });
+});
+
+describe('the one-job shape', () => {
+  it('says nothing for a gate job that runs the whole gate', () => {
+    // Arrange
+    const jobs: Jobs = { gate: { steps: [{}, { run: 'pnpm gate\n' }] } };
+
+    // Act
+    const drift = gateDrift(jobs);
 
     // Assert
     expect(drift).toEqual([]);
   });
 
-  it.each(OWN)('runs $name in a job of its own, its steps in order', (check) => {
+  it('names another job, and a gate job that runs something else', () => {
     // Arrange
-    const jobs = readJobs();
+    const jobs: Jobs = { gate: { steps: [{ run: 'pnpm lint' }] }, extra: { steps: [] } };
 
     // Act
-    const drift = ownDrift(jobs, [check]);
+    const drift = gateDrift(jobs);
 
     // Assert
-    expect(drift).toEqual([]);
-  });
-
-  it('has no other job, and gate waits for all of them but visual-diff', () => {
-    // Arrange
-    const jobs = readJobs();
-
-    // Act
-    const drift = jobsDrift(jobs, OWN);
-
-    // Assert
-    expect(drift).toEqual([]);
+    expect(drift).toEqual([
+      'jobs: the gate shape asks for `gate` alone and pr.yml has `extra`, `gate`',
+      'gate: no step runs `pnpm gate`',
+    ]);
   });
 });
 
@@ -259,5 +289,17 @@ describe('a list edited alone', () => {
     expect(drift).toEqual([
       'jobs: the manifest asks for `checks`, `gate`, `types`, `visual-diff` and pr.yml has `checks`, `extra`, `gate`, `types`, `visual-diff`',
     ]);
+  });
+
+  it('asks for no job for a check that says CI does not run it', () => {
+    // Arrange
+    const jobs = workflow();
+    const local: Check = { name: 'bench', job: 'own', command: 'x', notInCi: 'slow' };
+
+    // Act
+    const drift = jobsDrift(jobs, ownJobs([...own, local]));
+
+    // Assert
+    expect(drift).toEqual([]);
   });
 });
