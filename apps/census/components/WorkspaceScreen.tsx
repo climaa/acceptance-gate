@@ -34,6 +34,12 @@ function Intro({ view }: { view: WorkspaceView }) {
         className="census-title census-workspace__title"
       >
         {view.name} <Badge>{view.category}</Badge>
+        {view.core && (
+          <>
+            {' '}
+            <Badge tone="accent">core</Badge>
+          </>
+        )}
       </Text>
       <p className="census-workspace__path">{view.path}</p>
       <Text as="p" variant="label" className="census-tools">

@@ -10,6 +10,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards.
 - A blog post on the same subject: the colours that are copied by hand, why they are checked and not generated, and the copies that are still loose.
 - **An error report no longer carries who the visitor is.** The tracker's SDK gathers IP addresses, cookies, headers, request bodies and query strings by default. The logger now turns all of it off and cuts each request down to its address and method. An app can add a filter of its own.
+- Census lists the core packages, the ones every child project keeps a copy of, in a group of their own at the top of the sidebar, and marks each one's page with a `core` badge.
 - `scripts/logger-sync.mjs` says which child projects hold an older copy of the logger.
 
 ## v1.21.0 — census says what to fix first, and the manual and census report their own errors

@@ -4,11 +4,11 @@
   "tiles": {
     "screens__desktop__dark__screens-census-styling--complex-selectors": [2152, 4204, 1978, 1699],
     "screens__desktop__dark__screens-census-styling--duplicate-blocks": [2152, 2386, 1978, 1454],
-    "screens__desktop__dark__screens-census-styling--sample": [2152, 427, 1978, 1405],
+    "screens__desktop__dark__screens-census-styling--sample": [2152, 427, 1978, 1408],
     "screens__desktop__dark__screens-census-styling--unused-classes": [2152, 6286, 1978, 1447],
     "screens__desktop__light__screens-census-styling--complex-selectors": [99, 4204, 1978, 1699],
     "screens__desktop__light__screens-census-styling--duplicate-blocks": [99, 2386, 1978, 1454],
-    "screens__desktop__light__screens-census-styling--sample": [99, 427, 1978, 1405],
+    "screens__desktop__light__screens-census-styling--sample": [99, 427, 1978, 1408],
     "screens__desktop__light__screens-census-styling--unused-classes": [99, 6286, 1978, 1447],
     "screens__mobile__dark__screens-census-styling--complex-selectors": [4881, 4204, 603, 1960],
     "screens__mobile__dark__screens-census-styling--duplicate-blocks": [4881, 2386, 603, 1696],

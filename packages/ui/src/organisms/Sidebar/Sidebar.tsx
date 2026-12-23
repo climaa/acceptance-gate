@@ -39,6 +39,8 @@ export interface SidebarWorkspace {
   name: string;
   href: string;
   category: SidebarCategory;
+  /** A core package: listed in a group of its own, first. */
+  core?: boolean;
   status: SidebarWorkspaceStatus;
   current?: boolean;
   /**
@@ -386,8 +388,14 @@ function Workspaces({
     <section className="ds-sidebar__section">
       <h2 className="ds-sidebar__heading">Workspaces</h2>
       {groupWorkspaces(workspaces).map((group) => (
-        <div key={group.category} className="ds-sidebar__group">
-          <h3 className="ds-sidebar__category">{group.category}</h3>
+        <div
+          key={group.label}
+          className={clsx(
+            'ds-sidebar__group',
+            group.label === 'core' && 'ds-sidebar__group--core',
+          )}
+        >
+          <h3 className="ds-sidebar__category">{group.label}</h3>
           <ul className="ds-sidebar__list">
             {group.workspaces.map((workspace) => (
               <WorkspaceRow
