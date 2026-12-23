@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards.
+
 ## v1.21.0 — census says what to fix first, and the manual and census report their own errors
 
 _Released 2026-12-23._

@@ -130,7 +130,8 @@ const preview: Preview = {
             'System Design',
             // Overview before Tokens: it narrates the boards Tokens renders a
             // live slice of, and a page cannot share a name with its folder.
-            ['Overview', 'Tokens'],
+            // Token Flow last: where the values Tokens shows go next.
+            ['Overview', 'Tokens', 'Token Flow'],
             'Atomic Design',
             ['Layering Rule'],
             'QA',
