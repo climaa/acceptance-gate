@@ -627,6 +627,9 @@ importers:
       eslint-plugin-boundaries:
         specifier: ^7.4.5
         version: 7.4.5(@typescript-eslint/parser@8.74.0(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)
+      eslint-plugin-react-hooks:
+        specifier: ^7.1.1
+        version: 7.1.1(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
