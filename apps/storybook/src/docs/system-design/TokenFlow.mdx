@@ -117,8 +117,9 @@ None of them repairs anything. A red check names the copy to edit.
 1. Edit the raw step or the role in `tokens.css`.
 2. Quit Pen, then run `pnpm boards:sync`. It sets each colour variable of
    `designs/00-foundations.pen` from its role, in light and in dark, and copies the
-   variables into every other board file. Only this repository's own look is written; a
-   child's look keeps its values.
+   variables into every other board file. Only this repository's own look is written: a
+   child's own entries are never written, and a colour a child has no entry for follows
+   the parent's.
 3. If the step has a raw swatch on `00-foundations`, edit it in Pen: the command writes
    variables, never a drawing.
 4. Export the boards again. The command does not, and a board export is not checked for its

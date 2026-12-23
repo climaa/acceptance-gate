@@ -93,7 +93,9 @@ file and its exports are one name. The boards, in order:
 - **A colour is changed in `tokens.css`, not on the board.** Before it copies,
   `pnpm boards:sync` sets each colour that `00-foundations.pen` and `tokens.css` both have
   from its `--color-*` role, in light and in dark. It writes only the `parent` look's
-  entries: a child's look keeps its values and their place. A name only one side has is
+  entries: a child's own entries are never written, and keep their place. A colour a child
+  has no entry for follows the parent's, as it does when the board is edited by hand. A
+  name only one side has is
   left alone, and a difference of case alone is not written. `pnpm boards:sync --check`
   names each colour and board that differs and writes nothing. It does not export: after
   a recolour, the boards still have to be exported again (§ Exports and sidecars).

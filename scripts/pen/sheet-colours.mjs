@@ -3,8 +3,9 @@
 //
 // It reads the sheet through scripts/board-integrity/sheet.mjs, as the `boards` check
 // does, so what it writes is what the check holds the board to. Only the repository's
-// own look is written: an entry for another look is a child's and keeps its value and
-// its place. A name only one side has is left alone; ONE_SIDED_COLOURS rules on it.
+// own look is written: a child's own entries are never written and keep their place,
+// and a colour a child has no entry for follows the parent's, as a hand edit would make
+// it. A name only one side has is left alone; ONE_SIDED_COLOURS rules on it.
 import {
   ROLE,
   boardColour,

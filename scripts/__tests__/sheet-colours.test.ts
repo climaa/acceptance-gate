@@ -150,6 +150,33 @@ describe('sheetColours', () => {
     ]);
   });
 
+  it('writes in place a colour whose entries name no look, and adds none for a child', () => {
+    // Arrange
+    const focusRing = {
+      type: 'color',
+      value: [
+        { value: '#713520', theme: { mode: 'light' } },
+        { value: '#80EE64', theme: { mode: 'dark' } },
+      ],
+    };
+    const css = CSS.replace(
+      '--color-sheet-only: #123456;',
+      '--color-sheet-only: #123456;\n  --color-focus-ring: #8a4a2e;',
+    ).replace(
+      "[data-theme='dark'] {",
+      "[data-theme='dark'] {\n  --color-focus-ring: #80ee64;",
+    );
+
+    // Act
+    const { document } = sheetColours(foundations({ 'focus-ring': focusRing }), css);
+
+    // Assert
+    expect(document.variables['focus-ring'].value).toEqual([
+      { value: '#8A4A2E', theme: { mode: 'light' } },
+      { value: '#80EE64', theme: { mode: 'dark' } },
+    ]);
+  });
+
   it('leaves a child’s entries their value and their place', () => {
     // Arrange
     const bg = {
