@@ -556,9 +556,9 @@ export function assertWithinBudget(shots, retainedBytes) {
  *    `ceilingMs`. It is there to stop a trace that has gone wrong, never one that is
  *    only slow: a budget no trace spends costs nothing, and one cut short reads the
  *    rest from the page alone, so its ledger is not compared. So it is sized to a
- *    loaded host, not to a quiet one. A screen costs 11–21 ms a node on a quiet host,
+ *    loaded host, not to a quiet one. A screen costs 12–28 ms a node on a quiet host,
  *    nearly all of it in `CSS.getMatchedStylesForNode`, whose payload is mostly the
- *    rules the ancestors matched; 25–40 ms on the 2026-12-07 set; and up to 91 ms on
+ *    rules the ancestors matched; 25–40 ms on the 2026-12-07 set; and up to 85 ms on
  *    the 2026-12-23 set, captured two minutes after the machine started, where 50 ms a
  *    node cut 16 variants. The same screens held to one CPU cost up to 179 ms. 250 ms
  *    clears that, and 300 s keeps it up to 1200 elements (census's largest screen walks

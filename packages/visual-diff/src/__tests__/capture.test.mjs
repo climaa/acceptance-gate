@@ -1464,12 +1464,12 @@ describe('traceNodes', () => {
   });
 
   // The 2026-12-23 set, captured two minutes after the machine started: the same screens
-  // that cost 11-21 ms a node on a quiet host cost up to 91, and 50 ms a node cut them.
+  // that cost 12-28 ms a node on a quiet host cost up to 85, and 50 ms a node cut them.
   // The 20-element story is the floor's case: a cold host cut one at its 9th element.
   it.each([
     { walk: 'a small story', nodes: 20, costMs: 111 },
-    { walk: "the console's expanded shot", nodes: 128, costMs: 91 },
-    { walk: "census's largest screen", nodes: 926, costMs: 91 },
+    { walk: "the console's expanded shot", nodes: 128, costMs: 85 },
+    { walk: "census's largest screen", nodes: 926, costMs: 85 },
   ])('traces the whole walk of $walk on a loaded host', async ({ nodes, costMs }) => {
     // Arrange
     const cdp = fakeCdp(Array.from({ length: nodes }, (_, at) => at + 1));
