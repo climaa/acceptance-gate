@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VARIABLES_SOURCE, isLibrary } from './board-file.mjs';
-import { sizeScaleDeclared } from './raw-values.mjs';
+import { isLibrary } from './board-file.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -85,6 +84,5 @@ export function loadBoards(root) {
     documents,
     unreadable,
     untracked: pens.untracked.filter(isPen),
-    sizes: sizeScaleDeclared(documents[VARIABLES_SOURCE]?.variables),
   };
 }

@@ -209,8 +209,8 @@ board. Follow STANDARD.md's "Working on a .pen":
 2. Set the tile frame's `height`. The `board` address names the file and the frame; the
    differ's summary table holds the sizes.
 3. Run `scripts/pen/export-boards.js` through the MCP and keep its `MANIFEST` line. Then run
-   `node scripts/pen/finish-export.mjs <manifest>`. On a paged board (`05-screens-visual-diff-ui-1…4`), run
-   `finish-export` after **each** export.
+   `node scripts/pen/finish-export.mjs <manifest>`. One call takes
+   every manifest of a paged board (`05-screens-visual-diff-ui-1…4`).
 4. Save the document in Pencil, then run `pnpm boards:check`.
 
 If the Pencil MCP is not connected, say so and leave the tile. The boards check does not

@@ -190,12 +190,13 @@ through the Pencil MCP, for use while a board is open, before an export.
 
 ### Sizes
 
-Once a project's `00-foundations.pen` declares its size scale as number variables
+A project's `00-foundations.pen` can declare its size scale as number variables
 (`space-*`, `radius-*`, `text-*`, `leading-*`, `weight-*` and the like, mirroring
-`tokens.css`), every size Pencil can bind inside a tile is a variable too: font size and
-weight, line height, letter spacing, gap, padding, corner radius and stroke width. A zero
-is no size and passes. Until a project declares the scale, the rule asks nothing of its
-boards; this repository's boards do not declare it yet.
+`tokens.css`). Once its tiles are bound to them, it sets `HOLD_SIZES` in
+`scripts/board-integrity/project.mjs`, and from then on every size Pencil can bind inside
+a tile is a variable too: font size and weight, line height, letter spacing, gap, padding,
+corner radius and stroke width. A zero is no size and passes. Without the switch the rule
+asks nothing of a project's boards; this repository does not hold it yet.
 
 - **Width and height** cannot be bound in Pencil. A frame whose width or height is a
   token carries the token in its name (`Status · col-status`, `Bar · space-4`).
@@ -226,12 +227,12 @@ To export, for each board file that changed:
 
 1. Make it the active document (`open -a Pen designs/<stem>.pen`) and run
    [`scripts/pen/export-boards.js`](../scripts/pen/export-boards.js) through the Pencil
-   MCP. It writes the board's PNG (named by node id, the only name `Export` can give it)
-   and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
+   MCP. It writes the board's PNG to `exports/.pending/<stem>/` (named by node id, the only
+   name `Export` can give it, and two board files can share one) and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
    a problem on a tile, it writes nothing and prints `REFUSED <variant key>: <problem>`
    instead: remake that tile (§ Tiles) and run it again.
-2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It names
-   the PNGs by stem, writes the sidecars, and deletes the exports of any board whose
+2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It moves
+   the PNGs into place by stem, or none when one is missing, writes the sidecars, and deletes the exports of any board whose
    `.pen` no longer exists.
 
 ## The boards check
@@ -367,5 +368,5 @@ Copy [`template/`](template/) into the new project's `designs/`, one file per bo
 - Delete the example tiles on `01`–`04` (`*-example--default`): they draw no story, so the
   `boards` check fails on each until they are gone.
 - Set the variables in `00-foundations.pen` to the project's `tokens.css` and copy them to
-  every other file with `pnpm boards:sync`. Declare the size scale with them, so the `boards` check holds sizes as
-  well as colours (§ Sizes).
+  every other file with `pnpm boards:sync`. Declare the size scale with them and set
+  `HOLD_SIZES`, so the `boards` check holds sizes as well as colours (§ Sizes).

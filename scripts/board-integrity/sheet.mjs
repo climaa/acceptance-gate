@@ -1,7 +1,9 @@
-// How the boards read packages/ui-extend/src/tokens.css and their own colour variables.
+// How the boards read the token sheet (project.mjs's `TOKEN_SHEET`, tokens.css in every
+// message) and their own colour variables.
 // The `boards` check (tokens.mjs) and `boards:sync` (scripts/pen/sync-variables.mjs) both
 // read through here, so the one that writes a colour and the one that judges it agree on
 // what the sheet says. Their tests pin literal colours, so a fault here is still seen.
+import { BASE_THEME } from './project.mjs';
 
 /** The prefix of a colour role: the board variable `bg` answers to `--color-bg`. */
 export const ROLE = '--color-';
@@ -90,19 +92,22 @@ export function oneForm(colour) {
 export const isHex = (/** @type {string} */ colour) =>
   /^#[\da-f]{6}([\da-f]{2})?$/.test(colour);
 
-/** @typedef {{ value: string, theme?: { mode?: string, look?: string } }} ThemedValue */
+/** @typedef {{ value: string, theme?: Record<string, string> }} ThemedValue */
 
-/** Whether a board entry speaks for this repository's own look in `mode`: an entry for
- *  another look is a child's.
- *  @param {ThemedValue} entry @param {string} mode */
-export const fitsParent = ({ theme }, mode) =>
-  (theme?.mode ?? mode) === mode && (theme?.look ?? 'parent') === 'parent';
+/** Whether a board entry speaks for this repository in `mode`: one for another look, or
+ *  another palette, is another project's. An axis it does not name, it speaks for all of.
+ *  @param {ThemedValue} entry @param {string} mode
+ *  @param {Readonly<Record<string, string>>} [base] */
+export const fitsOwn = ({ theme }, mode, base = BASE_THEME) =>
+  Object.entries({ ...base, mode }).every(
+    ([axis, name]) => (theme?.[axis] ?? name) === name,
+  );
 
-/** What a variable is in one mode, under this repository's own look: the last entry
+/** What a variable is in one mode, under this repository's own theme: the last entry
  *  that fits wins, as in Pencil.
  *  @param {{ value: string | ThemedValue[] }} variable
- *  @param {string} mode */
-export function boardColour({ value }, mode) {
+ *  @param {string} mode @param {Readonly<Record<string, string>>} [base] */
+export function boardColour({ value }, mode, base = BASE_THEME) {
   if (!Array.isArray(value)) return value;
-  return value.findLast((entry) => fitsParent(entry, mode))?.value;
+  return value.findLast((entry) => fitsOwn(entry, mode, base))?.value;
 }

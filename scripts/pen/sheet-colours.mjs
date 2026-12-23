@@ -3,13 +3,14 @@
 //
 // It reads the sheet through scripts/board-integrity/sheet.mjs, as the `boards` check
 // does, so what it writes is what the check holds the board to. Only the repository's
-// own look is written: a child's own entries are never written and keep their place,
-// and a colour a child has no entry for follows the parent's, as a hand edit would make
-// it. A name only one side has is left alone; ONE_SIDED_COLOURS rules on it.
+// own theme (`BASE_THEME`) is written: another project's entries are never written and
+// keep their place, and a colour it has no entry for follows this one's, as a hand edit
+// would make it. A name only one side has is left alone; ONE_SIDED_COLOURS rules on it.
+import { BASE_THEME, COLOUR_PREFIX } from '../board-integrity/project.mjs';
 import {
   ROLE,
   boardColour,
-  fitsParent,
+  fitsOwn,
   isHex,
   oneForm,
   resolved,
@@ -44,13 +45,13 @@ function slotFor(picks, targets, mode) {
  * @param {Variable} variable
  * @param {Targets} targets  Each mode's colour, in one form; absent where the sheet
  *   gives none a board can take.
- * @param {boolean} lookAxis  Whether the document's themes have a `look`: a new entry
- *   then names the parent look, so it never speaks for a child.
+ * @param {Readonly<Record<string, string>>} [base]  This repository's value on every axis
+ *   but `mode` the document has: a new entry names them, so it never speaks for another.
  * @returns {{ variable: Variable, changes: string[] } | null}
  */
-export function recoloured(variable, targets, lookAxis) {
+export function recoloured(variable, targets, base = {}) {
   const drawn = (/** @type {string} */ mode) =>
-    oneForm(boardColour(variable, mode) ?? 'missing');
+    oneForm(boardColour(variable, mode, base) ?? 'missing');
   const due = MODES.filter((mode) => targets[mode] && drawn(mode) !== targets[mode]);
   if (due.length === 0) return null;
 
@@ -60,15 +61,14 @@ export function recoloured(variable, targets, lookAxis) {
   const picks = Object.fromEntries(
     MODES.map((mode) => [
       mode,
-      entries.findLastIndex((entry) => fitsParent(entry, mode)),
+      entries.findLastIndex((entry) => fitsOwn(entry, mode, base)),
     ]),
   );
   const next = [...entries];
   for (const mode of due) {
     const value = /** @type {string} */ (targets[mode]).toUpperCase();
     const at = slotFor(picks, targets, mode);
-    if (at === -1)
-      next.push({ value, theme: lookAxis ? { mode, look: 'parent' } : { mode } });
+    if (at === -1) next.push({ value, theme: { mode, ...base } });
     else next[at] = { ...next[at], value };
   }
 
@@ -98,22 +98,30 @@ function targetsOf(themes, name) {
  * dark, and one line per colour changed; `document` is null when nothing changes. A
  * sheet the check cannot read changes nothing: the check names it.
  *
- * @param {{ themes?: { look?: unknown }, variables?: Record<string, Variable>, [key: string]: unknown }} source
+ * @param {{ themes?: Record<string, unknown>, variables?: Record<string, Variable>, [key: string]: unknown }} source
  *   00-foundations.pen, parsed.
  * @param {string} css  tokens.css, as text.
+ * @param {{ base?: Readonly<Record<string, string>>, prefix?: string }} [project]
  * @returns {{ document: object | null, changes: string[] }}
  */
-export function sheetColours(source, css) {
+export function sheetColours(
+  source,
+  css,
+  { base = BASE_THEME, prefix = COLOUR_PREFIX } = {},
+) {
   const { themes } = sheetThemes(css);
   if (themes === null || !source.variables) return { document: null, changes: [] };
 
   const sheet = roleNames(themes.dark);
-  const lookAxis = Array.isArray(source.themes?.look);
+  const own = Object.fromEntries(
+    Object.entries(base).filter(([axis]) => Array.isArray(source.themes?.[axis])),
+  );
   const variables = { ...source.variables };
   const changes = [];
   for (const [name, variable] of Object.entries(source.variables)) {
-    if (variable.type !== 'color' || !sheet.has(name)) continue;
-    const written = recoloured(variable, targetsOf(themes, name), lookAxis);
+    const role = name.startsWith(prefix) ? name.slice(prefix.length) : name;
+    if (variable.type !== 'color' || !sheet.has(role)) continue;
+    const written = recoloured(variable, targetsOf(themes, role), own);
     if (written === null) continue;
     variables[name] = written.variable;
     changes.push(...written.changes.map((change) => `${name} ${change}`));
