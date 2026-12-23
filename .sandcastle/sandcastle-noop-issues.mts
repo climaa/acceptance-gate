@@ -137,7 +137,7 @@ export type PartitionedOutcomes<T> = {
  * still open, which says nothing about whether this issue is done or misread,
  * so it must not wear NOOP_LABEL: labelled, it would stay out of every plan
  * after the blocker closed, and a chain of `Blocked by` issues would stall
- * behind it (trucutru, 2026-11-28). Content wins over a named blocker.
+ * behind it (2026-11-28). Content wins over a named blocker.
  */
 export function partitionOutcomes<T>(
   outcomes: readonly PipelineOutcome<T>[],

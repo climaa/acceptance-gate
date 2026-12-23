@@ -39,8 +39,9 @@
 // names it.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { CLAUDE_CODE_VERSION, IMAGE_TOOLS } from './project.mts';
 import { sandcastleImageName } from './sandcastle-lifecycle.mts';
 import { MIN_CLAUDE_CODE_VERSION } from './sandcastle-model-overrides.mts';
 
@@ -118,6 +119,24 @@ function isOlder(version: string, minimum: string): boolean {
   return version.localeCompare(minimum, 'en', { numeric: true }) < 0;
 }
 
+/** A program the image must hold, and the command that proves it runs. */
+export interface ImageTool {
+  name: string;
+  probe: readonly [string, ...string[]];
+}
+
+/** Whether a tool runs in an image. */
+function imageHasTool(imageName: string, { probe: [command, ...args] }: ImageTool) {
+  try {
+    execFileSync('docker', ['run', '--rm', '--entrypoint', command, imageName, ...args], {
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** When the image was built, or `null` when it is absent or unreadable. */
 function imageCreated(imageName: string): Date | null {
   try {
@@ -161,6 +180,16 @@ export interface RebuildOptions {
 }
 
 /**
+ * The Dockerfile a run builds: the shared one, then what this repository adds
+ * (`Dockerfile.project`, beside it), where it has one.
+ */
+export function composedDockerfile(dockerfilePath: string): string {
+  const own = `${dockerfilePath}.project`;
+  const shared = readFileSync(resolve(dockerfilePath), 'utf8');
+  return existsSync(own) ? `${shared}\n${readFileSync(own, 'utf8')}` : shared;
+}
+
+/**
  * Rebuild the sandbox image from `.sandcastle/Dockerfile`.
  *
  * Uses the stdin form `docker build -t <image> -` (Dockerfile piped in) rather
@@ -168,7 +197,7 @@ export interface RebuildOptions {
  * monorepo as build context — there is no `.dockerignore`, so it ships
  * node_modules, `.git`, and nested worktrees and stalls indefinitely. The
  * Dockerfile has zero `COPY` lines, so it needs no context at all; the stdin
- * form sends none.
+ * form sends none, and it is what lets the two halves be joined with no third file.
  *
  * `noCache` is set when the CLI is broken or too old, or the image is: the CLI's
  * install line never changes, so a cached layer would hand back the same CLI.
@@ -178,10 +207,12 @@ function rebuildImage(
   dockerfilePath: string,
   opts: RebuildOptions,
 ): void {
-  const dockerfile = readFileSync(resolve(dockerfilePath), 'utf8');
-  const noCache = opts.noCache ? ['--no-cache'] : [];
-  execFileSync('docker', ['build', ...noCache, '-t', imageName, '-'], {
-    input: dockerfile,
+  const options = [
+    ...(opts.noCache ? ['--no-cache'] : []),
+    ...['--build-arg', `CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION}`],
+  ];
+  execFileSync('docker', ['build', ...options, '-t', imageName, '-'], {
+    input: composedDockerfile(dockerfilePath),
     stdio: ['pipe', 'inherit', 'inherit'],
   });
 }
@@ -196,6 +227,10 @@ export interface EnsureImageFreshnessOptions {
   probeClaude?: (imageName: string) => string | null;
   /** Injectable build-time probe (defaults to `imageCreated`) — for testing. */
   probeCreated?: (imageName: string) => Date | null;
+  /** What the image must hold besides (defaults to `IMAGE_TOOLS`). */
+  tools?: readonly ImageTool[];
+  /** Injectable tool probe (defaults to `imageHasTool`) — for testing. */
+  probeTool?: (imageName: string, tool: ImageTool) => boolean;
   /** The moment the image's age is measured at (defaults to now). */
   now?: Date;
   /** Image age limit in days (defaults to `readMaxAgeDays()`). */
@@ -235,14 +270,50 @@ function pnpmDriftWarning(
         `rebuilding before any agent starts (a stale image would run the wrong toolchain)…`;
 }
 
+/** Refuses to start on a rebuilt image that still has not what a run needs. */
+function assertRebuilt(
+  imageName: string,
+  dockerfilePath: string,
+  want: { pnpm: string; claude: string },
+  got: { pnpm: string | null; claude: string | null; missing: readonly string[] },
+): void {
+  if (got.pnpm !== want.pnpm) {
+    throw new Error(
+      `Image ${imageName} still reports pnpm ${got.pnpm ?? '<none>'} after a rebuild, ` +
+        `but package.json pins ${want.pnpm}. Refusing to start: a batch run against a ` +
+        `stale toolchain surfaces as ten independent "push failed" comments. ` +
+        `Check that ${dockerfilePath} installs pnpm@${want.pnpm}.`,
+    );
+  }
+  if (got.missing.length > 0) {
+    throw new Error(
+      `Image ${imageName} still has no ${got.missing.join(', ')} after a rebuild. ` +
+        `Refusing to start: what needs it would fail in every sandbox. ` +
+        `Check that ${dockerfilePath}.project installs it.`,
+    );
+  }
+  if (got.claude === null) {
+    throw new Error(
+      `Image ${imageName} still has no working claude after a --no-cache rebuild. ` +
+        `Refusing to start: every agent would fail before any work. ` +
+        `Check the Claude Code install line in ${dockerfilePath}.`,
+    );
+  }
+  if (isOlder(got.claude, want.claude)) {
+    throw new Error(
+      `Image ${imageName} still runs Claude Code ${got.claude} after a --no-cache rebuild, ` +
+        `but its models need ${want.claude}. Refusing to start: the API may reject every ` +
+        `agent. Check CLAUDE_CODE_VERSION in .sandcastle/project.mts.`,
+    );
+  }
+}
+
 /**
  * Startup guard: verify the running sandbox image's pnpm matches the repo pin,
- * its Claude Code CLI runs and is recent enough for the models, and it is no
- * older than the age limit; rebuild (with `--no-cache` for the CLI or the age)
+ * it holds the tools this repository needs, its Claude Code CLI runs and is recent
+ * enough for the models, and it is no older than the age limit; rebuild (with `--no-cache` for the CLI or the age)
  * before any agent starts. Throws —
- * refusing to start — if a rebuilt image still disagrees with the pnpm pin
- * (e.g. the Dockerfile pins a pnpm that contradicts package.json) or still has
- * no working `claude`, or one below the minimum.
+ * refusing to start — if a rebuilt image still disagrees (`assertRebuilt`).
  */
 export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}): void {
   const {
@@ -252,6 +323,8 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
     probe = imagePnpmVersion,
     probeClaude = imageClaudeVersion,
     probeCreated = imageCreated,
+    tools = IMAGE_TOOLS,
+    probeTool = imageHasTool,
     now = new Date(),
     maxAgeDays = readMaxAgeDays(),
     minClaude = MIN_CLAUDE_CODE_VERSION,
@@ -259,8 +332,13 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
     logger = console,
   } = options;
 
+  const missingTools = () =>
+    tools.filter((tool) => !probeTool(imageName, tool)).map((tool) => tool.name);
+
   const pinned = readPinnedPnpmVersion(packageJsonPath);
   const current = probe(imageName);
+  // An image with the wrong pnpm is rebuilt whatever else it holds.
+  const missing = current === pinned ? missingTools() : [];
   const claude = probeClaude(imageName);
   const stale = staleImageReason(
     claude,
@@ -270,7 +348,7 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
     minClaude,
   );
 
-  if (current === pinned && stale === null) {
+  if (current === pinned && missing.length === 0 && stale === null) {
     logger.log(
       `  ✓ image ${imageName} pnpm ${current} matches package.json pin — no rebuild needed`,
     );
@@ -279,6 +357,9 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
   }
 
   if (current !== pinned) logger.warn(pnpmDriftWarning(imageName, current, pinned));
+  if (missing.length > 0) {
+    logger.warn(`  ⚠ image ${imageName} has no ${missing.join(', ')} — rebuilding…`);
+  }
   if (stale !== null) {
     logger.warn(
       `  ⚠ image ${imageName} ${stale} — rebuilding with --no-cache so the Claude Code CLI is reinstalled…`,
@@ -288,31 +369,13 @@ export function ensureImageFreshness(options: EnsureImageFreshnessOptions = {}):
   rebuild(imageName, dockerfilePath, { noCache: stale !== null });
 
   const after = probe(imageName);
-  if (after !== pinned) {
-    throw new Error(
-      `Image ${imageName} still reports pnpm ${after ?? '<none>'} after a rebuild, ` +
-        `but package.json pins ${pinned}. Refusing to start: a batch run against a ` +
-        `stale toolchain surfaces as ten independent "push failed" comments. ` +
-        `Check that ${dockerfilePath} installs pnpm@${pinned}.`,
-    );
-  }
-
   const claudeAfter = probeClaude(imageName);
-  if (claudeAfter === null) {
-    throw new Error(
-      `Image ${imageName} still has no working claude after a --no-cache rebuild. ` +
-        `Refusing to start: every agent would fail before any work. ` +
-        `Check the Claude Code install line in ${dockerfilePath}.`,
-    );
-  }
-
-  if (isOlder(claudeAfter, minClaude)) {
-    throw new Error(
-      `Image ${imageName} still runs Claude Code ${claudeAfter} after a --no-cache rebuild, ` +
-        `but its models need ${minClaude}. Refusing to start: the API may reject every agent. ` +
-        `Check which release the install line in ${dockerfilePath} serves.`,
-    );
-  }
+  assertRebuilt(
+    imageName,
+    dockerfilePath,
+    { pnpm: pinned, claude: minClaude },
+    { pnpm: after, claude: claudeAfter, missing: missingTools() },
+  );
 
   logger.log(`  ✓ rebuilt ${imageName}; pnpm now ${after} matches package.json pin`);
   logger.log(`  ✓ image ${imageName} runs Claude Code ${claudeAfter}`);

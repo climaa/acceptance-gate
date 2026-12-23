@@ -22,14 +22,8 @@
 // started by a hook or typed by hand, and a check that needs a repository can
 // name one; none may inherit whichever one git happened to be pushing.
 
-/** The variables git exports into a hook's environment.
- *
- *  In trucutru a test held this list in step with a second copy in
- *  `.sandcastle/__tests__/helpers.ts`. Neither that copy nor that test came
- *  across — nothing under `.sandcastle/` here reads GIT_DIR at all — so this is
- *  the only copy, and it is unguarded. If a sandbox fixture ever grows one,
- *  bring the test with it: two lists that disagree leave a hole the size of the
- *  shorter one. */
+/** The variables git exports into a hook's environment. The only copy: the
+ *  orchestrator and the suites read it through the functions below. */
 export const AMBIENT_GIT_VARIABLES = [
   'GIT_DIR',
   'GIT_WORK_TREE',
@@ -55,4 +49,13 @@ export function withoutAmbientGit() {
   for (const name of AMBIENT_GIT_VARIABLES) delete env[name];
 
   return env;
+}
+
+/**
+ * Removes every variable above from this process, for good. For a process whose
+ * git calls all mean the repository they are pointed at, whoever makes them: the
+ * Sandcastle orchestrator and the library it runs, and the suites' fixtures.
+ */
+export function dropAmbientGit() {
+  for (const name of AMBIENT_GIT_VARIABLES) delete process.env[name];
 }

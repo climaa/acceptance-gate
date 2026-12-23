@@ -1,17 +1,27 @@
-// Keeping the PR queue moving under strict branch protection.
+// Landing this run's PRs, whichever of two ways the repository lands them.
 //
-// `main` requires branches to be up to date before merging
+// Under strict branch protection `main` requires branches to be up to date before merging
 // (`required_status_checks.strict: true`). GitHub's auto-merge waits for
 // checks but never updates a stale branch, so the moment one PR of a batch
 // merges, every sibling flips to BEHIND and stops — permanently. A dispatch
 // that opened twenty-six PRs merged one per iteration and stranded the rest
 // until an external loop started calling `gh pr update-branch`.
 //
+// A private repository on a plan without rulesets has neither: auto-merge is off,
+// so an armed request is lost in silence, and no check runs that a merge could wait
+// for, since the gate ran before the branch reached GitHub. There the loop merges.
+//
 // The rules live here, apart from the `gh` wiring in
 // sandcastle-pr-queue-gh.mts, for the reason sandcastle-worktree-safety.mts
 // and sandcastle-git-parse.mts already established: a decision that writes to
 // GitHub should be testable against fabricated states, without a round-trip.
 // Imports nothing on purpose: resolving a conflict is the gateway's IO.
+
+/** How a repository's PRs reach the base branch (`LANDING`, project.mts). */
+export type Landing = {
+  how: 'auto-merge' | 'direct';
+  method: 'squash' | 'merge';
+};
 
 /**
  * GitHub's `mergeStateStatus` enum. Anything outside it — the enum can grow —
@@ -44,7 +54,7 @@ export type QueuedPr = {
   branch: string;
   state: 'OPEN' | 'CLOSED' | 'MERGED';
   mergeStateStatus: string;
-  /** Whether `--squash --auto` is currently armed on the PR. */
+  /** Whether auto-merge is currently armed on the PR. */
   autoMergeEnabled: boolean;
   /**
    * Files this PR changes, or `null` when gh did not report it.
@@ -57,7 +67,12 @@ export type QueuedPr = {
 };
 
 export type QueueActionKind =
-  'update-branch' | 'arm-auto-merge' | 'resolve-conflict' | 'needs-human' | 'wait';
+  | 'update-branch'
+  | 'arm-auto-merge'
+  | 'merge'
+  | 'resolve-conflict'
+  | 'needs-human'
+  | 'wait';
 
 export type QueueAction = {
   kind: QueueActionKind;
@@ -69,11 +84,7 @@ export type QueueAction = {
 
 /** Does this action write to GitHub? `needs-human` and `wait` never do. */
 export function isWriteAction(action: QueueAction): boolean {
-  return (
-    action.kind === 'update-branch' ||
-    action.kind === 'arm-auto-merge' ||
-    action.kind === 'resolve-conflict'
-  );
+  return action.kind !== 'needs-human' && action.kind !== 'wait';
 }
 
 function normalizeMergeState(raw: string): PrMergeState {
@@ -81,10 +92,49 @@ function normalizeMergeState(raw: string): PrMergeState {
   return (MERGE_STATES.includes(upper) ? upper : 'UNKNOWN') as PrMergeState;
 }
 
+/** The step that moves a mergeable PR on under auto-merge. */
+function autoMergeActions(queued: QueuedPr, status: PrMergeState): QueueAction[] {
+  const { number: pr, branch } = queued;
+  const actions: QueueAction[] = [];
+  if (status === 'BEHIND') {
+    actions.push({
+      kind: 'update-branch',
+      pr,
+      branch,
+      reason: 'behind the base branch, which strict protection will not merge',
+    });
+  }
+  if (!queued.autoMergeEnabled) {
+    actions.push({
+      kind: 'arm-auto-merge',
+      pr,
+      branch,
+      reason: 'auto-merge is not armed',
+    });
+  }
+  if (actions.length === 0) {
+    actions.push({ kind: 'wait', pr, branch, reason: `waiting on checks (${status})` });
+  }
+  return actions;
+}
+
+/**
+ * The same for a repository that merges directly. Every state but UNKNOWN merges,
+ * BEHIND and BLOCKED included: nothing requires an up-to-date branch and no check
+ * could change the answer. UNKNOWN waits, because GitHub computes mergeability after
+ * the fact and a merge asked of a PR it has not looked at yet is the one that is lost.
+ */
+function directActions(queued: QueuedPr, status: PrMergeState): QueueAction[] {
+  const { number: pr, branch } = queued;
+  return status === 'UNKNOWN'
+    ? [{ kind: 'wait', pr, branch, reason: 'GitHub has not computed mergeability yet' }]
+    : [{ kind: 'merge', pr, branch, reason: `mergeable (${status})` }];
+}
+
 /**
  * What to do about one PR this pass.
  *
- * Three states earn a write: BEHIND (strict protection will not update it for
+ * Under auto-merge three states earn a write: BEHIND (strict protection will not update it for
  * us), a lost auto-merge arming, and DIRTY, once. A DIRTY PR is handed to the
  * additive-file resolver (sandcastle-additive-merge.mts), which settles only a
  * conflict where both sides added lines to CHANGELOG.md and refuses the rest.
@@ -93,6 +143,7 @@ function normalizeMergeState(raw: string): PrMergeState {
  * `unresolvable` from then on, and is reported and left. DRAFT likewise: arming
  * auto-merge on a draft fails, so a repeating failed write would be the only
  * result. Everything else is CI doing its job — wait and look again next pass.
+ * Where a repository merges directly, `directActions` says what earns one.
  *
  * A PR that changes no files is checked FIRST, ahead of every merge state.
  * This loop cannot open a PR and cannot close an issue, so it is not where an
@@ -108,6 +159,7 @@ function normalizeMergeState(raw: string): PrMergeState {
 export function decideActions(
   queued: QueuedPr,
   unresolvable: ReadonlySet<number> = new Set(),
+  how: Landing['how'] = 'auto-merge',
 ): QueueAction[] {
   if (queued.state !== 'OPEN') return [];
   const { number: pr, branch, changedFiles } = queued;
@@ -144,39 +196,22 @@ export function decideActions(
   }
   if (status === 'DRAFT') {
     return [
-      { kind: 'needs-human', pr, branch, reason: 'PR is a draft — cannot auto-merge' },
+      { kind: 'needs-human', pr, branch, reason: 'PR is a draft — cannot be merged' },
     ];
   }
 
-  const actions: QueueAction[] = [];
-  if (status === 'BEHIND') {
-    actions.push({
-      kind: 'update-branch',
-      pr,
-      branch,
-      reason: 'behind the base branch, which strict protection will not merge',
-    });
-  }
-  if (!queued.autoMergeEnabled) {
-    actions.push({
-      kind: 'arm-auto-merge',
-      pr,
-      branch,
-      reason: 'auto-merge is not armed',
-    });
-  }
-  if (actions.length === 0) {
-    actions.push({ kind: 'wait', pr, branch, reason: `waiting on checks (${status})` });
-  }
-  return actions;
+  return how === 'direct'
+    ? directActions(queued, status)
+    : autoMergeActions(queued, status);
 }
 
 /** Every action this pass, in PR order. */
 export function planPass(
   prs: QueuedPr[],
   unresolvable: ReadonlySet<number> = new Set(),
+  how: Landing['how'] = 'auto-merge',
 ): QueueAction[] {
-  const actions = prs.flatMap((queued) => decideActions(queued, unresolvable));
+  const actions = prs.flatMap((queued) => decideActions(queued, unresolvable, how));
   return oneResolutionPerPass(actions);
 }
 
@@ -274,8 +309,10 @@ export type QueueGateway = {
   listOwnedPrs: () => QueuedPr[] | Promise<QueuedPr[]>;
   /** `gh pr update-branch` — true when it succeeded. */
   updateBranch: (action: QueueAction) => boolean;
-  /** `gh pr merge --squash --auto` — true when it succeeded. */
+  /** `gh pr merge --auto` — true when it succeeded. */
   armAutoMerge: (action: QueueAction) => boolean;
+  /** `gh pr merge`, at once — true when it succeeded. */
+  merge: (action: QueueAction) => boolean;
   /** Merge the base into a DIRTY PR's branch and push it, when every conflict is
    *  an addition to an additive file; otherwise the reason it was refused. */
   resolveConflict: (
@@ -295,6 +332,8 @@ export type QueueOutcome = {
   passes: number;
   updated: number[];
   armed: number[];
+  /** PRs the queue merged itself, in a repository that lands them directly. */
+  merged: number[];
   /** DIRTY PRs whose additive conflict the queue resolved and pushed. */
   resolved: number[];
   /** Writes gh refused. */
@@ -321,6 +360,7 @@ export function summarizeQueueOutcome(outcome: QueueOutcome): string {
   const parts = [`${outcome.passes} pass(es)`];
   if (outcome.updated.length > 0) parts.push(`updated ${list(outcome.updated)}`);
   if (outcome.armed.length > 0) parts.push(`re-armed ${list(outcome.armed)}`);
+  if (outcome.merged.length > 0) parts.push(`merged ${list(outcome.merged)}`);
   if (outcome.resolved.length > 0) parts.push(`resolved ${list(outcome.resolved)}`);
   if (outcome.failed.length > 0) parts.push(`gh refused ${list(outcome.failed)}`);
   if (outcome.conflicted.length > 0) {
@@ -339,6 +379,7 @@ export function summarizeQueueOutcome(outcome: QueueOutcome): string {
 type Tally = {
   updated: Set<number>;
   armed: Set<number>;
+  merged: Set<number>;
   resolved: Set<number>;
   failed: Set<number>;
   conflicted: Set<number>;
@@ -409,18 +450,21 @@ function resolveConflict(
   return true;
 }
 
+/** The write each kind makes, and where the queue counts it. */
+const WRITES = {
+  'update-branch': { write: 'updateBranch', tally: 'updated' },
+  'arm-auto-merge': { write: 'armAutoMerge', tally: 'armed' },
+  merge: { write: 'merge', tally: 'merged' },
+} as const;
+
 /** Apply one action. True when, after it, the PR is waiting on a human. */
 function applyAction(gateway: QueueGateway, action: QueueAction, tally: Tally): boolean {
   const { kind, pr, branch, reason } = action;
   if (kind === 'resolve-conflict') return resolveConflict(gateway, action, tally);
-  if (kind === 'update-branch' || kind === 'arm-auto-merge') {
-    const ok =
-      kind === 'update-branch'
-        ? gateway.updateBranch(action)
-        : gateway.armAutoMerge(action);
-    const done = kind === 'update-branch' ? tally.updated : tally.armed;
-    if (ok) done.add(pr);
-    else tally.failed.add(pr);
+  if (kind === 'update-branch' || kind === 'arm-auto-merge' || kind === 'merge') {
+    const { write, tally: counted } = WRITES[kind];
+    const ok = gateway[write](action);
+    tally[ok ? counted : 'failed'].add(pr);
     gateway.log(`  ${ok ? '↻' : '⚠'} #${pr} (${branch}) ${kind}: ${reason}`);
     return false;
   }
@@ -445,10 +489,12 @@ function applyAction(gateway: QueueGateway, action: QueueAction, tally: Tally): 
 export async function reconcilePrQueue(
   gateway: QueueGateway,
   maxPasses: number = MAX_QUEUE_PASSES,
+  how: Landing['how'] = 'auto-merge',
 ): Promise<QueueOutcome> {
   const tally: Tally = {
     updated: new Set(),
     armed: new Set(),
+    merged: new Set(),
     resolved: new Set(),
     failed: new Set(),
     conflicted: new Set(),
@@ -462,7 +508,7 @@ export async function reconcilePrQueue(
   while (pass < maxPasses) {
     pass++;
     const prs = await gateway.listOwnedPrs();
-    const actions = planPass(prs, tally.unresolvable);
+    const actions = planPass(prs, tally.unresolvable, how);
     stillOpen = prs.filter((p) => p.state === 'OPEN').map((p) => p.number);
     if (stillOpen.length === 0) break;
 
@@ -482,13 +528,17 @@ export async function reconcilePrQueue(
   if (cappedOut) {
     gateway.log(
       `  Queue pass cap (${maxPasses}) reached with ${stillOpen.length} PR(s) still open: ` +
-        `${list(stillOpen)}. They keep their auto-merge arming.`,
+        `${list(stillOpen)}. ` +
+        (how === 'direct'
+          ? "The next run's stranded-branch rescue picks them up."
+          : 'They keep their auto-merge arming.'),
     );
   }
   return {
     passes: pass,
     updated: [...tally.updated],
     armed: [...tally.armed],
+    merged: [...tally.merged],
     resolved: [...tally.resolved],
     failed: [...tally.failed],
     conflicted: [...tally.conflicted],
