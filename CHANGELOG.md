@@ -17,6 +17,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **`packages/manual-kit` is a core package.** Census lists it under `core`, and a child with a manual shows its copy locked and leaves it to this repository to measure.
 
+- **The tools read a `packages/ui-extend`.** The differ, the boards check, census and both consoles' looks take a repository's own components, colours and faces from there, and from `packages/ui` where it has none. Nothing has moved yet.
+
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
 _Released 2026-12-23._

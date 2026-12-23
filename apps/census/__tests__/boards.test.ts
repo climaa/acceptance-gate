@@ -7,6 +7,7 @@ import {
   boardOwner,
   configStems,
   listedStems,
+  tierBoardsOwner,
   workspaceBoards,
 } from '@/lib/collect/boards.ts';
 
@@ -59,7 +60,32 @@ describe('boardOwner', () => {
   });
 });
 
+describe('tierBoardsOwner', () => {
+  it.each([
+    ['packages/ui', []],
+    ['packages/ui', [{ path: 'packages/logger' }]],
+    ['packages/ui-extend', [{ path: 'packages/logger' }, { path: 'packages/ui' }]],
+  ])('is %s when the repository leaves out %j', (owner, leftOut) => {
+    // Act & Assert
+    expect(tierBoardsOwner(leftOut)).toBe(owner);
+  });
+});
+
 describe('workspaceBoards', () => {
+  it('gives the tier boards to the owner the inputs name', () => {
+    // Arrange
+    const given = inputs({ tierOwner: 'packages/ui-extend' });
+
+    // Act
+    const [shared, own] = ['packages/ui', 'packages/ui-extend'].map((path) =>
+      workspaceBoards(path, given).map((row) => row.stem),
+    );
+
+    // Assert
+    expect(shared).toEqual([]);
+    expect(own).toEqual(['01-atoms']);
+  });
+
   it("lists an app's screens and pages boards, each check that applies passed", () => {
     // Act
     const rows = workspaceBoards('apps/census', inputs());

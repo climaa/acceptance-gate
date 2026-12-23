@@ -159,7 +159,7 @@ function counts(judged: readonly ReturnType<typeof judge>[]) {
 }
 
 /**
- * The stories that speak for a `packages/ui` folder: its own, or, when it has
+ * The stories that speak for a component folder: its own, or, when it has
  * none, those of every story file importing a module inside it (a layout atom
  * drawn only inside other components' stories).
  */
@@ -220,7 +220,10 @@ function inventoryItem(
 /** Names once each, in first-seen order. */
 const unique = (names: readonly string[]) => [...new Set(names)];
 
-/** `packages/ui`: one component per folder under a tier, judged by the stories that speak for it. */
+/** The workspaces of components in tier folders: the shared ones, and the repository's own. */
+export const UI_PACKAGES: readonly string[] = ['packages/ui', 'packages/ui-extend'];
+
+/** One of `UI_PACKAGES`: a component per folder under a tier, judged by the stories that speak for it. */
 export function uiVisual(
   files: readonly string[],
   stories: readonly Story[],

@@ -28,10 +28,15 @@ import { type ServedRepo, servedRepo } from './served-repo';
  */
 
 /** Where a repository keeps its design system's sheets, the first that exists
- *  winning: `packages/ui/src` in most children, `packages/tokens` in torn. */
+ *  winning: `packages/ui-extend/src` where its own look is apart from the shared
+ *  components, `packages/ui/src` where it is not yet, `packages/tokens` in torn. */
 const SHEETS = {
-  'fonts.css': [path.join('packages', 'ui', 'src', 'fonts.css')],
+  'fonts.css': [
+    path.join('packages', 'ui-extend', 'src', 'fonts.css'),
+    path.join('packages', 'ui', 'src', 'fonts.css'),
+  ],
   'tokens.css': [
+    path.join('packages', 'ui-extend', 'src', 'tokens.css'),
     path.join('packages', 'ui', 'src', 'tokens.css'),
     path.join('packages', 'tokens', 'tokens.css'),
   ],

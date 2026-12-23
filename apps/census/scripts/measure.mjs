@@ -86,7 +86,12 @@ import {
   withoutOwnSheetCouplings,
 } from '../lib/accepted-couplings.ts';
 import { leftToParent } from '../lib/core-packages.ts';
-import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
+import {
+  configStems,
+  listedStems,
+  tierBoardsOwner,
+  workspaceBoards,
+} from '../lib/collect/boards.ts';
 import { codeValue, linesFloor, measuresCoverage } from '../lib/collect/code.ts';
 import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
 import {
@@ -124,6 +129,7 @@ import {
   storyIdsOf,
   storyImports,
   storyParts,
+  UI_PACKAGES,
   uiVisual,
 } from '../lib/collect/visual.ts';
 import {
@@ -927,7 +933,7 @@ function withLayoutShift(value, ws, shifts) {
 const CONSOLE_BOARDS = 'visual-diff.config.json';
 const CONSOLE_TILE_MAPS = 'apps/visual-diff-ui/app/_screens/board-sample.ts';
 
-function boardInputs(stories) {
+function boardInputs(stories, leftOut) {
   const stems = tracked('designs/*.pen')
     .map((file) => file.slice('designs/'.length, -'.pen'.length))
     .filter((stem) => !stem.includes('/') && !stem.endsWith('.lib'));
@@ -951,6 +957,7 @@ function boardInputs(stories) {
     exported,
     tileKeys,
     storyIds: new Set(stories.map((story) => story.id)),
+    tierOwner: tierBoardsOwner(leftOut),
     console:
       boards === null || tileMaps === null
         ? null
@@ -1094,7 +1101,7 @@ const NO_SUBJECTS = { incomplete: [], unstoried: [], routes: [] };
 function visualDimension(ws, stories, sources) {
   const own = stories.filter((s) => s.file.startsWith(`${ws.path}/`));
   const parts = storyParts(own, sources.tiled, sources.baselined);
-  if (ws.path === 'packages/ui') {
+  if (UI_PACKAGES.includes(ws.path)) {
     const ui = uiVisual(
       tracked(ws.path),
       stories,
@@ -1338,14 +1345,17 @@ function write(measurement, history) {
 /**
  * What the checkout looks like, for the app to wear over its own (lib/look.ts):
  * its design system's `tokens.css`, the `fonts.css` beside it and the woff2 they
- * name, copied under `<out>/look/` as they stand at the measured commit. A
+ * name, copied under `<out>/look/` as they stand at the measured commit. They are
+ * its own `packages/ui-extend`'s, or `packages/ui`'s where it has none. A
  * checkout whose tokens live in their own `packages/tokens` workspace (torn)
  * has its `tokens.css` read from there. When those tokens define no chart scale,
  * `charts.css` beside them carries one derived from the accent
  * (lib/chart-scale.ts).
  */
 function copyLook() {
-  const from = join(ROOT, 'packages', 'ui', 'src');
+  const own = join(ROOT, 'packages', 'ui-extend', 'src');
+  const shared = join(ROOT, 'packages', 'ui', 'src');
+  const from = existsSync(join(own, 'fonts.css')) ? own : shared;
   const to = join(DATA, 'look');
   rmSync(to, { recursive: true, force: true });
   const fonts = join(from, 'fonts');
@@ -1355,7 +1365,8 @@ function copyLook() {
         .map((name) => `fonts/${name}`)
     : [];
   const tokens = [
-    join(from, 'tokens.css'),
+    join(own, 'tokens.css'),
+    join(shared, 'tokens.css'),
     join(ROOT, 'packages', 'tokens', 'tokens.css'),
   ];
   const sources = new Map([
@@ -1476,7 +1487,7 @@ export function main() {
     storybook,
     stories,
     sources,
-    boards: storybook ? boardInputs(stories) : null,
+    boards: storybook ? boardInputs(stories, leftOut) : null,
     tileScores: scores,
     shifts: layoutShift.shifts,
     acceptance: acceptance.values,

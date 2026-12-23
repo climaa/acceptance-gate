@@ -116,7 +116,10 @@ export { tokenProblems } from './board-integrity/tokens.mjs';
 const DESIGNS = join(ROOT, 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
 const INDEX = join(ROOT, 'apps', 'storybook', 'storybook-static', 'index.json');
-const TOKENS = join(ROOT, 'packages', 'ui', 'src', 'tokens.css');
+/** The repository's own look: apart from the shared components where it has moved. */
+const TOKENS = ['ui-extend', 'ui']
+  .map((name) => join(ROOT, 'packages', name, 'src', 'tokens.css'))
+  .find((file, i, all) => i === all.length - 1 || existsSync(file));
 const SHARED = join(ROOT, 'designs', 'shared-stories.json');
 const DRAWN_AHEAD = join(ROOT, 'designs', 'drawn-ahead-stories.json');
 const UNDRAWN = join(ROOT, 'designs', 'undrawn-stories.json');
