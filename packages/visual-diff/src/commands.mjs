@@ -24,8 +24,16 @@ import {
   themeSanity,
   viewportSanity,
 } from './capture.mjs';
-import { compareAll } from './compare.mjs';
-import { EXIT, HOST, PATHS, SKIP_TAG, assertWithinBudget } from './policy.mjs';
+import { compareAll, comparePixels, isStrict } from './compare.mjs';
+import {
+  EXIT,
+  HOST,
+  PATHS,
+  REVIEW_ONLY_TAG,
+  SKIP_TAG,
+  assertWithinBudget,
+  isReviewTheme,
+} from './policy.mjs';
 import { LOOPBACK_HOST, createStaticServer } from './static-server.mjs';
 import { planCaptures, readIndex } from './storybook-index.mjs';
 
@@ -78,8 +86,19 @@ const under = (rootDir) => (relative) => path.join(rootDir, relative);
  *              env: Record<string, string | undefined>,
  *              storybookStatics: readonly string[] }} Deps */
 
-/** @typedef {{ rootDir?: string, filter?: string | readonly string[],
- *              allowHostMismatch?: boolean }} Options */
+/** `includeReviewOnly` plans the stories carrying {@link REVIEW_ONLY_TAG} as well — the
+ *  surface `apps/visual-diff-ui` goes through when a person asks for a set.
+ *  `reviewThemes` is its twin for a look: every planned story is shot in those of
+ *  `policy.REVIEW_THEMES` too. The CLI has a flag for neither and neither command turns
+ *  one on by itself: the gate captures the committed corpus and nothing else.
+ *  @typedef {{ rootDir?: string, filter?: string | readonly string[],
+ *              allowHostMismatch?: boolean, includeReviewOnly?: boolean,
+ *              reviewThemes?: readonly string[] }} Options */
+
+/** What one run is answerable for: the variants to shoot, and the stories held back —
+ *  each list reported rather than left as a hole in the corpus nobody can see.
+ *  @typedef {{ variants: PlannedVariant[], skipped: string[], reviewOnly: string[],
+ *              emptyRoots: string[] }} Plan */
 
 /** @typedef {{ exitCode: number, message: string, summary?: Summary,
  *              written?: string[], pruned?: string[] }} CommandResult */
@@ -171,14 +190,29 @@ async function readRoot(deps, at, root, allowEmpty) {
   return deps.readIndex(text, root, { allowEmpty });
 }
 
+/** Why a run that planned nothing planned nothing, story by story and tag by tag: one
+ *  sentence naming {@link SKIP_TAG} would send a reader looking for a skip reason on a
+ *  story that carries none.
+ *  @param {readonly string[]} skipped @param {readonly string[]} reviewOnly
+ *  @returns {string} */
+const heldBack = (skipped, reviewOnly) =>
+  [
+    ...skipped.map((id) => `${id} (${SKIP_TAG})`),
+    ...reviewOnly.map((id) => `${id} (${REVIEW_ONLY_TAG})`),
+  ].join(', ');
+
 /** The variants one run captures, from every build in `deps.storybookStatics`.
  *  Every failure here is `EXIT.broken`, never a quietly smaller run: a differ that
  *  captures fewer stories than the builds contain reports green over an unexamined UI.
  *  @param {Deps} deps @param {(relative: string) => string} at
- *  @param {string | readonly string[]} [filter]
- *  @returns {Promise<{ variants: PlannedVariant[], skipped: string[],
- *                     emptyRoots: string[] }>} */
-async function readPlan(deps, at, filter) {
+ *  @param {{ filter?: string | readonly string[], includeReviewOnly?: boolean,
+ *            reviewThemes?: readonly string[] }} opts
+ *  @returns {Promise<Plan>} */
+async function readPlan(
+  deps,
+  at,
+  { filter, includeReviewOnly = false, reviewThemes = [] },
+) {
   const roots = deps.storybookStatics;
   const read = await Promise.all(
     roots.map((root, index) => readRoot(deps, at, root, index > 0)),
@@ -191,14 +225,17 @@ async function readPlan(deps, at, filter) {
     );
   }
 
-  const { variants, skipped } = deps.planCaptures(entries);
+  const { variants, skipped, reviewOnly } = deps.planCaptures(entries, {
+    includeReviewOnly,
+    reviewThemes,
+  });
   if (variants.length === 0) {
     throw new Error(
-      `every story this run covers carries ${SKIP_TAG} (${skipped.join(', ')}) — there is nothing to capture`,
+      `every story this run covers is held back (${heldBack(skipped, reviewOnly)}) — there is nothing to capture`,
     );
   }
 
-  return { variants, skipped, emptyRoots };
+  return { variants, skipped, reviewOnly, emptyRoots };
 }
 
 /** Serve one build, capture its variants against it, and close the server however the
@@ -379,6 +416,32 @@ const skipWarnings = (skipped) =>
     ? []
     : [`${skipped.length} story(ies) skipped by ${SKIP_TAG}: ${skipped.join(', ')}`];
 
+/** The stories for people to look at and never to hold, in a line of their own. Not a
+ *  skip: {@link REVIEW_ONLY_TAG} keeps them out of the corpus on purpose, so they are no
+ *  hole in it.
+ *  @param {readonly string[]} reviewOnly @returns {string[]} */
+const reviewOnlyNotes = (reviewOnly) =>
+  reviewOnly.length === 0
+    ? []
+    : [
+        `${reviewOnly.length} story(ies) review only (${REVIEW_ONLY_TAG}): ${reviewOnly.join(', ')}`,
+      ];
+
+/** A review-theme shot is taken for a person to look at and compared against nothing
+ *  committed: handed to the comparer it would come back `added`, a missing baseline
+ *  `accept` refuses to supply. So it is left out of the comparison, and the report says
+ *  it was taken.
+ *  @param {readonly CaptureResult[]} captures @returns {string[]} */
+function reviewThemeNotes(captures) {
+  const unjudged = captures.filter((capture) => isReviewTheme(capture.theme));
+  if (unjudged.length === 0) return [];
+
+  const themes = [...new Set(unjudged.map((capture) => capture.theme))];
+  return [
+    `${unjudged.length} variant(s) captured in review theme(s) ${themes.join(', ')} — compared against nothing, never baselined`,
+  ];
+}
+
 /** The diff PNG per failing variant, in `summary.variants`' own worst-first order.
  *  `unchanged` rows never reach `summary.variants`, so nothing here carries a diff
  *  nobody will look at; a variant judged without a pixel comparison (`added`,
@@ -456,7 +519,7 @@ export async function check(deps = defaultDeps(), opts = {}) {
   const at = under(rootDir);
 
   try {
-    const { variants, skipped, emptyRoots } = await readPlan(deps, at, filter);
+    const { variants, skipped, reviewOnly, emptyRoots } = await readPlan(deps, at, opts);
     const committed = await readBaselines(deps.fs, at(PATHS.baselines));
     const baselines =
       filterNeedles(filter).length > 0
@@ -474,13 +537,16 @@ export async function check(deps = defaultDeps(), opts = {}) {
     const capturedAt = now();
     assertSane(captures);
 
-    const results = deps.compare({ captures, baselines, env: deps.env });
+    const judged = captures.filter((capture) => !isReviewTheme(capture.theme));
+    const results = deps.compare({ captures: judged, baselines, env: deps.env });
     const comparedAt = now();
 
     const summary = buildSummary(results, { ...(await deps.host()), chromium });
     summary.warnings.push(
       ...guard.warnings,
       ...skipWarnings(skipped),
+      ...reviewOnlyNotes(reviewOnly),
+      ...reviewThemeNotes(captures),
       ...emptyBuildWarnings(emptyRoots),
     );
 
@@ -509,20 +575,30 @@ export async function check(deps = defaultDeps(), opts = {}) {
   }
 }
 
+/** @param {readonly CaptureResult[]} results @returns {string} */
+const keysOf = (results) => results.map((result) => result.key).join(', ');
+
 /** The shots this run is allowed to commit, keyed by variant.
  *
  *  A variant that failed to capture takes the whole accept down rather than being
  *  skipped: the alternative is a baseline set that is silently one story short, and the
- *  next `check` reports that story as `removed` with nothing to say why.
+ *  next `check` reports that story as `removed` with nothing to say why. A variant axe
+ *  found a violation in is refused the same way: baselining it is the one move that
+ *  makes the differ stop mentioning the violation.
  *  @param {readonly CaptureResult[]} captures @returns {Map<string, Uint8Array>} */
 function acceptableShots(captures) {
   const failed = captures.filter(
     (result) => result.bucket === 'errored' || !result.bytes,
   );
   if (failed.length > 0) {
-    const names = failed.map((result) => result.key).join(', ');
     throw new Error(
-      `${failed.length} variant(s) did not capture cleanly (${names}) — nothing was written`,
+      `${failed.length} variant(s) did not capture cleanly (${keysOf(failed)}) — nothing was written`,
+    );
+  }
+  const violating = captures.filter((result) => result.bucket === 'a11y');
+  if (violating.length > 0) {
+    throw new Error(
+      `${violating.length} variant(s) have axe violations (${keysOf(violating)}) — nothing was written`,
     );
   }
 
@@ -548,42 +624,125 @@ async function writeBaselines(fs, dir, shots, pruned) {
   }
 }
 
+/** Whether a shot differs from its committed baseline beyond `THRESHOLDS` — the very
+ *  comparison `check` runs, strictness included, so a baseline `check` calls `unchanged`
+ *  is one `accept` leaves alone. A pair the comparer cannot decode is a change too: a
+ *  baseline that is not a readable PNG is exactly one worth rewriting.
+ *  @param {Uint8Array} baseline @param {Uint8Array} shot @param {boolean} strict
+ *  @returns {boolean} */
+function differs(baseline, shot, strict) {
+  try {
+    return !comparePixels(baseline, shot, { strict }).pass;
+  } catch {
+    return true;
+  }
+}
+
+/** @typedef {{ added: Map<string, Uint8Array>, changed: Map<string, Uint8Array>,
+ *              unchanged: string[] }} Classified */
+
+/** Each shot against the baseline it would replace. Only `added` and `changed` are
+ *  written: rewriting an `unchanged` one turns render noise under the thresholds into a
+ *  git change that `check` itself would never have reported.
+ *  @param {ReadonlyMap<string, Uint8Array>} shots
+ *  @param {ReadonlyMap<string, Uint8Array>} existing @param {boolean} strict
+ *  @returns {Classified} */
+function classifyShots(shots, existing, strict) {
+  /** @type {Classified} */
+  const classified = { added: new Map(), changed: new Map(), unchanged: [] };
+  for (const [key, shot] of shots) {
+    const baseline = existing.get(key);
+    if (!baseline) classified.added.set(key, shot);
+    else if (differs(baseline, shot, strict)) classified.changed.set(key, shot);
+    else classified.unchanged.push(key);
+  }
+
+  return classified;
+}
+
+/** @param {Classified} classified @param {number} pruned @returns {string} */
+const acceptMessage = ({ added, changed, unchanged }, pruned) =>
+  `accepted ${added.size + changed.size + unchanged.length} baseline(s): ` +
+  `${added.size} new, ${changed.size} changed, ${unchanged.length} unchanged, ` +
+  `pruned ${pruned}`;
+
+/** Why `accept` refuses an opt-in, or null: it has no honest use for either.
+ *  @param {Options} opts @returns {string | null} */
+function refusedOptIn({ includeReviewOnly = false, reviewThemes = [] }) {
+  if (includeReviewOnly) return `a ${REVIEW_ONLY_TAG} story`;
+  if (reviewThemes.length > 0) return `a review theme (${reviewThemes.join(', ')})`;
+
+  return null;
+}
+
+/** A review-only story and a review theme are never baselined, and neither half of this
+ *  is the other's spare: the opt-ins are refused, and the plan is then read for a story
+ *  carrying the tag or a variant in a review theme anyway, because the planner is an
+ *  injected edge and the options are not the only way one could arrive.
+ *  @param {Plan} plan @param {Options} opts @throws {Error} */
+function assertBaselineable({ variants, reviewOnly }, opts) {
+  const optIn = refusedOptIn(opts);
+  if (optIn) {
+    throw new Error(
+      `${optIn} is captured for a person to look at, never baselined — accept takes no such opt-in, and nothing was written`,
+    );
+  }
+
+  const held = new Set(reviewOnly);
+  const offenders = variants.filter(
+    ({ id, theme }) => held.has(id) || isReviewTheme(theme),
+  );
+  if (offenders.length > 0) {
+    throw new Error(
+      `${offenders.map(({ key }) => key).join(', ')} is review only and never baselined — nothing was written`,
+    );
+  }
+}
+
 /** Capture the corpus and commit it as the new baseline set.
  *
  *  Nothing is written until every shot is in hand and every budget has been cleared: a
  *  half-written baseline set is worse than none, because the next `check` reports its
- *  gaps as changes to a UI nobody touched.
+ *  gaps as changes to a UI nobody touched. Only what moved is written: see
+ *  {@link classifyShots}.
  *  @param {Deps} [deps] @param {Options} [opts] @returns {Promise<CommandResult>} */
 export async function accept(deps = defaultDeps(), opts = {}) {
   const { rootDir = REPO_ROOT, filter } = opts;
   const at = under(rootDir);
 
   try {
-    const { variants } = await readPlan(deps, at, filter);
+    const plan = await readPlan(deps, at, { filter });
+    assertBaselineable(plan, opts);
+    const { variants } = plan;
     const { captures, chromium } = await runCapture(deps, at, variants);
     assertSane(captures);
 
     const shots = acceptableShots(captures);
     const existing = await readBaselines(deps.fs, at(PATHS.baselines));
+    const classified = classifyShots(shots, existing, isStrict(deps.env));
+    const written = new Map([...classified.added, ...classified.changed]);
     const unclaimed = [...existing.keys()].filter((key) => !shots.has(key));
 
     // Under `--filter` the run covers part of the corpus by design, so a baseline it did
     // not capture is out of scope rather than orphaned — pruning on a filtered run would
     // delete most of the committed set and call it a cleanup. Those survivors still
-    // count against the corpus budget, because they are still what lands in git.
-    const { pruned, retained } = filter
-      ? { pruned: [], retained: sumBytes(unclaimed.map((key) => existing.get(key))) }
-      : { pruned: unclaimed, retained: 0 };
-    assertWithinBudget(shots, retained);
+    // count against the corpus budget, because they are still what lands in git, and so
+    // does every baseline kept unchanged.
+    const pruned = filter ? [] : unclaimed;
+    const retained = filter ? unclaimed : [];
+    const kept = [...classified.unchanged, ...retained].map((key) => existing.get(key));
+    assertWithinBudget(written, sumBytes(kept));
 
-    await writeBaselines(deps.fs, at(PATHS.baselines), shots, pruned);
+    await writeBaselines(deps.fs, at(PATHS.baselines), written, pruned);
+    // Stamped even when nothing was written: every variant was captured and compared on
+    // this host and browser, so the stamp is true of the whole set.
     const stamp = { ...(await deps.host()), chromium };
     await deps.fs.writeFile(at(PATHS.baselineEnv), `${JSON.stringify(stamp, null, 2)}\n`);
 
     return {
       exitCode: EXIT.ok,
-      message: `accepted ${shots.size} baseline(s), pruned ${pruned.length}`,
-      written: [...shots.keys()],
+      message: acceptMessage(classified, pruned.length),
+      written: [...written.keys()],
       pruned,
     };
   } catch (cause) {

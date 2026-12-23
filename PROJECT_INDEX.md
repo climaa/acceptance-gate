@@ -178,7 +178,8 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - **`.sandcastle/sandcastle-merge.mts`** — squash auto-merge flow; ~20-min poll window
 - **`.sandcastle/sandcastle-noop-issues.mts`** — a "nothing to do" outcome comments and stops; it deliberately never closes the issue, because that would hide a misread task
 - **`packages/ui-extend/src/tokens.css`** — the single visual source of truth; light = parchment/terracotta, dark = terminal lime; theme switch is `[data-theme]`, never `prefers-color-scheme`
-- **`packages/visual-diff/src/policy.mjs`** — the one literal: tiers, themes, viewports, capture modes and the pinned `HOST` fingerprint, consumed identically by capture, Storybook's preview decorator and the layering lint
+- **`packages/visual-diff/src/policy.mjs`** — the one literal: tiers, themes, viewports, capture modes and the pinned `HOST` fingerprint, consumed identically by capture, Storybook's preview decorator and the layering lint; the same in every repository of the family
+- **`packages/visual-diff/src/project.mjs`** — what this repository alone answers: its screens apps, locales, Storybooks, baseline budgets and pixel threshold
 - **`apps/blog/lib/posts.ts`** — MDX read, Zod-validated frontmatter, reading time
 - **`scripts/complexity-gate.mjs`** — cognitive-complexity ceiling of 20 per function; workspace mode for turbo, `--scope` mode for `.sandcastle/`
 - `scripts/vitest-control-scan.mjs` — `health:check` step: no `.skip`/`.todo`/`.only`/`.skipIf`/`.runIf` Vitest call in a unit test without a same-line `// reason:`

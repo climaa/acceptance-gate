@@ -3,10 +3,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_VIEWPORTS_TAG,
-  APP_TIER,
+  APP_ROOTS,
   APPS,
   BASELINE_BUDGET_BYTES,
-  BASELINE_PNG_BUDGET_BYTES,
   COLOR_SCHEME_GLOBAL,
   DETERMINISM,
   EXIT,
@@ -18,6 +17,7 @@ import {
   LOCALE_GLOBAL,
   MODES,
   PATHS,
+  REVIEW_ONLY_TAG,
   SKIP_TAG,
   THEMES,
   TIERS,
@@ -25,6 +25,7 @@ import {
   VIEWPORTS,
   appOf,
   parseVariantKey,
+  pngBudgetOf,
   tierOf,
   variantKey,
 } from '../policy.mjs';
@@ -150,33 +151,20 @@ describe('tierOf', () => {
     expect(tier).toBeNull();
   });
 
-  it("places a story under the console's app directory in screens", () => {
-    // Arrange
-    const paths = [
-      'apps/visual-diff-ui/app/DashboardScreen.stories.tsx',
-      '../visual-diff-ui/app/DashboardScreen.stories.tsx',
-    ];
+  it.each(APP_ROOTS.map((root) => [root.join('/'), root]))(
+    'places a story under %s in screens, written from either place',
+    (_, root) => {
+      // Arrange
+      const page = `${root.join('/')}/_screens/Home.stories.tsx`;
+      const paths = [page, page.replace(/^apps\//, '../')];
 
-    // Act
-    const tiers = paths.map((path) => tierOf(path));
+      // Act
+      const tiers = paths.map((path) => tierOf(path));
 
-    // Assert
-    expect(tiers).toEqual(['screens', 'screens']);
-  });
-
-  it('places a story in every listed app route tree as a screen', () => {
-    // Arrange
-    const paths = [
-      '../blog/app/_screens/Home.stories.tsx',
-      '../manual/app/Start.stories.tsx',
-    ];
-
-    // Act
-    const tiers = paths.map((path) => tierOf(path));
-
-    // Assert
-    expect(tiers).toEqual(['screens', 'screens']);
-  });
+      // Assert
+      expect(tiers).toEqual(['screens', 'screens']);
+    },
+  );
 
   it("returns null for an unlisted app's app directory", () => {
     // Arrange
@@ -369,9 +357,15 @@ describe('COLOR_SCHEME_GLOBAL', () => {
 });
 
 describe('story tags', () => {
-  it('namespaces four distinct opt-ins', () => {
+  it('namespaces five distinct opt-ins', () => {
     // Arrange & Act
-    const tags = [SKIP_TAG, FULLPAGE_TAG, ALL_VIEWPORTS_TAG, LOCALES_TAG];
+    const tags = [
+      SKIP_TAG,
+      FULLPAGE_TAG,
+      ALL_VIEWPORTS_TAG,
+      LOCALES_TAG,
+      REVIEW_ONLY_TAG,
+    ];
 
     // Assert
     expect(new Set(tags).size).toBe(tags.length);
@@ -465,7 +459,30 @@ describe('PATHS', () => {
 describe('baseline budgets', () => {
   it('caps one PNG well below the budget for the whole committed set', () => {
     // Arrange & Act & Assert
-    expect(BASELINE_PNG_BUDGET_BYTES).toBeLessThan(BASELINE_BUDGET_BYTES);
+    const largest = Math.max(
+      ...TIERS.map((tier) => pngBudgetOf(`${tier}__desktop__light__a--b`)),
+    );
+    expect(largest).toBeLessThan(BASELINE_BUDGET_BYTES);
+  });
+
+  it('holds every tier to one number, whatever its key', () => {
+    // Arrange & Act & Assert
+    expect(pngBudgetOf('atoms__desktop__light__a--b', 512)).toBe(512);
+  });
+
+  it('holds a baseline to its own tier, where the budget is per tier', () => {
+    // Arrange
+    const budget = { atoms: 100, screens: 900 };
+
+    // Act
+    const [atom, screen, unknown] = [
+      'atoms__desktop__light__a--b',
+      'screens__desktop__light__a--b',
+      'retired__desktop__light__a--b',
+    ].map((key) => pngBudgetOf(key, budget));
+
+    // Assert
+    expect([atom, screen, unknown]).toEqual([100, 900, 100]);
   });
 });
 
@@ -509,44 +526,32 @@ describe('LEDGER.exempt', () => {
 
       // Assert
       expect(paddings.map((match) => match[1])).toContainEqual(
-        expect.stringContaining(`${entry.px / 16}rem`),
+        expect.stringContaining(entry.authored ?? `${entry.px / 16}rem`),
       );
     },
   );
 });
 
 describe('APPS', () => {
-  // Every app that serves web routes is a screens app: the console, the blog,
-  // the manual and census. `apps/storybook` and `apps/e2e` serve none.
-  it('names every app whose route tree places under the screens tier', () => {
+  it('names each app by its directory under apps/', () => {
     // Arrange & Act
-    const placed = ['visual-diff-ui', 'blog', 'manual', 'census'].filter(
-      (app) => tierOf(`apps/${app}/app/page.stories.tsx`) === APP_TIER,
-    );
+    const directories = APP_ROOTS.map((root) => root[1]);
 
     // Assert
-    expect(APPS).toEqual(placed);
-  });
-
-  it('names each app by its directory under apps/', () => {
-    // Arrange & Act & Assert
-    expect(APPS).toEqual(['visual-diff-ui', 'blog', 'manual', 'census']);
+    expect(APPS).toEqual(directories);
   });
 });
 
 describe('appOf', () => {
   it('reads the app off a screen story id', () => {
     // Arrange
-    const ids = [
-      'screens-visual-diff-ui-dashboard--sample',
-      'screens-visual-diff-ui-report--changed',
-    ];
+    const ids = APPS.map((app) => `screens-${app}-dashboard--sample`);
 
     // Act
     const apps = ids.map((id) => appOf(id));
 
     // Assert
-    expect(apps).toEqual(['visual-diff-ui', 'visual-diff-ui']);
+    expect(apps).toEqual(APPS);
   });
 
   it('answers null for an app the policy does not have', () => {

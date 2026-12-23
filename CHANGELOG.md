@@ -23,6 +23,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **The shared components gain what one child project had added to its copy.** A dialog can carry a title, refuse to close while a save is in flight, and open on the field it exists to fill. An empty list can have a title over its message, a segmented control can span its column, and the site header takes its own controls and a second row. A link drawn as a button is no longer underlined. Nothing changes where these are not used.
 
+- **The differ is one package with one file of its own.** What a repository answers for itself (its apps with screens, its languages, its Storybooks, its budgets) is in `project.mjs`, and everything else is the same in every child project. It takes in what three of them had added. `visual-diff accept` rewrites only the baselines that changed, so noise under the threshold no longer shows up as a change to commit. It refuses a screenshot with an accessibility violation, where before it could save one and stop mentioning it. A story or a look can be captured for a person to review without ever becoming a baseline.
+
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
 _Released 2026-12-23._
