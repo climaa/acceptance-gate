@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import type { CSSProperties } from 'react';
 
 export interface Hotspot {
-  /** The file, as the plot labels it: `comparison.ts`. */
+  /** The file, as the plot labels it: `comparison.ts`. Two folders may hold one of that name. */
   path: string;
   /** How often it changed: commits in the window the axis names. */
   churn: number;
@@ -167,18 +167,18 @@ export function Hotspots({
         <span className="ds-hotspots__quadrant ds-hotspots__quadrant--y" />
         <span className="ds-hotspots__y-title">{yLabel}</span>
         <span className="ds-hotspots__quadrant-title">{quadrantLabel}</span>
-        {dots.map((dot) => (
+        {dots.map((dot, i) => (
           <span
-            key={dot.hotspot.path}
+            key={i}
             className={`ds-hotspots__dot ds-hotspots__dot--${dot.hotspot.hot ? 'hot' : 'cool'}`}
             style={place(dot)}
           />
         ))}
         {dots
           .filter(({ hotspot }) => hotspot.label)
-          .map((dot) => (
+          .map((dot, i) => (
             <span
-              key={dot.hotspot.path}
+              key={i}
               className={`ds-hotspots__label ds-hotspots__label--${dot.hotspot.label}`}
               style={place(dot)}
             >
@@ -190,8 +190,8 @@ export function Hotspots({
         {xLabel}
       </span>
       <ul className="ds-visually-hidden" aria-label={label}>
-        {hotspots.filter(plottable).map((hotspot) => (
-          <li key={hotspot.path}>{describe(hotspot)}</li>
+        {hotspots.filter(plottable).map((hotspot, i) => (
+          <li key={i}>{describe(hotspot)}</li>
         ))}
       </ul>
     </div>

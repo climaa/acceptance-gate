@@ -13,6 +13,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **Census reads coverage that a shared vitest preset turns on.** It looked for the block only in each workspace's own config, so a child project that switches coverage on once, for all of them, was told that 27 of its workspaces were not measured. On a phone, a tile whose text names a long path also no longer runs over the tile beside it.
 
+- **Census's hotspots plot takes two files of the same name.** It told its dots apart by file name alone, so two files called `adapter.ts` in different folders were one key to React, which may then drop or repeat a dot.
+
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
 _Released 2026-12-23._
