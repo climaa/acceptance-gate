@@ -87,9 +87,9 @@ that rendered as an unbroken wall of text.
    going quiet. It deliberately does not check the per-workspace test counts: deriving
    those means running every suite. Those are still yours to measure.
 
-   Run `node scripts/logger-sync.mjs` too: it names every child project whose copy of
-   `packages/logger` is behind this one. A drifted child does not block the release; it is
-   the next port.
+   Run `node scripts/core-sync.mjs` too: it names every child project whose copy of a
+   core package is behind this one, file by file. A drifted child does not block the
+   release; it is the next port.
 
 5. PR titled `release: X.Y.Z — <headline>`, with the release notes as the body. Gate green,
    then **squash**-merge; every release commit on `main` has a single parent and `(#NNN)`
