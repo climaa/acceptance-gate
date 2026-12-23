@@ -23,7 +23,7 @@
  * one a component uses is defined here.
  */
 
-@import '@gate/ui/styles.css';
+@import '@gate/ui-extend/styles.css';
 
 /* Native surfaces, the brand line, the sample badge, the mono figures. */
 @import './styles/shell.css';

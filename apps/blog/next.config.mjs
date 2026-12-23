@@ -23,7 +23,7 @@ const nextConfig = {
   // casts at all. apps/visual-diff-ui declines it, and says there why.
   typedRoutes: true,
   // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
   // Defined so it can be ELIMINATED. Next inlines a `NEXT_PUBLIC_*` read only
   // when the variable exists; an absent one is left as a live `process.env`
   // lookup, so `instrumentation-client.ts`'s DSN guard stays a runtime branch
@@ -40,14 +40,14 @@ const nextConfig = {
   },
   experimental: {
     // Posts are read from the filesystem at build time.
-    optimizePackageImports: ['@gate/ui'],
+    optimizePackageImports: ['@gate/ui', '@gate/ui-extend'],
   },
   // Every card for a known slug is prerendered, but /og/blog/<unknown>.png stays
   // reachable and renders on demand — and it reads the display face with
   // `readFile` off a path no bundler can follow statically. Name the file so the
   // deployed function ships the bytes instead of 500ing on the first such request.
   outputFileTracingIncludes: {
-    '/og/blog/[card]': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/blog/[card]': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
   },
   // /sobre-mi was a published, nav-linked URL before the route segment was
   // translated. Renaming the directory alone would start 404ing it.

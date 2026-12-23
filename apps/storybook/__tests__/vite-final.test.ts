@@ -204,6 +204,7 @@ describe('the build’s onwarn', () => {
 
   it.each([
     ['the design system', path.join(REPO_ROOT, 'packages', 'ui', 'src', 'x.tsx')],
+    ['its own half', path.join(REPO_ROOT, 'packages', 'ui-extend', 'src', 'x.tsx')],
     ['a storied app', app('census', 'app', 'page.tsx')],
     ['Next itself', path.join(REPO_ROOT, 'node_modules', 'next', 'dist', 'x.js')],
   ])('silences a client directive in %s', async (_, id) => {

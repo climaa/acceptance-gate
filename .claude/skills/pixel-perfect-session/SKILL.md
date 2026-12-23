@@ -24,7 +24,7 @@ never the tile's literals.
 Two rules hold throughout:
 
 - **The tile is the drawing to match, and a foundation outranks it.** Board 00
-  (`designs/00-foundations.pen`) and `packages/ui/src/tokens.css` are decided once. When a
+  (`designs/00-foundations.pen`) and `packages/ui-extend/src/tokens.css` are decided once. When a
   tile disagrees with them, the tile is wrong and the code keeps the foundation.
 - **Nothing is decided by eye.** The overlay shows drift; the pixel rows say how much, and on
   which line.
@@ -146,15 +146,15 @@ here with the report (step 6).
 
 The tier in the key decides where the CSS lives:
 
-| Tier                                           | Edit                                                                                                                 |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `atoms`, `molecules`, `organisms`, `templates` | The component's CSS in `packages/ui/src/<tier>/`, beside the `source` the script printed                             |
-| `screens`                                      | The console's CSS: `apps/visual-diff-ui/app/styles/*.css` and `app/globals.css`, for the component the story renders |
+| Tier                                           | Edit                                                                                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `atoms`, `molecules`, `organisms`, `templates` | The component's CSS in `packages/ui/src/<tier>/` or `packages/ui-extend/src/<tier>/`, beside the `source` the script printed |
+| `screens`                                      | The console's CSS: `apps/visual-diff-ui/app/styles/*.css` and `app/globals.css`, for the component the story renders         |
 
 Make each change the smallest one that moves the named line. In the comment, say which rows
 it was measured against. Three rules apply:
 
-- **Weights need their family.** `packages/ui/src/__tests__/tokens.test.ts` for the design
+- **Weights need their family.** `packages/ui-extend/src/__tests__/tokens.test.ts` for the design
   system's sheets, and `apps/visual-diff-ui/__tests__/styles.test.ts` for the console's, read
   every rule that declares a `font-weight`. They require the weight to be a token and resolve
   the family from the **same rule**, assuming the sans when none is declared. A weight on a
@@ -162,7 +162,7 @@ it was measured against. Three rules apply:
 - **Spacing is read by the token ledger.** The console's token ledger classifies spacing as
   `token`, `raw-on-scale` or `off-scale`. A literal that is not a token shows up there as a
   finding.
-- **A screen is composed of `packages/ui`.** When the gap is inside a `packages/ui` component,
+- **A screen is composed of the design system.** When the gap is inside one of its components,
   fix the component, not the screen. Then expect its own tiers to move too.
 
 Check the live geometry in Storybook with `getBoundingClientRect` on the story's root

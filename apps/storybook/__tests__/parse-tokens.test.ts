@@ -154,7 +154,7 @@ describe('fontSizeSteps', () => {
 
 describe('against the real tokens.css', () => {
   const REAL = fs.readFileSync(
-    path.resolve(import.meta.dirname, '../../../packages/ui/src/tokens.css'),
+    path.resolve(import.meta.dirname, '../../../packages/ui-extend/src/tokens.css'),
     'utf8',
   );
 

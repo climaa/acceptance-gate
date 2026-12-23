@@ -1,4 +1,4 @@
-// 00-foundations' colour variables against packages/ui/src/tokens.css, by role and theme.
+// 00-foundations' colour variables against packages/ui-extend/src/tokens.css, by role and theme.
 import { VARIABLES_SOURCE } from './board-file.mjs';
 
 const SOURCE = `${VARIABLES_SOURCE}.pen`;

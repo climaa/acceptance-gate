@@ -26,7 +26,7 @@ file and its exports are one name. The boards, in order:
 | `06-flows-decisions` | Flows and the decisions behind the design       | None           |
 
 - **Reference only** means the board is shown beside a screenshot but is never a join
-  target. This repository's differ captures `packages/ui` stories and the console's own
+  target. This repository's differ captures the design system's stories and the console's own
   pages, never the blog's or the manual's, so `05-pages` has no screenshot to match.
 - **Screens** are whole app pages that a project's own differ captures as a fifth tier,
   `screens`. Such a project draws each one as a tile on `05-screens`, under the same
@@ -115,7 +115,7 @@ A tile is the frame on a tier board that draws one story.
   the tile is not a tile.
 - **Dark is a theme, not a drawing.** The light tile is a reusable frame; the dark tile is
   a `ref` of it with `theme: {mode: "dark"}` and the `dark` key. Only the `--color-*`
-  roles change under `[data-theme='dark']` (`packages/ui/src/tokens.css:238`), and a ref
+  roles change under `[data-theme='dark']` (`packages/ui-extend/src/tokens.css:238`), and a ref
   resolves the same variables in the other mode. Make the dark ref with `Copy` of the
   light tile (`Copy(lightTileId, parent, {name, theme: {mode: "dark"}})`; copying a
   reusable makes a connected ref), never `Insert` of a `ref`. An inserted ref can draw in

@@ -140,9 +140,9 @@ it is followed every time:
    - **off the scale:** take the token whose ink lands within a pixel, and say which;
    - **against a foundation** (board 00, `tokens.css`): keep the foundation and list the value
      for the owner.
-4. **Fix on-token.** The CSS goes in `packages/ui/src/<tier>/` for the four component tiers, or
+4. **Fix on-token.** The CSS goes in `packages/ui/src/<tier>/`, or `packages/ui-extend/src/<tier>/`, for the four component tiers, or
    in the console's `apps/visual-diff-ui/app/styles/` for a screen. When the gap is inside a
-   `packages/ui` component the screen composes, the fix goes in that component.
+   design-system component the screen composes, the fix goes in that component.
 5. **Verify, then ask.** Build Storybook, run the differ's check in the container and read its
    summary. The change must explain every `changed` variant. The session **stops here** and
    asks before running `accept`, because accepting rewrites the committed baselines.

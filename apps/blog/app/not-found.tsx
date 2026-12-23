@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
-import { BlogIndexTemplate, Link } from '@gate/ui';
+import { Link } from '@gate/ui';
+import { BlogIndexTemplate } from '@gate/ui-extend';
 import { NOT_FOUND_ACTION, NOT_FOUND_NOTE, NOT_FOUND_TITLE } from '@/lib/site';
 
 /**

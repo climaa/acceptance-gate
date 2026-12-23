@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { Highlights } from '@gate/ui';
+import { Highlights } from '@gate/ui-extend';
 import { useState } from 'react';
 import type { Overview } from '@/lib/overview.ts';
 

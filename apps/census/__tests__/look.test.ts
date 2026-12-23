@@ -8,11 +8,11 @@ import { inlineFonts, readLook } from '@/lib/look.ts';
 /**
  * A child's census wears the child's tokens over the parent's: what the child
  * defines wins, what only the parent defines stays. The parent's sheet is the
- * real `packages/ui/src/tokens.css`; the child is a fixture written to a
+ * real `packages/ui-extend/src/tokens.css`; the child is a fixture written to a
  * throwaway `CENSUS_DATA_DIR`, as `census:measure --root` would leave it.
  */
 const PARENT = readFileSync(
-  path.resolve(import.meta.dirname, '../../../packages/ui/src/tokens.css'),
+  path.resolve(import.meta.dirname, '../../../packages/ui-extend/src/tokens.css'),
   'utf8',
 );
 

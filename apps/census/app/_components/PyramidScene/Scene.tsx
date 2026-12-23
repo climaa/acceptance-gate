@@ -5,7 +5,7 @@ import { OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, invalidate } from '@react-three/fiber';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
-import { bandWidths, dimensionHue, type PyramidBand } from '@gate/ui';
+import { bandWidths, dimensionHue, type PyramidBand } from '@gate/ui-extend';
 
 export interface SceneProps {
   /** Base first, as `TestPyramid` takes them. */

@@ -1,6 +1,7 @@
 'use client';
 
-import { IconButton, StatePies } from '@gate/ui';
+import { IconButton } from '@gate/ui';
+import { StatePies } from '@gate/ui-extend';
 import { useState } from 'react';
 
 import type { StatesView } from '@/lib/overview.ts';

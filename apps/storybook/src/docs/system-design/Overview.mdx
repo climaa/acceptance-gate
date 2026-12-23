@@ -79,12 +79,12 @@ Both of these are recorded twice by design: narratively on the board, and as the
 rationale a maintainer reads while editing the token sheet. The second one is authoritative —
 quoted here rather than restated:
 
-- **D1 (Typography)** — `packages/ui/src/tokens.css`: _"Light is editorial parchment: cream
+- **D1 (Typography)** — `packages/ui-extend/src/tokens.css`: _"Light is editorial parchment: cream
   ground, terracotta accent, warm ink."_ Fraunces for display, Atkinson Hyperlegible for body
   (chosen for legibility — it backs the repo's own accessibility story), JetBrains Mono for
   code and metadata. All three self-hosted as woff2; see `fonts.css` for why the format and the
   `font-display: block` rule are load-bearing for capture determinism, not just performance.
-- **D2 (Dark mode)** — `packages/ui/src/tokens.css`: _"Dark is deliberately its own personality:
+- **D2 (Dark mode)** — `packages/ui-extend/src/tokens.css`: _"Dark is deliberately its own personality:
   terminal lime on green-tinted black... Light stays the editorial parchment theme — the two
   must never be byte-identical, and the differ proves it."_ Only the semantic `--color-*` roles
   remap under `[data-theme='dark']`; the raw `--c-*` scale never changes shape between themes.

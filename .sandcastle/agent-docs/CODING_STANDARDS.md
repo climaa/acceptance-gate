@@ -36,7 +36,7 @@ findings, never from ambition.
 - Don't add a `build` script to a workspace just because turbo's `^build` hint says
   to. Verify `exports`/existing scripts first.
 - **No component hardcodes a visual value.** Everything resolves through a custom
-  property in `packages/ui/src/tokens.css`; dark mode remaps semantic roles only.
+  property in `packages/ui-extend/src/tokens.css`; dark mode remaps semantic roles only.
 - **Class names are built with `clsx`** — `clsx('ds-x', cond && 'ds-x--on', className)`, never a ternary between two strings or `filter(Boolean).join(' ')`.
 - **A new story ships with its tile.** Every story the differ captures is drawn on its
   tier board (`designs/<stem>.pen`, one file per board), one tile per variant, named by its variant
@@ -56,9 +56,9 @@ findings, never from ambition.
   toggle writes — an explicit stored choice always wins over it, in either
   direction, so there is still exactly one theme mechanism, not two competing
   ones.
-- **Fonts are self-hosted woff2 in `packages/ui/src/fonts/` only.** Never introduce
+- **Fonts are self-hosted woff2 in `packages/ui-extend/src/fonts/` only.** Never introduce
   `system-ui`/`-apple-system` as a leading family (`src/fonts/og/` TTF is the one
-  documented exemption). No `packages/ui` component animates on mount —
+  documented exemption). No design-system component animates on mount —
   Skeleton's shimmer and Spinner's ring are the two sanctioned exceptions, and
   each argues for itself in its own sheet.
 
@@ -86,7 +86,7 @@ findings, never from ambition.
     Playwright a11y scenario). Note visual-diff catches _change_, not
     _correctness_: a control that fails WCAG AA is baselined green and stays green
     forever, so contrast is axe's, never the differ's and never a token-pair
-    test's. The contrast blocks in `packages/ui/src/__tests__/tokens.test.ts` are
+    test's. The contrast blocks in `packages/ui-extend/src/__tests__/tokens.test.ts` are
     the interim exception until that scenario lands — marked provisional there,
     and deleted with it.
   - **Structural CSS rules are the exception and stay unit-tested**, because

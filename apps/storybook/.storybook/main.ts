@@ -142,7 +142,7 @@ const config: StorybookConfig = {
   // what it finds, and the reason is not taste. A story outside those roots does
   // not merely go uncaptured — it takes the whole gate down. The differ places a
   // baseline by `importPath`: `tierOf` reads the tier out of
-  // `packages/ui/src/<tier>/`, calls a story under an `APP_ROOTS` directory a
+  // `packages/{ui,ui-extend}/src/<tier>/`, calls a story under an `APP_ROOTS` directory a
   // `screens` story, and returns `null` for anything else; `variantsOf`
   // (storybook-index.mjs) throws `IndexError` rather than file a shot under a
   // layer it is not in, and `commands.mjs` maps that to `EXIT.broken`. So the
@@ -156,6 +156,7 @@ const config: StorybookConfig = {
   // rather than leaving this to a bare exit 2 in the differ.
   stories: [
     '../../../packages/ui/src/**/*.stories.tsx',
+    '../../../packages/ui-extend/src/**/*.stories.tsx',
     '../../visual-diff-ui/app/**/*.stories.tsx',
     '../../blog/app/**/*.stories.tsx',
     '../../manual/app/**/*.stories.tsx',
@@ -226,7 +227,7 @@ const config: StorybookConfig = {
       },
     },
   },
-  // @gate/ui's client components carry `'use client'` for the Next.js/webpack
+  // The design system's client components carry `'use client'` for the Next.js/webpack
   // RSC pipeline the consuming apps need (apps/blog, apps/visual-diff-ui), and
   // so do the `next/dist` client modules `@storybook/nextjs-vite` pulls in.
   // This plain bundle has no RSC concept, drops the directive, and renders them
@@ -284,7 +285,7 @@ const config: StorybookConfig = {
           ...viteConfig.build?.rolldownOptions,
           onwarn(warning, warn) {
             const fromClientDirective =
-              (warning.id?.includes('/packages/ui/src/') ||
+              (/\/packages\/ui(-extend)?\/src\//.test(warning.id ?? '') ||
                 STORIED_APPS.some((root) => warning.id?.includes(`${posix(root)}/`)) ||
                 warning.id?.includes('/node_modules/next/dist/')) &&
               (warning.code === 'MODULE_LEVEL_DIRECTIVE' ||

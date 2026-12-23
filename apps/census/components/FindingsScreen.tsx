@@ -1,12 +1,5 @@
-import {
-  Badge,
-  type BadgeTone,
-  EmptyState,
-  Pie,
-  PieSwatch,
-  type PieTone,
-  Text,
-} from '@gate/ui';
+import { Badge, type BadgeTone, EmptyState, Text } from '@gate/ui';
+import { Pie, PieSwatch, type PieTone } from '@gate/ui-extend';
 import clsx from 'clsx';
 
 import {

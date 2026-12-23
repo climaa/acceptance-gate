@@ -218,7 +218,7 @@ configs naming different script paths:
 
 Its cost is not zero, and the shape of it is worth writing down because it looks alarming
 and is not. `build.env` is the **shared** task, so naming a variable there moves the build
-hash of every workspace — the four Next apps and `@gate/ui` included, none of which read
+hash of every workspace — the four Next apps and `@gate/ui-extend` included, none of which read
 this one. Two consequences follow, and only one is ongoing:
 
 - Editing `turbo.json` at all marks every package affected, so all five Vercel projects

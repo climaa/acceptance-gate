@@ -1,12 +1,5 @@
-import {
-  Badge,
-  EmptyState,
-  Link,
-  SHIFT_BAR_END,
-  ShiftBar,
-  shiftBarPlace,
-  Text,
-} from '@gate/ui';
+import { Badge, EmptyState, Link, Text } from '@gate/ui';
+import { SHIFT_BAR_END, ShiftBar, shiftBarPlace } from '@gate/ui-extend';
 import { type AriaAttributes, type ReactNode, useId } from 'react';
 
 import { GOOD, NEEDS_WORK } from '@/lib/layout-shift.ts';

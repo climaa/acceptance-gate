@@ -2,7 +2,7 @@
 
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { TourCard, type TourCardProps } from '@gate/ui';
+import { TourCard, type TourCardProps } from '@gate/ui-extend';
 import { requestPlayback } from '@/lib/play-request';
 
 export type CoverTourCardProps = Omit<TourCardProps, 'onPlay' | 'readHref' | 'as'> & {

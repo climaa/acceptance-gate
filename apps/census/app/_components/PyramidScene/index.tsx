@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 
-import { TestPyramid, type PyramidBand } from '@gate/ui';
+import { TestPyramid, type PyramidBand } from '@gate/ui-extend';
 import type { Rendition } from '@/lib/rendition.ts';
 import { probe, rememberFlat } from './probe';
 

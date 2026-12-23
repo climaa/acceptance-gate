@@ -65,7 +65,7 @@ flowchart LR
     T["content/tour.ts<br/>title, lede, callouts, anchor"] -->|"on-boarding lane"| ST["app/start/page.tsx"]
     K -->|"resolveStep"| ST
     M["content/stills/visual-diff.json<br/>public/stills/"] --> ST
-    UI["@gate/ui"] --> PG
+    UI["@gate/ui and @gate/ui-extend"] --> PG
     UI --> ST
 `}
 />
@@ -292,7 +292,7 @@ tree and static search that would justify a loader are a later stage, and `fumad
 never — it would bring Tailwind and a second component library.
 
 **No component defined in the app.** `StepList`, `TourCard`, `TourStep`, `StillFigure`,
-`Player`, `Transcript` and the rest are `packages/ui` components, each drawn on the design
+`Player`, `Transcript` and the rest are design-system components, each drawn on the design
 board first. This matters more than it sounds: the capture pipeline photographs Storybook
 only, so anything bespoke living in `apps/manual` is photographed by nothing and no baseline
 would ever catch it moving. The app's `components/` compose them from props and nothing

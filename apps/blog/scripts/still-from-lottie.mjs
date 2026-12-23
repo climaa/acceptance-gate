@@ -41,7 +41,7 @@ const FRAME = 0;
 /**
  * The theme slots the artwork paints with, and the token each one is. Both
  * halves are decided elsewhere: the slots in the Creator file, the tokens in
- * `packages/ui/src/tokens.css`. This is only where they are tied together, and
+ * `packages/ui-extend/src/tokens.css`. This is only where they are tied together, and
  * an unmapped slot throws rather than defaulting — a still that quietly painted
  * a new slot black would be a drawing bug nobody would think to look for.
  */

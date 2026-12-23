@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
-import { Link, Prose, Stack } from '@gate/ui';
+import { Link, Stack } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { NOT_FOUND_ACTION, NOT_FOUND_NOTE, NOT_FOUND_TITLE } from '@/lib/site';
 
 /**

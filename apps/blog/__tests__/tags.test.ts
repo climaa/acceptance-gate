@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { splitFrontmatter } from '../lib/frontmatter';
-import type { BlogIndexTemplateProps } from '@gate/ui';
+import type { BlogIndexTemplateProps } from '@gate/ui-extend';
 // Imported explicitly rather than relying on `globals: true` — same reason as
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import { describe, expect, it } from 'vitest';

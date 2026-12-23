@@ -1,4 +1,5 @@
-import { Card, Prose, Skeleton, Stack } from '@gate/ui';
+import { Card, Skeleton, Stack } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 
 /** The header every manual page opens with: the title, then its lead in `Prose`. */
 function HeaderSkeleton() {

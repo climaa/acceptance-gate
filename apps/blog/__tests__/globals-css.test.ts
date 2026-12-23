@@ -52,7 +52,7 @@ const sources = ['app', 'lib', 'components']
 const css = fs
   .readFileSync(GLOBALS_CSS, 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
-  // `@import '@gate/ui/styles.css';` would otherwise read as a `.css` selector.
+  // `@import '@gate/ui-extend/styles.css';` would otherwise read as a `.css` selector.
   .replace(/@[^;{]*;/g, '');
 
 /** The sources that can render a class. The stylesheet declares rules, not markup. */
@@ -78,14 +78,18 @@ describe('app/globals.css', () => {
   // A sweep that found no rules would pass forever while protecting nothing —
   // the same guard ui-copy.test.ts carries.
   it('declares rules to check', () => {
+    // Arrange & Act & Assert
     expect(declaredClasses.length).toBeGreaterThan(0);
   });
 
   it.each(declaredClasses)('%s is rendered by something', (selector) => {
+    // Arrange
     const className = selector.slice(1);
 
+    // Act
     const consumers = renderers.filter((source) => mentions(source.text, className));
 
+    // Assert
     expect(consumers).not.toHaveLength(0);
   });
 });
@@ -95,10 +99,12 @@ describe('the design system’s markup', () => {
   // markup of its own where a component belongs, which is the duplication this
   // whole change removes.
   it.each(RETIRED)('%s survives nowhere in the app', (className) => {
+    // Arrange & Act
     const survivors = sources
       .filter((source) => mentions(source.text, className))
       .map((source) => source.name);
 
+    // Assert
     expect(survivors).toEqual([]);
   });
 });
@@ -131,14 +137,17 @@ describe('app/globals.css timings', () => {
   // The same sweep guard as above: a parse that found nothing would pass
   // forever while protecting nothing.
   it('finds declarations to check', () => {
+    // Arrange & Act & Assert
     expect(declarations.length).toBeGreaterThan(0);
   });
 
   it('states no literal duration — every timing arrives through a token', () => {
+    // Arrange & Act
     const literals = declarations
       .filter(({ value }) => TIME_LITERAL.test(value))
       .map(({ prop, value }) => `${prop}: ${value}`);
 
+    // Assert
     expect(literals).toEqual([]);
   });
 });

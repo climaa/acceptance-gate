@@ -3,7 +3,7 @@
  * home summarises; this page details. Pure, like the home's view models: every
  * figure is read off the committed measurement and the components only draw it.
  */
-import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
+import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui-extend';
 
 import { boardComplete } from './board-checks.ts';
 import { isCore, servesChildren } from './core-packages.ts';

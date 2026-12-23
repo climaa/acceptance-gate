@@ -1,4 +1,5 @@
-import { Prose, Stack, Text } from '@gate/ui';
+import { Stack, Text } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { PORTFOLIO_LINK, SKILLS_LINK } from '@/lib/site';
 
 /** `/about`, the authorship page. Apart from the page so a screen story draws the

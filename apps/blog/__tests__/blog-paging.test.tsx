@@ -2,7 +2,8 @@ import { isValidElement, type ReactElement } from 'react';
 // Imported explicitly rather than relying on `globals: true` — same reason as
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import { describe, expect, it } from 'vitest';
-import type { BlogIndexTemplateProps, PaginationProps } from '@gate/ui';
+import type { PaginationProps } from '@gate/ui';
+import type { BlogIndexTemplateProps } from '@gate/ui-extend';
 import BlogIndexPage from '../app/blog/page';
 import BlogPagePage, {
   generateMetadata,

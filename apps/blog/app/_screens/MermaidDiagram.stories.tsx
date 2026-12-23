@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { CodeBlock, Prose } from '@gate/ui';
+import { CodeBlock, Prose } from '@gate/ui-extend';
 import { MermaidDiagram } from '@/components/MermaidDiagram';
 // The blog's own sheet, where `.mermaid-diagram` is styled. See `frame.tsx` for
 // why importing it beside the design system's does not apply it twice.

@@ -3,7 +3,7 @@
  * files, gaps and scenarios. The palette only matches entries; where one leads
  * is kept beside it in `hrefs`, keyed by the entry's id.
  */
-import type { SearchEntry } from '@gate/ui';
+import type { SearchEntry } from '@gate/ui-extend';
 
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { dimensionHref, gapHash } from './filter.ts';

@@ -1,4 +1,4 @@
-import { TestPyramid, type PyramidBand } from '@gate/ui';
+import { TestPyramid, type PyramidBand } from '@gate/ui-extend';
 
 /**
  * census's `@/app/_components/PyramidScene` as a story renders it: the flat

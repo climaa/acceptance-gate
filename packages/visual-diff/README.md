@@ -28,7 +28,7 @@ trace reached, and light and dark are compared only when both reached as far.
 
 ### The capture matrix
 
-Every Storybook story under `packages/ui/src/{atoms,molecules,organisms,templates}/`,
+Every Storybook story under `packages/{ui,ui-extend}/src/{atoms,molecules,organisms,templates}/`,
 and every story under `apps/visual-diff-ui/app/` as the `screens` tier, is captured across a tier-dependent axis of viewport and theme, defined once in
 `src/policy.mjs` and consumed identically by capture, Storybook's own preview decorator,
 and the atomic-design boundary lint — one set of numbers, named once:
