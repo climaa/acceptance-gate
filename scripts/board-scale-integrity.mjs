@@ -44,7 +44,7 @@
 // has exactly one tile, on its own tier's board; every tile there is a variant
 // Storybook plans. A story added without its tile is red, which is the rule "a new story ships with its tile":
 // a story an agent writes needs the attended board step before it can pass.
-// The planned variants are read off `storybook-static/index.json` by the
+// The planned variants are read off each Storybook build's `index.json` by the
 // differ's own `planCaptures`, so the join cannot disagree with what is
 // photographed. The joined boards are 01–04 and the screens boards: `05-screens` in a
 // project with one app, else each app's `05-screens-<app>` for the apps the policy
@@ -79,7 +79,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { planCaptures } from '../packages/visual-diff/src/storybook-index.mjs';
+import { PATHS } from '../packages/visual-diff/src/policy.mjs';
 import {
   VARIABLES_SOURCE,
   readBoard,
@@ -92,7 +92,7 @@ import {
   syncProblems,
 } from './board-integrity/export-files.mjs';
 import { ROOT, filesIn, loadBoards, readJson } from './board-integrity/files.mjs';
-import { joinProblems, tierBoardOf } from './board-integrity/join.mjs';
+import { joinProblems, plannedVariants, tierBoardOf } from './board-integrity/join.mjs';
 import { rawValueProblems } from './board-integrity/raw-values.mjs';
 import { rulesOnlyReport } from './board-integrity/rules-only.mjs';
 import { tokenProblems } from './board-integrity/tokens.mjs';
@@ -104,7 +104,7 @@ export {
 } from './board-integrity/board-file.mjs';
 export { fileProblems, syncProblems } from './board-integrity/export-files.mjs';
 export { filesIn, gitNamesIn } from './board-integrity/files.mjs';
-export { TIER_BOARDS, joinProblems } from './board-integrity/join.mjs';
+export { TIER_BOARDS, joinProblems, plannedVariants } from './board-integrity/join.mjs';
 export {
   rawValueProblems,
   rawValueReport,
@@ -115,7 +115,8 @@ export { tokenProblems } from './board-integrity/tokens.mjs';
 
 const DESIGNS = join(ROOT, 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
-const INDEX = join(ROOT, 'apps', 'storybook', 'storybook-static', 'index.json');
+/** Each Storybook build's index, in the order the differ captures them. */
+const INDEXES = PATHS.storybookStatics.map((dir) => join(ROOT, dir, 'index.json'));
 /** The repository's own look: apart from the shared components where it has moved. */
 export const TOKENS = ['ui-extend', 'ui']
   .map((name) => join(ROOT, 'packages', name, 'src', 'tokens.css'))
@@ -206,11 +207,13 @@ const drawnAheadStories = () =>
 /** The stories a project wrote before drawing them, or none. */
 const undrawnStories = () => (existsSync(UNDRAWN) ? readJson(UNDRAWN).stories : []);
 
+const builtVariants = () =>
+  plannedVariants(INDEXES.map((path) => readFileSync(path, 'utf8')));
+
 /** The story ids this repository's Storybook plans, sorted: what a child's
  *  `designs/shared-stories.json` lists when the parent prints it. */
 function printStories() {
-  const { variants } = planCaptures(Object.values(readJson(INDEX).entries));
-  const stories = [...new Set(variants.map((variant) => variant.id))].sort();
+  const stories = [...new Set(builtVariants().map((variant) => variant.id))].sort();
   const shared = { from: 'climaa/acceptance-gate', stories };
   console.log(JSON.stringify(shared, null, 2));
 }
@@ -252,6 +255,26 @@ function rulesOnly() {
   process.exitCode = ok ? 0 : 1;
 }
 
+/** The join of the boards' tiles with what the Storybook builds plan, or a line for
+ *  each build that is missing. */
+function storybookProblems(tileNames) {
+  const unbuilt = INDEXES.filter((path) => !existsSync(path));
+  if (unbuilt.length > 0) {
+    return unbuilt.map(
+      (path) =>
+        `no Storybook build at ${path}: run \`pnpm turbo run boards:check\`, which builds it first`,
+    );
+  }
+
+  return joinProblems(
+    tileNames,
+    builtVariants().map((variant) => variant.key),
+    sharedStories(),
+    drawnAheadStories(),
+    undrawnStories(),
+  );
+}
+
 function main() {
   if (process.argv.includes('--print-stories')) return printStories();
   if (process.argv.includes('--rules-only')) return rulesOnly();
@@ -277,22 +300,7 @@ function main() {
     ),
   ];
 
-  if (existsSync(INDEX)) {
-    const { variants } = planCaptures(Object.values(readJson(INDEX).entries));
-    problems.push(
-      ...joinProblems(
-        boards.tileNames,
-        variants.map((variant) => variant.key),
-        sharedStories(),
-        drawnAheadStories(),
-        undrawnStories(),
-      ),
-    );
-  } else {
-    problems.push(
-      `no Storybook build at ${INDEX}: run \`pnpm turbo run boards:check\`, which builds it first`,
-    );
-  }
+  problems.push(...storybookProblems(boards.tileNames));
 
   if (problems.length > 0) {
     console.error(

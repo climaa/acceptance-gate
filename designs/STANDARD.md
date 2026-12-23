@@ -226,12 +226,12 @@ To export, for each board file that changed:
 
 1. Make it the active document (`open -a Pen designs/<stem>.pen`) and run
    [`scripts/pen/export-boards.js`](../scripts/pen/export-boards.js) through the Pencil
-   MCP. It writes the board's PNG (named by node id, the only name `Export` can give it)
-   and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
+   MCP. It writes the board's PNG to `exports/.pending/<stem>/` (named by node id, the only
+   name `Export` can give it, and two board files can share one) and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
    a problem on a tile, it writes nothing and prints `REFUSED <variant key>: <problem>`
    instead: remake that tile (§ Tiles) and run it again.
-2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It names
-   the PNGs by stem, writes the sidecars, and deletes the exports of any board whose
+2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It moves
+   the PNGs into place by stem, or none when one is missing, writes the sidecars, and deletes the exports of any board whose
    `.pen` no longer exists.
 
 ## The boards check

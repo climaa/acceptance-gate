@@ -1,6 +1,16 @@
 // The join between the tier boards' tiles and the variants Storybook plans: one tile
 // per variant, on its own tier's board.
-import { APPS, appOf, parseVariantKey } from '../../packages/visual-diff/src/policy.mjs';
+import {
+  APPS,
+  LOCALES,
+  appOf,
+  parseVariantKey,
+  variantKey,
+} from '../../packages/visual-diff/src/policy.mjs';
+import {
+  planCaptures,
+  readIndex,
+} from '../../packages/visual-diff/src/storybook-index.mjs';
 
 /** The board each tier's tiles live on. A board that outgrows one export pages
  *  as `<stem>-1`, `<stem>-2`, … and is still that board. */
@@ -73,7 +83,8 @@ export function joinProblems(
 ) {
   const aheadIds = new Set(drawnAhead);
   const undrawnIds = new Set(undrawn);
-  const plannedKeys = new Set(planned);
+  const tiled = tiledKeys(planned);
+  const plannedKeys = new Set(tiled);
   const boards = new Set(Object.keys(tileNames).map(tierBoardOf).filter(Boolean));
   const drawnOn = new Map();
 
@@ -100,11 +111,11 @@ export function joinProblems(
   }
 
   const askedNoTile = new Set([...shared, ...undrawnIds]);
-  const plannedIds = new Set(planned.map((key) => parseVariantKey(key)?.id));
+  const plannedIds = new Set(tiled.map((key) => parseVariantKey(key)?.id));
   const drawnIds = new Set([...drawnOn.keys()].map((key) => parseVariantKey(key)?.id));
   return [
     ...problems,
-    ...missingTileProblems(planned, drawnOn, askedNoTile, boards),
+    ...missingTileProblems(tiled, drawnOn, askedNoTile, boards),
     ...drawnAheadProblems(aheadIds, plannedIds, drawnIds),
     ...undrawnProblems(undrawnIds, plannedIds, drawnIds),
   ];
@@ -183,5 +194,37 @@ function undrawnProblems(undrawnIds, plannedIds, drawnIds) {
       ];
     }
     return [];
+  });
+}
+
+/**
+ * Every variant the Storybook builds plan, read as the differ reads them: the first
+ * build must list stories, and a later one may list none yet. A story id two builds
+ * both list is refused, by `planCaptures`.
+ *
+ * @param {readonly string[]} indexTexts  Each build's `index.json`, in
+ *   `PATHS.storybookStatics` order.
+ */
+export function plannedVariants(indexTexts) {
+  const entries = indexTexts.flatMap((text, at) =>
+    readIndex(text, undefined, { allowEmpty: at > 0 }),
+  );
+
+  return planCaptures(entries).variants;
+}
+
+/** The keys a board draws a tile for. A tile is named with four parts and drawn in the
+ *  first of `LOCALES`: that variant of a story listed for the locale axis joins the
+ *  four-part tile, and the other locales have none.
+ *  @param {readonly string[]} planned
+ *  @returns {string[]} */
+function tiledKeys(planned) {
+  return planned.flatMap((key) => {
+    const variant = parseVariantKey(key);
+    if (variant?.locale === undefined) return [key];
+
+    return variant.locale === LOCALES[0]
+      ? [variantKey({ ...variant, locale: undefined })]
+      : [];
   });
 }
