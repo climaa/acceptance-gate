@@ -87,7 +87,7 @@ import {
 } from '../lib/accepted-couplings.ts';
 import { leftToParent } from '../lib/core-packages.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
-import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
+import { codeValue, linesFloor, measuresCoverage } from '../lib/collect/code.ts';
 import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
 import {
   generatedFiles,
@@ -500,7 +500,7 @@ function configOf(ws) {
   return name ? `${ws.path}/${name}` : undefined;
 }
 
-/** A test file's source, or nothing for a file the report names and the tree no longer has. */
+/** A file's source, or nothing for one the tree does not have. */
 function sourceOf(file) {
   try {
     return readFileSync(file, 'utf8');
@@ -534,7 +534,7 @@ function vitestKinds(runs) {
 
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
 function runSuite(config, dir) {
-  const measured = hasCoverageBlock(readFileSync(join(ROOT, config), 'utf8'));
+  const measured = measuresCoverage(config, (path) => sourceOf(join(ROOT, path)));
   const out = join(OUT, dir);
   const shared = config === CONFIG.sharedVitestConfig;
   const coverage = measured

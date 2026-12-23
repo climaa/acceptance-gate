@@ -173,7 +173,8 @@ vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
   // Discovery reads every manifest through it: a discovered config needs the real one.
   code: (await importOriginal<typeof import('../lib/collect/code.ts')>()).code,
   codeValue: libs.codeValue,
-  hasCoverageBlock: (source: string) => source.includes('coverage'),
+  measuresCoverage: (path: string, read: (path: string) => string) =>
+    read(path).includes('coverage'),
   linesFloor: (source: string) => (source.includes('floor') ? 70 : undefined),
 }));
 vi.mock('../lib/collect/health.ts', () => ({
