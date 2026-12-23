@@ -62,6 +62,35 @@ function keptDead(dead: Reports['dead'], kept: (item: Path) => boolean): Reports
   };
 }
 
+type SuiteReport = {
+  numTotalTests: number;
+  testResults?: { name: string; assertionResults?: unknown[] }[];
+};
+
+/**
+ * A vitest report without the test files under `workspaces`. The scripts share one
+ * suite with a child's own `tools/`, so leaving a workspace out does not leave its
+ * tests out of the run. A report that lists no files is returned as it came.
+ */
+export function ownTests(
+  report: SuiteReport,
+  workspaces: readonly Pick<Workspace, 'path'>[],
+  root: string,
+): SuiteReport {
+  if (workspaces.length === 0 || report.testResults === undefined) return report;
+  const testResults = report.testResults.filter(
+    ({ name }) => !workspaces.some((ws) => holds(`${root}/${ws.path}`, name)),
+  );
+  return {
+    ...report,
+    testResults,
+    numTotalTests: testResults.reduce(
+      (sum, file) => sum + (file.assertionResults?.length ?? 0),
+      0,
+    ),
+  };
+}
+
 export function withoutWorkspaces(
   reports: Reports,
   workspaces: readonly Pick<Workspace, 'path'>[],

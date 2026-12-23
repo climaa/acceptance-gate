@@ -514,7 +514,7 @@ export const measurementSchema = z.object({
   health: repositoryHealth,
   workspaces: z.array(workspace).min(1),
   /**
-   * The core packages this repository keeps a copy of and leaves to its parent to
+   * The core packages and folders this repository keeps a copy of and leaves to its parent to
    * measure (`core-packages.ts`). Absent when it leaves none.
    */
   leftOut: z

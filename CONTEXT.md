@@ -233,7 +233,8 @@ the compiler settings. A child with no manual has no copy of the kit. Still in t
 category `packages`; census lists it apart. A child leaves its copy to this
 repository to measure, and its sidebar shows the row _locked_;
 `packages/ui` is still measured there until the child's own components are in
-`packages/ui-extend`.
+`packages/ui-extend`. `scripts/`, `.sandcastle/` and the pixel perfect skill are
+copied and locked the same way, once the child's own scripts are in `tools/`.
 _Avoid_: shared package, which any `packages/*` is within its own repository;
 core for a fourth category.
 

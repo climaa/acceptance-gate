@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
+
 - **The scripts, the Sandcastle orchestrator and the pixel perfect skill are core.** `scripts/core-sync.mjs` compares them with every child project's copy as it does the core packages, by folder, but for the files where a repository answers for itself. The skill keeps its own answers (console, token sheet, where the CSS lives, the worked example) in `PROJECT.md`. The CRAP gate's frozen list splits the same way: the core's own functions are listed in `crap-frozen-core.json`, which travels with them.
 
 - **The boards take their colours from the sheet.** A recolour was typed twice per theme, once in `tokens.css` and once on `00-foundations.pen`. `pnpm boards:sync` now writes each shared colour from its `--color-*` role, light and dark, in this repository's look only, before copying the variables to every board; it reads the sheet the way the `boards` check does. The boards still have to be exported again.
