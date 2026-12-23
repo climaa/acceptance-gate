@@ -3,7 +3,14 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { CORE_PACKAGES, isCore } from '@/lib/core-packages.ts';
+import {
+  CORE_PACKAGES,
+  isCore,
+  leftToParent,
+  lockedRows,
+  PARENT_APPS,
+  servesChildren,
+} from '@/lib/core-packages.ts';
 import { frameAt } from '@/lib/frame.ts';
 import { homeView } from '@/lib/home.ts';
 import { workspaceView } from '@/lib/workspace.ts';
@@ -65,7 +72,144 @@ describe('isCore', () => {
   });
 });
 
+const CHILD = 'climaa/a-child';
+const at = (...paths: string[]) => paths.map((p) => ({ path: p }));
+
+describe('leftToParent', () => {
+  it('leaves a child its own workspaces, and the parent its copies', () => {
+    // Arrange
+    const workspaces = at('packages/logger', 'packages/scoring', 'packages/visual-diff');
+
+    // Act
+    const left = leftToParent(CHILD, workspaces);
+
+    // Assert
+    expect(left).toEqual(at('packages/logger', 'packages/visual-diff'));
+  });
+
+  // Its own components are still in the copy, so their gaps would vanish unresolved.
+  it('keeps packages/ui measured until packages/ui-extend exists', () => {
+    // Arrange
+    const together = at('packages/ui');
+    const apart = at('packages/ui', 'packages/ui-extend');
+
+    // Act
+    const left = [together, apart].map((workspaces) => leftToParent(CHILD, workspaces));
+
+    // Assert
+    expect(left).toEqual([[], at('packages/ui')]);
+  });
+
+  it.each(['climaa/acceptance-gate', 'someone/else'])(
+    'leaves nothing out of %s',
+    (repo) => {
+      // Arrange
+      const workspaces = at('packages/logger');
+
+      // Act
+      const left = leftToParent(repo, workspaces);
+
+      // Assert
+      expect(left).toEqual([]);
+    },
+  );
+});
+
+describe('lockedRows', () => {
+  const leftOut = [{ name: '@child/logger', path: 'packages/logger' }];
+
+  it('lists what a child left out, then the parent’s apps', () => {
+    // Arrange & Act
+    const rows = lockedRows({ repo: CHILD, leftOut });
+
+    // Assert
+    expect(rows).toEqual([
+      { name: '@child/logger', category: 'packages' },
+      { name: '@gate/census', category: 'apps' },
+      { name: '@gate/visual-diff-ui', category: 'apps' },
+    ]);
+  });
+
+  it('is empty in this repository, another owner’s and an audited one', () => {
+    // Arrange
+    const audit = { repo: null, commit: 'a'.repeat(40), missing: [] };
+
+    // Act
+    const rows = [
+      lockedRows({ repo: 'climaa/acceptance-gate' }),
+      lockedRows({ repo: 'someone/else' }),
+      lockedRows({ repo: CHILD, audit }),
+    ];
+
+    // Assert
+    expect(rows).toEqual([[], [], []]);
+  });
+
+  // A renamed app would leave every child a row naming nothing.
+  it.each(PARENT_APPS)('names $path as its manifest does', ({ name, path: app }) => {
+    // Arrange
+    const manifest = path.resolve(import.meta.dirname, '../../..', app, 'package.json');
+
+    // Act
+    const read = JSON.parse(readFileSync(manifest, 'utf8'));
+
+    // Assert
+    expect(read.name).toBe(name);
+  });
+});
+
+describe('servesChildren', () => {
+  it.each([
+    { repo: 'climaa/acceptance-gate', app: 'apps/visual-diff-ui', serves: true },
+    { repo: 'climaa/acceptance-gate', app: 'apps/blog', serves: false },
+    { repo: CHILD, app: 'apps/visual-diff-ui', serves: false },
+  ])('is $serves for $app in $repo', ({ repo, app, serves }) => {
+    // Arrange & Act
+    const said = servesChildren({ repo }, { path: app });
+
+    // Assert
+    expect(said).toBe(serves);
+  });
+});
+
 describe('the views', () => {
+  const child = () => {
+    const committed = sample();
+    const measurement = {
+      ...committed.measurement,
+      repo: CHILD,
+      leftOut: [{ name: '@child/logger', path: 'packages/logger' }],
+    };
+    return homeView({ ...committed, measurement }, SAMPLE_DAY);
+  };
+
+  it.each([
+    {
+      at: '/',
+      category: null,
+      locked: ['@child/logger', '@gate/census', '@gate/visual-diff-ui'],
+    },
+    {
+      at: '/ui',
+      category: null,
+      locked: ['@child/logger', '@gate/census', '@gate/visual-diff-ui'],
+    },
+    { at: '/category/packages', category: 'packages', locked: ['@child/logger'] },
+    { at: '/category/scripts', category: 'scripts', locked: [] },
+  ] as const)(
+    'locks $locked in a child’s sidebar at $at',
+    ({ at: address, category, locked }) => {
+      // Arrange
+      const view = child();
+
+      // Act
+      const frame = frameAt(view, { dimension: null, category }, address);
+
+      // Assert
+      expect(frame.locked).toEqual(locked);
+    },
+  );
+
   it('marks the core packages in the sidebar, on a category’s page too', () => {
     // Arrange
     const view = homeView(sample(), SAMPLE_DAY);

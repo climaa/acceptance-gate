@@ -64,6 +64,20 @@ describe('groupWorkspaces', () => {
     ]);
   });
 
+  it('lists the locked names under core alone, which they can hold on their own', () => {
+    // Arrange
+    const workspaces = [ws('@gate/blog', 'apps')];
+
+    // Act
+    const groups = groupWorkspaces(workspaces, ['@gate/logger']);
+
+    // Assert
+    expect(groups.map(({ label, locked }) => [label, locked])).toEqual([
+      ['core', ['@gate/logger']],
+      ['apps', []],
+    ]);
+  });
+
   it('leaves out a category with no workspace', () => {
     // Arrange
     const workspaces = [ws('@gate/ui', 'packages')];

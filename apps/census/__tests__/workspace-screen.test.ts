@@ -70,6 +70,19 @@ describe('WorkspaceScreen', () => {
     expect(firstRow()).toEqual(['96.9%', '—not measured', '—not measured']);
   });
 
+  it('says a page’s app serves the children', () => {
+    // Arrange
+    const serving = { ...view(), core: false, servesChildren: true };
+
+    // Act
+    act(() => root.render(createElement(WorkspaceScreen, { view: serving })));
+
+    // Assert
+    expect(host.querySelector('h1')?.textContent).toBe(
+      '@gate/ui packages serves children',
+    );
+  });
+
   it.each([
     { core: true, title: '@gate/ui packages core' },
     { core: false, title: '@gate/ui packages' },

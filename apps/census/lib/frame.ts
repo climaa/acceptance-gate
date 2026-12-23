@@ -30,6 +30,8 @@ export interface FrameView {
   breadcrumb: Crumb[];
   dimensions: ShellDimension[];
   workspaces: FrameWorkspace[];
+  /** The names of the rows drawn locked, on a category's page only that category's. */
+  locked: string[];
   /** `filters` on the home and each filter page; `meta` where there is nothing to filter. */
   band: 'filters' | 'meta';
   /** The band's strips, counted over what the page shows; `null` with nothing measured. */
@@ -48,6 +50,8 @@ const rowOf = (ws: ShellWorkspace, current: boolean): FrameWorkspace => ({
 
 const trimmed = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+
+const namesOf = (rows: ShellView['locked']) => rows.map(({ name }) => name);
 
 /** The page's own crumbs: its dimension, or the overview, then its category. */
 function filterCrumbs({ dimension, category }: HomeFilter): Crumb[] {
@@ -74,6 +78,7 @@ export function frameAt(
   ];
   const unlit = {
     dimensions: view.dimensions.map((d) => ({ ...d, current: false })),
+    locked: namesOf(view.locked),
     band: 'meta' as const,
     filters: null,
   };
@@ -112,6 +117,7 @@ export function frameAt(
     breadcrumb: [...root, ...filterCrumbs(filter)],
     dimensions: part.dimensions.map((d) => ({ ...d, current: d.id === lit })),
     workspaces: part.workspaces.map((ws) => rowOf(ws, false)),
+    locked: namesOf(part.locked),
     band: 'filters',
     filters: part.filters,
   };

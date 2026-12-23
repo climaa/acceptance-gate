@@ -4,7 +4,7 @@
  * is decided once, at build.
  */
 import type { Committed } from './committed.ts';
-import { isCore } from './core-packages.ts';
+import { isCore, type LockedRow, lockedRows } from './core-packages.ts';
 import { categoryOverview, narrowMeasurement } from './category-view.ts';
 import {
   CATEGORIES,
@@ -76,6 +76,8 @@ export interface MeasurementMeta {
 interface ViewBase {
   dimensions: ShellDimension[];
   workspaces: ShellWorkspace[];
+  /** The rows the sidebar shows locked: what a child leaves to its parent. */
+  locked: LockedRow[];
   githubHref: string;
   /** The measured repository's name, `acceptance-gate` before any measurement. */
   repoName: string;
@@ -93,6 +95,7 @@ export interface BandFilters {
 export interface CategoryFrame {
   dimensions: ShellDimension[];
   workspaces: ShellWorkspace[];
+  locked: LockedRow[];
   filters: BandFilters;
 }
 
@@ -226,6 +229,7 @@ function categoryFrames(measurement: Measurement): Record<Category, CategoryFram
     return {
       dimensions: shellDimensions(narrowed, category),
       workspaces: shellWorkspaces(narrowed, false),
+      locked: lockedRows(measurement).filter((row) => row.category === category),
       filters: filtersOf(narrowed),
     };
   };
@@ -251,6 +255,7 @@ export function homeView(
       state: 'empty',
       dimensions: shellDimensions(null),
       workspaces: [],
+      locked: [],
       githubHref: githubOf(REPOSITORY),
       repoName: nameOf(REPOSITORY),
     };
@@ -260,6 +265,7 @@ export function homeView(
     state: 'measured',
     dimensions: shellDimensions(measurement),
     workspaces: shellWorkspaces(measurement, true),
+    locked: lockedRows(measurement),
     githubHref: githubOf(measurement.repo),
     repoName: nameOf(measurement.repo),
     filters: filtersOf(measurement),

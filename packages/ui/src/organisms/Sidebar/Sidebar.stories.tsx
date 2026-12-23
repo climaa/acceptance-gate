@@ -109,6 +109,42 @@ export const Collapsed: Story = {
 };
 
 /**
+ * A child repository's sidebar: the core packages it leaves to its parent to measure,
+ * and the parent's apps that serve its consoles, each locked under `core`.
+ */
+export const Locked: Story = {
+  args: {
+    repository: 'torn',
+    title: 'census',
+    workspaces: [
+      {
+        name: '@torn/ui-extend',
+        href: '/ui-extend',
+        category: 'packages',
+        status: 'unmeasured',
+      },
+      { name: '@torn/web', href: '/web', category: 'apps', status: 'measured' },
+      {
+        name: '@torn/buildings',
+        href: '/buildings',
+        category: 'apps',
+        status: 'unmeasured',
+      },
+      { name: 'scripts/', href: '/scripts', category: 'scripts', status: 'unmeasured' },
+    ],
+    locked: [
+      '@torn/logger',
+      '@torn/manual-kit',
+      '@torn/tsconfig',
+      '@torn/ui',
+      '@torn/visual-diff',
+      '@gate/census',
+      '@gate/visual-diff-ui',
+    ],
+  },
+};
+
+/**
  * On a workspace's page its row is current and lists the page's sections, open,
  * under a chevron that folds them. Only the current row has one.
  */
