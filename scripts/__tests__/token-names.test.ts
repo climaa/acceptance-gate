@@ -191,6 +191,39 @@ describe('tokenNameProblems', () => {
     // Assert
     expect(problems).toHaveLength(1);
   });
+  it('accepts a name a package component sets from code', () => {
+    // Arrange
+    const tree = {
+      shared: [TOKENS],
+      sharedCode: ["const style = { '--hotspot-x': percent(dot.x) };"],
+      apps: [app([sheet('apps/census/a.css', '.label { inset: var(--hotspot-x); }')])],
+    };
+
+    // Act
+    const problems = tokenNameProblems(tree);
+
+    // Assert
+    expect(problems).toEqual([]);
+  });
+
+  it('refuses a name only another app sets from code, whatever the packages set', () => {
+    // Arrange
+    const tree = {
+      shared: [TOKENS],
+      sharedCode: ["const style = { '--hotspot-x': percent(dot.x) };"],
+      apps: [
+        app([], ["el.style.setProperty('--sync-zoom', '2');"]),
+        app([sheet('apps/manual/a.css', '.a { scale: var(--sync-zoom); }')]),
+      ],
+    };
+
+    // Act
+    const problems = tokenNameProblems(tree);
+
+    // Assert
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^apps\/manual\/a\.css:1 — reads `--sync-zoom`/);
+  });
 });
 
 describe('readsWithoutFallback', () => {

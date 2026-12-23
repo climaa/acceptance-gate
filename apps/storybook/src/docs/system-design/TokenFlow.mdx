@@ -105,8 +105,8 @@ nothing declares. Two checks hold every sheet to its names:
 - **`tokens.test.ts`** holds the sheets of `packages/ui` and `packages/ui-extend`.
 - **`token-names.mjs`**, in `health:check`, holds the apps' sheets
   ([`token-names.mjs`](https://github.com/climaa/acceptance-gate/blob/main/scripts/token-names.mjs)).
-  A name read through `var()` with no fallback must be declared by the packages' sheets, a
-  sheet of the same app, or that app's code. A red run names the file, the line and the
+  A name read through `var()` with no fallback must be declared by the packages' sheets or
+  set by their components' code, or declared by a sheet or the code of the same app. A red run names the file, the line and the
   closest declared name. Names read from TypeScript are not scanned.
 
 None of them repairs anything. A red check names the copy to edit.

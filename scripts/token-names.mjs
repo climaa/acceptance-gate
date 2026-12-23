@@ -7,15 +7,18 @@
 // two design system packages to this rule; the apps' sheets had no such check.
 //
 // WHAT IT READS. Every tracked `.css` under `apps/`, with its comments removed,
-// and, per app, the tracked `.ts`/`.tsx` outside tests.
+// and the tracked `.ts`/`.tsx` outside tests of each app and of both packages.
 //
 // WHAT COUNTS AS DECLARED, for a sheet of app A:
 //   - a custom property declared in packages/ui-extend/src/tokens.css, or in any
 //     other sheet of packages/ui or packages/ui-extend;
+//   - one a component of either package sets from code, as a quoted `style` key
+//     (`'--x': …`) or through `setProperty('--x', …)` — an app's sheet may style
+//     a package component's element, which carries what the component sets, as
+//     `setInline` in tokens.test.ts allows for the packages' own sheets;
 //   - one declared in any sheet of app A;
-//   - one app A sets from code, as a quoted `style` key (`'--x': …`) or through
-//     `setProperty('--x', …)`.
-// A name declared only in another app does not count.
+//   - one app A sets from code, the same two ways.
+// A name declared or set only by another app does not count.
 //
 // WHAT FAILS. A name read through `var()` with no fallback that nothing above
 // declares — the same rule as the packages' test. A name with a fallback,
@@ -107,12 +110,13 @@ export function closest(name, declared) {
  * Every undeclared read, as the lines printed under the failure. Empty when
  * every name is declared.
  *
- * @param {{ shared: string[], apps: { sheets: { file: string, css: string }[], code: string[] }[] }} tree
- *   `shared` holds the packages' sheets; each app its own sheets and source files.
+ * @param {{ shared: string[], sharedCode?: string[], apps: { sheets: { file: string, css: string }[], code: string[] }[] }} tree
+ *   `shared` holds the packages' sheets and `sharedCode` their source files;
+ *   each app its own sheets and source files.
  * @returns {string[]}
  */
-export function tokenNameProblems({ shared, apps }) {
-  const sharedNames = union(shared.map(declaredIn));
+export function tokenNameProblems({ shared, sharedCode = [], apps }) {
+  const sharedNames = union([...shared.map(declaredIn), ...sharedCode.map(setFromCode)]);
 
   return apps.flatMap((app) => {
     const declared = union([
@@ -159,6 +163,11 @@ const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 /** Reads the tracked tree into the shape `tokenNameProblems` takes. */
 export function readTree() {
   const shared = tracked(...SHARED_PACKAGES.map((dir) => `${dir}*.css`)).map(read);
+  const sharedCode = tracked(
+    ...SHARED_PACKAGES.flatMap((dir) => [`${dir}*.ts`, `${dir}*.tsx`]),
+  )
+    .filter((f) => !isTest(f))
+    .map(read);
   const apps = new Map();
   const appEntry = (name) => {
     if (!apps.has(name)) apps.set(name, { sheets: [], code: [] });
@@ -172,7 +181,7 @@ export function readTree() {
     if (apps.has(appOf(file))) appEntry(appOf(file)).code.push(read(file));
   }
 
-  return { shared, apps: [...apps.values()] };
+  return { shared, sharedCode, apps: [...apps.values()] };
 }
 
 /** Reads the tree, prints the verdict, and answers the exit code. */
