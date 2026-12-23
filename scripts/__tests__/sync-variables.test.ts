@@ -100,10 +100,10 @@ describe('syncVariables', () => {
     const untouched = readPen(dir, '03-organisms.pen');
 
     // Act
-    const drifted = syncVariables(dir);
+    const { boards } = syncVariables(dir);
 
     // Assert
-    expect(drifted).toEqual(['01-atoms', '02-molecules']);
+    expect(boards).toEqual(['01-atoms', '02-molecules']);
     expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables).toEqual(SOURCE.variables);
     expect(readPen(dir, '03-organisms.pen')).toBe(untouched);
   });
@@ -129,10 +129,10 @@ describe('syncVariables', () => {
     syncVariables(dir);
 
     // Act
-    const drifted = syncVariables(dir);
+    const result = syncVariables(dir);
 
     // Assert
-    expect(drifted).toEqual([]);
+    expect(result).toEqual({ colours: [], boards: [] });
   });
 
   it('writes nothing under check', () => {
@@ -141,11 +141,91 @@ describe('syncVariables', () => {
     const before = readPen(dir, '01-atoms.pen');
 
     // Act
-    const drifted = syncVariables(dir, { check: true });
+    const { boards } = syncVariables(dir, { check: true });
 
     // Assert
-    expect(drifted).toEqual(['01-atoms']);
+    expect(boards).toEqual(['01-atoms']);
     expect(readPen(dir, '01-atoms.pen')).toBe(before);
+  });
+});
+
+/** A sheet whose --color-bg is SOURCE's color-bg in both themes. */
+const CSS = `
+:root { --c-white: #FFFFFF; --color-color-bg: var(--c-white); }
+[data-theme='dark'] { --color-color-bg: #000000; }
+`;
+
+describe('syncVariables, from the sheet', () => {
+  it('writes nothing at all when the sheet and every copy already agree', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const before = ['00-foundations.pen', '01-atoms.pen'].map((name) =>
+      readPen(dir, name),
+    );
+
+    // Act
+    const result = syncVariables(dir, { css: CSS });
+
+    // Assert
+    expect(result).toEqual({ colours: [], boards: [] });
+    expect(
+      ['00-foundations.pen', '01-atoms.pen'].map((name) => readPen(dir, name)),
+    ).toEqual(before);
+  });
+
+  it('writes the source from the sheet, then carries it to every board', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const css = CSS.replace('--color-color-bg: #000000', '--color-color-bg: #1a1a1a');
+
+    // Act
+    const result = syncVariables(dir, { css });
+
+    // Assert
+    const expected = [
+      { value: '#ffffff' },
+      { value: '#1A1A1A', theme: { mode: 'dark' } },
+    ];
+    expect(result).toEqual({
+      colours: ['color-bg in dark, #000000 → #1a1a1a'],
+      boards: ['01-atoms'],
+    });
+    expect(
+      JSON.parse(readPen(dir, '00-foundations.pen')).variables['color-bg'].value,
+    ).toEqual(expected);
+    expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables['color-bg'].value).toEqual(
+      expected,
+    );
+  });
+
+  it('under check names the colour and every board it would reach, and writes nothing', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const before = ['00-foundations.pen', '01-atoms.pen'].map((name) =>
+      readPen(dir, name),
+    );
+    const css = CSS.replace('--c-white: #FFFFFF', '--c-white: #FEFEFE');
+
+    // Act
+    const result = syncVariables(dir, { check: true, css });
+
+    // Assert
+    expect(result).toEqual({
+      colours: ['color-bg in light, #ffffff → #fefefe'],
+      boards: ['01-atoms'],
+    });
+    expect(
+      ['00-foundations.pen', '01-atoms.pen'].map((name) => readPen(dir, name)),
+    ).toEqual(before);
   });
 });
 

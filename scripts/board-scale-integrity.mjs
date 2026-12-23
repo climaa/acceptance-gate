@@ -117,7 +117,7 @@ const DESIGNS = join(ROOT, 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
 const INDEX = join(ROOT, 'apps', 'storybook', 'storybook-static', 'index.json');
 /** The repository's own look: apart from the shared components where it has moved. */
-const TOKENS = ['ui-extend', 'ui']
+export const TOKENS = ['ui-extend', 'ui']
   .map((name) => join(ROOT, 'packages', name, 'src', 'tokens.css'))
   .find((file, i, all) => i === all.length - 1 || existsSync(file));
 const SHARED = join(ROOT, 'designs', 'shared-stories.json');

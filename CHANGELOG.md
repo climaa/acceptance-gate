@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The boards take their colours from the sheet.** A recolour was typed twice per theme, once in `tokens.css` and once on `00-foundations.pen`. `pnpm boards:sync` now writes each shared colour from its `--color-*` role, light and dark, in this repository's look only, before copying the variables to every board; it reads the sheet the way the `boards` check does. The boards still have to be exported again.
+
 - **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
 
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
