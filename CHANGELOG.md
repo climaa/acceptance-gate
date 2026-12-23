@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
+
 - **A bucket chip is named by what it shows.** Its accessible name was the bucket word alone, with the count as a description, so a reader who says "click changed 17" found no such button (WCAG 2.5.3, a default axe rule since 4.14). The name is now the word and then the count, and nothing drawn moves.
 
 - **The core's own tests hold in every repository that copies it.** Three knew only this one: one Storybook, one language, and no component of its own that reads `--color-accent-fg`.

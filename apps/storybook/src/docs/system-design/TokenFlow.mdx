@@ -99,6 +99,16 @@ Each one fires only if the step you changed is one it covers. `--c-terra-500` st
   in. It also searches the file for any other colour, so one added later cannot go untied.
 - **`shiki-contrast.test.ts`** compares `CODE_GROUND` with `--color-code-bg` in both themes.
 
+A renamed or misspelt name is a different drift: the value is fine, and a rule reads a name
+nothing declares. Two checks hold every sheet to its names:
+
+- **`tokens.test.ts`** holds the sheets of `packages/ui` and `packages/ui-extend`.
+- **`token-names.mjs`**, in `health:check`, holds the apps' sheets
+  ([`token-names.mjs`](https://github.com/climaa/acceptance-gate/blob/main/scripts/token-names.mjs)).
+  A name read through `var()` with no fallback must be declared by the packages' sheets, a
+  sheet of the same app, or that app's code. A red run names the file, the line and the
+  closest declared name. Names read from TypeScript are not scanned.
+
 None of them repairs anything. A red check names the copy to edit.
 
 ## Changing a colour
