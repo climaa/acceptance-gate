@@ -40,6 +40,12 @@ function Intro({ view }: { view: WorkspaceView }) {
             <Badge tone="accent">core</Badge>
           </>
         )}
+        {view.servesChildren && (
+          <>
+            {' '}
+            <Badge tone="accent">serves children</Badge>
+          </>
+        )}
       </Text>
       <p className="census-workspace__path">{view.path}</p>
       <Text as="p" variant="label" className="census-tools">

@@ -96,6 +96,7 @@ export function CensusShell({ view, filter, release, children }: CensusShellProp
         dimensionsLabel="Dimensions"
         dimensions={frame.dimensions}
         workspaces={frame.workspaces}
+        locked={frame.locked}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
         version={release.version}

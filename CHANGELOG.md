@@ -9,6 +9,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **The token ledger is no longer cut short because the machine is busy.** Its trace may run for a time sized to the elements a story draws, and that time was measured on a quiet machine. A capture started two minutes after boot ran up to five times slower, so 16 variants were traced in part and four warnings said their light and dark were not compared. The limit now allows for a loaded machine, and still stops a trace that has gone wrong. A normal capture takes the same time.
 
+- **A child project no longer measures the packages it only copies.** A gap in one of them is fixed here, so listing it in five other consoles asked for work nobody should do there. Each child's sidebar still shows those packages under `core`, dimmed and with a padlock, beside census and the visual-diff console, which this repository keeps for all of them. `packages/ui` stays measured in a child until its own components move to a package of their own. Here, those two apps now say `serves children` beside their name.
+
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
 _Released 2026-12-23._

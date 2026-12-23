@@ -258,6 +258,22 @@
   font-size: var(--text-xs);
 }
 
+/* Disabled as Button is. The padlock is wider than a dot and the gap narrower, so
+   the name starts where every other row's does. */
+.ds-sidebar__locked {
+  gap: var(--space-1);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ds-sidebar__locked:hover {
+  color: var(--color-text-muted);
+}
+
+.ds-sidebar__locked svg {
+  flex: none;
+}
+
 .ds-sidebar__dot {
   flex: none;
   width: 0.5rem;

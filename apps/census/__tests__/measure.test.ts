@@ -250,13 +250,23 @@ type Measurement = {
 
 /** What `fallow … --format json` prints: one report shape answers every call. */
 const FALLOW_REPORT = {
+  file_scores: [],
+  hotspots: [],
+  coverage_gaps: { files: [] },
+  clone_groups: [],
+  unused_dependencies: [],
+  unused_dev_dependencies: [],
+  unused_optional_dependencies: [],
   unused_files: [],
   unused_exports: [],
   unused_types: [],
   unlisted_dependencies: [],
   circular_dependencies: [],
   groups: [{ key: 'apps', health_score: { score: 80, grade: 'B', penalties: {} } }],
-  findings: [{ cognitive: 25 }, { cognitive: 5 }],
+  findings: [
+    { path: 'apps/census/lib/a.ts', cognitive: 25 },
+    { path: 'apps/census/lib/a.ts', cognitive: 5 },
+  ],
   vital_signs: { duplication_pct: 1.5 },
 };
 
@@ -1091,6 +1101,62 @@ describe('census:measure', () => {
         before,
       );
       expect(fake.written.size).toBe(0);
+    });
+
+    describe('with a copy of a core package', () => {
+      beforeEach(() => {
+        fake.files.set(
+          there('packages/logger/package.json'),
+          JSON.stringify({ name: '@lab/logger' }),
+        );
+        fake.files.set(there('packages/logger/vitest.config.ts'), 'coverage');
+        fake.git.listed['packages/*/package.json'] = [
+          'packages/logger/package.json',
+          'packages/ui/package.json',
+        ];
+      });
+
+      it('leaves it to the parent: named, and neither run nor measured', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        const { leftOut, workspaces } = writtenThere() as unknown as {
+          leftOut: unknown;
+          workspaces: { path: string }[];
+        };
+        expect(leftOut).toEqual([{ name: '@lab/logger', path: 'packages/logger' }]);
+        expect(workspaces.map((ws) => ws.path)).not.toContain('packages/logger');
+        expect(workspaces.map((ws) => ws.path)).toContain('packages/ui');
+        const ran = vitestRuns().map(([, , opts]) => (opts as { cwd: string }).cwd);
+        expect(ran).not.toContain(there('packages/logger'));
+        expect(logged()).toContain('left to the parent to measure: packages/logger');
+      });
+
+      it('hands Health no row of it', async () => {
+        // Arrange
+        const kept = { path: 'apps/web/a.ts' };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  hotspots: [{ path: 'packages/logger/src/index.ts' }, kept],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health).toMatchObject({
+          hotspots: [kept],
+        });
+      });
     });
 
     it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {

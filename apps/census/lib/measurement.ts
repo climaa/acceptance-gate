@@ -513,6 +513,14 @@ export const measurementSchema = z.object({
   }),
   health: repositoryHealth,
   workspaces: z.array(workspace).min(1),
+  /**
+   * The core packages this repository keeps a copy of and leaves to its parent to
+   * measure (`core-packages.ts`). Absent when it leaves none.
+   */
+  leftOut: z
+    .array(z.object({ name: z.string().min(1), path: relativePath }))
+    .min(1)
+    .optional(),
   gaps: z.array(gap),
   /**
    * The audit level it was measured at (CONTEXT.md, _level_), and for a

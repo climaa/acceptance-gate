@@ -229,7 +229,10 @@ _Avoid_: tier, group, area.
 **core package**:
 A package this repository shares with its child projects, each of which keeps a
 copy at the same path: the logger, the interface, the differ and the compiler
-settings. Still in the category `packages`; census lists it apart.
+settings. Still in the category `packages`; census lists it apart. A child leaves
+its copy to this repository to measure, and its sidebar shows the row _locked_;
+`packages/ui` is still measured there until the child's own components are in
+`packages/ui-extend`.
 _Avoid_: shared package, which any `packages/*` is within its own repository;
 core for a fourth category.
 

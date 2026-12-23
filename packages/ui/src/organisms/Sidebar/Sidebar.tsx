@@ -67,6 +67,11 @@ export interface SidebarProps {
   homeHref?: string;
   dimensions: readonly SidebarDimension[];
   workspaces: readonly SidebarWorkspace[];
+  /**
+   * The names listed under `core` that lead nowhere here, each with a padlock and
+   * dimmed as a disabled button is: what the parent repository measures.
+   */
+  locked?: readonly string[];
   /** Heading over the dimensions. */
   dimensionsLabel?: string;
   /**
@@ -150,6 +155,14 @@ const OUT_ICON = (
   </svg>
 );
 
+// lucide `lock`, ISC License, Copyright (c) Lucide Contributors — https://lucide.dev
+const LOCK_ICON = (
+  <svg {...svgProps} width={12} height={12}>
+    <rect x="3" y="11" width="18" height="11" rx="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
+
 const CLOSE_ICON = (
   <svg {...svgProps}>
     <path d="M6 6l12 12 M18 6L6 18" />
@@ -187,6 +200,7 @@ export function Sidebar({
   homeHref = '/',
   dimensions,
   workspaces,
+  locked = [],
   dimensionsLabel = 'Layers',
   collapsed,
   onCollapsedChange,
@@ -250,8 +264,8 @@ export function Sidebar({
             </ul>
           </section>
 
-          {!collapsed && workspaces.length > 0 && (
-            <Workspaces workspaces={workspaces} onSection={closeDrawer} />
+          {!collapsed && workspaces.length + locked.length > 0 && (
+            <Workspaces workspaces={workspaces} locked={locked} onSection={closeDrawer} />
           )}
         </div>
 
@@ -379,15 +393,17 @@ function DimensionRow({ dimension }: { dimension: SidebarDimension }) {
 
 function Workspaces({
   workspaces,
+  locked,
   onSection,
 }: {
   workspaces: readonly SidebarWorkspace[];
+  locked: readonly string[];
   onSection: () => void;
 }) {
   return (
     <section className="ds-sidebar__section">
       <h2 className="ds-sidebar__heading">Workspaces</h2>
-      {groupWorkspaces(workspaces).map((group) => (
+      {groupWorkspaces(workspaces, locked).map((group) => (
         <div
           key={group.label}
           className={clsx(
@@ -403,6 +419,9 @@ function Workspaces({
                 workspace={workspace}
                 onSection={onSection}
               />
+            ))}
+            {group.locked.map((name) => (
+              <LockedRow key={name} name={name} />
             ))}
           </ul>
         </div>
@@ -426,6 +445,23 @@ function WorkspaceLink({ workspace }: { workspace: SidebarWorkspace }) {
       <span className="ds-sidebar__label">{workspace.name}</span>
       <span className="ds-visually-hidden">, {STATUS_TEXT[workspace.status]}</span>
     </a>
+  );
+}
+
+/** A link with nowhere to go, so it takes no focus; its name says who measures it. */
+function LockedRow({ name }: { name: string }) {
+  return (
+    <li>
+      <a
+        role="link"
+        aria-disabled="true"
+        className="ds-sidebar__row ds-sidebar__workspace ds-sidebar__locked"
+      >
+        {LOCK_ICON}
+        <span className="ds-sidebar__label">{name}</span>
+        <span className="ds-visually-hidden">, measured in the parent repository</span>
+      </a>
+    </li>
   );
 }
 

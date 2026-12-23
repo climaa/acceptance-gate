@@ -85,6 +85,7 @@ import {
   withoutAcceptedCouplings,
   withoutOwnSheetCouplings,
 } from '../lib/accepted-couplings.ts';
+import { leftToParent } from '../lib/core-packages.ts';
 import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
 import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
 import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
@@ -104,6 +105,7 @@ import {
   withPythonHealth,
   withoutLoadedModules,
 } from '../lib/collect/python-health.ts';
+import { withoutWorkspaces } from '../lib/collect/left-out.ts';
 import { mayShift } from '../lib/collect/may-shift.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
@@ -475,6 +477,18 @@ function workspaces() {
     })),
     ...discovered,
   ];
+}
+
+/** The workspaces to measure, and the core packages a child leaves to its parent (lib/core-packages.ts). */
+function measurable() {
+  const all = workspaces();
+  const left = DISCOVERY ? [] : leftToParent(CONFIG.repo, all);
+  if (left.length > 0)
+    log(`left to the parent to measure: ${left.map((ws) => ws.path).join(', ')}`);
+  return {
+    list: all.filter((ws) => !left.includes(ws)),
+    leftOut: left.map(({ name, path }) => ({ name, path })),
+  };
 }
 
 /** The vitest config a workspace runs under, repo-relative, if any. */
@@ -1421,7 +1435,7 @@ export function main() {
   refuseDirtyTree();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const list = workspaces();
+  const { list, leftOut } = measurable();
   const acceptance = acceptanceInputs();
   const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
   const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
@@ -1433,7 +1447,10 @@ export function main() {
   const generated = DISCOVERY ? generatedFiles(tracked('.'), readTracked) : NO_GENERATED;
   const reports = list.some((ws) => !isPython(ws))
     ? withoutGenerated(
-        withoutConventionLoads(acceptedReports(fallowReports(coverage)), loads),
+        withoutConventionLoads(
+          withoutWorkspaces(acceptedReports(fallowReports(coverage)), leftOut),
+          loads,
+        ),
         generated,
       )
     : undefined;
@@ -1485,6 +1502,7 @@ export function main() {
       deadCode: deadCode(reports?.dead, python?.reports, checkout),
     },
     workspaces: measured.workspaces,
+    ...(leftOut.length > 0 && { leftOut }),
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),
     ...auditFields(generated),
   };

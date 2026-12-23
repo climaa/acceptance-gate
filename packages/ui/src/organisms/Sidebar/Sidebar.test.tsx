@@ -68,6 +68,36 @@ describe('Sidebar', () => {
     expect(current.getAttribute('aria-current')).toBe('page');
   });
 
+  it('shows a locked name as a disabled link that leads nowhere', () => {
+    // Arrange
+    render(sidebarWith({ locked: ['@gate/logger'] }));
+
+    // Act
+    const row = screen.getByRole('link', {
+      name: '@gate/logger, measured in the parent repository',
+    });
+    row.focus();
+
+    // Assert
+    expect(row.getAttribute('aria-disabled')).toBe('true');
+    expect(row.hasAttribute('href')).toBe(false);
+    expect(document.activeElement).not.toBe(row);
+  });
+
+  it('lists the locked names with no other workspace, and none on the rail', () => {
+    // Arrange
+    const props = { workspaces: [], locked: ['@gate/logger'] };
+    const { rerender } = render(sidebarWith(props));
+    const open = screen.queryByText('@gate/logger');
+
+    // Act
+    rerender(sidebarWith({ ...props, collapsed: true }));
+
+    // Assert
+    expect(open).not.toBeNull();
+    expect(screen.queryByText('@gate/logger')).toBeNull();
+  });
+
   it('groups the workspaces under their category headings, in category order', () => {
     // Arrange
     render(sidebarWith());

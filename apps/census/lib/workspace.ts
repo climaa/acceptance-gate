@@ -6,7 +6,7 @@
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
 
 import { boardComplete } from './board-checks.ts';
-import { isCore } from './core-packages.ts';
+import { isCore, servesChildren } from './core-packages.ts';
 import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
@@ -165,6 +165,8 @@ export interface WorkspaceView {
   path: string;
   category: Workspace['category'];
   core: boolean;
+  /** An app its children's consoles are served from (`core-packages.ts`). */
+  servesChildren: boolean;
   tools: string;
   tiles: TileView[];
   code: CodeSection;
@@ -755,6 +757,7 @@ export function workspaceView(
     path: ws.path,
     category: ws.category,
     core: isCore(m, ws),
+    servesChildren: servesChildren(m, ws),
     tools: toolsLine(m),
     tiles: DIMENSIONS.map((d) => tileOf(m, ws, d)),
     code: codeSection(ws),
