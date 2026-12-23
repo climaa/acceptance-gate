@@ -1,10 +1,6 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { hostMergeIO, resolveDirtyBranch } from '../sandcastle-additive-merge.mts';
-import {
-  QUEUE_PASS_INTERVAL_MS,
-  ghQueueGateway,
-  refreshQueuedPrs,
-} from '../sandcastle-pr-queue-gh.mts';
+import { ghQueueGateway, refreshQueuedPrs } from '../sandcastle-pr-queue-gh.mts';
 import {
   type QueueAction,
   type QueueOutcome,
@@ -35,6 +31,8 @@ vi.mock('../sandcastle-pr-queue.mts', async (importOriginal) => ({
 const FIRST = 'sandcastle/issue-41-first';
 const SECOND = 'sandcastle/issue-42-second';
 const OWNED = [FIRST, SECOND];
+const AUTO = { how: 'auto-merge', method: 'squash' } as const;
+const DIRECT = { how: 'direct', method: 'merge' } as const;
 
 function action(pr: number, branch: string): QueueAction {
   return { pr, branch, kind: 'update-branch' } as QueueAction;
@@ -58,6 +56,7 @@ const OUTCOME: QueueOutcome = {
   passes: 2,
   updated: [41],
   armed: [],
+  merged: [],
   resolved: [],
   failed: [],
   conflicted: [],
@@ -152,7 +151,7 @@ describe('ghQueueGateway', () => {
 
     it('arms squash auto-merge with gh pr merge --squash --auto', () => {
       // Arrange
-      const gateway = ghQueueGateway(OWNED, new AbortController().signal);
+      const gateway = ghQueueGateway(OWNED, new AbortController().signal, AUTO);
 
       // Act
       const ok = gateway.armAutoMerge(action(42, SECOND));
@@ -162,6 +161,18 @@ describe('ghQueueGateway', () => {
       expect(execSync).toHaveBeenCalledWith('gh pr merge 42 --squash --auto', {
         stdio: 'pipe',
       });
+    });
+
+    it('merges at once, with the method the repository names, and never arms', () => {
+      // Arrange
+      const gateway = ghQueueGateway(OWNED, new AbortController().signal, DIRECT);
+
+      // Act
+      const ok = gateway.merge(action(42, SECOND));
+
+      // Assert
+      expect(ok).toBe(true);
+      expect(execSync).toHaveBeenCalledWith('gh pr merge 42 --merge', { stdio: 'pipe' });
     });
 
     it('reports false, without throwing, when gh refuses a write', () => {
@@ -298,23 +309,25 @@ describe('ghQueueGateway', () => {
       vi.useRealTimers();
     });
 
-    it('waits the pass interval before resolving', async () => {
+    it.each([
+      [AUTO, 60_000],
+      [DIRECT, 15_000],
+    ])('waits the pass interval of %j before resolving', async (landing, interval) => {
       // Arrange
       vi.useFakeTimers();
-      const gateway = ghQueueGateway(OWNED, new AbortController().signal);
+      const gateway = ghQueueGateway(OWNED, new AbortController().signal, landing);
       let settled = false;
 
       // Act
       const wait = gateway.waitBeforeNextPass(1).then(() => {
         settled = true;
       });
-      await vi.advanceTimersByTimeAsync(QUEUE_PASS_INTERVAL_MS - 1);
+      await vi.advanceTimersByTimeAsync(interval - 1);
       const settledEarly = settled;
       await vi.advanceTimersByTimeAsync(1);
       await wait;
 
       // Assert
-      expect(QUEUE_PASS_INTERVAL_MS).toBe(60_000);
       expect(settledEarly).toBe(false);
       expect(settled).toBe(true);
     });
@@ -406,7 +419,7 @@ describe('refreshQueuedPrs', () => {
     vi.mocked(reconcilePrQueue).mockResolvedValue(OUTCOME);
 
     // Act
-    const outcome = await refreshQueuedPrs(OWNED, new AbortController().signal);
+    const outcome = await refreshQueuedPrs(OWNED, new AbortController().signal, AUTO);
 
     // Assert
     expect(outcome).toBe(OUTCOME);
@@ -420,9 +433,7 @@ describe('refreshQueuedPrs', () => {
       }),
     );
     expect(console.log).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'reconciling 2 branch(es) against strict branch protection on main',
-      ),
+      expect.stringContaining('landing 2 branch(es) on main (auto-merge, squash)'),
     );
     expect(console.log).toHaveBeenCalledWith(
       '[pr-queue] 2 pass(es); updated #41; all owned PRs merged or closed',

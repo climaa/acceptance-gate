@@ -21,16 +21,25 @@ Both forms run `main.mts` and iterate until the backlog is clear (or
 
 ---
 
+## What this repository answers for itself
+
+This directory is the same in every repository that shares the pipeline, but for
+three files: `project.mts` (how PRs land, the remote cache, the CLI version, the tools
+the image must hold), `Dockerfile.project` (what the image adds) and
+`agent-docs/PROJECT_STANDARDS.md` (the rules of this repository alone).
+
+---
+
 ## Four-phase loop
 
 Each iteration executes in order:
 
-| Phase       | Agent             | Prompt file                      | What it does                                                                                                                                                                                                                                                           |
-| ----------- | ----------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 Plan      | Opus 5.5 · medium | `agent-docs/plan-prompt.md`      | Reads open issues, builds a dependency graph, outputs a `<plan>` JSON of unblocked issues                                                                                                                                                                              |
-| 2 Implement | Opus 5.5 · medium | `agent-docs/implement-prompt.md` | Writes code, tests, and commits on the issue branch                                                                                                                                                                                                                    |
-| 3 Review    | Opus 5.5 · medium | `agent-docs/review-prompt.md`    | Checks the branch for correctness/style; may commit fixups                                                                                                                                                                                                             |
-| 4 Merge     | Sonnet 5.5 · low  | `agent-docs/merge-prompt.md`     | Opens a PR per branch, enables squash auto-merge, waits for CI, closes the issue. Never resolves a conflict: the host queue (`sandcastle-pr-queue.mts`) resolves only a CHANGELOG.md conflict where both sides added lines, and leaves every other conflict to a human |
+| Phase       | Agent             | Prompt file                      | What it does                                                                                                                                                                                                                                                       |
+| ----------- | ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 Plan      | Opus 5.5 · medium | `agent-docs/plan-prompt.md`      | Reads open issues, builds a dependency graph, outputs a `<plan>` JSON of unblocked issues                                                                                                                                                                          |
+| 2 Implement | Opus 5.5 · medium | `agent-docs/implement-prompt.md` | Writes code, tests, and commits on the issue branch                                                                                                                                                                                                                |
+| 3 Review    | Opus 5.5 · medium | `agent-docs/review-prompt.md`    | Checks the branch for correctness/style; may commit fixups                                                                                                                                                                                                         |
+| 4 Merge     | Sonnet 5.5 · low  | `agent-docs/merge-prompt.md`     | Opens a PR per branch, lands it the way `project.mts` says, closes the issue. Never resolves a conflict: the host queue (`sandcastle-pr-queue.mts`) resolves only a CHANGELOG.md conflict where both sides added lines, and leaves every other conflict to a human |
 
 Model and effort per role are pinned in `sandcastle-agent-profiles.mts` — that
 file is the source of truth; this table mirrors it.
@@ -111,16 +120,15 @@ instead — which means the branch may be stranded and the issue left open.
 Each `sandcastle.run`/`sandbox.run` call in the orchestrator sets an explicit
 `idleTimeoutSeconds` to avoid mid-run crashes:
 
-| Phase       | `idleTimeoutSeconds` | Rationale                                                                   |
-| ----------- | -------------------- | --------------------------------------------------------------------------- |
-| Planner     | 600                  | Fast, emits output continuously; 10 min is sufficient                       |
-| Implementer | 1200                 | Slow `pnpm install` + test runs can take up to 20 min on the slow path      |
-| Reviewer    | 1200                 | Same budget as implementer — file reading can run for several minutes       |
-| Merger      | 1800                 | Auto-merge poll loop: 30 s × 40 iterations = up to 20 min, plus CI overhead |
+| Phase       | `idleTimeoutSeconds` | Rationale                                                              |
+| ----------- | -------------------- | ---------------------------------------------------------------------- |
+| Planner     | 600                  | Fast, emits output continuously; 10 min is sufficient                  |
+| Implementer | 1200                 | Slow `pnpm install` + test runs can take up to 20 min on the slow path |
+| Reviewer    | 1200                 | Same budget as implementer — file reading can run for several minutes  |
+| Merger      | 1800                 | Under auto-merge, a poll of 30 s × 40 = up to 20 min, plus CI overhead |
 
-The merger gets the largest budget because its poll loop (`seq 1 40; sleep 30`)
-can run silently for the full 20-minute window. Each iteration echoes its state
-(`echo "poll $i: state=$PR_STATE"`) to keep the idle detector from firing early.
+The merger's loop echoes its state each time (`echo "poll $i: state=$PR_STATE"`) to
+keep the idle detector from firing early.
 
 ---
 
@@ -133,8 +141,7 @@ Prompt files carry this block (fixes stranded-branch signal-detection failures):
 > emit `<promise>COMPLETE</promise>`. Sandcastle's completion-signal detector
 > misses the signal if background tasks are pending.
 
-The test at `apps/web/src/__tests__/sandcastle-no-background-bash.test.ts`
-enforces this in CI.
+`__tests__/sandcastle-no-background-bash.test.ts` enforces this.
 
 ---
 
@@ -172,10 +179,10 @@ Delete them freely; they are regenerated on the next run.
 
 ## CODING_STANDARDS.md
 
-`agent-docs/CODING_STANDARDS.md` is loaded by the **reviewer** agent
-(not a generic style doc). It codifies repo-specific conventions that static
-analysis cannot catch — naming patterns, test structure, commit-message format,
-etc. Update it when a repeated review comment reveals a convention gap.
+`agent-docs/CODING_STANDARDS.md` and `PROJECT_STANDARDS.md` are loaded by the
+**reviewer** agent. They codify what static analysis cannot catch: the first in every
+repository, the second in this one. Update them when a repeated review comment reveals
+a convention gap.
 
 ---
 
@@ -223,7 +230,7 @@ place where "nothing to land" can do real damage. Every PR body carries
 then closes an issue nobody resolved — hiding work instead of merely repeating
 it. So `agent-docs/merge-prompt.md` Step 1b checks the net diff before it pushes
 or opens anything, and takes the same comment-and-label exit; and the host-side
-PR-queue loop declines to update or arm a PR that changes no files, so it cannot
+PR-queue loop declines to update, arm or merge a PR that changes no files, so it cannot
 finish the job for one that got opened anyway.
 
 ## A refused host push

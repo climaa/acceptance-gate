@@ -67,6 +67,8 @@ Explore the repo and fill your context window with relevant information that wil
 
 Pay extra attention to test files that touch the relevant parts of the code.
 
+Read `.sandcastle/agent-docs/PROJECT_STANDARDS.md`: the rules of this repository alone, which the reviewer holds the diff to.
+
 ## EXECUTION
 
 If applicable, use RGR to complete the task.
@@ -104,10 +106,10 @@ Before committing, derive the affected workspaces from your diff:
 
 ```bash
 git diff --name-only origin/main...HEAD | \
-  awk -F/ '/^apps|^packages/ {print "./"$1"/"$2}' | sort -u
+  awk -F/ '/^(apps|packages|services)\// {print "./"$1"/"$2}' | sort -u
 ```
 
-For each workspace listed, run its scoped checks first (fast — usually <30s):
+For each JavaScript workspace listed, run its scoped checks first (fast — usually <30s). One in another language sits outside turbo and `pnpm --filter` does nothing there: `PROJECT_STANDARDS.md` names its checks.
 
 ```bash
 pnpm --filter <workspace-path> typecheck
@@ -123,7 +125,16 @@ pnpm run test
 
 Root scripts traverse the full monorepo and take minutes. Avoid them when a filter would do.
 
-When an issue asks for `pnpm gate`: in this sandbox it runs every check but e2e (the image has no browser; the host push runs e2e) and writes no receipt. A red there is the change's, never the environment's.
+Then, always, whatever the diff touches:
+
+```bash
+pnpm format        # Prettier writes; commit what it changes
+pnpm lint
+```
+
+The host's gate runs both over the whole repository. A file committed unformatted fails it after the review, when nobody in a sandbox can fix it any more.
+
+When an issue asks for `pnpm gate`: in this sandbox it runs every check but e2e (the host push runs that one) and writes no receipt. A red there is the change's, never the environment's.
 
 ## CHANGELOG
 
@@ -145,7 +156,7 @@ Keep it concise.
 
 ## PUSH
 
-Do not push. The host pushes the branch after the review, through the pre-push gate: this sandbox cannot run that gate's e2e (its image has no browser), and your commits already live in the host's repository, so they survive this session ending without a push.
+Do not push. The host pushes the branch after the review, through the pre-push gate, e2e included. Your commits already live in the host's repository, so they survive this session ending without a push; one from here would only run that gate early, on work nobody has reviewed.
 
 ## THE ISSUE
 

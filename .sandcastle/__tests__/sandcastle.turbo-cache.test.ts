@@ -29,6 +29,7 @@ const ENV = `TURBO_TOKEN=${TOKEN}\nTURBO_TEAM=${TEAM}\n`;
 
 describe('parseTurboLink', () => {
   it('reads teamId from a well-formed link', () => {
+    // Arrange & Act & Assert
     expect(parseTurboLink(LINK)).toBe(TEAM);
   });
 
@@ -44,18 +45,25 @@ describe('parseTurboLink', () => {
     ['object without teamId', '{"other":1}'],
     ['teamId of the wrong type', '{"teamId":42}'],
   ])('returns "" for %s', (_label, input) => {
+    // Arrange & Act & Assert
     expect(parseTurboLink(input)).toBe('');
   });
 });
 
 describe('resolveTurboCache', () => {
   it('enables the cache when .env matches this repo’s turbo link', () => {
+    // Arrange & Act
     const cache = resolveTurboCache(ENV, LINK);
+
+    // Assert
     expect(cache).toEqual({ enabled: true, token: TOKEN, team: TEAM });
   });
 
   it('tolerates comments, blank lines and quotes in .env', () => {
+    // Arrange & Act
     const messy = `# turbo\n\nTURBO_TOKEN="${TOKEN}"\n\nTURBO_TEAM='${TEAM}'\n`;
+
+    // Assert
     expect(resolveTurboCache(messy, LINK)).toEqual({
       enabled: true,
       token: TOKEN,
@@ -65,7 +73,10 @@ describe('resolveTurboCache', () => {
 
   // The regression this module exists for.
   it('refuses a team that is not this repo’s', () => {
+    // Arrange & Act
     const foreign = `TURBO_TOKEN=${TOKEN}\nTURBO_TEAM=some-other-team\n`;
+
+    // Assert
     expect(resolveTurboCache(foreign, LINK)).toEqual({
       enabled: false,
       reason: 'foreign-team',
@@ -80,6 +91,7 @@ describe('resolveTurboCache', () => {
     ['malformed', '{not json'],
     ['teamId-less', '{}'],
   ])('refuses when the turbo link is %s', (_label, link) => {
+    // Arrange & Act & Assert
     expect(resolveTurboCache(ENV, link)).toEqual({
       enabled: false,
       reason: 'no-link',
@@ -95,7 +107,10 @@ describe('resolveTurboCache', () => {
     ['both present but blank', 'TURBO_TOKEN=\nTURBO_TEAM=\n'],
     ['unrelated keys only', 'GH_TOKEN=xyz\n'],
   ])('disables the cache for %s', (_label, env) => {
+    // Arrange & Act
     const cache = resolveTurboCache(env, LINK);
+
+    // Assert
     expect(cache.enabled).toBe(false);
     if (!cache.enabled) expect(cache.reason).toBe('no-credentials');
   });
@@ -103,12 +118,15 @@ describe('resolveTurboCache', () => {
   // Behavioural proof that ambient env cannot reach the resolver: the very
   // values that caused the original leak are exported here, and ignored.
   it('ignores process.env entirely', () => {
+    // Arrange & Act
     const before = {
       token: process.env.TURBO_TOKEN,
       team: process.env.TURBO_TEAM,
     };
     process.env.TURBO_TOKEN = 'ambient-token-that-must-not-be-used';
     process.env.TURBO_TEAM = 'ambient-foreign-team';
+
+    // Assert
     try {
       expect(resolveTurboCache(ENV, LINK)).toEqual({
         enabled: true,
@@ -124,8 +142,11 @@ describe('resolveTurboCache', () => {
   });
 
   it('does not mutate process.env while parsing', () => {
+    // Arrange & Act
     const sentinel = 'untouched';
     process.env.TURBO_TEAM = sentinel;
+
+    // Assert
     try {
       resolveTurboCache(ENV, LINK);
       expect(process.env.TURBO_TEAM).toBe(sentinel);
@@ -135,15 +156,32 @@ describe('resolveTurboCache', () => {
   });
 });
 
+describe('a repository that hands no sandbox the remote cache', () => {
+  it('disables it whatever the credentials say, and names the switch', () => {
+    // Act
+    const cache = resolveTurboCache(ENV, LINK, false);
+
+    // Assert
+    expect(cache).toEqual({ enabled: false, reason: 'switched-off', team: '' });
+    expect(describeTurboCache(cache)).toMatch(/REMOTE_CACHE is off/);
+  });
+});
+
 describe('describeTurboCache', () => {
   it('reports length, never the token itself', () => {
+    // Arrange & Act
     const message = describeTurboCache(resolveTurboCache(ENV, LINK));
+
+    // Assert
     expect(message).toContain(`TURBO_TOKEN=${TOKEN.length} chars`);
     expect(message).not.toContain(TOKEN);
   });
 
   it('names the rejected team so the operator can see what was refused', () => {
+    // Arrange & Act
     const foreign = `TURBO_TOKEN=${TOKEN}\nTURBO_TEAM=some-other-team\n`;
+
+    // Assert
     expect(describeTurboCache(resolveTurboCache(foreign, LINK))).toContain(
       'some-other-team',
     );
@@ -154,7 +192,10 @@ describe('describeTurboCache', () => {
     ['no-link', resolveTurboCache(ENV, null)],
     ['foreign-team', resolveTurboCache(`TURBO_TOKEN=${TOKEN}\nTURBO_TEAM=x\n`, LINK)],
   ])('explains the %s case as disabled', (_label, cache) => {
+    // Arrange & Act
     const message = describeTurboCache(cache);
+
+    // Assert
     expect(message).toContain('remote cache disabled');
     expect(message).not.toContain(TOKEN);
   });

@@ -222,7 +222,7 @@ function preflight(deps: OrchestratorDeps) {
 // The planner's sandbox bind-mounts the host checkout, so it reads whatever
 // `origin/<base>` and `<base>` the host last fetched. The merger arms auto-merge
 // and GitHub lands the PR, so nothing on the host moves when a branch lands: on
-// 2026-11-28 (trucutru, mape-tournament) the next planner saw the merged branch
+// 2026-11-28, in two child projects, the next planner saw the merged branch
 // still "2 commits ahead", its files absent, judged the next issue in a
 // `Blocked by` chain still blocked, and the run exited with work left. So every
 // plan starts from a fresh fetch, and the prompt names the head it read.
@@ -861,8 +861,8 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
   // run-scoped, for the same reason: a rescued branch whose push was refused is
   // still ahead of base with no PR next iteration, so without this the rescue
   // picks it up again, the merger fails the same push and comments again, and the
-  // run spends every remaining iteration on it (trucutru #614 collected 64
-  // comments; torn re-rescued #20 and #21 on 23 Oct 2026). Whatever stopped the
+  // run spends every remaining iteration on it (one issue collected 64
+  // comments; two more were re-rescued on 23 Oct 2026). Whatever stopped the
   // push once will stop it again within one run; a person resolves it, and the
   // next run tries again.
   const rescuedBranches = new Set<string>();

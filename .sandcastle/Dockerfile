@@ -36,8 +36,9 @@ RUN npm install -g pnpm@11.20.0
 RUN usermod -d /home/agent -m -l agent node
 USER agent
 
-# Install Claude Code CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# Install Claude Code CLI, at the version `project.mts` names (CLAUDE_CODE_VERSION).
+ARG CLAUDE_CODE_VERSION=latest
+RUN curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_CODE_VERSION"
 
 # Sandcastle's docker sandbox runs the container as the host user's UID/GID
 # (see node_modules/@ai-hero/sandcastle/dist/sandboxes/docker.js -> user: hostUid:hostGid),

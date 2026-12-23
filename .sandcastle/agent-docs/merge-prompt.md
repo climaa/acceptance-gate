@@ -1,6 +1,6 @@
 # TASK
 
-Open a PR per branch, enable squash auto-merge, wait for each PR to merge, then close (or comment on) the corresponding issue.
+Open a PR per branch, land it, wait for each PR to merge, then close (or comment on) the corresponding issue.
 
 You have the following completed issue branches:
 
@@ -182,80 +182,7 @@ Rules:
 
 ---
 
-## Step 3 — Enable squash auto-merge
-
-First let GitHub finish computing the PR's mergeability. Right after
-`gh pr create` it reports `UNKNOWN`, and `--auto` then tries to _arm_
-auto-merge instead of merging. This repository allows auto-merge, so the
-arming takes. In one that does not (a private repository on a plan without
-rulesets, like climaa/mape-tournament) it is refused and the request is
-silently lost, which stranded two PRs there on 5 Oct 2026.
-
-```bash
-for i in $(seq 1 10); do
-  MERGE_STATE=$(gh pr view <PR_NUMBER> --json mergeStateStatus --jq '.mergeStateStatus')
-  [ "$MERGE_STATE" != "UNKNOWN" ] && break
-  sleep 3
-done
-gh pr merge <PR_NUMBER> --squash --auto
-```
-
-On a PR that is already `CLEAN`, this merges at once. On one whose checks are
-still running, it queues the merge for when they pass.
-
----
-
-## Step 4 — Wait for the PR to merge, updating it when it falls behind
-
-`main` requires branches to be **up to date** before merging
-(`required_status_checks.strict: true`). Auto-merge waits for checks but never
-updates a stale branch, so every PR that was open when a sibling merged is now
-`BEHIND` and will sit there forever. Poll both the state and the merge state,
-and update the branch whenever it goes `BEHIND` — the checks re-run and
-auto-merge lands the PR on its own.
-
-Poll every 30 seconds, hard cap of 40 polls (≈ 20 minutes):
-
-```bash
-PR_STATE="OPEN"
-for i in $(seq 1 40); do
-  PR_STATE=$(gh pr view <PR_NUMBER> --json state --jq '.state')
-  if [ "$PR_STATE" = "MERGED" ] || [ "$PR_STATE" = "CLOSED" ]; then break; fi
-  MERGE_STATE=$(gh pr view <PR_NUMBER> --json mergeStateStatus --jq '.mergeStateStatus')
-  ARMED=$(gh pr view <PR_NUMBER> --json autoMergeRequest --jq '.autoMergeRequest != null')
-  echo "poll $i: state=$PR_STATE merge_state=$MERGE_STATE armed=$ARMED"
-  case "$MERGE_STATE" in
-    BEHIND) gh pr update-branch <PR_NUMBER> || echo "update-branch failed; retrying next poll" ;;
-    DIRTY) echo "PR <PR_NUMBER> has a real conflict — leaving it for a human"; break ;;
-    CLEAN|HAS_HOOKS|UNSTABLE)
-      if [ "$ARMED" = "false" ]; then
-        gh pr merge <PR_NUMBER> --squash --auto || echo "merge failed; retrying next poll"
-      fi ;;
-  esac
-  sleep 30
-done
-```
-
-- `BEHIND` → `gh pr update-branch`, then keep polling. Do **not** re-run
-  `gh pr merge --auto` unless the arming was actually lost; updating the branch
-  does not clear it.
-- `DIRTY` → a genuine conflict. **Do not resolve it, do not rebase, do not merge
-  `main` locally.** Break out of the poll loop and take the not-merged path in
-  Step 5. After you exit, the host-side queue resolves one kind of conflict
-  itself: a branch and `main` that both only added lines to `CHANGELOG.md`. It
-  merges `main` in, keeps both entries and pushes from the host through the
-  gate. Every other conflict, and any edited line even in `CHANGELOG.md`, stays
-  a human's.
-- `CLEAN` (or `HAS_HOOKS`, `UNSTABLE`) **with no auto-merge armed** → the
-  arming was lost, or never took (see Step 3). Nothing else will merge it, so
-  run `gh pr merge --squash --auto` again: on a mergeable PR it merges at once.
-  Once armed, a `CLEAN` PR is GitHub's to land; leave it.
-- Anything else (`BLOCKED`, `UNKNOWN`) → checks are still running or GitHub
-  has not computed mergeability yet. Keep polling; there is nothing to fix.
-
-The orchestrator runs the same reconciliation host-side after you finish
-(`sandcastle-pr-queue.mts`), so a PR you leave open and up to date still lands.
-That is a backstop, not a reason to skip this step: only you close the issue.
+{{LAND_STEPS}}
 
 ---
 
@@ -274,13 +201,13 @@ That is a backstop, not a reason to skip this step: only you close the issue.
 
   The script runs on plain `node` (type stripping, no `tsx`), because this sandbox's `node_modules` is the host's. It ticks an issue box only when the merged PR's body ticks the same criterion. A criterion the PR left `[ ]`, or carried with `(needs human verification)`, stays `[ ]` in the issue with ` (needs human verification — #<PR>)` appended once, and the closing comment it prints lists it. Never tick the issue's boxes any other way: a box the PR left open is the one signal Step 2a asks for, and ticking it records as verified what nobody verified.
 
-- **`OPEN` with merge state `DIRTY`** (you broke out of the poll on a conflict) → leave a comment and do **not** close. It is not a final verdict: after you exit, the host queue may still resolve the conflict if it is CHANGELOG-only, and it comments on this issue when it does.
+- **`OPEN` with merge state `DIRTY`** (Steps 3 and 4 left it on a conflict) → leave a comment and do **not** close. It is not a final verdict: after you exit, the host queue may still resolve the conflict if it is CHANGELOG-only, and it comments on this issue when it does.
 
   ```bash
   gh issue comment <ID> --body "PR <PR_URL> was not merged (state: OPEN, merge state DIRTY — a conflict with main). The host queue resolves a conflict where both sides only added CHANGELOG.md lines, and will comment here if it does; any other conflict needs a human."
   ```
 
-- **`CLOSED`** (without merge) or **`OPEN`** (timeout reached) → leave a comment and do **not** close:
+- **`CLOSED`** (without merge) or **`OPEN`** (timeout reached, or the merge was refused) → leave a comment and do **not** close:
   ```bash
   gh issue comment <ID> --body "PR <PR_URL> was not merged (state: $PR_STATE). Requires manual review."
   ```
@@ -291,18 +218,18 @@ That is a backstop, not a reason to skip this step: only you close the issue.
 
 ```bash
 if [ "$PR_STATE" = "MERGED" ]; then
-  git push origin --delete <branch> || \
-    echo "Branch <branch> already deleted or push failed; continuing."
+  gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>" || \
+    echo "Branch <branch> not deleted, or already gone; continuing."
 fi
 ```
 
-The `|| echo` fallback tolerates "already deleted" (e.g., a future `delete_branch_on_merge: true` flip or manual cleanup).
+Delete through `gh`, never `git push origin --delete`: this sandbox has no SSH identity, so where `origin` is an SSH address that push fails and leaves the merged branch behind. Keep `{owner}` and `{repo}` literal; `gh` fills them in. The `|| echo` fallback tolerates a branch GitHub already deleted on merge (`Reference does not exist`).
 
 ---
 
 ## Conflicted or unmergeable PR
 
-If `gh pr merge <PR_NUMBER> --squash --auto` (Step 3) fails, or the PR reports merge conflicts / is otherwise unmergeable, **do not improvise a local fix**:
+If the merge in Step 3 fails, or the PR reports merge conflicts / is otherwise unmergeable, **do not improvise a local fix**:
 
 - Comment on the PR (or the issue) that it needs manual review, and leave it open. Do **not** close it.
 - Do **not** locally merge or rebase `main` into the branch to resolve conflicts.

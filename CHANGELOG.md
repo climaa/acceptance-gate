@@ -25,6 +25,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.
 
+- **What a repository answers for its Sandcastle runs is one file.** `.sandcastle/project.mts` states how pull requests land (armed auto-merge, or merged at once where a repository has neither rulesets nor checks), whether a sandbox gets the remote cache, the Claude Code version and the tools the image must hold. `Dockerfile.project` adds to the image and `PROJECT_STANDARDS.md` to the review contract; the rest is shared as it is.
+
 - **A Sandcastle run looks after the checkout it works on.** Its sandboxes mount the developer's own repository, so an agent's stray `git config` or `git init` lands there. The run now compares `core.bare`, the local identity and `main` before and after: it puts the first two back and reports a commit on `main` that origin lacks. The four prompts say what not to run, and the orchestrator ignores a repository inherited from a git hook.
 
 - **The merger no longer pushes.** Its container has no browser, so its gate could not pass there. The host publishes each branch, writes the outcome to `.sandcastle/logs/ci-trigger.log`, and a branch it could not publish gets one comment instead of a PR.

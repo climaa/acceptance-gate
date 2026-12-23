@@ -46,8 +46,9 @@ label.
 
 ## STORIES NEED A TILE
 
-A story in `packages/ui` or `packages/ui-extend` ships with its tile on its tier board (`designs/STANDARD.md`),
-and the gate's `boards` check fails without it. A tile is drawn in the Pencil app, which
+A story ships with its tile on its tier board (`designs/STANDARD.md`), and the gate's
+`boards` check fails without it. Only a child project's copy of a core story
+(`designs/shared-stories.json`) is drawn elsewhere, in acceptance-gate. A tile is drawn in the Pencil app, which
 no agent here can reach. So an issue whose work adds a Storybook story, or renames one,
 is attended work unless its body says the tiles are already drawn (naming the PR or
 commit that drew them). **Exclude such an issue from the plan**, and say why in its

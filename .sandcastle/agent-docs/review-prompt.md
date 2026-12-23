@@ -34,7 +34,7 @@ Check whether any of the listed files plausibly relate to issue #{{TASK_ID}} ("{
 
 ## REVIEW PROCESS
 
-Load `.sandcastle/agent-docs/CODING_STANDARDS.md` and review against it —
+Load `.sandcastle/agent-docs/CODING_STANDARDS.md` and `.sandcastle/agent-docs/PROJECT_STANDARDS.md` and review against them —
 especially the testing conventions (AAA, pyramid, regression-test-with-bugfix,
 no happy-path-only suites) and the `.feature`-files rule: a diff that edits
 `features/` to make a test pass is an automatic revision request. So is a diff that
@@ -67,7 +67,7 @@ app, and `designs/exports/` is written only by the export (`designs/STANDARD.md`
    - Make the code harder to debug or extend
    - **Undo a documented workaround.** If the implementer's commit message explicitly explains why a denser/uglier form was chosen ("I tried X but it produced Y"), do not replace it with the "obvious" simpler form without first reproducing the original failure on the simpler form. Readability is not worth reintroducing a known bug.
 
-5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/agent-docs/CODING_STANDARDS.md
+5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/agent-docs/CODING_STANDARDS.md and @.sandcastle/agent-docs/PROJECT_STANDARDS.md
 
 6. **Preserve functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
 
