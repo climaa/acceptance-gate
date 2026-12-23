@@ -24,12 +24,22 @@ Its CDP trace is budgeted per element walked (`LEDGER.trace`), so a screen of a 
 hundred elements is traced whole; each ledger records in `traced` how many elements the
 trace reached, and light and dark are compared only when both reached as far.
 
+## One package, one file of its own
+
+This is a core package: every repository of the family keeps the same copy of it, file for
+file. What two repositories answer differently is in `src/project.mjs` — which apps have
+screens, the locales, the Storybooks, the two baseline budgets, the pixel threshold, the
+looks captured only for review, and the paddings its own components keep off the scale.
+That file and its test, `src/__tests__/project.test.mjs`, are the two a repository writes;
+a change to any other belongs in acceptance-gate.
+
 ## How it works
 
 ### The capture matrix
 
 Every Storybook story under `packages/{ui,ui-extend}/src/{atoms,molecules,organisms,templates}/`,
-and every story under `apps/visual-diff-ui/app/` as the `screens` tier, is captured across a tier-dependent axis of viewport and theme, defined once in
+and every story under one of this repository's `APP_ROOTS` as the `screens` tier, is
+captured across a tier-dependent axis of viewport and theme, defined once in
 `src/policy.mjs` and consumed identically by capture, Storybook's own preview decorator,
 and the atomic-design boundary lint — one set of numbers, named once:
 
@@ -43,6 +53,8 @@ and the atomic-design boundary lint — one set of numbers, named once:
 
 (`desktop` 1280×800, `mobile` 390×844, `deviceScaleFactor: 1`.) A story can opt out of
 this default with a tag: `visual-diff:skip` excludes it entirely (reported, not hidden),
+`visual-diff:review-only` leaves it out of every gate run and every accept, for the console
+to capture when a person asks,
 `visual-diff:fullpage` shoots the whole page instead of the `#storybook-root` capture
 target, `visual-diff:all-viewports` widens an atom/molecule to both viewports, and
 `visual-diff:mobile-only` narrows a story to the mobile viewport alone, for a component
@@ -66,11 +78,10 @@ id two builds both list is refused, since one id names one baseline. The first b
 list stories; a later one that lists none yet (a package whose first story has not landed)
 is read as none, and the report warns about it.
 
-`screens` is a whole page of the console, drawn by a story beside the route it stands
-for (`apps/visual-diff-ui/app/_screens/`). The tier's roots are `APP_ROOTS` in
-`src/policy.mjs`, and this repository names one, the console: here it is the product, so
-its pages are photographed on purpose. A child project lists its own app there and keeps
-the console out.
+`screens` is a whole page of an app, drawn by a story beside the route it stands for
+(`app/_screens/`). The tier's roots are `APP_ROOTS` in `src/project.mjs`. Here the console
+is one of them, because it is the product. A child project lists its own apps there and
+keeps the console out.
 
 Each shot is keyed `{tier}__{viewport}__{theme}__{storyId}.png` — Storybook ids are
 `[a-z0-9-]` only, so the `__` separator can't collide — and lands in
@@ -285,9 +296,11 @@ it first.
 
 ### Accepting baselines
 
-`accept` is all-or-nothing: if any capture errored, nothing is written. Before writing
-anything it checks a budget — 1,300,000 bytes per PNG, 32,000,000 bytes for the whole
-corpus — and refuses the entire accept if either is exceeded. An unfiltered accept prunes
+`accept` is all-or-nothing: if any capture errored or holds an axe violation, nothing is
+written. It rewrites only the baselines `check` would call changed, so render noise under
+the thresholds never becomes a diff to commit. Before writing
+anything it checks the two budgets in `src/project.mjs`, one per PNG and one for the whole
+corpus, and refuses the entire accept if either is exceeded. An unfiltered accept prunes
 baseline keys nothing in the run claimed (deleted or renamed stories); a filtered accept
 (`--filter`) leaves out-of-scope baselines untouched instead.
 

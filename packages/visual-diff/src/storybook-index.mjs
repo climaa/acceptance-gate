@@ -17,6 +17,8 @@ import {
   LOCALES_TAG,
   MOBILE_ABSENT_TAG,
   MOBILE_ONLY_TAG,
+  REVIEW_ONLY_TAG,
+  REVIEW_THEMES,
   MODES,
   SKIP_TAG,
   TIERS,
@@ -24,12 +26,13 @@ import {
   VIEWPORTS,
   tierOf,
   variantKey,
+  isReviewTheme,
 } from './policy.mjs';
 
 /** @typedef {import('./policy.mjs').Tier} Tier */
 /** @typedef {import('./policy.mjs').ViewportName} ViewportName */
-/** @typedef {import('./policy.mjs').Theme} Theme */
-/** @typedef {import('./policy.mjs').Mode} Mode */
+/** @typedef {import('./policy.mjs').CaptureTheme} CaptureTheme */
+/** @typedef {{ tier: Tier, viewport: ViewportName, theme: CaptureTheme }} Mode */
 
 /** An entry of `index.json`, narrowed to the fields the differ reads, and the
  *  Storybook build it was read from when the caller named one.
@@ -43,7 +46,7 @@ import {
  *  {@link MOBILE_ABSENT_TAG} on a mobile cell) or null, and `unmeasured` the tag
  *  declaring that it draws nothing the ledger measures ({@link UNMEASURED_TAG}) or
  *  null; both are read by the ledger and never by the shot.
- *  @typedef {{ id: string, tier: Tier, viewport: ViewportName, theme: Theme,
+ *  @typedef {{ id: string, tier: Tier, viewport: ViewportName, theme: CaptureTheme,
  *              locale?: string, fullPage: boolean, absent: string | null,
  *              unmeasured: string | null, key: string, root?: string }} PlannedVariant */
 
@@ -70,6 +73,9 @@ const isFilledString = (value) => typeof value === 'string' && value.length > 0;
 
 /** @param {IndexEntry} entry */
 const isSkipped = (entry) => entry.tags.includes(SKIP_TAG);
+
+/** @param {IndexEntry} entry */
+const isReviewOnly = (entry) => entry.tags.includes(REVIEW_ONLY_TAG);
 
 /** @param {unknown} entry @param {string} key the entry's key in `entries` */
 function readEntry(entry, key) {
@@ -160,14 +166,16 @@ function viewportOverride(entry) {
  *  captured at both widths without its whole tier being promoted, and
  *  {@link MOBILE_ONLY_TAG} narrows it to the phone, so a native component is never
  *  shot at desktop. Neither gives a story a theme it does not have.
+ *
+ *  `reviewThemes` widens the theme axis alone, after the gate's two: every viewport the
+ *  story is captured at is captured in each of them as well.
  *  @param {Tier} tier @param {readonly ViewportName[] | null} viewports
- *  @returns {Mode[]} */
-function modesFor(tier, viewports) {
+ *  @param {readonly string[]} reviewThemes @returns {Mode[]} */
+function modesFor(tier, viewports, reviewThemes) {
   const tierModes = MODES.filter((mode) => mode.tier === tier);
-  if (viewports === null) return tierModes;
-
-  const themes = [...new Set(tierModes.map((mode) => mode.theme))];
-  return viewports.flatMap((viewport) =>
+  const own = [...new Set(tierModes.map((mode) => mode.viewport))];
+  const themes = [...new Set(tierModes.map((mode) => mode.theme)), ...reviewThemes];
+  return (viewports ?? own).flatMap((viewport) =>
     themes.map((theme) => ({ tier, viewport, theme })),
   );
 }
@@ -191,20 +199,21 @@ function absenceTag(tags, viewport) {
   return null;
 }
 
-/** @param {IndexEntry} entry @returns {PlannedVariant[]} */
-function variantsOf(entry) {
+/** @param {IndexEntry} entry @param {readonly string[]} reviewThemes
+ *  @returns {PlannedVariant[]} */
+function variantsOf(entry, reviewThemes) {
   const tier = tierOf(entry.importPath);
   if (tier === null) {
     // The boundaries lint should have caught this upstream. Assigning the story to a
     // tier anyway would give it a baseline filename that claims a layer it is not in,
     // and the first reader to trust that name is misled by it.
     throw new IndexError(
-      `story ${entry.id} sits outside packages/{ui,ui-extend,ui-native}/src/{${TIERS.join(',')}}: ${entry.importPath}`,
+      `story ${entry.id} sits outside packages/{ui,ui-extend,ui-native}/src/{${TIERS.join(',')}} and every app route tree: ${entry.importPath}`,
     );
   }
 
   const fullPage = entry.tags.includes(FULLPAGE_TAG);
-  const modes = modesFor(tier, viewportOverride(entry));
+  const modes = modesFor(tier, viewportOverride(entry), reviewThemes);
   const root = entry.root === undefined ? {} : { root: entry.root };
   return localesFor(modes, entry.tags.includes(LOCALES_TAG)).map((mode) => ({
     ...mode,
@@ -229,15 +238,44 @@ function sharedIds(stories) {
   return [...rootsById].filter(([, roots]) => roots.size > 1).map(([id]) => id);
 }
 
+/** The review themes a caller asked for, refused whole if any is not one: a gate theme
+ *  asked for twice would be shot twice under one key, and a misspelt one would reach the
+ *  page as a `data-theme` no block of the stylesheet answers — a light shot under another
+ *  name.
+ *  @param {readonly string[]} themes @returns {string[]} */
+function readReviewThemes(themes) {
+  const unknown = themes.filter((theme) => !isReviewTheme(theme));
+  if (unknown.length > 0) {
+    throw new Error(
+      `${unknown.join(', ')} is not a review theme (${REVIEW_THEMES.join(', ') || 'this repository has none'}) — nothing was planned`,
+    );
+  }
+
+  return [...new Set(themes)];
+}
+
 /** The capture plan for a whole index: every variant to shoot, plus the stories held
- *  back by {@link SKIP_TAG} so the report can list them instead of leaving a hole no
- *  reader can see. The skip *reason* is not here — it lives on the story, where the
- *  Wave 2 lint rule requires it.
+ *  back by {@link SKIP_TAG} and by {@link REVIEW_ONLY_TAG} so the report can list them
+ *  instead of leaving a hole no reader can see. The skip *reason* is not here — it lives
+ *  on the story, where the Wave 2 lint rule requires it.
+ *
+ *  Both holdbacks are applied before `variantsOf`, so a held story never costs the run
+ *  its plan whatever its path says. Both lists name every story that carries their tag,
+ *  including one the caller asked to plan anyway: a capture nothing announced is exactly
+ *  what `accept` has to be able to refuse. A story carrying both tags is captured by
+ *  nothing: {@link SKIP_TAG} says it cannot be shot at all, which no opt-in overrides.
  *  @param {readonly IndexEntry[]} entries
- *  @returns {{ variants: PlannedVariant[], skipped: string[] }}
+ *  @param {{ includeReviewOnly?: boolean, reviewThemes?: readonly string[] }} [options]
+ *    `includeReviewOnly` plans the review-only stories too, across their tier's matrix.
+ *    `reviewThemes` captures every planned story in those of {@link REVIEW_THEMES} as
+ *    well as in the gate's two. The console sets them; the gate never does.
+ *  @returns {{ variants: PlannedVariant[], skipped: string[], reviewOnly: string[] }}
  *  @throws {IndexError} if the build contains no stories, one the matrix cannot place,
  *    or one id two builds both list */
-export function planCaptures(entries) {
+export function planCaptures(
+  entries,
+  { includeReviewOnly = false, reviewThemes = [] } = {},
+) {
   const stories = entries.filter((entry) => entry.type === 'story');
   if (stories.length === 0) {
     throw new IndexError('index.json lists no stories — only docs pages were built');
@@ -249,8 +287,14 @@ export function planCaptures(entries) {
     );
   }
 
+  const looks = readReviewThemes(reviewThemes);
+  const planned = stories.filter(
+    (entry) => !isSkipped(entry) && (includeReviewOnly || !isReviewOnly(entry)),
+  );
+
   return {
-    variants: stories.filter((entry) => !isSkipped(entry)).flatMap(variantsOf),
+    variants: planned.flatMap((entry) => variantsOf(entry, looks)),
     skipped: stories.filter(isSkipped).map((entry) => entry.id),
+    reviewOnly: stories.filter(isReviewOnly).map((entry) => entry.id),
   };
 }
