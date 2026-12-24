@@ -57,7 +57,7 @@ export type Source = (typeof SOURCES)[number];
  * use `searchParams.set`. Setting a parameter re-serializes every other one, so
  * `?path=/docs/docs-welcome--docs` comes back as `?path=%2Fdocs%2F…`. Both
  * spellings mean the same thing to a parser, and neither is the one that was
- * written down: `apps/storybook/__tests__/docs-links.test.ts` matches on a
+ * written down: `packages/storybook-kit/src/docs.ts` matches on a
  * literal `?path=/docs/`, and `apps/visual-diff-ui/lib/report-view.ts` documents
  * a colon in `globals=colorScheme:dark` that renders every dark link light once
  * it is escaped. A helper that quietly rewrites the half of the address it was

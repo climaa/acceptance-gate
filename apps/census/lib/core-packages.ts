@@ -15,6 +15,7 @@ export const CORE_PACKAGES: readonly string[] = [
   'packages/e2e-kit',
   'packages/logger',
   'packages/manual-kit',
+  'packages/storybook-kit',
   'packages/tsconfig',
   'packages/ui',
   'packages/visual-diff',

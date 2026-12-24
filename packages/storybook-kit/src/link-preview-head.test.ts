@@ -2,20 +2,22 @@
 //
 // jsdom for the same reason analytics-head.test.ts gives: the subject emits
 // HTML, so it is read back through a real parser rather than grepped.
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  linkPreviewHead,
-  PUBLISHED_URL,
-  welcomeWords,
-} from '../.storybook/link-preview-head';
-import config from '../.storybook/main';
+import { describe, expect, it } from 'vitest';
+import { linkPreviewHead, welcomeWords } from './link-preview-head';
 
-const WELCOME = fs.readFileSync(
-  path.resolve(import.meta.dirname, '..', 'src', 'docs', 'Welcome.mdx'),
-  'utf8',
-);
+const PUBLISHED = 'https://storybook.example.dev';
+
+const WELCOME = `import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Welcome" />
+
+# Welcome
+
+This is a *design system* and [a blog](https://example.dev), and \`main\`
+is what ships.
+
+A second paragraph.
+`;
 
 /** A whole document, so the parser decides where each node belongs: anything
  *  that is not head content — text, an element `<head>` cannot hold — is moved
@@ -28,11 +30,6 @@ const parseDocument = (head: string) =>
 
 const meta = (doc: Document, attribute: 'property' | 'name', key: string) =>
   doc.querySelector(`meta[${attribute}="${key}"]`)?.getAttribute('content');
-
-type ManagerHead = (head: string | undefined) => string | undefined;
-
-const callManagerHead = (head: string | undefined) =>
-  (config.managerHead as unknown as ManagerHead)(head) ?? '';
 
 describe('the words a link previews with', () => {
   it('are the landing page title the manager gives the welcome docs page', () => {
@@ -50,9 +47,9 @@ describe('the words a link previews with', () => {
     const words = welcomeWords(WELCOME);
 
     // Assert
-    expect(words.description).toMatch(/^This repo is a design system and a blog/);
-    expect(words.description).toContain('before it reaches main.');
-    expect(words.description).not.toMatch(/[`*\n]/);
+    expect(words.description).toBe(
+      'This is a design system and a blog, and main is what ships.',
+    );
   });
 
   it('refuse to guess when the welcome page has no lead to read', () => {
@@ -81,11 +78,11 @@ describe('the words a link previews with', () => {
 });
 
 describe('the manager head', () => {
-  const doc = parseDocument(linkPreviewHead(WELCOME));
+  const doc = parseDocument(linkPreviewHead(WELCOME, PUBLISHED));
 
   it.each([
     ['og:title', 'Docs / Welcome - Docs ⋅ Storybook'],
-    ['og:url', PUBLISHED_URL],
+    ['og:url', `${PUBLISHED}/`],
     ['og:site_name', 'Storybook'],
     ['og:type', 'website'],
   ])('carries %s', (property, expected) => {
@@ -123,6 +120,7 @@ describe('the manager head', () => {
     // Arrange
     const head = linkPreviewHead(
       '<Meta title="Docs/Welcome" />\n\n# Welcome\n\nA "quoted" <b>lead</b> & more.\n',
+      PUBLISHED,
     );
 
     // Act
@@ -134,25 +132,4 @@ describe('the manager head', () => {
       'A "quoted" <b>lead</b> & more.',
     );
   });
-});
-
-describe('the wiring in main.ts', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it.each(['production', 'preview'])(
-    'writes the preview tags on a %s build',
-    (VERCEL_ENV) => {
-      // Arrange
-      vi.stubEnv('VERCEL_ENV', VERCEL_ENV);
-
-      // Act
-      const doc = parseDocument(callManagerHead('<meta name="sentinel" />'));
-
-      // Assert
-      expect(doc.querySelector('meta[name="sentinel"]')).not.toBeNull();
-      expect(meta(doc, 'property', 'og:url')).toBe(PUBLISHED_URL);
-    },
-  );
 });

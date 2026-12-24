@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { renderOnlySource } from '../.storybook/story-source';
+import { renderOnlySource } from './story-source';
 
 describe('renderOnlySource', () => {
   it('returns the JSX of a render-only story, dedented to the margin', () => {

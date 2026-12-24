@@ -2,9 +2,8 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 
 import { preset } from '../../vitest.shared.mjs';
 
-// Scaffold contracts for the Storybook app: the story globs, the shared React and
-// Next ranges, and the build artifact's path. Node-only — stories render in real
-// Chromium under the differ, never here.
+// The shared checks of @gate/storybook-kit, run over this app, and its stand-ins'
+// own cases. Stories render in real Chromium under the differ, never here.
 // Run: pnpm --filter @gate/storybook test  (or `turbo run test` from the root)
 const config = defineConfig({
   test: {
@@ -19,18 +18,15 @@ const config = defineConfig({
       provider: 'v8',
       // Read from disk, not from what the suite imports, so a module with no
       // test counts as zero instead of vanishing from the denominator. These
-      // are the app's own code: the Storybook config, preview and helpers, and
-      // the docs pages' own components and data under src/docs.
-      include: ['.storybook/**/*.{ts,tsx}', 'src/docs/**/*.{ts,tsx}'],
+      // are the app's own code, the config and its stand-ins; what it shares with every
+      // repository's Storybook is measured in packages/storybook-kit.
+      include: ['.storybook/**/*.{ts,tsx}'],
       // Explicit: `text` names the files when the floor breaks. The preset adds
       // `json`, the coverage map a run leaves in `coverage/` (vitest.shared.mjs).
       reporter: ['text', 'text-summary'],
-      // A FLOOR, about two points under the 99.55 / 95.49 / 100 / 100 measured once
-      // the branches main.ts, locale.ts, link-preview-head.ts and tokens.ts can
-      // reach were tested; the five left are `?? ''` and `=== undefined` guards
-      // the type checker asks for and no input reaches. Raise it when the real
-      // number moves up; never lower it to make a red run green.
-      thresholds: { statements: 97, branches: 93, functions: 98, lines: 98 },
+      // A FLOOR, two points under the 100 measured. Raise it when the real number
+      // moves up; never lower it to make a red run green.
+      thresholds: { statements: 98, branches: 98, functions: 98, lines: 98 },
     },
   },
 });

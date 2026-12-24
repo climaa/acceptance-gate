@@ -18,10 +18,6 @@
  */
 import { attributeValue } from './analytics-head.ts';
 
-/** The address the root redirect starts from, and so the one every share should
- *  fold back onto: `og:url` and the canonical both name it. */
-export const PUBLISHED_URL = 'https://storybook.carloslima.dev/';
-
 /** The manager's own name for itself: the `<title>` its template falls back to,
  *  and the suffix it puts on every page title. */
 const SITE_NAME = 'Storybook';
@@ -76,17 +72,20 @@ export const welcomeWords = (mdx: string): PreviewWords => {
 const property = (name: string, content: string) =>
   `<meta property="${name}" content=${attributeValue(content)} />`;
 
-/** The preview tags for the welcome page whose source is `mdx`. */
-export const linkPreviewHead = (mdx: string): string => {
+/** The preview tags for the welcome page whose source is `mdx`, on the build at the
+ *  origin `published`. `og:url` and the canonical both name its root, the address the
+ *  redirect starts from, so every share folds back onto one. */
+export const linkPreviewHead = (mdx: string, published: string): string => {
+  const url = `${published}/`;
   const { title, description } = welcomeWords(mdx);
 
   return [
     property('og:title', title),
     property('og:description', description),
-    property('og:url', PUBLISHED_URL),
+    property('og:url', url),
     property('og:site_name', SITE_NAME),
     property('og:type', 'website'),
-    `<link rel="canonical" href=${attributeValue(PUBLISHED_URL)} />`,
+    `<link rel="canonical" href=${attributeValue(url)} />`,
     '<meta name="twitter:card" content="summary" />',
   ].join('\n');
 };

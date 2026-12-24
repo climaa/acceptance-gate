@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-import { Mermaid } from '../Mermaid';
+import { Mermaid } from '@gate/storybook-kit/Mermaid';
 
 <Meta title="Docs/DevOps/Web Analytics" />
 
@@ -104,7 +104,7 @@ build, not what keeps it free.
 Storybook is not a Next.js app, so `@vercel/analytics/next` has nothing to attach to. It is
 a static build with two halves: the **manager** (`index.html`), which owns the sidebar and
 the URL, and the **preview** (`iframe.html`), which renders one story at a time. The beacon
-goes in the manager, written there at build time by `managerHead` in `.storybook/main.ts`.
+goes in the manager, written there at build time by `managerHead` in `packages/storybook-kit/src/main.ts`.
 
 **The manager, never the preview, and this one is not a preference.** `previewHead` would
 put the beacon in `iframe.html` — which is loaded once per story render, per docs page, per
@@ -114,7 +114,7 @@ a dozen views, and a visual-diff run as a traffic spike. Injecting from the mana
 what keeps the baselines clean: the manager is not in any capture's path at all.
 
 **A plain HTML snippet, and no new dependency.** Vercel documents an HTML integration — a
-queue stub plus a deferred `<script>` — and `.storybook/analytics-head.ts` emits exactly
+queue stub plus a deferred `<script>` — and `packages/storybook-kit/src/analytics-head.ts` emits exactly
 that, modelled on the four functions in `@vercel/analytics` that decide the loader's URL.
 Bump that package in the other four apps and those four functions are worth a diff against
 this file.
@@ -281,7 +281,7 @@ the manual and census use `renderToStaticMarkup` (census awaits its async layout
 its frame stubbed), the console `renderToReadableStream`, because its sample-mode badge is
 an async component behind `<Suspense>` that the static renderer cannot resolve.
 
-Storybook's `__tests__/analytics-head.test.ts` covers the same three branches and rather
+Storybook's `packages/storybook-kit/src/analytics-head.test.ts` covers the same three branches and rather
 more, because here there is a real artifact to inspect rather than a stubbed component: it
 parses the emitted head as HTML instead of grepping it, so a config value that escaped its
 attribute reads as a new attribute and fails, where a substring match would pass.

@@ -186,7 +186,9 @@
         "$TURBO_ROOT$/designs/template/*.pen",
         "$TURBO_ROOT$/designs/exports/**",
         "$TURBO_ROOT$/apps/visual-diff-ui/lib/design-urls.ts",
+        "$TURBO_ROOT$/apps/visual-diff-ui/package.json",
         "$TURBO_ROOT$/apps/visual-diff-ui/app/**",
+        "$TURBO_ROOT$/apps/blog/content/posts/**",
         "$TURBO_ROOT$/apps/blog/app/**",
         "$TURBO_ROOT$/apps/manual/app/**",
         "$TURBO_ROOT$/apps/census/app/**"

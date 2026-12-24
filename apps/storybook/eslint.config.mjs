@@ -1,7 +1,6 @@
-// The plugin Storybook's own init installs. `storybook/no-uninstalled-addons` is
-// what earns it today: it reads `.storybook/main.ts` and fails on an addon listed
-// there but missing from package.json — a broken build the config alone cannot
-// show. The story rules are dormant until the three story issues land.
+// The plugin Storybook's own init installs. Its addon rule finds none to check here:
+// they are listed in @gate/storybook-kit, whose `checks/workspace.ts` holds each one
+// to this app's package.json.
 import tsParser from '@typescript-eslint/parser';
 import storybook from 'eslint-plugin-storybook';
 

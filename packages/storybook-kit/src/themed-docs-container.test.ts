@@ -12,7 +12,7 @@ import { themes } from 'storybook/theming';
 import type { DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { COLOR_SCHEME_GLOBAL } from '@gate/visual-diff/policy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ThemedDocsContainer } from '../.storybook/ThemedDocsContainer';
+import { ThemedDocsContainer } from './ThemedDocsContainer';
 
 /**
  * The docs container is the only thing that makes the toolbar's Theme toggle reach
@@ -106,10 +106,13 @@ afterEach(() => {
 
 describe('the theme a docs page opens on', () => {
   it('is the one already fired at boot, so a dark URL renders dark', () => {
+    // Arrange
     const channel = new FakeChannel({ [SET_GLOBALS]: globals('dark') });
 
+    // Act
     mount(channel);
 
+    // Assert
     expect({ attr: document.documentElement.dataset.theme, theme: lastTheme() }).toEqual({
       attr: 'dark',
       theme: themes.dark,
@@ -117,32 +120,41 @@ describe('the theme a docs page opens on', () => {
   });
 
   it('prefers the latest toolbar change over the boot value', () => {
+    // Arrange
     const channel = new FakeChannel({
       [SET_GLOBALS]: globals('light'),
       [GLOBALS_UPDATED]: globals('dark'),
     });
 
+    // Act
     mount(channel);
 
+    // Assert
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('falls back to the boot value when the latest change carries no theme', () => {
+    // Arrange
     const channel = new FakeChannel({
       [SET_GLOBALS]: globals('dark'),
       [GLOBALS_UPDATED]: { globals: {} },
     });
 
+    // Act
     mount(channel);
 
+    // Assert
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('is light with no attribute when no globals event has fired yet', () => {
+    // Arrange
     const channel = new FakeChannel();
 
+    // Act
     mount(channel);
 
+    // Assert
     expect({ attr: document.documentElement.dataset.theme, theme: lastTheme() }).toEqual({
       attr: undefined,
       theme: themes.light,
@@ -150,10 +162,13 @@ describe('the theme a docs page opens on', () => {
   });
 
   it('ignores a theme global that is not a string', () => {
+    // Arrange
     const channel = new FakeChannel({ [SET_GLOBALS]: globals(42) });
 
+    // Act
     mount(channel);
 
+    // Assert
     expect({ attr: document.documentElement.dataset.theme, theme: lastTheme() }).toEqual({
       attr: undefined,
       theme: themes.light,
@@ -163,11 +178,14 @@ describe('the theme a docs page opens on', () => {
 
 describe('a toolbar change on an open docs page', () => {
   it('switches the page and addon-docs to the new theme', () => {
+    // Arrange
     const channel = new FakeChannel();
     mount(channel);
 
+    // Act
     act(() => channel.emit(GLOBALS_UPDATED, globals('dark')));
 
+    // Assert
     expect({ attr: document.documentElement.dataset.theme, theme: lastTheme() }).toEqual({
       attr: 'dark',
       theme: themes.dark,
@@ -175,11 +193,14 @@ describe('a toolbar change on an open docs page', () => {
   });
 
   it('clears the attribute again on the way back to light', () => {
+    // Arrange
     const channel = new FakeChannel({ [SET_GLOBALS]: globals('dark') });
     mount(channel);
 
+    // Act
     act(() => channel.emit(GLOBALS_UPDATED, globals('light')));
 
+    // Assert
     expect({ attr: document.documentElement.dataset.theme, theme: lastTheme() }).toEqual({
       attr: undefined,
       theme: themes.light,
@@ -187,31 +208,40 @@ describe('a toolbar change on an open docs page', () => {
   });
 
   it('keeps the current theme when another global changed instead', () => {
+    // Arrange
     const channel = new FakeChannel({ [SET_GLOBALS]: globals('dark') });
     mount(channel);
 
+    // Act
     act(() => channel.emit(GLOBALS_UPDATED, { globals: { locale: 'es' } }));
 
+    // Assert
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('also follows a later SET_GLOBALS', () => {
+    // Arrange
     const channel = new FakeChannel();
     mount(channel);
 
+    // Act
     act(() => channel.emit(SET_GLOBALS, globals('dark')));
 
+    // Assert
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });
 
 describe('leaving the docs page', () => {
   it('stops listening to the channel', () => {
+    // Arrange
     const channel = new FakeChannel();
     mount(channel);
 
+    // Act
     act(() => root.unmount());
 
+    // Assert
     expect(channel.listenerCount()).toBe(0);
     root = createRoot(container);
   });
@@ -219,10 +249,13 @@ describe('leaving the docs page', () => {
 
 describe('what addon-docs is handed', () => {
   it('is the same context and every other prop, untouched', () => {
+    // Arrange
     const channel = new FakeChannel();
 
+    // Act
     mount(channel, { children: 'page' });
 
+    // Assert
     expect({
       channel: (received.props.at(-1)?.context as { channel: unknown }).channel,
       children: received.props.at(-1)?.children,
