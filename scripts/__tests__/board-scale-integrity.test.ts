@@ -393,6 +393,31 @@ describe('board-scale-integrity', () => {
       ]);
     });
 
+    it.each([
+      ['nothing', {}, 'width, height, scale'],
+      ['no scale', { width: 100, height: 50 }, 'scale'],
+      ['a width of zero', { width: 0, height: 50, scale: 2 }, 'width'],
+      ['a height that is no number', { width: 100, height: 'tall', scale: 2 }, 'height'],
+    ])(
+      'names a sidecar that states %s, and still checks the ones after it',
+      async (_name, stated, missing) => {
+        // Arrange
+        repo({
+          [`${EXPORTS}/00-foundations.json`]: JSON.stringify(stated),
+          [`${EXPORTS}/01-atoms.png`]: png(300, 100),
+        });
+
+        // Act
+        const problems = await problemsOf();
+
+        // Assert
+        expect(problems).toEqual([
+          `00-foundations.json states no usable ${missing}: export the board again`,
+          '01-atoms.png is 300 px width, but 01-atoms.json says 100 × 2 = 200',
+        ]);
+      },
+    );
+
     it('leaves alone an image that is no board’s', async () => {
       // Arrange
       repo({ [`${EXPORTS}/preview.png`]: png(1, 1) });

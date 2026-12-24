@@ -12,7 +12,8 @@
 // leave a scale that lies without anything going red; this is the red.
 //
 // WHAT IT CHECKS. Every PNG has a sidecar, and the PNG's own size is the
-// sidecar's board size times its scale, to the pixel the exporter rounds to.
+// sidecar's board size times its scale, to the pixel the exporter rounds to. A
+// sidecar that leaves one of the three numbers out is red too.
 //
 // THE FILES. Each board is its own file, `designs/<stem>.pen`, exported to
 // `exports/<stem>.png`: a board file with no export, or an export with no board
@@ -141,6 +142,15 @@ function scaleProblems(exported) {
       sidecar = readJson(join(EXPORTS, `${stem}.json`));
     } catch {
       problems.push(`${png} has no readable ${stem}.json beside it`);
+      continue;
+    }
+
+    // A value left out makes the sum below NaN, which no comparison finds wrong.
+    const unusable = ['width', 'height', 'scale'].filter((key) => !(sidecar[key] > 0));
+    if (unusable.length > 0) {
+      problems.push(
+        `${stem}.json states no usable ${unusable.join(', ')}: export the board again`,
+      );
       continue;
     }
 
