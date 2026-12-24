@@ -52,10 +52,10 @@ const { COLOR_SCHEME_GLOBAL, LOCALE_GLOBAL } = await import(
 );
 // The crop is the differ's, shared with census's tile distance; re-exported so
 // this script's suite keeps reading it here.
-const { averageCell, cropToDesignPixels, sourceSpan } = await import(
+const { cropToDesignPixels, sourceSpan } = await import(
   join(REPO_ROOT, 'packages/visual-diff/src/tile.mjs')
 );
-export { averageCell, cropToDesignPixels, sourceSpan };
+export { cropToDesignPixels, sourceSpan };
 
 const EXPORTS = join(REPO_ROOT, 'designs', 'exports');
 const BASELINES = join(REPO_ROOT, 'packages', 'visual-diff', '__baselines__');
