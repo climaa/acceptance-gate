@@ -15,7 +15,8 @@ import { repoOf, storiedApps, type StorybookUnderTest } from './app';
  * directories under `app/` spell it. This suite lists every page the app router
  * serves and fails on a page no story claims — a route added without its screen
  * — and on a claim no page answers, which is a route renamed or deleted under a
- * story that still says it draws it.
+ * story that still says it draws it. A page that only redirects draws nothing, so it
+ * owes no screen; one may still claim it beside the page it leads to.
  *
  * Read off the files rather than off a Storybook build, so it runs in `test` with nothing built.
  *
@@ -27,7 +28,10 @@ import { repoOf, storiedApps, type StorybookUnderTest } from './app';
  */
 export function checkScreens(storybook: StorybookUnderTest) {
   const repo = repoOf(storybook);
-  const apps = storiedApps(repo).map(({ app, appDir }) => {
+  // Next's own trees. An Expo app keeps its screens beside `app/`, where every file is
+  // a route, and answers for them from the Storybook that draws them.
+  const next = storiedApps(repo).filter(({ appDir }) => path.basename(appDir) === 'app');
+  const apps = next.map(({ app, appDir }) => {
     const stories = filesUnder(appDir, (name) => name.endsWith('.stories.tsx')).map(
       (file) => {
         const source = fs.readFileSync(file, 'utf8');
@@ -43,7 +47,7 @@ export function checkScreens(storybook: StorybookUnderTest) {
 
     return {
       app,
-      routes: routesOf(appDir),
+      ...routesOf(appDir),
       stories,
       claimed: new Set(stories.flatMap(({ claims }) => claims ?? [])),
     };
@@ -53,9 +57,9 @@ export function checkScreens(storybook: StorybookUnderTest) {
   describe('screen routes', () => {
     // Without these, every `it.each` below passes on an empty list the day the
     // layout of an app changes.
-    it.each(apps)('finds the pages of apps/$app', ({ routes }) => {
+    it.each(apps)('finds the pages of apps/$app', ({ served }) => {
       // Arrange & Act & Assert
-      expect(routes.length).toBeGreaterThan(0);
+      expect(served.length).toBeGreaterThan(0);
     });
 
     it.each(apps)('finds the screen stories of apps/$app', ({ stories }) => {
@@ -68,19 +72,22 @@ export function checkScreens(storybook: StorybookUnderTest) {
       expect(claims).not.toBeNull();
     });
 
-    it.each(apps)('every page of apps/$app has a screen', ({ routes, claimed }) => {
-      // Arrange & Act
-      const unclaimed = routes.filter((route) => !claimed.has(route));
+    it.each(apps)(
+      'every page of apps/$app that draws has a screen',
+      ({ drawn, claimed }) => {
+        // Arrange & Act
+        const unclaimed = drawn.filter((route) => !claimed.has(route));
 
-      // Assert
-      expect(unclaimed).toEqual([]);
-    });
+        // Assert
+        expect(unclaimed).toEqual([]);
+      },
+    );
 
     it.each(apps)(
       'every route a screen of apps/$app claims is a page',
-      ({ routes, claimed }) => {
+      ({ served, claimed }) => {
         // Arrange & Act
-        const stale = [...claimed].filter((route) => !routes.includes(route));
+        const stale = [...claimed].filter((route) => !served.includes(route));
 
         // Assert
         expect(stale).toEqual([]);

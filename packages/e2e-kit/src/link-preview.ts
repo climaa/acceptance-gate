@@ -24,6 +24,8 @@ export interface Preview {
   /** Every `og:*` and `twitter:*` tag, by name, with where it sits. */
   tags: Map<string, { content: string; inHead: boolean }>;
   canonical: string | null;
+  /** What the page asks of a crawler, `noindex` for one. */
+  robots: string | null;
 }
 
 /**
@@ -57,17 +59,20 @@ export function parsePreview(
 ): Preview {
   const headEnd = html.indexOf('</head>');
   const tags: Preview['tags'] = new Map();
+  let robots: Preview['robots'] = null;
 
   for (const match of html.matchAll(/<meta\s[^>]*>/g)) {
     const name = attribute(match[0], 'property') ?? attribute(match[0], 'name');
     const content = attribute(match[0], 'content');
-    if (!name || content === null || !/^(og|twitter):/.test(name)) continue;
-    if (!tags.has(name)) tags.set(name, { content, inHead: match.index < headEnd });
+    if (!name || content === null) continue;
+    if (name === 'robots') robots ??= content;
+    if (/^(og|twitter):/.test(name) && !tags.has(name))
+      tags.set(name, { content, inHead: match.index < headEnd });
   }
 
   const link = html.match(/<link\s[^>]*rel="canonical"[^>]*>/)?.[0];
 
-  return { ...from, tags, canonical: link ? attribute(link, 'href') : null };
+  return { ...from, tags, canonical: link ? attribute(link, 'href') : null, robots };
 }
 
 export const content = (preview: Preview, name: string): string | undefined =>

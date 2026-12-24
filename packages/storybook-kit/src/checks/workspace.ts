@@ -113,7 +113,7 @@ export function checkWorkspace(storybook: StorybookUnderTest) {
   });
 
   describe('the token parser, against the real tokens.css', () => {
-    const REAL = read('packages', 'ui-extend', 'src', 'tokens.css');
+    const REAL = read(storybook.tokens ?? 'packages/ui-extend/src/tokens.css');
 
     it('parses every --color-* role declared in :root', () => {
       // Arrange
