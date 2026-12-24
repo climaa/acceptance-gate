@@ -589,9 +589,6 @@ ${layers.join('\n')}
 /** The file this generator writes, so the check can read the same path. */
 export const STILL_PATH = OUT;
 
-/** The archive this generator reads, so the asset-contract check reads the same one. */
-export const LOTTIE_PATH = LOTTIE;
-
 /**
  * One JSON entry out of the shipped `.lottie`.
  *
