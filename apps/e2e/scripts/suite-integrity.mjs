@@ -7,12 +7,12 @@
 // suite that has been quietly narrowed fails the check that was supposed to
 // exercise it rather than passing it.
 //
-// The checks themselves live in `lib/suite-integrity-core.mjs`, shared with the
+// The checks themselves live in `@gate/e2e-kit/suite-integrity`, shared with the
 // local lane's guard; what is lane-specific is here.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkLaneCoverage, runIntegrityCheck } from './lib/suite-integrity-core.mjs';
+import { checkLaneCoverage, runIntegrityCheck } from '@gate/e2e-kit/suite-integrity';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -27,6 +27,7 @@ const REF = 'origin/main';
 
 /** The packages compared: `CORE_PACKAGES` of apps/census, which a test holds this to. */
 export const PACKAGES = [
+  'packages/e2e-kit',
   'packages/logger',
   'packages/manual-kit',
   'packages/tsconfig',

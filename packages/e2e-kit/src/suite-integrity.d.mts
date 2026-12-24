@@ -1,7 +1,7 @@
 /**
- * `suite-integrity-core.mjs`, declared for the suite that reads it.
+ * `suite-integrity.mjs`, declared for the suites that read it.
  *
- * This workspace does not set `allowJs`, so a `.mjs` file is outside its
+ * No workspace that reads it sets `allowJs`, so a `.mjs` file is outside its
  * TypeScript program and a test importing one would be implicitly `any`. A
  * sibling declaration is read as that module's types by name, while the import
  * still resolves to the real `.mjs` at runtime.

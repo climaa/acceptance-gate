@@ -7,13 +7,13 @@
 // narrow. It runs inside `test:local` and `e2e:ui:local`, before either opens a
 // browser.
 //
-// The checks live in `lib/suite-integrity-core.mjs`, shared with the acceptance
+// The checks live in `@gate/e2e-kit/suite-integrity`, shared with the acceptance
 // guard; what is lane-specific is here — which config to list, which directory
 // holds the features, and how many scenarios the lane must have.
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { runIntegrityCheck } from './lib/suite-integrity-core.mjs';
+import { runIntegrityCheck } from '@gate/e2e-kit/suite-integrity';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

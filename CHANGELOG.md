@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **What every acceptance suite shares is one package.** `packages/e2e-kit` holds the steps the family says in the same words (the dark theme, the axe claim, the link previews), the analytics guard and the suite-integrity checks, whose tests no child had. It is core: `scripts/core-sync.mjs` compares it and census locks it in a child. `apps/e2e` stays each repository's own. The axe scan now waits for colour transitions to end, a fix trucutru had first.
+
 - **The root declares the two packages its tile script imports.** `scripts/pen/tiles-from-dom.mjs` took `pixelmatch` and `pngjs` from `packages/visual-diff`'s manifest; it now imports them by name, at the versions already locked. A child that takes this copy of `scripts/` adds both to its own root `package.json`.
 
 - **census shows the hidden couplings someone accepted.** They left the refactor targets without a word, their reason in the code alone. An archive button beside the list now carries their count and opens them, each pair with its reason; the measurement records the ones that explained a target. The gap rules and their validator join the list.

@@ -1,22 +1,21 @@
-import { expect, type Response } from '@playwright/test';
-import { test as base } from 'playwright-bdd';
+import { test as base } from '@gate/e2e-kit/fixtures';
+import { LinkPreviews } from '@gate/e2e-kit/link-preview';
+import type { Response } from '@playwright/test';
 
 import { AboutPage } from '../../pages/about';
 import { BlogIndexPage } from '../../pages/blog-index';
+import { BLOG_PREVIEW_PAGES } from '../../pages/blog-previews';
 import { CensusPage } from '../../pages/census';
 import { ChangelogPage } from '../../pages/changelog';
-import { Chrome } from '../../pages/chrome';
 import { ComparisonModal } from '../../pages/comparison-modal';
 import { ConsolePage } from '../../pages/console';
 import { Giscus } from '../../pages/giscus';
-import { LinkPreviews, type Preview } from '../../pages/link-preview';
 import { ManualTourPage } from '../../pages/manual';
 import { PostPage } from '../../pages/post';
 import { ReportPage } from '../../pages/report';
 import { SetViewer } from '../../pages/set-viewer';
 import { StorybookPage } from '../../pages/storybook';
 import { ShotView } from '../../pages/shot-view';
-import { guardAnalytics } from '../../support/analytics-guard';
 
 /** What one scenario's steps hand each other — e.g. the title read off the index
  *  before the click that navigates away from it. A plain object, not a return
@@ -39,8 +38,6 @@ export interface ScenarioState {
    *  that selects it, never written into one, so the scenarios survive the next
    *  release. */
   releaseTag?: string;
-  /** The pages a link-preview scenario read, as a crawler got them. */
-  previews?: Preview[];
   /** The workspace a census scenario opened, read off the link it clicked. */
   workspaceName?: string;
   /** The variant a census scenario read off a workspace's tile distances. */
@@ -53,7 +50,7 @@ export interface ScenarioState {
 /** Page objects reach the steps as fixtures, never as `new` inside a step: two steps
  *  in one scenario then share the instance instead of building it twice, and a step
  *  file's imports stay the pages it actually drives. Every later scenario extends this
- *  one object.
+ *  one object. It extends the kit's, which brings `chrome` and the analytics guard.
  *
  *  It lives under `steps/acceptance/` because that is where `bddgen` looks for the
  *  extended `test` instance — the `steps` glob in playwright.config.ts is the only place
@@ -65,10 +62,8 @@ export const test = base.extend<{
   census: CensusPage;
   changelog: ChangelogPage;
   giscus: Giscus;
-  linkPreviews: LinkPreviews;
   manualTour: ManualTourPage;
   post: PostPage;
-  chrome: Chrome;
   console: ConsolePage;
   report: ReportPage;
   modal: ComparisonModal;
@@ -76,7 +71,6 @@ export const test = base.extend<{
   setViewer: SetViewer;
   storybook: StorybookPage;
   scenarioState: ScenarioState;
-  analyticsGuard: void;
 }>({
   about: async ({ page }, use) => {
     await use(new AboutPage(page));
@@ -94,7 +88,7 @@ export const test = base.extend<{
     await use(new Giscus(page));
   },
   linkPreviews: async ({ page }, use) => {
-    await use(new LinkPreviews(page));
+    await use(new LinkPreviews(page, { pages: BLOG_PREVIEW_PAGES }));
   },
   manualTour: async ({ page }, use) => {
     // Before any page loads, so the player's timers run on a clock a step can
@@ -105,9 +99,6 @@ export const test = base.extend<{
   },
   post: async ({ page }, use) => {
     await use(new PostPage(page));
-  },
-  chrome: async ({ page }, use) => {
-    await use(new Chrome(page));
   },
   console: async ({ page }, use) => {
     await use(new ConsolePage(page));
@@ -130,16 +121,4 @@ export const test = base.extend<{
   scenarioState: async ({}, use) => {
     await use({});
   },
-  /** Automatic, so no scenario can forget it: every context the suite opens has
-   *  the analytics beacon aborted and the owner's opt-out stored, and a beacon
-   *  request that got through anyway fails the scenario — see
-   *  `support/analytics-guard.ts` for why `E2E_BASE_URL` makes this necessary. */
-  analyticsGuard: [
-    async ({ context }, use) => {
-      const leaked = await guardAnalytics(context);
-      await use();
-      expect(leaked(), 'a Vercel Web Analytics beacon left the browser').toEqual([]);
-    },
-    { auto: true },
-  ],
 });

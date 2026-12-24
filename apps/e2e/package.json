@@ -18,7 +18,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.12.1",
+    "@gate/e2e-kit": "workspace:*",
     "@gate/logger": "workspace:*",
     "@gate/manual-kit": "workspace:*",
     "@gate/tsconfig": "workspace:*",
