@@ -241,12 +241,16 @@ describe('mergeMaps', () => {
 });
 
 describe('coverageProblem', () => {
+  /** Every file `report` has a finding in, as a map that holds them all. */
+  const pathsOf = (report: { findings?: Finding[] }) =>
+    new Set((report.findings ?? []).map(({ path }) => path));
+
   it('passes a report scored on maps fallow matched file for file', () => {
     // Arrange
     const report = fixture('measured');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toBeNull();
@@ -257,7 +261,7 @@ describe('coverageProblem', () => {
     const report = fixture('no-map');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toMatch(/matched no file/);
@@ -268,7 +272,7 @@ describe('coverageProblem', () => {
     const report = fixture('empty-map');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toMatch(/matched no file/);
@@ -279,7 +283,7 @@ describe('coverageProblem', () => {
     const report = fixture('cross-checkout');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toBe(
@@ -287,7 +291,7 @@ describe('coverageProblem', () => {
     );
   });
 
-  it('refuses a report whose every CRAP finding is estimated', () => {
+  it('refuses a report whose every CRAP finding is estimated, in files the map holds', () => {
     // Arrange
     const report = fixture('measured');
     report.findings = report.findings.map((f: Finding) =>
@@ -295,10 +299,27 @@ describe('coverageProblem', () => {
     );
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
-    expect(problem).toBe('every CRAP finding is scored on estimated coverage');
+    expect(problem).toBe(
+      'every CRAP finding in a file the coverage map holds is scored on an estimate',
+    );
+  });
+
+  it('passes when the only findings left are in files no suite loads', () => {
+    // Arrange
+    const report = fixture('measured');
+    report.findings = report.findings.map((f: Finding) =>
+      f.crap === undefined ? f : { ...f, coverage_source: 'estimated' },
+    );
+    const mapped = new Set(['packages/ui/src/covered.ts']);
+
+    // Act
+    const problem = coverageProblem(report, mapped);
+
+    // Assert
+    expect(problem).toBeNull();
   });
 });
 
@@ -765,6 +786,24 @@ describe('main', () => {
     expect(code).toBe(1);
     expect(stderr()).toMatch(/^✗ crap: fallow matched no file of the coverage map/);
   });
+
+  it.each([
+    ['refuses', 'scripts/gate/run.mjs', 1],
+    ['passes', 'apps/e2e/steps/a.steps.ts', 0],
+  ])('%s when all it has left is an estimate in %s', (_verb, path, expected) => {
+    // Arrange
+    const report = fixture('measured');
+    const run = report.findings.find((f: Finding) => f.name === 'run');
+    report.findings = [{ ...run, path, coverage_source: 'estimated' }];
+    freezeAll(report);
+
+    // Act
+    const code = main({ root, fallow: () => JSON.stringify(report) });
+
+    // Assert
+    expect(code).toBe(expected);
+  });
+
   describe('--freeze', () => {
     const listFile = () => join(root, 'scripts/gate/crap-frozen.json');
     const coreFile = () => join(root, 'scripts/gate/crap-frozen-core.json');
