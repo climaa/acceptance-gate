@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The Storybook kit's token check holds a repository with more looks than two.** It read every role after the dark block's opening as a dark one, so a palette of its own that keeps a role's light value turned it red. Found while porting the kit to pension-imss.
 - **The CRAP gate no longer refuses a repository for covering its last measured function.** With only Playwright steps left on the frozen list, which no coverage map holds, every score was an estimate and the gate read that as a missing map. It now asks that only of files the map holds. Found while porting to mape-tournament.
 - **The boards check refuses a sidecar that states no size or scale.** The comparison with the PNG came out as not a number, which nothing found wrong, so an empty sidecar passed. The check now has tests as a command.
 - **A scan no longer hangs on a page with folded content.** The shared axe step waited for each transition's `finished` promise, which Chromium leaves pending under a trace when the content is not rendered; it now reads each animation's state.
