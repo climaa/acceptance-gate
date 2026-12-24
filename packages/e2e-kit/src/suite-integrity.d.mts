@@ -16,23 +16,48 @@ export interface TagAt {
 
 export interface ParsedFeature {
   featureTags: TagAt[];
-  scenarios: { title: string; tags: TagAt[] }[];
+  /** `tests`: how many the scenario compiles to, one per `Examples` row. */
+  scenarios: { title: string; tags: TagAt[]; tests: number }[];
 }
 
 export function parseFeature(text: string): ParsedFeature;
 
+/** `serial`: the lane lets this file carry `@mode:serial` on its Feature. */
+export function checkControlTags(
+  file: string,
+  feature: ParsedFeature,
+  serial: boolean,
+): string[];
+
 export function checkLaneCoverage(root: string, lanes: readonly string[]): string[];
 
-export interface Lane {
+/** One exact count, over the projects that drive one build of an app. */
+export interface BuildCount {
+  projects: string[];
+  expected: number;
+  expectedName: string;
+}
+
+export interface ListedSpec {
+  file: string;
+  title: string;
+  tests?: { projectName: string; expectedStatus?: string }[];
+}
+
+export type Lane = LaneBase &
+  (
+    | { expected: number; expectedName: string; counts?: undefined }
+    | { counts: BuildCount[]; expected?: undefined; expectedName?: undefined }
+  );
+
+interface LaneBase {
   workspace: string;
   config?: string;
   featuresDir: string;
-  expected: number;
-  expectedName: string;
   name: string;
   serialFeatures?: string[];
   checkTags?: (file: string, feature: ParsedFeature) => string[];
-  extraChecks?: () => string[];
+  extraChecks?: (specs: ListedSpec[]) => string[];
 }
 
 export function runIntegrityCheck(lane: Lane): void;

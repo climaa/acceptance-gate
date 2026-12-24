@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The suite-integrity checks fit every child's lanes.** A lane whose projects drive several builds of an app states one exact count per build; an outline is counted by its `Examples` rows, and a control tag on an `Examples` block is laid to its own outline, no longer to the next scenario. A lane's own checks are handed the listed specs, so a rule one repository needs stays there.
+
 - **What every acceptance suite shares is one package.** `packages/e2e-kit` holds the steps the family says in the same words (the dark theme, the axe claim, the link previews), the analytics guard and the suite-integrity checks, whose tests no child had. It is core: `scripts/core-sync.mjs` compares it and census locks it in a child. `apps/e2e` stays each repository's own. The axe scan now waits for colour transitions to end, a fix trucutru had first.
 
 - **The root declares the two packages its tile script imports.** `scripts/pen/tiles-from-dom.mjs` took `pixelmatch` and `pngjs` from `packages/visual-diff`'s manifest; it now imports them by name, at the versions already locked. A child that takes this copy of `scripts/` adds both to its own root `package.json`.

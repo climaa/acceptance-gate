@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  type BuildCount,
+  checkControlTags,
   checkLaneCoverage,
   type Lane,
   parseFeature,
@@ -81,7 +83,10 @@ function workspace(
   return root;
 }
 
-function lane(root: string, overrides: Partial<Lane> = {}): Lane {
+function lane(
+  root: string,
+  overrides: Partial<Extract<Lane, { expected: number }>> = {},
+): Lane {
   return {
     workspace: root,
     featuresDir: 'features/acceptance',
@@ -153,11 +158,51 @@ describe('parseFeature', () => {
         { tag: '@mode:serial', line: 1 },
       ],
       scenarios: [
-        { title: 'Reads a post', tags: [{ tag: '@skip', line: 4 }] },
-        { title: 'Opens <tag>', tags: [] },
-        { title: 'A rule example', tags: [{ tag: '@slow', line: 7 }] },
+        { title: 'Reads a post', tags: [{ tag: '@skip', line: 4 }], tests: 1 },
+        { title: 'Opens <tag>', tags: [], tests: 0 },
+        { title: 'A rule example', tags: [{ tag: '@slow', line: 7 }], tests: 1 },
       ],
     });
+  });
+
+  it('counts a test per Examples row, and none for a data table', () => {
+    // Arrange
+    const text = [
+      'Feature: Blog',
+      '  Scenario Outline: Opens <tag>',
+      '    Examples:',
+      '      | tag |',
+      '      | css |',
+      '      | a11y |',
+      '  Scenario: Lists the tags',
+      '    Then these are listed',
+      '      | css |',
+      '      | a11y |',
+    ].join('\n');
+
+    // Act
+    const { scenarios } = parseFeature(text);
+
+    // Assert
+    expect(scenarios.map(({ tests }) => tests)).toEqual([2, 1]);
+  });
+
+  it('gives the tags of an Examples block to its own outline', () => {
+    // Arrange
+    const text = [
+      'Feature: Blog',
+      '  Scenario Outline: Opens <tag>',
+      '    @skip',
+      '    Examples:',
+      '      | tag |',
+      '  Scenario: Reads a post',
+    ].join('\n');
+
+    // Act
+    const { scenarios } = parseFeature(text);
+
+    // Assert
+    expect(scenarios.map(({ tags }) => tags)).toEqual([[{ tag: '@skip', line: 3 }], []]);
   });
 
   it('returns nothing for a file with no Feature and no scenario', () => {
@@ -169,6 +214,22 @@ describe('parseFeature', () => {
 
     // Assert
     expect(feature).toEqual({ featureTags: [], scenarios: [] });
+  });
+});
+
+describe('checkControlTags', () => {
+  it.each([
+    [true, []],
+    [false, [expect.stringContaining('a.feature:1 — @mode:serial on the Feature')]],
+  ])('judges a serial Feature by whether the file may be one: %s', (serial, expected) => {
+    // Arrange
+    const feature = parseFeature('@mode:serial\nFeature: Flow\n  Scenario: One\n');
+
+    // Act
+    const failures = checkControlTags('a.feature', feature, serial);
+
+    // Assert
+    expect(failures).toEqual(expected);
   });
 });
 
@@ -271,6 +332,92 @@ describe('runIntegrityCheck', () => {
     // Assert
     expect(run).toThrow(Exit);
     expect(findings()[0]).toMatch(/^2 scenarios listed, EXPECTED_SCENARIOS is 1\n/);
+  });
+
+  describe('with a count per build', () => {
+    const build = (projects: string[], expected: number): BuildCount => ({
+      projects,
+      expected,
+      expectedName: `EXPECTED_${projects.join('_').toUpperCase()}`,
+    });
+    const builds = (root: string, counts: BuildCount[]): Lane => ({
+      workspace: root,
+      featuresDir: 'features/acceptance',
+      name: 'acceptance',
+      counts,
+    });
+
+    it('holds each build to its own number', () => {
+      // Arrange
+      const root = workspace({ 'blog.feature': PLAIN });
+      listing(report([spec('Reads a post'), spec('Opens the menu', ['mobile'])]));
+
+      // Act
+      const run = () =>
+        runIntegrityCheck(builds(root, [build(['desktop'], 1), build(['mobile'], 1)]));
+
+      // Assert
+      expect(run).toThrow(Exit);
+      expect(findings()).toEqual([
+        expect.stringMatching(/^2 scenarios listed, EXPECTED_MOBILE is 1\n/),
+      ]);
+    });
+
+    it('refuses a project counted by no build, or by two', () => {
+      // Arrange
+      const root = workspace({ 'blog.feature': PLAIN });
+      listing(report([spec('Reads a post')]));
+
+      // Act
+      const run = () =>
+        runIntegrityCheck(builds(root, [build(['desktop'], 1), build(['desktop'], 1)]));
+
+      // Assert
+      expect(run).toThrow(Exit);
+      expect(findings()).toEqual([
+        'project "desktop" is counted by EXPECTED_DESKTOP and EXPECTED_DESKTOP; it must be counted by one',
+        'project "mobile" is counted by none; it must be counted by one',
+      ]);
+    });
+
+    it('lets a build that expects nothing yet run nothing', () => {
+      // Arrange
+      const root = workspace({ 'blog.feature': PLAIN });
+      listing(report([spec('Reads a post', ['desktop'])]));
+
+      // Act
+      runIntegrityCheck(builds(root, [build(['desktop'], 1), build(['mobile'], 0)]));
+
+      // Assert
+      expect(errors).toEqual([]);
+    });
+  });
+
+  it('lists a lane that expects no scenario yet without Playwright refusing it', () => {
+    // Arrange
+    const root = workspace({ 'blog.feature': PLAIN });
+    listing(report([]));
+
+    // Act
+    runIntegrityCheck(lane(root, { expected: 0 }));
+
+    // Assert
+    expect(errors).toEqual([]);
+    expect(execFileSync.mock.calls.at(-1)?.[1]).toContain('--pass-with-no-tests');
+  });
+
+  it("hands the lane's whole-tree checks the listed specs", () => {
+    // Arrange
+    const root = workspace({ 'blog.feature': PLAIN });
+    const listed = spec('Reads a post');
+    listing(report([listed]));
+    const extraChecks = vi.fn(() => []);
+
+    // Act
+    runIntegrityCheck(lane(root, { extraChecks }));
+
+    // Assert
+    expect(extraChecks).toHaveBeenCalledWith([listed]);
   });
 
   it('refuses a listed test that is not expected to pass', () => {
@@ -414,7 +561,9 @@ describe('runIntegrityCheck', () => {
     expect(run).toThrow(Exit);
     expect(checkTags).toHaveBeenCalledWith(
       'features/acceptance/blog.feature',
-      expect.objectContaining({ scenarios: [{ title: 'Reads a post', tags: [] }] }),
+      expect.objectContaining({
+        scenarios: [{ title: 'Reads a post', tags: [], tests: 1 }],
+      }),
     );
     expect(findings()).toEqual([
       'features/acceptance/blog.feature breaks the lane rule',
