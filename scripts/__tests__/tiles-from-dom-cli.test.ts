@@ -108,6 +108,10 @@ vi.mock('node:fs', () => ({
   writeFileSync: (path: string, data: string | Buffer) => m.disk.set(path, data),
 }));
 
+vi.mock('pixelmatch', () => ({
+  default: (a: Buffer, b: Buffer) => a.filter((byte, i) => byte !== b[i]).length,
+}));
+
 vi.mock('node:module', () => ({
   createRequire: () => (id: string) => {
     if (id === 'pngjs')
@@ -122,8 +126,6 @@ vi.mock('node:module', () => ({
           },
         },
       };
-    if (id === 'pixelmatch')
-      return (a: Buffer, b: Buffer) => a.filter((byte, i) => byte !== b[i]).length;
     throw new Error(`unexpected require ${id}`);
   },
 }));

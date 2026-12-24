@@ -25,6 +25,8 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import pixelmatch from 'pixelmatch';
+
 import {
   buildInitScript,
   FREEZE_CSS,
@@ -55,7 +57,6 @@ import {
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const require = createRequire(join(ROOT, 'packages/visual-diff/package.json'));
 const { PNG } = require('pngjs');
-const pixelmatch = require('pixelmatch').default ?? require('pixelmatch');
 
 const { values: args } = parseArgs({
   options: {
