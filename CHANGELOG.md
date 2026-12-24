@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The root declares the two packages its tile script imports.** `scripts/pen/tiles-from-dom.mjs` took `pixelmatch` and `pngjs` from `packages/visual-diff`'s manifest; it now imports them by name, at the versions already locked. A child that takes this copy of `scripts/` adds both to its own root `package.json`.
+
 - **census shows the hidden couplings someone accepted.** They left the refactor targets without a word, their reason in the code alone. An archive button beside the list now carries their count and opens them, each pair with its reason; the measurement records the ones that explained a target. The gap rules and their validator join the list.
 
 - **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
