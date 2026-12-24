@@ -10,8 +10,12 @@
   // List each package. A "@fontsource/*" glob parses without error and silently
   // matches nothing — measured against fallow 2.99.0, so a fourth family must be
   // added by name.
+  //
+  // @storybook/addon-a11y is loaded by Storybook from apps/storybook by the name
+  // packages/storybook-kit/src/main.ts lists it under, which no import states.
   "ignoreDependencies": [
     "@ai-hero/sandcastle",
+    "@storybook/addon-a11y",
     "dotenv",
     "@fontsource/atkinson-hyperlegible",
     "@fontsource/fraunces",

@@ -45,7 +45,7 @@ function topLevel(document) {
 
 /**
  * What one board file holds, read straight off the document: a `.pen` is plain JSON
- * (apps/storybook/__tests__/design-source.test.ts pins that), so the drawing itself
+ * (packages/storybook-kit/src/checks/boards.ts pins that), so the drawing itself
  * is checked rather than an export's account of it.
  *
  * @param {{ children?: unknown[], themes?: unknown, variables?: unknown }} document

@@ -65,7 +65,7 @@ file and its exports are one name. The boards, in order:
      spelled as the directories under `app/` spell them:
      `parameters: { screen: { routes: ['/blog', '/blog/page/[n]'] } }`. A slot or a
      route group is not part of the route, and an intercepting route is the route it
-     intercepts. `apps/storybook/__tests__/screen-routes.test.ts` fails on a page no
+     intercepts. `packages/storybook-kit/src/checks/screens.ts` fails on a page no
      story claims and on a claim no page answers. A screen with no route of its own, such
      as the not-found page, declares `routes: []`.
   4. _Screens are baselined._ A screen is never `visual-diff:review-only` in the project
@@ -73,7 +73,7 @@ file and its exports are one name. The boards, in order:
   5. _A page reads no file in its screen._ The route loads its data; a screen component
      under `components/` draws it from props, so a story renders it in a browser. A
      module that has to read a file anyway is swapped for a story-side one in
-     `apps/storybook/.storybook/main.ts` (the manual's `@/lib/sources`).
+     `apps/storybook/.storybook/main.ts` (the manual's `lib/sources`).
   6. _A child does not repeat the parent._ A child drops one of the parent's stories only
      when its render is pixel-identical to the parent's; under its own design tokens it
      is a variant and stays.
@@ -81,7 +81,7 @@ file and its exports are one name. The boards, in order:
      child that copies `apps/visual-diff-ui` copies a tool, not its product. So the child
      writes no story for the console's pages and holds no `Screens / Visual-diff-ui`
      screenshot: its policy's `APP_ROOTS` leaves the console out, and its
-     `screen-routes` test claims no console route. Its set viewer and its report show
+     screens check claims no console route. Its set viewer and its report show
      only the child's own product.
 - **Variables are copied, not imported.** Pencil can import a `.lib.pen`'s variables, but
   they resolve on the library's own axis: a frame must set `"comp:mode"` beside `mode`, or
@@ -157,7 +157,7 @@ A tile is drawn at 1:1 with the screenshot it is read against.
 | A screen                                 | the viewport, 1280 or 390 | the page's    |
 
 The differ shoots `#storybook-root` (`policy.mjs:62`) with its display set to block and
-no padding of its own (`apps/storybook/.storybook/preview.tsx:38-47`). Storybook's 16 px
+no padding of its own (`withFlatRoot`, `packages/storybook-kit/src/preview.tsx`). Storybook's 16 px
 canvas padding is what turns the 1280 and 390 px viewports (`policy.mjs:26-27`) into
 1248 and 358 px.
 

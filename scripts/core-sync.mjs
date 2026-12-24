@@ -30,6 +30,7 @@ export const PACKAGES = [
   'packages/e2e-kit',
   'packages/logger',
   'packages/manual-kit',
+  'packages/storybook-kit',
   'packages/tsconfig',
   'packages/ui',
   'packages/visual-diff',

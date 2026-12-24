@@ -50,6 +50,6 @@ overrides:
 # Next 16.4's useRouter() reads parentRenderTree off the router context Storybook
 # mounts, and @storybook/nextjs-vite 10.5–10.6 does not set it, so every screen story
 # (apps/visual-diff-ui/app/_screens) failed to render. Remove this entry once a
-# release sets the field; apps/storybook/.storybook/main.ts says the same.
+# release sets the field; packages/storybook-kit/src/main.ts says the same.
 patchedDependencies:
   '@storybook/nextjs-vite@10.6.2': patches/@storybook__nextjs-vite@10.6.2.patch

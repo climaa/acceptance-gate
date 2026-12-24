@@ -7,8 +7,14 @@
 // a new attribute, which is the whole question this file exists to answer.
 // jsdom never executes a <script> inserted through innerHTML, so parsing is inert.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { analyticsHead, rewriteAnalyticsUrl } from '../.storybook/analytics-head';
-import config from '../.storybook/main';
+import { analyticsHead, rewriteAnalyticsUrl } from './analytics-head';
+import { storybookMain } from './main';
+
+/** No published address, so the head holds the beacon alone. */
+const config = storybookMain({
+  configDir: '/repo/apps/storybook/.storybook',
+  published: undefined,
+});
 
 /**
  * Two claims, and the file is organised around which one a case makes.
@@ -91,10 +97,13 @@ const queuedBeforeSend = (html: string) =>
 
 describe('the gate', () => {
   it('installs a queue and exactly one deferred loader on a production deployment', () => {
+    // Arrange
     const head = analyticsHead(production());
 
+    // Act
     const parsed = parseHead(head);
 
+    // Assert
     // Two tags and no more: the stub, then the loader. A third would mean
     // something in the emitted text had been parsed as markup.
     expect(parsed.querySelectorAll('script')).toHaveLength(2);
@@ -107,8 +116,10 @@ describe('the gate', () => {
   // Vercel auth, so a view it could report is a reviewer or a machine, landing
   // in the same dataset as the published one where it reads as a reader.
   it.each(['preview', 'development'])('stays out of a %s deployment', (VERCEL_ENV) => {
+    // Arrange & Act
     const head = analyticsHead({ VERCEL_ENV });
 
+    // Assert
     expect(head).toBe('');
   });
 
@@ -116,14 +127,17 @@ describe('the gate', () => {
   // with no deployment environment at all, and an empty string that happens to
   // be empty because nothing was set is not a result.
   it('stays out of a build with no deployment environment', () => {
+    // Arrange & Act
     const head = analyticsHead({});
 
+    // Assert
     expect(head).toBe('');
   });
 });
 
 describe('the loader the injected config chooses', () => {
   it('takes the scriptSrc and both endpoints the platform supplies', () => {
+    // Arrange
     const head = analyticsHead(
       configured({
         scriptSrc: '/proxy/insights/script.js',
@@ -132,18 +146,23 @@ describe('the loader the injected config chooses', () => {
       }),
     );
 
+    // Act
     const loader = loaderOf(head);
 
+    // Assert
     expect(loader?.getAttribute('src')).toBe('/proxy/insights/script.js');
     expect(loader?.getAttribute('data-view-endpoint')).toBe('/proxy/view');
     expect(loader?.getAttribute('data-event-endpoint')).toBe('/proxy/event');
   });
 
   it('omits an endpoint the platform did not supply', () => {
+    // Arrange
     const head = analyticsHead(configured({ scriptSrc: '/proxy/script.js' }));
 
+    // Act
     const loader = loaderOf(head);
 
+    // Assert
     expect(loader?.hasAttribute('data-view-endpoint')).toBe(false);
   });
 
@@ -152,8 +171,10 @@ describe('the loader the injected config chooses', () => {
     ['a rooted path', '/insights/script.js', '/insights/script.js'],
     ['an absolute URL', 'https://cdn.example.com/s.js', 'https://cdn.example.com/s.js'],
   ])('resolves %s to %s', (_name, scriptSrc, expected) => {
+    // Arrange & Act
     const head = analyticsHead(configured({ scriptSrc }));
 
+    // Assert
     expect(loaderOf(head)?.getAttribute('src')).toBe(expected);
   });
 
@@ -168,14 +189,18 @@ describe('the loader the injected config chooses', () => {
     ['an analytics block that is not an object', '{"analytics":42}'],
     ['a scriptSrc that is not a string', '{"analytics":{"scriptSrc":7}}'],
   ])('falls back to the platform default given %s', (_name, raw) => {
+    // Arrange & Act
     const head = analyticsHead(production(raw));
 
+    // Assert
     expect(loaderOf(head)?.getAttribute('src')).toBe('/_vercel/insights/script.js');
   });
 
   it('roots a relative endpoint the same way it roots the loader', () => {
+    // Arrange & Act
     const head = analyticsHead(configured({ viewEndpoint: 'proxy/view' }));
 
+    // Assert
     expect(loaderOf(head)?.getAttribute('data-view-endpoint')).toBe('/proxy/view');
   });
 
@@ -209,10 +234,13 @@ describe('the loader the injected config chooses', () => {
       ).map(([attack, payload]) => ({ field, attribute, attack, payload })),
     ),
   )('cannot be escaped from by $attack in $field', ({ field, attribute, payload }) => {
+    // Arrange
     const head = analyticsHead(configured({ [field]: payload }));
 
+    // Act
     const parsed = parseHead(head);
 
+    // Assert
     expect(parsed.querySelectorAll('script')).toHaveLength(2);
     expect(parsed.querySelector('script[src]')?.hasAttribute('onload')).toBe(false);
     expect(parsed.querySelector('script[src]')?.getAttribute(attribute)).toBe(payload);
@@ -263,19 +291,23 @@ const REWRITES = [
 
 describe('the url the beacon reports', () => {
   it.each(REWRITES)('$name', ({ url, expected }) => {
+    // Arrange & Act
     const rewritten = rewriteAnalyticsUrl({ url });
 
+    // Assert
     expect(rewritten.url).toBe(expected);
   });
 
   // The rest of the event is the loader's, not ours — dropping `type` would
   // turn a page view into an unclassifiable one.
   it('leaves every field but the url alone', () => {
+    // Arrange & Act
     const rewritten = rewriteAnalyticsUrl({
       type: 'pageview',
       url: 'https://sb.example.com/index.html?path=/docs/x--docs',
     });
 
+    // Assert
     expect(rewritten.type).toBe('pageview');
   });
 });
@@ -294,24 +326,31 @@ describe('the inlined copy of that rewrite', () => {
   const head = analyticsHead(production());
 
   it('is what the queue hands the loader', () => {
+    // Arrange & Act
     const win = runInlineScript(head);
 
+    // Assert
     expect(win.vaq?.[0]?.[0]).toBe('beforeSend');
   });
 
   // The stub's whole job: the loader is deferred, so everything the manager does
   // before it arrives has to survive somewhere.
   it('buffers calls that arrive before the loader does', () => {
+    // Arrange
     const win = runInlineScript(head);
 
+    // Act
     win.va?.('event', { name: 'anything' });
 
+    // Assert
     expect(win.vaq).toHaveLength(2);
   });
 
   it.each(REWRITES)('$name, identically', ({ url, expected }) => {
+    // Arrange & Act
     const rewritten = queuedBeforeSend(head)?.({ url });
 
+    // Assert
     expect(rewritten?.url).toBe(expected);
   });
 });
@@ -324,6 +363,7 @@ describe('the wiring in main.ts', () => {
   });
 
   it('is a preset function rather than a fixed string', () => {
+    // Arrange & Act & Assert
     // The cast below is what lets the rest of this block call it. This case is
     // what stops the cast from quietly covering for a field that stopped being
     // a function: Storybook's type admits a bare string too, and that shape
@@ -332,24 +372,27 @@ describe('the wiring in main.ts', () => {
   });
 
   it('appends to the head Storybook already built rather than replacing it', () => {
+    // Arrange
     vi.stubEnv('VERCEL_ENV', 'production');
 
+    // Act
     const head = callManagerHead('<meta name="sentinel" />');
 
+    // Assert
     // Both halves: the modulepreloads and favicon links the template put there
     // are load-bearing, and so is the snippet.
     expect(parseHead(head).querySelector('meta[name="sentinel"]')).not.toBeNull();
     expect(parseHead(head).querySelectorAll('script')).toHaveLength(2);
   });
 
-  // Not untouched: the link-preview tags ride every build (see
-  // link-preview-head.test.ts). What a preview deployment must never get is a
-  // script.
   it('adds no beacon on a preview deployment', () => {
+    // Arrange
     vi.stubEnv('VERCEL_ENV', 'preview');
 
+    // Act
     const head = callManagerHead('<meta name="sentinel" />');
 
+    // Assert
     expect(parseHead(head).querySelector('meta[name="sentinel"]')).not.toBeNull();
     expect(parseHead(head).querySelectorAll('script')).toHaveLength(0);
   });
@@ -358,11 +401,14 @@ describe('the wiring in main.ts', () => {
   // template literal would type-check and then write the word "undefined" into
   // the manager's <head> — visible on the page, and only there.
   it('writes no "undefined" when Storybook passes no accumulated head', () => {
+    // Arrange
     vi.stubEnv('VERCEL_ENV', 'preview');
 
+    // Act
     const head = callManagerHead(undefined);
 
-    expect(head.startsWith('<meta property="og:title"')).toBe(true);
+    // Assert
+    expect(head).toBe('');
   });
 
   /**
@@ -376,6 +422,7 @@ describe('the wiring in main.ts', () => {
   it.each(['previewHead', 'previewBody'] as const)(
     'does not reach the preview via %s',
     (key) => {
+      // Arrange & Act & Assert
       expect(config[key]).toBeUndefined();
     },
   );
@@ -407,23 +454,29 @@ describe('the inlined owner opt-out', () => {
   });
 
   it('drops every view once the manager is opened with ?va-disable=1', () => {
+    // Arrange
     const win = openedAt('https://sb.example/index.html?path=/docs/a--docs&va-disable=1');
 
+    // Act
     const sent = beforeSendOf(win)({
       url: 'https://sb.example/index.html?path=/docs/b--docs',
     });
 
+    // Assert
     expect(sent).toBeNull();
   });
 
   it('counts the view again after ?va-disable=0, still rewritten to its docs path', () => {
+    // Arrange
     localStorage.setItem('va-disable', '1');
     const win = openedAt('https://sb.example/index.html?path=/docs/a--docs&va-disable=0');
 
+    // Act
     const sent = beforeSendOf(win)({
       url: 'https://sb.example/index.html?path=/docs/a--docs',
     });
 
+    // Assert
     expect(sent?.url).toBe('https://sb.example/docs/a--docs');
   });
 });

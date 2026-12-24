@@ -229,8 +229,8 @@ _Avoid_: tier, group, area.
 **core package**:
 A package this repository shares with its child projects, each of which keeps a
 copy at the same path: the logger, the interface, the differ, the acceptance
-suites' kit, the manual's kit and the compiler settings. A child with no manual has
-no copy of the manual's. Still in the
+suites' kit, the Storybook's kit, the manual's kit and the compiler settings. A
+child with no manual has no copy of the manual's. Still in the
 category `packages`; census lists it apart. A child leaves its copy to this
 repository to measure, and its sidebar shows the row _locked_;
 `packages/ui` is still measured there until the child's own components are in

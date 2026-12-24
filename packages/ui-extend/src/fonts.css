@@ -61,7 +61,7 @@
  * `declarations` option for the range. It is rejected because of who reads this
  * file. These six blocks are the only @font-face in the repo, and both apps
  * reach them through @gate/ui-extend/styles.css — apps/blog via app/globals.css,
- * apps/storybook via .storybook/preview.ts. next/font emits its rules inside the
+ * apps/storybook via .storybook/preview.tsx. next/font emits its rules inside the
  * Next app, and Storybook is Vite-based and could not consume them: its captures
  * would render in fallback faces while the blog rendered in these, which is
  * exactly the cross-machine divergence the whole self-hosting argument above

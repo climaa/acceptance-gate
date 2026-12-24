@@ -1,0 +1,53 @@
+{
+  "name": "@gate/storybook-kit",
+  "version": "1.22.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./checks": "./src/checks/index.ts",
+    "./docs": "./src/docs.ts",
+    "./main": "./src/main.ts",
+    "./Mermaid": "./src/Mermaid.tsx",
+    "./preview": "./src/preview.tsx",
+    "./tokens": "./src/tokens.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "health": "node ../../scripts/complexity-gate.mjs",
+    "clean": "rm -rf .turbo node_modules"
+  },
+  "dependencies": {
+    "@gate/logger": "workspace:*",
+    "@gate/visual-diff": "workspace:*",
+    "mermaid": "^12.4.1",
+    "remark-gfm": "^4.0.1"
+  },
+  "peerDependencies": {
+    "@storybook/addon-docs": "10.6.2",
+    "@storybook/nextjs-vite": "10.6.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "10.6.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@gate/tsconfig": "workspace:*",
+    "@storybook/addon-docs": "10.6.2",
+    "@storybook/nextjs-vite": "10.6.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "10.6.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

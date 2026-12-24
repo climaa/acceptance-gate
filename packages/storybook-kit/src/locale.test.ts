@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadLocale = async () => {
   vi.resetModules();
-  return import('../.storybook/locale');
+  return import('./locale');
 };
 
 beforeEach(() => {

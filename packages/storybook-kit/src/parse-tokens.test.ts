@@ -1,20 +1,12 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-
 import { describe, expect, it } from 'vitest';
 
-import {
-  colorRoles,
-  extractDeclarations,
-  fontSizeSteps,
-  resolveVar,
-} from '../src/docs/tokens';
+import { colorRoles, extractDeclarations, fontSizeSteps, resolveVar } from './tokens';
 
 /**
  * The Tokens docs page renders tokens.css rather than retyping its values, so
- * the parser it leans on is tested against a small fixture (fast, precise
- * failure messages) and then sanity-checked against the real file (catches
- * the parser silently matching nothing there while the fixture still passes).
+ * the parser it leans on is tested here against a small fixture (fast, precise
+ * failure messages); `checks/workspace.ts` holds it to the real file, which catches
+ * the parser silently matching nothing there while the fixture still passes.
  */
 
 // The header comment is load-bearing, not decoration: the real sheet names both
@@ -149,49 +141,5 @@ describe('fontSizeSteps', () => {
       { name: '--text-sm', value: '0.875rem' },
       { name: '--text-base', value: '1rem' },
     ]);
-  });
-});
-
-describe('against the real tokens.css', () => {
-  const REAL = fs.readFileSync(
-    path.resolve(import.meta.dirname, '../../../packages/ui-extend/src/tokens.css'),
-    'utf8',
-  );
-
-  it('parses every --color-* role declared in :root', () => {
-    // Arrange
-    // Independent of extractDeclarations' brace-matching: the dark *rule* (not
-    // one of the comments mentioning it above :root) starts the dark block, so
-    // slicing there isolates :root without re-deriving the parser's own logic.
-    const [rootText = ''] = REAL.split("[data-theme='dark'] {");
-    const declaredCount = [...rootText.matchAll(/^\s*(--color-[\w-]+):/gm)].length;
-
-    // Act & Assert
-    expect(colorRoles(REAL)).toHaveLength(declaredCount);
-  });
-
-  it('takes a remapped role’s dark literal from the dark block, not from :root', () => {
-    // Arrange
-    // Same hand-cut slice as above, for the same reason. A role appears in the
-    // dark block precisely because the two themes differ there, so reading one
-    // back as its light value means the dark block was never opened.
-    const [, darkText = ''] = REAL.split("[data-theme='dark'] {");
-    const remapped = new Set(
-      [...darkText.matchAll(/^\s*(--color-[\w-]+):/gm)].map(([, name]) => name),
-    );
-
-    // Act
-    const roles = colorRoles(REAL).filter((role) => remapped.has(role.name));
-
-    // Assert
-    expect(roles).not.toHaveLength(0);
-    for (const role of roles) {
-      expect(role.dark, role.name).not.toBe(role.light);
-    }
-  });
-
-  it('reads a non-empty type scale', () => {
-    // Arrange & Act & Assert
-    expect(fontSizeSteps(REAL).length).toBeGreaterThan(0);
   });
 });

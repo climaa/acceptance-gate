@@ -42,7 +42,7 @@ describe('tagOutbound', () => {
 
   /**
    * The Storybook deep links this repository writes in prose all arrive
-   * carrying `?path=`, and `apps/storybook/__tests__/docs-links.test.ts`
+   * carrying `?path=`, and `packages/storybook-kit/src/checks/docs.ts`
    * anchors its own assertions on `\?path=`. A tag that landed first, with its
    * own `?`, would break that regex and take the docs link check with it.
    */
@@ -84,7 +84,7 @@ describe('tagOutbound', () => {
    * rather than merely absent. This function cannot know what an own property
    * is — the list lives across four apps and changes without it. Tagging
    * `github.com` is therefore possible and wrong, and what stops it is the call
-   * site plus `docs-links.test.ts`, never this.
+   * site plus `checks/docs.ts`, never this.
    */
   it('does not refuse a host that is not an own property', () => {
     const tagged = tagOutbound('https://github.com/climaa', 'blog');

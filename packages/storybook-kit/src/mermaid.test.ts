@@ -8,7 +8,7 @@
 import { act, createElement, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Mermaid } from '../src/docs/Mermaid';
+import { Mermaid } from './Mermaid';
 
 /**
  * The Mermaid block is how a docs page gets a diagram at all: Storybook's MDX has
@@ -74,6 +74,7 @@ afterEach(() => {
 
 describe('loading the module', () => {
   it('configures mermaid once for the light docs chrome, strict, and never auto-run', () => {
+    // Arrange & Act & Assert
     expect(mermaidMock.initialized).toEqual([
       { startOnLoad: false, theme: 'neutral', securityLevel: 'strict' },
     ]);
@@ -82,41 +83,54 @@ describe('loading the module', () => {
 
 describe('a diagram on a docs page', () => {
   it('renders nothing until mermaid has produced the SVG', () => {
+    // Arrange & Act
     mount(element('graph TD; A-->B'));
 
+    // Assert
     expect(container.innerHTML).toBe('');
   });
 
   it('hands mermaid the chart source as written', () => {
+    // Arrange & Act
     mount(element('graph TD; A-->B'));
 
+    // Assert
     expect(mermaidMock.pending.map((render) => render.chart)).toEqual([
       'graph TD; A-->B',
     ]);
   });
 
   it('shows the SVG mermaid returned, inline', async () => {
+    // Arrange
     mount(element('graph TD; A-->B'));
 
+    // Act
     await settle(mermaidMock.pending[0], '<svg id="drawn"></svg>');
 
+    // Assert
     expect(container.querySelector('div > svg#drawn')).not.toBeNull();
   });
 
   it('renders under a mermaid- id with no colons in it', () => {
+    // Arrange & Act
     mount(element('graph TD; A-->B'));
 
+    // Assert
     expect(mermaidMock.pending[0]?.id).toMatch(/^mermaid-[^:]+$/);
   });
 });
 
 describe('two diagrams on the same page', () => {
   it('render under different ids, so mermaid keeps them apart', () => {
+    // Arrange
     mount(
       createElement('div', null, element('graph TD; A-->B'), element('graph TD; C-->D')),
     );
 
+    // Act
     const ids = mermaidMock.pending.map((render) => render.id);
+
+    // Assert
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
   });
@@ -124,12 +138,15 @@ describe('two diagrams on the same page', () => {
 
 describe('a chart that changes', () => {
   it('is rendered again from the new source', async () => {
+    // Arrange
     mount(element('graph TD; A-->B'));
     await settle(mermaidMock.pending[0], '<svg id="first"></svg>');
 
+    // Act
     mount(element('graph TD; C-->D'));
     await settle(mermaidMock.pending[1], '<svg id="second"></svg>');
 
+    // Assert
     expect({
       charts: mermaidMock.pending.map((render) => render.chart),
       shown: container.querySelector('svg')?.id,
@@ -137,25 +154,31 @@ describe('a chart that changes', () => {
   });
 
   it('never shows the old render when it lands after the new one', async () => {
+    // Arrange
     mount(element('graph TD; A-->B'));
     mount(element('graph TD; C-->D'));
     const [stale, fresh] = mermaidMock.pending;
 
+    // Act
     await settle(fresh, '<svg id="fresh"></svg>');
     await settle(stale, '<svg id="stale"></svg>');
 
+    // Assert
     expect(container.querySelector('svg')?.id).toBe('fresh');
   });
 });
 
 describe('leaving the docs page', () => {
   it('drops a render that lands after unmounting', async () => {
+    // Arrange
     mount(element('graph TD; A-->B'));
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
 
+    // Act
     act(() => root.unmount());
     await settle(mermaidMock.pending[0], '<svg id="late"></svg>');
 
+    // Assert
     expect({ html: container.innerHTML, errors: errors.mock.calls }).toEqual({
       html: '',
       errors: [],

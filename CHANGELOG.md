@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **What every Storybook shares is one package.** `packages/storybook-kit` holds the config, the preview, the build and the checks each repository's `apps/storybook` runs over its own files, so a fix no longer has to reach six copies. A swapped module is now answered however the app imports it, and a repository whose Storybook is published nowhere sends no link preview. It is core, like `packages/e2e-kit`. The published Storybook is unchanged.
 - **The suite-integrity checks fit every child's lanes.** A lane whose projects drive several builds of an app states one exact count per build; an outline is counted by its `Examples` rows, and a control tag on an `Examples` block is laid to its own outline, no longer to the next scenario. A lane's own checks are handed the listed specs, so a rule one repository needs stays there.
 
 - **What every acceptance suite shares is one package.** `packages/e2e-kit` holds the steps the family says in the same words (the dark theme, the axe claim, the link previews), the analytics guard and the suite-integrity checks, whose tests no child had. It is core: `scripts/core-sync.mjs` compares it and census locks it in a child. `apps/e2e` stays each repository's own. The axe scan now waits for colour transitions to end, a fix trucutru had first.

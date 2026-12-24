@@ -27,7 +27,7 @@ import { OPT_OUT_KEY } from '@gate/logger/analytics';
  * load the beacon — `link-preview.ts` relies on exactly that.
  *
  * The two beacon paths below are copied from `@vercel/analytics`; when it is
- * bumped, re-check them beside `apps/storybook/.storybook/analytics-head.ts`.
+ * bumped, re-check them beside `packages/storybook-kit/src/analytics-head.ts`.
  */
 
 /** The package's fallback path, used when no client config is injected. */

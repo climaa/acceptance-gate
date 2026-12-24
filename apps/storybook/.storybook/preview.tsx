@@ -1,112 +1,18 @@
-// Every literal below is imported: the toolbar and the capture matrix are the same
-// numbers, named once in policy. The bug this shape forbids is a quiet one — name
-// the global `theme` here while the capture URL sets `colorScheme` and every dark
-// shot renders light, landing as baselines that differ from nothing forever.
-//
-// Policy is a JSDoc-typed `.mjs` — it is loaded by ESLint and by the capture CLI as
-// well as through Vite here — which is what `allowJs` in this app's tsconfig is for.
-import {
-  CAPTURE_TARGET,
-  COLOR_SCHEME_GLOBAL,
-  LOCALE_GLOBAL,
-  THEMES,
-  VIEWPORTS,
-} from '@gate/visual-diff/policy';
-import type { Decorator, Preview } from '@storybook/nextjs-vite';
+import { storybookPreview } from '@gate/storybook-kit/preview';
 
 // The design system's tokens, faces and component rules — the same stylesheet the
 // blog's root layout imports, so a story is rendered by the shipping CSS rather
 // than by a copy of it. Imported here and nowhere else in this app.
 import '@gate/ui-extend/styles.css';
 
-import { applyColorScheme, UNSET_THEME } from './color-scheme';
-import { applyLocale } from './locale';
-import { renderOnlySource } from './story-source';
-import { ThemedDocsContainer } from './ThemedDocsContainer';
-
-/** `data-theme` on `<html>`, never the OS colour-scheme media query: a media query
- *  cannot be set from a capture URL, so a differ driving it would be blind to one
- *  whole half of the matrix. Only reaches stories — see ThemedDocsContainer for why
- *  a pure-MDX docs page needs its own hook into the same global. */
-const withColorScheme: Decorator = (Story, { globals }) => {
-  applyColorScheme(globals[COLOR_SCHEME_GLOBAL] ?? UNSET_THEME);
-
-  return Story();
-};
-
-/** `lang` on `<html>` for a story captured on the locale axis. The global is only
- *  ever set by the capture URL of a listed story, so every other render leaves the
- *  attribute as the page shipped it. */
-const withLocale: Decorator = (Story, { globals }) => {
-  applyLocale(globals[LOCALE_GLOBAL]);
-
-  return Story();
-};
-
-/** The differ shoots this element, so whatever the canvas puts around a story —
- *  padding, a layout of its own — is inside every baseline. Left as Storybook styles
- *  it, a component that grows shifts the pixels below it and churns baselines for
- *  stories that did not change. */
-const withFlatRoot: Decorator = (Story) => {
-  // Absent on a docs page, and on the first render before the canvas has mounted.
-  const root = document.querySelector<HTMLElement>(CAPTURE_TARGET);
-
-  if (root) {
-    root.style.display = 'block';
-    root.style.padding = '0';
-  }
-
-  return Story();
-};
-
-/** One toolbar entry per captured viewport, keyed by the policy name, so a viewport
- *  added there shows up here with no second edit. No initial value: the differ sizes
- *  its own browser, and pinning one would letterbox every story for a reader who
- *  only wanted to browse. */
-const viewportOptions = Object.fromEntries(
-  Object.entries(VIEWPORTS).map(([name, { width, height }]) => [
-    name,
-    { name, styles: { width: `${width}px`, height: `${height}px` } },
-  ]),
-);
-
-const preview: Preview = {
+// The object stays a literal, and the tags and the order inside it: Storybook reads
+// both off this file's source without running it (see `storybookPreview`).
+export default storybookPreview({
   // Every story gets a generated docs page — project-wide, so adding a
   // component never means also remembering to tag its story. Nothing in
   // packages/ui carries this tag itself.
   tags: ['autodocs'],
-  // A global rather than a parameter: only a global can be set from the capture URL,
-  // which is what keeps the differ thin.
-  globalTypes: {
-    [COLOR_SCHEME_GLOBAL]: {
-      description: 'Theme the story renders in',
-      toolbar: {
-        title: 'Theme',
-        icon: 'contrast',
-        items: [...THEMES],
-        // Reads the theme on screen back into the toolbar: the one thing a reader
-        // has to be able to check by eye is which half of the matrix they are
-        // looking at.
-        dynamicTitle: true,
-      },
-    },
-    // Declared so a capture URL may set it — Storybook drops a URL global it has no
-    // type for — but with no toolbar and no initial value: this repository lists no
-    // story for the locale axis, and an unset global changes no render.
-    [LOCALE_GLOBAL]: {
-      description: 'Locale a listed story renders in',
-    },
-  },
-  initialGlobals: { [COLOR_SCHEME_GLOBAL]: UNSET_THEME },
   parameters: {
-    // Every Docs page under src/docs is pure MDX with no <Story>/<Canvas> embed, so
-    // withColorScheme above never runs for one — this is the other half of the fix.
-    // "Show code" on a render-only story is its JSX, not the CSF object around it.
-    docs: {
-      container: ThemedDocsContainer,
-      source: { transform: renderOnlySource },
-    },
-    viewport: { options: viewportOptions },
     // Default is alphabetical, which puts Docs last (after Templates) and
     // Diff Policy first within it — neither is the order a reader should
     // meet the sidebar in. Welcome is written as the front door: it's the one
@@ -192,7 +98,4 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [withColorScheme, withLocale, withFlatRoot],
-};
-
-export default preview;
+});
