@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The CRAP gate no longer refuses a repository for covering its last measured function.** With only Playwright steps left on the frozen list, which no coverage map holds, every score was an estimate and the gate read that as a missing map. It now asks that only of files the map holds. Found while porting to mape-tournament.
 - **The boards check refuses a sidecar that states no size or scale.** The comparison with the PNG came out as not a number, which nothing found wrong, so an empty sidecar passed. The check now has tests as a command.
 - **A scan no longer hangs on a page with folded content.** The shared axe step waited for each transition's `finished` promise, which Chromium leaves pending under a trace when the content is not rendered; it now reads each animation's state.
 - A page that only redirects owes no screen, and the screens check reads Next's route trees alone: an Expo app answers for its own. The boards check no longer asks for template starters a repository does not have, and the token checks read the sheet a repository names. A page read as a crawler now says what it asks of one (`robots`). Both kits need this to serve every repository of the family.

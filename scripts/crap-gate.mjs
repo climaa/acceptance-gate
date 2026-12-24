@@ -49,7 +49,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { WORKSPACE_PARENTS } from './gate/project.mjs';
@@ -196,16 +196,25 @@ function matchProblem(summary) {
 /**
  * Why fallow's `report` was not scored on real coverage; null when it was.
  *
+ * A finding in a file no suite loads, a Playwright step or a snippet pasted into
+ * Pencil, is always an estimate and says nothing about the map. Only those may be
+ * left once every measured function is covered.
+ *
  * @param {{ summary?: Record<string, unknown>, findings?: Finding[] }} report
+ * @param {ReadonlySet<string>} mapped  The paths the coverage map holds, from the root.
  * @returns {string | null}
  */
-export function coverageProblem(report) {
-  const scored = (report.findings ?? []).filter((f) => f.crap !== undefined);
+export function coverageProblem(report, mapped) {
+  const scored = (report.findings ?? []).filter(
+    (f) => f.crap !== undefined && mapped.has(f.path),
+  );
   const estimated =
     scored.length > 0 && scored.every((f) => f.coverage_source === 'estimated');
   return (
     matchProblem(report.summary ?? {}) ??
-    (estimated ? 'every CRAP finding is scored on estimated coverage' : null)
+    (estimated
+      ? 'every CRAP finding in a file the coverage map holds is scored on an estimate'
+      : null)
   );
 }
 
@@ -423,7 +432,7 @@ function runFallow(root, coverage) {
 }
 
 /**
- * fallow's report on `maps`, merged into one file under `root`.
+ * fallow's report on `maps`, merged into one file under `root`, and the paths it holds.
  *
  * @param {string} root
  * @param {CoverageMap[]} maps
@@ -433,8 +442,12 @@ function score(root, maps, fallow) {
   const dir = mkdtempSync(join(tmpdir(), 'crap-gate-'));
   try {
     const coverage = join(dir, 'coverage-final.json');
-    writeFileSync(coverage, JSON.stringify(mergeMaps(maps, root)));
-    return JSON.parse(fallow(root, coverage));
+    const merged = mergeMaps(maps, root);
+    writeFileSync(coverage, JSON.stringify(merged));
+    const mapped = new Set(
+      Object.keys(merged).map((path) => relative(root, path).split(sep).join('/')),
+    );
+    return { report: JSON.parse(fallow(root, coverage)), mapped };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -470,8 +483,8 @@ export function main({ root = ROOT, fallow = runFallow, freeze: freezing = false
     );
     return 1;
   }
-  const report = score(root, all, fallow);
-  const problem = coverageProblem(report);
+  const { report, mapped } = score(root, all, fallow);
+  const problem = coverageProblem(report, mapped);
   if (problem !== null) {
     console.error(
       `✗ crap: ${problem}. Re-run the suites so each leaves its coverage map.`,
