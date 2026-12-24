@@ -27,7 +27,7 @@ export type Landing = {
  * GitHub's `mergeStateStatus` enum. Anything outside it — the enum can grow —
  * is normalised to `UNKNOWN`, which is the state this module never acts on.
  */
-export type PrMergeState =
+type PrMergeState =
   | 'BEHIND'
   | 'BLOCKED'
   | 'CLEAN'
