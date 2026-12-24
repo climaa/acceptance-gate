@@ -107,6 +107,30 @@ export const Spa = {
   args: { view: pageOf('legacy', FRAMEWORKS.measurement) },
 };
 
+/** The sample with the one hidden coupling of the acceptance suite that is accepted. */
+const ACCEPTED: Measurement = {
+  ...committed.measurement,
+  health: {
+    ...committed.measurement.health,
+    acceptedCouplings: [
+      {
+        paths: [
+          'apps/e2e/steps/acceptance/fixtures.ts',
+          'apps/e2e/scripts/suite-integrity.mjs',
+        ],
+        reason:
+          'A new acceptance scenario adds its fixture and raises the expected count, which is written by hand on purpose.',
+      },
+    ],
+  },
+};
+
+/** `@gate/e2e` with the archive button of its refactor targets pressed: the pair and why. */
+export const AcceptedCouplings = {
+  ...inCensus(FRAME, '/e2e'),
+  args: { view: pageOf('e2e', ACCEPTED), acceptedOpen: true },
+};
+
 /**
  * The sample with the blog's layout shift measured (`layout-shift.ts`). The frame is
  * read from the same measurement, so the sidebar counts the gaps the page lists.

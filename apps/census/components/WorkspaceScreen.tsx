@@ -101,7 +101,11 @@ function CodeCard({ data }: Of<'code'>) {
   );
 }
 
-function HealthCard({ data, files }: Of<'health'> & { files: number }) {
+function HealthCard({
+  data,
+  files,
+  acceptedOpen,
+}: Of<'health'> & { files: number; acceptedOpen: boolean }) {
   if (data === null) return null;
   return (
     <SectionCard
@@ -110,8 +114,13 @@ function HealthCard({ data, files }: Of<'health'> & { files: number }) {
       description={data.caption}
     >
       <PenalisedScore data={data} />
-      {data.targets.length > 0 && (
-        <RefactorTargets targets={data.targets} count={data.targets.length} />
+      {(data.targets.length > 0 || data.accepted.length > 0) && (
+        <RefactorTargets
+          targets={data.targets}
+          count={data.targets.length}
+          accepted={data.accepted}
+          acceptedOpen={acceptedOpen}
+        />
       )}
       {data.views.length > 0 && (
         <FileViews views={data.views} files={files} note={data.note} />
@@ -266,9 +275,12 @@ function Gaps({ data }: Of<'gaps'>) {
 export function WorkspaceScreen({
   view,
   refreshable = false,
+  acceptedOpen = false,
 }: {
   view: WorkspaceView;
   refreshable?: boolean;
+  /** Whether Health's accepted couplings start open; only a story says so. */
+  acceptedOpen?: boolean;
 }) {
   const files = view.code.state === 'measured' ? view.code.files : 0;
   return (
@@ -276,7 +288,7 @@ export function WorkspaceScreen({
       <Intro view={view} />
       <Tiles data={view.tiles} />
       <CodeCard data={view.code} />
-      <HealthCard data={view.health} files={files} />
+      <HealthCard data={view.health} files={files} acceptedOpen={acceptedOpen} />
       <FilesTable data={view.files} />
       <Gaps data={view.gaps} />
       {view.states.next !== null && (

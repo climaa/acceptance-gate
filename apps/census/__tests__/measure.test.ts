@@ -245,7 +245,7 @@ type Measurement = {
   commit: string;
   tools: Record<string, string>;
   pyramid: Record<string, number | Record<string, number>>;
-  health: unknown;
+  health: { acceptedCouplings?: unknown };
   workspaces: Workspace[];
   gaps: unknown[];
 };
@@ -1322,6 +1322,7 @@ describe('census:measure', () => {
         // Assert
         expect(libs.repositoryHealth.mock.calls[0]![0].health.targets).toEqual([kept]);
         expect(logged()).not.toContain('stale');
+        expect(writtenThere().health.acceptedCouplings).toEqual([PAIR]);
       });
 
       it('hands Health no component coupled with its own sheet', async () => {
@@ -1360,6 +1361,7 @@ describe('census:measure', () => {
           'acceptedCouplings.0: fallow reports no hidden coupling between apps/web/a.ts and scripts/b.mjs',
         );
         expect(writtenThere().repo).toBe('climaa/landing-lab');
+        expect(writtenThere().health).not.toHaveProperty('acceptedCouplings');
       });
     });
 

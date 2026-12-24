@@ -449,7 +449,11 @@ export function HotspotsCard({ data }: Of<'hotspots'>) {
         label="Complexity by folder"
         height={COMPLEXITY_HEIGHT}
       />
-      <RefactorTargets targets={data.targets} count={data.targetCount} />
+      <RefactorTargets
+        targets={data.targets}
+        count={data.targetCount}
+        accepted={data.accepted}
+      />
     </SectionCard>
   );
 }

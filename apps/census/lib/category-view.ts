@@ -10,6 +10,7 @@
  * story parts are not in the file), fallow's score with the dead code and
  * styling it is made of, the test counts, and everything the history tracks.
  */
+import { couplingsWithin } from './accepted-couplings.ts';
 import { acceptanceHeadline, codeHeadline } from './assemble.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import type { Category, Dimension, History, Measurement } from './measurement.ts';
@@ -129,6 +130,11 @@ export function narrowMeasurement(m: Measurement, category: Category): Measureme
       ...m.health,
       hotspots: m.health.hotspots.filter(within),
       refactorTargets: m.health.refactorTargets.filter(within),
+      ...(m.health.acceptedCouplings && {
+        acceptedCouplings: couplingsWithin(m.health.acceptedCouplings, (path) =>
+          within({ path }),
+        ),
+      }),
     },
   };
   adoptAddresses(narrowed, m);

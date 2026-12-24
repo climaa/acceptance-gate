@@ -1,3 +1,4 @@
+import { couplingsWithin } from './accepted-couplings.ts';
 import { targetPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import { readRecommendation } from './recommendation.ts';
@@ -44,6 +45,22 @@ export function targetAction(recommendation: string | undefined): string {
     }
   }
 }
+
+/** A pair of files that change together on purpose, as a page lists it. */
+export interface AcceptedView {
+  files: { path: string; href: string }[];
+  reason: string;
+}
+
+/** The accepted couplings with a file `within` holds; every one unless told. */
+export const acceptedViews = (
+  m: Measurement,
+  within: (path: string) => boolean = () => true,
+): AcceptedView[] =>
+  couplingsWithin(m.health.acceptedCouplings ?? [], within).map(({ paths, reason }) => ({
+    files: paths.map((path) => ({ path, href: blobHref(m, path) })),
+    reason,
+  }));
 
 /** The targets as both pages list them, costliest first. */
 export function targetViews(

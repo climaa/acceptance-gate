@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  acceptedField,
   withoutAcceptedCouplings,
   withoutOwnSheetCouplings,
 } from '@/lib/accepted-couplings.ts';
@@ -46,10 +47,11 @@ describe('withoutAcceptedCouplings', () => {
     ]);
 
     // Act
-    const { reports: kept } = withoutAcceptedCouplings(reports, ACCEPTED);
+    const { reports: kept, explained } = withoutAcceptedCouplings(reports, ACCEPTED);
 
     // Assert
     expect(kept.health.targets).toEqual([unused, otherPartner]);
+    expect(explained).toEqual(ACCEPTED);
   });
 
   it('reads a partner fallow names by a longer part of its path', () => {
@@ -80,9 +82,10 @@ describe('withoutAcceptedCouplings', () => {
     const reports = reportsWith([target(FIXTURES, coupling('console.ts'))]);
 
     // Act
-    const { stale } = withoutAcceptedCouplings(reports, ACCEPTED);
+    const { explained, stale } = withoutAcceptedCouplings(reports, ACCEPTED);
 
     // Assert
+    expect(explained).toEqual([]);
     expect(stale).toEqual([
       `acceptedCouplings.0: fallow reports no hidden coupling between ${FIXTURES} and ${INTEGRITY}`,
     ]);
@@ -110,7 +113,28 @@ describe('withoutAcceptedCouplings', () => {
     const read = withoutAcceptedCouplings(reports, []);
 
     // Assert
-    expect(read).toEqual({ reports, stale: [] });
+    expect(read).toEqual({ reports, explained: [], stale: [] });
+  });
+});
+
+describe('acceptedField', () => {
+  it('records nothing, not an empty list, when no pair explained a target', () => {
+    // Arrange & Act & Assert
+    expect(acceptedField([], [])).toEqual({});
+  });
+
+  it('keeps a pair with one file in a workspace left out, and drops one wholly in it', () => {
+    // Arrange
+    const across = { paths: ['packages/ui/a.ts', 'apps/web/b.ts'], reason: 'Across.' };
+    const inside = { paths: ['packages/ui/a.ts', 'packages/ui/c.ts'], reason: 'Inside.' };
+
+    // Act
+    const field = acceptedField([across, inside] as (typeof ACCEPTED)[number][], [
+      { path: 'packages/ui' },
+    ]);
+
+    // Assert
+    expect(field).toEqual({ acceptedCouplings: [across] });
   });
 });
 

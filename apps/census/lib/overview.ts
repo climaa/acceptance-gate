@@ -37,7 +37,12 @@ import { type StylingView, stylingView } from './styling-view.ts';
 import { summaryOf, type Summary } from './summary.ts';
 import { workspaceHref } from './workspace-address.ts';
 import { WORKSPACE_SECTION } from './workspace-sections.ts';
-import { type TargetView, targetViews } from './targets.ts';
+import {
+  type AcceptedView,
+  acceptedViews,
+  type TargetView,
+  targetViews,
+} from './targets.ts';
 import {
   DIMENSION_LABEL,
   WINDOW_DAYS,
@@ -175,6 +180,7 @@ export interface Overview {
     complexity: IcicleNode;
     targets: TargetView[];
     targetCount: number;
+    accepted: AcceptedView[];
   };
   codeCoverage: IcicleNode;
   gaps: GapRow[];
@@ -759,6 +765,7 @@ function hotspotsOf(m: Measurement): Overview['hotspots'] {
     complexity: complexityTree(m),
     targets: targetViews(m, refactorTargets).slice(0, TARGETS_SHOWN),
     targetCount: refactorTargets.length,
+    accepted: acceptedViews(m),
   };
 }
 

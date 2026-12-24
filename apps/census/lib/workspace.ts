@@ -30,7 +30,12 @@ import {
   type Workspace,
 } from './measurement.ts';
 import { healthSource, kilo, penaltyLabel } from './overview.ts';
-import { type TargetView, targetViews } from './targets.ts';
+import {
+  type AcceptedView,
+  acceptedViews,
+  type TargetView,
+  targetViews,
+} from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
 import { gapCardHash } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
@@ -103,6 +108,7 @@ export interface HealthSection {
   views: FileView[];
   note: string;
   targets: TargetView[];
+  accepted: AcceptedView[];
 }
 
 /** A file's figure on one of the health lenses, toned as the icicle paints it. */
@@ -532,6 +538,7 @@ function healthSection(m: Measurement, ws: Workspace): HealthSection | null {
     views: fileViews(ws),
     note: `${crapNote(scored ? m.health.crapSource : undefined)} Maintainability: under 70 is low.`,
     targets,
+    accepted: acceptedViews(m, (path) => holds(ws.path, path)),
   };
 }
 

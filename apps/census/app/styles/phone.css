@@ -84,7 +84,7 @@
 
   /* Dead code's and Hotspots' lines wrap the same at the tile's 20px. */
   .census-card:has(> .census-counts):not(:has(.census-score)),
-  .census-card:has(> .census-targets) {
+  .census-card:has(> .census-targets__head) {
     padding: var(--space-5);
   }
 
