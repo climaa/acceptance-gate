@@ -1161,6 +1161,32 @@ describe('census:measure', () => {
       });
     });
 
+    it('counts no test of the scripts it leaves to the parent', async () => {
+      // Arrange
+      const pseudoWorkspaces = [
+        { name: 'scripts/', path: 'scripts' },
+        { name: 'tools/', path: 'tools' },
+      ];
+      fake.files.set(
+        there('census.config.json'),
+        JSON.stringify({ ...CHILD_CONFIG, pseudoWorkspaces }),
+      );
+      fake.git.listed.tools = ['tools/own.mjs'];
+      suiteReport = {
+        numTotalTests: 3,
+        testResults: [
+          { name: there('scripts/__tests__/gate.test.ts'), assertionResults: [{}, {}] },
+          { name: there('tools/__tests__/own.test.ts'), assertionResults: [{}] },
+        ],
+      };
+
+      // Act
+      await measure();
+
+      // Assert: four suites ran, each reporting the one test that is the child's own.
+      expect(writtenThere().pyramid).toMatchObject({ unit: 4, vitest: { unit: 4 } });
+    });
+
     it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {
       // Arrange
       fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');

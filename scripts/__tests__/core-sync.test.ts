@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
+import { CORE_FOLDERS, CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
 import {
   FOLDERS,
   PACKAGES,
@@ -86,6 +86,14 @@ describe('PACKAGES', () => {
 });
 
 describe('FOLDERS', () => {
+  it('is every folder census locks', () => {
+    // Arrange & Act
+    const folders = [...FOLDERS].sort();
+
+    // Assert
+    expect(folders).toEqual([...CORE_FOLDERS].sort());
+  });
+
   it('names folders this repository has', () => {
     // Arrange & Act
     const missing = FOLDERS.filter((folder: string) => !existsSync(folder));

@@ -110,7 +110,7 @@ import {
   withPythonHealth,
   withoutLoadedModules,
 } from '../lib/collect/python-health.ts';
-import { withoutWorkspaces } from '../lib/collect/left-out.ts';
+import { ownTests, withoutWorkspaces } from '../lib/collect/left-out.ts';
 import { mayShift } from '../lib/collect/may-shift.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
@@ -539,7 +539,7 @@ function vitestKinds(runs) {
 }
 
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
-function runSuite(config, dir) {
+function runSuite(config, dir, leftOut) {
   const measured = measuresCoverage(config, (path) => sourceOf(join(ROOT, path)));
   const out = join(OUT, dir);
   const shared = config === CONFIG.sharedVitestConfig;
@@ -565,7 +565,7 @@ function runSuite(config, dir) {
     shared ? ROOT : join(ROOT, dirname(config)),
     { env: { NODE_V8_COVERAGE: CHILDREN } },
   );
-  const report = readJson(join(out, 'tests.json'));
+  const report = ownTests(readJson(join(out, 'tests.json')), leftOut, ROOT);
   return {
     measured,
     tests: report.numTotalTests,
@@ -613,12 +613,12 @@ function prerequisite(task) {
   return false;
 }
 
-function runSuites(list, blocked) {
+function runSuites(list, blocked, leftOut) {
   const runs = new Map();
   for (const ws of list) {
     const config = configOf(ws);
     if (config && !blocked.has(ws.path) && !runs.has(config))
-      runs.set(config, runSuite(config, config.replaceAll('/', '_')));
+      runs.set(config, runSuite(config, config.replaceAll('/', '_'), leftOut));
   }
   return runs;
 }
@@ -1449,7 +1449,7 @@ export function main() {
   const { list, leftOut } = measurable();
   const acceptance = acceptanceInputs();
   const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
-  const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
+  const runs = STAGES.suites ? runSuites(list, blocked, leftOut) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
   const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
   // What a framework or a CLI loads by convention is not dead, though nothing imports it.
