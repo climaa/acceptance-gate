@@ -44,6 +44,11 @@ export const ACCEPTED_COUPLINGS: readonly AcceptedCoupling[] = [
     reason:
       'A new acceptance scenario adds its page-object fixture and raises EXPECTED_SCENARIOS in the same commit. The two share no code and no data: the count is written by hand on purpose, as the guard’s header explains, so an import would invent a dependency and there is no shared logic to move.',
   },
+  {
+    paths: ['apps/census/lib/gaps.ts', 'apps/census/lib/validate.ts'],
+    reason:
+      'A new kind of gap, or a new field that decides one, adds the rule that derives it and the rule that checks the recorded file in the same commit. What the two share is already in modules both import: measurement.ts, features.ts and layout-shift.ts. The validator does not call deriveGaps on purpose, since a check that reuses what it checks would agree with its mistakes.',
+  },
 ];
 
 type Target = NonNullable<FallowReports['health']['targets']>[number];

@@ -334,6 +334,10 @@ describe('DEFAULT_CONFIG', () => {
           ],
           reason: expect.stringContaining('EXPECTED_SCENARIOS'),
         },
+        {
+          paths: ['apps/census/lib/gaps.ts', 'apps/census/lib/validate.ts'],
+          reason: expect.stringContaining('deriveGaps'),
+        },
       ],
     });
   });
