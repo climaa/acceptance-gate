@@ -28,8 +28,12 @@ export function checkBoards(storybook: StorybookUnderTest) {
   const [, comment = '', attributes = ''] =
     /((?:^#.*\n)*)^designs\/\*\*\/\*\.pen (.+)$/m.exec(gitattributes) ?? [];
 
-  // Every board file and every template starter: one `.pen` per board in each.
-  const boards = ['', 'template'].flatMap((dir) =>
+  // Every board file, and every template starter where the repository carries them:
+  // one `.pen` per board in each.
+  const homes = ['', 'template'].filter((dir) =>
+    fs.existsSync(path.join(repo, 'designs', dir)),
+  );
+  const boards = homes.flatMap((dir) =>
     fs
       .readdirSync(path.join(repo, 'designs', dir))
       .filter((entry) => entry.endsWith('.pen'))

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { claimsOf, idOf, routeOf, routesOf, titleOf } from './screens';
+import { claimsOf, idOf, onlyRedirects, routeOf, routesOf, titleOf } from './screens';
 
 describe('routeOf', () => {
   const appDir = path.join('repo', 'apps', 'x', 'app');
@@ -88,7 +88,36 @@ describe('routesOf', () => {
     const routes = routesOf(appDir);
 
     // Assert
-    expect(routes).toEqual(['/', '/about', '/set/[id]']);
+    expect(routes.served).toEqual(['/', '/about', '/set/[id]']);
+  });
+
+  it('leaves a page that only redirects out of the drawn ones', () => {
+    // Arrange
+    appDir = mkdtempSync(path.join(tmpdir(), 'routes-'));
+    mkdirSync(path.join(appDir, 'home'));
+    writeFileSync(path.join(appDir, 'page.tsx'), "redirect('/home');");
+    writeFileSync(path.join(appDir, 'home', 'page.tsx'), 'return <Home />;');
+
+    // Act
+    const routes = routesOf(appDir);
+
+    // Assert
+    expect(routes).toEqual({ served: ['/', '/home'], drawn: ['/home'] });
+  });
+});
+
+describe('onlyRedirects', () => {
+  it.each([
+    ['export default function P() {\n  redirect(`/es`);\n}', true],
+    ["if (!ok) redirect('/');\n  return (\n    <Page />\n  );", false],
+    ["if (!ok) redirect('/');\n  return <Page />;", false],
+    ['return <Page />;', false],
+  ])('reads %j', (source, expected) => {
+    // Arrange & Act
+    const redirects = onlyRedirects(source);
+
+    // Assert
+    expect(redirects).toBe(expected);
   });
 });
 

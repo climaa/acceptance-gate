@@ -80,6 +80,17 @@ describe('parsePreview', () => {
     // Assert
     expect(canonical).toBe(expected);
   });
+
+  it.each([
+    ['<meta name="robots" content="noindex, nofollow">', 'noindex, nofollow'],
+    ['', null],
+  ])('reads what %j asks of a crawler', (html, expected) => {
+    // Arrange & Act
+    const { robots } = parsePreview(html, FROM);
+
+    // Assert
+    expect(robots).toBe(expected);
+  });
 });
 
 describe('duplicates', () => {

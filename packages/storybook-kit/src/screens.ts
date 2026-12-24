@@ -55,10 +55,15 @@ export const titleOf = (source: string): string => TITLE.exec(source)?.[1] ?? ''
 export const idOf = (title: string): string =>
   title.toLowerCase().replaceAll('/', '-').replaceAll(' ', '-');
 
-/** Every route the app at `appDir` serves, once each. Pages in a `_private` folder
- *  serve none. */
-export const routesOf = (appDir: string): string[] => {
-  const served = filesUnder(appDir, (name) => PAGE_FILE.test(name)).filter(
+/** Whether a page only sends its reader elsewhere: it calls `redirect(` and returns no
+ *  markup of its own. */
+export const onlyRedirects = (source: string): boolean =>
+  source.includes('redirect(') && !/return\s*(\(|<)/.test(source);
+
+/** The routes the app at `appDir` serves, once each: every one, and those that draw
+ *  something. Pages in a `_private` folder serve none. */
+export const routesOf = (appDir: string): { served: string[]; drawn: string[] } => {
+  const pages = filesUnder(appDir, (name) => PAGE_FILE.test(name)).filter(
     (file) =>
       !path
         .relative(appDir, file)
@@ -66,5 +71,9 @@ export const routesOf = (appDir: string): string[] => {
         .some((segment) => segment.startsWith('_')),
   );
 
-  return [...new Set(served.map((page) => routeOf(appDir, page)))].sort();
+  const drawing = pages.filter((page) => !onlyRedirects(fs.readFileSync(page, 'utf8')));
+  const routes = (files: string[]) =>
+    [...new Set(files.map((page) => routeOf(appDir, page)))].sort();
+
+  return { served: routes(pages), drawn: routes(drawing) };
 };

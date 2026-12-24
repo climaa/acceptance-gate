@@ -13,6 +13,9 @@ export interface StorybookUnderTest {
   preview: Preview;
   /** Files outside the app that link to its docs pages, a blog's posts for one. */
   linkSources?: readonly string[];
+  /** The sheet its Tokens page reads, from the repository's root:
+   *  `packages/ui-extend/src/tokens.css` by default. */
+  tokens?: string;
 }
 
 export const repoOf = ({ appDir }: StorybookUnderTest) =>
