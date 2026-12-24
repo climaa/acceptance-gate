@@ -4,7 +4,7 @@ import {
   type GuardedContext,
   guardAnalytics,
   isAnalyticsBeacon,
-} from '../support/analytics-guard';
+} from './analytics-guard';
 
 type Listener = (request: { url(): string }) => void;
 

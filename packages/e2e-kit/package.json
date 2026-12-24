@@ -1,0 +1,37 @@
+{
+  "name": "@gate/e2e-kit",
+  "version": "1.22.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./analytics-guard": "./src/analytics-guard.ts",
+    "./chrome": "./src/chrome.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./link-preview": "./src/link-preview.ts",
+    "./suite-integrity": "./src/suite-integrity.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "health": "node ../../scripts/complexity-gate.mjs",
+    "clean": "rm -rf .turbo node_modules"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@gate/logger": "workspace:*"
+  },
+  "peerDependencies": {
+    "@playwright/test": "1.62.1",
+    "playwright-bdd": "^9.2.1"
+  },
+  "devDependencies": {
+    "@gate/tsconfig": "workspace:*",
+    "@playwright/test": "1.62.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "playwright-bdd": "^9.2.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

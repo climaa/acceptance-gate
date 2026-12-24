@@ -54,6 +54,7 @@
   //   apps/e2e/steps/**/*.steps.ts  loaded by playwright-bdd, through the `steps`
   //                                 glob of apps/e2e/playwright.config.ts and
   //                                 playwright.local.config.ts
+  //   packages/e2e-kit/src/steps/*  the shared ones, through the first's
   //
   // `entry` and not `ignorePatterns`: these files are not exceptions to the
   // analysis, they are roots of it. Declaring them keeps what they import
@@ -73,6 +74,7 @@
     "apps/census/scripts/layout-shift.mjs",
     "apps/e2e/scripts/seed-visual-diff.mjs",
     "apps/e2e/steps/**/*.steps.ts",
+    "packages/e2e-kit/src/steps/*.steps.ts",
     "apps/manual/scripts/stills.mjs",
     "apps/manual/scripts/narrate.mts",
     "apps/manual/scripts/export.mts",

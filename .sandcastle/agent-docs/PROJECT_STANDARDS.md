@@ -4,7 +4,7 @@ What holds in this repository alone, beside the rules every repository shares
 (`CODING_STANDARDS.md`). Where the two disagree, this file wins.
 
 - Workspaces: `apps/{blog,census,e2e,manual,storybook,visual-diff-ui}` and
-  `packages/{links,logger,manual-kit,tsconfig,ui,ui-extend,visual-diff}`.
+  `packages/{e2e-kit,links,logger,manual-kit,tsconfig,ui,ui-extend,visual-diff}`.
 - This repository is **public** and keeps the core its child projects copy. Everything
   in it is English, and nothing in it names a private source.
 - `packages/ui` is edited here. A new component goes in `packages/ui-extend` unless

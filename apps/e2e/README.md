@@ -31,6 +31,13 @@ assertion.
 | `steps/`    | Intent → action, one step per Gherkin line       | Locators                         |
 | `pages/`    | Locators and navigation — the markup coupling    | Assertions about the requirement |
 
+The steps every repository of the family says in the same words live in
+[`packages/e2e-kit`](../../packages/e2e-kit): the dark theme, the axe claim, the link
+previews. `steps/acceptance/fixtures.ts` extends the kit's `test`, and replaces a fixture
+there (`linkPreviews`, `chrome`) when this suite's pages or header differ. A step moves to
+the kit when a second repository needs it word for word; one that names a product stays
+here.
+
 `features/` and `steps/` each split by lane (`acceptance/`, `local/`); `pages/` does not.
 That asymmetry is the point: the two lanes ask different questions of the **same** markup,
 so they share one selector contract and a rename in `packages/ui` is still a one-file edit
@@ -179,7 +186,7 @@ _Docs/QA/Acceptance Suite Locally_ is the long-form guide to both lanes.
 Both lanes carry a guard, and both fail the run if their lane still exits 0 while claiming
 less than it did — a scenario deleted, `@skip`, `@fixme`, `@fail`, `@only`, `@retries:N`,
 or a project left running nothing. The checks live once in
-`scripts/lib/suite-integrity-core.mjs`; each guard supplies what differs. Both drive
+`packages/e2e-kit/src/suite-integrity.mjs`; each guard supplies what differs. Both drive
 `playwright test --list`, which skips global setup, so neither needs a browser or a web
 server and each costs about a second.
 

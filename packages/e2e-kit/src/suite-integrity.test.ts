@@ -9,7 +9,7 @@ import {
   type Lane,
   parseFeature,
   runIntegrityCheck,
-} from '../scripts/lib/suite-integrity-core.mjs';
+} from './suite-integrity.mjs';
 
 // Neither bddgen nor Playwright is spawned: the guard's logic is what reads the
 // `--list` report, and the report is data this suite hands it.

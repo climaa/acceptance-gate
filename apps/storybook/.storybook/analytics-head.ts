@@ -17,7 +17,7 @@
  * `loadProps`, `getScriptSrc` and `makeAbsolute` — because that is the contract
  * the `script.js` this loads expects to be called under. When that package is
  * bumped in the other four apps, diff those four functions against this file,
- * and re-check the beacon paths `apps/e2e/support/analytics-guard.ts` aborts.
+ * and re-check the beacon paths `packages/e2e-kit/src/analytics-guard.ts` aborts.
  */
 
 import { optOutBeforeSend } from '@gate/logger/analytics';

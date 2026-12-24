@@ -8,7 +8,7 @@ import { test } from './fixtures';
 const { Given, When, Then } = createBdd(test);
 
 // Reused steps and their homes — one definition per Gherkin line:
-//   "the page has no accessibility violations" → a11y.steps.ts (blog suite)
+//   "the page has no accessibility violations" → a11y.steps.ts (packages/e2e-kit)
 //
 // "I unfold the spacing readings" is defined here and read by the comparison's
 // scenarios too (visual-diff-tokens.feature).

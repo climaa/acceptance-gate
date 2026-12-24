@@ -1,7 +1,7 @@
 // The lane-agnostic half of the suite-integrity guard.
 //
-// Two lanes run Gherkin in this workspace and both can be hollowed out the same
-// ways, so the checks live here once and each entry point supplies what differs:
+// Every lane that runs Gherkin can be hollowed out the same ways, so the checks
+// live here once and each entry point supplies what differs:
 // which config to list, which directory holds its `.feature` files, how many
 // scenarios it must have, and any tag rule of its own.
 //
@@ -311,8 +311,8 @@ function checkFeatureFiles(lane) {
 /**
  * Every `.feature` file under `root` must live in one of the declared lanes.
  *
- * The lane globs are narrow on purpose — `features/acceptance/**` and
- * `features/local/**` — which leaves a gap neither lane's own checks can see: a
+ * The lane globs are narrow on purpose — `features/acceptance/**`, never
+ * `features/**` — which leaves a gap no lane's own checks can see: a
  * file at `features/whatever.feature` is compiled by no config, so it is listed
  * by no `--list`, counted by no scenario total, and scanned by no tag rule. It
  * is a product requirement that runs nowhere, and it reads exactly like one that

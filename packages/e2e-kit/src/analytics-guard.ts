@@ -24,7 +24,7 @@ import { OPT_OUT_KEY } from '@gate/logger/analytics';
  *
  * Out of reach: `page.request` / `request` calls (an APIRequestContext) bypass
  * `context.route`. They fetch without running a page's scripts, so they never
- * load the beacon — `about.ts` and `link-preview.ts` rely on exactly that.
+ * load the beacon — `link-preview.ts` relies on exactly that.
  *
  * The two beacon paths below are copied from `@vercel/analytics`; when it is
  * bumped, re-check them beside `apps/storybook/.storybook/analytics-head.ts`.
