@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 
 import { TIMEOUT_FLOOR_MS } from '../vitest.shared.mjs';
 
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** A workspace's config, and the root's own suites (`vitest.sandcastle.config.mts`). */
@@ -111,14 +113,14 @@ function subdirectories(dir) {
 }
 
 /**
- * Every vitest config under `root`: each workspace's under `apps/*` and
- * `packages/*`, and the root's own.
+ * Every vitest config under `root`: each workspace's under `WORKSPACE_PARENTS`,
+ * and the root's own.
  *
  * @param {string} [root]
  * @returns {string[]}
  */
 export function vitestConfigs(root = ROOT) {
-  const workspaces = ['apps', 'packages'].flatMap((parent) =>
+  const workspaces = WORKSPACE_PARENTS.flatMap((parent) =>
     subdirectories(join(root, parent)),
   );
 

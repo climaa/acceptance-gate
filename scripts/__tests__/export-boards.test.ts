@@ -63,7 +63,8 @@ function runSnippet(document: FakeNode[]) {
     else walk(find(args[0], document)!, undefined, args[1], out);
     return out;
   };
-  const Export = (ids: string[]) => exported.push(...ids);
+  const Export = (ids: string[], _type: string, dir: string) =>
+    exported.push(...ids.map((id) => `${dir}/${id}`));
   const Print = (line: string) => printed.push(line);
   runInNewContext(SNIPPET, { Get, Export, Print });
   return { exported, printed };
@@ -105,7 +106,7 @@ describe('export-boards', () => {
     const { exported, printed } = runSnippet(document);
 
     // Assert
-    expect(exported).toEqual(['B1']);
+    expect(exported).toEqual(['./exports/.pending/01-atoms/B1']);
     expect(printed).toHaveLength(1);
     const [entry] = JSON.parse(String(printed[0]).replace(/^MANIFEST /, ''));
     expect(entry.tiles[DARK]).toEqual([2624, 200, 2496, 200]);
@@ -125,7 +126,7 @@ describe('export-boards', () => {
     const { exported, printed } = runSnippet([page]);
 
     // Assert
-    expect(exported).toEqual(['B1']);
+    expect(exported).toEqual(['./exports/.pending/01-atoms/B1']);
     const [entry] = JSON.parse(String(printed[0]).replace(/^MANIFEST /, ''));
     expect(entry.tiles[DARK]).toEqual([2624, 200, 2496, 200]);
   });

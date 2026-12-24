@@ -22,8 +22,8 @@ describe('mainReceiptReport', () => {
     const verdict: Verdict =
       typeof verified === 'boolean' ? (verified ? 'verified' : 'no-receipt') : verified;
     const fake: ReceiptProbe = {
-      fetch: () => {
-        calls.push('fetch');
+      refresh: () => {
+        calls.push('refresh');
         return { main: fetched, notes: fetched && notes };
       },
       head: () => head,
@@ -44,7 +44,7 @@ describe('mainReceiptReport', () => {
 
     // Assert
     expect(line).toBeNull();
-    expect(calls).toEqual(['fetch']);
+    expect(calls).toEqual(['refresh']);
   });
 
   it('says main has no receipt, with the commands that fix it, after branches crossed', () => {
@@ -81,7 +81,7 @@ describe('mainReceiptReport', () => {
     mainReceiptReport('aaaaaaa1111', fake);
 
     // Assert
-    expect(calls).toEqual(['fetch', 'verify']);
+    expect(calls).toEqual(['refresh', 'verify']);
   });
 
   it('asks when the starting commit was unreadable, since main may have moved', () => {
@@ -115,7 +115,7 @@ describe('mainReceiptReport', () => {
 
     // Assert
     expect(line).toMatch(/^main receipt unknown: .* could not be fetched/);
-    expect(calls).toEqual(['fetch']);
+    expect(calls).toEqual(['refresh']);
   });
 
   it('does not trust "no receipt" when this host\'s receipts diverged from origin\'s, and says how to join them', () => {

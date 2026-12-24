@@ -1,8 +1,13 @@
-// Copies 00-foundations.pen's variables and themes into every other board file, so a
-// variable is changed in one file and carried by a command rather than by hand.
+// Writes 00-foundations.pen's shared colours from tokens.css, then copies its variables
+// and themes into every other board file, so a colour is changed in the sheet and
+// carried to the boards by a command rather than by hand.
 //
-//   pnpm boards:sync            write every board whose copy differs
-//   pnpm boards:sync --check    write nothing; exit 1 naming each board that differs
+//   pnpm boards:sync            write every board whose colours or copy differ
+//   pnpm boards:sync --check    write nothing; exit 1 naming each colour and board that differs
+//
+// The first step sets each colour both 00-foundations.pen and tokens.css have from its
+// `--color-*` role, light and dark, in the parent look only (./sheet-colours.mjs). It
+// does not export: a recoloured board still has to be exported again.
 //
 // Every board carries its own copy on purpose (designs/STANDARD.md § Variables are
 // copied, not imported), and the `boards` check fails on a copy that differs from the
@@ -14,7 +19,8 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { VARIABLES_SOURCE, readBoard } from '../board-scale-integrity.mjs';
+import { TOKENS, VARIABLES_SOURCE, readBoard } from '../board-scale-integrity.mjs';
+import { sheetColours } from './sheet-colours.mjs';
 
 const DESIGNS = resolve(dirname(fileURLToPath(import.meta.url)), '../../designs');
 const USAGE = 'usage: node scripts/pen/sync-variables.mjs [--check] [--designs <dir>]';
@@ -42,18 +48,34 @@ export function syncedDocument(source, document) {
   return synced;
 }
 
+/** `document` as Pen lays it out, ending as `text` did: with a newline, or without. */
+const penText = (/** @type {unknown} */ document, /** @type {string} */ text) =>
+  JSON.stringify(document, null, 2) + (text.endsWith('\n') ? '\n' : '');
+
 /**
- * Every board file in `designs` whose copy differs from the source's, by stem, sorted;
- * each one rewritten unless `check` is set. A file keeps Pen's two-space layout and
- * its trailing newline, or the lack of one.
+ * The colours of the source that differ from `css`, one line each, then every other
+ * board file whose copy differs from the source's as the first step leaves it, by
+ * stem, sorted. Each one is rewritten unless `check` is set; with no `css` the first
+ * step is skipped. A file keeps Pen's two-space layout and its trailing newline, or
+ * the lack of one.
  *
  * @param {string} designs  The directory holding the `.pen` files.
- * @param {{ check?: boolean }} [options]
- * @returns {string[]}
+ * @param {{ check?: boolean, css?: string }} [options]  `css` is tokens.css, as text.
+ * @returns {{ colours: string[], boards: string[] }}
  */
-export function syncVariables(designs, { check = false } = {}) {
+export function syncVariables(designs, { check = false, css } = {}) {
   const read = (/** @type {string} */ name) => readFileSync(join(designs, name), 'utf8');
-  const source = JSON.parse(read(`${VARIABLES_SOURCE}.pen`));
+  const sourceName = `${VARIABLES_SOURCE}.pen`;
+  const sourceText = read(sourceName);
+  const fromSheet =
+    css === undefined
+      ? { document: null, changes: [] }
+      : sheetColours(JSON.parse(sourceText), css);
+  const source = fromSheet.document ?? JSON.parse(sourceText);
+  if (fromSheet.document !== null && !check) {
+    writeFileSync(join(designs, sourceName), penText(source, sourceText));
+  }
+
   const others = readdirSync(designs)
     .filter((name) => name.endsWith('.pen') && name !== `${VARIABLES_SOURCE}.pen`)
     .sort();
@@ -65,12 +87,9 @@ export function syncVariables(designs, { check = false } = {}) {
     if (synced === null) continue;
 
     drifted.push(name.slice(0, -'.pen'.length));
-    if (!check) {
-      const newline = text.endsWith('\n') ? '\n' : '';
-      writeFileSync(join(designs, name), JSON.stringify(synced, null, 2) + newline);
-    }
+    if (!check) writeFileSync(join(designs, name), penText(synced, text));
   }
-  return drifted;
+  return { colours: fromSheet.changes, boards: drifted };
 }
 
 /** Whether Pen.app is running: `pgrep -x` matches the process name exactly. */
@@ -108,13 +127,20 @@ export function main(args) {
     return 1;
   }
 
-  const drifted = syncVariables(options.designs, options);
-  const verb = options.check ? 'differs' : 'synced';
-  for (const stem of drifted)
+  const { colours, boards } = syncVariables(options.designs, {
+    check: options.check,
+    css: readFileSync(TOKENS, 'utf8'),
+  });
+  const [coloured, verb] = options.check ? ['differs', 'differs'] : ['written', 'synced'];
+  for (const colour of colours)
+    console.log(`${VARIABLES_SOURCE}.pen ${coloured} from tokens.css: ${colour}`);
+  for (const stem of boards)
     console.log(`${stem}.pen ${verb} from ${VARIABLES_SOURCE}.pen`);
-  if (drifted.length === 0)
-    console.log(`every board carries ${VARIABLES_SOURCE}.pen's copy`);
-  return options.check && drifted.length > 0 ? 1 : 0;
+  if (colours.length === 0 && boards.length === 0)
+    console.log(
+      `${VARIABLES_SOURCE}.pen has tokens.css's colours, and every board carries its copy`,
+    );
+  return options.check && colours.length + boards.length > 0 ? 1 : 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

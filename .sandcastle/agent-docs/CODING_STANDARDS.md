@@ -1,33 +1,36 @@
 # Coding Standards
 
-The reviewer agent loads this during review. Keep it short, opinionated, and
-project-specific — not a generic style guide. It grows only from repeated review
+The reviewer agent loads this during review, with `PROJECT_STANDARDS.md` beside it,
+which holds the rules of this repository alone: its workspaces, its languages, its
+faces, its product. This file is the same in every repository that shares the
+pipeline; where the two disagree, the project's wins. Keep both short and
+opinionated — not a generic style guide. They grow only from repeated review
 findings, never from ambition.
 
 ## Stack & versions
 
 - pnpm **11.20.0** (pinned via `packageManager` + sha512), Node **22** (`.nvmrc`)
-- Turborepo monorepo: `apps/{blog}`, `packages/{ui,tsconfig}` — Storybook, e2e and
-  `packages/visual-diff` arrive by issue
-- TypeScript strict; ESLint runs today only in `apps/blog` (via `eslint .` on
-  ESLint 9 flat config, no `--max-warnings=0`) — treat warnings as errors, and
-  keep doing so as the other workspaces gain lint
-- **`pnpm format:check`** — Prettier over `**/*.{ts,mts,tsx,md,mdx,json,css}`.
+- Turborepo monorepo. TypeScript strict; ESLint flat config per workspace
+  (`eslint .`, no `--max-warnings=0`) — treat warnings as errors
+- **`pnpm gate`** decides whether a change is finished. `.husky/pre-push` runs it
+  before every push, and `scripts/gate/manifest.mjs` is the list of its checks
+- **`pnpm format:check`** — Prettier over `**/*.{ts,mts,tsx,mjs,cjs,js,md,mdx,json,css}`.
   Docs and Markdown count. `pnpm format` fixes.
 - **`pnpm health:check`** — cognitive-complexity ceiling of **20** per function
   (`scripts/complexity-gate.mjs`, fallow under the hood). Cognitive, not
   cyclomatic, on purpose: a flat sequence of guard-returns is fine, nesting is
-  what scores. A diff that trips it fails CI — extract a helper (see #63-#65).
+  what scores. A diff that trips it fails the gate — extract a helper.
 - **`node scripts/crap-gate.mjs`** (the gate's `crap` check) — **CRAP 30** per
   function, CRAP = CC² × (1 − coverage)³ + CC, scored on the coverage maps the
   `test` and `sandcastle` checks write. A function at 30 or more fails unless it is
-  on the frozen list (`scripts/gate/crap-frozen.json`) at or under its value. The
+  on the frozen list at or under its value: `scripts/gate/crap-frozen.json`, or
+  `crap-frozen-core.json` beside it for the scripts every repository shares. The
   list **only shrinks**: it is written by `node scripts/crap-gate.mjs --freeze`,
   never by hand, and `--freeze` refuses to add an entry or raise one. The remedy is
   **tests first, then extraction**: cover the function, and only if it still scores
   30 or more split it. Lowering a listed function means running `--freeze` in the
   same PR, so the list keeps the lower value.
-- Everything public is **English** — code, comments, docs, commit messages
+- Code, comments, docs and commit messages are **English**
 
 ## Workspace conventions
 
@@ -35,30 +38,34 @@ findings, never from ambition.
   build step** — `workspace:*` consumers transpile via `transpilePackages`.
 - Don't add a `build` script to a workspace just because turbo's `^build` hint says
   to. Verify `exports`/existing scripts first.
+- **`packages/ui` is the core every repository shares, file for file.** It changes in
+  acceptance-gate and nowhere else. A component only one product draws, and any
+  difference in how a shared one looks, goes in `packages/ui-extend`, which builds on
+  `packages/ui` and is never read by it.
 - **No component hardcodes a visual value.** Everything resolves through a custom
-  property in `packages/ui-extend/src/tokens.css`; dark mode remaps semantic roles only.
+  property in the token sheet; dark mode remaps semantic roles only.
 - **Class names are built with `clsx`** — `clsx('ds-x', cond && 'ds-x--on', className)`, never a ternary between two strings or `filter(Boolean).join(' ')`.
 - **A new story ships with its tile.** Every story the differ captures is drawn on its
-  tier board (`designs/<stem>.pen`, one file per board), one tile per variant, named by its variant
-  key (`designs/STANDARD.md`). `pnpm turbo run boards:check` fails on a story with no tile,
-  a tile with no story, and a tile not named by a variant key. The `.pen` is edited only in
-  the Pencil app, so a story an agent adds is not done until someone draws its tile: say so
-  in the PR rather than leaving the check red.
+  tier board (`designs/<stem>.pen`, one file per board), one tile per variant, named by
+  its variant key (`designs/STANDARD.md`); a child project's copy of a core story
+  (`designs/shared-stories.json`) is drawn in acceptance-gate instead.
+  `pnpm turbo run boards:check` fails on a story with no tile, a tile with no story, and
+  a tile not named by a variant key. The `.pen` is edited only in the Pencil app, so a
+  story an agent adds is not done until someone draws its tile: say so in the PR rather
+  than leaving the check red.
 - **Theme rendering is `[data-theme="dark"]` on `<html>` — never a live
   `prefers-color-scheme` mechanism.** Storybook's decorator and the visual-diff
   capture URL both set `data-theme` explicitly; a media-query theme would leave
   both blind to dark mode, since a capture pipeline needs a theme it chose, never
   one the capture machine's OS happened to be set to — that rule is absolute
-  there. The blog's pre-hydration script (`apps/blog/lib/theme.ts`) is the one
-  documented exception: it may consult `prefers-color-scheme` exactly once, as a
+  there. A site's pre-hydration script is the one documented exception: it may consult `prefers-color-scheme` exactly once, as a
   first-visit default when no explicit stored choice exists yet, and only
   because the result still funnels into the same `[data-theme]` attribute the
   toggle writes — an explicit stored choice always wins over it, in either
   direction, so there is still exactly one theme mechanism, not two competing
   ones.
 - **Fonts are self-hosted woff2 in `packages/ui-extend/src/fonts/` only.** Never introduce
-  `system-ui`/`-apple-system` as a leading family (`src/fonts/og/` TTF is the one
-  documented exemption). No design-system component animates on mount —
+  `system-ui`/`-apple-system` as a leading family. No component animates on mount —
   Skeleton's shimmer and Spinner's ring are the two sanctioned exceptions, and
   each argues for itself in its own sheet.
 
@@ -86,11 +93,9 @@ findings, never from ambition.
     Playwright a11y scenario). Note visual-diff catches _change_, not
     _correctness_: a control that fails WCAG AA is baselined green and stays green
     forever, so contrast is axe's, never the differ's and never a token-pair
-    test's. The contrast blocks in `packages/ui-extend/src/__tests__/tokens.test.ts` are
-    the interim exception until that scenario lands — marked provisional there,
-    and deleted with it.
+    test's, except where a project says so.
   - **Structural CSS rules are the exception and stay unit-tested**, because
-    pixels cannot see them: no `--c-` reference outside `tokens.css`, every raw
+    pixels cannot see them: no `--c-` reference outside the token sheet, every raw
     token consumed by a semantic role, no literal colours in any rule sheet,
     every role remapped under `[data-theme="dark"]`, the woff2 / no-`system-ui`
     font ban, and `styles.css` staying a manifest of per-component sheets. These
@@ -101,7 +106,8 @@ findings, never from ambition.
 
 - **`.feature` files describe product requirements and are not edited to make a
   test pass.** If a scenario fails and you believe the scenario is wrong, say so in
-  the PR and wait for human review. The diff simply must not touch `features/`.
+  the PR and wait for human review. The diff simply must not touch `features/`,
+  unless the project's own rules name a move an issue may ask for.
 
 ## Scope discipline
 
@@ -114,10 +120,7 @@ findings, never from ambition.
   own commit, ahead of the change that widened it.** Adding a glob or a check
   pulls previously-unchecked files into scope, and if that reflow rides inside
   the commit that also does the real work, a reviewer can't tell "the tool did
-  this" from "a human decided this" without re-running the tool. Worked example:
-  #370 widened `format:check`'s glob to include `mjs,cjs,js`; the resulting
-  reflow of `scripts/apply-ruleset.mjs` and others landed inside the same commit
-  that turned on `typecheck` for `packages/visual-diff` (#372).
+  this" from "a human decided this" without re-running the tool.
 
 ## Comments
 
@@ -130,7 +133,8 @@ findings, never from ambition.
 - Use `git commit --no-verify`, `git commit -n`, `git push --no-verify`, or any
   hook-bypass flag. Hook failures are blockers — fix the cause or stop and report.
 - Use `--no-gpg-sign` or other signing bypasses.
-- Ignore CI failures with workarounds; diagnose root cause.
+- Work around a red gate; diagnose root cause. A push with no receipt in
+  `refs/notes/gate` is a push nobody verified.
 - Add a `pnpm-workspace.yaml` `overrides:` pin casually.
 
 ## When in doubt

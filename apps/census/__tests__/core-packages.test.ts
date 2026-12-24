@@ -3,7 +3,9 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { PSEUDO_WORKSPACES } from '@/lib/assemble.ts';
 import {
+  CORE_FOLDERS,
   CORE_PACKAGES,
   isCore,
   leftToParent,
@@ -100,11 +102,33 @@ describe('leftToParent', () => {
     expect(left).toEqual([[], at('packages/ui')]);
   });
 
+  // Its own scripts are still among the copied ones, so they would go unmeasured.
+  it('keeps the core folders measured until tools/ exists', () => {
+    // Arrange
+    const together = at('scripts', '.sandcastle');
+    const apart = at('scripts', 'tools', '.sandcastle');
+
+    // Act
+    const left = [together, apart].map((workspaces) => leftToParent(CHILD, workspaces));
+
+    // Assert
+    expect(left).toEqual([[], at('scripts', '.sandcastle')]);
+  });
+
+  // A folder renamed here would leave every child measuring its copy without a word.
+  it.each(CORE_FOLDERS)('names %s, which this repository measures', (folder) => {
+    // Arrange & Act
+    const measured = PSEUDO_WORKSPACES.map((ws): string => ws.path);
+
+    // Assert
+    expect(measured).toContain(folder);
+  });
+
   it.each(['climaa/acceptance-gate', 'someone/else'])(
     'leaves nothing out of %s',
     (repo) => {
       // Arrange
-      const workspaces = at('packages/logger');
+      const workspaces = at('packages/logger', 'scripts', 'tools');
 
       // Act
       const left = leftToParent(repo, workspaces);

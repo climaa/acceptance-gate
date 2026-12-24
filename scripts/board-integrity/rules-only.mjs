@@ -1,6 +1,7 @@
 // The `--rules-only` report: the values and variables rules alone, one line per board.
 import { VARIABLES_SOURCE, readBoard, variableProblems } from './board-file.mjs';
 import { ROOT, loadBoards } from './files.mjs';
+import { HOLD_SIZES } from './project.mjs';
 import { rawValueReport } from './raw-values.mjs';
 
 /**
@@ -27,8 +28,8 @@ export function rulesLine(stem, { problems, tally }, variables) {
 }
 
 /** The `--rules-only` line of one readable board. */
-function rulesLineOf(stem, documents, boards, source, sizes) {
-  const report = rawValueReport(documents[stem], stem, { sizes });
+function rulesLineOf(stem, documents, boards, source) {
+  const report = rawValueReport(documents[stem], stem, { sizes: HOLD_SIZES });
   const variables = {
     count: Object.keys(documents[stem].variables ?? {}).length,
     differ: source !== undefined && boards[stem].fingerprint !== source,
@@ -48,7 +49,7 @@ function rulesLineOf(stem, documents, boards, source, sizes) {
  * @returns {{ ok: boolean, lines: string[] }}
  */
 export function rulesOnlyReport(root = ROOT) {
-  const { stems, documents, unreadable, untracked, sizes } = loadBoards(root);
+  const { stems, documents, unreadable, untracked } = loadBoards(root);
   const boards = Object.fromEntries(
     stems.map((stem) => [stem, readBoard(documents[stem], stem)]),
   );
@@ -67,7 +68,7 @@ export function rulesOnlyReport(root = ROOT) {
   let ok = lines.length === 0;
 
   for (const stem of stems) {
-    const line = rulesLineOf(stem, documents, boards, source, sizes);
+    const line = rulesLineOf(stem, documents, boards, source);
     ok &&= line.ok;
     lines.push(...line.lines);
   }

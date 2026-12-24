@@ -7,7 +7,35 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
+
+- **The scripts, the Sandcastle orchestrator and the pixel perfect skill are core.** `scripts/core-sync.mjs` compares them with every child project's copy as it does the core packages, by folder, but for the files where a repository answers for itself. The skill keeps its own answers (console, token sheet, where the CSS lives, the worked example) in `PROJECT.md`. The CRAP gate's frozen list splits the same way: the core's own functions are listed in `crap-frozen-core.json`, which travels with them.
+
+- **The boards take their colours from the sheet.** A recolour was typed twice per theme, once in `tokens.css` and once on `00-foundations.pen`. `pnpm boards:sync` now writes each shared colour from its `--color-*` role, light and dark, in this repository's look only, before copying the variables to every board; it reads the sheet the way the `boards` check does. The boards still have to be exported again.
+
 - **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
+
+- **What a repository answers for its gate is one file.** `scripts/gate/project.mjs` states its tiers, its checks and their order, its workspaces and its Storybook builds; the rest of `scripts/gate` is the same in every repository of the family. A shared check that is neither listed nor omitted with a reason stops the gate as it loads, so a new one cannot go missing in silence. `pnpm gate --list` answers as before.
+
+- **The gate says how long each check took, and never reads another team's cache.** Each check's time is printed and kept in the receipt. On a person's machine the checks use turbo's local cache alone: a `TURBO_TEAM` left in a shell profile could turn a check green for work that never ran here.
+
+- **The complexity gate no longer races itself.** Turbo runs it once per workspace, in parallel, and every run wrote the same files under `.fallow/`: some lost the rename and warned. Workspace runs now skip fallow's cache; turbo's own still answers for them.
+
+- **A JSON file a test imports no longer counts against the CRAP gate.** Coverage lists it, fallow analyses no JSON, and the gate read the difference as a map that did not match.
+
+- **What a repository answers for its boards is one file.** `scripts/board-integrity/project.mjs` states the token sheet, the theme its colours are read in, the names only one side has, and whether raw sizes are held. The size rule used to turn itself on as soon as `00-foundations` declared a number variable; it is now a switch, off here as before.
+
+- **Exporting several boards at once keeps each one's pixels.** Boards copied from one another share a node id, the only name Pencil can give a PNG, so in one folder each export overwrote the last. Each now waits in a folder of its own, and none is moved until all are there.
+
+- **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.
+
+- **What a repository answers for its Sandcastle runs is one file.** `.sandcastle/project.mts` states how pull requests land (armed auto-merge, or merged at once where a repository has neither rulesets nor checks), whether a sandbox gets the remote cache, the Claude Code version and the tools the image must hold. `Dockerfile.project` adds to the image and `PROJECT_STANDARDS.md` to the review contract; the rest is shared as it is.
+
+- **A Sandcastle run looks after the checkout it works on.** Its sandboxes mount the developer's own repository, so an agent's stray `git config` or `git init` lands there. The run now compares `core.bare`, the local identity and `main` before and after: it puts the first two back and reports a commit on `main` that origin lacks. The four prompts say what not to run, and the orchestrator ignores a repository inherited from a git hook.
+
+- **The merger no longer pushes.** Its container has no browser, so its gate could not pass there. The host publishes each branch, writes the outcome to `.sandcastle/logs/ci-trigger.log`, and a branch it could not publish gets one comment instead of a PR.
+
+- **`.sandcastle/.env` may name only what a sandbox needs.** Every key in that file reaches every agent, so a run refuses to start when it finds any other.
 
 - **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
 

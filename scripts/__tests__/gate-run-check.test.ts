@@ -131,6 +131,7 @@ describe('runCheck, through run', () => {
     expect(code).toBe(0);
     expect(out).toContain('\n→ probe\n');
     expect(readFileSync(join(root, 'cwd'), 'utf8').trim()).toBe(REPO_ROOT);
+    expect(out).toContain('  probe took 0s\n');
     expect(out).toContain('✓ gate (fast) — 1 check(s)');
   });
 
@@ -186,6 +187,20 @@ describe('runCheck, through run', () => {
     expect(out).toContain('✗ gate (fast) — red\n');
   });
 
+  it('hands each check’s time to the hook that asked for the timings', () => {
+    // Arrange
+    const file = join(root, 'timings');
+    process.env.GATE_TIMINGS_FILE = file;
+    manifest.checks = [check({ name: 'one' }), check({ name: 'two' })];
+
+    // Act
+    run([]);
+
+    // Assert
+    const { durationsMs } = JSON.parse(readFileSync(file, 'utf8'));
+    expect(Object.keys(durationsMs)).toEqual(['one', 'two']);
+  });
+
   it('ends the run with the signal’s exit code when a stop signal ended a step', () => {
     // Arrange — a shell reports a child Ctrl-C ended as 128 + SIGINT.
     manifest.checks = [
@@ -214,7 +229,9 @@ describe('runCheck, through run', () => {
 
       // Assert
       expect(code).toBe(2);
-      expect(out).toBe('✗ gate refused: --tier ful is not a tier; it is fast or full\n');
+      expect(out).toMatch(
+        /^✗ gate refused: --tier ful is not a tier; it is fast.* or full\n$/,
+      );
       expect(logged()).toEqual([]);
     },
   );

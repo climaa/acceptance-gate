@@ -36,7 +36,11 @@ vi.mock('node:fs', () => ({
     disk.delete(from);
     disk.set(to, data);
   },
-  rmSync: (path: string) => void disk.delete(path),
+  rmSync: (path: string) => {
+    for (const file of disk.keys()) {
+      if (file === path || file.startsWith(`${path}/`)) disk.delete(file);
+    }
+  },
   readdirSync: (dir: string) =>
     [...disk.keys()]
       .filter((path) => path.startsWith(`${dir}/`))
@@ -48,6 +52,9 @@ const SCRIPT = '../pen/finish-export.mjs';
 const DESIGNS = resolve(__dirname, '..', '..', 'designs');
 const EXPORTS = join(DESIGNS, 'exports');
 const exported = (name: string) => join(EXPORTS, name);
+/** Where the snippet leaves a board's PNG, under its node id. */
+const pending = ({ id, stem }: { id: string; stem: string }) =>
+  exported(join('.pending', stem, `${id}.png`));
 
 /** Just enough PNG for the script: its IHDR width and height at bytes 16–23. */
 function png(width: number, height: number) {
@@ -87,7 +94,7 @@ function board(
   size = png(entry.width * entry.scale, entry.height * entry.scale),
 ) {
   disk.set(join(DESIGNS, `${entry.stem}.pen`), '');
-  disk.set(exported(`${entry.id}.png`), size);
+  disk.set(pending(entry), size);
 }
 
 const manifestFile = (name: string, entries: Entry[], prefix = 'MANIFEST ') => {
@@ -129,6 +136,7 @@ describe('finish-export', () => {
   });
 
   it('exits 2 with its usage when given no manifest', async () => {
+    // Act & Assert
     await expect(run()).rejects.toThrow('exit 2');
 
     expect(exit).toHaveBeenCalledWith(2);
@@ -141,15 +149,19 @@ describe('finish-export', () => {
     beforeEach(() => board(ATOMS));
 
     it("renames the node id's PNG to the board's stem", async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
-      expect(disk.has(exported('nodeA.png'))).toBe(false);
+      // Assert
+      expect(disk.has(pending(ATOMS))).toBe(false);
       expect(disk.get(exported('01-atoms.png'))).toEqual(png(2000, 4000));
     });
 
     it('writes the size sidecar with the stated size and scale', async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(readJson('01-atoms.json')).toEqual({
         board: '01-atoms — Atoms',
         width: 1000,
@@ -160,8 +172,10 @@ describe('finish-export', () => {
     });
 
     it('writes the tile map one tile to a line, in key order', async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(String(disk.get(exported('01-atoms.tiles.json')))).toBe(
         [
           '{',
@@ -178,17 +192,55 @@ describe('finish-export', () => {
     });
 
     it('takes a PNG a pixel off the stated size as written at the stated scale', async () => {
+      // Arrange
       board(ATOMS, png(2001, 3999));
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(readJson('01-atoms.json')).toMatchObject({ height: 2000, scale: 2 });
     });
 
     it('reports how many boards it wrote', async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(stdout()).toContain('1 boards written to designs/exports/');
+    });
+  });
+
+  describe('two boards whose files share a node id', () => {
+    const PAGE: Entry = { ...ATOMS, stem: '01-atoms-2', board: '01-atoms-2 — Atoms' };
+
+    it('gives each stem its own pixels', async () => {
+      // Arrange
+      board(ATOMS);
+      board(PAGE, png(2001, 4001));
+
+      // Act
+      await run(manifestFile('atoms', [ATOMS]), manifestFile('page', [PAGE]));
+
+      // Assert
+      expect(disk.get(exported('01-atoms.png'))).toEqual(png(2000, 4000));
+      expect(disk.get(exported('01-atoms-2.png'))).toEqual(png(2001, 4001));
+    });
+
+    it('moves none when one PNG is missing, and names the board to export again', async () => {
+      // Arrange
+      board(ATOMS);
+
+      // Act
+      const finished = run(manifestFile('both', [ATOMS, PAGE]));
+
+      // Assert
+      await expect(finished).rejects.toThrow('exit 1');
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining('export 01-atoms-2 again'),
+      );
+      expect(disk.has(pending(ATOMS))).toBe(true);
+      expect(disk.has(exported('01-atoms.json'))).toBe(false);
     });
   });
 
@@ -198,8 +250,10 @@ describe('finish-export', () => {
     beforeEach(() => board(ATOMS, png(1500, 3300)));
 
     it("takes the scale off the PNG's width and the height off that scale", async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(readJson('01-atoms.json')).toEqual({
         board: '01-atoms — Atoms',
         width: 1000,
@@ -212,8 +266,10 @@ describe('finish-export', () => {
     });
 
     it("rescales every tile into the PNG's pixels", async () => {
+      // Arrange & Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(readJson('01-atoms.tiles.json')).toEqual({
         board: '01-atoms — Atoms',
         scale: 1.5,
@@ -235,20 +291,26 @@ describe('finish-export', () => {
     };
 
     it('writes no tile map', async () => {
+      // Arrange
       board(FOUNDATIONS);
 
+      // Act
       await run(manifestFile('foundations', [FOUNDATIONS]));
 
+      // Assert
       expect(disk.has(exported('00-foundations.json'))).toBe(true);
       expect(disk.has(exported('00-foundations.tiles.json'))).toBe(false);
     });
 
     it('deletes the tile map an earlier export left', async () => {
+      // Arrange
       board(FOUNDATIONS);
       disk.set(exported('00-foundations.tiles.json'), '{}');
 
+      // Act
       await run(manifestFile('foundations', [FOUNDATIONS]));
 
+      // Assert
       expect(disk.has(exported('00-foundations.tiles.json'))).toBe(false);
     });
   });
@@ -262,23 +324,28 @@ describe('finish-export', () => {
     };
 
     it('reads every file, with or without the MANIFEST prefix', async () => {
+      // Arrange
       board(ATOMS);
       board(SCRATCH);
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]), manifestFile('scratch', [SCRATCH], ''));
 
+      // Assert
       expect(disk.has(exported('01-atoms.json'))).toBe(true);
       expect(disk.has(exported('x-scratch.json'))).toBe(true);
       expect(stdout()).toContain('2 boards written to designs/exports/');
     });
 
     it('fails on a manifest that is not JSON, before touching exports/', async () => {
+      // Arrange
       board(ATOMS);
       disk.set('/manifests/bad.txt', 'MANIFEST not json');
 
+      // Act & Assert
       await expect(run('/manifests/bad.txt')).rejects.toThrow(SyntaxError);
 
-      expect(disk.has(exported('nodeA.png'))).toBe(true);
+      expect(disk.has(pending(ATOMS))).toBe(true);
     });
   });
 
@@ -286,12 +353,15 @@ describe('finish-export', () => {
     beforeEach(() => board(ATOMS));
 
     it('deletes the PNG and both sidecars, and says so', async () => {
+      // Arrange
       for (const name of ['04-gone.png', '04-gone.json', '04-gone.tiles.json']) {
         disk.set(exported(name), '');
       }
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(disk.has(exported('04-gone.png'))).toBe(false);
       expect(disk.has(exported('04-gone.json'))).toBe(false);
       expect(disk.has(exported('04-gone.tiles.json'))).toBe(false);
@@ -301,24 +371,31 @@ describe('finish-export', () => {
     });
 
     it('deletes a scratch board export the same way', async () => {
+      // Arrange
       disk.set(exported('x-old.png'), '');
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(disk.has(exported('x-old.png'))).toBe(false);
     });
 
     it('keeps the exports of boards whose .pen exists', async () => {
+      // Arrange
       disk.set(join(DESIGNS, '02-molecules.pen'), '');
       disk.set(exported('02-molecules.png'), '');
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       expect(disk.has(exported('02-molecules.png'))).toBe(true);
       expect(disk.has(exported('01-atoms.png'))).toBe(true);
     });
 
     it('leaves files not named like a board export alone', async () => {
+      // Arrange
       for (const name of [
         'home-page.png',
         'social-card.png',
@@ -328,8 +405,10 @@ describe('finish-export', () => {
         disk.set(exported(name), '');
       }
 
+      // Act
       await run(manifestFile('atoms', [ATOMS]));
 
+      // Assert
       for (const name of [
         'home-page.png',
         'social-card.png',

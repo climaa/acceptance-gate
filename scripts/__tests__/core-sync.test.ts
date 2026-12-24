@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
+import { CORE_FOLDERS, CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
 import {
+  FOLDERS,
   PACKAGES,
   checkChild,
   drifted,
@@ -84,6 +85,24 @@ describe('PACKAGES', () => {
   });
 });
 
+describe('FOLDERS', () => {
+  it('is every folder census locks', () => {
+    // Arrange & Act
+    const folders = [...FOLDERS].sort();
+
+    // Assert
+    expect(folders).toEqual([...CORE_FOLDERS].sort());
+  });
+
+  it('names folders this repository has', () => {
+    // Arrange & Act
+    const missing = FOLDERS.filter((folder: string) => !existsSync(folder));
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('coreSources', () => {
   it('leaves out what each repository states for itself', () => {
     // Arrange
@@ -96,6 +115,16 @@ describe('coreSources', () => {
       'packages/visual-diff/__baselines__/a.png': 'own',
       'packages/visual-diff/src/policy.mjs': 'shared',
       'packages/ui-extend/src/index.ts': 'own',
+      'scripts/core-sync.mjs': 'the parent alone',
+      'scripts/gate/crap-frozen.json': 'own',
+      'scripts/gate/project.mjs': 'own',
+      'scripts/gate/run.mjs': 'shared',
+      '.sandcastle/main.mts': 'shared',
+      '.sandcastle/project.mts': 'own',
+      '.claude/skills/pixel-perfect-session/PROJECT.md': 'own',
+      '.claude/skills/pixel-perfect-session/SKILL.md': 'shared',
+      '.claude/skills/another/SKILL.md': 'own',
+      'tools/video.mjs': 'own',
     });
 
     // Act
@@ -103,9 +132,12 @@ describe('coreSources', () => {
 
     // Assert
     expect(files).toEqual([
+      '.claude/skills/pixel-perfect-session/SKILL.md',
+      '.sandcastle/main.mts',
       'packages/logger/src/index.ts',
       'packages/tsconfig/base.json',
       'packages/visual-diff/src/policy.mjs',
+      'scripts/gate/run.mjs',
     ]);
   });
 });
@@ -175,16 +207,19 @@ describe('checkChild', () => {
     expect(result).toEqual({ state: 'in sync', detail: '' });
   });
 
-  it('names the file that drifted', () => {
+  it('names the files that drifted, by package or folder', () => {
     // Arrange
     const parent = coreSources(repository('parent', '@gate', 'new\n'));
-    const child = repository('child', '@torn', 'old\n');
+    const child = repository('child', '@torn', 'old\n', { 'scripts/own.mjs': '1' });
 
     // Act
     const result = checkChild(parent, child);
 
     // Assert
-    expect(result).toEqual({ state: 'drifted', detail: 'packages/logger/src/index.ts' });
+    expect(result).toEqual({
+      state: 'drifted',
+      detail: 'packages/logger (1): src/index.ts\n  scripts (1): own.mjs',
+    });
   });
 
   it('reads origin/main, not what is uncommitted in the checkout', () => {

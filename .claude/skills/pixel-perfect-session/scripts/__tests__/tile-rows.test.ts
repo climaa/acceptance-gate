@@ -1,4 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -66,6 +73,31 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+const BASELINES = 'packages/visual-diff/__baselines__';
+const LIGHT_ATOM = 'atoms__desktop__light__';
+
+/** A light desktop atom this repository both draws and has baselined, whichever comes
+ *  first: the copies of this suite share no story, so none is named. Null where every
+ *  atom is drawn on another repository's boards. */
+const DRAWN = (() => {
+  const exports = 'designs/exports';
+  for (const file of readdirSync(exports).filter((name) =>
+    name.endsWith('.tiles.json'),
+  )) {
+    const { tiles } = JSON.parse(readFileSync(join(exports, file), 'utf8'));
+    const key = Object.keys(tiles).find(
+      (name) => name.startsWith(LIGHT_ATOM) && existsSync(`${BASELINES}/${name}.png`),
+    );
+    if (key) return { key, stem: file.replace('.tiles.json', '') };
+  }
+  return null;
+})();
+
+/** A baselined light desktop atom, drawn here or not. */
+const BASELINED = String(
+  readdirSync(BASELINES).find((name) => name.startsWith(LIGHT_ATOM)),
+).replace('.png', '');
 
 describe('parseTarget', () => {
   it('reads a bare variant key from the committed baselines', () => {
@@ -316,12 +348,13 @@ describe('row reading', () => {
 });
 
 describe('locateTile', () => {
-  it('finds a committed tile on its board export', () => {
+  // reason: a repository whose atoms are all drawn on another's boards has no tile to find.
+  it.skipIf(DRAWN === null)('finds a committed tile on its board export', () => {
     // Act
-    const tile = locateTile('atoms__desktop__light__atoms-badge--accent');
+    const tile = locateTile(DRAWN?.key);
 
     // Assert
-    expect(tile.stem).toBe('01-atoms-1');
+    expect(tile.stem).toBe(DRAWN?.stem);
     expect(tile.rect).toHaveLength(4);
   });
 
@@ -386,7 +419,7 @@ describe('printing', () => {
 });
 
 describe('files and servers', () => {
-  const KEY = 'atoms__desktop__light__atoms-badge--accent';
+  const KEY = BASELINED;
   const ORIGIN = 'http://127.0.0.1:3300';
   const STORYBOOK = 'http://localhost:6006';
   const small = image(4, 3, () => WASH);

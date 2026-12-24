@@ -179,6 +179,21 @@ describe('verify, through run', () => {
     expect(runner.calls).toEqual([]);
   });
 
+  it('verifies a branch and the annotated tag on its tip once', () => {
+    // Arrange
+    const head = commit('released');
+    git('tag', '-a', 'v9.9.9', '-m', 'v9.9.9', head);
+    const lines = refLine(head) + refLine(git('rev-parse', 'v9.9.9'), 'refs/tags/v9.9.9');
+
+    // Act
+    const code = run(lines, undefined);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(runner.calls).toHaveLength(1);
+    expect(out).not.toContain('already verified');
+  });
+
   it('runs the gate again when the receipt names another tree', () => {
     // Arrange
     const head = commit('stale');

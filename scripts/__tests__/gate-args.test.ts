@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import { parseArgs } from '../gate/args.mjs';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { TIERS } from '../gate/project.mjs';
 
 /**
  * What `pnpm gate`'s arguments ask for. A tier nobody defined is a problem to
@@ -25,7 +27,7 @@ describe('parseArgs', () => {
     });
   });
 
-  it.each(['fast', 'full'])('takes the %s tier', (tier) => {
+  it.each(TIERS as string[])('takes the %s tier', (tier) => {
     // Arrange & Act
     const args = parseArgs(['--tier', tier]);
 
@@ -38,7 +40,7 @@ describe('parseArgs', () => {
     const args = parseArgs(['--tier', 'ful']);
 
     // Assert
-    expect(args.problem).toBe('--tier ful is not a tier; it is fast or full');
+    expect(args.problem).toMatch(/^--tier ful is not a tier; it is fast.* or full$/);
   });
 
   it.each([

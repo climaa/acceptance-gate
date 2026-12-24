@@ -34,7 +34,7 @@ Check whether any of the listed files plausibly relate to issue #{{TASK_ID}} ("{
 
 ## REVIEW PROCESS
 
-Load `.sandcastle/agent-docs/CODING_STANDARDS.md` and review against it —
+Load `.sandcastle/agent-docs/CODING_STANDARDS.md` and `.sandcastle/agent-docs/PROJECT_STANDARDS.md` and review against them —
 especially the testing conventions (AAA, pyramid, regression-test-with-bugfix,
 no happy-path-only suites) and the `.feature`-files rule: a diff that edits
 `features/` to make a test pass is an automatic revision request. So is a diff that
@@ -67,7 +67,7 @@ app, and `designs/exports/` is written only by the export (`designs/STANDARD.md`
    - Make the code harder to debug or extend
    - **Undo a documented workaround.** If the implementer's commit message explicitly explains why a denser/uglier form was chosen ("I tried X but it produced Y"), do not replace it with the "obvious" simpler form without first reproducing the original failure on the simpler form. Readability is not worth reintroducing a known bug.
 
-5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/agent-docs/CODING_STANDARDS.md
+5. **Apply project standards**: Follow the coding standards defined in @.sandcastle/agent-docs/CODING_STANDARDS.md and @.sandcastle/agent-docs/PROJECT_STANDARDS.md
 
 6. **Preserve functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
 
@@ -94,3 +94,25 @@ If you find improvements to make:
 If the code is already clean and well-structured, do nothing.
 
 Once complete, output `<promise>COMPLETE</promise>` on its own line as your **very last characters**. Do not write a summary, explanation, or any text after the token.
+
+## THE CHECKOUT IS THE DEVELOPER'S OWN
+
+Your workspace is a bind-mount of the developer's real repository, or a worktree
+that shares its `.git/config`. Every git command you run runs on their machine.
+
+**Never run any of these in the workspace:**
+
+- `git init` (or `git init --bare`): it can set `core.bare` on the real
+  repository, and every later `git status` there then fails.
+- `git config user.name` / `git config user.email`: it rewrites the developer's
+  identity and misattributes every commit they make afterwards, silently.
+- `git commit` on `main`, or `git checkout -b` outside the branch you were given.
+- `git reset --hard`, `git push --force`, or anything else that rewrites history
+  you were not asked to rewrite.
+
+All of these have happened and left a real repository broken. **If you need a
+scratch git repository**, make it under `/tmp`, never under your workspace, and
+drive it with `git -C /tmp/<dir>`.
+
+The orchestrator compares `core.bare`, the local identity and `main` before and
+after every run: it puts the first two back and reports the third.

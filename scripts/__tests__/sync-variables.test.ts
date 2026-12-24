@@ -6,14 +6,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as syncModule from '../pen/sync-variables.mjs';
 
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { COLOUR_PREFIX } from '../board-integrity/project.mjs';
+
 const { main, syncVariables, syncedDocument } = syncModule;
+
+/** The board variable for the role `--color-bg`, as this repository names it. */
+const BG = `${COLOUR_PREFIX}bg`;
 
 const SOURCE = {
   version: '2.26',
   children: [],
   themes: { mode: ['light', 'dark'] },
   variables: {
-    'color-bg': {
+    [BG]: {
       type: 'color',
       value: [{ value: '#ffffff' }, { value: '#000000', theme: { mode: 'dark' } }],
     },
@@ -59,7 +65,7 @@ describe('syncedDocument', () => {
 
   it('replaces a drifted copy and keeps every other key in its place', () => {
     // Arrange
-    const drifted = board({ 'color-bg': { type: 'color', value: '#eeeeee' } });
+    const drifted = board({ [BG]: { type: 'color', value: '#eeeeee' } });
 
     // Act
     const synced = syncedDocument(SOURCE, drifted);
@@ -100,10 +106,10 @@ describe('syncVariables', () => {
     const untouched = readPen(dir, '03-organisms.pen');
 
     // Act
-    const drifted = syncVariables(dir);
+    const { boards } = syncVariables(dir);
 
     // Assert
-    expect(drifted).toEqual(['01-atoms', '02-molecules']);
+    expect(boards).toEqual(['01-atoms', '02-molecules']);
     expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables).toEqual(SOURCE.variables);
     expect(readPen(dir, '03-organisms.pen')).toBe(untouched);
   });
@@ -129,10 +135,10 @@ describe('syncVariables', () => {
     syncVariables(dir);
 
     // Act
-    const drifted = syncVariables(dir);
+    const result = syncVariables(dir);
 
     // Assert
-    expect(drifted).toEqual([]);
+    expect(result).toEqual({ colours: [], boards: [] });
   });
 
   it('writes nothing under check', () => {
@@ -141,11 +147,91 @@ describe('syncVariables', () => {
     const before = readPen(dir, '01-atoms.pen');
 
     // Act
-    const drifted = syncVariables(dir, { check: true });
+    const { boards } = syncVariables(dir, { check: true });
 
     // Assert
-    expect(drifted).toEqual(['01-atoms']);
+    expect(boards).toEqual(['01-atoms']);
     expect(readPen(dir, '01-atoms.pen')).toBe(before);
+  });
+});
+
+/** A sheet whose --color-bg is SOURCE's in both themes. */
+const CSS = `
+:root { --c-white: #FFFFFF; --color-bg: var(--c-white); }
+[data-theme='dark'] { --color-bg: #000000; }
+`;
+
+describe('syncVariables, from the sheet', () => {
+  it('writes nothing at all when the sheet and every copy already agree', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const before = ['00-foundations.pen', '01-atoms.pen'].map((name) =>
+      readPen(dir, name),
+    );
+
+    // Act
+    const result = syncVariables(dir, { css: CSS });
+
+    // Assert
+    expect(result).toEqual({ colours: [], boards: [] });
+    expect(
+      ['00-foundations.pen', '01-atoms.pen'].map((name) => readPen(dir, name)),
+    ).toEqual(before);
+  });
+
+  it('writes the source from the sheet, then carries it to every board', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const css = CSS.replace('--color-bg: #000000', '--color-bg: #1a1a1a');
+
+    // Act
+    const result = syncVariables(dir, { css });
+
+    // Assert
+    const expected = [
+      { value: '#ffffff' },
+      { value: '#1A1A1A', theme: { mode: 'dark' } },
+    ];
+    expect(result).toEqual({
+      colours: [`${BG} in dark, #000000 → #1a1a1a`],
+      boards: ['01-atoms'],
+    });
+    expect(JSON.parse(readPen(dir, '00-foundations.pen')).variables[BG].value).toEqual(
+      expected,
+    );
+    expect(JSON.parse(readPen(dir, '01-atoms.pen')).variables[BG].value).toEqual(
+      expected,
+    );
+  });
+
+  it('under check names the colour and every board it would reach, and writes nothing', () => {
+    // Arrange
+    const dir = designsWith({
+      '00-foundations.pen': SOURCE,
+      '01-atoms.pen': board(SOURCE.variables),
+    });
+    const before = ['00-foundations.pen', '01-atoms.pen'].map((name) =>
+      readPen(dir, name),
+    );
+    const css = CSS.replace('--c-white: #FFFFFF', '--c-white: #FEFEFE');
+
+    // Act
+    const result = syncVariables(dir, { check: true, css });
+
+    // Assert
+    expect(result).toEqual({
+      colours: [`${BG} in light, #ffffff → #fefefe`],
+      boards: ['01-atoms'],
+    });
+    expect(
+      ['00-foundations.pen', '01-atoms.pen'].map((name) => readPen(dir, name)),
+    ).toEqual(before);
   });
 });
 

@@ -41,8 +41,8 @@ const VARIABLES = {
   'font-body': { type: 'string', value: 'Atkinson Hyperlegible' },
 };
 
-const problemsOf = (variables: unknown, css = CSS, oneSided = {}): string[] =>
-  tokenProblems(variables, css, oneSided);
+const problemsOf = (variables: unknown, css = CSS, project = {}): string[] =>
+  tokenProblems(variables, css, { oneSided: {}, base: {}, prefix: '', ...project });
 
 describe('tokenProblems', () => {
   it('passes when every role has the sheet’s value, whatever the case or the alpha’s form', () => {
@@ -92,7 +92,7 @@ describe('tokenProblems', () => {
     ]);
   });
 
-  it('compares the parent look and leaves a child’s look alone', () => {
+  it('compares the look the project names and leaves another alone', () => {
     // Arrange
     const look = (value: string, mode: string, name: string) => ({
       value,
@@ -109,10 +109,29 @@ describe('tokenProblems', () => {
     };
 
     // Act
-    const problems = problemsOf({ ...VARIABLES, bg });
+    const problems = problemsOf({ ...VARIABLES, bg }, CSS, { base: { look: 'parent' } });
 
     // Assert
     expect(problems).toEqual([]);
+  });
+
+  it('reads a role behind the prefix the boards write, and names it with it', () => {
+    // Arrange
+    const variables = {
+      'color-bg': themed('#EDE6D6', '#000000'),
+      'color-accent-subtle': VARIABLES['accent-subtle'],
+      'color-google-bg': VARIABLES['google-bg'],
+      paper: VARIABLES['google-bg'],
+    };
+
+    // Act
+    const problems = problemsOf(variables, CSS, { prefix: 'color-' });
+
+    // Assert
+    expect(problems).toEqual([
+      '00-foundations.pen: color-bg is #000000 in dark, but tokens.css says --color-bg is #141614',
+      '00-foundations.pen declares the colour paper, but tokens.css has no --color-paper: take it out, or state why in ONE_SIDED_COLOURS (scripts/board-integrity/project.mjs)',
+    ]);
   });
 
   it('names a theme a variable has no value for', () => {
@@ -167,8 +186,8 @@ describe('tokenProblems', () => {
 
     // Assert
     expect(problems).toEqual([
-      '00-foundations.pen declares the colour chart-soft, but tokens.css has no --color-chart-soft: take it out, or state why in ONE_SIDED_COLOURS (scripts/board-integrity/tokens.mjs)',
-      'tokens.css has --color-bg, but 00-foundations.pen declares no colour bg: add it, or state why in ONE_SIDED_COLOURS (scripts/board-integrity/tokens.mjs)',
+      '00-foundations.pen declares the colour chart-soft, but tokens.css has no --color-chart-soft: take it out, or state why in ONE_SIDED_COLOURS (scripts/board-integrity/project.mjs)',
+      'tokens.css has --color-bg, but 00-foundations.pen declares no colour bg: add it, or state why in ONE_SIDED_COLOURS (scripts/board-integrity/project.mjs)',
     ]);
   });
 
@@ -178,7 +197,9 @@ describe('tokenProblems', () => {
     const variables = { ...rest, paper: bg };
 
     // Act
-    const problems = problemsOf(variables, CSS, { paper: 'why', bg: 'why' });
+    const problems = problemsOf(variables, CSS, {
+      oneSided: { paper: 'why', bg: 'why' },
+    });
 
     // Assert
     expect(problems).toEqual([]);
@@ -189,7 +210,7 @@ describe('tokenProblems', () => {
     const variables = { ...VARIABLES, bg: themed('#EDE6D6', '#000000') };
 
     // Act
-    const problems = problemsOf(variables, CSS, { bg: 'why', gone: 'why' });
+    const problems = problemsOf(variables, CSS, { oneSided: { bg: 'why', gone: 'why' } });
 
     // Assert
     expect(problems).toEqual([

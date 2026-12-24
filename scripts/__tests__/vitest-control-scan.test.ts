@@ -218,12 +218,12 @@ describe('scannedFiles', () => {
     return dir;
   }
 
-  it('reads every scanned directory, a `*` meaning each workspace', () => {
+  it('reads each workspace’s tests, beside its source or apart, and the plumbing’s', () => {
     // Arrange
-    root = fixture(['apps/b/__tests__/b.test.mjs', 'apps/b/src/not-scanned.test.ts']);
+    root = fixture(['apps/b/__tests__/b.test.mjs', 'apps/b/src/beside.test.ts']);
 
     // Act
-    const { files, empty } = scannedFiles(root);
+    const { files, empty } = scannedFiles(root, ['apps', 'packages']);
 
     // Assert
     const relative = files.map((file: string) => file.slice(root!.length + 1)).sort();
@@ -231,9 +231,23 @@ describe('scannedFiles', () => {
       '.sandcastle/__tests__/c.test.ts',
       'apps/a/__tests__/a.test.tsx',
       'apps/b/__tests__/b.test.mjs',
+      'apps/b/src/beside.test.ts',
       'packages/p/src/deep/p.test.ts',
       'scripts/__tests__/s.test.ts',
     ]);
+    expect(empty).toEqual([]);
+  });
+
+  it('reads the tests of a repository’s own tools, where it has any', () => {
+    // Arrange
+    root = fixture(['tools/__tests__/t.test.ts', 'tools/demo/__tests__/d.test.ts']);
+
+    // Act
+    const { files, empty } = scannedFiles(root, ['apps', 'packages']);
+
+    // Assert
+    expect(files).toContain(join(root, 'tools/__tests__/t.test.ts'));
+    expect(files).toContain(join(root, 'tools/demo/__tests__/d.test.ts'));
     expect(empty).toEqual([]);
   });
 
@@ -242,7 +256,7 @@ describe('scannedFiles', () => {
     root = fixture(['packages/p/src/node_modules/dep/dep.test.ts']);
 
     // Act
-    const { files } = scannedFiles(root);
+    const { files } = scannedFiles(root, ['apps', 'packages']);
 
     // Assert
     expect(files.some((file: string) => file.includes('node_modules'))).toBe(false);
@@ -253,11 +267,11 @@ describe('scannedFiles', () => {
     root = fixture(['apps/b/vitest.config.mts', 'apps/b/test/b.test.ts']);
 
     // Act
-    const { files, empty } = scannedFiles(root);
+    const { files, empty } = scannedFiles(root, ['apps', 'packages']);
 
     // Assert
     expect(files.some((file: string) => file.includes('apps/b/'))).toBe(false);
-    expect(empty).toEqual(['apps/b/__tests__']);
+    expect(empty).toEqual(['apps/b']);
   });
 
   it('does not require tests of a workspace that runs no Vitest', () => {
@@ -265,26 +279,40 @@ describe('scannedFiles', () => {
     root = fixture(['apps/e2e/features/x.feature']);
 
     // Act
-    const { empty } = scannedFiles(root);
+    const { empty } = scannedFiles(root, ['apps', 'packages']);
 
     // Assert
     expect(empty).toEqual([]);
   });
 
-  it('names a scanned directory that holds no test file, so the scan cannot go blind', () => {
+  it('names a plumbing directory that holds no test file, so the scan cannot go blind', () => {
     // Arrange
     root = mkdtempSync(join(tmpdir(), 'vitest-control-scan-'));
     mkdirSync(join(root, 'scripts/__tests__'), { recursive: true });
     writeFileSync(join(root, 'scripts/__tests__/s.test.ts'), '');
 
     // Act
-    const { empty } = scannedFiles(root);
+    const { empty } = scannedFiles(root, ['apps', 'packages']);
 
     // Assert
-    expect(empty).toEqual([
-      'apps/*/__tests__',
-      'packages/*/src',
-      '.sandcastle/__tests__',
+    expect(empty).toEqual(['.sandcastle/__tests__']);
+  });
+
+  it('reads the workspaces of every parent the repository names, each file once', () => {
+    // Arrange
+    root = fixture(['packages/variants/v/src/v.test.ts', 'tools/w/src/w.test.ts']);
+
+    // Act
+    const { files } = scannedFiles(root, ['packages', 'packages/variants', 'tools']);
+
+    // Assert
+    const relative = files.map((file: string) => file.slice(root!.length + 1)).sort();
+    expect(relative).toEqual([
+      '.sandcastle/__tests__/c.test.ts',
+      'packages/p/src/deep/p.test.ts',
+      'packages/variants/v/src/v.test.ts',
+      'scripts/__tests__/s.test.ts',
+      'tools/w/src/w.test.ts',
     ]);
   });
 });

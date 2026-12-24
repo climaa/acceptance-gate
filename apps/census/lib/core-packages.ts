@@ -19,6 +19,14 @@ export const CORE_PACKAGES: readonly string[] = [
   'packages/visual-diff',
 ];
 
+/** The folders outside `packages/` that are core too: the gate's scripts, the
+ *  orchestrator and the pixel perfect skill, copied file for file into each child. */
+export const CORE_FOLDERS: readonly string[] = [
+  '.claude/skills/pixel-perfect-session',
+  '.sandcastle',
+  'scripts',
+];
+
 /** The apps only this repository keeps, which serve every child's console. */
 export const PARENT_APPS: readonly Pick<Workspace, 'name' | 'path'>[] = [
   { name: '@gate/census', path: 'apps/census' },
@@ -26,11 +34,12 @@ export const PARENT_APPS: readonly Pick<Workspace, 'name' | 'path'>[] = [
 ];
 
 /**
- * A core package a child adds to in place, and the workspace its own part moves to.
+ * A copy a child once added to in place, and the workspace its own part moves to.
  * Until that one exists the copy holds code only the child has, so it is measured.
  */
 const EXTENDED_IN: Readonly<Record<string, string>> = {
   'packages/ui': 'packages/ui-extend',
+  ...Object.fromEntries(CORE_FOLDERS.map((folder) => [folder, 'tools'])),
 };
 
 const ownerOf = (repo: string) => repo.split('/')[0];
@@ -52,7 +61,7 @@ const isChild = (repo: string) =>
 
 /**
  * The workspaces of `repo` it leaves to this repository to measure: its copies of the
- * core packages, but for one that still holds code of its own. None in this
+ * core packages and folders, but for one that still holds code of its own. None in this
  * repository, nor in another owner's. An audit never asks: it measures all it reads.
  */
 export function leftToParent<W extends Pick<Workspace, 'path'>>(
@@ -63,7 +72,8 @@ export function leftToParent<W extends Pick<Workspace, 'path'>>(
   const paths = new Set(workspaces.map((ws) => ws.path));
   return workspaces.filter(({ path }) => {
     const own = EXTENDED_IN[path];
-    return CORE_PACKAGES.includes(path) && (own === undefined || paths.has(own));
+    const core = CORE_PACKAGES.includes(path) || CORE_FOLDERS.includes(path);
+    return core && (own === undefined || paths.has(own));
   });
 }
 

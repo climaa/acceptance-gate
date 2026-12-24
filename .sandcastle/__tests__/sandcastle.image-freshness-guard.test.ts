@@ -1,10 +1,12 @@
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { ROOT, SANDCASTLE, read } from './helpers';
 import {
   readPinnedPnpmVersion,
   readMaxAgeDays,
   parseClaudeVersion,
+  composedDockerfile,
   ensureImageFreshness,
 } from '../sandcastle-image-freshness.mts';
 import { MIN_CLAUDE_CODE_VERSION } from '../sandcastle-model-overrides.mts';
@@ -44,7 +46,9 @@ describe('sandcastle image-freshness guard', () => {
       packageJsonPath: path.join(ROOT, 'package.json'),
       dockerfilePath: path.join(SANDCASTLE, 'Dockerfile'),
       imageName: 'sandcastle:test',
-      // A fresh image with a working CLI, so these cases isolate the pnpm check.
+      // A fresh image with a working CLI and no tool of a repository's own, so these
+      // cases isolate the pnpm check.
+      tools: [],
       probeClaude: () => '2.1.280',
       probeCreated: () => new Date('2026-11-10T00:00:00Z'),
       now: new Date('2026-11-11T00:00:00Z'),
@@ -121,6 +125,7 @@ describe('sandcastle image-freshness guard', () => {
       packageJsonPath: path.join(ROOT, 'package.json'),
       dockerfilePath: path.join(SANDCASTLE, 'Dockerfile'),
       imageName: 'sandcastle:test',
+      tools: [],
       now: new Date('2026-11-11T00:00:00Z'),
       maxAgeDays: 14,
       minClaude: '2.1.280',
@@ -404,6 +409,101 @@ describe('sandcastle image-freshness guard', () => {
       expect(guardIdx).toBeGreaterThan(-1);
       expect(loopIdx).toBeGreaterThan(-1);
       expect(guardIdx).toBeLessThan(loopIdx);
+    });
+  });
+
+  describe('ensureImageFreshness — the tools a repository adds', () => {
+    const tool = { name: 'uv', probe: ['uv', '--version'] } as const;
+    const pinned = readPinnedPnpmVersion(path.join(ROOT, 'package.json'));
+
+    function guard(holds: () => boolean) {
+      const rebuilds: { noCache: boolean }[] = [];
+      const run = () =>
+        ensureImageFreshness({
+          packageJsonPath: path.join(ROOT, 'package.json'),
+          dockerfilePath: '.sandcastle/Dockerfile',
+          imageName: 'sandcastle:test',
+          probe: () => pinned,
+          probeClaude: () => '2.1.400',
+          probeCreated: () => new Date('2026-11-10T00:00:00Z'),
+          now: new Date('2026-11-11T00:00:00Z'),
+          maxAgeDays: 14,
+          minClaude: '2.1.354',
+          tools: [tool],
+          probeTool: holds,
+          rebuild: (_image, _dockerfile, opts) => {
+            rebuilds.push(opts);
+          },
+          logger: { log: () => {}, warn: () => {} },
+        });
+      return { rebuilds, run };
+    }
+
+    it('leaves an image that holds them alone', () => {
+      // Arrange
+      const { rebuilds, run } = guard(() => true);
+
+      // Act
+      run();
+
+      // Assert
+      expect(rebuilds).toEqual([]);
+    });
+
+    it('rebuilds an image that lacks one', () => {
+      // Arrange
+      let calls = 0;
+      const { rebuilds, run } = guard(() => calls++ > 0);
+
+      // Act
+      run();
+
+      // Assert
+      expect(rebuilds).toHaveLength(1);
+    });
+
+    it('refuses to start when the rebuilt image still lacks one', () => {
+      // Arrange
+      const { run } = guard(() => false);
+
+      // Act & Assert
+      expect(run).toThrow(/still has no uv[\s\S]*Dockerfile\.project/);
+    });
+  });
+
+  describe('composedDockerfile — the shared image, then what a repository adds', () => {
+    const withDockerfile = (own: string | null, check: (dockerfile: string) => void) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dockerfile-'));
+      const dockerfile = path.join(dir, 'Dockerfile');
+      fs.writeFileSync(dockerfile, 'FROM shared\n');
+      if (own !== null) fs.writeFileSync(`${dockerfile}.project`, own);
+      try {
+        check(dockerfile);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    it.each([
+      ['its own steps last', 'RUN own\n', 'FROM shared\n\nRUN own\n'],
+      ['the shared one alone where it adds none', null, 'FROM shared\n'],
+    ])('gives %s', (_label, own, expected) => {
+      withDockerfile(own, (dockerfile) => {
+        // Act
+        const composed = composedDockerfile(dockerfile);
+
+        // Assert
+        expect(composed).toBe(expected);
+      });
+    });
+
+    it('ends as the agent user and copies nothing, so no build context is needed', () => {
+      // Act
+      const composed = composedDockerfile(path.join(SANDCASTLE, 'Dockerfile'));
+
+      // Assert
+      expect(composed.match(/^USER .*$/gm)?.at(-1)).toBe('USER agent');
+      expect(composed).not.toMatch(/^(COPY|ADD) /m);
     });
   });
 

@@ -11,7 +11,7 @@
 // The one input a session needs is the console's shot view, the page the reader
 // was already looking at:
 //
-//   http://127.0.0.1:3300/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
+//   <console>/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
 //
 // Its path names the set and the variant key; everything else is derived from
 // them and printed first, so the session reads its addresses off this script
@@ -390,7 +390,7 @@ function invokedDirectly() {
   const invoked = process.argv[1];
   if (!invoked) return false;
   try {
-    return realpathSync(invoked) === fileURLToPath(import.meta.url);
+    return realpathSync(invoked) === realpathSync(fileURLToPath(import.meta.url));
   } catch {
     return false;
   }

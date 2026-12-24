@@ -90,6 +90,15 @@ file and its exports are one name. The boards, in order:
   `00-foundations.pen` is the source: change a variable there, quit Pen, and run
   `pnpm boards:sync` to copy it into every other board file. The `boards` check hashes each file's own variables and themes and fails on
   a copy that differs from `00-foundations.pen`'s.
+- **A colour is changed in `tokens.css`, not on the board.** Before it copies,
+  `pnpm boards:sync` sets each colour that `00-foundations.pen` and `tokens.css` both have
+  from its `--color-*` role, in light and in dark. It writes only the `parent` look's
+  entries: a child's own entries are never written, and keep their place. A colour a child
+  has no entry for follows the parent's, as it does when the board is edited by hand. A
+  name only one side has is
+  left alone, and a difference of case alone is not written. `pnpm boards:sync --check`
+  names each colour and board that differs and writes nothing. It does not export: after
+  a recolour, the boards still have to be exported again (§ Exports and sidecars).
 - **Components a board instances live in that board's file.** A board that draws instances
   of reusable components (`05-pages`, `06-flows-decisions` and `x-visual-diff-pages` here)
   keeps its own `Components` frame beside the board. It is not exported.
@@ -181,12 +190,13 @@ through the Pencil MCP, for use while a board is open, before an export.
 
 ### Sizes
 
-Once a project's `00-foundations.pen` declares its size scale as number variables
+A project's `00-foundations.pen` can declare its size scale as number variables
 (`space-*`, `radius-*`, `text-*`, `leading-*`, `weight-*` and the like, mirroring
-`tokens.css`), every size Pencil can bind inside a tile is a variable too: font size and
-weight, line height, letter spacing, gap, padding, corner radius and stroke width. A zero
-is no size and passes. Until a project declares the scale, the rule asks nothing of its
-boards; this repository's boards do not declare it yet.
+`tokens.css`). Once its tiles are bound to them, it sets `HOLD_SIZES` in
+`scripts/board-integrity/project.mjs`, and from then on every size Pencil can bind inside
+a tile is a variable too: font size and weight, line height, letter spacing, gap, padding,
+corner radius and stroke width. A zero is no size and passes. Without the switch the rule
+asks nothing of a project's boards; this repository does not hold it yet.
 
 - **Width and height** cannot be bound in Pencil. A frame whose width or height is a
   token carries the token in its name (`Status · col-status`, `Bar · space-4`).
@@ -217,12 +227,12 @@ To export, for each board file that changed:
 
 1. Make it the active document (`open -a Pen designs/<stem>.pen`) and run
    [`scripts/pen/export-boards.js`](../scripts/pen/export-boards.js) through the Pencil
-   MCP. It writes the board's PNG (named by node id, the only name `Export` can give it)
-   and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
+   MCP. It writes the board's PNG to `exports/.pending/<stem>/` (named by node id, the only
+   name `Export` can give it, and two board files can share one) and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
    a problem on a tile, it writes nothing and prints `REFUSED <variant key>: <problem>`
    instead: remake that tile (§ Tiles) and run it again.
-2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It names
-   the PNGs by stem, writes the sidecars, and deletes the exports of any board whose
+2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It moves
+   the PNGs into place by stem, or none when one is missing, writes the sidecars, and deletes the exports of any board whose
    `.pen` no longer exists.
 
 ## The boards check
@@ -237,7 +247,7 @@ the board files themselves, not an export's account of them. It fails when:
 - a board file's variables differ from `00-foundations.pen`'s;
 - a colour variable of `00-foundations.pen` differs from its role in `tokens.css`, in light
   or in dark, or only one side has the name and
-  [`tokens.mjs`](../scripts/board-integrity/tokens.mjs) does not state why;
+  [`project.mjs`](../scripts/board-integrity/project.mjs) does not state why;
 - a tile or a `Drawing …` frame holds a raw colour, or a raw size once the project's size
   scale is declared (§ Colour, § Sizes);
 - a PNG's size disagrees with its sidecar, or a tile lies outside its PNG;
@@ -358,5 +368,5 @@ Copy [`template/`](template/) into the new project's `designs/`, one file per bo
 - Delete the example tiles on `01`–`04` (`*-example--default`): they draw no story, so the
   `boards` check fails on each until they are gone.
 - Set the variables in `00-foundations.pen` to the project's `tokens.css` and copy them to
-  every other file with `pnpm boards:sync`. Declare the size scale with them, so the `boards` check holds sizes as
-  well as colours (§ Sizes).
+  every other file with `pnpm boards:sync`. Declare the size scale with them and set
+  `HOLD_SIZES`, so the `boards` check holds sizes as well as colours (§ Sizes).

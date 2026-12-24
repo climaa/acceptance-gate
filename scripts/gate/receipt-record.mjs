@@ -35,7 +35,7 @@ export function reportTimings(timings) {
  * the run and no note.
  *
  * @param {string} root  The checkout whose HEAD ran.
- * @param {'fast' | 'full'} tier
+ * @param {string} tier
  * @param {import('./receipt.mjs').Timings} timings
  * @returns {void}
  */
