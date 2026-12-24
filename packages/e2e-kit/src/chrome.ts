@@ -12,6 +12,26 @@ export interface A11yScan {
 }
 
 /**
+ * Whether every finite animation is over, so axe reads the colours a person is left
+ * looking at and not a frame on the way to them: a theme change eases the header's
+ * colours, and a scan that starts inside that reads a contrast nobody sees. A loop
+ * that never ends (Skeleton, Spinner) is left running.
+ *
+ * Asked of the state and never of `animation.finished`: for a transition on content
+ * the browser is not rendering, under a trace, Chromium reports it finished and
+ * leaves that promise pending for good.
+ *
+ * Runs in the page, so it can read nothing of this module.
+ */
+export const settled = () =>
+  document
+    .getAnimations()
+    .every(
+      ({ effect, playState }) =>
+        playState !== 'running' || effect?.getComputedTiming().endTime === Infinity,
+    );
+
+/**
  * The header every page renders, and the scan of the page under it.
  *
  * `themeToggle` is found by `ThemeToggle`'s default accessible name. A site that
@@ -48,7 +68,7 @@ export class Chrome {
   async axeViolations(): Promise<A11yScan> {
     // Settle the initial render so axe evaluates a stable DOM.
     await this.page.getByRole('heading').first().waitFor({ state: 'visible' });
-    await this.settleTransitions();
+    await this.page.waitForFunction(settled);
 
     const results = await new AxeBuilder({ page: this.page })
       .withTags(AXE_TAGS)
@@ -62,22 +82,5 @@ export class Chrome {
       violations,
       summary: violations.map((v) => `${v.id} (${v.nodes})`).join(', '),
     };
-  }
-
-  /**
-   * Waits out every finite animation, so axe reads the colours a person is left
-   * looking at and not a frame on the way to them: a theme change eases the
-   * header's colours, and a scan that starts inside that reads a contrast nobody
-   * sees. A loop that never ends (Skeleton, Spinner) is left running.
-   */
-  private async settleTransitions() {
-    await this.page.evaluate(() =>
-      Promise.all(
-        document
-          .getAnimations()
-          .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
-          .map((animation) => animation.finished.catch(() => undefined)),
-      ),
-    );
   }
 }
