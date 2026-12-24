@@ -129,12 +129,24 @@ export function checkWorkspace(storybook: StorybookUnderTest) {
 
     it('takes a remapped role’s dark literal from the dark block, not from :root', () => {
       // Arrange
-      // Same hand-cut slice as above, for the same reason. A role appears in the
-      // dark block precisely because the two themes differ there, so reading one
-      // back as its light value means the dark block was never opened.
-      const [, darkText = ''] = REAL.split("[data-theme='dark'] {");
+      // Same hand-cut slice as above, for the same reason, ended at the dark block's
+      // own closing brace: a repository with more looks than two keeps each in a block
+      // after it. A block may restate a role its :root already has, so only one whose
+      // dark declaration differs must read back differently — one that reads back as
+      // its light value then means the dark block was never opened.
+      const [rootText = '', afterDark = ''] = REAL.split("[data-theme='dark'] {");
+      const [darkText = ''] = afterDark.split(/^\}/m);
+      const declared = (text: string) =>
+        new Map(
+          [...text.matchAll(/^\s*(--color-[\w-]+):\s*([^;]+);/gm)].map(
+            ([, name = '', value = '']) => [name, value.trim()],
+          ),
+        );
+      const light = declared(rootText);
       const remapped = new Set(
-        [...darkText.matchAll(/^\s*(--color-[\w-]+):/gm)].map(([, name]) => name),
+        [...declared(darkText)]
+          .filter(([name, value]) => light.get(name) !== value)
+          .map(([name]) => name),
       );
 
       // Act
