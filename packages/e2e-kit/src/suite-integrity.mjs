@@ -12,7 +12,8 @@
 // The four ways a green run can mean nothing, and what catches each:
 //   scenarios deleted, or filtered out at generation time by a `tags:`
 //     expression in defineBddConfig
-//                                → expected count, exact equality
+//                                → expected count, exact equality, per build
+//                                  for a lane that drives more than one
 //   @skip / @fixme / a
 //     `missingSteps: skip-scenario` or `skip: true` regression
 //                                → every listed test's expectedStatus
@@ -87,6 +88,11 @@ function listReport(lane, fail) {
 
   const args = ['test', '--list', '--forbid-only', '--reporter=json'];
   if (lane.config) args.push('--config', lane.config);
+  // A lane that expects no scenario yet lists none, which Playwright refuses as
+  // "No tests found". The exact count is what holds it at zero.
+  if (countsOf(lane).every(({ expected }) => expected === 0)) {
+    args.push('--pass-with-no-tests');
+  }
 
   try {
     return JSON.parse(
@@ -144,6 +150,36 @@ function checkScenarioCount(scenarios, expected, constant) {
   return [`${scenarios.size} scenarios listed, ${constant} is ${expected}${listed}`];
 }
 
+/** The lane's exact counts: one over every project, or one per build for a lane
+ *  whose projects drive more than one build of an app. */
+function countsOf(lane) {
+  return lane.counts ?? [{ expected: lane.expected, expectedName: lane.expectedName }];
+}
+
+/** The scenarios one of `projects` runs; all of them when it names none. */
+function scenariosIn(scenarios, projects) {
+  if (projects === undefined) return scenarios;
+
+  return new Map(
+    [...scenarios].filter(([, runs]) => projects.some((project) => runs.has(project))),
+  );
+}
+
+/** A project no count names runs scenarios nothing counts, and one that two name
+ *  is counted twice. */
+function checkCountedOnce(configuredProjects, counts) {
+  if (counts.every(({ projects }) => projects === undefined)) return [];
+
+  return configuredProjects.flatMap(({ name }) => {
+    const owners = counts.filter(({ projects }) => projects?.includes(name));
+    if (owners.length === 1) return [];
+
+    const named = owners.map(({ expectedName }) => expectedName).join(' and ') || 'none';
+
+    return [`project "${name}" is counted by ${named}; it must be counted by one`];
+  });
+}
+
 /** `@skip` and `@fixme` both emit a test that is collected, listed and counted,
  *  and never runs — the suite stays green and nothing notices. */
 function checkExpectedStatus(specs) {
@@ -162,15 +198,21 @@ function checkExpectedStatus(specs) {
 
 /** Every configured project must run something, and every scenario must land in
  *  a project. Tagging every scenario `@desktop` leaves the count intact and
- *  every expectedStatus at "passed" while `mobile` silently runs nothing. */
-function checkProjectCoverage(scenarios, configuredProjects) {
+ *  every expectedStatus at "passed" while `mobile` silently runs nothing. A
+ *  build that expects no scenario yet runs nothing by construction, and its count
+ *  already says so. */
+function checkProjectCoverage(scenarios, configuredProjects, counts) {
   const covered = new Set([...scenarios.values()].flatMap((projects) => [...projects]));
   const failures = [...scenarios]
     .filter(([, projects]) => projects.size === 0)
     .map(([key]) => `${key} runs in no project`);
 
+  const waiting = counts.filter(({ expected }) => expected === 0);
+  const mayRunNothing = (name) =>
+    waiting.some(({ projects }) => projects === undefined || projects.includes(name));
+
   for (const project of configuredProjects) {
-    if (!covered.has(project.name)) {
+    if (!covered.has(project.name) && !mayRunNothing(project.name)) {
       failures.push(`project "${project.name}" runs nothing`);
     }
   }
@@ -180,11 +222,15 @@ function checkProjectCoverage(scenarios, configuredProjects) {
 
 /** Own tags per node, with the line each was written on. A scenario inherits its
  *  Feature's tags, which is how a tag on the Feature plus one on a scenario can
- *  combine into an exclusion neither says on its own. */
+ *  combine into an exclusion neither says on its own. `tests` is how many tests
+ *  the scenario compiles to: one, or one per `Examples` row for an outline. */
 export function parseFeature(text) {
   const scenarios = [];
   let featureTags = [];
   let pending = [];
+  // Where a `|` row sits: under no `Examples:` (a step's data table, never a
+  // test), on the header that names the columns, or on a row that is a test.
+  let examples = 'none';
 
   text.split('\n').forEach((raw, index) => {
     const line = raw.trim();
@@ -193,11 +239,28 @@ export function parseFeature(text) {
       return;
     }
 
+    if (scenarios.length > 0 && /^(Examples|Scenarios):/.test(line)) {
+      examples = 'header';
+      // Its own outline's, so an `@skip` on the block is still found.
+      scenarios.at(-1).tags.push(...pending);
+      pending = [];
+      return;
+    }
+    if (line.startsWith('|')) {
+      if (examples === 'rows') scenarios.at(-1).tests += 1;
+      if (examples === 'header') examples = 'rows';
+      return;
+    }
+
     const node = line.match(/^(Feature|Scenario Outline|Scenario|Example):\s*(.*)$/);
     if (!node) return;
 
+    examples = 'none';
     if (node[1] === 'Feature') featureTags = pending;
-    else scenarios.push({ title: node[2], tags: pending });
+    else {
+      const tests = node[1] === 'Scenario Outline' ? 0 : 1;
+      scenarios.push({ title: node[2], tags: pending, tests });
+    }
     pending = [];
   });
 
@@ -229,7 +292,7 @@ function isControlTag({ tag }) {
  * modes stay refused outright: a `@mode:parallel` would decouple a flow that
  * reads as one.
  */
-function checkControlTags(file, feature, serial) {
+export function checkControlTags(file, feature, serial) {
   const nodes = [
     { on: 'the Feature', tags: feature.featureTags, isFeature: true },
     ...feature.scenarios.map((scenario) => ({
@@ -341,13 +404,17 @@ export function checkLaneCoverage(root, lanes) {
  * @param {string} lane.workspace       absolute path to `apps/e2e`
  * @param {string} [lane.config]        `--config` to pass; omitted uses the default
  * @param {string} lane.featuresDir     workspace-relative dir holding the .feature files
- * @param {number} lane.expected        exact scenario count
- * @param {string} lane.expectedName    the constant's name, for the failure message
+ * @param {number} [lane.expected]      exact scenario count
+ * @param {string} [lane.expectedName]  the constant's name, for the failure message
+ * @param {{ projects: string[], expected: number, expectedName: string }[]} [lane.counts]
+ *                                     in place of the two above, one exact count per
+ *                                     build, every project in exactly one
  * @param {string} lane.name            what to call the lane in output
  * @param {string[]} [lane.serialFeatures] featuresDir-relative files allowed to
  *                                     carry `@mode:serial` on their Feature
  * @param {Function} [lane.checkTags]   extra per-file tag rule
- * @param {Function} [lane.extraChecks] whole-tree checks this lane owns
+ * @param {Function} [lane.extraChecks] whole-tree checks this lane owns, handed
+ *                                     the listed specs
  */
 export function runIntegrityCheck(lane) {
   const fail = (failures) => {
@@ -377,12 +444,16 @@ export function runIntegrityCheck(lane) {
   const specs = report.suites.flatMap((suite) => flattenSpecs(suite));
   const scenarios = scenariosByProject(specs);
 
+  const counts = countsOf(lane);
   const failures = [
-    ...checkScenarioCount(scenarios, lane.expected, lane.expectedName),
+    ...counts.flatMap(({ projects, expected, expectedName }) =>
+      checkScenarioCount(scenariosIn(scenarios, projects), expected, expectedName),
+    ),
+    ...checkCountedOnce(report.config.projects, counts),
     ...checkExpectedStatus(specs),
-    ...checkProjectCoverage(scenarios, report.config.projects),
+    ...checkProjectCoverage(scenarios, report.config.projects, counts),
     ...checkFeatureFiles(lane),
-    ...(lane.extraChecks?.() ?? []),
+    ...(lane.extraChecks?.(specs) ?? []),
   ];
 
   if (failures.length > 0) fail(failures);

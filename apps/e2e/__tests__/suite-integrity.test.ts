@@ -125,7 +125,7 @@ describe('the lane-coverage check', () => {
       throw new Error('the acceptance suite hands the core no extra check');
 
     // Act
-    lane.extraChecks();
+    lane.extraChecks([]);
 
     // Assert
     expect(checkLaneCoverage).toHaveBeenLastCalledWith(join(WORKSPACE, 'features'), [
@@ -140,7 +140,7 @@ describe('the lane-coverage check', () => {
       throw new Error('the acceptance suite hands the core no extra check');
 
     // Act
-    const failures = lane.extraChecks();
+    const failures = lane.extraChecks([]);
 
     // Assert
     expect(failures).toEqual([]);
