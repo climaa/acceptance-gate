@@ -470,6 +470,19 @@ const repositoryHealth = z.object({
       recommendation: z.string().min(1).optional(),
     }),
   ),
+  /**
+   * The hidden couplings left out of `refactorTargets` because someone explained
+   * them (`accepted-couplings.ts`). Absent when there is none, and in a measurement
+   * written before they were recorded.
+   */
+  acceptedCouplings: z
+    .array(
+      z.object({
+        paths: z.tuple([relativePath, relativePath]),
+        reason: z.string().min(1),
+      }),
+    )
+    .optional(),
   profiles: z
     .object({
       unitSize: z.array(percent).length(4),

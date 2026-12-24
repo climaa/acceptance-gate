@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Measurement } from '@/lib/measurement.ts';
-import { targetAction, targetViews } from '@/lib/targets.ts';
+import { acceptedViews, targetAction, targetViews } from '@/lib/targets.ts';
 
 describe('targetAction', () => {
   it.each([
@@ -68,5 +68,46 @@ describe('targetViews', () => {
     expect(view?.prompt).toContain(
       'it changed with a file named globals.css in 21 commits (59%)',
     );
+  });
+});
+
+describe('acceptedViews', () => {
+  const pair = (a: string, b: string) => ({
+    paths: [a, b] as [string, string],
+    reason: `Why ${a}.`,
+  });
+  const recorded = (acceptedCouplings?: ReturnType<typeof pair>[]) =>
+    ({
+      repo: 'climaa/acceptance-gate',
+      commit: 'abc123',
+      health: { acceptedCouplings },
+    }) as unknown as Measurement;
+
+  it('lists the pairs with a file the page holds, each file linked at the measured commit', () => {
+    // Arrange
+    const m = recorded([
+      pair('apps/web/a.ts', 'scripts/b.mjs'),
+      pair('x/c.ts', 'x/d.ts'),
+    ]);
+
+    // Act
+    const views = acceptedViews(m, (path) => path.startsWith('scripts/'));
+
+    // Assert
+    const blob = 'https://github.com/climaa/acceptance-gate/blob/abc123';
+    expect(views).toEqual([
+      {
+        files: [
+          { path: 'apps/web/a.ts', href: `${blob}/apps/web/a.ts` },
+          { path: 'scripts/b.mjs', href: `${blob}/scripts/b.mjs` },
+        ],
+        reason: 'Why apps/web/a.ts.',
+      },
+    ]);
+  });
+
+  it('is empty for a measurement written before the pairs were recorded', () => {
+    // Arrange & Act & Assert
+    expect(acceptedViews(recorded())).toEqual([]);
   });
 });

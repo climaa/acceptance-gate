@@ -560,8 +560,93 @@
 
 .census-targets__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.census-targets__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+/* An IconButton that carries its count beside the glyph. */
+.census-accepted__toggle {
+  padding-inline: var(--space-2);
+}
+
+.census-accepted__toggle .ds-icon-btn__glyph {
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+/* The border says it too: in light, the accent alone is too close to the resting grey. */
+.census-accepted__toggle[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Not while `hidden`, which any `display` here would undo. */
+.census-accepted:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+}
+
+/* With no script nothing can press the button, so the pairs are simply shown. */
+@media (scripting: none) {
+  .census-accepted__toggle {
+    display: none;
+  }
+
+  .census-accepted[hidden] {
+    display: block;
+  }
+}
+
+.census-accepted__note {
+  color: var(--color-text-muted);
+}
+
+.census-accepted__pair {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.census-accepted__pair:last-child {
+  border-block-end: 0;
+}
+
+/* Each path a line of its own, tall enough to press without its neighbour. */
+.census-accepted__pair a {
+  display: block;
+  min-block-size: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--space-6);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+/* The target rows' first column, so the reasons line up under the actions. */
+@media (width >= 768px) {
+  .census-accepted__pair {
+    grid-template-columns:
+      min(var(--space-16) * 5 + var(--space-2), 40%)
+      minmax(0, 1fr);
+    gap: var(--space-4);
+  }
 }
 
 .census-legend {

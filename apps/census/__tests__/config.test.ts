@@ -332,11 +332,11 @@ describe('DEFAULT_CONFIG', () => {
             'apps/e2e/steps/acceptance/fixtures.ts',
             'apps/e2e/scripts/suite-integrity.mjs',
           ],
-          reason: expect.stringContaining('EXPECTED_SCENARIOS'),
+          reason: expect.stringContaining('expected count'),
         },
         {
           paths: ['apps/census/lib/gaps.ts', 'apps/census/lib/validate.ts'],
-          reason: expect.stringContaining('deriveGaps'),
+          reason: expect.stringContaining('its mistakes'),
         },
       ],
     });

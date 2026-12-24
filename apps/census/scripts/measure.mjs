@@ -82,6 +82,7 @@ import {
   countScenarios,
 } from '../lib/collect/acceptance.ts';
 import {
+  acceptedField,
   withoutAcceptedCouplings,
   withoutOwnSheetCouplings,
 } from '../lib/accepted-couplings.ts';
@@ -691,12 +692,17 @@ function readTracked(file) {
 
 /**
  * fallow's reports without the hidden couplings the config accepts, each stale pair
- * logged, nor those between a component and its own sheet.
+ * logged, nor those between a component and its own sheet; and the pairs that
+ * explained one.
  */
 function acceptedReports(reports) {
   const read = withoutAcceptedCouplings(reports, CONFIG.acceptedCouplings ?? []);
   for (const line of read.stale) log(`stale, remove it from the config: ${line}`);
-  return withoutOwnSheetCouplings(read.reports, (path) => existsSync(join(ROOT, path)));
+  const has = (path) => existsSync(join(ROOT, path));
+  return {
+    reports: withoutOwnSheetCouplings(read.reports, has),
+    explained: read.explained,
+  };
 }
 
 /** fallow's reports; `coverage` is the merged map, absent when no suite ran. */
@@ -1456,12 +1462,12 @@ export function main() {
   const loads = conventionLoads(tracked('.'), readTracked);
   // An audit sets a tool's output aside: nobody can act on it by hand.
   const generated = DISCOVERY ? generatedFiles(tracked('.'), readTracked) : NO_GENERATED;
-  const reports = list.some((ws) => !isPython(ws))
+  const accepted = list.some((ws) => !isPython(ws))
+    ? acceptedReports(fallowReports(coverage))
+    : undefined;
+  const reports = accepted
     ? withoutGenerated(
-        withoutConventionLoads(
-          withoutWorkspaces(acceptedReports(fallowReports(coverage)), leftOut),
-          loads,
-        ),
+        withoutConventionLoads(withoutWorkspaces(accepted.reports, leftOut), loads),
         generated,
       )
     : undefined;
@@ -1510,6 +1516,7 @@ export function main() {
         reports && repositoryHealth(reports, checkout),
         python?.reports,
       ),
+      ...acceptedField(accepted?.explained ?? [], leftOut),
       deadCode: deadCode(reports?.dead, python?.reports, checkout),
     },
     workspaces: measured.workspaces,

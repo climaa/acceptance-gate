@@ -42,6 +42,30 @@ describe('narrowMeasurement', () => {
     expect(paths.every((p) => /^(scripts|\.sandcastle)\//.test(p))).toBe(true);
   });
 
+  it('keeps an accepted coupling on the page of each category that holds one of its files', () => {
+    // Arrange
+    const across = {
+      paths: ['scripts/gate.mjs', 'apps/blog/lib/posts.ts'] as [string, string],
+      reason: 'One rule, two readers.',
+    };
+    const m = {
+      ...measurement,
+      health: { ...measurement.health, acceptedCouplings: [across] },
+    };
+
+    // Act
+    const kept = CATEGORIES.map(
+      (category) => narrowMeasurement(m, category).health.acceptedCouplings,
+    );
+
+    // Assert
+    expect(Object.fromEntries(CATEGORIES.map((c, i) => [c, kept[i]]))).toEqual({
+      packages: [],
+      apps: [across],
+      scripts: [across],
+    });
+  });
+
   it('splits the repository: every workspace and every gap is in exactly one category', () => {
     // Act
     const parts = CATEGORIES.map((category) => narrowMeasurement(measurement, category));

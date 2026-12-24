@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **census shows the hidden couplings someone accepted.** They left the refactor targets without a word, their reason in the code alone. An archive button beside the list now carries their count and opens them, each pair with its reason; the measurement records the ones that explained a target. The gap rules and their validator join the list.
+
 - **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
 
 - **The scripts, the Sandcastle orchestrator and the pixel perfect skill are core.** `scripts/core-sync.mjs` compares them with every child project's copy as it does the core packages, by folder, but for the files where a repository answers for itself. The skill keeps its own answers (console, token sheet, where the CSS lives, the worked example) in `PROJECT.md`. The CRAP gate's frozen list splits the same way: the core's own functions are listed in `crap-frozen-core.json`, which travels with them.
