@@ -18,7 +18,7 @@ import { withoutAmbientGit } from '../scripts/gate/git-env.mjs';
 /** The settings read before a run and put back after it. */
 const SETTINGS = ['core.bare', 'user.name', 'user.email'] as const;
 
-export interface HostState {
+interface HostState {
   /** Each setting's repository-local value, or null where it is not set. */
   settings: Record<(typeof SETTINGS)[number], string | null>;
   /** The base branch's commit when origin does not hold it, else null. */
