@@ -112,21 +112,15 @@ vi.mock('pixelmatch', () => ({
   default: (a: Buffer, b: Buffer) => a.filter((byte, i) => byte !== b[i]).length,
 }));
 
-vi.mock('node:module', () => ({
-  createRequire: () => (id: string) => {
-    if (id === 'pngjs')
-      return {
-        PNG: {
-          sync: {
-            read: (png: Buffer) => ({
-              width: png.readUInt32BE(16),
-              height: png.readUInt32BE(20),
-              data: png.subarray(24),
-            }),
-          },
-        },
-      };
-    throw new Error(`unexpected require ${id}`);
+vi.mock('pngjs', () => ({
+  PNG: {
+    sync: {
+      read: (png: Buffer) => ({
+        width: png.readUInt32BE(16),
+        height: png.readUInt32BE(20),
+        data: png.subarray(24),
+      }),
+    },
   },
 }));
 
