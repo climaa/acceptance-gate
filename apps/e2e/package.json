@@ -24,7 +24,7 @@
     "@gate/tsconfig": "workspace:*",
     "@gate/visual-diff": "workspace:*",
     "@playwright/test": "1.62.1",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "playwright-bdd": "^9.2.1",
