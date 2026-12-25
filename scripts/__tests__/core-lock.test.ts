@@ -188,6 +188,19 @@ describe('writeLock', () => {
     expect(lock.parent).toBe(git(parent, 'rev-parse', 'HEAD').trim());
   });
 
+  it('writes digests no scanner takes for a secret or a personal number', () => {
+    // Arrange
+    const child = childOf();
+
+    // Act
+    const { files } = writeLock(child, parentOf());
+
+    // Assert
+    const digests = Object.values(files);
+    expect(digests).toHaveLength(2);
+    for (const digest of digests) expect(digest).toMatch(/^[a-p]{8}( [a-p]{8}){3}$/);
+  });
+
   it('refuses a child whose file is not the parent’s, and writes nothing', () => {
     // Arrange
     const parent = parentOf();
