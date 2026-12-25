@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from 'react';
 
-import { applyStoredTheme } from '@/app/theme';
+import { markStoredTheme } from '@/app/theme';
 
 /**
  * The reader's stored theme, put back on a document React built in the browser.
@@ -12,6 +12,6 @@ import { applyStoredTheme } from '@/app/theme';
  * page dark, then light. A layout effect, so the mark is back before the paint.
  */
 export function StoredTheme() {
-  useLayoutEffect(applyStoredTheme, []);
+  useLayoutEffect(markStoredTheme, []);
   return null;
 }

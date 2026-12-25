@@ -47,6 +47,17 @@ describe('StoredTheme', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
+  it('keeps a mark something else put there when nothing is stored', () => {
+    // Arrange: a story's dark theme, in Storybook
+    document.documentElement.dataset.theme = 'dark';
+
+    // Act
+    act(() => root.render(createElement(StoredTheme)));
+
+    // Assert
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
   it('is part of the page every miss renders', () => {
     // Arrange
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
