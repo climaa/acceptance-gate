@@ -5,6 +5,7 @@
  * not here: they exist to compare the dimensions, and a page of one has nothing
  * to compare. Code has a pyramid of its own, its tests by kind.
  */
+import { dimensionHref } from './filter.ts';
 import type { Dimension } from './measurement.ts';
 import type { Overview } from './overview.ts';
 
@@ -46,12 +47,16 @@ export function narrowOverview(
   overview: Overview,
   dimension: Dimension,
 ): NarrowedOverview {
+  // A line that points at this dimension's page is already where it points.
+  const here = dimensionHref(dimension);
   return {
     summary: {
       ...overview.summary,
-      highlights: overview.summary.highlights.filter(
-        (h) => h.tone === dimension || (h.tone === 'alert' && h.about === dimension),
-      ),
+      highlights: overview.summary.highlights
+        .filter(
+          (h) => h.tone === dimension || (h.tone === 'alert' && h.about === dimension),
+        )
+        .map((h) => (h.href?.startsWith(here) ? { ...h, href: undefined } : h)),
     },
     coverage: overview.coverage.filter((row) => row.dimension === dimension),
     metrics: overview.metrics.filter((row) => row.of === dimension),

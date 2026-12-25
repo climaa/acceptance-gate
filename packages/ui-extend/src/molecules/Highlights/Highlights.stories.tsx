@@ -12,18 +12,22 @@ const meta: Meta<typeof Highlights> = {
       {
         tone: 'alert',
         text: 'Visual is the widest gap: 14 of 19 console components have no story.',
+        href: '#visual',
       },
       {
         tone: 'code',
         text: 'Most red coverage is unmeasured, not untested: 93.7% of files are reached by a test.',
+        href: '#code',
       },
       {
         tone: 'acceptance',
         text: 'Acceptance rose 25 points in 30 days: 2 of 4 apps now have a scenario.',
+        href: '#acceptance',
       },
       {
         tone: 'health',
         text: 'Health 84.7 B. Function size costs 10 of the 15.3 points it loses.',
+        href: '#health',
       },
     ],
     onToggle: () => {},

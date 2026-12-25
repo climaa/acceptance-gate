@@ -22,18 +22,22 @@ describe('summaryOf the sample', () => {
         tone: 'alert',
         about: 'visual',
         text: 'Visual is the widest gap: 14 of 19 console components have no story.',
+        href: '/visual-diff-ui#census-gaps-title',
       },
       {
         tone: 'code',
         text: 'Most red coverage is unmeasured, not untested: 93.7% of files are reached by a test.',
+        href: '/dimension/code',
       },
       {
         tone: 'acceptance',
         text: 'Acceptance rose 25 points in 30 days: 2 of 4 apps now have a scenario.',
+        href: '/dimension/acceptance',
       },
       {
         tone: 'health',
         text: 'Health 84.7 B. Function size costs 10 of the 15.3 points it loses.',
+        href: '/dimension/health',
       },
     ]);
   });
@@ -70,6 +74,7 @@ describe('summaryOf, each highlight on its own condition', () => {
 
     // Assert
     expect(highlights[0]?.text).toBe('Code is the widest gap: 9 of the 9 gaps.');
+    expect(highlights[0]?.href).toBe('/dimension/code');
   });
 
   it('names screenshots past the tile line when no story is missing', () => {
@@ -137,6 +142,7 @@ describe('summaryOf, each highlight on its own condition', () => {
     expect(highlights[2]).toEqual({
       tone: 'code',
       text: 'Code rose 9 points in 30 days, to 40%.',
+      href: '/dimension/code',
     });
   });
 
@@ -167,7 +173,11 @@ describe('summaryOf, each highlight on its own condition', () => {
     const last = summaryOf(free, base.history).highlights.at(-1);
 
     // Assert
-    expect(last).toEqual({ tone: 'health', text: 'Health 84.7 B.' });
+    expect(last).toEqual({
+      tone: 'health',
+      text: 'Health 84.7 B.',
+      href: '/dimension/health',
+    });
   });
 
   it('states the functions over the ceiling when no score was measured, as for Python', () => {
@@ -186,6 +196,10 @@ describe('summaryOf, each highlight on its own condition', () => {
     const last = summaryOf(python, base.history).highlights.at(-1);
 
     // Assert
-    expect(last).toEqual({ tone: 'health', text: 'Health: 3 over 20.' });
+    expect(last).toEqual({
+      tone: 'health',
+      text: 'Health: 3 over 20.',
+      href: '/dimension/health',
+    });
   });
 });
