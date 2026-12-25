@@ -14,29 +14,48 @@ export interface ShiftBarProps {
   band: ShiftBarBand;
   /** Where the bands meet: a line across the bar at each. */
   lines: readonly number[];
+  /** Where the axis ends, for a figure on another scale: milliseconds, for one. */
+  end?: number;
+  /** What a line's value is written as under it; the number itself by default. */
+  tick?: (line: number) => string;
+  /** `always`: each line carries its value at every width, where no axis names them. */
+  ticks?: 'narrow' | 'always';
   className?: string;
 }
 
 /** A value's place on the axis, as a CSS percentage of the bar's box. */
-export const shiftBarPlace = (value: number) =>
-  `${+((Math.min(Math.max(value, 0), SHIFT_BAR_END) / SHIFT_BAR_END) * 100).toFixed(4)}%`;
+export const shiftBarPlace = (value: number, end = SHIFT_BAR_END) =>
+  `${+((Math.min(Math.max(value, 0), end) / end) * 100).toFixed(4)}%`;
 
 /**
  * One layout shift against the lines where its bands meet. A picture of a figure
  * that stands beside it in words, so it is hidden from a screen reader. Under
  * 1280 px each line carries its value; from there the list that draws the bars
- * names the lines once, above them.
+ * names the lines once, above them, unless `ticks` keeps the values on the bar.
  */
-export function ShiftBar({ value, band, lines, className }: ShiftBarProps) {
+export function ShiftBar({
+  value,
+  band,
+  lines,
+  end = SHIFT_BAR_END,
+  tick = String,
+  ticks = 'narrow',
+  className,
+}: ShiftBarProps) {
   return (
     <div
-      className={clsx('ds-shift-bar', `ds-shift-bar--${band}`, className)}
+      className={clsx(
+        'ds-shift-bar',
+        `ds-shift-bar--${band}`,
+        ticks === 'always' && 'ds-shift-bar--ticked',
+        className,
+      )}
       aria-hidden="true"
     >
       {value > 0 && (
         <span
           className="ds-shift-bar__bar"
-          style={{ inlineSize: shiftBarPlace(value) }}
+          style={{ inlineSize: shiftBarPlace(value, end) }}
         />
       )}
       <span className="ds-shift-bar__start" />
@@ -44,14 +63,14 @@ export function ShiftBar({ value, band, lines, className }: ShiftBarProps) {
         <span
           key={line}
           className="ds-shift-bar__line"
-          style={{ insetInlineStart: shiftBarPlace(line) }}
+          style={{ insetInlineStart: shiftBarPlace(line, end) }}
         >
           <Text variant="label" className="ds-shift-bar__tick">
-            {line}
+            {tick(line)}
           </Text>
         </span>
       ))}
-      {value > SHIFT_BAR_END && (
+      {value > end && (
         <>
           <span className="ds-shift-bar__cut" />
           <span className="ds-shift-bar__cut" />

@@ -80,6 +80,7 @@
   inset-block-start: 100%;
   inset-inline-start: 2px;
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .ds-shift-bar__cut {
@@ -103,6 +104,15 @@
 
   .ds-shift-bar__tick {
     display: none;
+  }
+
+  /* No axis names the lines: the values stay, and so does their row. */
+  .ds-shift-bar--ticked {
+    block-size: calc(var(--ds-shift-bar-height) + 1.125rem);
+  }
+
+  .ds-shift-bar--ticked .ds-shift-bar__tick {
+    display: revert;
   }
 }
 

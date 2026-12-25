@@ -169,6 +169,24 @@
   margin-block-end: var(--space-3);
 }
 
+/* Web vitals: two figures a route, each a name, a bar and its words. */
+.census-shift__metrics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.census-shift__metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+}
+
+.census-shift__metric-name {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+
 @media (width >= 1280px) {
   .census-shift {
     /* The tile's columns: what is left, a 400px bar, 136px of figures. */
@@ -236,5 +254,26 @@
   .census-shift__moved > .ds-icon-btn {
     min-inline-size: 2rem;
     min-block-size: 2rem;
+  }
+
+  /* Web vitals: the two figures share the bar's and the figures' columns, each
+     figure beside its own bar and level with it, under the name's line. */
+  .census-shift__metrics {
+    grid-area: 1 / 2 / span 2 / 4;
+    gap: var(--space-4);
+  }
+
+  .census-shift__metric {
+    grid-template-columns: 25rem 8.5rem;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-6);
+  }
+
+  .census-shift__metric > .census-shift__bar {
+    grid-area: 2 / 1;
+  }
+
+  .census-shift__metric > .census-shift__figures {
+    grid-area: 2 / 2;
   }
 }

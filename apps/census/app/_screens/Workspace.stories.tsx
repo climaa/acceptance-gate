@@ -9,6 +9,7 @@ import { withFrameworks } from './frameworks';
 import { withLayoutShift } from './layout-shift';
 import { withPageMetadata } from './page-metadata';
 import { sampleOf } from './sample';
+import { withWebVitals } from './web-vitals';
 
 /** `/[workspace]`: one workspace, detailed. Baselined, as a screen is, at both viewports. */
 const meta = {
@@ -153,4 +154,14 @@ const DESCRIBED_FRAME = homeView(DESCRIBED, Date.parse('2026-11-20T20:00:00.000Z
 export const Metadata = {
   ...inCensus(DESCRIBED_FRAME, '/blog'),
   args: { view: pageOf('blog', DESCRIBED.measurement) },
+};
+
+/** The sample with the blog's largest paints read beside its layout shift (`web-vitals.ts`). */
+const VITALS = withWebVitals(committed);
+const VITALS_FRAME = homeView(VITALS, Date.parse('2026-11-20T20:00:00.000Z'));
+
+/** `@gate/blog` with its Web vitals card: two figures a route, its fold closed. */
+export const WebVitals = {
+  ...inCensus(VITALS_FRAME, '/blog'),
+  args: { view: pageOf('blog', VITALS.measurement) },
 };

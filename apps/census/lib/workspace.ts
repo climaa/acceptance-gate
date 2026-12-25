@@ -41,7 +41,7 @@ import {
   targetViews,
 } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
-import { gapCard } from './workspace-sections.ts';
+import { gapCard, isVitals } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
@@ -589,15 +589,19 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
 
 /** A gap's way back to the card that draws its figure, for the kinds that have one.
  * An audit that measures no Visual files the gap and draws no card to go to. */
-function seeIn(ws: Workspace, kind: GapKind) {
+function seeIn(ws: Workspace, kind: GapKind, titles: Readonly<Record<string, string>>) {
   const drawn = ws.dimensions.visual.state === 'measured';
   const card = drawn ? gapCard(kind) : undefined;
-  return card === undefined
-    ? {}
-    : { seeIn: { href: card.hash, label: `See it in ${card.title}` } };
+  if (card === undefined) return {};
+  const title = titles[card.title] ?? card.title;
+  return { seeIn: { href: card.hash, label: `See it in ${title}` } };
 }
 
-function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
+function gapsOf(
+  m: Measurement,
+  ws: Workspace,
+  titles: Readonly<Record<string, string>> = {},
+): WorkspaceView['gaps'] {
   const groups = DIMENSIONS.map((dimension) => ({
     dimension,
     label: DIMENSION_LABEL[dimension],
@@ -614,7 +618,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
         },
         ws.path,
       ),
-      ...seeIn(ws, g.kind),
+      ...seeIn(ws, g.kind, titles),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };
@@ -776,6 +780,11 @@ export function workspaceView(
 ): WorkspaceView | null {
   const ws = m.workspaces.find((w) => workspaceSlug(m, w) === slug);
   if (ws === undefined) return null;
+  const layoutShift = layoutShiftView(m, ws);
+  // A gap names its card as the card names itself: Web vitals once it draws the paints.
+  const titles: Record<string, string> = isVitals({ layoutShift })
+    ? { 'Layout shift': 'Web vitals' }
+    : {};
   return {
     name: ws.name,
     path: ws.path,
@@ -787,10 +796,10 @@ export function workspaceView(
     code: codeSection(ws),
     health: healthSection(m, ws),
     files: filesTable(m, ws),
-    gaps: gapsOf(m, ws),
+    gaps: gapsOf(m, ws, titles),
     states: workspaceStatesOf(m, ws.name, map),
     pageMetadata: pageMetadataView(ws, map),
-    layoutShift: layoutShiftView(m, ws),
+    layoutShift,
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),
     tileDistances: tileDistancesOf(ws),
