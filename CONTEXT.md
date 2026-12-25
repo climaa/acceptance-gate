@@ -185,6 +185,18 @@ The command that commits a fresh capture as the new `baselines`.
 The Gherkin end-to-end suite. Unrelated to `accept`, despite this repository's
 name.
 
+**smoke lane**:
+The scenarios of the acceptance suite tagged `@smoke`: the critical path of
+each app, and what a push and a pull request run of the suite. The tag is on
+the scenario, in its `.feature`.
+_Avoid_: smoke test for a single scenario; the bare word, which is also a
+feature's name (`smoke.feature`).
+
+**regression**:
+The whole acceptance suite, every scenario, run each night and before a
+release. Not a tag: a scenario with no tag is in it.
+_Avoid_: full suite, which `--tier full` already names for the gate.
+
 **refusal**:
 A mutation the console declines to perform, together with the sentence saying
 why. An HTTP error status and a thrown budget error are neither of these.

@@ -3,6 +3,7 @@
 # bddgen delete the other's generated specs.
 .features-gen/
 .features-gen-local/
+.features-gen-smoke/
 
 # Playwright run artifacts — the -local pair belongs to playwright.local.config.ts,
 # kept separate so a real-data exploration never clobbers an acceptance run's report
@@ -10,6 +11,7 @@ playwright-report/
 playwright-report-local/
 test-results/
 test-results-local/
+test-results-smoke/
 test-results-docs/
 
 # The visual-diff worlds, rebuilt by `scripts/seed-visual-diff.mjs` on every boot

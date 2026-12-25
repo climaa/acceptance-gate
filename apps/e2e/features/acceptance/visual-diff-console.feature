@@ -3,6 +3,7 @@ Feature: Visual-diff console
   Background:
     Given the console has screenshot sets
 
+  @smoke
   Scenario: The console lists the screenshot sets
     When I visit the console
     Then I see each screenshot set with its branch, story count and size
@@ -13,6 +14,7 @@ Feature: Visual-diff console
     And I choose two sets to compare
     Then the job form is set to compare those two sets
 
+  @smoke
   Scenario: Deleting a held screenshot set is refused with the reason
     Given a screenshot set is held by a registered worktree
     When I delete the held set
@@ -38,10 +40,12 @@ Feature: Visual-diff console
     When I choose the same two sets to compare
     Then the job form is set to compare those two sets
 
+  @smoke
   Scenario: Past runs are listed with their outcome
     When I visit the console
     Then the history lists each run with its outcome, exit code and duration
 
+  @smoke
   Scenario: A screenshot set can be opened
     When I visit the console
     And I open a screenshot set

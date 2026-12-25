@@ -5,6 +5,7 @@ Feature: Reading spacing in design-token terms
   The comparison lists those readings beneath the screenshots, folded until
   asked for, as reference. They never change a comparison's bucket.
 
+  @smoke
   Scenario: The readings name a spacing change in token terms
     Given the dialog's comparison is open
     When I unfold the spacing readings

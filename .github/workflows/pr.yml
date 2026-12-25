@@ -190,11 +190,16 @@ jobs:
       - run: node scripts/crap-gate.mjs
 
   e2e:
-    # The acceptance suite (apps/e2e): Gherkin scenarios compiled by playwright-bdd,
-    # run against `next start` on the BUILT blog and, on three seeded data
-    # directories, the BUILT visual-diff console. In gate.needs, unlike visual-diff —
-    # this one has no baselines to approve, so a red is a binary claim about product
-    # behavior rather than a judgment call about pixels.
+    # The smoke lane of the acceptance suite (apps/e2e): the Gherkin scenarios tagged
+    # `@smoke`, compiled by playwright-bdd, run against `next start` on the BUILT blog
+    # and, on three seeded data directories, the BUILT visual-diff console. In
+    # gate.needs, unlike visual-diff — this one has no baselines to approve, so a red
+    # is a binary claim about product behavior rather than a judgment call about pixels.
+    #
+    # The whole suite is not run here since 25 Dec 2026: it runs each night on the
+    # owner's machine and before a release (`pnpm gate --tier full`). A scenario
+    # outside the lane can therefore break on `main` and be seen a day late; what is
+    # tagged `@smoke` is what must never.
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04-arm
     # Same ceiling as `checks`, and for the same reason: the worst case is a cold
@@ -260,14 +265,14 @@ jobs:
       # `nightly-determinism.yml` is deliberately untouched, so the two are not changed
       # together. It is off the critical path and now acts as the control.
       - run: pnpm --filter @gate/e2e exec playwright install chromium
-      # `turbo run e2e`, not `pnpm --filter @gate/e2e test:e2e`: the task dependsOn
+      # `turbo run e2e:smoke`, not `pnpm --filter @gate/e2e test:smoke`: the task dependsOn
       # @gate/blog#build and @gate/visual-diff-ui#build, so what the suite boots is
       # what the build produced rather than whatever .next was lying around. Same
       # convention as every other job here — build what you need yourself, hit the
       # shared remote cache if `build` already primed it. CI=true is set by
       # Actions, which is what turns on the config's retries, failOnFlakyTests,
       # forbidOnly and list reporter (#226) and disables reuseExistingServer.
-      - run: pnpm turbo run e2e
+      - run: pnpm turbo run e2e:smoke
       # always(), not failure(): failure() would already cover the flake case, since
       # failOnFlakyTests reds a run that passed only on a retry and the failed
       # attempt's trace (trace: 'retain-on-failure') rides along with it. What

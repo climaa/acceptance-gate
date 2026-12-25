@@ -16,6 +16,7 @@ Feature: Visual-diff accessibility
     And I mark the a11y story as reviewed
     Then the a11y story still counts as an accessibility failure
 
+  @smoke
   Scenario: The console has no accessibility violations
     When I visit the console
     Then the page has no accessibility violations

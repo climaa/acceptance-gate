@@ -72,10 +72,16 @@ that rendered as an unbroken wall of text.
    ```bash
    pnpm test                                    # per-workspace file/test counts
    pnpm test:sandcastle                         # the orchestrator's own suite
+   pnpm gate --tier full                        # every acceptance scenario, and visual-diff
    node apps/e2e/scripts/suite-integrity.mjs    # EXPECTED_SCENARIOS
+   node apps/e2e/scripts/smoke-integrity.mjs    # EXPECTED_SMOKE_SCENARIOS
    node apps/e2e/scripts/local-integrity.mjs    # EXPECTED_LOCAL_SCENARIOS
    git ls-files packages/visual-diff/__baselines__ | grep -c '\.png$'   # baselines
    ```
+
+   `pnpm gate --tier full` is the one run of the whole acceptance suite a release has: a
+   push and a pull request run only its smoke lane, so every other scenario was last run
+   the night before. A red scenario is fixed before the tag, never after it.
 
    Write down the before/after of every number that moved — that list _is_ part 3 of the
    release body, and it cannot be reconstructed after the fact. Skipping this step is how
