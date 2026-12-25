@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from 'react';
 
-import { applyStoredTheme } from '@/lib/theme';
+import { markStoredTheme } from '@/lib/theme';
 
 /**
  * The reader's theme, put back on a document React built in the browser.
@@ -14,6 +14,6 @@ import { applyStoredTheme } from '@/lib/theme';
  * nothing is hydrated. A layout effect, so the mark is back before the paint.
  */
 export function StoredTheme() {
-  useLayoutEffect(applyStoredTheme, []);
+  useLayoutEffect(markStoredTheme, []);
   return null;
 }
