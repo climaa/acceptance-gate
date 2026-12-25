@@ -265,6 +265,15 @@ route is a gap.
 _Avoid_: CLS alone in prose, which readers take for the field figure; diff and
 tile distance, which compare two images.
 
+**page metadata**:
+What a Next.js page states about itself for a browser tab, a search result and a
+link preview: its title, description, `openGraph` and the rest. _Own_ when the
+page states it, _inherited_ when only a layout above does, _none_ otherwise.
+Inherited is a gap as much as none: every such route shows the same preview.
+Read from the files, so it says that a page states some, never which fields
+are served. Short form: _metadata_.
+_Avoid_: SEO, head, meta tags.
+
 **serve entry**:
 What a repository states about one of its apps so that its layout shift can be
 measured: where it is published, and how it is built and started locally. An app
