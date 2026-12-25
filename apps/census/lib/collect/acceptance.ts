@@ -3,7 +3,8 @@
  *
  * Scenarios are counted from the `.feature` source with the Gherkin parser, the
  * way the suite runs them: a Scenario is one, a Scenario Outline is one per
- * example row, a Background is none. Which app a feature visits comes from the
+ * example row, a Background is none. In a repository whose Playwright configs can
+ * be read, a scenario none of them keeps is not counted (`bdd-lanes.ts`). Which app a feature visits comes from the
  * hand-kept map in `features.ts`; a feature it does not name is refused upstream,
  * before anything is counted.
  */
@@ -19,24 +20,35 @@ type Child = NonNullable<GherkinDocument['feature']>['children'][number];
 /** The parser asks for ids; nothing here reads one. */
 const NO_ID = () => '';
 
-function scenariosIn(children: readonly Child[]): number {
-  return children.reduce((sum, child) => {
-    if (child.rule) return sum + scenariosIn(child.rule.children);
+const namesOf = (tags: readonly { name: string }[]) => tags.map(({ name }) => name);
+
+/**
+ * The tags of each scenario as it runs, one entry per scenario and per example row.
+ * A scenario carries its feature's tags, its rule's, its own and its examples'.
+ */
+function tagsIn(children: readonly Child[], inherited: readonly string[]): string[][] {
+  return children.flatMap((child) => {
+    if (child.rule)
+      return tagsIn(child.rule.children, [...inherited, ...namesOf(child.rule.tags)]);
     const scenario = child.scenario;
-    if (!scenario) return sum;
-    if (scenario.examples.length === 0) return sum + 1;
-    return (
-      sum + scenario.examples.reduce((rows, table) => rows + table.tableBody.length, 0)
+    if (!scenario) return [];
+    const own = [...inherited, ...namesOf(scenario.tags)];
+    if (scenario.examples.length === 0) return [own];
+    return scenario.examples.flatMap((table) =>
+      table.tableBody.map(() => [...own, ...namesOf(table.tags)]),
     );
-  }, 0);
+  });
+}
+
+/** The scenarios one `.feature` file holds, each by its tags. */
+export function scenarioTags(source: string): string[][] {
+  const parser = new Parser(new AstBuilder(NO_ID), new GherkinClassicTokenMatcher());
+  const feature = parser.parse(source).feature;
+  return feature ? tagsIn(feature.children, namesOf(feature.tags)) : [];
 }
 
 /** The scenarios one `.feature` file runs. */
-export function countScenarios(source: string): number {
-  const parser = new Parser(new AstBuilder(NO_ID), new GherkinClassicTokenMatcher());
-  const feature = parser.parse(source).feature;
-  return feature ? scenariosIn(feature.children) : 0;
-}
+export const countScenarios = (source: string): number => scenarioTags(source).length;
 
 type AcceptanceValue = Workspace['dimensions']['acceptance'];
 

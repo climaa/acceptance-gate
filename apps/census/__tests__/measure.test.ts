@@ -164,10 +164,12 @@ vi.mock('../lib/assemble.ts', () => ({
   withPoint: libs.withPoint,
 }));
 vi.mock('../lib/collect/acceptance.ts', () => ({
-  acceptanceValues: () => ({
-    'apps/census': { dimension: 'acceptance', state: 'measured' },
-  }),
-  countScenarios: (source: string) => Number(source),
+  acceptanceValues: (counts: Record<string, number>) => {
+    Object.assign(fake, { featureCounts: counts });
+    return { 'apps/census': { dimension: 'acceptance', state: 'measured' } };
+  },
+  // A feature's text is its scenario count here, and no scenario has a tag.
+  scenarioTags: (source: string) => Array.from({ length: Number(source) }, () => []),
 }));
 vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
   // Discovery reads every manifest through it: a discovered config needs the real one.
@@ -559,6 +561,99 @@ describe('census:measure', () => {
 
       // Assert
       expect(written().pyramid).toEqual({ unit: 12, visual: 1, acceptance: 2 });
+    });
+
+    describe('with a Playwright config that states its lanes', () => {
+      const CONFIG = 'apps/e2e/playwright.config.ts';
+      const counts = () => (fake as { featureCounts?: object }).featureCounts;
+      const said = () => stderr.mock.calls.map(([line]) => String(line)).join('');
+      const lane = (options: string) => {
+        fake.git.listed['*playwright*.config.*'] = [CONFIG, 'apps/e2e/playwright.md'];
+        fake.files.set(at(CONFIG), `export default defineBddConfig({ ${options} });`);
+      };
+
+      it('counts every feature a lane runs, whatever its folder', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 7 });
+        expect(counts()).toEqual({ census: 2, smoke: 5 });
+      });
+
+      it('leaves out a feature no lane compiles, without a word', async () => {
+        // Arrange
+        lane("features: 'features/acceptance/*.feature'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 2 });
+        expect(counts()).toEqual({ census: 2, smoke: 0 });
+        expect(said()).not.toContain('no lane runs');
+      });
+
+      it('leaves out the scenarios its tags do not keep, and says how many', async () => {
+        // Arrange
+        lane("features: 'features/acceptance/*.feature', tags: '@web'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 0 });
+        expect(said()).toContain(
+          'census: 2 scenario(s) written that no lane runs: not counted',
+        );
+      });
+
+      it('adds up two features of one name in two folders', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+        const twin = 'apps/e2e/features/conformance/census.feature';
+        fake.files.set(at(twin), '3');
+        fake.git.listed['apps/e2e/features/**/*.feature']!.push(twin);
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(counts()).toEqual({ census: 5, smoke: 5 });
+        expect(written().pyramid).toMatchObject({ acceptance: 10 });
+      });
+
+      it('keeps a local feature out of the suite, though a lane runs it', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+        const local = 'apps/e2e/features/local/smoke.feature';
+        fake.files.set(at(local), '4');
+        fake.git.listed['apps/e2e/features/**/*.feature']!.push(local);
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 7 });
+        expect(counts()).toEqual({ census: 2, smoke: 9 });
+      });
+
+      it('counts as before, and says why, when a lane cannot be read', async () => {
+        // Arrange
+        lane('features: fromElsewhere()');
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 2 });
+        expect(said()).toContain(
+          `census: ${CONFIG}: its features cannot be read, so every scenario is counted, run or not`,
+        );
+      });
     });
 
     it('splits the vitest cases by kind when every suite’s report lists its files', async () => {
