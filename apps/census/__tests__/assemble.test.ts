@@ -281,6 +281,7 @@ describe('gapCounts', () => {
       'metadata-missing': 0,
       'metadata-base-missing': 0,
       'slow-paint': 0,
+      'scenario-not-run': 0,
     });
   });
 });

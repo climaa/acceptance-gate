@@ -164,12 +164,16 @@ vi.mock('../lib/assemble.ts', () => ({
   withPoint: libs.withPoint,
 }));
 vi.mock('../lib/collect/acceptance.ts', () => ({
-  acceptanceValues: (counts: Record<string, number>) => {
-    Object.assign(fake, { featureCounts: counts });
+  acceptanceValues: (counts: Record<string, number>, _map: unknown, notRun: unknown) => {
+    Object.assign(fake, { featureCounts: counts, notRun });
     return { 'apps/census': { dimension: 'acceptance', state: 'measured' } };
   },
   // A feature's text is its scenario count here, and no scenario has a tag.
-  scenarioTags: (source: string) => Array.from({ length: Number(source) }, () => []),
+  scenariosOf: (source: string) =>
+    Array.from({ length: Number(source) }, (_, i) => ({
+      name: `scenario ${i + 1}`,
+      tags: [],
+    })),
 }));
 vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
   // Discovery reads every manifest through it: a discovered config needs the real one.
@@ -606,6 +610,12 @@ describe('census:measure', () => {
 
         // Assert
         expect(written().pyramid).toMatchObject({ acceptance: 0 });
+        expect((fake as { notRun?: object }).notRun).toEqual([
+          {
+            file: 'apps/e2e/features/acceptance/census.feature',
+            scenarios: ['scenario 1', 'scenario 2'],
+          },
+        ]);
         expect(said()).toContain(
           'census: 2 scenario(s) written that no lane runs: not counted',
         );

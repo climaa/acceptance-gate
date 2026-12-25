@@ -5,6 +5,7 @@ import {
   keeps,
   LANE_CONFIG,
   lanesIn,
+  scenariosNotRun,
   scenariosRun,
 } from '@/lib/collect/bdd-lanes.ts';
 
@@ -285,5 +286,36 @@ describe('scenariosRun', () => {
 
     // Assert
     expect(run).toEqual([1, 0]);
+  });
+});
+
+describe('scenariosNotRun', () => {
+  const web = { config: CONFIG, features: ['f/*.feature'], tags: '@web' };
+  const named = (name: string, ...tags: string[]) => ({ name, tags });
+
+  it('names once each scenario no lane keeps, an outline by its one name', () => {
+    // Arrange
+    const scenarios = [
+      named('runs', '@web'),
+      named('later', '@later'),
+      named('rows', '@later'),
+      named('rows', '@later'),
+      named('half', '@web'),
+      named('half', '@later'),
+    ];
+
+    // Act
+    const left = scenariosNotRun([web], 'f/a.feature', scenarios);
+
+    // Assert
+    expect(left).toEqual(['later', 'rows', 'half']);
+  });
+
+  it('names none of a file no lane compiles: it is no part of any suite', () => {
+    // Act
+    const left = scenariosNotRun([web], 'g/a.feature', [named('later', '@later')]);
+
+    // Assert
+    expect(left).toEqual([]);
   });
 });
