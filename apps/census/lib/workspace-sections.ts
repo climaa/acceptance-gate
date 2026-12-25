@@ -15,6 +15,7 @@ export type SectionKey =
   | 'states'
   | 'metadata'
   | 'shift'
+  | 'vitals'
   | 'screens'
   | 'components'
   | 'boards'
@@ -29,11 +30,18 @@ export const WORKSPACE_SECTION: Record<SectionKey, { id: string; label: string }
   states: { id: 'census-states-title', label: 'states' },
   metadata: { id: 'census-metadata-title', label: 'metadata' },
   shift: { id: 'census-shift-title', label: 'layout shift' },
+  /** The same card once it draws the largest paints too. */
+  vitals: { id: 'census-shift-title', label: 'web vitals' },
   screens: { id: 'census-inventory-title', label: 'screens' },
   components: { id: 'census-inventory-title', label: 'components' },
   boards: { id: 'census-boards-title', label: 'boards' },
   tiles: { id: 'census-tiles-title', label: 'tiles' },
 };
+
+/** Whether the page's Layout shift card draws the largest paints, and so is Web vitals. */
+export const isVitals = ({ layoutShift }: Pick<WorkspaceView, 'layoutShift'>) =>
+  layoutShift?.readings?.state === 'measured' &&
+  layoutShift.readings.paintBands !== undefined;
 
 /** The sections `view` draws, in the page's order. */
 export function workspaceSections(view: WorkspaceView): SectionKey[] {
@@ -47,7 +55,7 @@ export function workspaceSections(view: WorkspaceView): SectionKey[] {
     ['gaps', true],
     ['states', states],
     ['metadata', view.pageMetadata !== null],
-    ['shift', view.layoutShift !== null],
+    [isVitals(view) ? 'vitals' : 'shift', view.layoutShift !== null],
     [inventory, view.inventory !== null],
     ['boards', view.boards !== null],
     ['tiles', view.tileDistances !== null],

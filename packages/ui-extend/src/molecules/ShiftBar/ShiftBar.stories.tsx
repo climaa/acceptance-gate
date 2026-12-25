@@ -29,3 +29,15 @@ export const Removed: Story = { args: { value: 0.172, band: 'removed' } };
 
 /** Nothing moved: no bar. */
 export const Zero: Story = { args: { value: 0, band: 'good' } };
+
+/** Another scale: a paint in milliseconds, its lines named in seconds at every width. */
+export const Seconds: Story = {
+  args: {
+    value: 4800,
+    band: 'poor',
+    lines: [2500, 4000],
+    end: 6000,
+    tick: (line) => `${line / 1000} s`,
+    ticks: 'always',
+  },
+};

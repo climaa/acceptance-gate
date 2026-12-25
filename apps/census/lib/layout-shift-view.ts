@@ -10,11 +10,22 @@ import { gapHash } from './filter.ts';
 import { type Fold, fold, SHOWN } from './fold.ts';
 import { mayShiftPrompt } from './gap-prompt.ts';
 import {
+  paintBandOf,
+  type PaintVerdict,
+  paintVerdict,
+  type RoutePaint,
+  seconds,
+  slowerOf,
+} from './paint.ts';
+import {
   type Band,
   bandOf,
   GOOD,
   layoutShiftOf,
+  listedOn,
   NEEDS_WORK,
+  PAINT_GOOD,
+  PAINT_NEEDS_WORK,
   type Reads,
   type RouteVerdict,
   shiftVerdict,
@@ -66,6 +77,32 @@ export interface ShiftRow {
   moved?: { short: string; full: string };
   /** Its row in the page's Gaps section. */
   gapHref?: string;
+  /** Its largest paint, on a card that draws one: every row has it then. */
+  paint?: PaintRow;
+}
+
+/** A route's largest paint beside its layout shift: the slower viewport's, and the other. */
+export interface PaintRow {
+  /** Absent: no clean load gave a figure. */
+  figures?: PaintFigures;
+  badge: ShiftBadge;
+  /** What the figure does not say: why there is none, or that a fix waits for its release. */
+  note?: string;
+  /** The largest element: its selector's last two parts, and the whole to copy. */
+  largest?: { short: string; full: string };
+  /** Its slow-paint gap's row in the page's Gaps section. */
+  gapHref?: string;
+}
+
+export interface PaintFigures {
+  /** Milliseconds, what the bar draws. */
+  value: number;
+  band: Band;
+  text: string;
+  viewport: 'mobile' | 'desktop';
+  other: string;
+  /** The quicker viewport is past the first line too. */
+  otherOver: boolean;
 }
 
 export interface MayShiftView {
@@ -89,6 +126,8 @@ export type ShiftReadings =
       state: 'measured';
       counts: ShiftBadge[];
       bands: string;
+      /** The largest paint's lines, on a card that draws it: its presence is what says so. */
+      paintBands?: string;
       source: string;
       rows: ShiftRow[];
       folded: Fold<ShiftRow> | null;
@@ -274,6 +313,63 @@ function rowOf(
   };
 }
 
+/* ── A route's largest paint ─────────────────────────────────────────── */
+
+const NOT_MEASURED: ShiftBadge = { label: 'not measured', tone: 'neutral' };
+
+function paintFigures({ shown }: PaintVerdict): PaintFigures | undefined {
+  if (shown === undefined) return undefined;
+  const { viewport, value } = slowerOf(shown.read);
+  const quicker = viewport === 'mobile' ? 'desktop' : 'mobile';
+  return {
+    value,
+    band: paintBandOf(value),
+    text: seconds(value),
+    viewport,
+    other: `${quicker} ${seconds(shown.read[quicker])}`,
+    otherOver: paintBandOf(shown.read[quicker]) !== 'good',
+  };
+}
+
+/** What a paint's figure leaves unsaid. */
+function paintNote({ shown, other, fixedNotReleased, reason }: PaintVerdict) {
+  if (shown === undefined)
+    return `LCP not measured${reason === undefined ? '' : `: ${reason}`}`;
+  if (fixedNotReleased && other)
+    return `LCP fixed, not released; production ${seconds(slowerOf(other.read).value)}`;
+  return undefined;
+}
+
+function paintRow(
+  paint: RoutePaint | undefined,
+  hrefs: ReadonlyMap<string, string>,
+): PaintRow {
+  const verdict = paint?.shown;
+  if (paint === undefined || verdict === undefined) return { badge: NOT_MEASURED };
+  const figures = paintFigures(verdict);
+  const note = paintNote(verdict);
+  const largest = verdict.shown?.read.largest;
+  const gapHref = paint.gap ? hrefs.get(paint.route) : undefined;
+  return {
+    ...(figures && { figures }),
+    badge: figures ? BAND[figures.band] : NOT_MEASURED,
+    ...(note !== undefined && { note }),
+    ...(largest !== undefined && {
+      largest: { short: shortSelector(largest), full: largest },
+    }),
+    ...(gapHref !== undefined && { gapHref }),
+  };
+}
+
+/** Whether any side made a clean load: the card then draws the paints, and is Web vitals. */
+const readsPaints = (paints: readonly RoutePaint[], shift: LayoutShift) =>
+  paints.some(({ shown }) => shown?.shown !== undefined || shown?.reason !== undefined) ||
+  [shift.production?.result, shift.local].some(
+    (side) =>
+      side?.state === 'measured' &&
+      listedOn(side).some(({ read }) => read.state !== 'absent' && read.paint),
+  );
+
 /* ── The card ────────────────────────────────────────────────────────── */
 
 /** Gaps, then what is not confirmed, then the rest. */
@@ -315,8 +411,8 @@ function sourceLine({ production, local }: LayoutShift, commit: string): string 
 }
 
 /** The counts, all of routes. "0 gaps" is green only when nothing is left to learn. */
-function countsOf(routes: readonly RouteVerdict[]): ShiftBadge[] {
-  const gaps = routes.filter((r) => r.gap).length;
+function countsOf(routes: readonly RouteVerdict[], slow = 0): ShiftBadge[] {
+  const gaps = routes.filter((r) => r.gap).length + slow;
   const waiting = routes.filter((r) => r.unconfirmed.length > 0).length;
   const unknown = routes.filter((r) => r.shown?.shown === undefined).length;
   const settled = routes.length > 0 && waiting === 0 && unknown === 0;
@@ -368,15 +464,32 @@ const group = (rows: ShiftRow[], state: string) =>
     ? null
     : { heading: `${counted(rows.length, 'route')} ${state}`, rows };
 
+/** A route's slow-paint gap and where its row is, for a card that draws the paints. */
+interface Paints {
+  routes: readonly RoutePaint[];
+  hrefs: ReadonlyMap<string, string>;
+}
+
 function readingsOf(
   shift: LayoutShift,
   commit: string,
   hrefs: ReadonlyMap<string, string>,
+  paints: Paints | null,
 ): ShiftReadings {
   const { routes, unmatched } = shiftVerdict(shift);
-  const ordered = [...routes].sort(inOrder);
+  const paintOf = new Map(paints?.routes.map((paint) => [paint.route, paint]));
+  const slow = (route: string) => paintOf.get(route)?.gap === true;
+  // A route with either gap leads: a slow paint counts as an open shift does.
+  const open = (r: RouteVerdict) => (r.gap || slow(r.route) ? 0 : 1);
+  const ordered = [...routes].sort((a, b) => open(a) - open(b) || inOrder(a, b));
   const drawn = (verdicts: readonly RouteVerdict[]) =>
     verdicts.map((verdict) => rowOf(verdict, shift, hrefs));
+  /** A measured route with its paint beside its shift, on a card that draws paints. */
+  const withPaint = (verdicts: readonly RouteVerdict[]) =>
+    drawn(verdicts).map((row) => ({
+      ...row,
+      ...(paints && { paint: paintRow(paintOf.get(row.route), paints.hrefs) }),
+    }));
   const ran = [shift.production?.result, shift.local].some(
     (s) => s?.state === 'measured',
   );
@@ -394,13 +507,19 @@ function readingsOf(
       ),
     };
   const read = ordered.filter((r) => r.shown?.shown);
-  const kept = read.filter((r) => rankOf(r) < 2).length;
+  const kept = read.filter((r) => rankOf(r) < 2 || slow(r.route)).length;
+  const slowRoutes = paints?.routes.filter(({ gap }) => gap).length ?? 0;
   return {
     state: 'measured',
-    counts: countsOf(routes),
-    bands: `good ≤${GOOD} · needs work ≤${NEEDS_WORK} · poor above`,
+    counts: countsOf(routes, slowRoutes),
+    bands: paints
+      ? `layout shift (CLS): good ≤${GOOD} · needs work ≤${NEEDS_WORK} · poor above`
+      : `good ≤${GOOD} · needs work ≤${NEEDS_WORK} · poor above`,
+    ...(paints && {
+      paintBands: `largest paint (LCP): good ≤${PAINT_GOOD / 1000} s · needs work ≤${PAINT_NEEDS_WORK / 1000} s · poor above`,
+    }),
     source: sourceLine(shift, commit),
-    ...fold(drawn(read), Math.max(SHOWN, kept), 'route'),
+    ...fold(withPaint(read), Math.max(SHOWN, kept), 'route'),
     notMeasured: group(drawn(ordered.filter((r) => !r.shown?.shown)), 'not measured'),
     unmatched: unmatchedOf(unmatched),
   };
@@ -438,6 +557,8 @@ function mayShiftOf(ws: Workspace): MayShiftView | null {
 
 const LAB =
   'Lab worst case: how far each route moves when its responses arrive late on purpose. Not field data from real visits.';
+const VITALS =
+  "Lab figures from census's own browser: how far each route moves when its responses arrive late on purpose, and how long its largest element takes to paint on a clean load. Not field data from real visits.";
 const APP_ALONE =
   'This app is not set up to be served for measuring, so its routes have no figure. Only its code is read.';
 const PACKAGE_ALONE = 'A package serves no route of its own, so only its code is read.';
@@ -454,14 +575,20 @@ export function layoutShiftView(m: Measurement, ws: Workspace): LayoutShiftView 
     const caption = ws.category === 'packages' ? PACKAGE_ALONE : APP_ALONE;
     return { title: 'Layout shift', caption, readings: null, mayShift };
   }
-  const isOurs = (gap: Gap) => gap.kind === 'layout-shift' && gap.workspace === ws.name;
-  const hrefs = new Map(
-    m.gaps.filter(isOurs).map((gap) => [gap.subject, gapHash(gap.id)]),
-  );
+  const hrefsOf = (kind: Gap['kind']) =>
+    new Map(
+      m.gaps
+        .filter((gap) => gap.kind === kind && gap.workspace === ws.name)
+        .map((gap) => [gap.subject, gapHash(gap.id)]),
+    );
+  const routes = paintVerdict(ws);
+  const paints = readsPaints(routes, shift)
+    ? { routes, hrefs: hrefsOf('slow-paint') }
+    : null;
   return {
-    title: 'Layout shift · Next.js',
-    caption: LAB,
-    readings: readingsOf(shift, m.commit, hrefs),
+    title: paints ? 'Web vitals · Next.js' : 'Layout shift · Next.js',
+    caption: paints ? VITALS : LAB,
+    readings: readingsOf(shift, m.commit, hrefsOf('layout-shift'), paints),
     mayShift,
   };
 }
