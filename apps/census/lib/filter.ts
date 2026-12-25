@@ -8,6 +8,7 @@
  *     /dimension/code                Code, every category
  *     /dimension/code/category/apps  Code, apps
  */
+import { slowUrls } from './paint.ts';
 import {
   CATEGORIES,
   DIMENSIONS,
@@ -102,7 +103,10 @@ export function gapRows(measurement: Measurement): GapRow[] {
       title: gap.title,
       workspace: gap.workspace,
       workspaceHref: `${workspaceHref(measurement, ws)}${gapCard(gap.kind)?.hash ?? ''}`,
-      prompt: gapPrompt({ ...gap, urls: openUrls(ws, gap) }, ws.path),
+      prompt: gapPrompt(
+        { ...gap, urls: [...openUrls(ws, gap), ...slowUrls(ws, gap)] },
+        ws.path,
+      ),
     };
   });
 }

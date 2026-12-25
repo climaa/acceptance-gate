@@ -26,6 +26,7 @@ import {
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
+import { paintVerdict, seconds, slowerOf } from './paint.ts';
 import type {
   Gap,
   GapKind,
@@ -150,6 +151,7 @@ function visualGaps(
     ...boardGaps(ws),
     ...tileGaps(ws),
     ...shiftGaps(ws),
+    ...paintGaps(ws),
   ];
 }
 
@@ -244,6 +246,24 @@ function shiftGaps(ws: Workspace): Draft[] {
         subject: route,
         idSubject: route,
         title: `${ws.name}: ${route} shifts ${worseOf(worst.read).value} when responses arrive late`,
+      },
+    ];
+  });
+}
+
+/** One gap per route some address of which paints its largest element past the line. */
+function paintGaps(ws: Workspace): Draft[] {
+  return paintVerdict(ws).flatMap(({ route, open }) => {
+    const slowest = open[0]?.shown;
+    if (slowest === undefined) return [];
+    const { value, viewport } = slowerOf(slowest.read);
+    return [
+      {
+        dimension: 'visual' as const,
+        kind: 'slow-paint' as const,
+        subject: route,
+        idSubject: route,
+        title: `${ws.name}: ${route} paints its largest element in ${seconds(value)} on ${viewport}`,
       },
     ];
   });

@@ -65,6 +65,7 @@ export const sectionLinks = (keys: readonly SectionKey[]) =>
 /** The card of its workspace's page that draws a gap's figure, for the kinds with one. */
 const GAP_CARD: Partial<Record<GapKind, { section: SectionKey; title: string }>> = {
   'layout-shift': { section: 'shift', title: 'Layout shift' },
+  'slow-paint': { section: 'shift', title: 'Layout shift' },
   'metadata-missing': { section: 'metadata', title: 'Metadata' },
   'metadata-base-missing': { section: 'metadata', title: 'Metadata' },
 };
