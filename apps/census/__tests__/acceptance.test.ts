@@ -5,6 +5,7 @@ import {
   auditAcceptanceValues,
   auditSuiteCount,
   countScenarios,
+  scenarioTags,
   specFilesCounted,
 } from '@/lib/collect/acceptance.ts';
 import type { DiscoveredAcceptance } from '@/lib/discover.ts';
@@ -198,5 +199,56 @@ describe('auditAcceptanceValues', () => {
       state: 'unmeasured',
       reason: 'No acceptance suite',
     });
+  });
+});
+
+describe('scenarioTags', () => {
+  it('gives each scenario its feature’s tags, its rule’s, its own and its examples’', () => {
+    // Arrange
+    const text = [
+      '@core',
+      'Feature: Tags',
+      '  Background:',
+      '    Given a start',
+      '  @web',
+      '  Scenario: one',
+      '    Then it holds',
+      '  @api',
+      '  Rule: a rule',
+      '    Scenario: two',
+      '      Then it holds',
+      '    @mobile',
+      '    Scenario Outline: three',
+      '      Then <x>',
+      '      @slow',
+      '      Examples:',
+      '        | x |',
+      '        | 1 |',
+      '        | 2 |',
+      '      Examples:',
+      '        | x |',
+      '        | 3 |',
+    ].join('\n');
+
+    // Act
+    const tags = scenarioTags(text);
+
+    // Assert
+    expect(tags).toEqual([
+      ['@core', '@web'],
+      ['@core', '@api'],
+      ['@core', '@api', '@mobile', '@slow'],
+      ['@core', '@api', '@mobile', '@slow'],
+      ['@core', '@api', '@mobile'],
+    ]);
+    expect(countScenarios(text)).toBe(5);
+  });
+
+  it('is empty for a file with no feature', () => {
+    // Act
+    const tags = scenarioTags('');
+
+    // Assert
+    expect(tags).toEqual([]);
   });
 });

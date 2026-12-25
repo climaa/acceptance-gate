@@ -79,7 +79,7 @@ import {
   acceptanceValues,
   auditAcceptanceValues,
   auditSuiteCount,
-  countScenarios,
+  scenarioTags,
 } from '../lib/collect/acceptance.ts';
 import {
   acceptedField,
@@ -117,6 +117,12 @@ import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { routerFiles, within } from '../lib/collect/router-files.ts';
+import {
+  compiles,
+  LANE_CONFIG,
+  lanesIn,
+  scenariosRun,
+} from '../lib/collect/bdd-lanes.ts';
 import { pageMetadata } from '../lib/collect/page-metadata.ts';
 import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
 import { screenStates } from '../lib/collect/screen-states.ts';
@@ -1045,6 +1051,48 @@ function inSuite(files) {
   return (f) => !isLocalFeature(f);
 }
 
+/**
+ * The lanes the checkout's Playwright configs state, or `undefined` when it has
+ * none or one of them cannot be read: every scenario is then counted, as before.
+ */
+function bddLanes() {
+  const read = tracked('*playwright*.config.*')
+    .filter((file) => LANE_CONFIG.test(file))
+    .map((file) => lanesIn(file, readFileSync(join(ROOT, file), 'utf8')));
+  const unknown = read.find(({ state }) => state === 'unknown');
+  if (unknown) {
+    log(
+      `census: ${unknown.config}: ${unknown.why}, so every scenario is counted, run or not`,
+    );
+    return undefined;
+  }
+  const lanes = read.flatMap((config) => config.lanes);
+  return lanes.length === 0 ? undefined : lanes;
+}
+
+/** Each feature file's scenarios: those a lane runs, or all of them with no lane read. */
+function scenariosByFile(files) {
+  const lanes = bddLanes();
+  let unrun = 0;
+  const counted = files.map((file) => {
+    const scenarios = scenarioTags(readFileSync(join(ROOT, file), 'utf8'));
+    if (lanes === undefined) return [file, scenarios.length];
+    const run = scenariosRun(lanes, file, scenarios);
+    if (lanes.some((lane) => compiles(lane, file))) unrun += scenarios.length - run;
+    return [file, run];
+  });
+  if (unrun > 0)
+    log(`census: ${unrun} scenario(s) written that no lane runs: not counted`);
+  return { counted, lanes };
+}
+
+/**
+ * Whether a feature file is in the suite once the lanes are read: any a lane runs
+ * but the local ones, wherever its folder. With no lane read, the folder says.
+ */
+const suiteRule = (files, lanes) =>
+  lanes === undefined ? inSuite(files) : (file) => !isLocalFeature(file);
+
 function featureCounts() {
   const files = DISCOVERED?.featureFiles ?? tracked('apps/e2e/features/**/*.feature');
   const unattributed = new Set(DISCOVERED?.unattributed ?? []);
@@ -1055,14 +1103,16 @@ function featureCounts() {
     fail(
       `features missing from ${ELSEWHERE ? CHECKOUT_CONFIG : 'apps/census/lib/features.ts'}: ${unmapped.join(', ')}`,
     );
-  const counts = Object.fromEntries(
-    files.map((f) => [
-      featureName(f),
-      countScenarios(readFileSync(join(ROOT, f), 'utf8')),
-    ]),
-  );
-  const acceptance = files.filter(inSuite(files)).map(featureName);
-  return { counts, suite: acceptance.reduce((sum, name) => sum + counts[name], 0) };
+  const { counted, lanes } = scenariosByFile(files);
+  // By name, summed: two folders may each hold a feature of one name.
+  const counts = {};
+  for (const [file, count] of counted)
+    counts[featureName(file)] = (counts[featureName(file)] ?? 0) + count;
+  const member = suiteRule(files, lanes);
+  const suite = counted
+    .filter(([file]) => member(file))
+    .reduce((sum, [, count]) => sum + count, 0);
+  return { counts, suite };
 }
 
 const NO_CODE = { dimension: 'code', state: 'not-applicable', reason: 'No code' };
