@@ -6,8 +6,8 @@
 //   node scripts/gate/core-lock.mjs                             the gate's check
 //   node scripts/gate/core-lock.mjs --write <parent checkout>   the end of a port
 //
-// The lock names the parent's commit and a hash of each core file, its package scope
-// taken out. The check compares the files as they are on disk with it and reads no
+// The lock names the parent's commit and a digest of each core file, its package scope
+// taken out, written as letters in groups of eight (`hashOf`). The check compares the files as they are on disk with it and reads no
 // network, so it says one thing alone: that nothing was edited here. That the parent
 // has moved on since is `core-sync.mjs`'s to say, in the parent, and never turns a
 // push here red.
@@ -39,8 +39,24 @@ const WRITE = 'node scripts/gate/core-lock.mjs --write <parent checkout>';
 
 /** @typedef {{ parent: string, files: Record<string, string> }} Lock */
 
-/** @param {string} text */
-const hashOf = (text) => createHash('sha256').update(text).digest('hex');
+/** One letter per hex digit, so a digest holds no digit at all. */
+const LETTERS = 'abcdefghijklmnop';
+
+/**
+ * A file's digest, written so that nothing reading the lock takes it for something
+ * else. A child may scan what it commits for secrets or for the shape of a personal
+ * number, and a page of hex digests holds both by chance: a long token after a path
+ * that says `token`, a run of eleven digits. So it is letters alone, in groups of
+ * eight, which is shorter than any key. 128 bits: enough to tell an edit.
+ *
+ * @param {string} text
+ */
+function hashOf(text) {
+  const hex = createHash('sha256').update(text).digest('hex').slice(0, 32);
+  const letters = [...hex].map((digit) => LETTERS[Number.parseInt(digit, 16)]).join('');
+
+  return /** @type {string[]} */ (letters.match(/.{8}/g)).join(' ');
+}
 
 /** @param {import('./core-files.mjs').Sources} sources */
 const hashesOf = (sources) =>

@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **The core lock holds nothing a scanner mistakes for a secret.** A child that scans its commits refused the lock: among some 470 hex digests, a few read as an API key beside a path named `tokens`, and a few held a run of eleven digits. A digest is now letters alone, in groups of eight. Found while porting to pension-imss.
 - **The site icon and the changelog animation are held to their tokens.** Both repeat colours of `tokens.css` that nothing compared, so a new palette would have left them behind. The blog's tests now read the icon, which the four apps share, and each theme of the animation. The raster icons are still made by hand.
 - **A child's gate fails when a core file was edited there.** A child's copy of the core could be changed by hand and nothing said so until someone ran `core-sync` here. Each child now keeps `scripts/gate/core-lock.json`, this repository's commit and a hash of each core file, and the shared check `core-lock` compares its files with it, offline. A port ends by writing the lock, from what is merged here and never from the child's own files. This repository has no lock and omits the check.
 - **`semver` is patched everywhere in the lockfile.** Storybook held 7.8.5, where a very long version range blocks the process (CVE-2026-137201); 7.8.6 is in its range. Only the build tools use it here, on ranges this repository writes.
