@@ -6579,6 +6579,8 @@
                                     4,
                                     8
                                   ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
@@ -6590,6 +6592,17 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "core"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "C1GE0q",
+                                      "name": "core tag",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.5,
+                                      "content": "in parent"
                                     }
                                   ]
                                 },
@@ -6604,7 +6617,6 @@
                                       "type": "frame",
                                       "id": "c4sFQy",
                                       "name": "NavItem @torn/logger",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6652,7 +6664,6 @@
                                       "type": "frame",
                                       "id": "Olgoe",
                                       "name": "NavItem @torn/manual-kit",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6700,7 +6711,6 @@
                                       "type": "frame",
                                       "id": "zPfKN",
                                       "name": "NavItem @torn/tsconfig",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6748,7 +6758,6 @@
                                       "type": "frame",
                                       "id": "g4XpQ",
                                       "name": "NavItem @torn/ui",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6807,7 +6816,6 @@
                                       "type": "frame",
                                       "id": "rh0HD",
                                       "name": "NavItem @torn/visual-diff",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6855,7 +6863,6 @@
                                       "type": "frame",
                                       "id": "rc5rp",
                                       "name": "NavItem @gate/census",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -6903,7 +6910,6 @@
                                       "type": "frame",
                                       "id": "i6REsS",
                                       "name": "NavItem @gate/visual-diff-ui",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -7787,6 +7793,8 @@
                                     4,
                                     8
                                   ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
@@ -7798,6 +7806,17 @@
                                       "fontWeight": "700",
                                       "lineHeight": 1.5,
                                       "content": "core"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HwJHU",
+                                      "name": "core tag",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.5,
+                                      "content": "in parent"
                                     }
                                   ]
                                 },
@@ -7812,7 +7831,6 @@
                                       "type": "frame",
                                       "id": "x9JLpV",
                                       "name": "NavItem @torn/logger",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -7860,7 +7878,6 @@
                                       "type": "frame",
                                       "id": "LlnNb",
                                       "name": "NavItem @torn/manual-kit",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -7908,7 +7925,6 @@
                                       "type": "frame",
                                       "id": "p4Gvpd",
                                       "name": "NavItem @torn/tsconfig",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -7956,7 +7972,6 @@
                                       "type": "frame",
                                       "id": "tHEEE",
                                       "name": "NavItem @torn/ui",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -8015,7 +8030,6 @@
                                       "type": "frame",
                                       "id": "WJ79N",
                                       "name": "NavItem @torn/visual-diff",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -8063,7 +8077,6 @@
                                       "type": "frame",
                                       "id": "FL9hQ",
                                       "name": "NavItem @gate/census",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,
@@ -8111,7 +8124,6 @@
                                       "type": "frame",
                                       "id": "OW89y",
                                       "name": "NavItem @gate/visual-diff-ui",
-                                      "opacity": 0.5,
                                       "width": "fill_container",
                                       "height": 32,
                                       "cornerRadius": 4,

@@ -73,15 +73,39 @@ describe('Sidebar', () => {
     render(sidebarWith({ locked: ['@gate/logger'] }));
 
     // Act
-    const row = screen.getByRole('link', {
-      name: '@gate/logger, measured in the parent repository',
-    });
+    const row = screen.getByRole('link', { name: '@gate/logger' });
     row.focus();
 
     // Assert
     expect(row.getAttribute('aria-disabled')).toBe('true');
     expect(row.hasAttribute('href')).toBe(false);
     expect(document.activeElement).not.toBe(row);
+  });
+
+  it('names the locked list after who measures it, apart from the rows that open', () => {
+    // Arrange
+    const own = {
+      name: '@gate/ui',
+      href: '/ui',
+      category: 'packages',
+      core: true,
+      status: 'measured',
+    } as const;
+    render(sidebarWith({ workspaces: [own], locked: ['@gate/logger'] }));
+
+    // Act
+    const list = screen.getByRole('list', { name: 'Measured in parent repository' });
+
+    // Assert
+    expect(list.textContent).toBe('@gate/logger');
+  });
+
+  it('gives no reason when nothing is locked', () => {
+    // Arrange & Act
+    render(sidebarWith());
+
+    // Assert
+    expect(screen.queryByText('in parent')).toBeNull();
   });
 
   it('lists the locked names with no other workspace, and none on the rail', () => {

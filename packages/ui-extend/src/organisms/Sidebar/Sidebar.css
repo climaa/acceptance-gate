@@ -142,8 +142,15 @@
   padding-top: var(--space-2);
 }
 
+.ds-sidebar__category-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+
 .ds-sidebar__category {
-  margin: 0 0 var(--space-1);
+  margin: 0;
   padding-inline: var(--space-2);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
@@ -258,11 +265,19 @@
   font-size: var(--text-xs);
 }
 
-/* Disabled as Button is. The padlock is wider than a dot and the gap narrower, so
-   the name starts where every other row's does. */
+/* Why the rows below it are locked, said once for all of them. */
+.ds-sidebar__reason {
+  padding-inline: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+
+/* Not dimmed: the padlock tells it from a row that opens. The padlock is wider than
+   a dot and the gap narrower, so the name starts where every other row's does. */
 .ds-sidebar__locked {
   gap: var(--space-1);
-  opacity: 0.5;
   cursor: not-allowed;
 }
 
