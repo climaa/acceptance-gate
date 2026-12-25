@@ -15,8 +15,9 @@ export const THEME_SCRIPT =
   `document.documentElement.dataset.theme='dark'}catch(e){}`;
 
 /**
- * `THEME_SCRIPT`'s rule as code, for `app/global-error.tsx`: React builds that
- * document instead of parsing it, so the script never runs there.
+ * `THEME_SCRIPT`'s rule as code, for `app/global-error.tsx` and a miss
+ * (`components/StoredTheme.tsx`): React builds those documents instead of
+ * parsing them, so the script's mark is not on them.
  * `__tests__/theme.test.ts` holds the two to the same answers.
  */
 export function resolveTheme(): Theme {

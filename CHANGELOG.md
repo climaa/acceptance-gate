@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A census page that is not found keeps the reader's dark theme.** Next answers a miss with its error document, which React builds again in the browser, so the mark the layout's script left on `<html>` was lost: the page came dark and turned light. The page now puts the stored theme back before the paint.
 - **Each line of the census Summary leads to what it counts.** They were words alone, so a reader who wanted the gap behind one went looking for it. A line now links to its dimension's page, or to the gaps of the workspace it names; on a category's page it stays within the category, and a page never links to itself. At rest a line looks as before: the underline comes with the pointer or the keyboard.
 - **The core lock holds nothing a scanner mistakes for a secret.** A child that scans its commits refused the lock: among some 470 hex digests, a few read as an API key beside a path named `tokens`, and a few held a run of eleven digits. A digest is now letters alone, in groups of eight. Found while porting to pension-imss.
 - **The site icon and the changelog animation are held to their tokens.** Both repeat colours of `tokens.css` that nothing compared, so a new palette would have left them behind. The blog's tests now read the icon, which the four apps share, and each theme of the animation. The raster icons are still made by hand.
