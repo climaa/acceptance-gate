@@ -70,7 +70,10 @@ export function resolveTheme(): Theme {
   }
 }
 
-/** The theme a document React built rather than parsed has to be given. */
+/**
+ * The theme a document React built rather than parsed has to be given: the
+ * root-layout error's, and a miss's (`components/StoredTheme.tsx`).
+ */
 export function applyStoredTheme(): void {
   applyTheme(resolveTheme());
 }
