@@ -72,6 +72,8 @@ export interface PromptedGap {
   title: string;
   /** A layout-shift or slow-paint gap's open addresses, which neither its subject nor its title names. */
   urls?: readonly OpenUrl[];
+  /** A scenario-not-run gap's scenarios, by name: its title only counts them. */
+  scenarios?: readonly string[];
 }
 
 /** The work each missing part of a component or screen story asks for. */
@@ -226,6 +228,18 @@ function slowPaintPrompt({ subject, urls = [] }: PromptedGap, path: string): str
   return `/sc:improve ${path} --type performance --safe ${subject} paints its largest element later than 4 s on a clean load${read}: first find why it is late (an image far larger than its box or loaded lazily, a font that holds the text back, data or a script the first paint waits for), then fix that cause alone, without changing what the page draws. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json; each address's paint is in out.json`;
 }
 
+/**
+ * A `.feature` is a requirement, so the work is on the runner's side: its steps and
+ * the lane that selects it. The text is never changed to make it run.
+ */
+function notRunPrompt({ subject, scenarios = [] }: PromptedGap): string {
+  const named =
+    scenarios.length === 0
+      ? 'every scenario'
+      : listed(scenarios.map((name) => `"${name}"`));
+  return `/sc:implement run ${named} of ${subject} in a lane: write the steps it still lacks, then select it into the Playwright config it belongs to, by that config's tags or its list of features, and raise that lane's expected scenario count in the same PR. The .feature is a product requirement: leave its text and its tags as they are, and if it cannot run yet, say why and stop for owner review`;
+}
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
 const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
@@ -262,6 +276,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   'metadata-missing': (gap, path) => metadataPrompt(path, [gap.subject]),
   'metadata-base-missing': (gap, path) => metadataBasePrompt(path, gap.subject),
   'slow-paint': slowPaintPrompt,
+  'scenario-not-run': notRunPrompt,
 };
 
 /**

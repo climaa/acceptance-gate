@@ -27,6 +27,7 @@ import {
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
 import { paintVerdict, seconds, slowerOf } from './paint.ts';
+import { counted, plural } from './words.ts';
 import type {
   Gap,
   GapKind,
@@ -286,7 +287,15 @@ function acceptanceGaps(
       },
     ];
   }
-  if (acceptance.state !== 'measured' || acceptance.scenarios > 0) return [];
+  if (acceptance.state !== 'measured') return [];
+  const notRun: Draft[] = (acceptance.notRun ?? []).map(({ file, scenarios }) => ({
+    dimension: 'acceptance',
+    kind: 'scenario-not-run',
+    subject: file,
+    idSubject: file,
+    title: `${ws.name}: ${counted(scenarios.length, 'scenario')} of ${file} ${plural(scenarios.length, 'is', 'are')} run by no lane`,
+  }));
+  if (acceptance.scenarios > 0) return notRun;
   return [
     {
       dimension: 'acceptance',
@@ -294,7 +303,18 @@ function acceptanceGaps(
       subject: ws.path,
       title: `${ws.name}: no acceptance scenario`,
     },
+    ...notRun,
   ];
+}
+
+/** The scenarios behind a `scenario-not-run` gap, which its title only counts; none for any other kind. */
+export function notRunScenarios(
+  ws: Workspace,
+  gap: Pick<Gap, 'kind' | 'subject'>,
+): string[] {
+  const acceptance = ws.dimensions.acceptance;
+  if (gap.kind !== 'scenario-not-run' || acceptance.state !== 'measured') return [];
+  return acceptance.notRun?.find(({ file }) => file === gap.subject)?.scenarios ?? [];
 }
 
 /**

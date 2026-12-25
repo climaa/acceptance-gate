@@ -52,6 +52,7 @@ export const GAP_KINDS = [
   'metadata-missing',
   'metadata-base-missing',
   'slow-paint',
+  'scenario-not-run',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -352,6 +353,15 @@ const acceptanceValue = z.discriminatedUnion('state', [
     state: z.literal('measured'),
     scenarios: count,
     features: z.array(z.string().min(1)),
+    /** Scenarios written in a feature that visits this app and run by no lane, by file. */
+    notRun: z
+      .array(
+        z.object({
+          file: z.string().min(1),
+          scenarios: z.array(z.string().min(1)).min(1),
+        }),
+      )
+      .optional(),
   }),
   ...reasoned('acceptance'),
 ]);

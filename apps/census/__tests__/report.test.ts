@@ -150,6 +150,7 @@ describe('themeOf', () => {
     ['metadata-missing', 'Metadata'],
     ['metadata-base-missing', 'Metadata'],
     ['slow-paint', 'UI states'],
+    ['scenario-not-run', 'Acceptance'],
     ['acceptance-missing', 'Acceptance'],
     ['app-unvisited', 'Acceptance'],
   ] as const)('files %s under %s', (kind, theme) => {

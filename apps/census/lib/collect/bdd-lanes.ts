@@ -206,3 +206,17 @@ export function scenariosRun(
   const own = lanes.filter((lane) => compiles(lane, file));
   return scenarios.filter((tags) => own.some((lane) => keeps(lane, tags))).length;
 }
+
+/** The names, once each, of a file's scenarios that no lane runs; none for a file no lane compiles. */
+export function scenariosNotRun(
+  lanes: readonly Lane[],
+  file: string,
+  scenarios: readonly { name: string; tags: readonly string[] }[],
+): string[] {
+  const own = lanes.filter((lane) => compiles(lane, file));
+  if (own.length === 0) return [];
+  const left = scenarios
+    .filter(({ tags }) => !own.some((lane) => keeps(lane, tags)))
+    .map(({ name }) => name);
+  return [...new Set(left)];
+}

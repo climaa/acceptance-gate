@@ -79,7 +79,7 @@ import {
   acceptanceValues,
   auditAcceptanceValues,
   auditSuiteCount,
-  scenarioTags,
+  scenariosOf,
 } from '../lib/collect/acceptance.ts';
 import {
   acceptedField,
@@ -118,9 +118,9 @@ import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { routerFiles, within } from '../lib/collect/router-files.ts';
 import {
-  compiles,
   LANE_CONFIG,
   lanesIn,
+  scenariosNotRun,
   scenariosRun,
 } from '../lib/collect/bdd-lanes.ts';
 import { pageMetadata } from '../lib/collect/page-metadata.ts';
@@ -1021,7 +1021,10 @@ function withPageMetadata(value, metadata) {
 function acceptanceInputs() {
   if (DISCOVERY) return auditAcceptance();
   const features = featureCounts();
-  return { values: acceptanceValues(features.counts, CONFIG), suite: features.suite };
+  return {
+    values: acceptanceValues(features.counts, CONFIG, features.notRun),
+    suite: features.suite,
+  };
 }
 
 /**
@@ -1073,17 +1076,19 @@ function bddLanes() {
 /** Each feature file's scenarios: those a lane runs, or all of them with no lane read. */
 function scenariosByFile(files) {
   const lanes = bddLanes();
-  let unrun = 0;
+  const notRun = [];
   const counted = files.map((file) => {
-    const scenarios = scenarioTags(readFileSync(join(ROOT, file), 'utf8'));
+    const scenarios = scenariosOf(readFileSync(join(ROOT, file), 'utf8'));
     if (lanes === undefined) return [file, scenarios.length];
-    const run = scenariosRun(lanes, file, scenarios);
-    if (lanes.some((lane) => compiles(lane, file))) unrun += scenarios.length - run;
-    return [file, run];
+    const left = scenariosNotRun(lanes, file, scenarios);
+    if (left.length > 0) notRun.push({ file, scenarios: left });
+    const tags = scenarios.map((scenario) => scenario.tags);
+    return [file, scenariosRun(lanes, file, tags)];
   });
+  const unrun = notRun.reduce((sum, { scenarios }) => sum + scenarios.length, 0);
   if (unrun > 0)
     log(`census: ${unrun} scenario(s) written that no lane runs: not counted`);
-  return { counted, lanes };
+  return { counted, lanes, notRun };
 }
 
 /**
@@ -1103,7 +1108,7 @@ function featureCounts() {
     fail(
       `features missing from ${ELSEWHERE ? CHECKOUT_CONFIG : 'apps/census/lib/features.ts'}: ${unmapped.join(', ')}`,
     );
-  const { counted, lanes } = scenariosByFile(files);
+  const { counted, lanes, notRun } = scenariosByFile(files);
   // By name, summed: two folders may each hold a feature of one name.
   const counts = {};
   for (const [file, count] of counted)
@@ -1112,7 +1117,7 @@ function featureCounts() {
   const suite = counted
     .filter(([file]) => member(file))
     .reduce((sum, [, count]) => sum + count, 0);
-  return { counts, suite };
+  return { counts, suite, notRun };
 }
 
 const NO_CODE = { dimension: 'code', state: 'not-applicable', reason: 'No code' };
