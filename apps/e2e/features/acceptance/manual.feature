@@ -3,6 +3,7 @@ Feature: The manual's tour
   I want the manual's tour to take me into the console one step at a time,
   read or played, so I can try each thing it describes and see what proves it works.
 
+  @smoke
   Scenario: The cover opens the tour
     When I open the manual's cover
     And I follow "Read it" on its tour card
@@ -10,6 +11,7 @@ Feature: The manual's tour
     And every step of the tour is there to read
     And no player is shown
 
+  @smoke
   Scenario: Every step shows its still with numbered callouts
     When I open the manual's tour
     Then every step of the tour shows its still
@@ -68,6 +70,7 @@ Feature: The manual's tour
     When the tour's full running time passes
     Then the player shows step 1 on its first callout
 
+  @smoke
   Scenario: The manual's pages answer, and an unknown address does not
     When I request each of these manual addresses:
       | address  |

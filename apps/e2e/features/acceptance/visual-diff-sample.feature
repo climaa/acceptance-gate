@@ -1,5 +1,6 @@
 Feature: Sample mode
 
+  @smoke
   Scenario: Sample data is badged on the console
     When I visit the sample console
     Then the sample badge is visible

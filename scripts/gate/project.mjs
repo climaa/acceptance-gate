@@ -30,7 +30,26 @@ export const GATE_CHECKS = [
   'boards',
   'sandcastle',
   'crap',
-  'e2e',
+  {
+    // What a push and a pull request run of the acceptance suite: the scenarios
+    // tagged `@smoke`, the critical path of each app (`playwright.smoke.config.ts`).
+    // It keeps the shared check's name, which the Sandcastle sandbox skips by.
+    shared: 'e2e',
+    command: 'pnpm turbo run e2e:smoke',
+    why: 'The smoke lane of the Gherkin acceptance suite: what must never reach main broken.',
+  },
+  {
+    // Every scenario. The stronger tier's: it runs each night on the owner's
+    // machine and before a release, never on a push.
+    name: 'e2e-regression',
+    job: 'own',
+    command: 'pnpm turbo run e2e',
+    setup: 'pnpm --filter @gate/e2e exec playwright install chromium',
+    tier: 'full',
+    why: 'The whole Gherkin acceptance suite — product requirements, not style.',
+    notInCi:
+      'A pull request runs the smoke lane; the whole suite runs each night and before a release.',
+  },
   'visual-diff',
 ];
 

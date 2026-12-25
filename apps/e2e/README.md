@@ -57,6 +57,8 @@ instance per scenario, shared across its steps. That file sits under `steps/` be
 pnpm --filter @gate/e2e test:e2e     # acceptance: bddgen + check:suite + playwright test
 pnpm --filter @gate/e2e check:suite  # the acceptance guard alone — no browser, no server
 turbo run e2e                        # the full acceptance run, after building both apps
+turbo run e2e:smoke                  # the smoke lane alone: what a push and a pull request run
+pnpm --filter @gate/e2e check:smoke  # the smoke guard alone — no browser, no server
 pnpm e2e:ui                          # repo root: build both apps, open UI Mode's live picker
 
 pnpm test:local                      # repo root: the local lane, headless — needs Docker
@@ -75,6 +77,22 @@ alone; the visual-diff worlds below are always the servers this config booted.
 
 Browsers are not installed by `pnpm install`; a first local run needs
 `pnpm --filter @gate/e2e exec playwright install chromium`.
+
+### Smoke and regression
+
+A push and a pull request run the **smoke lane**: the scenarios tagged `@smoke`, the
+critical path of each app (`playwright.smoke.config.ts`). The whole suite, the
+**regression**, runs each night on the owner's machine and before a release
+(`pnpm gate --tier full`).
+
+- The tag goes on the scenario, never on the Feature: `scripts/smoke-integrity.mjs`
+  refuses it there, and holds the lane to an exact count, `EXPECTED_SMOKE_SCENARIOS`.
+- There is no `@regression` tag. A scenario with no tag is in the regression, so a new
+  one cannot be left out of every run by a forgotten tag.
+- A scenario outside the lane can break on `main` and be seen a day late. Tag what must
+  never: an app that does not answer, its main path, a refusal that protects data.
+- A scenario that depends on something outside the build, GitHub's API quota for one,
+  stays out of the lane: it would stop pushes for no fault of the change.
 
 `pnpm e2e:ui` is the acceptance suite in Playwright UI Mode — a live picker over the same
 worlds, for watching a scenario's actions rather than reading its verdict. One thing the

@@ -3,6 +3,7 @@ Feature: Visual-diff report
   Background:
     Given a finished comparison report exists
 
+  @smoke
   Scenario: The report summarizes the comparison by bucket
     When I open the report
     Then I see a count chip for every bucket
@@ -16,6 +17,7 @@ Feature: Visual-diff report
     When I open the report
     Then the corpus warning names the skipped stories
 
+  @smoke
   Scenario: Marking a variant reviewed advances the progress
     When I open the report
     And I mark the first changed story as reviewed
@@ -47,6 +49,7 @@ Feature: Visual-diff report
     And I walk the review loop with the keyboard
     Then the walked variant is marked reviewed without a pointer
 
+  @smoke
   Scenario: The comparison modal opens from the compare tools
     When I open the report
     And I open the slider overlay on the first changed story
