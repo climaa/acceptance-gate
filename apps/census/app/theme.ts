@@ -15,8 +15,9 @@ export const THEME_SCRIPT =
   `document.documentElement.dataset.theme='dark'}catch(e){}`;
 
 /**
- * `THEME_SCRIPT`'s rule as code, for `app/global-error.tsx`: React builds that
- * document instead of parsing it, so the script never runs there.
+ * `THEME_SCRIPT`'s rule as code, for `app/global-error.tsx` and a miss
+ * (`components/StoredTheme.tsx`): React builds those documents instead of
+ * parsing them, so the script's mark is not on them.
  * `__tests__/theme.test.ts` holds the two to the same answers.
  */
 export function resolveTheme(): Theme {
@@ -30,4 +31,13 @@ export function resolveTheme(): Theme {
 /** The theme a document React built rather than parsed has to be given. */
 export function applyStoredTheme(): void {
   applyTheme(resolveTheme());
+}
+
+/**
+ * The inline script's one act, as code: mark the document dark, or leave it.
+ * Never unmarks, as the script never does, so a document whose theme something
+ * else chose (a story's, in Storybook) keeps it when nothing is stored.
+ */
+export function markStoredTheme(): void {
+  if (resolveTheme() === 'dark') applyTheme('dark');
 }
