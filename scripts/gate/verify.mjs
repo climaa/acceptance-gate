@@ -22,6 +22,7 @@ import {
   treeOf,
 } from './receipt.mjs';
 import { inSandbox } from './sandbox.mjs';
+import { runnerArgs } from './worktree.mjs';
 
 const RUNNER = fileURLToPath(new URL('./run.mjs', import.meta.url));
 
@@ -58,10 +59,18 @@ export function verify(sha, remote) {
   }
 
   const head = git('rev-parse', ['HEAD']);
-  // Only reach for a worktree when the commit is not the one checked out.
-  // The common case — pushing what you are sitting on — stays a plain run, and
-  // turbo's cache makes it proportional to what changed.
-  const at = sha === head ? [] : ['--at', sha];
+  const clean = git('status', ['--porcelain']) === '';
+  // Only reach for a worktree when the working tree is not the commit being
+  // pushed. The common case — pushing what you are sitting on, with nothing
+  // uncommitted — stays a plain run, and turbo's cache makes it proportional
+  // to what changed.
+  const at = runnerArgs(sha, { head, clean });
+
+  if (sha === head && !clean) {
+    process.stdout.write(
+      `gate: uncommitted changes here, so ${sha.slice(0, 7)} is verified in a worktree of its own\n`,
+    );
+  }
   // The runner must not inherit this hook's GIT_DIR: everything it starts
   // would then run git against the repository being pushed, whatever directory
   // it was pointed at (#163).

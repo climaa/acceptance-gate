@@ -44,9 +44,19 @@ export type ProfileOverride = { model?: string; effort?: Effort };
 export const MODEL_ALIASES: Readonly<Record<string, string>> = {
   'opus-5': 'claude-opus-5',
   'opus-5-5': 'claude-opus-5-5',
+  'opus-5-6': 'claude-opus-5-6',
   'sonnet-5': 'claude-sonnet-5',
   'sonnet-5-5': 'claude-sonnet-5-5',
+  'sonnet-5-6': 'claude-sonnet-5-6',
 };
+
+/**
+ * The oldest Claude Code that every model above runs on; the image-freshness guard
+ * rebuilds an image below it. Anthropic names one per model release (2.1.354 for the
+ * 5.6 models, https://code.claude.com/docs/en/model-config), so a new alias above
+ * raises this in the same change.
+ */
+export const MIN_CLAUDE_CODE_VERSION = '2.1.354';
 
 export const EFFORTS: readonly Effort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 

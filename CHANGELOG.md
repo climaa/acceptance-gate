@@ -7,6 +7,704 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A child's locked rows in census can be read, and say why they are locked.** They were dimmed to 2.3:1 in light, and only a screen reader heard the reason. The names now take the full muted colour, and `in parent` stands beside `core`; a screen reader hears it once for the list.
+- **The Storybook kit's token check holds a repository with more looks than two.** It read every role after the dark block's opening as a dark one, so a palette of its own that keeps a role's light value turned it red. Found while porting the kit to pension-imss.
+- **The CRAP gate no longer refuses a repository for covering its last measured function.** With only Playwright steps left on the frozen list, which no coverage map holds, every score was an estimate and the gate read that as a missing map. It now asks that only of files the map holds. Found while porting to mape-tournament.
+- **The boards check refuses a sidecar that states no size or scale.** The comparison with the PNG came out as not a number, which nothing found wrong, so an empty sidecar passed. The check now has tests as a command.
+- **A scan no longer hangs on a page with folded content.** The shared axe step waited for each transition's `finished` promise, which Chromium leaves pending under a trace when the content is not rendered; it now reads each animation's state.
+- A page that only redirects owes no screen, and the screens check reads Next's route trees alone: an Expo app answers for its own. The boards check no longer asks for template starters a repository does not have, and the token checks read the sheet a repository names. A page read as a crawler now says what it asks of one (`robots`). Both kits need this to serve every repository of the family.
+- **What every Storybook shares is one package.** `packages/storybook-kit` holds the config, the preview, the build and the checks each repository's `apps/storybook` runs over its own files, so a fix no longer has to reach six copies. A swapped module is now answered however the app imports it, and a repository whose Storybook is published nowhere sends no link preview. It is core, like `packages/e2e-kit`. The published Storybook is unchanged.
+- **The suite-integrity checks fit every child's lanes.** A lane whose projects drive several builds of an app states one exact count per build; an outline is counted by its `Examples` rows, and a control tag on an `Examples` block is laid to its own outline, no longer to the next scenario. A lane's own checks are handed the listed specs, so a rule one repository needs stays there.
+
+- **What every acceptance suite shares is one package.** `packages/e2e-kit` holds the steps the family says in the same words (the dark theme, the axe claim, the link previews), the analytics guard and the suite-integrity checks, whose tests no child had. It is core: `scripts/core-sync.mjs` compares it and census locks it in a child. `apps/e2e` stays each repository's own. The axe scan now waits for colour transitions to end, a fix trucutru had first.
+
+- **The root declares the two packages its tile script imports.** `scripts/pen/tiles-from-dom.mjs` took `pixelmatch` and `pngjs` from `packages/visual-diff`'s manifest; it now imports them by name, at the versions already locked. A child that takes this copy of `scripts/` adds both to its own root `package.json`.
+
+- **census shows the hidden couplings someone accepted.** They left the refactor targets without a word, their reason in the code alone. An archive button beside the list now carries their count and opens them, each pair with its reason; the measurement records the ones that explained a target. The gap rules and their validator join the list.
+
+- **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
+
+- **The scripts, the Sandcastle orchestrator and the pixel perfect skill are core.** `scripts/core-sync.mjs` compares them with every child project's copy as it does the core packages, by folder, but for the files where a repository answers for itself. The skill keeps its own answers (console, token sheet, where the CSS lives, the worked example) in `PROJECT.md`. The CRAP gate's frozen list splits the same way: the core's own functions are listed in `crap-frozen-core.json`, which travels with them.
+
+- **The boards take their colours from the sheet.** A recolour was typed twice per theme, once in `tokens.css` and once on `00-foundations.pen`. `pnpm boards:sync` now writes each shared colour from its `--color-*` role, light and dark, in this repository's look only, before copying the variables to every board; it reads the sheet the way the `boards` check does. The boards still have to be exported again.
+
+- **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
+
+- **What a repository answers for its gate is one file.** `scripts/gate/project.mjs` states its tiers, its checks and their order, its workspaces and its Storybook builds; the rest of `scripts/gate` is the same in every repository of the family. A shared check that is neither listed nor omitted with a reason stops the gate as it loads, so a new one cannot go missing in silence. `pnpm gate --list` answers as before.
+
+- **The gate says how long each check took, and never reads another team's cache.** Each check's time is printed and kept in the receipt. On a person's machine the checks use turbo's local cache alone: a `TURBO_TEAM` left in a shell profile could turn a check green for work that never ran here.
+
+- **The complexity gate no longer races itself.** Turbo runs it once per workspace, in parallel, and every run wrote the same files under `.fallow/`: some lost the rename and warned. Workspace runs now skip fallow's cache; turbo's own still answers for them.
+
+- **A JSON file a test imports no longer counts against the CRAP gate.** Coverage lists it, fallow analyses no JSON, and the gate read the difference as a map that did not match.
+
+- **What a repository answers for its boards is one file.** `scripts/board-integrity/project.mjs` states the token sheet, the theme its colours are read in, the names only one side has, and whether raw sizes are held. The size rule used to turn itself on as soon as `00-foundations` declared a number variable; it is now a switch, off here as before.
+
+- **Exporting several boards at once keeps each one's pixels.** Boards copied from one another share a node id, the only name Pencil can give a PNG, so in one folder each export overwrote the last. Each now waits in a folder of its own, and none is moved until all are there.
+
+- **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.
+
+- **What a repository answers for its Sandcastle runs is one file.** `.sandcastle/project.mts` states how pull requests land (armed auto-merge, or merged at once where a repository has neither rulesets nor checks), whether a sandbox gets the remote cache, the Claude Code version and the tools the image must hold. `Dockerfile.project` adds to the image and `PROJECT_STANDARDS.md` to the review contract; the rest is shared as it is.
+
+- **A Sandcastle run looks after the checkout it works on.** Its sandboxes mount the developer's own repository, so an agent's stray `git config` or `git init` lands there. The run now compares `core.bare`, the local identity and `main` before and after: it puts the first two back and reports a commit on `main` that origin lacks. The four prompts say what not to run, and the orchestrator ignores a repository inherited from a git hook.
+
+- **The merger no longer pushes.** Its container has no browser, so its gate could not pass there. The host publishes each branch, writes the outcome to `.sandcastle/logs/ci-trigger.log`, and a branch it could not publish gets one comment instead of a PR.
+
+- **`.sandcastle/.env` may name only what a sandbox needs.** Every key in that file reaches every agent, so a run refuses to start when it finds any other.
+
+- **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
+
+- **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.
+
+- **A bucket chip is named by what it shows.** Its accessible name was the bucket word alone, with the count as a description, so a reader who says "click changed 17" found no such button (WCAG 2.5.3, a default axe rule since 4.14). The name is now the word and then the count, and nothing drawn moves.
+
+- **The core's own tests hold in every repository that copies it.** Three knew only this one: one Storybook, one language, and no component of its own that reads `--color-accent-fg`.
+
+- **The differ's own tests hold where each tier has its own size limit.** `BASELINE_PNG_BUDGET_BYTES` may be one number or one per tier, but two tests of `accept` only knew the first, so they failed in a repository that states the second. They now ask for the limit the way `accept` does.
+
+- **The token ledger is no longer cut short because the machine is busy.** Its trace may run for a time sized to the elements a story draws, and that time was measured on a quiet machine. A capture started two minutes after boot ran up to five times slower, so 16 variants were traced in part and four warnings said their light and dark were not compared. The limit now allows for a loaded machine, and still stops a trace that has gone wrong. A normal capture takes the same time.
+
+- **A child project no longer measures the packages it only copies.** A gap in one of them is fixed here, so listing it in five other consoles asked for work nobody should do there. Each child's sidebar still shows those packages under `core`, dimmed and with a padlock, beside census and the visual-diff console, which this repository keeps for all of them. `packages/ui` stays measured in a child until its own components move to a package of their own. Here, those two apps now say `serves children` beside their name.
+
+- **Census reads coverage that a shared vitest preset turns on.** It looked for the block only in each workspace's own config, so a child project that switches coverage on once, for all of them, was told that 27 of its workspaces were not measured. On a phone, a tile whose text names a long path also no longer runs over the tile beside it.
+
+- **Census's hotspots plot takes two files of the same name.** It told its dots apart by file name alone, so two files called `adapter.ts` in different folders were one key to React, which may then drop or repeat a dot.
+
+- **`packages/manual-kit` is a core package.** Census lists it under `core`, and a child with a manual shows its copy locked and leaves it to this repository to measure.
+
+- **The tools read a `packages/ui-extend`.** The differ, the boards check, census and both consoles' looks take a repository's own components, colours and faces from there, and from `packages/ui` where it has none.
+
+- **The design system is two packages.** `packages/ui` keeps the 25 components every child project uses and becomes the same in all of them. The 42 that only this repository draws move to `packages/ui-extend`, with the tokens and the faces, so a child changes its look without touching the shared code. No screenshot changes.
+
+- **The shared components gain what one child project had added to its copy.** A dialog can carry a title, refuse to close while a save is in flight, and open on the field it exists to fill. An empty list can have a title over its message, a segmented control can span its column, and the site header takes its own controls and a second row. A link drawn as a button is no longer underlined. Nothing changes where these are not used.
+
+- **The differ is one package with one file of its own.** What a repository answers for itself (its apps with screens, its languages, its Storybooks, its budgets) is in `project.mjs`, and everything else is the same in every child project. It takes in what three of them had added. `visual-diff accept` rewrites only the baselines that changed, so noise under the threshold no longer shows up as a change to commit. It refuses a screenshot with an accessibility violation, where before it could save one and stop mentioning it. A story or a look can be captured for a person to review without ever becoming a baseline.
+
+## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
+
+_Released 2026-12-23._
+
+Four PRs since [v1.21.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.21.0) (#1322 → #1326), and one story: **a copy that nothing compares drifts without a sound.** The colours copied by hand out of `tokens.css` now have a page that says who copies them and what goes red when one is late, and a post that says why they are checked rather than generated. The logger had been copied into the child projects and had drifted into four versions; this one is their union, and a script now names the copies that are behind. Census lists the packages every child keeps a copy of apart from a repository's own, because a gap in one of them is fixed here, never where it shows. The same release stops an error report from carrying who the visitor is.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                         | PRs   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| No visitor data in an error report: the SDK is told to gather no IP address, cookies, headers, bodies or queries, every request is cut to its address and method, and an app can bring `beforeSend` and `beforeBreadcrumb` filters of its own | #1324 |
+| `scripts/logger-sync.mjs` names each child project whose copy of `packages/logger` differs from this one                                                                                                                                      | #1324 |
+| Census puts the core packages, the four every child project keeps a copy of, in a group of their own at the top of the sidebar, and marks each one's page with a `core` badge                                                                 | #1326 |
+
+The copies had drifted into four versions of `bugsink.ts`, each holding a fix the others lacked. The adapter is now their union: errors held until the SDK loads, a reporter that never throws, filters an app can bring, and a request scrub that is always on. The scrub also drops the query from the address, which in the browser is part of the page's own URL. What still leaves is what the code itself wrote: the error's message and stack, the other arguments given to `logger.error`, and breadcrumbs.
+
+### Docs
+
+- **Token Flow**, a Storybook page with diagrams: who reads `tokens.css`, who copies it by hand, what goes red when a copy is late, and which copies nothing checks. The System Design overview no longer says that token values start on the boards; where a drawing and the sheet disagree, the sheet wins (#1322).
+- A blog post on the same subject: the colours that are copied by hand, why they are checked and not generated, what the first run found, and the copies that are still loose (#1323).
+
+### Thirteen manifests
+
+All thirteen move from 1.21.0 to 1.22.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+No baseline joined or left: 554. #1326 accepted 52 again, the sidebar's and census's screens, so the corpus goes from 45,883,391 bytes to 45,930,904, against a budget of 47,000,000. On the boards, `03-organisms-2`, nine of census's ten screen boards and `x-census-pages` were drawn again; they are still 36.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off, on Node 22.23.4.
+
+| Claim                               | Corrected to                                                     |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| the orchestrator's suite 113 / 1684 | **114 / 1693**, of which `scripts/` now has 36 files, up from 35 |
+| `packages/ui` 79 / 1302             | **79 / 1303**                                                    |
+| `apps/census` 132 / 2254            | **133 / 2268**                                                   |
+| `apps/blog` 39 / 782 (779 passed)   | **39 / 789 (786 passed)**                                        |
+| `apps/storybook` 18 / 540           | **18 / 546**                                                     |
+| `packages/logger` 3 / 38            | **3 / 47**                                                       |
+| 21 docs pages in Storybook          | **22**, with Token Flow                                          |
+
+Unchanged and checked:
+
+- `packages/visual-diff` 12 / 551, `apps/visual-diff-ui` 109 / 1674 and its `pixel` project 1 / 6, `apps/manual` 30 / 318, `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios, 554 baselines, 87 story files, 36 exported boards and 10 entries in the CRAP gate's frozen list.
+
+### Known gaps
+
+**Two children still hold an older logger.** `logger-sync.mjs` read every child's `origin/main` on release day: trucutru differs in `analytics.ts`, `bugsink.ts` and `bugsink.test.ts`, and torn in those and `analytics.test.ts`. The other four are in sync.
+
+**Some token copies have no check.** The site icons, the changelog animation and the palette's swatches copy colours from `tokens.css`, and nothing compares them. Token Flow lists them.
+
+**One census test is slow under load.** In the full run, `layout-shift-local.test.ts` timed out at 20 s on _serves the app under its own name when it has no production_; census alone then passed 2254 of 2254, before #1326 joined the release.
+
+**Carried over from v1.21.0:**
+
+- no error has reached the tracker from production yet, and a test event per app is still to be sent;
+- the tracker undercounts readers, because ad blockers stop its requests;
+- the console's comparison page reads 0.132 against a layout shift limit of 0.1 on desktop;
+- census's committed measurement still lists four styling screens as undrawn;
+- census's priorities come from rules, not from use, and its layout shift figure is a lab worst case;
+- two coverage floors are stale: `scripts/` and `.sandcastle/`;
+- a renamed route can close a layout shift gap by name alone;
+- census's Overview scrolls sideways at 768 px;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified;
+- whether to offer the level-1 audit is not decided (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.21.0...v1.22.0
+
+## v1.21.0 — census says what to fix first, and the manual and census report their own errors
+
+_Released 2026-12-23._
+
+Thirty-seven PRs since [v1.20.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.20.0) (#1283 → #1320), and one story: **a count nobody can act on, and an error nobody hears about, are the same fault.** Census counted dead code and styling findings and stopped there. It now opens each count, says which piece matters first and copies the command that deals with it. The manual and census caught their readers' errors and told nobody. Each now reports to an error tracker of its own.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                        | PRs                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Dead code by priority: a page for all of it, one per kind, and a command per piece, with `Pie`, a new `packages/ui` molecule; its tiles on the boards                        | #1305, #1307, #1308        |
+| Styling findings the same way: token drift, duplicate blocks, complex selectors, `!important` and unused classes; its tiles on the boards                                    | #1309, #1311               |
+| The manual and census hand their errors to Bugsink, each to a project of its own, and census gains the screen for an error in its root layout                                | #1314                      |
+| Drift that stops at the gate: hooks in `packages/ui`, board colours against `tokens.css`, social card colours against their tokens, and `pr.yml` against the gate's own list | #1315, #1316, #1319, #1320 |
+| Sandcastle can run an issue on the 5.6 models, and refuses a Claude Code too old for them                                                                                    | #1302                      |
+
+fallow gives every dead piece the same severity, so census reads the source to tell them apart. **High** can break an install, a build or a run. **Medium** is code nothing uses. **Low** is code that stays and only loses its export. A file that a glob, a config or a framework probably loads is **to verify**, never to delete. Styling follows the same scale without a high: a block written three times or more, or a selector of complexity ten or more, is medium, and an `!important` that turns motion off is to verify.
+
+Reporting the errors turned up a fault in the logger itself. The tracker's SDK is still loading while a page hydrates, so what an error boundary logged on the first render reached no reporter: on production builds of the manual and census, 8 of 20 such errors sent nothing. The logger now holds them until the SDK arrives, and all 40 thrown afterwards were sent. The blog uses the same function, so it gains the same hold. With no DSN set, an app ships no SDK at all.
+
+### Fixes and upkeep
+
+- **Layout shift, read right.** The first measurements of real sites (#1283, #1285) found faults in the measurer. It read the console too low, because it took a page sent in two parts for a whole one (#1284). It also filed a rewritten address under the wrong route (#1286), took a page skipped on purpose for a removed one (#1287), timed out on a prefetch the page never read (#1290), and accepted one good pass when the others had failed (#1312).
+- **census no longer asks for harm.** A component and its own stylesheet are not a hidden coupling (#1301). The acceptance suite's step files are entry points, not dead code: census had asked to remove three exports that they import (#1313).
+- **Capture.** The token ledger keeps only the declarations it reads, so capturing a full set no longer runs out of memory: on eight census variants the heap's peak falls from 976 MB to 63 MB, with identical ledgers (#1300). An untagged story that measures something is tested to raise no stale-tag warning (#1304).
+- **The gate.** A tier that does not exist is refused, and a receipt git did not write is not announced (#1293). The timeout check reads a quoted key and refuses a shorthand one (#1296). A test's scratch remote survives a late write from git (#1303).
+- **The logger** never throws on what it is handed, not even a revoked proxy (#1299).
+- **Scripts, one job per module:** the gate's runner (#1292), the boards check (#1291) and the tile writer (#1289, #1294). `place-tiles.js`, `where-drawn`, `tile-diff` and the timeout scan are tested directly (#1288, #1295, #1297, #1298), and the CRAP gate's frozen list goes from 11 entries to 10.
+- `tokens.css` is commented in English throughout, and says why dark has its own danger red (#1317). Census was measured again with the paths behind its new pages (#1306, #1310).
+- The error tracking page no longer asks to mark `NEXT_PUBLIC_BUGSINK_DSN` as Sensitive: Vercel refuses that for a variable the browser can read.
+
+### Thirteen manifests
+
+All thirteen move from 1.20.0 to 1.21.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Thirty-six baselines joined and none left, so 518 becomes 554: census's dead code and styling screens, and `Pie`. The budget is now 47,000,000 bytes and the corpus is 45,883,391.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 67 components and 554 baselines were brought current inside the cycle. These were still wrong:
+
+| Claim                                   | Corrected to                                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 109 / 1574     | **113 / 1684**, of which 77 files are the orchestrator's own, 35 test `scripts/` and one the pixel-perfect skill |
+| `packages/ui` 78 / 1295                 | **79 / 1302**                                                                                                    |
+| `apps/blog` 38 / 780 (777 passed)       | **39 / 782 (779 passed)**                                                                                        |
+| `packages/visual-diff` 12 / 547         | **12 / 551**                                                                                                     |
+| `apps/storybook` 18 / 526               | **18 / 540**                                                                                                     |
+| `apps/visual-diff-ui` 108 / 1668        | **109 / 1674**                                                                                                   |
+| `packages/logger` 3 / 32                | **3 / 38**                                                                                                       |
+| `apps/manual` 28 / 309                  | **30 / 318**                                                                                                     |
+| `apps/census` 117 / 2071                | **132 / 2254**                                                                                                   |
+| 84 story files                          | **87**                                                                                                           |
+| 30 molecules                            | **31**, which is what the total of 67 already said                                                               |
+| the CRAP gate's frozen list, 11 entries | **10 entries**                                                                                                   |
+| README: thirty-four exported boards     | **thirty-six**                                                                                                   |
+| README: the gate runs nine checks       | **ten**; its list left out `crap`                                                                                |
+
+Unchanged and checked:
+
+- `apps/e2e` 7 / 152, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, and the console's `pixel` project 1 / 6;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**No error has reached the tracker from production yet.** Both apps were proved against a local server, and production reports only from this release on. A test event per app is still to be sent.
+
+**The tracker undercounts readers.** Ad blockers stop its requests, so its browser figures prove that an error exists, never how often it happens.
+
+**The console's comparison page is over the line on desktop.** `/report/[id]/compare/[key]` reads 0.132 against a limit of 0.1. Why it moves is not traced yet. It is census's one open layout shift gap.
+
+**Census's committed measurement is older than this release.** It still lists four styling screens as undrawn, and #1311 drew them. The next measurement closes them.
+
+**Priorities come from rules, not from use.** Census reads the source and cannot see what is loaded by a name built at run time. That is why _to verify_ exists.
+
+**The layout shift figure is a lab worst case, not field data,** and the list of code that may shift a page has false alarms.
+
+**Two coverage floors are stale.** `scripts/` measures 89 % of statements over a floor of 26, and `.sandcastle/` 96 % over 59.
+
+**Carried over from v1.20.0:**
+
+- a renamed route can close a layout shift gap by name alone;
+- census's Overview scrolls sideways at 768 px;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified;
+- whether to offer the level-1 audit is not decided (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.20.0...v1.21.0
+
+## v1.20.0 — census measures how much a page moves while it loads
+
+_Released 2026-12-21._
+
+Thirty-eight PRs since [v1.19.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.19.0) (#1237 → #1280), and one story: **census can now say how much a page moves under its reader while it loads, and refuses to say it when it cannot trust its own eyes.** It opens each page of a deployed app in a real browser, through a proxy that makes the fonts, images, data and streamed HTML arrive late, and records the Cumulative Layout Shift per URL, on a phone and on desktop. Before it reads any site it reads control pages whose figure is known by arithmetic. One wrong control and there is no figure at all.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                      | PRs                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| The measurer: `apps/census/scripts/layout-shift.mjs` reads a published site, or builds the app and serves it locally, and proves on its control pages that it is not blind before each run | #1259, #1261               |
+| What a figure comes to: per URL, over the line, worse if released, fixed and not released, removed or new; a route with an open URL is one `layout-shift` gap with a command to copy       | #1264                      |
+| `pnpm census:measure` reads every served app in production, and its local build too when there is unreleased code or that cannot be known                                                  | #1265                      |
+| Every app states its release and its commit in its HTML, as `app-version` and `app-commit`, which is how census learns what production runs                                                | #1258                      |
+| The lines of code that may shift a page, an `<img>` without its size or a `<Suspense>` with an empty fallback, listed by file and line                                                     | #1266                      |
+| The Layout shift card on an app's page, one bar per route against the 0.1 and 0.25 lines, and its bar, `ShiftBar`, a new `packages/ui` molecule; drawn on the boards first                 | #1273, #1275, #1276, #1277 |
+| `acceptedCouplings`: a hidden coupling explained once, with a mandatory reason, stays out of census's refactoring targets                                                                  | #1267                      |
+
+The first thing the measurer found was on the blog. Four images in two posts stated no size, so the text under them jumped when they arrived: 0.173 on a phone and 0.132 on desktop in one post, 0.095 and 0.072 in the other. They now state their size, and a local build reads 0 on a phone in both posts, and 0.009 and 0 on desktop (#1279). A test fails any post whose `<img>` lacks a width or a height.
+
+### Fixes and upkeep
+
+- **Audits of other repositories.** A repository with no Storybook can be measured at level 4 (#1256). A level-1 audit no longer calls what a framework loads by convention dead (#1271), counts a Playwright or Cypress suite as spec files for the repository instead of crediting every app with all of them (#1272), and sets generated code aside from its duplication, complexity and refactoring findings (#1274).
+- **Sandcastle.** A sandbox that fails to close no longer ends the rescue or fails a finished issue (#1249, #1250). A build that times out or errors keeps its log (#1253). A `max` effort refused at start names its variables (#1255). The sandbox image runs the Node `.nvmrc` declares (#1278), and the implementer is asked for a changelog line with every change (#1280).
+- **Tests where there were none.** The orchestrator's git and gh lookups, its rescue, shutdown, build step and model overrides now run in tests (#1247, #1248, #1251, #1252, #1254), as do the gate's throwaway worktree (#1244) and the pixel-perfect script's reading and printing (#1246). The CRAP gate's frozen list went from 20 entries to 11.
+- **Boards.** `01-atoms`, `02-molecules` and `03-organisms` are paged, so each exports at 1× or more (#1240, #1241). The manual home, the player, the site header and the console's dashboard, report and shot tiles are redrawn to match their pages (#1237, #1238, #1239).
+- A failed `--at` checkout no longer leaves its temp directory (#1245). Every `fflate` resolves to 0.8.4, past the ZIP64 unzip advisory (#1262). `extractPage`, one 635-line function, is one module per kind of paint (#1257). The narration voice's full design is written down (#1263).
+
+### Thirteen manifests
+
+All thirteen move from 1.19.0 to 1.20.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Eighteen baselines joined and none left, so 500 becomes 518: fourteen of `ShiftBar` and the four of the Layout shift screen. The budget was raised from 40,000,000 to 43,000,000 bytes to fit them (#1275), and the corpus is 42,447,850.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 66 components, 84 story files and 518 baselines were brought current in the index inside the cycle (#1276). These were still wrong:
+
+| Claim                                                | Corrected to                                                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 95 / 1393                   | **109 / 1574**, of which 77 files are the orchestrator's own, 31 test `scripts/` and one the pixel-perfect skill |
+| `packages/ui` 77 / 1280                              | **78 / 1295**                                                                                                    |
+| `apps/blog` 37 / 775 (772 passed)                    | **38 / 780 (777 passed)**                                                                                        |
+| `apps/storybook` 18 / 502                            | **18 / 526**                                                                                                     |
+| `apps/visual-diff-ui` 107 / 1646                     | **108 / 1668**                                                                                                   |
+| `apps/manual` 27 / 304                               | **28 / 309**                                                                                                     |
+| `apps/census` 93 / 1436                              | **117 / 2071**                                                                                                   |
+| the CRAP gate's frozen list, 20 entries              | **11 entries**                                                                                                   |
+| "the twelve manifests" in the line on `RELEASING.md` | **thirteen**                                                                                                     |
+| README: 65 components                                | **66 components**                                                                                                |
+| README: twenty-eight exported boards                 | **thirty-four**                                                                                                  |
+
+Unchanged and checked:
+
+- `packages/visual-diff` 12 / 547, and the console's `pixel` project 1 / 6;
+- `apps/e2e` 7 / 152;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**The figure is a lab worst case, not field data.** Every response is made late on purpose, in a fixed order. It says how far a page can move, never how far it moved for a reader.
+
+**The console's comparison page is over the line on desktop.** `/report/[id]/compare/[key]` reads 0.132 against a limit of 0.1, and 0.072 on a phone; read again in production on 21 December 2026, the same in all three passes. The element that moves is the comparison dialog's surface. Why it moves is not traced yet.
+
+**No committed measurement holds a layout shift yet.** The first one is taken after this release, because production has to run it before census can read which commit it serves. Until then no page of the public census shows the card.
+
+**The list of code that may shift a page has false alarms.** It reads the source and does not see a size given by CSS. A row is a risk to check: it opens no gap.
+
+**A renamed route can close a gap by name alone.** If a route changes its name and its open URL is not measured in that same run, the old gap is logged as closed. The URL itself stays recorded as not confirmed.
+
+**Census's Overview scrolls sideways at 768 px.** Its tiles do not fit at that width, with or without the new card.
+
+**The corpus is 552 kB under its budget.** A few more screens will need it raised again.
+
+**Two coverage floors are stale.** `scripts/` measures 85 % of statements over a floor of 26, and `.sandcastle/` 96 % over 59.
+
+**Google grants no explicit licence to redistribute the «G».** `PROVENANCE.md` still records the source and states that MIT does not cover the file.
+
+**The console's tour video is English only.** No Spanish narration has been recorded.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- the level-1 audit has been piloted on one public repository; whether to offer it is not decided yet (Issue #1112).
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.19.0...v1.20.0
+
+## v1.19.0 — the design system learns to sign in: GoogleSignInButton and AuthFrame
+
+_Released 2026-12-16._
+
+Five PRs since [v1.18.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.18.0) (#1231 → #1236), and one story: **`packages/ui` now holds a sign-in screen's parts.** A child project's sign-in screen was built from its own components. Its Google button and its frame now live in the parent as a `GoogleSignInButton` atom and an `AuthFrame` molecule. Both were drawn on the boards first, and the button follows Google's sign-in branding rules: the official «G», self-hosted with its provenance written down. The manual also gains the tests that prove its tour player's controls are wired and its `[slug]` route's pages are listed.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                                                                       | PRs   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `GoogleSignInButton`, a new `packages/ui` atom: Google's Neutral theme in both themes, the official «G» inlined from a committed SVG with a `PROVENANCE.md`, Google Sans 500 self-hosted, one of Google's three calls to action as its label, and a `loading` state that never dims the «G» | #1232 |
+| `AuthFrame`, a new `packages/ui` molecule: a kicker, a heading, a lede, an optional `danger` (`role="alert"`) or `info` (`role="status"`) notice, the actions and a note, rendered as `main` unless `as` says otherwise                                                                     | #1232 |
+| The two components drawn ahead of their stories, with four tiles on `01-atoms` and six on `02-molecules`, and Google's fixed colours and font added to `00-foundations`                                                                                                                     | #1231 |
+
+The README now says the «G» is Google's brand feature, used under Google's sign-in branding guidelines. The repository's MIT licence does not cover it.
+
+### Fixes and upkeep
+
+- `StartTour`'s wiring is proven by nine cases: each Player control, focus leaving the player and the reduced-motion listener. It moves from 86.2 % statements to 100 % (#1233).
+- The manual's `[slug]` route is proven to prerender every page it lists and to answer an unknown slug with its miss (#1234).
+- `/start`'s tiles on `05-screens-manual-1` are redrawn from the page, each step with its own still (#1236).
+
+### Thirteen manifests
+
+All thirteen move from 1.18.0 to 1.19.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Ten baselines joined and none left, so 490 becomes 500: `GoogleSignInButton` Default and Loading, and `AuthFrame` Danger, Info and None, desktop, in both themes. The console's sample shot was re-accepted in its four variants. The corpus is 39,796,357 bytes of the 40,000,000 budget.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 500 baselines was brought current inside the cycle (#1232). These were still wrong:
+
+| Claim                                   | Corrected to                                |
+| --------------------------------------- | ------------------------------------------- |
+| 63 components (23 atoms · 28 molecules) | **65 components (24 atoms · 29 molecules)** |
+| 81 story files                          | **83 story files**                          |
+| `packages/ui` 75 / 1243                 | **77 / 1280**                               |
+| `apps/manual` 26 / 292                  | **27 / 304**                                |
+
+Unchanged and checked:
+
+- the orchestrator, 95 / 1393;
+- `apps/blog` 37 / 775 (772 passed), `apps/storybook` 18 / 502 and `packages/visual-diff` 12 / 547;
+- `apps/visual-diff-ui` 107 / 1646, and its `pixel` project 1 / 6;
+- `apps/census` 93 / 1436 and `apps/e2e` 7 / 152;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios.
+
+### Known gaps
+
+**The corpus is 204 kB under its budget.** The next baselines to join will need the budget raised first.
+
+**No app uses the two components yet.** The child project's sign-in screen moves to them in its own repository, after this tag.
+
+**Google grants no explicit licence to redistribute the «G».** Google's guidelines cover displaying the pre-approved asset as a sign-in button. They say nothing about a copy in a public repository. `PROVENANCE.md` records the source and states that MIT does not cover the file.
+
+**Google states only the button's default state.** Hover and press add an 8 % and a 12 % layer of the label colour. These are the repository's choice, not Google's.
+
+**The video is English only.** No Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.18.0...v1.19.0
+
+## v1.18.0 — the tour plays where it is offered, and the blog says what building it taught
+
+_Released 2026-12-15._
+
+Two PRs since [v1.17.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.17.0) (#1228, #1229), and one story: **the console's tour now plays on the page that offers it.** `/start` shows the narrated video beside the lead and Play, in place of a link that named it, and asks nothing of YouTube until a reader presses it. The blog adds a post on where the tour's checks stopped while it was built.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                          | PRs   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `VideoFacade`, a new `packages/ui` molecule: a committed frame of a video under a play button, a link to the video until a plain press swaps in the cookieless player with captions on and moves focus into it | #1228 |
+| `/start` shows the tour's narrated export beside the lead and Play: under Play on a phone, beside the lead from 1280 px                                                                                        | #1228 |
+| _The tour was tested, and its words were still wrong_: a post on what the scenarios, the measured boxes and the reading clock did not catch                                                                    | #1229 |
+
+Nothing is fetched from YouTube before a press, so the screen capture photographs the same image every time. The `VideoFacade` tile on `02-molecules` and the `/start` tiles on `05-screens-manual-1` were drawn first.
+
+### Thirteen manifests
+
+All thirteen move from 1.17.0 to 1.18.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Two baselines joined and none left, so 488 becomes 490: `VideoFacade`, desktop, in both themes. The manual's `/start` screen was re-accepted in its four variants. The corpus is 39,617,275 bytes of the 40,000,000 budget.
+
+### The index, measured rather than adjusted
+
+Each workspace the cycle touched was measured again on the release branch. 490 baselines, 63 components and 81 story files were brought current inside the cycle (#1228). These were still wrong:
+
+| Claim                             | Corrected to              |
+| --------------------------------- | ------------------------- |
+| `packages/ui` 74 / 1232           | **75 / 1243**             |
+| `apps/blog` 37 / 768 (765 passed) | **37 / 775 (772 passed)** |
+| `apps/storybook` 18 / 500         | **18 / 502**              |
+| `apps/manual` 26 / 290            | **26 / 292**              |
+
+Unchanged and checked: `packages/visual-diff` 12 / 547, and 105 scenarios (197 tests). The workspaces the cycle did not touch keep v1.17.0's measured counts.
+
+### Known gaps
+
+**The corpus is 383 kB under its budget.** The next baselines to join will need the budget raised first.
+
+**The video is English only.** `manual:export` takes `--locale es`, but no Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.17.0...v1.18.0
+
+## v1.17.0 — the tour leaves the page as a narrated video, and every app gets its icon
+
+_Released 2026-12-15._
+
+Sixteen PRs since [v1.16.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.16.0) (#1204 → #1222), telling one story: **the console's tour now exists outside the manual.** `pnpm manual:export` turns the tour's playback into an mp4 with captions, using the same stills and the narration recorded for them, and paced by that voice. `/start` links the result on YouTube beside Play. Every app also stops showing the browser's default icon: the gate mark was drawn on a board first, then shipped to the blog, the manual, census and the console.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                             | PRs          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| The export: `pnpm manual:export` writes a tour's playback as an mp4 with WebVTT captions, paced by its narration, and refuses a clip whose words changed since they were recorded | #1212, #1214 |
+| `/start` links the tour's narrated export on YouTube beside Play                                                                                                                  | #1215, #1222 |
+| `Player` gains a silent variant, no sound control for a tour with no voice, which the manual's playback uses                                                                      | #1216        |
+| Every app serves an icon, the gate mark from the new `x-favicons` board: an SVG following the system's scheme, a `favicon.ico` and an `apple-icon.png`                            | #1221        |
+| `visual-diff:unmeasured`, a story tag for a story that draws but holds nothing the token ledger measures                                                                          | #1205        |
+
+### The tour, corrected
+
+The docs lane learned three rules:
+
+- it switches the theme through the toggle, from a light load;
+- it shows a callout taller than its scrolling box by its corner;
+- it cuts a box to what its container shows.
+
+The first tour's stills were retaken to follow them (#1209, #1211, #1213). Two further fixes:
+
+- Step 2's lede now matches its still: the start button stays off in a sample, and the third callout marks that button (#1220).
+- A callout's circle stays whole on a still's edge (#1207).
+
+The fixture stills in `StillFigure`, `TourCard`, `TourStep` and `Player` had photographed an empty frame. They now draw the console (#1218, #1219).
+
+### Fixes and upkeep
+
+- The differ's light-against-dark spacing check pairs each dark screenshot with the light one of the same locale (#1204).
+- `TheManual` describes the export, the silent player and the stills lane's rules (#1217).
+
+### Thirteen manifests
+
+All thirteen move from 1.16.0 to 1.17.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Four baselines joined and none left, so 484 becomes 488: `Player`'s silent variant, desktop and mobile, in both themes. 22 were re-accepted:
+
+- the manual's `/start` screen, twice;
+- `StillFigure`, `TourCard`, `TourStep` and `Player`, with their stills drawn.
+
+The budget rises from 38,000,000 to 40,000,000 bytes (#1219), and the corpus is 39,418,487.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. 488 baselines was brought current inside the cycle (#1219). These were still wrong:
+
+| Claim                           | Corrected to  |
+| ------------------------------- | ------------- |
+| `packages/ui` 74 / 1229         | **74 / 1232** |
+| `packages/visual-diff` 12 / 539 | **12 / 547**  |
+| `apps/storybook` 18 / 497       | **18 / 500**  |
+| `apps/manual` 25 / 258          | **26 / 290**  |
+| `apps/e2e` 7 / 140              | **7 / 152**   |
+
+Unchanged and checked:
+
+- the orchestrator, 95 / 1393;
+- `apps/blog` 37 / 768 (765 passed);
+- `apps/visual-diff-ui` 107 / 1646, and its `pixel` project 1 / 6;
+- `apps/census` 93 / 1436;
+- `packages/manual-kit` 5 / 68, `packages/logger` 3 / 32 and `packages/links` 1 / 10;
+- 105 scenarios (197 tests) and 2 local scenarios;
+- 62 components, 80 story files and twenty-eight exported boards.
+
+### Known gaps
+
+**The video is English only.** `manual:export` takes `--locale es`, but no Spanish narration has been recorded for the console's tour.
+
+**The narration voice lives only in a local VoiceStudio.** Until Issues #1223 to #1225 land, its design is not written down, its reference audio has no backup, and its profile is unlocked.
+
+**`/start`'s tile is stale** on `05-screens-manual-1`. It was redrawn before step 2 and the stills changed, and the redraw is tracked outside this repository.
+
+**Three tier boards still export under 1×:** `01-atoms`, `02-molecules` and `03-organisms`. `boards:check` is green.
+
+**Still unverified:** whether Vercel Web Analytics counts a `?step=n` change as a page view.
+
+**Carried over from v1.16.0:**
+
+- census's search index still loads with every page;
+- the sidebar's drawer still does not trap focus on a phone;
+- a hidden coupling explained once still shows among the refactoring targets (Issue #1133);
+- the level-1 audit has not been piloted on a public repository (Issue #1112);
+- the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.16.0...v1.17.0
+
+## v1.16.0 — the manual gains tours: each step a still with numbered callouts, read or played
+
+_Released 2026-12-13._
+
+Thirty-three PRs since [v1.15.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.15.0) (#1139 → #1200), telling one story: **the manual no longer opens on a list of scenarios. It opens on a tour.** `/` is a cover offering one five-step tour of the console. `/start` reads each tour step as a still of the console with numbered callouts, standing on the acceptance scenario that checks what it shows at merge, and plays it on a press, one callout at a time, with the step in the address. Under it, what a manual decides for any product moved into its own package, `@gate/manual-kit`, and eleven components joined `packages/ui` to draw it, each drawn on its board before its code.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                                        | PRs                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| The cover and the tour read: `/` offers one tour card above the reference pages, and `/start` reads the console tour's five steps, each a still with numbered callouts and the scenario that checks it                                       | #1180, #1188, #1190, #1191                                                  |
+| Playback: `/start` plays the tour on a press, one callout at a time, captions on and no sound, pausable and scrubbable, with `?step=n` in the address and reduced motion respected                                                           | #1193, #1195                                                                |
+| `@gate/manual-kit`: the Gherkin parse, the tour's shapes and their six refusals, a DataTable rendered as a table in its step, and the stills manifest's checks, pure functions that read no file                                             | #1171, #1173, #1177, #1178, #1182                                           |
+| A person's commands, outside the gate: `pnpm manual:stills` takes each tour step's still through the `docs` lane, and `pnpm manual:narrate` asks a local VoiceStudio for one clip per step, kept outside the repository                      | #1183, #1190, #1192                                                         |
+| `packages/ui` draws the tour: `CalloutMarker` and `Scrubber` atoms; `StillFigure`, `CalloutList`, `TourCard`, `Caption`, `Transcript` and `RoleChoiceCard` molecules, and `StepList` marking a step range; `TourStep` and `Player` organisms | #1172, #1174, #1176, #1179, #1181, #1184, #1185, #1186, #1187, #1189, #1193 |
+| `census:measure --root` on a checkout with no `census.config.json` discovers the config from its tracked files and lays each stated field over it whole                                                                                      | #1139                                                                       |
+
+Every one of those components was drawn first: the tours' boards, `x-manual-pages` among them, merged before any of their code (#1142). `CONTEXT.md` gained the words the tours use, product, tour, tour step, still, callout, playback, narration and export, before the code named anything with them (#1169).
+
+### The tour, checked
+
+The acceptance suite gains eight scenarios: the tour read in both themes, played end to end, driven by the keyboard and kept still under reduced motion (#1196). `/start` passes axe as served, read and played, light and dark (#1195, #1200). The manual's proxy lists full routes, and five addresses are pinned to answer 200 (#1170).
+
+### Fixes and upkeep
+
+`/start`'s screen story shows each step its own still, and the `Player`'s baselines are accepted (#1197). The manual's docs, `TheManual`, the README and `PROJECT_INDEX.md` describe the tours as shipped (#1199). The routing table in `AGENTS.md` becomes a list, so Prettier stops padding it (#1198).
+
+### Thirteen manifests
+
+`packages/manual-kit` is the thirteenth. All thirteen move from 1.15.0 to 1.16.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+36 baselines joined and none left, so 448 becomes 484: the new atoms, molecules and organisms in both themes, and `TourStep` and `Player` on the phone as well. 16 were re-accepted: the manual's cover and `/start`, and the console's shot view. The budget rises from 36,000,000 to 38,000,000 bytes (#1194), and the corpus is 36,416,767.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. Most moved inside the cycle and were brought current by #1199; these were still wrong, or moved since:
+
+| Claim                                     | Corrected to                                      |
+| ----------------------------------------- | ------------------------------------------------- |
+| `apps/visual-diff-ui` 107 / 1644          | **107 / 1646**                                    |
+| `apps/manual` 25 / 256                    | **25 / 258**                                      |
+| `apps/e2e` 6 / 106                        | **7 / 140** (the `docs` lane's stills are tested) |
+| `apps/census` 92 / 1407                   | **93 / 1436**                                     |
+| The README's twenty-seven exported boards | **twenty-eight** (`x-manual-pages`)               |
+
+Against v1.15.0's index, the whole move: `packages/ui` 63 / 1074 → 74 / 1229 and 48 components → 62 (23 atoms, 27 molecules, 10 organisms, 2 templates); `apps/storybook` 18 / 494 → 18 / 497 and 70 story files → 80; `apps/manual` 17 / 153 → 25 / 258; 97 scenarios (182 tests) → 105 (197); 448 baselines → 484; and `packages/manual-kit` is new at 5 / 68, with a floor of 98/95/98/98.
+
+Unchanged and checked: the orchestrator 95 / 1393 in 35 modules, `apps/blog` 37 / 768 (765 passed), `packages/visual-diff` 12 / 539, `packages/logger` 3 / 32, `packages/links` 1 / 10, the console's `pixel` project 1 / 6 and 2 local scenarios.
+
+### Known gaps
+
+**v1.15.0 was tagged but never shipped or published.** `production` stayed on v1.14.0 and no GitHub Release was made, so this release ships both, and v1.15.0's entry is published beside it.
+
+**The tour cannot be exported yet.** `pnpm manual:export` (Issue #1168) waits on the agent that uploads to YouTube being named. Whether Vercel Web Analytics counts a `?step=n` change as a page view is unverified.
+
+**Three tier boards export under 1×**: `01-atoms`, `02-molecules` and `03-organisms`, which the new tiles pushed further down. `boards:check` is green; paging them is its own item.
+
+**Carried over from v1.15.0**: census's search index still loads with every page; the sidebar's drawer still does not trap focus on a phone; a hidden coupling explained once still shows among the refactoring targets (Issue #1133); the level-1 audit has not been piloted on a public repository (Issue #1112); and the `scripts/` coverage floor is stale at 26/25/39/26.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.15.0...v1.16.0
+
+## v1.15.0 — census hands every file's gap to an agent as a prompt, and measures Python beside JS and TS
+
+_Released 2026-12-11._
+
+Fifty-two PRs since [v1.14.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.14.0) (#1084 → #1140), telling one story: **census no longer stops at naming a gap: it hands over the command that closes it.** Each file's Coverage, Maintainability and CRAP pill copies the SuperClaude command for that file, and each refactor target copies a prompt that keeps the file it is coupled to. Census also reads a repository that is not JavaScript: discovery finds Python workspaces, and a level-1 measure runs radon, complexipy and vulture over them. Beside it, a run of tests reached the branches the blog, Storybook and e2e suites had skipped, and two coverage floors moved up to what their suites measure.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                                                                      | PRs                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A gap hands over its command: a file's Coverage pill copies `/sc:test`, its Maintainability pill `/sc:analyze`, its CRAP pill `/sc:improve`, and each refactor target a SuperClaude prompt naming both files of a coupling | #1105, #1106, #1108, #1109, #1122, #1124 |
+| Python: `census:discover` finds Python workspaces beside JS and TS, and `census:measure --level 1` scores their Health with radon, complexipy and vulture through `uvx`, without a score where none applies                | #1131, #1132                             |
+| Shot links that land: a tile distance opens its shot in a new tab, a local census opens its local console, and a link followed from another device reaches the console rather than that device's `localhost`               | #1087, #1088, #1090, #1115               |
+| `pnpm boards:sync` copies `00-foundations.pen`'s variables and themes into every board, so a variable change is one command instead of twenty-five edits                                                                   | #1091, #1092                             |
+| A child's census draws its charts in the child's accent rather than the parent's palette                                                                                                                                   | #1107                                    |
+
+### Tests that reach what was skipped
+
+`blog-paging.test.tsx` runs again: the workspace's include glob matched `.test.ts` only (#1136). The blog's post page, changelog page, `ChangelogSyncButton`, `useGiscusThreads`, `LottieBlock` and `MermaidDiagram` are now exercised for real (#1117, #1118, #1120, #1121, #1134, #1135). The visual-diff seed's logic can be imported, so `@gate/e2e` measures it, and its floor rises from 2/3/4/2 to 92/90/95/92 (#1137). Storybook's `viteFinal` resolver and its locale, link-preview and token readers are covered, and its floor rises from 70/58/64/73 to 97/93/98/98 (#1138, #1140). `OutGlyph`, `pngSize` and `list-markers` are pinned (#1093, #1094, #1116), and `list-markers` now counts CSS counters the way CSS scopes them (#1095). The acceptance suite gains three scenarios: a workspace's farthest tile opens on census's own console (#1088), the manual's tour names a real scenario and links into the console (#1098), and a Storybook address chooses its theme (#1102).
+
+### Census fixes
+
+A story with a tile-mismatch gap no longer counts Visual complete (#1089). The manual's feature is mapped, and census's test hashes the features it reads (#1100). The redirects take the dimensions and categories from the measurement instead of spelling them by hand (#1130). The stylesheet is split into ordered sections behind a manifest (#1129), and `HomeScreen` drops two exports nothing imports (#1123).
+
+### Design
+
+The console's `comparison--sample`, `report--changed` and `set--sample` tiles draw what their stories render (#1096, #1097, #1099). The dark `ThemeToggle` tile draws the toggle pressed (#1086), and the `Dialog` tiles hug their content like the sheet they draw (#1113).
+
+### Fixes and upkeep
+
+The blog reads post front matter with `yaml` instead of `gray-matter`, whose `eval` of a `---js` fence has no fixed release (#1085). The test tasks hash the files they read outside their workspace, so a change there no longer comes back green from cache (#1101). Every `minimatch` 11 resolves to 11.0.10 (#1084) and fifteen minor and patch updates land (#1103). The `agent-upgrade` block `next dev` writes is committed (#1114), the release-comments attribute is named once (#1119), and the e2e workspace stops exporting six names nothing imports and a capture image pin nothing reads (#1125–#1128).
+
+### Twelve manifests
+
+All twelve move from 1.14.0 to 1.15.0 together. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+2 baselines joined and none left, so 446 becomes 448: the ghost small `IconButton` that opens a new tab, light and dark. 32 were re-accepted, census's home screens with the refactor targets' copy button among them. The corpus is 33,016,571 bytes against a budget of 36,000,000.
+
+### The index, measured rather than adjusted
+
+Every count was measured again on the release branch with the turbo cache forced off. These had moved:
+
+| Claim                                                             | Corrected to                        |
+| ----------------------------------------------------------------- | ----------------------------------- |
+| The orchestrator's 93 / 1348                                      | **95 / 1393**                       |
+| `packages/ui` 62 / 1070                                           | **63 / 1074**                       |
+| `apps/blog` 31 / 651 (648 passed)                                 | **37 / 768 (765 passed)**           |
+| `packages/visual-diff` 12 / 536                                   | **12 / 539**                        |
+| `apps/storybook` 16 / 467                                         | **18 / 494**                        |
+| `apps/census` 84 / 1246                                           | **92 / 1407**                       |
+| `apps/e2e` 4 / 53                                                 | **6 / 106**                         |
+| 94 scenarios (176 tests)                                          | **97 scenarios (182 tests)**        |
+| Coverage floors: `apps/e2e` 2/3/4/2, `apps/storybook` 70/58/64/73 | **92/90/95/92** and **97/93/98/98** |
+
+These were already wrong at v1.14.0 and are corrected now: the orchestrator has 35 modules, not 33; Storybook reads 70 story files, not 64; the CRAP gate's frozen list holds 20 entries, not 28; census's screens are drawn on seven boards, not four, and the blog's and the manual's boards were not listed; the README counted eighteen exported boards where there are twenty-seven; and the pins read `@ai-hero/sandcastle` 0.19.0, `next` ^16.5.0 and `turbo` ^2.11.14.
+
+Unchanged and checked: `packages/logger` 3 / 32, `apps/manual` 17 / 153, `packages/links` 1 / 10, `apps/visual-diff-ui` 107 / 1644, the console's `pixel` project 1 / 6 and 2 local scenarios. The baseline count, 448, was already right: `index-integrity` holds it to the tree.
+
+### Known gaps
+
+**Census's search index still loads with every page**, about 210 KB raw, needed only when search opens.
+
+**The sidebar's drawer still does not trap focus on a phone.** Tab leaves it for the top bar behind the scrim.
+
+**A hidden coupling explained once still shows among the refactoring targets** (Issue #1133), and the level-1 audit has not yet been piloted on a public repository (Issue #1112). `x-census-pages` has not been redrawn for the new Overview.
+
+**The `scripts/` coverage floor is stale**: 26/25/39/26 against about 77 % measured, so it would let two thirds of that coverage go before the gate went red.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.14.0...v1.15.0
+
 ## v1.14.0 — census measures how far each screenshot sits from its tile, and each app counts its own screen states
 
 _Released 2026-12-07._

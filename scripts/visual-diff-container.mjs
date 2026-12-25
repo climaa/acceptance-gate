@@ -27,6 +27,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXIT, HOST, PATHS } from '../packages/visual-diff/src/policy.mjs';
+import { STORYBOOK_BUILDS } from './gate/project.mjs';
 
 /** The platform the committed corpus was captured on — `__baselines__/BASELINE_ENV.json`
  *  stamps `linux`/`arm64`, and CI captures on an arm64 runner. Forced explicitly so an
@@ -44,9 +45,10 @@ const FORWARDED_ENV_PREFIX = 'VISUAL_DIFF_';
  *  URL rather than cwd, so the mount is right whichever directory pnpm ran this from. */
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** The host-side build every capture reads. Through turbo, not `pnpm --filter … build`,
- *  so an up-to-date tree costs a cache hit rather than a full Storybook build. */
-export const STORYBOOK_BUILD = ['turbo', 'run', 'build', '--filter=@gate/storybook'];
+/** The host-side builds every capture reads. Through turbo, not `pnpm --filter … build`,
+ *  so an up-to-date tree costs a cache hit rather than a full Storybook build; each as
+ *  `package#task`, since two Storybooks may name their build differently. */
+export const STORYBOOK_BUILD = ['turbo', 'run', ...STORYBOOK_BUILDS];
 
 /**
  * @typedef {(command: string, args: readonly string[], options: object) =>

@@ -314,7 +314,7 @@ describe('a Storybook deep link', () => {
    * arrived with its story replaced and its colon percent-encoded. A string
    * assertion cannot see a redirect, but the redirect is committed in this repo,
    * so the collision can be checked statically. `apps/storybook`'s own
-   * `docs-links.test.ts` reads the same file for the same kind of reason.
+   * `packages/storybook-kit/src/checks/workspace.ts` reads the same file for the same kind of reason.
    */
   it('targets a path the published Storybook does not redirect', () => {
     const config = JSON.parse(

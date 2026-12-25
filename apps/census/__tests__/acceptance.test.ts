@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptanceValues,
   auditAcceptanceValues,
-  auditScenarios,
+  auditSuiteCount,
   countScenarios,
+  specFilesCounted,
 } from '@/lib/collect/acceptance.ts';
+import type { DiscoveredAcceptance } from '@/lib/discover.ts';
 
 const FEATURE = `Feature: Blog
   Scenario: The home lists posts
@@ -95,33 +97,70 @@ describe('countScenarios on an empty file', () => {
   });
 });
 
-describe('auditScenarios', () => {
+describe('auditSuiteCount', () => {
   it('counts a Gherkin suite’s scenarios from its sources, not its files', () => {
-    const scenarios = auditScenarios({ kind: 'gherkin', specs: 2, paths: ['features'] }, [
+    const count = auditSuiteCount({ kind: 'gherkin', specs: 2, paths: ['features'] }, [
       FEATURE,
       FEATURE,
     ]);
 
-    expect(scenarios).toBe(2 * countScenarios(FEATURE));
+    expect(count).toBe(2 * countScenarios(FEATURE));
   });
 
-  it('counts a Playwright or Cypress suite one scenario per spec file', () => {
-    const scenarios = auditScenarios(
-      { kind: 'cypress', specs: 5, paths: ['cypress/e2e'] },
-      [FEATURE],
-    );
+  it('counts a Playwright or Cypress suite by its spec files', () => {
+    const count = auditSuiteCount({ kind: 'cypress', specs: 5, paths: ['cypress/e2e'] }, [
+      FEATURE,
+    ]);
 
-    expect(scenarios).toBe(5);
+    expect(count).toBe(5);
+  });
+});
+
+describe('specFilesCounted', () => {
+  it('names a Playwright suite’s level-1 count as spec files, never scenarios, for the repository', () => {
+    const words = specFilesCounted({ kind: 'playwright', specs: 6, paths: ['tests'] });
+
+    expect(words).toBe(
+      '6 Playwright spec files, counted for the repository: level 1 counts files, not scenarios, and ties none to one app',
+    );
+    expect(words).not.toMatch(/\d+ scenarios?/);
+  });
+
+  it('says one spec file in the singular', () => {
+    const words = specFilesCounted({ kind: 'cypress', specs: 1, paths: ['cypress'] });
+
+    expect(words).toMatch(/^1 Cypress spec file,/);
+  });
+
+  it.each(['gherkin', 'none'] as const)('says nothing of a %s suite', (kind) => {
+    expect(specFilesCounted({ kind, specs: 1, paths: [] })).toBeUndefined();
   });
 });
 
 describe('auditAcceptanceValues', () => {
   const map = { apps: { web: 'apps/web', api: 'apps/api' } };
 
-  it('gives every deployed app every scenario counted, with no feature named', () => {
+  it('credits neither of two deployed apps with a Playwright suite’s spec files', () => {
+    const suite: DiscoveredAcceptance = {
+      kind: 'playwright',
+      specs: 6,
+      paths: ['frontend/tests'],
+    };
+
+    const values = auditAcceptanceValues(suite, 6, map);
+
+    const shown = {
+      dimension: 'acceptance',
+      state: 'unmeasured',
+      reason: specFilesCounted(suite),
+    };
+    expect(values).toEqual({ 'apps/web': shown, 'apps/api': shown });
+  });
+
+  it('gives every deployed app a Gherkin suite’s scenarios, as before', () => {
     const values = auditAcceptanceValues(
-      { kind: 'playwright', specs: 4, paths: ['e2e'] },
-      4,
+      { kind: 'gherkin', specs: 4, paths: ['features'] },
+      7,
       map,
     );
 
@@ -129,13 +168,13 @@ describe('auditAcceptanceValues', () => {
       'apps/web': {
         dimension: 'acceptance',
         state: 'measured',
-        scenarios: 4,
+        scenarios: 7,
         features: [],
       },
       'apps/api': {
         dimension: 'acceptance',
         state: 'measured',
-        scenarios: 4,
+        scenarios: 7,
         features: [],
       },
     });

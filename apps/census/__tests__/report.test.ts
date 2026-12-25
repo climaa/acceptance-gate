@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { Discovery } from '@/lib/discover.ts';
+import { auditAcceptanceValues } from '@/lib/collect/acceptance.ts';
+import type { DiscoveredAcceptance, Discovery } from '@/lib/discover.ts';
 import {
   GAP_KINDS,
   type Gap,
@@ -145,6 +146,7 @@ describe('themeOf', () => {
     ['story-missing', 'UI states'],
     ['board-incomplete', 'UI states'],
     ['tile-mismatch', 'UI states'],
+    ['layout-shift', 'UI states'],
     ['acceptance-missing', 'Acceptance'],
     ['app-unvisited', 'Acceptance'],
   ] as const)('files %s under %s', (kind, theme) => {
@@ -522,6 +524,75 @@ describe('renderReport', () => {
       Number(m[1]),
     );
     expect(named).toEqual(notRun);
+  });
+
+  it('states a Playwright suite’s spec files for the repository, in the words the console shows each app', () => {
+    // Arrange
+    const suite: DiscoveredAcceptance = {
+      kind: 'playwright',
+      specs: 6,
+      paths: ['frontend/tests'],
+    };
+    const discovery = { ...DISCOVERY, acceptance: suite, missing: [] };
+    const shown = auditAcceptanceValues(suite, 6, { apps: { web: 'apps/web' } })[
+      'apps/web'
+    ] as { state: string; reason: string };
+
+    // Act
+    const scope = sectionOf(render(VERDICT, GAPS, 1, discovery), 'Scope');
+
+    // Assert
+    expect(shown).toMatchObject({ state: 'unmeasured' });
+    expect(scope).toContain(`- Acceptance: ${shown.reason}\n`);
+    expect(scope).toContain(
+      '- Acceptance: 6 Playwright spec files, counted for the repository',
+    );
+    expect(scope).not.toMatch(/scenarios? for /);
+  });
+
+  it('adds no Acceptance line for a Gherkin suite, whose scenarios each app is credited with', () => {
+    // Arrange
+    const discovery = {
+      ...DISCOVERY,
+      acceptance: { kind: 'gherkin' as const, specs: 2, paths: ['features'] },
+    };
+
+    // Act
+    const scope = sectionOf(render(VERDICT, GAPS, 1, discovery), 'Scope');
+
+    // Assert
+    expect(scope).not.toContain('- Acceptance:');
+  });
+
+  it('states how many lines of generated code the audit set aside, in how many files', () => {
+    // Arrange
+    const measurement = measurementWith(GAPS);
+    measurement.audit = {
+      ...measurement.audit!,
+      generated: { files: 12, lines: 3184 },
+    };
+
+    // Act
+    const report = renderReport({ measurement, discovery: DISCOVERY, verdict: VERDICT });
+
+    // Assert
+    expect(sectionOf(report, 'Scope')).toContain(
+      '- Generated code set aside: 3,184 lines in 12 files a tool writes, named so or headed so; they file no gap and name no refactoring target, though fallow still weighs them in its own figures\n',
+    );
+  });
+
+  it('says no generated code was found when the audit set none aside', () => {
+    // Arrange
+    const measurement = measurementWith(GAPS);
+    measurement.audit = { ...measurement.audit!, generated: { files: 0, lines: 0 } };
+
+    // Act
+    const report = renderReport({ measurement, discovery: DISCOVERY, verdict: VERDICT });
+
+    // Assert
+    expect(sectionOf(report, 'Scope')).toContain(
+      '- Generated code set aside: none found\n',
+    );
   });
 
   it('reads a measurement with no level as level 4, every level run', () => {

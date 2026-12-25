@@ -13,6 +13,7 @@
  * verdict, all from outside this repository, and writes what this returns
  * outside it too: the verdict, its limits and the report are private.
  */
+import { specFilesCounted } from './collect/acceptance.ts';
 import type { Discovery } from './discover.ts';
 import type { Gap, GapKind, Measurement } from './measurement.ts';
 
@@ -43,6 +44,7 @@ const THEME_OF_KIND: Record<GapKind, Theme> = {
   'story-missing': 'UI states',
   'board-incomplete': 'UI states',
   'tile-mismatch': 'UI states',
+  'layout-shift': 'UI states',
   'acceptance-missing': 'Acceptance',
   'app-unvisited': 'Acceptance',
 };
@@ -237,6 +239,31 @@ function section(heading: string, blocks: readonly string[], none: string): stri
   return [`## ${heading}`, ...(blocks.length > 0 ? blocks : [none])].join('\n\n');
 }
 
+/**
+ * What level 1 counted of a Playwright or Cypress suite, for the repository: the
+ * sentence each deployed app's Acceptance shows in the console, word for word.
+ */
+function acceptanceLine(level: number, discovery: Discovery): string[] {
+  const counted = level === 1 ? specFilesCounted(discovery.acceptance) : undefined;
+  return counted === undefined ? [] : [`- Acceptance: ${counted}`];
+}
+
+const thousands = new Intl.NumberFormat('en-US');
+
+/**
+ * The generated source the audit set aside (lib/collect/generated.ts): none of
+ * it files a gap or names a refactoring target, though fallow still weighs it.
+ */
+function generatedLine(measurement: Measurement): string[] {
+  const generated = measurement.audit?.generated;
+  if (generated === undefined) return [];
+  if (generated.files === 0) return ['- Generated code set aside: none found'];
+  const files = generated.files === 1 ? '1 file' : `${generated.files} files`;
+  return [
+    `- Generated code set aside: ${thousands.format(generated.lines)} lines in ${files} a tool writes, named so or headed so; they file no gap and name no refactoring target, though fallow still weighs them in its own figures`,
+  ];
+}
+
 function scope(measurement: Measurement, discovery: Discovery): string {
   const level = measurement.level ?? 4;
   const tools = Object.entries(measurement.tools).map(([tool, v]) => `${tool} ${v}`);
@@ -252,6 +279,8 @@ function scope(measurement: Measurement, discovery: Discovery): string {
     `- Commit: \`${measurement.commit}\``,
     `- Measured at: ${measurement.measuredAt}`,
     `- Tools: ${tools.join(', ') || 'none recorded'}`,
+    ...acceptanceLine(level, discovery),
+    ...generatedLine(measurement),
     missing.length > 0
       ? `- What discovery could not settle:\n${missing.join('\n')}`
       : '- What discovery could not settle: nothing',

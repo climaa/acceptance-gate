@@ -55,12 +55,13 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     logTurboCacheStatus: vi.fn(),
     installGracefulShutdown: vi.fn(() => controller),
     assertEnvOverridesValid: vi.fn(),
+    assertSandboxEnvAllowed: vi.fn(),
     refuseWithoutDocker: vi.fn(),
     reapExitedContainers: vi.fn(() => 0),
     ensureImageFreshness: vi.fn(),
     startingMain: vi.fn(() => 'aaaaaaa1'),
     hostReceiptProbe: vi.fn(() => ({
-      fetch: () => ({ main: true, notes: true }),
+      refresh: () => ({ main: true, notes: true }),
       head: () => 'aaaaaaa1',
       verify: () => 'verified' as const,
     })),
@@ -76,6 +77,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     markIssueHeld: vi.fn(() => ({ commented: true, labeled: true })),
     commentOnIssue: vi.fn(() => true),
     pushBranch: vi.fn(async () => ({ ok: true, output: '' })),
+    recordPush: vi.fn(),
     localBranchTip: vi.fn(() => 'tip'),
     remoteBranchTip: vi.fn(() => 'tip'),
     collectStrandedIssues: vi.fn(() => []),
@@ -120,6 +122,7 @@ describe('runOrchestrator', () => {
         assertGhAvailable: track('gh'),
         logTurboCacheStatus: track('turbo'),
         assertEnvOverridesValid: track('env'),
+        assertSandboxEnvAllowed: track('sandbox-env'),
         refuseWithoutDocker: track('docker'),
         reapExitedContainers: vi.fn(() => (calls.push('reap'), 0)),
         ensureImageFreshness: track('image'),
@@ -130,7 +133,16 @@ describe('runOrchestrator', () => {
       await orchestrate(deps);
 
       // Assert
-      expect(calls).toEqual(['gh', 'turbo', 'env', 'docker', 'reap', 'image', 'planner']);
+      expect(calls).toEqual([
+        'gh',
+        'turbo',
+        'env',
+        'sandbox-env',
+        'docker',
+        'reap',
+        'image',
+        'planner',
+      ]);
     });
 
     it('starts no planner when a preflight check refuses', async () => {
@@ -760,7 +772,7 @@ describe('runOrchestrator', () => {
       // Arrange
       const deps = fakeDeps({
         hostReceiptProbe: vi.fn(() => ({
-          fetch: () => ({ main: true, notes: true }),
+          refresh: () => ({ main: true, notes: true }),
           head: () => 'bbbbbbb2',
           verify: () => 'verified' as const,
         })),

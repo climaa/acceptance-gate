@@ -35,6 +35,9 @@ export interface SegmentedControlProps {
   /** `'toolbar'` for a consumer composing this into a mode toolbar; the default
    *  `'group'` is what a lone control should be. */
   role?: 'group' | 'toolbar';
+  /** Spans its container's width, every segment an equal share of it. For a
+   *  strip that stands in a form column; the default sizes to its labels. */
+  fill?: boolean;
   className?: string;
 }
 
@@ -65,10 +68,15 @@ export function SegmentedControl({
   linkAs: LinkTag = 'a',
   label,
   role = 'group',
+  fill = false,
   className,
 }: SegmentedControlProps) {
   return (
-    <div role={role} aria-label={label} className={clsx('ds-segmented', className)}>
+    <div
+      role={role}
+      aria-label={label}
+      className={clsx('ds-segmented', fill && 'ds-segmented--fill', className)}
+    >
       {options.map((option) =>
         option.href === undefined ? (
           <button

@@ -7,14 +7,14 @@ import { read } from './helpers';
 // after the review, through the gate (#678).
 describe('implement-prompt.md — the host pushes, not the implementer', () => {
   const content = read('agent-docs/implement-prompt.md');
-  // The one line that may name `git push` is the --no-verify prohibition.
+  // The two lines that may name `git push` are prohibitions: --no-verify, --force.
   const instructions = content
     .split('\n')
-    .filter((line) => !line.includes('--no-verify'))
+    .filter((line) => !/--no-verify|git push --force/.test(line))
     .join('\n');
 
   it('never tells the implementer to git push', () => {
-    // Arrange: the prompt with the --no-verify prohibition set aside
+    // Arrange: the prompt with the two prohibitions set aside
     // Act
     const pushes = instructions.match(/git push/g) ?? [];
     // Assert

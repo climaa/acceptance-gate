@@ -1,6 +1,6 @@
 {
   "name": "@gate/manual",
-  "version": "1.14.0",
+  "version": "1.22.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3400",
@@ -15,22 +15,27 @@
   "dependencies": {
     "@gate/links": "workspace:*",
     "@gate/logger": "workspace:*",
+    "@gate/manual-kit": "workspace:*",
     "@gate/ui": "workspace:*",
+    "@gate/ui-extend": "workspace:*",
+    "@sentry/browser": "^11.29.0",
+    "@sentry/node": "^11.29.0",
     "@vercel/analytics": "^2.0.1",
-    "next": "^16.5.0",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cucumber/gherkin": "^43.1.0",
     "@gate/tsconfig": "workspace:*",
-    "@types/node": "^22.20.7",
-    "@types/react": "^19.3.3",
+    "@playwright/test": "1.62.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "4.14.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.0",
-    "jsdom": "^31.0.1",
+    "eslint-config-next": "^16.5.3",
+    "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

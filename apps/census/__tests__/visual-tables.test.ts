@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { Boards, Inventory, TileDistances } from '@/components/VisualTables';
-import type { BoardViewRow, InventoryRow, WorkspaceView } from '@/lib/workspace.ts';
+import type { InventoryRow } from '@/lib/inventory.ts';
+import type { BoardViewRow, WorkspaceView } from '@/lib/workspace.ts';
 
 type BoardsData = NonNullable<WorkspaceView['boards']>;
 type InventoryData = NonNullable<WorkspaceView['inventory']>;

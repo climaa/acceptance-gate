@@ -4,6 +4,7 @@
  * is decided once, at build.
  */
 import type { Committed } from './committed.ts';
+import { isCore, type LockedRow, lockedRows } from './core-packages.ts';
 import { categoryOverview, narrowMeasurement } from './category-view.ts';
 import {
   CATEGORIES,
@@ -49,6 +50,8 @@ export interface ShellWorkspace {
   name: string;
   href: string;
   category: Workspace['category'];
+  /** Listed under the sidebar's `core`, whatever its category (`core-packages.ts`). */
+  core: boolean;
   /** Its Code dimension's state: gaps and the coverage floor never change it. */
   status: Workspace['dimensions']['code']['state'];
   /** Its page's sections, which the sidebar lists while that page is open. */
@@ -73,6 +76,8 @@ export interface MeasurementMeta {
 interface ViewBase {
   dimensions: ShellDimension[];
   workspaces: ShellWorkspace[];
+  /** The rows the sidebar shows locked: what a child leaves to its parent. */
+  locked: LockedRow[];
   githubHref: string;
   /** The measured repository's name, `acceptance-gate` before any measurement. */
   repoName: string;
@@ -90,6 +95,7 @@ export interface BandFilters {
 export interface CategoryFrame {
   dimensions: ShellDimension[];
   workspaces: ShellWorkspace[];
+  locked: LockedRow[];
   filters: BandFilters;
 }
 
@@ -189,6 +195,7 @@ function shellWorkspaces(measurement: Measurement, sectioned: boolean): ShellWor
       name: ws.name,
       href: workspaceHref(measurement, ws),
       category: ws.category,
+      core: isCore(measurement, ws),
       status: ws.dimensions.code.state,
       sections: view === null ? [] : workspaceSections(view),
     };
@@ -222,6 +229,7 @@ function categoryFrames(measurement: Measurement): Record<Category, CategoryFram
     return {
       dimensions: shellDimensions(narrowed, category),
       workspaces: shellWorkspaces(narrowed, false),
+      locked: lockedRows(measurement).filter((row) => row.category === category),
       filters: filtersOf(narrowed),
     };
   };
@@ -247,6 +255,7 @@ export function homeView(
       state: 'empty',
       dimensions: shellDimensions(null),
       workspaces: [],
+      locked: [],
       githubHref: githubOf(REPOSITORY),
       repoName: nameOf(REPOSITORY),
     };
@@ -256,6 +265,7 @@ export function homeView(
     state: 'measured',
     dimensions: shellDimensions(measurement),
     workspaces: shellWorkspaces(measurement, true),
+    locked: lockedRows(measurement),
     githubHref: githubOf(measurement.repo),
     repoName: nameOf(measurement.repo),
     filters: filtersOf(measurement),

@@ -93,3 +93,21 @@ export const Links: Story = {
     value: 'apps',
   },
 };
+
+/**
+ * Spanning its container, two segments of equal width: the strip as a form column
+ * draws it. The labels are of unequal length on purpose, so an equal split is visible
+ * and a split by text width is not mistaken for one.
+ */
+export const Fill: Story = {
+  args: {
+    label: 'Audience',
+    options: [
+      { value: 'everyone', label: 'Everyone' },
+      { value: 'subscribers', label: 'Paid subscribers' },
+    ],
+    value: 'everyone',
+    onChange: () => {},
+    fill: true,
+  },
+};

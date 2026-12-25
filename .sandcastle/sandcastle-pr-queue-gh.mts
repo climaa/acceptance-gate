@@ -7,10 +7,13 @@
 // written to.
 import { execFileSync, execSync } from 'node:child_process';
 import { hostMergeIO, resolveDirtyBranch } from './sandcastle-additive-merge.mts';
+import { LANDING } from './project.mts';
 import { BASE_BRANCH } from './sandcastle-config.mts';
 import {
+  type Landing,
   type QueueGateway,
   type QueueOutcome,
+  MAX_QUEUE_PASSES,
   parseClosingIssuesJson,
   parsePrQueueJson,
   reconcilePrQueue,
@@ -18,11 +21,14 @@ import {
 } from './sandcastle-pr-queue.mts';
 
 /**
- * Gap between passes. A pass only makes progress once CI has re-run on the
- * branch the previous pass updated, so polling faster than this spends API
- * calls to learn nothing.
+ * Gap between passes. Under auto-merge a pass only makes progress once CI has re-run
+ * on the branch the previous pass updated, so polling faster than this spends API
+ * calls to learn nothing. A direct merge waits only for GitHub to take in the last one.
  */
-export const QUEUE_PASS_INTERVAL_MS = 60_000;
+export const QUEUE_PASS_INTERVAL_MS: Record<Landing['how'], number> = {
+  'auto-merge': 60_000,
+  direct: 15_000,
+};
 
 /** Resolves on the timer OR on abort, so a SIGINT is not stuck behind it. */
 function sleep(ms: number, abortSignal: AbortSignal): Promise<void> {
@@ -73,6 +79,7 @@ function ghComment(issue: number, body: string): boolean {
 export function ghQueueGateway(
   branches: string[],
   abortSignal: AbortSignal,
+  { how, method }: Landing = LANDING,
 ): QueueGateway {
   const owned = new Set(branches);
   return {
@@ -91,11 +98,11 @@ export function ghQueueGateway(
         ? []
         : parsePrQueueJson(out).filter((queued) => owned.has(queued.branch));
     },
-    // Merges the base branch into the PR's head. This is the whole point of the
-    // module: `strict` status checks refuse a stale branch and GitHub's
+    // Merges the base branch into the PR's head: `strict` status checks refuse a stale branch and GitHub's
     // auto-merge will not refresh one.
     updateBranch: ({ pr }) => ghWrite(`gh pr update-branch ${pr}`),
-    armAutoMerge: ({ pr }) => ghWrite(`gh pr merge ${pr} --squash --auto`),
+    armAutoMerge: ({ pr }) => ghWrite(`gh pr merge ${pr} --${method} --auto`),
+    merge: ({ pr }) => ghWrite(`gh pr merge ${pr} --${method}`),
     // Host-side and deterministic: merges the base into the branch in a scratch
     // worktree and pushes from the host, so pre-push gates the merge commit.
     resolveConflict: ({ branch }) => {
@@ -111,27 +118,32 @@ export function ghQueueGateway(
       return out === null ? null : parseClosingIssuesJson(out);
     },
     commentOnIssue: ghComment,
-    waitBeforeNextPass: () => sleep(QUEUE_PASS_INTERVAL_MS, abortSignal),
+    waitBeforeNextPass: () => sleep(QUEUE_PASS_INTERVAL_MS[how], abortSignal),
     log: (line) => console.log(line),
   };
 }
 
 /**
- * Keep this run's PRs mergeable until they land. Never throws: it runs after
+ * Keep this run's PRs moving until they land. Never throws: it runs after
  * the branches are already pushed and the PRs already open, so a gh blip must
  * degrade to "left for the next iteration's rescue", not take the phase down.
  */
 export async function refreshQueuedPrs(
   branches: string[],
   abortSignal: AbortSignal,
+  landing: Landing = LANDING,
 ): Promise<QueueOutcome | null> {
   if (branches.length === 0 || abortSignal.aborted) return null;
   console.log(
-    `\n[pr-queue] reconciling ${branches.length} branch(es) against ` +
-      `strict branch protection on ${BASE_BRANCH} …`,
+    `\n[pr-queue] landing ${branches.length} branch(es) on ${BASE_BRANCH} ` +
+      `(${landing.how}, ${landing.method}) …`,
   );
   try {
-    const outcome = await reconcilePrQueue(ghQueueGateway(branches, abortSignal));
+    const outcome = await reconcilePrQueue(
+      ghQueueGateway(branches, abortSignal, landing),
+      MAX_QUEUE_PASSES,
+      landing.how,
+    );
     console.log(`[pr-queue] ${summarizeQueueOutcome(outcome)}`);
     return outcome;
   } catch (err) {

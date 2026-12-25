@@ -1,0 +1,7 @@
+# What this repository adds to the sandbox image, appended to `Dockerfile` when a run
+# builds it (`sandcastle-image-freshness.mts`). A step that needs root says `USER root`
+# and the file ends on `USER agent`; what it installs under /home/agent must stay open to
+# the runtime UID (`chmod -R a+rwX /home/agent`). A tool a run cannot do without is also
+# named in `IMAGE_TOOLS` (`project.mts`), so an image that lacks it is rebuilt.
+#
+# This repository adds nothing.

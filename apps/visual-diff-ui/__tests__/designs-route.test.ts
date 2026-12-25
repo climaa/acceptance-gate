@@ -88,12 +88,12 @@ describe('GET /api/designs', () => {
     'answers a board file the browser already holds (%s) with a 304 and no body',
     async (format) => {
       // Arrange
-      const first = await ask(`?board=01-atoms${format}`);
+      const first = await ask(`?board=01-atoms-1${format}`);
       const etag = first.headers.get('etag') ?? '';
 
       // Act
       const again = await GET(
-        new Request(`http://localhost/api/designs?board=01-atoms${format}`, {
+        new Request(`http://localhost/api/designs?board=01-atoms-1${format}`, {
           headers: { 'If-None-Match': etag },
         }),
       );
@@ -112,19 +112,19 @@ describe('GET /api/designs', () => {
     const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
     temporaryDirs.push(served);
     fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
-    const png = path.join(served, 'designs', 'exports', '01-atoms.png');
+    const png = path.join(served, 'designs', 'exports', '01-atoms-1.png');
     fs.mkdirSync(path.dirname(png), { recursive: true });
     fs.writeFileSync(png, 'abc');
     fs.utimesSync(png, 1, 1);
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
 
     try {
-      const etag = (await ask('?board=01-atoms')).headers.get('etag') ?? '';
+      const etag = (await ask('?board=01-atoms-1')).headers.get('etag') ?? '';
       fs.writeFileSync(png, 'abcdef');
 
       // Act
       const response = await GET(
-        new Request('http://localhost/api/designs?board=01-atoms', {
+        new Request('http://localhost/api/designs?board=01-atoms-1', {
           headers: { 'If-None-Match': etag },
         }),
       );
@@ -168,13 +168,13 @@ describe('GET /api/designs', () => {
   describe('confinement', () => {
     const offTheList = [
       ['a climb', '../../package'],
-      ['a climb into a listed board', '../exports/01-atoms'],
+      ['a climb into a listed board', '../exports/01-atoms-1'],
       ['an encoded climb', '%2e%2e/%2e%2e/package'],
       ['an absolute path', '/etc/passwd'],
-      ['a path with a separator', 'exports/01-atoms'],
+      ['a path with a separator', 'exports/01-atoms-1'],
       ['an exported board the config does not list', 'x-console-components'],
       ['another unlisted export', '00-foundations'],
-      ['a listed stem with a suffix', '01-atoms.png'],
+      ['a listed stem with a suffix', '01-atoms-1.png'],
       ['an empty name', ''],
     ] as const;
 
@@ -220,12 +220,12 @@ describe('GET /api/designs', () => {
     temporaryDirs.push(served);
     fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
     fs.mkdirSync(path.join(served, 'designs', 'exports'), { recursive: true });
-    fs.writeFileSync(path.join(served, 'designs', 'exports', '01-atoms.png'), 'abc');
+    fs.writeFileSync(path.join(served, 'designs', 'exports', '01-atoms-1.png'), 'abc');
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
 
     try {
       // Act
-      const response = await ask('?board=01-atoms');
+      const response = await ask('?board=01-atoms-1');
 
       // Assert
       expect(response.status).toBe(200);
@@ -244,7 +244,7 @@ describe('GET /api/designs', () => {
 
     try {
       // Act
-      const response = await ask('?board=01-atoms');
+      const response = await ask('?board=01-atoms-1');
 
       // Assert
       expect(response.status).toBe(404);

@@ -35,6 +35,7 @@ import {
   effectiveProfile,
 } from './sandcastle-agent-profiles.mts';
 import type { assertGhAvailable, logTurboCacheStatus } from './sandcastle-config.mts';
+import type { assertSandboxEnvAllowed } from './sandcastle-env-allowlist.mts';
 import type { refuseWithoutDocker } from './sandcastle-docker-preflight.mts';
 import type {
   commentOnIssue,
@@ -80,6 +81,7 @@ import {
   pushOrHold,
   verifiedPush,
 } from './sandcastle-push-hold.mts';
+import type { recordPush } from './sandcastle-push-log.mts';
 import type { runIssue } from './sandcastle-run-issue.mts';
 import { headSandboxOptions } from './sandcastle-sandbox-hooks.mts';
 import type {
@@ -97,6 +99,7 @@ export interface OrchestratorDeps {
   logTurboCacheStatus: typeof logTurboCacheStatus;
   installGracefulShutdown: typeof installGracefulShutdown;
   assertEnvOverridesValid: typeof assertEnvOverridesValid;
+  assertSandboxEnvAllowed: typeof assertSandboxEnvAllowed;
   refuseWithoutDocker: typeof refuseWithoutDocker;
   reapExitedContainers: typeof reapExitedContainers;
   ensureImageFreshness: typeof ensureImageFreshness;
@@ -113,6 +116,8 @@ export interface OrchestratorDeps {
   markIssueHeld: typeof markIssueHeld;
   commentOnIssue: typeof commentOnIssue;
   pushBranch: typeof pushBranch;
+  /** Keeps each host push's outcome in a file. */
+  recordPush: typeof recordPush;
   localBranchTip: typeof localBranchTip;
   remoteBranchTip: typeof remoteBranchTip;
   collectStrandedIssues: typeof collectStrandedIssues;
@@ -169,6 +174,10 @@ function preflight(deps: OrchestratorDeps) {
   // container starts instead of midway through the batch.
   deps.assertEnvOverridesValid();
 
+  // Every key in `.sandcastle/.env` reaches every sandbox: refuse one it has no
+  // business holding while there is still no sandbox to hand it to.
+  deps.assertSandboxEnvAllowed();
+
   // Docker before anything that calls it. With the daemon stopped, the reap below
   // only warns and the image guard dies inside `docker build` with a stack trace
   // that blames the image; this refuses in one sentence and exits 1 instead.
@@ -213,7 +222,7 @@ function preflight(deps: OrchestratorDeps) {
 // The planner's sandbox bind-mounts the host checkout, so it reads whatever
 // `origin/<base>` and `<base>` the host last fetched. The merger arms auto-merge
 // and GitHub lands the PR, so nothing on the host moves when a branch lands: on
-// 2026-11-28 (trucutru, mape-tournament) the next planner saw the merged branch
+// 2026-11-28, in two child projects, the next planner saw the merged branch
 // still "2 commits ahead", its files absent, judged the next issue in a
 // `Blocked by` chain still blocked, and the run exited with work left. So every
 // plan starts from a fresh fetch, and the prompt names the head it read.
@@ -361,17 +370,20 @@ async function pushFromHost<T extends IssueRef>(
   refs: readonly T[],
   iteration: number,
 ) {
-  const { pushBranch, localBranchTip, remoteBranchTip, markIssueHeld } = run.deps;
+  const { pushBranch, recordPush, localBranchTip, remoteBranchTip, markIssueHeld } =
+    run.deps;
   const published = await pushOrHold(
     refs,
     {
-      push: (branch) => {
+      push: async (branch) => {
         console.log(`[ci-trigger] pushing ${branch} to origin from host`);
-        return verifiedPush(branch, {
+        const result = await verifiedPush(branch, {
           push: pushBranch,
           localTip: localBranchTip,
           remoteTip: remoteBranchTip,
         });
+        recordPush(branch, result);
+        return result;
       },
       hold: markIssueHeld,
     },
@@ -431,8 +443,8 @@ async function rescueStrandedOnly(
     return 'stop';
   }
   // A rescued branch gets the same host push the planned path makes before
-  // its merge; without it, it reaches origin only through the merger's own
-  // push, which the container's gate refuses. A refused one is held, not merged.
+  // its merge: the merger never pushes, so nothing else publishes it. A refused
+  // one is held, not merged.
   const published = await pushFromHost(run, verified, iteration);
   if (published.length === 0) {
     console.log('No rescued branch passed its host push. Nothing to merge.');
@@ -849,8 +861,8 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
   // run-scoped, for the same reason: a rescued branch whose push was refused is
   // still ahead of base with no PR next iteration, so without this the rescue
   // picks it up again, the merger fails the same push and comments again, and the
-  // run spends every remaining iteration on it (trucutru #614 collected 64
-  // comments; torn re-rescued #20 and #21 on 23 Oct 2026). Whatever stopped the
+  // run spends every remaining iteration on it (one issue collected 64
+  // comments; two more were re-rescued on 23 Oct 2026). Whatever stopped the
   // push once will stop it again within one run; a person resolves it, and the
   // next run tries again.
   const rescuedBranches = new Set<string>();

@@ -1,0 +1,28 @@
+/* A numbered circle over a still: 28 px across, filled with the accent, its
+   number in the inverted text role. The ring sits outside the box, drawn as a
+   spread shadow so it takes no layout room and the circle's centre stays where
+   it is placed whichever state it is in: 2 px of the page ground at rest, which
+   parts it from whatever the still shows beneath, and 3 px of the focus ring
+   when it is the one being read. 01-atoms draws both. */
+.ds-callout-marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-inverted);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-callout-marker--current {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}

@@ -1,0 +1,71 @@
+/* A tour offered on a cover. 02-molecules draws it a step apart from the page,
+   on the strong hairline, the poster beside the words and centred on them. The
+   card's radius and padding are Surface's (--radius-lg, padding 5). */
+.ds-tour-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
+}
+
+/* The tile draws the poster 440 px wide; in a narrower column it gives way
+   before the words do. 02-molecules draws the card at desktop alone, so nothing
+   here wraps: a width-responsive rule would ask for a mobile tile it lacks. */
+.ds-tour-card__poster {
+  flex: 0 1 27.5rem;
+  min-width: 0;
+}
+
+/* One poster per theme, and the stylesheet picks. `display: none` takes the
+   other out of the accessibility tree too, so the poster is described once.
+   Light is the unqualified rule because no attribute means light. */
+.ds-tour-card__still--dark {
+  display: none;
+}
+
+[data-theme='dark'] .ds-tour-card__still--light {
+  display: none;
+}
+
+[data-theme='dark'] .ds-tour-card__still--dark {
+  display: block;
+}
+
+.ds-tour-card__text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The words are in sentence case in the DOM, so a screen reader does not spell
+   them out; the tile's capitals are the stylesheet's. The tile's 0.6 px tracking
+   is off the scale and takes the one step the mono label is opened up by. */
+.ds-tour-card__kicker {
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+}
+
+.ds-tour-card__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ds-tour-card__glyph {
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: none;
+}
+
+/* The read link wears the secondary button. Link.css arrives after Button.css,
+   so its accent colour and hover underline would win on source order: this
+   sheet, imported later still, puts the button's back. */
+.ds-tour-card__read,
+.ds-tour-card__read:hover,
+.ds-tour-card__read:focus-visible {
+  color: var(--color-text);
+  text-decoration: none;
+}

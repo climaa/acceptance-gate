@@ -75,7 +75,16 @@ const nextConfig = {
   // next/link's route type parameter to `unknown` (apps/visual-diff-ui records
   // why at length), so the flag could only be satisfied with casts.
   // The design system and the logger ship as uncompiled TypeScript.
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
+  env: {
+    // Defined even when unset, so a build with no DSN drops the browser's SDK
+    // instead of shipping it to every reader: apps/blog/next.config.mjs has why.
+    NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   // The pages regenerate about daily (app/home-view.ts) and re-read the files
   // when it does, off a path no bundler can follow, so name them. The site card
   // reads the display face with `readFile` the same way: named so the function
@@ -84,6 +93,10 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/': ['./measurement.json', './history.json'],
     '/dimension/[dimension]': ['./measurement.json', './history.json'],
+    '/dimension/health/dead-code': ['./measurement.json', './history.json'],
+    '/dimension/health/dead-code/[kind]': ['./measurement.json', './history.json'],
+    '/dimension/health/styling': ['./measurement.json', './history.json'],
+    '/dimension/health/styling/[kind]': ['./measurement.json', './history.json'],
     '/category/[category]': ['./measurement.json', './history.json'],
     '/dimension/[dimension]/category/[category]': [
       './measurement.json',
@@ -91,10 +104,10 @@ const nextConfig = {
     ],
     '/[workspace]': ['./measurement.json'],
     '/sitemap.xml': ['./measurement.json'],
-    '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/site.png': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
   },
   experimental: {
-    optimizePackageImports: ['@gate/ui'],
+    optimizePackageImports: ['@gate/ui', '@gate/ui-extend'],
   },
   // A dimension used to be `/?dimension=<d>` and a category `?category=<c>`;
   // each is a page of its own now, and an address shared before the move still

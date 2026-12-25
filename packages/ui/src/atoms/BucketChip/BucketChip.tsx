@@ -1,7 +1,6 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useId } from 'react';
 
 /**
  * The five looks a bucket count can take. Deliberately *not* bucket names: the
@@ -18,7 +17,7 @@ export type BucketChipTone = 'danger' | 'accent' | 'neutral' | 'muted' | 'a11y';
 export interface BucketChipProps {
   /** No default: there is no neutral answer to "which bucket is this". */
   tone: BucketChipTone;
-  /** The chip's accessible name, exactly. */
+  /** The visible label, and the start of the accessible name (`<label> <count>`). */
   label: string;
   count: number;
   /** Reflected into `aria-pressed`, for filter use. Omit for a chip that only
@@ -31,13 +30,12 @@ export interface BucketChipProps {
 /**
  * A count chip: one bucket of a comparison, as a button.
  *
- * The accessible name is `label` and nothing else. Left to the contents it would
- * read `changed 17`, and the surfaces that filter by bucket query these by exact
- * name — a name carrying the count would match nothing, and a name assembled
- * from substrings would make `changed` match `unchanged`. The count is therefore
- * attached as the description rather than being folded into the name or hidden:
- * `aria-hidden` on it would name the chip correctly and drop the one number the
- * chip exists to report.
+ * The accessible name is the visible text, `label` then the count: `changed 17`.
+ * WCAG 2.5.3 (Label in Name; axe `label-content-name-mismatch`, a default rule
+ * since axe-core 4.14) requires the visible text to be part of the name, so an
+ * `aria-label` of `label` alone, with the count as a description, is a
+ * violation. Surfaces that filter by bucket match the name from its start up to
+ * the space (`/^changed /`), so `changed` still never matches `unchanged`.
  *
  * A button whether or not it filters. The board draws one row of chips, all
  * identical; making the non-interactive ones a `<span>` would change their
@@ -51,24 +49,17 @@ export function BucketChip({
   onClick,
   className,
 }: BucketChipProps) {
-  const countId = useId();
-
   return (
     <button
       type="button"
       className={clsx('ds-bucket-chip', `ds-bucket-chip--${tone}`, className)}
-      aria-label={label}
-      aria-describedby={countId}
       aria-pressed={pressed}
       onClick={onClick}
     >
-      {/* Its own text node, never interpolated with the count: the visible text
-          must be the accessible name verbatim, or the two disagree for a reader
-          using voice control. */}
-      <span className="ds-bucket-chip__label">{label}</span>
-      <span className="ds-bucket-chip__count" id={countId}>
-        {count}
-      </span>
+      {/* The space is a text node of its own: it separates the two words in the
+          accessible name, and a flex container does not render it. */}
+      <span className="ds-bucket-chip__label">{label}</span>{' '}
+      <span className="ds-bucket-chip__count">{count}</span>
     </button>
   );
 }

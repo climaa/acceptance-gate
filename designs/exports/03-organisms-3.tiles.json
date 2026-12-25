@@ -1,0 +1,30 @@
+{
+  "board": "03-organisms-3 — Organisms",
+  "scale": 1.375881,
+  "tiles": {
+    "organisms__desktop__dark__organisms-player--default": [1871, 1835, 1717, 1379],
+    "organisms__desktop__dark__organisms-player--silent": [1871, 3323, 1717, 1379],
+    "organisms__desktop__dark__organisms-searchpalette--results": [1915, 565, 1761, 1101],
+    "organisms__desktop__dark__organisms-topbar--default": [1871, 380, 1717, 77],
+    "organisms__desktop__dark__organisms-tourstep--checked-collapsed": [1871, 6604, 1717, 1500],
+    "organisms__desktop__dark__organisms-tourstep--default": [1871, 4810, 1717, 1685],
+    "organisms__desktop__light__organisms-player--default": [88, 1835, 1717, 1379],
+    "organisms__desktop__light__organisms-player--silent": [88, 3323, 1717, 1379],
+    "organisms__desktop__light__organisms-searchpalette--results": [88, 565, 1761, 1101],
+    "organisms__desktop__light__organisms-topbar--default": [88, 380, 1717, 77],
+    "organisms__desktop__light__organisms-tourstep--checked-collapsed": [88, 6604, 1717, 1500],
+    "organisms__desktop__light__organisms-tourstep--default": [88, 4810, 1717, 1685],
+    "organisms__mobile__dark__organisms-player--default": [4213, 1835, 493, 691],
+    "organisms__mobile__dark__organisms-player--silent": [4213, 3323, 493, 691],
+    "organisms__mobile__dark__organisms-searchpalette--results": [4345, 565, 537, 1161],
+    "organisms__mobile__dark__organisms-topbar--default": [4213, 380, 493, 77],
+    "organisms__mobile__dark__organisms-tourstep--checked-collapsed": [4213, 6604, 493, 863],
+    "organisms__mobile__dark__organisms-tourstep--default": [4213, 4810, 493, 1112],
+    "organisms__mobile__light__organisms-player--default": [3654, 1835, 493, 691],
+    "organisms__mobile__light__organisms-player--silent": [3654, 3323, 493, 691],
+    "organisms__mobile__light__organisms-searchpalette--results": [3742, 565, 537, 1161],
+    "organisms__mobile__light__organisms-topbar--default": [3654, 380, 493, 77],
+    "organisms__mobile__light__organisms-tourstep--checked-collapsed": [3654, 6604, 493, 863],
+    "organisms__mobile__light__organisms-tourstep--default": [3654, 4810, 493, 1112]
+  }
+}

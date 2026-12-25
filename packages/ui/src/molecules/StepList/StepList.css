@@ -66,3 +66,30 @@
 .ds-step-list--typed .ds-step-list__item[data-run='outcome'] {
   border-left-color: var(--color-success-fg);
 }
+
+/* What a caller puts under a step's line: the board's 8 px between the line and
+   the table in its slot. Block-level, so it starts under the line and the native
+   number stays on the line it counts. */
+.ds-step-list__slot {
+  margin-top: var(--space-2);
+}
+
+/* A range: the steps a tour step shows. Inside, a filled band behind a rule
+   twice as thick; outside, the step keeps its place, dimmed, on the plain border
+   rule. The thickness and the band are the mark — the dimmer text only
+   reinforces it, so it does not rest on colour alone (WCAG 1.4.1), and the
+   words in the DOM carry it for a reader who does not see either.
+
+   The rule keeps its run's colour and widens into the padding, so the text
+   stays where a 2 px step puts it: the board draws both on the same column. */
+.ds-step-list--typed .ds-step-list__item[data-range='inside'] {
+  background: var(--color-bg-muted);
+  border-left-width: 4px;
+  padding-right: var(--space-3);
+  padding-left: calc(var(--space-4) - 2px);
+}
+
+.ds-step-list--typed .ds-step-list__item[data-range='outside'] {
+  border-left-color: var(--color-border);
+  color: var(--color-text-muted);
+}

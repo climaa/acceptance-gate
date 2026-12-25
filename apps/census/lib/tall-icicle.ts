@@ -1,4 +1,9 @@
-import { icicleRows, type IcicleCell, type IcicleNode, type IcicleTone } from '@gate/ui';
+import {
+  icicleRows,
+  type IcicleCell,
+  type IcicleNode,
+  type IcicleTone,
+} from '@gate/ui-extend';
 
 /** What the phone tiles draw, in CSS px: cells 2px apart, and the least that holds a line or two. */
 const TALL = { seam: 2, labelled: 30, detailed: 48 };

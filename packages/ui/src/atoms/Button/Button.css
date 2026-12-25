@@ -6,6 +6,8 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-weight: var(--weight-bold);
+  /* A link drawn as a button keeps the button's face. */
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   transition:

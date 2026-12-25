@@ -65,6 +65,12 @@ const config = defineConfig({
         'content/**/*.{ts,tsx}',
         'lib/**/*.{ts,tsx}',
         'proxy.ts',
+        // The two realm entry points, which Next loads and nothing imports.
+        'instrumentation.ts',
+        'instrumentation-client.ts',
+        // What `pnpm manual:stills` decides; `stills.mjs` beside it is the
+        // process around it and is proven by running it.
+        'scripts/stills-cli.mjs',
       ],
       // Screen stories, their samples and frames: Storybook renders them and the
       // visual differ judges them, so no unit test is meant to reach one.

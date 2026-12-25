@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as whereDrawnModule from '../pen/where-drawn.mjs';
 
-const { whereDrawn } = whereDrawnModule;
+const { main, whereDrawn } = whereDrawnModule;
 
 const FIXTURES = join(__dirname, 'fixtures', 'where-drawn');
 const SCRIPT = join(__dirname, '..', 'pen', 'where-drawn.mjs');
@@ -79,6 +80,87 @@ describe('whereDrawn', () => {
 
     // Assert
     expect(rows).toEqual([]);
+  });
+});
+
+/** The command without a process: what it prints and the code it exits with. */
+describe('main', () => {
+  let designs: string;
+  const log = vi.spyOn(console, 'log');
+  const error = vi.spyOn(console, 'error');
+
+  beforeEach(() => {
+    designs = mkdtempSync(join(tmpdir(), 'where-drawn-'));
+    log.mockReset();
+    error.mockReset();
+  });
+
+  afterEach(() => {
+    rmSync(designs, { recursive: true, force: true });
+  });
+
+  /** Writes a board of one tile that holds a frame per name. */
+  function board(stem: string, tile: string, frames: string[]) {
+    const children = frames.map((name) => ({ type: 'frame', name }));
+    const document = { children: [{ type: 'frame', name: tile, children }] };
+    writeFileSync(join(designs, `${stem}.pen`), JSON.stringify(document));
+  }
+
+  it('prints every board’s rows in board order, with a count only past one', () => {
+    // Arrange
+    board('04-templates', 'templates__mobile__light__b--default', ['Badge', 'Badge']);
+    board('02-molecules-1', 'molecules__mobile__light__a--default', ['Badge']);
+    writeFileSync(join(designs, 'notes.md'), 'not a board');
+
+    // Act
+    const code = main(['--designs', designs, 'Badge']);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(log.mock.calls).toEqual([
+      ['02-molecules-1  molecules__mobile__light__a--default  Badge'],
+      ['04-templates  templates__mobile__light__b--default  Badge ×2'],
+    ]);
+  });
+
+  it('takes several frame names, on either side of --designs', () => {
+    // Arrange
+    board('01-atoms-1', 'atoms__mobile__light__a--default', ['Badge', 'Icon', 'Text']);
+
+    // Act
+    const code = main(['Icon', '--designs', designs, 'Badge']);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(log.mock.calls).toEqual([
+      ['01-atoms-1  atoms__mobile__light__a--default  Badge'],
+      ['01-atoms-1  atoms__mobile__light__a--default  Icon'],
+    ]);
+  });
+
+  it('prints nothing and exits 0 for a name no board draws', () => {
+    // Arrange
+    board('01-atoms-1', 'atoms__mobile__light__a--default', ['Badge']);
+
+    // Act
+    const code = main(['--designs', designs, 'Sheet']);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it('exits 2 with the usage line, reading no board, when no name is given', () => {
+    // Arrange
+    const args = ['--designs', join(designs, 'missing')];
+
+    // Act
+    const code = main(args);
+
+    // Assert
+    expect(code).toBe(2);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('usage: node'));
+    expect(log).not.toHaveBeenCalled();
   });
 });
 

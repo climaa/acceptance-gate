@@ -93,8 +93,10 @@ afterEach(() => {
 
 describe('the shot view’s layout', () => {
   it('opens side by side, with the overlay offered beside it', () => {
+    // Act
     renderView();
 
+    // Assert
     const options = within(viewGroup()).getAllByRole('button');
     expect(
       options.map((option) => [option.textContent, option.getAttribute('aria-pressed')]),
@@ -105,11 +107,14 @@ describe('the shot view’s layout', () => {
   });
 
   it('holds both panes to one view until the sync is released', () => {
+    // Arrange
     renderView();
     const before = pressed('zoom and pan both panes together');
 
+    // Act
     press('zoom and pan both panes together');
 
+    // Assert
     expect([before, pressed('zoom and pan both panes together')]).toEqual([
       'true',
       'false',
@@ -117,40 +122,52 @@ describe('the shot view’s layout', () => {
   });
 
   it('starts the sync afresh when it is turned back on', () => {
+    // Arrange
     renderView();
 
+    // Act
     press('zoom and pan both panes together');
     press('zoom and pan both panes together');
 
+    // Assert
     expect(pressed('zoom and pan both panes together')).toBe('true');
   });
 
   it('offers a crop toggle on the board’s zoom row', () => {
+    // Arrange
     renderView();
 
+    // Act
     press('crop the board');
 
+    // Assert
     expect(pressed('crop the board')).toBe('true');
   });
 });
 
 describe('the shot view’s crop', () => {
   it('pins the crop the address carries, and says what it is', () => {
+    // Act
     renderView('crop=325,487,130,65');
 
+    // Assert
     expect({
-      label: screen.getByText('crop · atoms') !== null,
-      alt: screen.getByRole('img', { name: 'a crop of the atoms design board' }) !== null,
+      label: screen.getByText('crop · atoms 1') !== null,
+      alt:
+        screen.getByRole('img', { name: 'a crop of the atoms 1 design board' }) !== null,
     }).toEqual({ label: true, alt: true });
   });
 
   // Regression, 18 Oct 2026: once a crop was pinned the crop toggle left the
   // zoom row, so a reader could not refine the region — only clear it.
   it('keeps the crop toggle beside a pinned crop, to draw the region again', () => {
+    // Arrange
     renderView('crop=325,487,130,65');
 
+    // Act
     press('crop the board');
 
+    // Assert
     expect({
       cleared: replaceState.mock.calls.at(-1)?.[2],
       cropping: pressed('crop the board'),
@@ -158,23 +175,29 @@ describe('the shot view’s crop', () => {
   });
 
   it('clears the crop from the address, back to the whole board', () => {
+    // Arrange
     renderView('crop=325,487,130,65');
 
+    // Act
     press('clear the crop');
 
     // Kept as an empty `crop=`: no crop at all would open on the story's tile.
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(`${AT}?crop=`);
   });
 
   // Regression, 18 Oct 2026: the cleared crop's zoom — 416% on a Badge tile —
   // stayed on the shared view, so the whole board opened magnified on a corner.
   it('drops the crop’s zoom with it, so both panes open fitted', () => {
+    // Arrange
     renderView('crop=325,487,130,65');
     fireEvent.click(screen.getAllByRole('button', { name: 'zoom in' })[0]!);
     const zoomed = screen.queryAllByText('150%').length;
 
+    // Act
     press('clear the crop');
 
+    // Assert
     expect({ zoomed, after: screen.queryAllByText('150%').length }).toEqual({
       zoomed: 2,
       after: 0,
@@ -182,44 +205,56 @@ describe('the shot view’s crop', () => {
   });
 
   it('opens on the story’s tile when the address carries no crop', () => {
+    // Arrange
     tileMap.tiles = {
       [KEY]: [93, 555, 1823, 37],
       'atoms__desktop__light__atoms-button--primary': [93, 1312, 1823, 58],
     };
 
+    // Act
     renderView();
 
+    // Assert
     expect(screen.getByText('crop · Badge — Accent tile')).not.toBeNull();
   });
 
   it('opens on the whole board when the address asks for it with an empty crop', () => {
+    // Arrange
     tileMap.tiles = { [KEY]: [93, 555, 1823, 37] };
 
+    // Act
     renderView('crop=');
 
+    // Assert
     expect(screen.queryByRole('button', { name: 'clear the crop' })).toBeNull();
   });
 
   it('opens on the whole board for a story the board draws no tile for', () => {
+    // Arrange
     tileMap.tiles = {
       'atoms__desktop__light__atoms-button--primary': [93, 1312, 1823, 58],
     };
 
+    // Act
     renderView();
 
+    // Assert
     expect(screen.queryByRole('button', { name: 'clear the crop' })).toBeNull();
   });
 
   // A crop is in one board's pixels: another board has nothing at those pixels.
   it('drops the crop when another board is picked', () => {
+    // Arrange
     renderView();
 
+    // Act
     fireEvent.click(
       within(screen.getByRole('group', { name: 'board' })).getByRole('button', {
         name: 'pages',
       }),
     );
 
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(`${AT}?board=05-pages`);
   });
 });
@@ -246,19 +281,25 @@ describe('the shot view’s overlay', () => {
   });
 
   it('asks for a crop rather than laying a whole board on a shot', () => {
+    // Arrange
     renderView();
 
+    // Act
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Assert
     expect(screen.getByText(/Crop a region of the board/)).toBeTruthy();
   });
 
   it('goes back beside the board, ready to crop, when asked', () => {
+    // Arrange
     renderView();
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.click(screen.getAllByRole('button', { name: 'crop the board' }).at(-1)!);
 
+    // Assert
     expect({
       layout: within(viewGroup())
         .getByRole('button', { name: 'side by side' })
@@ -268,9 +309,11 @@ describe('the shot view’s overlay', () => {
   });
 
   it('lays the crop on the screenshot at half strength', () => {
+    // Arrange & Act
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Assert
     const crop = container.querySelector<HTMLImageElement>('.vd-overlay__crop');
     expect({
       src: crop?.getAttribute('src'),
@@ -284,28 +327,34 @@ describe('the shot view’s overlay', () => {
   });
 
   it('follows the opacity slider', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.change(screen.getByRole('slider', { name: 'board opacity' }), {
       target: { value: '80' },
     });
 
+    // Assert
     expect(
       container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.opacity,
     ).toBe('0.8');
   });
 
   it('nudges the crop with the arrows, and says by how much', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
     const pane = screen.getByRole('group', {
       name: 'the screenshot with the board crop over it',
     });
 
+    // Act
     fireEvent.keyDown(pane, { key: 'ArrowRight' });
     fireEvent.keyDown(pane, { key: 'ArrowUp', shiftKey: true });
 
+    // Assert
     expect({
       left: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.left,
       said: screen.getByText(/offset \+1, −10/) !== null,
@@ -313,16 +362,19 @@ describe('the shot view’s overlay', () => {
   });
 
   it('nudges the screenshot instead when the toggle hands it the move', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
     const moves = screen.getByRole('group', { name: 'moves' });
 
+    // Act
     fireEvent.click(within(moves).getByRole('button', { name: 'screenshot' }));
     fireEvent.keyDown(
       screen.getByRole('group', { name: 'the screenshot with the board crop over it' }),
       { key: 'ArrowRight' },
     );
 
+    // Assert
     expect({
       shot: container.querySelector<HTMLImageElement>('.vd-overlay__shot')?.style.left,
       crop: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.left,
@@ -333,14 +385,17 @@ describe('the shot view’s overlay', () => {
   });
 
   it('nudges with buttons, for a reader with no arrow keys', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'nudge down' }));
     fireEvent.click(screen.getByRole('button', { name: 'nudge left' }), {
       shiftKey: true,
     });
 
+    // Assert
     expect({
       top: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.top,
       left: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.left,
@@ -351,11 +406,14 @@ describe('the shot view’s overlay', () => {
   // Regression, 18 Oct 2026: the grid toggle stayed on the overlay's toolbar,
   // pressed and did nothing — the overlay drew no grid.
   it('lays the grid over the screenshot when the grid is on', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'grid' }));
 
+    // Assert
     expect({
       drawn: container.querySelector('.vd-overlay .ds-panzoom__grid') !== null,
       said: screen.queryByText('grid 16 px') !== null,
@@ -363,14 +421,17 @@ describe('the shot view’s overlay', () => {
   });
 
   it('opens the overlay on the difference blend, and lays it normally once normal is chosen', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
     const blend = screen.getByRole('group', { name: 'blend' });
     const crop = () => container.querySelector<HTMLImageElement>('.vd-overlay__crop');
     const before = crop()?.dataset.blend;
 
+    // Act
     fireEvent.click(within(blend).getByRole('button', { name: 'normal' }));
 
+    // Assert
     expect({
       before,
       after: crop()?.dataset.blend,
@@ -381,11 +442,14 @@ describe('the shot view’s overlay', () => {
   });
 
   it('zooms the shot and the crop together', () => {
+    // Arrange
     const { container } = renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'zoom in' }));
 
+    // Assert
     expect({
       readout: screen.getByText('150%') !== null,
       width: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.width,
@@ -395,14 +459,17 @@ describe('the shot view’s overlay', () => {
 
 describe('the shot view’s keys', () => {
   it('releases the sync on s, lays the crop on o, and crops on c', () => {
+    // Arrange
     renderView();
 
+    // Act
     fireEvent.keyDown(document, { key: 's' });
     fireEvent.keyDown(document, { key: 'c' });
     const sync = pressed('zoom and pan both panes together');
     const cropping = pressed('crop the board');
     fireEvent.keyDown(document, { key: 'o' });
 
+    // Assert
     expect({
       sync,
       cropping,
@@ -413,13 +480,16 @@ describe('the shot view’s keys', () => {
   });
 
   it('leaves a letter typed into a field alone', () => {
+    // Arrange
     renderView('crop=0,0,200,100');
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Act
     fireEvent.keyDown(screen.getByRole('slider', { name: 'board opacity' }), {
       key: 'o',
     });
 
+    // Assert
     expect(
       within(viewGroup())
         .getByRole('button', { name: 'overlay' })
@@ -428,10 +498,13 @@ describe('the shot view’s keys', () => {
   });
 
   it('leaves a browser shortcut alone', () => {
+    // Arrange
     renderView();
 
+    // Act
     fireEvent.keyDown(document, { key: 's', metaKey: true });
 
+    // Assert
     expect(pressed('zoom and pan both panes together')).toBe('true');
   });
 });
@@ -440,6 +513,7 @@ describe('the shot view’s keys', () => {
 // overlay back to 100%. The overlay starts at the step nearest the panes' zoom.
 describe('the overlay’s starting zoom', () => {
   it('starts where the synced panes were, on its own steps', () => {
+    // Act & Assert
     expect([undefined, 1, 1.5, 2.25, 3.375, 3.4, 50].map(zoomIndexOf)).toEqual([
       0, 0, 1, 2, 3, 3, 5,
     ]);
@@ -451,10 +525,12 @@ describe('the overlay in the address', () => {
     container.querySelector<HTMLImageElement>('.vd-overlay__crop');
 
   it('opens a shared overlay as it was left: blend, opacity, nudges and zoom', () => {
+    // Act
     const { container } = renderView(
       'crop=0,0,200,100&view=overlay&blend=difference&opacity=80&offset=-14,-11&shot=2,0&zoom=150',
     );
 
+    // Assert
     expect({
       blend: crop(container)?.dataset.blend,
       opacity: crop(container)?.style.opacity,
@@ -473,21 +549,26 @@ describe('the overlay in the address', () => {
   });
 
   it('writes the overlay into the address when it is laid on', () => {
+    // Arrange
     renderView('crop=0,0,200,100');
 
+    // Act
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(
       `${AT}?crop=0,0,200,100&view=overlay&blend=difference`,
     );
   });
 
   it('writes each change to the alignment, so the link follows it', () => {
+    // Arrange
     renderView('crop=0,0,200,100&view=overlay');
     const pane = screen.getByRole('group', {
       name: 'the screenshot with the board crop over it',
     });
 
+    // Act
     fireEvent.click(
       within(screen.getByRole('group', { name: 'blend' })).getByRole('button', {
         name: 'normal',
@@ -495,22 +576,28 @@ describe('the overlay in the address', () => {
     );
     fireEvent.keyDown(pane, { key: 'ArrowLeft', shiftKey: true });
 
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(
       `${AT}?crop=0,0,200,100&view=overlay&blend=normal&offset=-10,0`,
     );
   });
 
   it('takes the overlay out of the address when the view goes back beside', () => {
+    // Arrange
     renderView('crop=0,0,200,100&view=overlay&blend=difference');
 
+    // Act
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'side by side' }));
 
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(`${AT}?crop=0,0,200,100`);
   });
 
   it('writes nothing on opening a link it can already read', () => {
+    // Act
     renderView('crop=0,0,200,100&view=overlay&blend=difference');
 
+    // Assert
     expect(replaceState).not.toHaveBeenCalled();
   });
 });
@@ -526,6 +613,7 @@ describe('the overlay opened cold', () => {
   });
 
   it('sizes the layers from a screenshot that loaded before it could listen', () => {
+    // Arrange
     for (const [name, value] of [
       ['naturalWidth', 200],
       ['naturalHeight', 25],
@@ -537,8 +625,10 @@ describe('the overlay opened cold', () => {
       });
     }
 
+    // Act
     const { container } = renderView('crop=0,0,200,100&view=overlay&zoom=150');
 
+    // Assert
     expect(container.querySelector<HTMLElement>('.vd-overlay__layers')?.style.width).toBe(
       '300px',
     );
@@ -547,22 +637,28 @@ describe('the overlay opened cold', () => {
 
 describe('the overlay’s zoom in the address', () => {
   it('writes the zoom it inherited from the panes, so a link opens at it', () => {
+    // Arrange
     renderView('crop=0,0,200,100');
     fireEvent.click(screen.getAllByRole('button', { name: 'zoom in' })[0]!);
 
+    // Act
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Assert
     expect(replaceState.mock.calls.at(-1)?.[2]).toBe(
       `${AT}?crop=0,0,200,100&view=overlay&blend=difference&zoom=150`,
     );
   });
 
   it('forgets its own zoom back beside the board, and starts from the panes again', () => {
+    // Arrange
     renderView('crop=0,0,200,100&view=overlay&zoom=338');
 
+    // Act
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'side by side' }));
     fireEvent.click(within(viewGroup()).getByRole('button', { name: 'overlay' }));
 
+    // Assert
     expect({
       readout: screen.getByText('100%') !== null,
       address: replaceState.mock.calls.at(-1)?.[2],
@@ -573,8 +669,10 @@ describe('the overlay’s zoom in the address', () => {
   });
 
   it('offers no board picker over the overlay, so no pick can drop its alignment', () => {
+    // Act
     renderView('crop=0,0,200,100&view=overlay&blend=difference');
 
+    // Assert
     expect(screen.queryByRole('group', { name: 'board' })).toBeNull();
   });
 });
@@ -584,6 +682,7 @@ describe('the overlay’s zoom in the address', () => {
 // and zoomed, under an address that named none of it.
 describe('the shot view shown again', () => {
   it('takes the address it came back to, not the overlay it was left on', () => {
+    // Arrange
     setSearchParams('crop=0,0,200,100&view=overlay&blend=difference&offset=2,0');
     const { container, rerender } = render(
       <Activity mode="visible">{shotView()}</Activity>,
@@ -591,8 +690,10 @@ describe('the shot view shown again', () => {
     rerender(<Activity mode="hidden">{shotView()}</Activity>);
     setSearchParams('crop=0,0,200,100');
 
+    // Act
     rerender(<Activity mode="visible">{shotView()}</Activity>);
 
+    // Assert
     expect({
       overlay: container.querySelector('.vd-overlay'),
       pressed: pressed('side by side'),

@@ -17,6 +17,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REMOTE_CACHE } from './project.mts';
 import { describeTurboCache, resolveTurboCache } from './sandcastle-turbo-cache.mts';
 
 // Preflight: refuse to start without `gh` on PATH.
@@ -81,6 +82,7 @@ export function readIfPresent(file: string): string | null {
 const turboCache = resolveTurboCache(
   readIfPresent(path.join(REPO_ROOT, '.env')),
   readIfPresent(path.join(REPO_ROOT, '.turbo', 'config.json')),
+  REMOTE_CACHE,
 );
 export function logTurboCacheStatus(): void {
   console.log(describeTurboCache(turboCache));
@@ -108,8 +110,7 @@ export const MAX_ITERATIONS = 10;
 // whose hook finds the receipt. A bare `git push` holds its connection open
 // while the hook's gate waits for the machine's lock, and over SSH GitHub closes
 // it after six idle minutes: a green gate, nothing pushed, and an issue held for
-// no fault of its branch (Issue #721). An HTTPS origin, like this repository's,
-// survives the wait; the children seeded from here push over SSH.
+// no fault of its branch (Issue #721). An HTTPS origin survives the wait.
 export const GATED_PUSH = fileURLToPath(
   new URL('../scripts/gate/push.mjs', import.meta.url),
 );

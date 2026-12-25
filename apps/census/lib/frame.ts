@@ -3,11 +3,14 @@
  * sidebar row is current, and which band sits under the top bar. Pure, so the
  * shell only reads it: the home and each filter page light a dimension and
  * offer the filters, with a category's own counts on a category's page; a
- * workspace page lights its workspace and only dates the measurement; an
- * address no page answers lights nothing and offers no filter.
+ * workspace page lights its workspace and only dates the measurement; a dead
+ * code or styling page, the repository's alone, lights Health and does the same; an address
+ * no page answers lights nothing and offers no filter.
  */
+import { DEAD_PAGES } from './dead-code-pages.ts';
 import { categoryHref, filterAt, filterHref, type HomeFilter } from './filter.ts';
 import type { BandFilters, ShellDimension, ShellView, ShellWorkspace } from './home.ts';
+import { STYLING_PAGES } from './styling-pages.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 import { sectionLinks } from './workspace-sections.ts';
 
@@ -27,6 +30,8 @@ export interface FrameView {
   breadcrumb: Crumb[];
   dimensions: ShellDimension[];
   workspaces: FrameWorkspace[];
+  /** The names of the rows drawn locked, on a category's page only that category's. */
+  locked: string[];
   /** `filters` on the home and each filter page; `meta` where there is nothing to filter. */
   band: 'filters' | 'meta';
   /** The band's strips, counted over what the page shows; `null` with nothing measured. */
@@ -45,6 +50,8 @@ const rowOf = (ws: ShellWorkspace, current: boolean): FrameWorkspace => ({
 
 const trimmed = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+
+const namesOf = (rows: ShellView['locked']) => rows.map(({ name }) => name);
 
 /** The page's own crumbs: its dimension, or the overview, then its category. */
 function filterCrumbs({ dimension, category }: HomeFilter): Crumb[] {
@@ -71,6 +78,7 @@ export function frameAt(
   ];
   const unlit = {
     dimensions: view.dimensions.map((d) => ({ ...d, current: false })),
+    locked: namesOf(view.locked),
     band: 'meta' as const,
     filters: null,
   };
@@ -87,6 +95,15 @@ export function frameAt(
       workspaces: view.workspaces.map((ws) => rowOf(ws, ws === here)),
     };
   }
+  const under = DEAD_PAGES.crumbsAt(at) ?? STYLING_PAGES.crumbsAt(at);
+  if (under !== null) {
+    return {
+      ...unlit,
+      breadcrumb: [...root, ...under],
+      dimensions: view.dimensions.map((d) => ({ ...d, current: d.id === 'health' })),
+      workspaces: view.workspaces.map((ws) => rowOf(ws, false)),
+    };
+  }
   if (filterAt(at) === null) {
     return {
       ...unlit,
@@ -100,6 +117,7 @@ export function frameAt(
     breadcrumb: [...root, ...filterCrumbs(filter)],
     dimensions: part.dimensions.map((d) => ({ ...d, current: d.id === lit })),
     workspaces: part.workspaces.map((ws) => rowOf(ws, false)),
+    locked: namesOf(part.locked),
     band: 'filters',
     filters: part.filters,
   };

@@ -14,10 +14,11 @@ import { VD_HOSTS, type VdWorld, vdWorldDir } from './pages/visual-diff-hosts';
 // and YOUR `.visual-diff` tree — compiling those into the merge-gating suite
 // would aim a required check at data no PR produced. `steps/**` is narrowed for
 // the same reason from the other side: two lanes now export a `test`, and this
-// glob is what decides which one the generated specs bind to.
+// glob is what decides which one the generated specs bind to. The kit's steps are
+// the ones every repository shares, bound to the `test` this lane's extends.
 const testDir = defineBddConfig({
   features: 'features/acceptance/**/*.feature',
-  steps: 'steps/acceptance/**/*.ts',
+  steps: ['steps/acceptance/**/*.ts', '../../packages/e2e-kit/src/steps/*.ts'],
 });
 
 // Dedicated port so the run never collides with a dev server already on 3000.

@@ -1,46 +1,58 @@
 import { read } from './helpers';
 
-// the host already pushes every completed branch to origin before the merger
-// runs (main.mts [ci-trigger]), so the merger's own Step-1 push is usually a
-// no-op. On 2026-07-25 the batch produced zero PRs for ten fully-implemented,
-// already-pushed branches (a stale-image pnpm mismatch surfaced as phantom
-// failures). The fix: skip the push when the branch is already published, so
-// gh pr create is never gated on a redundant push.
-describe('sandcastle merge-prompt skip no-op push', () => {
+// The host pushes every completed branch to origin before the merger runs, and
+// that push is the one whose gate can pass: the merger's container has no
+// browser. A merger that pushed again gated `gh pr create` on a redundant push
+// once, and retried a refused one eight times another night. So it checks that
+// the host published the branch and never pushes it itself.
+describe('sandcastle merge-prompt: the host publishes, the merger never pushes', () => {
   const content = read('agent-docs/merge-prompt.md');
+  const step1c = content.slice(
+    content.indexOf('## Step 1c'),
+    content.indexOf('## Step 2'),
+  );
 
-  it('checks divergence via git rev-list --left-right --count before pushing', () => {
-    expect(content).toMatch(/git rev-list --left-right --count/);
+  it('checks divergence via git rev-list --left-right --count', () => {
+    // Assert
+    expect(step1c).toMatch(/git rev-list --left-right --count/);
   });
 
   it('compares the local branch against its origin tracking ref', () => {
-    // e.g. <branch>...origin/<branch>
-    expect(content).toMatch(/\.\.\.origin\//);
+    // Assert
+    expect(step1c).toMatch(/\.\.\.origin\//);
   });
 
-  it('skips the push entirely when the branch is already published (0\\t0)', () => {
-    expect(content).toMatch(/0\\t0|`0\s+0`|0\t0/);
-    expect(content).toMatch(/skip.*push|already published|nothing to push/i);
+  it('goes on to open the PR when the branch is already published (0\\t0)', () => {
+    // Assert
+    expect(step1c).toMatch(/0\\t0/);
+    expect(step1c).toMatch(/already published/i);
   });
 
-  it('only pushes when there is something to push', () => {
-    expect(content).toMatch(
-      /[Oo]nly push when there is something to push|only when there is something to push/,
-    );
+  it('never instructs a push of the issue branch', () => {
+    // Assert
+    expect(step1c).not.toMatch(/^\s*git push origin <branch>\s*$/m);
+    expect(step1c).toMatch(/never run `git push` for an issue branch/i);
+    expect(step1c).toMatch(/\*\*Do not push\.\*\*/);
   });
 
-  it('requires checking out the branch before pushing (secondary bug)', () => {
-    expect(content).toMatch(/git checkout <branch>|git switch <branch>/);
-    expect(content).toMatch(
-      /check(ing)? ?out.*before.*push|check(ing)? ?out the branch/i,
-    );
+  it('takes the keep-open path once when the host did not publish the branch', () => {
+    // Assert
+    expect(step1c).toMatch(/gh issue comment <ID>/);
+    expect(step1c).toMatch(/host did not publish/);
+  });
+
+  it('requires checking out the branch before the PR-body steps', () => {
+    // Assert
+    expect(content).toMatch(/git checkout <branch>/);
   });
 
   it('still fetches origin so the tracking ref is current before comparing', () => {
-    expect(content).toMatch(/git fetch origin/);
+    // Assert
+    expect(step1c).toMatch(/git fetch origin/);
   });
 
   it('retains the no --no-verify prohibition and gh pr create path', () => {
+    // Assert
     expect(content).toMatch(/--no-verify/);
     expect(content).toMatch(/gh pr create/);
   });

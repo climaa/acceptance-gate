@@ -13,6 +13,10 @@
 // predate the gate, each with its CRAP when it was frozen. A listed function may
 // go down, never up. A missing list is an empty one, so every offender is new.
 //
+// The core's own offenders (`scripts/`, the orchestrator, the skill) are listed apart,
+// in crap-frozen-core.json, which travels with the core: a project that copies those
+// files cannot change them, so it could neither cover such a function nor list it.
+//
 // Coverage that is not real fails loud instead of passing: with no map, fallow
 // estimates coverage from the import graph, and a gate scored on that estimate
 // would pass or fail for reasons no test explains.
@@ -20,9 +24,12 @@
 // The maps are merged here because fallow takes one `--coverage`. Each key is an
 // absolute path, and a turbo cache hit restores a map written by another
 // checkout of this repository, whose paths fallow would not match. So every key
-// is moved onto this checkout's root before fallow sees it.
+// is moved onto this checkout's root before fallow sees it. A JSON module a test
+// imports is in the map too, since v8 records every module it loads, and fallow
+// analyses no JSON: such an entry would count as a file of the map fallow did not
+// match, so it is dropped here, as data and not code.
 //
-// `--freeze` writes the frozen list from the same score, each value rounded up
+// `--freeze` writes the frozen lists from the same score, each value rounded up
 // to one decimal. Once the list exists it only shrinks: a run may lower a value
 // or drop an entry whose function fell under 30, and is refused, writing
 // nothing, when it would add an entry or raise a value. The list is written by
@@ -42,26 +49,34 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const MAX_CRAP = 30;
 
+/** The frozen offenders that are this repository's own. */
 export const FROZEN_FILE = 'scripts/gate/crap-frozen.json';
+
+/** The core's, the same in every project that copies it. */
+export const CORE_FROZEN_FILE = 'scripts/gate/crap-frozen-core.json';
+
+const CORE = /^(scripts|\.sandcastle|\.claude\/skills\/pixel-perfect-session)\//;
+
+/** Which list holds the function at `path`. @param {string} path */
+const listFor = (path) => (CORE.test(path) ? CORE_FROZEN_FILE : FROZEN_FILE);
 
 /** What census measures: its workspaces and the pseudo-workspaces its shared config covers. */
 export const SCOPE = [
-  'apps/',
-  'packages/',
+  ...WORKSPACE_PARENTS.map((parent) => `${parent}/`),
   'scripts/',
+  'tools/',
   '.sandcastle/',
   '.claude/skills/pixel-perfect-session/',
 ];
-
-/** The directories whose children each run a vitest suite of their own. */
-const WORKSPACE_PARENTS = ['apps', 'packages'];
 
 /** The configs that make a directory a suite: the root's hermetic one, a workspace's own. */
 const ROOT_CONFIG = 'vitest.sandcastle.config.mts';
@@ -73,6 +88,9 @@ const CONFIG_NAMES = [
 ];
 
 const MAP = join('coverage', 'coverage-final.json');
+
+/** Files a map may carry that fallow analyses none of: data a test imports, not code. */
+const UNSCORED = /\.json$/;
 
 const REMEDY =
   '  Cover these functions with tests first; if one still scores 30 or more, ' +
@@ -138,7 +156,8 @@ export function rebase(key, root, dir) {
 }
 
 /**
- * One coverage map of every file in `maps`, each keyed by its path under `root`.
+ * One coverage map of every file in `maps` fallow can score, each keyed by its
+ * path under `root`.
  *
  * @param {CoverageMap[]} maps
  * @param {string} root
@@ -150,6 +169,7 @@ export function mergeMaps(maps, root) {
   for (const map of maps) {
     const entries = Object.entries(JSON.parse(readFileSync(map.file, 'utf8')));
     for (const [key, entry] of entries) {
+      if (UNSCORED.test(key)) continue;
       const path = rebase(key, root, map.dir);
       if (path !== null) merged[path] = { ...entry, path };
     }
@@ -176,16 +196,25 @@ function matchProblem(summary) {
 /**
  * Why fallow's `report` was not scored on real coverage; null when it was.
  *
+ * A finding in a file no suite loads, a Playwright step or a snippet pasted into
+ * Pencil, is always an estimate and says nothing about the map. Only those may be
+ * left once every measured function is covered.
+ *
  * @param {{ summary?: Record<string, unknown>, findings?: Finding[] }} report
+ * @param {ReadonlySet<string>} mapped  The paths the coverage map holds, from the root.
  * @returns {string | null}
  */
-export function coverageProblem(report) {
-  const scored = (report.findings ?? []).filter((f) => f.crap !== undefined);
+export function coverageProblem(report, mapped) {
+  const scored = (report.findings ?? []).filter(
+    (f) => f.crap !== undefined && mapped.has(f.path),
+  );
   const estimated =
     scored.length > 0 && scored.every((f) => f.coverage_source === 'estimated');
   return (
     matchProblem(report.summary ?? {}) ??
-    (estimated ? 'every CRAP finding is scored on estimated coverage' : null)
+    (estimated
+      ? 'every CRAP finding in a file the coverage map holds is scored on an estimate'
+      : null)
   );
 }
 
@@ -207,6 +236,14 @@ export function offenders(report) {
 const keyOf = (f) => `${f.path}#${f.name}`;
 
 /**
+ * Each frozen entry's value, by its key.
+ *
+ * @param {FrozenEntry[]} frozen
+ * @returns {Map<string, number>}
+ */
+const limitsOf = (frozen) => new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+
+/**
  * Each offender that is not on the frozen list, or scores above its frozen value.
  *
  * @param {Finding[]} found
@@ -214,7 +251,7 @@ const keyOf = (f) => `${f.path}#${f.name}`;
  * @returns {Failure[]}
  */
 export function judge(found, frozen) {
-  const limits = new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+  const limits = limitsOf(frozen);
   return found
     .map((finding) => ({ finding, frozen: limits.get(keyOf(finding)) ?? null }))
     .filter(({ finding, frozen }) => frozen === null || (finding.crap ?? 0) > frozen)
@@ -266,16 +303,11 @@ export function roundUp(crap) {
 }
 
 /** @param {FrozenEntry} a @param {FrozenEntry} b */
-const byKey = (a, b) =>
-  a.path < b.path
-    ? -1
-    : a.path > b.path
-      ? 1
-      : a.name < b.name
-        ? -1
-        : a.name > b.name
-          ? 1
-          : 0;
+function byKey(a, b) {
+  if (a.path !== b.path) return a.path < b.path ? -1 : 1;
+  if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+  return 0;
+}
 
 /**
  * The list `found` freezes to, and each entry the existing list `frozen` would
@@ -297,7 +329,7 @@ export function freezeList(found, frozen) {
   }
   const list = [...entries.values()].sort(byKey);
   if (frozen === null) return { list, refused: [] };
-  const limits = new Map(frozen.map((entry) => [keyOf(entry), entry.crap]));
+  const limits = limitsOf(frozen);
   const refused = list
     .map((entry) => ({ entry, frozen: limits.get(keyOf(entry)) ?? null }))
     .filter(({ entry, frozen }) => frozen === null || entry.crap > frozen);
@@ -319,43 +351,50 @@ export function freezeLines(refused) {
   return [
     `✗ crap --freeze refused: the frozen list only shrinks, and ${refused.length} function(s) would grow it`,
     ...lines,
-    `  ${FROZEN_FILE} is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
+    `  The frozen list is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
   ];
 }
 
 /**
- * Writes the list `found` freezes to over the one at `root`, unless it would
- * grow it. Prints the verdict and returns the exit code.
+ * Writes the list `found` freezes to over the one at `root`, each entry to the file
+ * that holds it, unless it would grow it. Prints the verdict and returns the exit code.
  *
  * @param {string} root
  * @param {Finding[]} found
  * @returns {0 | 1}
  */
 function freeze(root, found) {
-  const file = join(root, FROZEN_FILE);
-  const frozen = existsSync(file) ? readFrozen(root) : null;
+  const files = [FROZEN_FILE, CORE_FROZEN_FILE];
+  const frozen = files.some((file) => existsSync(join(root, file)))
+    ? readFrozen(root)
+    : null;
   const { list, refused } = freezeList(found, frozen);
   if (refused.length > 0) {
     for (const line of freezeLines(refused)) console.error(line);
     return 1;
   }
-  writeFileSync(file, `${JSON.stringify(list, null, 2)}\n`);
+  for (const file of files) {
+    const held = list.filter(({ path }) => listFor(path) === file);
+    writeFileSync(join(root, file), `${JSON.stringify(held, null, 2)}\n`);
+  }
   const was = frozen === null ? 'none' : String(frozen.length);
   console.log(
-    `✓ crap --freeze wrote ${FROZEN_FILE}: ${list.length} function(s), was ${was}.`,
+    `✓ crap --freeze wrote ${files.join(' and ')}: ${list.length} function(s), was ${was}.`,
   );
   return 0;
 }
 
 /**
- * The frozen list at `root`; empty when the file does not exist.
+ * The frozen list at `root`, both files as one; a file that does not exist is empty.
  *
  * @param {string} root
  * @returns {FrozenEntry[]}
  */
 export function readFrozen(root) {
-  const file = join(root, FROZEN_FILE);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+  return [FROZEN_FILE, CORE_FROZEN_FILE]
+    .map((file) => join(root, file))
+    .filter((file) => existsSync(file))
+    .flatMap((file) => JSON.parse(readFileSync(file, 'utf8')));
 }
 
 /**
@@ -367,18 +406,24 @@ export function readFrozen(root) {
  * @returns {string}
  */
 function runFallow(root, coverage) {
-  const args = ['exec', 'fallow', 'health', '--coverage', coverage];
+  const args = [
+    'exec',
+    'fallow',
+    'health',
+    '--coverage',
+    coverage,
+    '--max-crap',
+    String(MAX_CRAP),
+    '--format',
+    'json',
+  ];
   try {
-    return execFileSync(
-      'pnpm',
-      [...args, '--max-crap', String(MAX_CRAP), '--format', 'json'],
-      {
-        cwd: root,
-        encoding: 'utf8',
-        maxBuffer: 256 * 1024 * 1024,
-        stdio: ['ignore', 'pipe', 'ignore'],
-      },
-    );
+    return execFileSync('pnpm', args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
   } catch (err) {
     const stdout = /** @type {{ stdout?: Buffer | string }} */ (err).stdout;
     if (stdout) return stdout.toString();
@@ -387,7 +432,7 @@ function runFallow(root, coverage) {
 }
 
 /**
- * fallow's report on `maps`, merged into one file under `root`.
+ * fallow's report on `maps`, merged into one file under `root`, and the paths it holds.
  *
  * @param {string} root
  * @param {CoverageMap[]} maps
@@ -397,8 +442,12 @@ function score(root, maps, fallow) {
   const dir = mkdtempSync(join(tmpdir(), 'crap-gate-'));
   try {
     const coverage = join(dir, 'coverage-final.json');
-    writeFileSync(coverage, JSON.stringify(mergeMaps(maps, root)));
-    return JSON.parse(fallow(root, coverage));
+    const merged = mergeMaps(maps, root);
+    writeFileSync(coverage, JSON.stringify(merged));
+    const mapped = new Set(
+      Object.keys(merged).map((path) => relative(root, path).split(sep).join('/')),
+    );
+    return { report: JSON.parse(fallow(root, coverage)), mapped };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -411,8 +460,8 @@ function score(root, maps, fallow) {
  * @returns {string | null}
  */
 export function mapsProblem(all) {
-  const missing = all.filter((suite) => !existsSync(suite.file));
   if (all.length === 0) return 'no vitest suite found, so there is no coverage map';
+  const missing = all.filter((suite) => !existsSync(suite.file));
   if (missing.length === 0) return null;
   const names = missing.map((suite) => join(suite.dir || '.', MAP)).join(', ');
   return `no coverage map from ${missing.length} of ${all.length} suite(s): ${names}`;
@@ -434,8 +483,8 @@ export function main({ root = ROOT, fallow = runFallow, freeze: freezing = false
     );
     return 1;
   }
-  const report = score(root, all, fallow);
-  const problem = coverageProblem(report);
+  const { report, mapped } = score(root, all, fallow);
+  const problem = coverageProblem(report, mapped);
   if (problem !== null) {
     console.error(
       `✗ crap: ${problem}. Re-run the suites so each leaves its coverage map.`,

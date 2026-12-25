@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync as realSpawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import { plannedPush, run } from '../gate/push.mjs';
+import { disableAutoGc, removeScratch } from '../../.sandcastle/__tests__/scratch-remote';
 
 /**
  * `pnpm push`: the gate before git opens its connection (Issue #721).
@@ -149,6 +150,7 @@ describe('run', () => {
     remote = mkdtempSync(join(tmpdir(), 'gate-push-remote-'));
     execFileSync('git', ['init', '--quiet', '--initial-branch=topic', repo]);
     execFileSync('git', ['init', '--quiet', '--bare', remote]);
+    disableAutoGc(remote);
     Object.assign(process.env, GIT_ENV, {
       GIT_DIR: join(repo, '.git'),
       GIT_WORK_TREE: repo,
@@ -170,8 +172,8 @@ describe('run', () => {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
-    rmSync(repo, { recursive: true, force: true });
-    rmSync(remote, { recursive: true, force: true });
+    removeScratch(repo);
+    removeScratch(remote);
   });
 
   afterAll(() => {

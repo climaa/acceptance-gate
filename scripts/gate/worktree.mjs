@@ -57,13 +57,31 @@ export const worktreeSteps = (root, sha) => ({
 });
 
 /**
+ * The runner's arguments for verifying a push of `sha`: none, for a plain run in
+ * the working tree, or `--at <sha>` for a worktree of that commit.
+ *
+ * The working tree stands in for a commit only when it IS that commit: checked
+ * out, with nothing uncommitted. An untracked file counts, because a stray test or
+ * an unformatted note changes what the checks see as surely as an edit does. Asked
+ * only the first half, a push of HEAD over uncommitted changes ran the gate on
+ * those changes, and signed a commit that did not carry them.
+ *
+ * @param {string} sha
+ * @param {{ head: string, clean: boolean }} checkout
+ * @returns {readonly string[]}
+ */
+export const runnerArgs = (sha, { head, clean }) =>
+  sha === head && clean ? [] : ['--at', sha];
+
+/**
  * A detached worktree at `sha`, installed, and its cleanup.
  *
  * `--detach` because the branch may be checked out elsewhere, and a second
  * worktree on the same branch is refused. `run.mjs` disposes of it in a
  * `finally` so a failing check leaves no worktree behind; a failing install is
  * disposed of here, which would otherwise strand one before the caller has
- * anything to dispose.
+ * anything to dispose, and a failing checkout removes the directory it was
+ * given, which would otherwise be left in the temp directory.
  *
  * @param {string} sha
  * @returns {{ root: string, dispose: () => void }}
@@ -80,11 +98,19 @@ export function worktreeAt(sha) {
     rmSync(root, { recursive: true, force: true });
   };
 
-  execSync(checkout.command, {
-    cwd: checkout.cwd,
-    stdio: 'pipe',
-    env: withoutAmbientGit(),
-  });
+  try {
+    execSync(checkout.command, {
+      cwd: checkout.cwd,
+      stdio: 'pipe',
+      env: withoutAmbientGit(),
+    });
+  } catch (error) {
+    // No worktree was registered, so there is nothing for `git worktree
+    // remove` to take back: only the directory `mkdtempSync` made is left.
+    rmSync(root, { recursive: true, force: true });
+
+    throw error;
+  }
 
   try {
     // Announced, and inherited rather than piped: five silent seconds in the

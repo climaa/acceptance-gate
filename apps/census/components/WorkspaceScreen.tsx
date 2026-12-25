@@ -1,5 +1,6 @@
-import { Badge, EmptyState, StatTile, Table, Text, type BadgeTone } from '@gate/ui';
-import type { IcicleTone } from '@gate/ui';
+import { Badge, EmptyState, Link, Table, Text, type BadgeTone } from '@gate/ui';
+import { StatTile } from '@gate/ui-extend';
+import type { IcicleTone } from '@gate/ui-extend';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
 import { MARK, PILL } from './columns';
@@ -9,6 +10,7 @@ import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
 import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections';
+import { LayoutShift } from './LayoutShift';
 import { Legend } from './Legend';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
@@ -33,6 +35,18 @@ function Intro({ view }: { view: WorkspaceView }) {
         className="census-title census-workspace__title"
       >
         {view.name} <Badge>{view.category}</Badge>
+        {view.core && (
+          <>
+            {' '}
+            <Badge tone="accent">core</Badge>
+          </>
+        )}
+        {view.servesChildren && (
+          <>
+            {' '}
+            <Badge tone="accent">serves children</Badge>
+          </>
+        )}
       </Text>
       <p className="census-workspace__path">{view.path}</p>
       <Text as="p" variant="label" className="census-tools">
@@ -87,7 +101,11 @@ function CodeCard({ data }: Of<'code'>) {
   );
 }
 
-function HealthCard({ data, files }: Of<'health'> & { files: number }) {
+function HealthCard({
+  data,
+  files,
+  acceptedOpen,
+}: Of<'health'> & { files: number; acceptedOpen: boolean }) {
   if (data === null) return null;
   return (
     <SectionCard
@@ -96,8 +114,13 @@ function HealthCard({ data, files }: Of<'health'> & { files: number }) {
       description={data.caption}
     >
       <PenalisedScore data={data} />
-      {data.targets.length > 0 && (
-        <RefactorTargets targets={data.targets} count={data.targets.length} />
+      {(data.targets.length > 0 || data.accepted.length > 0) && (
+        <RefactorTargets
+          targets={data.targets}
+          count={data.targets.length}
+          accepted={data.accepted}
+          acceptedOpen={acceptedOpen}
+        />
       )}
       {data.views.length > 0 && (
         <FileViews views={data.views} files={files} note={data.note} />
@@ -185,6 +208,31 @@ function FilesTable({ data }: Of<'files'>) {
   );
 }
 
+function GapTitle({
+  gap,
+}: {
+  gap: WorkspaceView['gaps']['groups'][number]['rows'][number];
+}) {
+  const title = (
+    <CopyButton
+      className="census-gap__title"
+      text={gap.title}
+      label={`Copy "${gap.title}" as an issue title`}
+    >
+      {gap.title}
+    </CopyButton>
+  );
+  if (gap.seeIn === undefined) return title;
+  return (
+    <div className="census-gap__linked">
+      {title}
+      <Link href={gap.seeIn.href} className="census-jump">
+        {gap.seeIn.label}
+      </Link>
+    </div>
+  );
+}
+
 function Gaps({ data }: Of<'gaps'>) {
   return (
     <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
@@ -204,16 +252,9 @@ function Gaps({ data }: Of<'gaps'>) {
           <ul className="census-gaps__rows">
             {group.rows.map((gap) => (
               <li key={gap.id} id={gap.anchor} className="census-gap census-gap--own">
-                <CopyButton
-                  className="census-gap__title"
-                  text={gap.title}
-                  label={`Copy "${gap.title}" as an issue title`}
-                >
-                  {gap.title}
-                </CopyButton>
+                <GapTitle gap={gap} />
                 <Badge className="census-gap__kind">{gap.kind}</Badge>
                 <CopyPrompt
-                  app={gap.title}
                   prompt={gap.prompt}
                   label={`Copy /sc:implement prompt for "${gap.title}"`}
                   statusClassName="ds-visually-hidden"
@@ -234,9 +275,12 @@ function Gaps({ data }: Of<'gaps'>) {
 export function WorkspaceScreen({
   view,
   refreshable = false,
+  acceptedOpen = false,
 }: {
   view: WorkspaceView;
   refreshable?: boolean;
+  /** Whether Health's accepted couplings start open; only a story says so. */
+  acceptedOpen?: boolean;
 }) {
   const files = view.code.state === 'measured' ? view.code.files : 0;
   return (
@@ -244,7 +288,7 @@ export function WorkspaceScreen({
       <Intro view={view} />
       <Tiles data={view.tiles} />
       <CodeCard data={view.code} />
-      <HealthCard data={view.health} files={files} />
+      <HealthCard data={view.health} files={files} acceptedOpen={acceptedOpen} />
       <FilesTable data={view.files} />
       <Gaps data={view.gaps} />
       {view.states.next !== null && (
@@ -259,6 +303,7 @@ export function WorkspaceScreen({
         cards={view.states.frameworks}
         {...(view.states.next === null ? { titleId: WORKSPACE_SECTION.states.id } : {})}
       />
+      {view.layoutShift !== null && <LayoutShift view={view.layoutShift} />}
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}
       {view.tileDistances !== null && <TileDistances data={view.tileDistances} />}

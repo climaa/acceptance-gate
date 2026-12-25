@@ -15,12 +15,15 @@ import {
   featureWorkspace,
   type FeatureMap,
 } from './features.ts';
+import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 import {
   AUDIT_GAP_KINDS,
   historySchema,
   measurementSchema,
   type History,
+  type LayoutShift,
   type Measurement,
+  type ShiftSide,
 } from './measurement.ts';
 
 type Lines = { covered: number; total: number; pct: number };
@@ -89,25 +92,37 @@ function featureProblems(measurement: Measurement, map: FeatureMap): string[] {
   });
 }
 
-/** `<path>: duplicate of <first> (<value>)` for each repeat of a key, first one kept. */
-function duplicates<T>(
-  items: readonly T[],
-  key: (item: T) => string,
-  path: string,
-): string[] {
-  const first = new Map<string, number>();
-  return items.flatMap((item, index) => {
-    const value = key(item);
+/** A value and the paths that name it: `at` in full, `item` without its last key. */
+interface Named {
+  at: string;
+  item: string;
+  value: string;
+}
+
+/** `<path>: duplicate of <first> (<value>)` for each repeat of a value, first one kept. */
+function repeats(entries: readonly Named[]): string[] {
+  const first = new Map<string, string>();
+  return entries.flatMap(({ at, item, value }) => {
     const seen = first.get(value);
-    if (seen === undefined) {
-      first.set(value, index);
-      return [];
-    }
-    return [
-      `${path.replace('#', String(index))}: duplicate of ${path.split('.')[0]}.${seen} (${value})`,
-    ];
+    if (seen !== undefined) return [`${at}: duplicate of ${seen} (${value})`];
+    first.set(value, item);
+    return [];
   });
 }
+
+/** The repeats of `key` in a list at `path`: `gaps`, by `id`. */
+const duplicates = <K extends string>(
+  items: readonly Record<K, string>[],
+  key: K,
+  path: string,
+) =>
+  repeats(
+    items.map((item, index) => ({
+      at: `${path}.${index}.${key}`,
+      item: `${path}.${index}`,
+      value: item[key],
+    })),
+  );
 
 function gapProblems(measurement: Measurement): string[] {
   const names = new Set(measurement.workspaces.map((ws) => ws.name));
@@ -116,7 +131,137 @@ function gapProblems(measurement: Measurement): string[] {
       ? []
       : [`gaps.${g}.workspace: no workspace is named ${gap.workspace}`],
   );
-  return [...duplicates(measurement.gaps, (gap) => gap.id, 'gaps.#.id'), ...unknown];
+  return [...duplicates(measurement.gaps, 'id', 'gaps'), ...unknown];
+}
+
+/** Which sides ran, given what is unreleased: local runs exactly when something may be. */
+function sideProblems(where: string, { production, local }: LayoutShift): string[] {
+  if (production === undefined)
+    return local === undefined
+      ? [`${where}: neither production nor local, so nothing was measured`]
+      : [];
+  const { state } = production.unreleased;
+  if (state === 'none' && local !== undefined)
+    return [`${where}.local: nothing is unreleased, so local does not run`];
+  if (state !== 'none' && local === undefined)
+    return [`${where}.local: missing, and unreleased is ${state}`];
+  return [];
+}
+
+/** Every address a side records, and the path that names it. */
+function addressesOf(where: string, side: ShiftSide | undefined) {
+  if (side?.state !== 'measured') return [];
+  return [
+    ...side.routes.flatMap((route, r) =>
+      route.state === 'asked'
+        ? route.urls.map((read, u) => ({
+            ...read,
+            item: `${where}.routes.${r}.urls.${u}`,
+          }))
+        : [],
+    ),
+    ...side.unmatched.map((read, u) => ({ ...read, item: `${where}.unmatched.${u}` })),
+  ];
+}
+
+/** Where an address is said to be absent and cannot be. */
+function absentProblems(where: string, { production, local }: LayoutShift): string[] {
+  const absentOn = (at: string, side: ShiftSide | undefined) =>
+    addressesOf(`${where}.${at}`, side).filter((read) => read.state === 'absent');
+  const live = absentOn('production.result', production?.result);
+  const here = absentOn('local', local);
+  if (production === undefined)
+    return here.map(
+      ({ item, url }) => `${item}: ${url} is absent, and there is no production`,
+    );
+  const { state } = production.unreleased;
+  if (state === 'unknown')
+    return live.map(
+      ({ item, url }) =>
+        `${item}: ${url} is absent, and the published commit is not known`,
+    );
+  // With nothing unreleased the two sides are one code, so absent from it is absent from both.
+  const gone = new Set(here.map(({ url }) => url));
+  return live
+    .filter(({ url }) => state === 'none' || gone.has(url))
+    .map(({ item, url }) => `${item}: ${url} is absent from both sides`);
+}
+
+/** A route, or an address, a side records twice. */
+function repeatedOn(where: string, side: ShiftSide | undefined): string[] {
+  if (side?.state !== 'measured') return [];
+  return [
+    ...duplicates(side.routes, 'route', `${where}.routes`),
+    ...repeats(
+      addressesOf(where, side).map(({ item, url }) => ({
+        at: `${item}.url`,
+        item,
+        value: url,
+      })),
+    ),
+  ];
+}
+
+/** An `unconfirmed` address that is settled: the side that confirms it did, or its gap is open. */
+function unconfirmedProblems(where: string, shift: LayoutShift): string[] {
+  const confirming = shift.production ? shift.production.result : shift.local;
+  const states = new Map(addressesOf(where, confirming).map((r) => [r.url, r.state]));
+  const open = new Set(
+    shiftVerdict(shift).routes.flatMap((r) => r.open.map(({ url }) => url)),
+  );
+  return shift.unconfirmed.flatMap(({ url }, u) => {
+    const at = `${where}.unconfirmed.${u}`;
+    const state = states.get(url) ?? 'unmeasured';
+    if (state !== 'unmeasured')
+      return [`${at}: ${url} is ${state} on the side that confirms it`];
+    return open.has(url) ? [`${at}: the gap of ${url} is open`] : [];
+  });
+}
+
+/** Every rule that relates one part of a recorded layout shift to another. */
+function shiftProblems(measurement: Measurement): string[] {
+  return measurement.workspaces.flatMap((ws, w) => {
+    const shift = layoutShiftOf(ws);
+    if (shift === undefined) return [];
+    const where = `workspaces.${w}.dimensions.visual.layoutShift`;
+    return [
+      ...sideProblems(where, shift),
+      ...absentProblems(where, shift),
+      ...repeatedOn(`${where}.production.result`, shift.production?.result),
+      ...repeatedOn(`${where}.local`, shift.local),
+      ...unconfirmedProblems(where, shift),
+    ];
+  });
+}
+
+/** The `layout-shift` gaps against the routes that have an open address: one each, and no other. */
+function shiftGapProblems(measurement: Measurement): string[] {
+  const filed = new Set(
+    measurement.gaps
+      .filter((gap) => gap.kind === 'layout-shift')
+      .map((gap) => `${gap.workspace} ${gap.subject}`),
+  );
+  const open = new Set<string>();
+  const unfiled = measurement.workspaces.flatMap((ws, w) => {
+    const shift = layoutShiftOf(ws);
+    if (shift === undefined) return [];
+    return shiftVerdict(shift)
+      .routes.filter((route) => route.gap)
+      .flatMap(({ route }) => {
+        open.add(`${ws.name} ${route}`);
+        return filed.has(`${ws.name} ${route}`)
+          ? []
+          : [
+              `workspaces.${w}.dimensions.visual.layoutShift: ${route} is over the line and has no layout-shift gap`,
+            ];
+      });
+  });
+  const unfounded = measurement.gaps.flatMap((gap, g) =>
+    gap.kind !== 'layout-shift' || open.has(`${gap.workspace} ${gap.subject}`)
+      ? []
+      : [`gaps.${g}: no address of ${gap.subject} is over the line in ${gap.workspace}`],
+  );
+  return [...unfiled, ...unfounded];
 }
 
 const AUDIT_ONLY = ' is filed only in an audit, and the measurement has no level';
@@ -147,6 +292,8 @@ export function validateMeasurement(
     ...codeProblems(parsed.data),
     ...featureProblems(parsed.data, map),
     ...gapProblems(parsed.data),
+    ...shiftProblems(parsed.data),
+    ...shiftGapProblems(parsed.data),
     ...auditGapProblems(parsed.data),
   ];
 }
@@ -172,6 +319,6 @@ export function validateHistory(value: unknown): string[] {
   if (!parsed.success) return shapeProblems(parsed.error);
   return [
     ...orderProblems(parsed.data),
-    ...duplicates(parsed.data.points, (point) => point.commit, 'points.#.commit'),
+    ...duplicates(parsed.data.points, 'commit', 'points'),
   ];
 }

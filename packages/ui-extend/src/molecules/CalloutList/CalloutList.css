@@ -1,0 +1,44 @@
+/* A still's callouts as a numbered list under it, each item led by the marker
+   the still carries, so the list reads as the key to the picture. 02-molecules
+   draws three at rest; the current one differs only by its marker's ring, as on
+   the still (§7.2 §3: a ring and an outline, nothing else).
+
+   The tile's 15 px label and 10 px marker gap are not steps of the scale, so
+   they move to the nearest step the row still fits the tile at: --text-sm and
+   --space-2. */
+.ds-callout-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-callout-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.ds-callout-list__marker {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The list's marker is drawn smaller than the still's: 22 px, its number at
+   --text-xs. The ring keeps the atom's widths, both drawn outside the box, and
+   the list's gap is wider than either, so nothing clips it. */
+.ds-callout-list__marker .ds-callout-marker {
+  width: 1.375rem;
+  height: 1.375rem;
+  font-size: var(--text-xs);
+}
+
+.ds-callout-list__label {
+  min-width: 0;
+}

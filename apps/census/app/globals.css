@@ -18,7 +18,7 @@
  * this list and the directory in step.
  */
 
-@import '@gate/ui/styles.css';
+@import '@gate/ui-extend/styles.css';
 
 /* The frame: the shell, the sidebar, the band and its filters, tags, the empty
    and stale states, the header and its Summary. */
@@ -39,5 +39,9 @@
 /* Spaced sections, the Tiles section and its distances, the Table on a phone and
    from 768 px. */
 @import './styles/sections.css';
+/* The Layout shift card, and the links between it and its gaps. */
+@import './styles/layout-shift.css';
 /* A framework card's two pies. */
 @import './styles/frameworks.css';
+/* The dead code and styling pages under Health, and the rows that link to them. */
+@import './styles/findings.css';

@@ -2,14 +2,18 @@
   "extends": "@gate/tsconfig/base.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "noEmit": true
+    "noEmit": true,
+    // The docs lane (docs/) imports the manual's product, whose modules name
+    // each other through the manual app's own alias.
+    "paths": { "@/*": ["../manual/*"] }
   },
-  "include": ["*.ts", "pages", "steps", "support", "__tests__"],
+  "include": ["*.ts", "docs", "pages", "steps", "support", "__tests__"],
   "exclude": [
     "node_modules",
     ".features-gen",
     ".features-gen-local",
     "playwright-report",
-    "test-results"
+    "test-results",
+    "test-results-docs"
   ]
 }

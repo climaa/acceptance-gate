@@ -20,8 +20,10 @@ import {
 
 const OPUS = 'claude-opus-5';
 const OPUS_5_5 = 'claude-opus-5-5';
+const OPUS_5_6 = 'claude-opus-5-6';
 const SONNET = 'claude-sonnet-5';
 const SONNET_5_5 = 'claude-sonnet-5-5';
+const SONNET_5_6 = 'claude-sonnet-5-6';
 // Mirrors PROFILES.implementer without importing it (that module pulls in the SDK).
 const BASE = { model: OPUS_5_5, effort: 'medium' as const };
 
@@ -67,6 +69,19 @@ describe('parseOverrideLabels', () => {
     expect(errors).toEqual([]);
     expect(overrides.implementer).toEqual({ model: OPUS });
     expect(overrides.reviewer).toEqual({ model: OPUS_5_5 });
+  });
+
+  it('routes one issue to the 5.6 models while the defaults stay on 5.5', () => {
+    // Arrange & Act
+    const { overrides, errors } = parseOverrideLabels([
+      'sc:implementer:opus-5-6',
+      'sc:reviewer:sonnet-5-6',
+    ]);
+
+    // Assert
+    expect(errors).toEqual([]);
+    expect(overrides.implementer).toEqual({ model: OPUS_5_6 });
+    expect(overrides.reviewer).toEqual({ model: SONNET_5_6 });
   });
 
   it('reads an effort override independently of the model', () => {
@@ -335,12 +350,12 @@ describe('describeOverride', () => {
 });
 
 describe('allowlist shape', () => {
-  it('exposes exactly the four models this pipeline is cleared for', () => {
+  it('exposes exactly the six models this pipeline is cleared for', () => {
     // Arrange & Act
     const models = Object.values(MODEL_ALIASES).sort();
 
     // Assert — fable-5 is excluded on quota grounds (see the module header)
-    expect(models).toEqual([OPUS, OPUS_5_5, SONNET, SONNET_5_5]);
+    expect(models).toEqual([OPUS, OPUS_5_5, OPUS_5_6, SONNET, SONNET_5_5, SONNET_5_6]);
   });
 
   it("matches the SDK's five effort levels", () => {

@@ -11,7 +11,7 @@
 // The one input a session needs is the console's shot view, the page the reader
 // was already looking at:
 //
-//   http://127.0.0.1:3300/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
+//   <console>/set/baselines/shot/atoms__desktop__light__atoms-badge--accent?view=overlay&blend=difference
 //
 // Its path names the set and the variant key; everything else is derived from
 // them and printed first, so the session reads its addresses off this script
@@ -52,10 +52,10 @@ const { COLOR_SCHEME_GLOBAL, LOCALE_GLOBAL } = await import(
 );
 // The crop is the differ's, shared with census's tile distance; re-exported so
 // this script's suite keeps reading it here.
-const { averageCell, cropToDesignPixels, sourceSpan } = await import(
+const { cropToDesignPixels, sourceSpan } = await import(
   join(REPO_ROOT, 'packages/visual-diff/src/tile.mjs')
 );
-export { averageCell, cropToDesignPixels, sourceSpan };
+export { cropToDesignPixels, sourceSpan };
 
 const EXPORTS = join(REPO_ROOT, 'designs', 'exports');
 const BASELINES = join(REPO_ROOT, 'packages', 'visual-diff', '__baselines__');
@@ -162,7 +162,7 @@ export function locateTile(key) {
 /** The screenshot's bytes and where they came from: a file named with `--png`,
  *  the console that served the shot URL, or the committed baseline.
  *  @param {ReturnType<typeof parseArgs>} args @returns {Promise<{ from: string, image: Image }>} */
-async function readShot({ target, png }) {
+export async function readShot({ target, png }) {
   if (png) return { from: png, image: PNG.sync.read(readFileSync(png)) };
 
   if (target.origin) {
@@ -184,7 +184,7 @@ async function readShot({ target, png }) {
 /** The story's source file, from the running Storybook's index. Absent when
  *  Storybook is not up: the measurement does not need it, the fix does.
  *  @param {string} storybook @param {string} storyId @returns {Promise<string | null>} */
-async function storySource(storybook, storyId) {
+export async function storySource(storybook, storyId) {
   try {
     const response = await fetchLocal(`${storybook}/index.json`);
     if (!response.ok) return null;
@@ -209,7 +209,7 @@ export function globalsOf(variant) {
  *  so they are read off one place instead of rebuilt by hand.
  *  @param {ReturnType<typeof parseArgs>} args @param {Variant} variant
  *  @param {ReturnType<typeof locateTile>} tile @param {string} shotFrom */
-async function printAddresses({ target, storybook }, variant, tile, shotFrom) {
+export async function printAddresses({ target, storybook }, variant, tile, shotFrom) {
   const shotView = target.origin
     ? `${target.origin}/set/${target.label}/shot/${target.key}`
     : null;
@@ -351,7 +351,7 @@ export function printInkPairs(tile, shot) {
 
 /** Writes both images as files and says how to subtract them.
  *  @param {string} dir @param {Image} tile @param {Image} shot */
-function saveImages(dir, tile, shot) {
+export function saveImages(dir, tile, shot) {
   mkdirSync(dir, { recursive: true });
   const [tilePng, shotPng] = [join(dir, 'tile.png'), join(dir, 'shot.png')];
   writeFileSync(tilePng, PNG.sync.write(tile));
@@ -390,7 +390,7 @@ function invokedDirectly() {
   const invoked = process.argv[1];
   if (!invoked) return false;
   try {
-    return realpathSync(invoked) === fileURLToPath(import.meta.url);
+    return realpathSync(invoked) === realpathSync(fileURLToPath(import.meta.url));
   } catch {
     return false;
   }

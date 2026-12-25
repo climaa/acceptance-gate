@@ -1,0 +1,32 @@
+{
+  "apps/blog": {
+    "url": "https://blog.carloslima.dev",
+    "env": { "BLOG_RELEASES_FIXTURE": "1" },
+    "localSkip": { "/changelog": "built from fixture releases" }
+  },
+  "apps/manual": {
+    "url": "https://manual.carloslima.dev",
+    "reads": ["apps/e2e/features/acceptance"]
+  },
+  "apps/census": {
+    "url": "https://census.carloslima.dev"
+  },
+  "apps/visual-diff-ui": {
+    "url": "https://visual-diff-ui.carloslima.dev",
+    "paths": [
+      "/",
+      "/report/main-2026-10-13__main-2026-09-17",
+      "/report/main-2026-08-17__main-2026-08-13",
+      "/report/baselines__main-2026-08-24",
+      "/report/main-2026-10-13__main-2026-09-17/compare/organisms__desktop__light__organisms-dialog--open",
+      "/set/demo-2026-12-02",
+      "/set/main-2026-08-30",
+      "/set/main-2026-08-30/shot/organisms__mobile__light__organisms-siteheader--default"
+    ],
+    "reads": [
+      "visual-diff.config.json",
+      "designs/exports",
+      "packages/visual-diff/__baselines__"
+    ]
+  }
+}

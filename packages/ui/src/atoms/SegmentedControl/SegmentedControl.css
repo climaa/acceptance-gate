@@ -66,6 +66,27 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* A strip in a form column: as wide as the column, the segments sharing it
+   equally whatever their labels' lengths. The basis is 0 so a segment's share
+   ignores its text.
+
+   The shares hold at every width: the strip does not wrap, and a label longer
+   than its share breaks onto a second line inside it instead, since rows of one
+   full-width segment each would no longer read as one choice. `min-width: 0`
+   lets a segment shrink below its label's one-line width, which is what lets the
+   label break rather than push its neighbour. */
+.ds-segmented--fill {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.ds-segmented--fill > .ds-segmented__segment {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
 /* 768px, the one breakpoint in the system. A mode is a pointer target at this
    width, and a strip of thumb-sized segments would be the tallest thing in a
    toolbar that holds one. */

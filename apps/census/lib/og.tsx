@@ -23,13 +23,13 @@ export const OG_CONTENT_TYPE = 'image/png';
 
 /**
  * `next/og` reads neither page CSS nor woff2, so the card is handed font bytes
- * directly — `packages/ui/src/fonts/og/` exists for exactly this and documents
+ * directly — `packages/ui-extend/src/fonts/og/` exists for exactly this and documents
  * itself in its own PROVENANCE.md. Off `process.cwd()`, which the build worker,
  * vitest and the deployed function all set to apps/census.
  *
- * The real path, never the `node_modules/@gate/ui` workspace link. The file
+ * The real path, never the `node_modules/@gate/ui-extend` workspace link. The file
  * tracer records a symlinked file under its target, so the deployed function
- * carries `packages/ui/src/fonts/og/…` and has no `node_modules/@gate/ui` at
+ * carries `packages/ui-extend/src/fonts/og/…` and has no `node_modules/@gate/ui-extend` at
  * all: a read through the link is ENOENT on Vercel, which is how the blog's
  * cards answered 500 (#495).
  */
@@ -38,7 +38,7 @@ export const OG_FONT_PATH = path.join(
   '..',
   '..',
   'packages',
-  'ui',
+  'ui-extend',
   'src',
   'fonts',
   'og',
@@ -73,7 +73,7 @@ export async function loadDisplayFont(): Promise<Buffer> {
  * file. Every literal is a copy of a light-theme role, named beside it, exactly
  * as in `apps/blog/lib/og.tsx`. Light only: a card has no `[data-theme]`.
  */
-const CARD = {
+export const CARD = {
   bg: '#ede6d6', // --color-bg          -> --c-cream-100
   text: '#11120d', // --color-text        -> --c-umber-950
   muted: '#51483f', // --color-text-muted  -> --c-umber-600

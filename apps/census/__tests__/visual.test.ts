@@ -178,7 +178,7 @@ describe('uiVisual', () => {
     'packages/ui/src/molecules/Card/Card.stories.tsx',
     'packages/ui/src/organisms/Shell/Shell.tsx',
     'packages/ui/src/index.ts',
-    'packages/ui/src/tokens.css',
+    'packages/ui-extend/src/tokens.css',
   ];
 
   it('counts each component folder, and which are storied, tiled and baselined', () => {

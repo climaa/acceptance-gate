@@ -23,10 +23,11 @@ import { THRESHOLDS, parseVariantKey } from './policy.mjs';
 // composable from the console, which imports the comparer without one.
 import { pngSize } from './capture.mjs';
 import { shotsEqual } from './determinism.mjs';
+import { PIXEL_THRESHOLD } from './project.mjs';
 
 /** @typedef {import('./capture.mjs').CaptureResult} CaptureResult */
 /** @typedef {import('./policy.mjs').Tier} Tier */
-/** @typedef {import('./policy.mjs').Theme} Theme */
+/** @typedef {import('./policy.mjs').CaptureTheme} CaptureTheme */
 /** @typedef {import('./policy.mjs').ViewportName} ViewportName */
 
 /** How pixelmatch is asked to compare two shots. One object, never inlined at a call
@@ -35,10 +36,9 @@ import { shotsEqual } from './determinism.mjs';
  *           diffColor: [number, number, number],
  *           diffColorAlt: [number, number, number] }} */
 const PIXELMATCH_OPTIONS = {
-  /** Perceptual distance rather than RGB equality — OKLab with HyAB since pixelmatch 8,
-   *  YIQ before it. Under it the two colours are one colour to a reader, and a differ that
-   *  disagrees with the eye is noise. */
-  threshold: 0.1,
+  /** Perceptual distance rather than RGB equality: under it the two colours are one
+   *  colour to a reader, and a differ that disagrees with the eye is noise. */
+  threshold: PIXEL_THRESHOLD,
 
   /** *The* setting for text-heavy shots. A laptop and the CI container hint glyph edges
    *  differently, and every pixel that differs for that reason is antialiasing rather
@@ -250,7 +250,7 @@ function paintDiff(overlap, width, height) {
  *  filename names no cell of the matrix, which is reported rather than read back as a
  *  variant nothing captures.
  *  @typedef {{ key: string, id: string, tier: Tier | null,
- *              viewport: ViewportName | null, theme: Theme | null,
+ *              viewport: ViewportName | null, theme: CaptureTheme | null,
  *              bucket: Bucket, pass: boolean, overlapDiffPixels: number,
  *              marginPixels: number, diffPixels: number, allowedDiffPixels: number,
  *              width: number | null, height: number | null, sizeDelta: string | null,
@@ -312,7 +312,9 @@ function bucketOf(capture, pass) {
  *
  *  Order matters: a capture that failed and a capture with no pixels have nothing to
  *  compare, and a variant with no baseline is a corpus question — whether its pixels are
- *  also different is not answerable and not asked.
+ *  also different is not answerable and not asked. `a11y` outranks `added` for the
+ *  reason {@link bucketOf} gives it over `changed`: a new story is accepted by eye too,
+ *  and one called merely `added` would carry its violation into the baselines.
  *  @param {CaptureResult} capture @param {Uint8Array | undefined} baseline
  *  @param {boolean} strict @returns {Comparison} */
 function compareCapture(capture, baseline, strict) {
@@ -320,7 +322,7 @@ function compareCapture(capture, baseline, strict) {
   if (!capture.bytes) {
     return rowFor(capture, 'errored', { error: 'the capture produced no PNG' });
   }
-  if (!baseline) return rowFor(capture, 'added');
+  if (!baseline) return rowFor(capture, capture.bucket === 'a11y' ? 'a11y' : 'added');
 
   const { pass, ...pixels } = comparePixels(baseline, capture.bytes, { strict });
   return rowFor(capture, bucketOf(capture, pass), pixels);

@@ -60,7 +60,12 @@ if (scopeArg) {
 } else {
   const ws = relative(root, process.cwd()) || '.';
   label = `${ws}/`;
-  fallowArgs = ['health', '--workspace', ws, '--format', 'json', '--quiet'];
+  // `--no-cache`: turbo runs this once per workspace, in parallel, and every
+  // run would write the same files under the root `.fallow/`, where some lose the
+  // rename race and warn about it. The cache that matters here is turbo's own,
+  // keyed on this workspace's inputs. The `--scope` mode above runs alone, after
+  // turbo, and keeps its cache.
+  fallowArgs = ['health', '--workspace', ws, '--format', 'json', '--quiet', '--no-cache'];
   keep = () => true; // --workspace already scoped fallow to this workspace
 }
 

@@ -9,6 +9,7 @@ import {
   resolveDirtyBranch,
   ungatedPush,
 } from '../sandcastle-additive-merge.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * The one conflict the PR queue resolves: two branches that each added lines
@@ -174,7 +175,7 @@ describe('resolveDirtyBranch', () => {
   let scratch: string | undefined;
 
   afterEach(() => {
-    if (scratch !== undefined) rmSync(scratch, { recursive: true, force: true });
+    if (scratch !== undefined) removeScratch(scratch);
     scratch = undefined;
   });
 
@@ -199,6 +200,7 @@ describe('resolveDirtyBranch', () => {
     };
 
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]);
+    disableAutoGc(origin);
     execFileSync('git', ['clone', '-q', origin, host]);
     git(host, 'config', 'user.name', 'test');
     git(host, 'config', 'user.email', 'test@example.com');

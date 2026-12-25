@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
-import { EmptyState, PostCard, Stack } from '@gate/ui';
+import { EmptyState, Stack } from '@gate/ui';
+import { PostCard } from '@gate/ui-extend';
 import { tagPath } from '@/lib/post-paths';
 import type { PostSummary } from '@/lib/posts';
 import { HOME_THESIS } from '@/lib/site';

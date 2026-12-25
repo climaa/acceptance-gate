@@ -4,7 +4,7 @@
  * for the single-page apps it could not read. A framework no workspace serves
  * has no card, so a repository of Next.js App Router apps alone gets none.
  */
-import type { Framework } from '@gate/ui';
+import type { Framework } from '@gate/ui-extend';
 
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { appsByPath } from './figures.ts';

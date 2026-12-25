@@ -222,15 +222,35 @@ describe('mergeMaps', () => {
     ]);
     expect(merged[blog]).toEqual(entry(blog));
   });
+
+  it('drops a JSON module a test imported, since fallow analyses no JSON', () => {
+    // Arrange
+    write('apps/web/lib/a.ts');
+    write('apps/web/lib/data.json', '{}');
+    writeMap('apps/web', ['apps/web/lib/a.ts', 'apps/web/lib/data.json']);
+    const maps = [
+      { dir: 'apps/web', file: join(root, 'apps/web/coverage/coverage-final.json') },
+    ];
+
+    // Act
+    const merged = mergeMaps(maps, root);
+
+    // Assert
+    expect(Object.keys(merged)).toEqual([join(root, 'apps/web/lib/a.ts')]);
+  });
 });
 
 describe('coverageProblem', () => {
+  /** Every file `report` has a finding in, as a map that holds them all. */
+  const pathsOf = (report: { findings?: Finding[] }) =>
+    new Set((report.findings ?? []).map(({ path }) => path));
+
   it('passes a report scored on maps fallow matched file for file', () => {
     // Arrange
     const report = fixture('measured');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toBeNull();
@@ -241,7 +261,7 @@ describe('coverageProblem', () => {
     const report = fixture('no-map');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toMatch(/matched no file/);
@@ -252,7 +272,7 @@ describe('coverageProblem', () => {
     const report = fixture('empty-map');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toMatch(/matched no file/);
@@ -263,7 +283,7 @@ describe('coverageProblem', () => {
     const report = fixture('cross-checkout');
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
     expect(problem).toBe(
@@ -271,7 +291,7 @@ describe('coverageProblem', () => {
     );
   });
 
-  it('refuses a report whose every CRAP finding is estimated', () => {
+  it('refuses a report whose every CRAP finding is estimated, in files the map holds', () => {
     // Arrange
     const report = fixture('measured');
     report.findings = report.findings.map((f: Finding) =>
@@ -279,10 +299,27 @@ describe('coverageProblem', () => {
     );
 
     // Act
-    const problem = coverageProblem(report);
+    const problem = coverageProblem(report, pathsOf(report));
 
     // Assert
-    expect(problem).toBe('every CRAP finding is scored on estimated coverage');
+    expect(problem).toBe(
+      'every CRAP finding in a file the coverage map holds is scored on an estimate',
+    );
+  });
+
+  it('passes when the only findings left are in files no suite loads', () => {
+    // Arrange
+    const report = fixture('measured');
+    report.findings = report.findings.map((f: Finding) =>
+      f.crap === undefined ? f : { ...f, coverage_source: 'estimated' },
+    );
+    const mapped = new Set(['packages/ui/src/covered.ts']);
+
+    // Act
+    const problem = coverageProblem(report, mapped);
+
+    // Assert
+    expect(problem).toBeNull();
   });
 });
 
@@ -598,7 +635,7 @@ describe('freezeLines', () => {
       '✗ crap --freeze refused: the frozen list only shrinks, and 2 function(s) would grow it',
       '    add  h  (scripts/b.mjs) at CRAP 31, not on the list',
       '    raise  f  (scripts/a.mjs) from 90 to 90.1',
-      `  scripts/gate/crap-frozen.json is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
+      `  The frozen list is unchanged. --freeze may lower a value or drop an entry, never add or raise one; cover these functions with tests instead.`,
     ]);
   });
 });
@@ -614,6 +651,20 @@ describe('readFrozen', () => {
 
     // Assert
     expect(frozen).toEqual(list);
+  });
+
+  it('reads the list the core travels with beside the repository’s own', () => {
+    // Arrange
+    const own = { path: 'tools/video.mjs', name: 'encode', crap: 42 };
+    const core = { path: 'scripts/gate/run.mjs', name: 'run', crap: 210 };
+    write('scripts/gate/crap-frozen.json', JSON.stringify([own]));
+    write('scripts/gate/crap-frozen-core.json', JSON.stringify([core]));
+
+    // Act
+    const frozen = readFrozen(root);
+
+    // Assert
+    expect(frozen).toEqual([own, core]);
   });
 
   it('reads a missing list as empty, so every offender is new', () => {
@@ -735,9 +786,28 @@ describe('main', () => {
     expect(code).toBe(1);
     expect(stderr()).toMatch(/^✗ crap: fallow matched no file of the coverage map/);
   });
+
+  it.each([
+    ['refuses', 'scripts/gate/run.mjs', 1],
+    ['passes', 'apps/e2e/steps/a.steps.ts', 0],
+  ])('%s when all it has left is an estimate in %s', (_verb, path, expected) => {
+    // Arrange
+    const report = fixture('measured');
+    const run = report.findings.find((f: Finding) => f.name === 'run');
+    report.findings = [{ ...run, path, coverage_source: 'estimated' }];
+    freezeAll(report);
+
+    // Act
+    const code = main({ root, fallow: () => JSON.stringify(report) });
+
+    // Assert
+    expect(code).toBe(expected);
+  });
+
   describe('--freeze', () => {
     const listFile = () => join(root, 'scripts/gate/crap-frozen.json');
-    const readList = () => JSON.parse(readFileSync(listFile(), 'utf8'));
+    const coreFile = () => join(root, 'scripts/gate/crap-frozen-core.json');
+    const readList = () => readFrozen(root);
 
     it('writes the first list from every offender, and says how many', () => {
       // Arrange
@@ -756,8 +826,26 @@ describe('main', () => {
       });
       expect(readFileSync(listFile(), 'utf8').endsWith(']\n')).toBe(true);
       expect(stdout()).toBe(
-        '✓ crap --freeze wrote scripts/gate/crap-frozen.json: 39 function(s), was none.',
+        '✓ crap --freeze wrote scripts/gate/crap-frozen.json and scripts/gate/crap-frozen-core.json: 39 function(s), was none.',
       );
+    });
+
+    it('writes the core’s functions to the list that travels with it, and no other', () => {
+      // Arrange
+      const report = fixture('measured');
+
+      // Act
+      main({ root, fallow: () => JSON.stringify(report), freeze: true });
+
+      // Assert
+      const isCore = ({ path }: { path: string }) =>
+        /^(scripts|\.sandcastle|\.claude)\//.test(path);
+      const own = JSON.parse(readFileSync(listFile(), 'utf8'));
+      const core = JSON.parse(readFileSync(coreFile(), 'utf8'));
+      expect(core.length).toBeGreaterThan(0);
+      expect(core.every(isCore)).toBe(true);
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.some(isCore)).toBe(false);
     });
 
     it('rewrites the list lower when a listed function went down', () => {
@@ -774,7 +862,7 @@ describe('main', () => {
       expect(readList()).toHaveLength(38);
       expect(readList().map((e: { name: string }) => e.name)).not.toContain('run');
       expect(stdout()).toBe(
-        '✓ crap --freeze wrote scripts/gate/crap-frozen.json: 38 function(s), was 39.',
+        '✓ crap --freeze wrote scripts/gate/crap-frozen.json and scripts/gate/crap-frozen-core.json: 38 function(s), was 39.',
       );
     });
 

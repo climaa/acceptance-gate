@@ -2,20 +2,29 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import {
+  duplicates,
+  outOfOrder,
+  resolveStep,
+  unreadParams,
+  validateProduct,
+} from '@gate/manual-kit';
 import StartPage from '@/app/start/page';
-import { TOUR } from '@/content/tour';
-import { MANUAL_PAGES } from '@/lib/allowlist';
+import { TOUR, TOUR_TITLE, TOUR_VIDEO, tourTask } from '@/content/tour';
+import { MANUAL_PAGES, TOUR_SLUG } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
-import { CONSOLE_URL } from '@/lib/site';
-import { resolveStep, resolveTour } from '@/lib/tour';
+import { CONSOLE_URL, SITE_TITLE } from '@/lib/site';
+import { INDEX_LEAD } from '@/content/intros';
+import { PRODUCT } from '@/lib/product';
+import { anchorSource, featureName, resolveTour } from '@/lib/tour';
 
 /**
  * That the tour's links still land where the tour says they do.
  *
- * `/start` photographs nothing: every step is an address in the deployed
- * console, which is what keeps it from going stale and is also the one thing
- * about it that can silently break. A screenshot that is wrong looks wrong; a
- * link that is wrong looks exactly like a link.
+ * Every step of `/start` is an address in the deployed console: its still is
+ * the sample console photographed there, and its live link goes there. That
+ * link is the one thing about the page that can silently break. A still that
+ * is wrong looks wrong; a link that is wrong looks exactly like a link.
  *
  * So the guarantee is assembled here out of three checks, none of which needs
  * a network. `resolveTour` already fails the build on a renamed scenario. This
@@ -111,9 +120,9 @@ describe('the tour resolves against the suite', () => {
 
   it('renders the anchoring scenario’s real steps, not a copy of them', () => {
     for (const step of resolveTour()) {
-      const page = MANUAL_PAGES.find((candidate) => candidate.slug === step.slug)!;
+      const page = MANUAL_PAGES.find((candidate) => candidate.slug === step.anchor.page)!;
       const source = parseManualPage(page).scenarios.find(
-        (scenario) => scenario.name === step.scenario,
+        (scenario) => scenario.name === step.anchor.scenario,
       )!;
 
       expect(step.steps).toEqual(source.steps);
@@ -128,16 +137,39 @@ describe('the tour resolves against the suite', () => {
    */
   it('refuses an anchor the feature no longer has, and says what it does have', () => {
     const real = TOUR[0]!;
-    const renamed = { ...real, scenario: 'A scenario nobody ever wrote' };
+    const renamed = {
+      ...real,
+      anchor: { ...real.anchor, scenario: 'A scenario nobody ever wrote' },
+    };
 
-    expect(() => resolveStep(renamed)).toThrowError(/A scenario nobody ever wrote/);
-    expect(() => resolveStep(renamed)).toThrowError(new RegExp(real.scenario));
+    const resolve = () =>
+      resolveStep(renamed, anchorSource(real.anchor.feature), CONSOLE_URL);
+
+    expect(resolve).toThrowError(/A scenario nobody ever wrote/);
+    expect(resolve).toThrowError(new RegExp(real.anchor.scenario));
   });
 
   it('accepts every anchor actually written', () => {
     for (const step of TOUR) {
-      expect(() => resolveStep(step)).not.toThrow();
+      expect(() =>
+        resolveStep(step, anchorSource(step.anchor.feature), CONSOLE_URL),
+      ).not.toThrow();
     }
+  });
+
+  it('joins every anchor on the feature file of the page that publishes it', () => {
+    // Arrange
+    const joins = TOUR.map((step) => step.anchor);
+
+    // Act
+    const mismatched = joins.filter((anchor) => {
+      const page = MANUAL_PAGES.find((candidate) => candidate.slug === anchor.page);
+
+      return !page || featureName(page.featurePath) !== anchor.feature;
+    });
+
+    // Assert
+    expect(mismatched).toEqual([]);
   });
 });
 
@@ -175,9 +207,7 @@ describe('every link is spelled in the console’s own parameters', () => {
     for (const step of resolveTour()) {
       const url = new URL(step.href);
       const surface = url.pathname.startsWith('/report') ? 'report' : 'dashboard';
-      const unknown = [...url.searchParams.keys()].filter(
-        (name) => !READS[surface].includes(name),
-      );
+      const unknown = unreadParams(step.href, READS[surface]);
 
       expect({ at: step.title, unknown }).toEqual({ at: step.title, unknown: [] });
     }
@@ -196,7 +226,7 @@ describe('the page shows what the data says', () => {
   it('gives every step a distinct title, which is also its key', () => {
     const titles = TOUR.map((step) => step.title);
 
-    expect(new Set(titles).size).toBe(titles.length);
+    expect(duplicates(titles)).toEqual([]);
   });
 
   it('shows every authored sentence', () => {
@@ -210,18 +240,12 @@ describe('the page shows what the data says', () => {
     const text = textOf(render());
 
     for (const step of resolveTour()) {
-      let cursor = -1;
+      const missing = outOfOrder(
+        text,
+        step.steps.map((line) => line.text),
+      );
 
-      for (const line of step.steps) {
-        const at = text.indexOf(line.text, cursor + 1);
-
-        expect({ at: step.title, step: line.text, found: at > cursor }).toEqual({
-          at: step.title,
-          step: line.text,
-          found: true,
-        });
-        cursor = at;
-      }
+      expect({ at: step.title, missing }).toEqual({ at: step.title, missing: [] });
     }
   });
 
@@ -246,9 +270,75 @@ describe('the page shows what the data says', () => {
 
   it('keeps the steps in the authored order', () => {
     const text = textOf(render());
-    const positions = TOUR.map((step) => text.indexOf(step.title));
+    const titles = TOUR.map((step) => step.title);
 
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(positions.every((position) => position > -1)).toBe(true);
+    expect(outOfOrder(text, titles)).toEqual([]);
+  });
+});
+
+/**
+ * The product names what already exists rather than restating it: a second
+ * copy of the pages or the tour here would be a second thing to keep in step.
+ * The validator runs on it whole: a callout, alt or narration left blank, or an
+ * anchor that no longer names a real scenario, fails here before a still is
+ * ever taken.
+ */
+describe('the console as a product', () => {
+  it('passes the kit validator, every step with its callouts, alt and narration', () => {
+    // Arrange: every published feature, parsed and keyed by its file name.
+    const sources = Object.fromEntries(
+      MANUAL_PAGES.map((page) => [featureName(page.featurePath), parseManualPage(page)]),
+    );
+
+    // Act
+    const refusals = validateProduct(PRODUCT, sources);
+
+    // Assert
+    expect(refusals.map((refusal) => refusal.message)).toEqual([]);
+  });
+
+  it('is the visual-diff console, at the address the tour links into', () => {
+    // Arrange: PRODUCT, as lib/product.ts writes it.
+
+    // Act
+    const { slug, liveUrl, asks } = PRODUCT;
+
+    // Assert
+    expect(slug).toBe('visual-diff');
+    expect(liveUrl).toBe(CONSOLE_URL);
+    expect(asks).toEqual([ASK_PARAM]);
+  });
+
+  it('is titled as the site, promises what the index leads with, in English, at 1280 × 820', () => {
+    // Arrange: PRODUCT, as lib/product.ts writes it.
+
+    // Act
+    const { title, promise, locales, stillViewport } = PRODUCT;
+
+    // Assert
+    expect(title).toBe(SITE_TITLE);
+    expect(promise).toBe(INDEX_LEAD[0]);
+    expect(locales).toEqual(['en']);
+    expect(stillViewport).toEqual({ width: 1280, height: 820 });
+  });
+
+  it('holds the published pages and the one tour, as they are', () => {
+    // Arrange: PRODUCT, MANUAL_PAGES and TOUR.
+
+    // Act
+    const { pages, tours } = PRODUCT;
+
+    // Assert
+    expect(pages).toBe(MANUAL_PAGES);
+    expect(tours).toEqual([
+      {
+        slug: TOUR_SLUG,
+        title: TOUR_TITLE,
+        task: tourTask(TOUR),
+        steps: TOUR,
+        video: { youtube: TOUR_VIDEO.youtube },
+      },
+    ]);
+    expect(tours[0]!.steps).toBe(TOUR);
   });
 });

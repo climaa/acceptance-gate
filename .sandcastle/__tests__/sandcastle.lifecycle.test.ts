@@ -152,4 +152,30 @@ describe('withRetry', () => {
     // Cleanup
     vi.useRealTimers();
   });
+
+  it('by default makes 3 attempts, waiting 3s and then 6s', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    const fn = vi.fn<() => Promise<never>>().mockRejectedValue(new Error('always'));
+    const attemptsAfter = async (ms: number) => {
+      await vi.advanceTimersByTimeAsync(ms);
+      return fn.mock.calls.length;
+    };
+
+    // Act
+    const settled = withRetry(fn).catch((e: unknown) => e);
+    const attempts = [
+      await attemptsAfter(2999),
+      await attemptsAfter(1),
+      await attemptsAfter(5999),
+      await attemptsAfter(1),
+    ];
+    await settled;
+
+    // Assert
+    expect(attempts).toEqual([1, 2, 2, 3]);
+
+    // Cleanup
+    vi.useRealTimers();
+  });
 });

@@ -8,6 +8,7 @@ import {
   listed,
   loadingPrompt,
   maintainabilityPrompt,
+  mayShiftPrompt,
   targetPrompt,
 } from '@/lib/gap-prompt.ts';
 
@@ -366,6 +367,43 @@ describe('crapPrompt', () => {
 
     // Assert
     expect(prompt).toBe('/sc:improve scripts/gate.mjs --type maintainability --safe');
+  });
+});
+
+/** What a line that may shift the page copies: one command per cause, never a verdict. */
+describe('mayShiftPrompt', () => {
+  it('asks for an image’s size, once CSS is known not to give it', () => {
+    // Arrange
+    const row = {
+      file: 'content/posts/glitchtip.mdx',
+      line: 39,
+      cause: 'image-without-size',
+    } as const;
+
+    // Act
+    const prompt = mayShiftPrompt('apps/blog', row);
+
+    // Assert
+    expect(prompt).toBe(
+      '/sc:improve apps/blog/content/posts/glitchtip.mdx --type performance --safe the <img> at line 39 may shift the page when it arrives, since it does not state both width and height: first check whether CSS already gives it its size, and only if it does not, reserve its space with the width and height of the image, keeping its proportions where CSS caps its width',
+    );
+  });
+
+  it('asks for a fallback of the content’s size, in a workspace at the repository root', () => {
+    // Arrange
+    const row = {
+      file: 'app/layout.tsx',
+      line: 120,
+      cause: 'suspense-without-fallback',
+    } as const;
+
+    // Act
+    const prompt = mayShiftPrompt('.', row);
+
+    // Assert
+    expect(prompt).toBe(
+      "/sc:improve app/layout.tsx --type performance --safe the <Suspense> at line 120 may shift the page when its content arrives, since its fallback draws nothing: first check whether CSS already holds that space or the content takes none, and only if neither is so, reserve it with a fallback of the content's size",
+    );
   });
 });
 

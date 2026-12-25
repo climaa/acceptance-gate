@@ -1,13 +1,16 @@
 /**
  * The Code dimension: line coverage per workspace and per file.
  *
- * A workspace is measured only when its vitest config has a `coverage` block; one
- * without is `unmeasured` by rule and never run, so its gap issue is what installs
+ * A workspace is measured only when its vitest config has a `coverage` block, or
+ * extends a shared one that turns coverage on; one with neither is `unmeasured` by
+ * rule, its suite run for its test count alone, so its gap issue is what installs
  * the block. The numbers come from vitest's `json-summary`, written by CLI flags
  * into `.census/`, so no config gains an artifact. Its keys are absolute paths;
  * every one is made relative to the workspace here, and a key outside the
  * workspace (a shared config measuring two pseudo-workspaces) is dropped.
  */
+import { posix } from 'node:path';
+
 type SummaryLines = { total: number; covered: number };
 export type CoverageSummary = Readonly<Record<string, { lines: SummaryLines }>>;
 
@@ -63,6 +66,33 @@ function braced(source: string, open: number): string {
     if (depth === 0) return source.slice(open + 1, at);
   }
   return source.slice(open + 1);
+}
+
+const RELATIVE_IMPORT = /\bfrom\s*(['"])(\.{1,2}\/[^'"]+)\1/g;
+
+/** Whether a config turns coverage on for whoever extends it, not only sets its reporters. */
+function enablesCoverage(config: string): boolean {
+  const source = code(config);
+  const key = /\bcoverage\s*:\s*\{/.exec(source);
+  if (!key) return false;
+  return /\benabled\s*:\s*true\b/.test(braced(source, key.index + key[0].length - 1));
+}
+
+/**
+ * Whether the vitest config at `path` measures coverage: by its own block, or by a
+ * file it imports that turns coverage on. One preset can switch it on for every
+ * workspace, whose own configs then never name it. `read` takes a path from the
+ * repository's root and gives nothing for a file that is not there.
+ */
+export function measuresCoverage(
+  path: string,
+  read: (path: string) => string | null | undefined,
+): boolean {
+  const config = read(path) ?? '';
+  if (hasCoverageBlock(config)) return true;
+  return [...code(config).matchAll(RELATIVE_IMPORT)].some(([, , from = '']) =>
+    enablesCoverage(read(posix.join(posix.dirname(path), from)) ?? ''),
+  );
 }
 
 /** A `lines: n` value directly in `block`, if any. */

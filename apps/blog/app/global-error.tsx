@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 
 import { logger } from '@gate/logger';
-import { BlogIndexTemplate, Button } from '@gate/ui';
+import { Button } from '@gate/ui';
+import { BlogIndexTemplate } from '@gate/ui-extend';
 import { ERROR_ACTION, ERROR_NOTE, ERROR_TITLE } from '@/lib/site';
 import { applyStoredTheme } from '@/lib/theme';
 import './globals.css';

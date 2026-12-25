@@ -1,0 +1,138 @@
+---
+title: 'The tour was tested, and its words were still wrong'
+description: 'The visual-diff console now has a manual whose tour steps are each checked by an acceptance scenario at merge, photographed by the same Playwright suite, and exported as a narrated video. Building it taught me where those checks stop: a scenario proves the behaviour, not the sentence beside it, and a measured box is not the box a reader sees.'
+date: '2026-12-15'
+tags: ['manual', 'testing', 'acceptance', 'agents']
+draft: false
+---
+
+The visual-diff console has a manual now. It opens on a tour,
+[five steps through the deployed console](https://manual.carloslima.dev/start?utm_source=blog),
+and each step is the same three things:
+
+- a **still**: the console's real screen, photographed by a capture;
+- numbered **callouts** on that still, each set on the corner of the element it names, from
+  the element's measured box;
+- one **acceptance scenario** named under the step, the Gherkin that checks at merge what the
+  step shows.
+
+The tour can be read as a page or played: one callout at a time on a timer, the narration
+as captions. It is also exported as a narrated video. The stills come from the same Playwright
+suite that runs the scenarios, so nothing in the manual is drawn by hand.
+
+I expected that to make the manual hard to get wrong. It made it hard to get wrong in the
+ways the tests look at. These are the places it was wrong anyway, and what each one taught me.
+
+## A scenario proves the behaviour, not the sentence
+
+Step 2 is about starting a job. It has been wrong twice, in opposite directions.
+
+In September the tour had no images yet: a sentence per step and a link into the console.
+The scenario behind step 2 says starting a job is disabled in the sample world, and two of
+the sentences said the same. The deployed console drew no start button at all. The scenario
+was right about its own world; the sentence was wrong about the page a reader would open.
+Opening the live page caught it, not the suite.
+
+In December the step had a still, and the console's sample world had changed: it now draws
+`start compare`, switched off, under a note saying why. The sentence, written from memory of
+September, said "There is no button to run it here."
+[PR #1220](https://github.com/climaa/acceptance-gate/pull/1220) fixed it again: the lede now
+says the button stays off in a sample, and callout 3 marks the button itself.
+
+Both times every check was green. The scenario checks what the console does. Nothing checks
+that a sentence in the manual agrees with the photograph above it, and I have not found a
+way to make that a test. What I do now is read each step's words against its still, not
+against the Gherkin and not against what I remember the console doing.
+
+## A measured box is not the box a reader sees
+
+Callouts are placed from measured boxes, so they cannot drift from the elements they name.
+That held. What failed was the measurement.
+
+Step 1 points at the list of screenshot sets. In the still, its outline ran about 130 px past
+the card, over the job panel next to it, and covered the first letter of every row. The
+player drew exactly the box it was given. The box was wrong:
+
+- The sets table is 712 px wide inside a scrolling container that shows 562.
+  Playwright's `boundingBox()` returned all 712, including the part a reader would have to
+  scroll to.
+- An outline is drawn on the edge of the box, inside the element. The table has no left
+  padding, so a 2 px line landed on each row's first glyph.
+
+[PR #1213](https://github.com/climaa/acceptance-gate/pull/1213) cuts every box to the columns
+its scrolling ancestors actually show, with step 1's own numbers as a unit test, and points
+the callout at the padded panel around the table instead of the table.
+
+The earlier version of the same lesson was about time rather than space. My first stills were
+taken in a step hook, right after a click. A step hook fires when the step returns, not when
+the page settles, so the first stills photographed the page being left, then a loading
+skeleton. The stills lane now visits each step's address and waits for its own condition:
+the address reached, no skeleton showing.
+
+Both are the same mistake. The test framework's idea of "the element" and "done" is not the
+reader's. Each still needs its own definition of both.
+
+## A reading pace is not a video pace
+
+The tour's playback holds each callout for as long as its words take to read: 185 words a
+minute over each step's lede and labels. The whole tour reads in about 92 seconds.
+
+The first narrated export used that clock. The voice for all five steps lasts about 24
+seconds, so the video was 93 seconds long with 10 to 17 seconds of silence after every line.
+It was correct and unwatchable.
+
+[PR #1214](https://github.com/climaa/acceptance-gate/pull/1214) paces the export by its
+narration instead: each step shows for its clip plus 0.7 seconds, and the player's clock is
+mapped onto that, so the callouts change in the same order and proportion as on the site,
+only sooner. The export went from 93.41 to 27.93 seconds.
+
+The export itself is never recorded in real time. Playwright's fake clock drives the player
+one frame at a time: take a screenshot, advance the clock by one frame, repeat, and pipe the
+PNGs to ffmpeg. The first export was 2,803 frames at 1920×1080 and took about a minute and
+three quarters. Because the page reports which step it is on through its own address, each
+frame also measures drift: step changes landed between 0.04 and 0.07 seconds after their
+computed starts, all before their voice.
+
+## An issue body must quote what it asks for
+
+Most of the manual's code was written by agents, from issues. The plan for it lives outside
+the repository, in a document the agents cannot read.
+
+One issue, [#1146](https://github.com/climaa/acceptance-gate/issues/1146), asked for the tour's
+data model "with the types as written there". The agent could not see "there", wrote a
+reasonable model of its own, and the validator around it passed. It was not the plan's model,
+and three later items needed fields it did not have.
+[Issue #1175](https://github.com/climaa/acceptance-gate/issues/1175) quoted the schema whole,
+verbatim, and called it the spec. That one landed right.
+
+An agent does what the issue says, and a reference to a document it cannot open says nothing.
+Since then, the issues I file quote the part of the plan they depend on.
+
+## The video, without asking YouTube first
+
+The last change was today. `/start` used to link to the narrated video; now it shows it,
+beside the lead and the Play button
+([PR #1228](https://github.com/climaa/acceptance-gate/pull/1228)).
+
+The obvious way is a YouTube iframe, or a library component that wraps one. Both load the
+thumbnail and the player from YouTube when the page loads. That is a request to a third party
+before the reader has asked for anything, and it is an image my screenshot captures cannot
+hold still: a thumbnail served by someone else can change between two captures.
+
+So the page shows a committed frame of the video under a play button. Until it is pressed it
+is a plain link to the video on YouTube, which also covers a reader without JavaScript.
+Pressing it swaps in the cookieless player with captions on and moves focus into it. The
+capture photographs the same image every time, and the design board draws the same
+frame.
+
+## What I would keep
+
+Every part of the manual a reader sees is produced by something the repository already
+tests: the stills by the end-to-end suite, the callouts by measured boxes, the timing by a
+unit-tested clock, the pages by the screenshot baselines. That made the manual cheap to keep
+in step with the console.
+
+It did not make it right. Each check covers the part its tool can see: the scenario sees
+behaviour, `boundingBox()` sees the element, the reading clock sees words. A reader sees a
+picture, a sentence and a sound together, and the only check I have for the three together
+is to open the page and read it.

@@ -54,8 +54,8 @@ addresses off one place and never rebuilds one by hand:
 | `source`     | `packages/ui/src/atoms/Badge/Badge.stories.tsx`, from Storybook's `index.json`                            |
 | `screenshot` | `http://127.0.0.1:3300/api/sets/baselines/shots/atoms__desktop__light__atoms-badge--accent.png`           |
 | `baseline`   | `packages/visual-diff/__baselines__/atoms__desktop__light__atoms-badge--accent.png`                       |
-| `board`      | `designs/01-atoms.pen`, the frame named by the variant key                                                |
-| `export`     | `designs/exports/01-atoms.png` at the scale and rectangle `01-atoms.tiles.json` records                   |
+| `board`      | `designs/01-atoms-1.pen`, the frame named by the variant key                                              |
+| `export`     | `designs/exports/01-atoms-1.png` at the scale and rectangle `01-atoms-1.tiles.json` records               |
 
 How each one is built:
 
@@ -140,9 +140,9 @@ it is followed every time:
    - **off the scale:** take the token whose ink lands within a pixel, and say which;
    - **against a foundation** (board 00, `tokens.css`): keep the foundation and list the value
      for the owner.
-4. **Fix on-token.** The CSS goes in `packages/ui/src/<tier>/` for the four component tiers, or
+4. **Fix on-token.** The CSS goes in `packages/ui/src/<tier>/`, or `packages/ui-extend/src/<tier>/`, for the four component tiers, or
    in the console's `apps/visual-diff-ui/app/styles/` for a screen. When the gap is inside a
-   `packages/ui` component the screen composes, the fix goes in that component.
+   design-system component the screen composes, the fix goes in that component.
 5. **Verify, then ask.** Build Storybook, run the differ's check in the container and read its
    summary. The change must explain every `changed` variant. The session **stops here** and
    asks before running `accept`, because accepting rewrites the committed baselines.

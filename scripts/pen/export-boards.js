@@ -8,6 +8,12 @@
 // `node scripts/pen/finish-export.mjs <manifest file>…`. Two steps because `Export`
 // names each PNG after its node id and cannot write anything but images.
 //
+// Each board's PNG goes to a folder of its own, `exports/.pending/<stem>/`. Node ids
+// are unique within a file, not across files: the paged `05-screens-*` boards were
+// copied from one another and share their top frame's id, so in one flat folder each
+// export overwrote the last, and a batch of manifests finished every stem with the
+// last board's pixels.
+//
 // A board is a top-level frame named `<stem> — <title>`. Since Pen's document
 // version 2.26 a saved file holds pages and the board sits on one, so a page is
 // walked through rather than read as a board; a 2.25 file has no page and reads
@@ -72,6 +78,8 @@ for (const { id, board, stem } of boards) {
 if (refused.length > 0) {
   for (const line of refused) Print(line);
 } else {
-  for (const { id, scale } of manifest) Export([id], 'png', './exports', { scale });
+  for (const { id, stem, scale } of manifest) {
+    Export([id], 'png', `./exports/.pending/${stem}`, { scale });
+  }
   Print('MANIFEST ' + JSON.stringify(manifest));
 }

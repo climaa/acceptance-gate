@@ -7,12 +7,12 @@
 // suite that has been quietly narrowed fails the check that was supposed to
 // exercise it rather than passing it.
 //
-// The checks themselves live in `lib/suite-integrity-core.mjs`, shared with the
+// The checks themselves live in `@gate/e2e-kit/suite-integrity`, shared with the
 // local lane's guard; what is lane-specific is here.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkLaneCoverage, runIntegrityCheck } from './lib/suite-integrity-core.mjs';
+import { checkLaneCoverage, runIntegrityCheck } from '@gate/e2e-kit/suite-integrity';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -135,12 +135,16 @@ const LANES = ['acceptance', 'local'];
  * It was 96 until Storybook became an app the suite visits: one scenario, a
  * story's address choosing the theme it is drawn in.
  *
+ * It was 97 until the manual's tour played: eight scenarios, the cover opening
+ * it, each still with its callouts and theme, a step's address, playback only
+ * on a press, the keyboard, reduced motion, and the pages answering.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 97;
+const EXPECTED_SCENARIOS = 105;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];

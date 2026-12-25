@@ -90,10 +90,27 @@ function measured({ width, height, scale }, png) {
   return { width, height: Math.round(png.height / actual), scale: actual };
 }
 
+/** Where export-boards.js left a board's PNG: a folder per stem, because node ids
+ *  repeat across board files (the paged `05-screens-*` boards share theirs). */
+const PENDING = join(EXPORTS, '.pending');
+
+const exportedPng = ({ id, stem }) => join(PENDING, stem, `${id}.png`);
+
+// Every PNG is checked before the first is moved, so a batch that stops here can be
+// run again as it is once the missing boards are exported.
+const missing = manifest.filter((entry) => !existsSync(exportedPng(entry)));
+for (const entry of missing) {
+  console.error(
+    `no ${exportedPng(entry)}: export ${entry.stem} again with scripts/pen/export-boards.js, then finish it`,
+  );
+}
+if (missing.length > 0) process.exit(1);
+
 for (const entry of manifest) {
-  const { id, stem, board, tiles } = entry;
+  const { stem, board, tiles } = entry;
   const file = join(EXPORTS, `${stem}.png`);
-  renameSync(join(EXPORTS, `${id}.png`), file);
+  renameSync(exportedPng(entry), file);
+  rmSync(join(PENDING, stem), { recursive: true, force: true });
   const { width, height, scale } = measured(entry, pngSize(file));
   if (scale !== entry.scale) {
     console.log(
@@ -127,5 +144,8 @@ for (const name of readdirSync(EXPORTS)) {
   rmSync(join(EXPORTS, name));
   console.log(`removed ${name}: there is no designs/${stem}.pen`);
 }
+
+if (existsSync(PENDING) && readdirSync(PENDING).length === 0)
+  rmSync(PENDING, { recursive: true });
 
 console.log(`${manifest.length} boards written to designs/exports/`);

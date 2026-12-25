@@ -7,6 +7,7 @@
 // cancel out is ahead of base and has nothing to land, and every filter here
 // used to wave it through. See strandedDisposition (sandcastle-noop-issues.mts).
 import { execSync } from 'node:child_process';
+import { closeSandbox } from './sandcastle-lifecycle.mts';
 import { createWorktreeSandbox } from './sandcastle-worktree-sandbox.mts';
 import { parseOverrideLabels } from './sandcastle-model-overrides.mts';
 import { isDocsOnlyDiff, runBuildVerify } from './sandcastle-build-verify.mts';
@@ -317,7 +318,7 @@ async function buildVerifyRescuedBranch(
     );
     return false;
   } finally {
-    await sandbox.close();
+    await closeSandbox(sandbox, `rescued branch ${ref.branch} (#${ref.id})`);
   }
 }
 

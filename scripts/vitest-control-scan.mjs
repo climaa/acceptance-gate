@@ -10,10 +10,10 @@
 // (`it.only.each`, `describe.concurrent.skip`). None of those is a finding
 // anything downstream would notice, so this is the tripwire.
 //
-// A scan that read nothing is refused, not passed: every `SCANNED_DIRS` entry
-// must hold at least one test file, and so must each workspace a `*` matches
-// that has a `vitest.config.*`. A workspace that moves its tests elsewhere turns
-// this red rather than silently dropping out of the scan.
+// A scan that read nothing is refused, not passed: every `PLUMBING_DIRS` entry
+// must hold at least one test file, and so must each workspace that has a
+// `vitest.config.*`. A workspace that moves its tests elsewhere turns this red
+// rather than silently dropping out of the scan.
 //
 // The one documented escape is a `// reason: <text>` comment on the same line, or a
 // comment line that is only that, directly above the call. The line above is
@@ -31,20 +31,21 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/**
- * Every directory whose tests the gate runs: each workspace's unit tests
- * (`turbo run test`) and the repo plumbing's (`vitest.sandcastle.config.mts`).
- * A `*` is one workspace directory. `apps/e2e` is not here: its lanes are
- * Gherkin, and their tag checks already refuse the same vocabulary.
- */
-export const SCANNED_DIRS = [
-  'apps/*/__tests__',
-  'packages/*/src',
-  'scripts/__tests__',
-  '.sandcastle/__tests__',
-];
+/** Where a workspace keeps its tests (`turbo run test`): beside its source, or in a
+ *  directory of their own. `apps/e2e` has neither: its lanes are Gherkin, and their
+ *  tag checks already refuse the same vocabulary. */
+const TEST_HOMES = ['__tests__', 'src'];
+
+/** The repo plumbing's tests (`vitest.sandcastle.config.mts`). */
+export const PLUMBING_DIRS = ['scripts/__tests__', '.sandcastle/__tests__'];
+
+/** Where a repository keeps the scripts that are its own rather than core. Read when it
+ *  is there; a repository with no script of its own has none. */
+export const OWN_TOOLS_DIR = 'tools';
 
 /** `foo.test.ts`, `foo.test.tsx`, `foo.test.mjs`: the suffixes in use here. */
 const TEST_FILE = /\.test\.(ts|tsx|mts|mjs)$/;
@@ -108,28 +109,29 @@ function hasVitestConfig(dir) {
 }
 
 /**
- * The directories one `SCANNED_DIRS` entry names; none when absent. `required`
- * marks the ones that must hold a test file on their own: a plain entry, and a
- * `*` workspace with a Vitest config.
+ * Every workspace under `parents`, with its test files.
  *
- * @param {string} root @param {string} pattern
- * @returns {{ label: string, dir: string, required: boolean }[]}
+ * @param {string} root @param {readonly string[]} parents
+ * @returns {{ label: string, files: string[], required: boolean }[]}
  */
-function expand(root, pattern) {
-  const [parent, star, ...rest] = pattern.split('/');
-  if (star !== '*') return [{ label: pattern, dir: join(root, pattern), required: true }];
+function workspaces(root, parents) {
+  return parents.flatMap((parent) => {
+    try {
+      return readdirSync(join(root, parent), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => {
+          const dir = join(root, parent, entry.name);
 
-  try {
-    return readdirSync(join(root, parent), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => ({
-        label: [parent, entry.name, ...rest].join('/'),
-        dir: join(root, parent, entry.name, ...rest),
-        required: hasVitestConfig(join(root, parent, entry.name)),
-      }));
-  } catch {
-    return [];
-  }
+          return {
+            label: `${parent}/${entry.name}`,
+            files: TEST_HOMES.flatMap((home) => testFiles(join(dir, home))),
+            required: hasVitestConfig(dir),
+          };
+        });
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** Every test file under `dir`, recursively, never descending into a
@@ -152,28 +154,35 @@ function testFiles(dir) {
 }
 
 /**
- * Every test file the scan reads under `root`, and what the scan is blind to:
- * each `SCANNED_DIRS` entry that matched no test file, and each required
- * directory inside a `*` entry that holds none. The CLI refuses both.
+ * Every test file the scan reads under `root`, and what the scan is blind to: a
+ * plumbing directory, or a workspace with a Vitest config, that holds none. The CLI
+ * refuses both.
  *
  * @param {string} [root]
+ * @param {readonly string[]} [parents]  The directories whose children are workspaces.
  * @returns {{ files: string[], empty: string[] }}
  */
-export function scannedFiles(root = ROOT) {
-  const dirs = SCANNED_DIRS.flatMap((pattern) =>
-    expand(root, pattern).map((dir) => ({ ...dir, pattern, files: testFiles(dir.dir) })),
-  );
-  const blindPatterns = SCANNED_DIRS.filter((pattern) =>
-    dirs.every((dir) => dir.pattern !== pattern || dir.files.length === 0),
-  );
-  const blindDirs = dirs.filter(
-    (dir) =>
-      dir.required && dir.files.length === 0 && !blindPatterns.includes(dir.pattern),
-  );
+export function scannedFiles(root = ROOT, parents = WORKSPACE_PARENTS) {
+  const sources = [
+    ...workspaces(root, parents),
+    ...PLUMBING_DIRS.map((label) => ({
+      label,
+      files: testFiles(join(root, label)),
+      required: true,
+    })),
+  ];
 
   return {
-    files: dirs.flatMap(({ files }) => files),
-    empty: [...blindPatterns, ...blindDirs.map(({ label }) => label)],
+    // A set: a repository whose own tools are workspaces too names some files twice.
+    files: [
+      ...new Set([
+        ...sources.flatMap(({ files }) => files),
+        ...testFiles(join(root, OWN_TOOLS_DIR)),
+      ]),
+    ],
+    empty: sources
+      .filter(({ files, required }) => required && files.length === 0)
+      .map(({ label }) => label),
   };
 }
 
@@ -186,8 +195,7 @@ function filesToScan() {
   if (empty.length > 0) {
     console.error(
       `vitest-control-scan: no test file under ${empty.join(', ')}. A scan that reads ` +
-        `nothing proves nothing; move the tests back or fix SCANNED_DIRS in ` +
-        `scripts/vitest-control-scan.mjs`,
+        `nothing proves nothing; keep them in ${TEST_HOMES.join('/ or ')}/`,
     );
     process.exit(2);
   }

@@ -65,7 +65,7 @@ interface StageInput {
 }
 
 function renderStage({
-  board = asBoard('01-atoms'),
+  board = asBoard('01-atoms-1'),
   split = 'columns',
   grid = false,
   shot = SHOT,
@@ -138,8 +138,10 @@ afterEach(cleanup);
 
 describe('the board pane', () => {
   it('shows the board on show in a pane the reader can move around in', () => {
+    // Act
     renderStage({ board: asBoard('x-visual-diff-pages') });
 
+    // Assert
     const board = screen.getByRole('img', { name: 'the console design board' });
 
     expect(board.getAttribute('src')).toBe(
@@ -149,25 +151,33 @@ describe('the board pane', () => {
   });
 
   it('presses the board on show, among every board', () => {
+    // Act
     renderStage({ board: asBoard('05-pages') });
 
+    // Assert
     expect(within(picker()).getAllByRole('button')).toHaveLength(BOARDS.length);
     expect(pressedIn(picker())).toEqual(['pages']);
   });
 
   it('asks for another board when one is picked', () => {
+    // Arrange
     const { onBoard } = renderStage();
 
+    // Act
     fireEvent.click(within(picker()).getByRole('button', { name: 'flows' }));
 
+    // Assert
     expect(onBoard).toHaveBeenCalledWith('06-flows-decisions');
   });
 
   it('asks for nothing when the board on show is picked again', () => {
+    // Arrange
     const { onBoard } = renderStage();
 
-    fireEvent.click(within(picker()).getByRole('button', { name: 'atoms' }));
+    // Act
+    fireEvent.click(within(picker()).getByRole('button', { name: 'atoms 1' }));
 
+    // Assert
     expect(onBoard).not.toHaveBeenCalled();
   });
 });
@@ -175,8 +185,10 @@ describe('the board pane', () => {
 describe('the screenshot pane', () => {
   // Read the same way as the board: fitted at 100%, dragged and zoomed.
   it('puts the screenshot beside the board, in a pane with its own zoom', () => {
+    // Act
     renderStage();
 
+    // Assert
     const pane = screen.getByRole('group', { name: 'after screenshot' });
 
     expect(within(pane).getByRole('img', { name: 'candidate' })).toBeTruthy();
@@ -185,8 +197,10 @@ describe('the screenshot pane', () => {
   });
 
   it('says why there is no screenshot, rather than framing nothing', () => {
+    // Act
     renderStage({ shot: { ...SHOT, src: undefined } });
 
+    // Assert
     expect(screen.queryByRole('img', { name: 'candidate' })).toBeNull();
     expect(screen.getByText('not on this side')).toBeTruthy();
   });
@@ -197,8 +211,10 @@ describe('the split and the grid', () => {
     container.querySelector('.vd-compare__design');
 
   it.each(['columns', 'rows'] as const)('lays the panes out as %s', (split) => {
+    // Act
     const { container } = renderStage({ split });
 
+    // Assert
     expect(design(container)?.getAttribute('data-split')).toBe(split);
   });
 
@@ -206,18 +222,24 @@ describe('the split and the grid', () => {
     measuredPanes();
 
     it('lays a grid over both panes when on', () => {
+      // Arrange
       renderStage({ grid: true });
 
+      // Act
       loadBothPanes();
 
+      // Assert
       expect(document.querySelectorAll('.ds-panzoom__grid')).toHaveLength(2);
     });
 
     it('lays none when off', () => {
+      // Arrange
       renderStage();
 
+      // Act
       loadBothPanes();
 
+      // Assert
       expect(document.querySelectorAll('.ds-panzoom__grid')).toHaveLength(0);
     });
   });
@@ -233,8 +255,10 @@ describe('the spacing readings', () => {
   const boxToggle = () => screen.getByRole('button', { name: 'show spacing boxes' });
 
   it('lists the readings in a row of its own below both panes', () => {
+    // Act
     const { container } = renderStage({ ledger: LEDGER });
 
+    // Assert
     expect(within(readings()).getAllByRole('row')).toHaveLength(4);
     const panel = container.querySelector('.vd-readings');
     expect(container.querySelector('.vd-compare__stage--design')?.contains(panel)).toBe(
@@ -245,10 +269,12 @@ describe('the spacing readings', () => {
   // Readings from another screenshot would be a panel describing one image
   // beside another — and boxes drawn on the wrong one.
   it('says nothing about a screenshot its readings were not read for', () => {
+    // Act
     renderStage({
       ledger: { ...LEDGER, key: 'atoms__desktop__dark__atoms-prose--default' },
     });
 
+    // Assert
     expect(screen.queryByRole('table', { name: 'Spacing readings' })).toBeNull();
     expect(screen.getByText('No token ledger for this comparison.')).toBeTruthy();
   });
@@ -257,54 +283,68 @@ describe('the spacing readings', () => {
     measuredPanes();
 
     it('outlines one box per element the readings name', () => {
+      // Arrange
       renderStage({ ledger: LEDGER });
 
+      // Act
       loadBothPanes();
 
       // Three rows, two elements: two paddings on one box are two readings
       // and one outline.
+      // Assert
       expect(marks()).toHaveLength(2);
       expect(emphasized()).toHaveLength(0);
     });
 
     it('emphasizes the box of the row a reader presses', () => {
+      // Arrange
       renderStage({ ledger: LEDGER });
       loadBothPanes();
 
+      // Act
       fireEvent.click(elementIn('padding-right'));
 
+      // Assert
       expect(elementIn('padding-right').getAttribute('aria-pressed')).toBe('true');
       expect(emphasized()).toHaveLength(1);
     });
 
     it('previews a box while the pointer is over its row, and lets it go', () => {
+      // Arrange
       renderStage({ ledger: LEDGER });
       loadBothPanes();
 
+      // Act
       fireEvent.mouseEnter(elementIn('row-gap'));
       const previewed = emphasized().length;
       fireEvent.mouseLeave(elementIn('row-gap'));
 
+      // Assert
       expect(previewed).toBe(1);
       expect(emphasized()).toHaveLength(0);
     });
 
     it('keeps the pressed box once focus leaves another row', () => {
+      // Arrange
       renderStage({ ledger: LEDGER });
       loadBothPanes();
       fireEvent.click(elementIn('padding-right'));
 
+      // Act
       fireEvent.focus(elementIn('row-gap'));
       fireEvent.blur(elementIn('row-gap'));
 
+      // Assert
       expect(elementIn('padding-right').getAttribute('aria-pressed')).toBe('true');
       expect(emphasized()).toHaveLength(1);
     });
 
     it('draws the boxes from the start, and puts its toggle on the screenshot pane', () => {
+      // Arrange & Act
       renderStage({ ledger: LEDGER });
       loadBothPanes();
 
+      // Assert
       const bar = screen.getByRole('group', { name: 'after screenshot zoom' });
 
       expect(within(bar).getByRole('button', { name: 'show spacing boxes' })).toBe(
@@ -314,13 +354,16 @@ describe('the spacing readings', () => {
     });
 
     it('takes the boxes off the screenshot when the toggle is released', () => {
+      // Arrange
       renderStage({ ledger: LEDGER });
       loadBothPanes();
 
+      // Act
       fireEvent.click(boxToggle());
       const hidden = marks().length;
       fireEvent.click(boxToggle());
 
+      // Assert
       expect(hidden).toBe(0);
       expect(marks()).toHaveLength(2);
     });
@@ -328,14 +371,17 @@ describe('the spacing readings', () => {
     // A reading on an element that is gone has no rect to point at, so there
     // is nothing for a toggle to show or hide.
     it('offers no toggle where no reading has a box', () => {
+      // Arrange
       const gone: LedgerReport = {
         ...LEDGER,
         changes: [{ ...reading('padding-right', null), change: 'gone', after: null }],
       };
       renderStage({ ledger: gone });
 
+      // Act
       loadBothPanes();
 
+      // Assert
       expect(screen.queryByRole('button', { name: 'show spacing boxes' })).toBeNull();
       expect(marks()).toHaveLength(0);
     });
@@ -366,8 +412,10 @@ describe('an image from your own computer', () => {
   const png = (name = 'my-design.png') => new File(['x'], name, { type: 'image/png' });
 
   it('offers a button for it on the board pane, named for what it does', () => {
+    // Act
     renderStage();
 
+    // Assert
     const button = within(
       screen.getByRole('group', { name: 'design board zoom' }),
     ).getByRole('button', { name: 'compare against an image from your computer' });
@@ -376,17 +424,22 @@ describe('an image from your own computer', () => {
   });
 
   it('accepts images only', () => {
+    // Act
     renderStage();
 
+    // Assert
     expect(fileInput().getAttribute('accept')).toBe('image/*');
   });
 
   // Never uploaded, never in the link: shown from an object URL in place.
   it('shows the picked image in place of the board, by its name', () => {
+    // Arrange
     renderStage();
 
+    // Act
     pick(png());
 
+    // Assert
     const image = screen.getByRole('img', { name: 'your design, my-design.png' });
     expect(image.getAttribute('src')).toBe('blob:local/1');
     // Shown, not only hovered: a keyboard or touch reader sees which file it is.
@@ -395,29 +448,38 @@ describe('an image from your own computer', () => {
   });
 
   it('presses no board while your image is the one on show', () => {
+    // Arrange
     renderStage();
 
+    // Act
     pick(png());
 
+    // Assert
     expect(pressedIn(picker())).toHaveLength(0);
   });
 
   it('goes back to the boards when one is picked, and lets the file go', () => {
+    // Arrange
     renderStage();
     pick(png());
 
-    fireEvent.click(within(picker()).getByRole('button', { name: 'atoms' }));
+    // Act
+    fireEvent.click(within(picker()).getByRole('button', { name: 'atoms 1' }));
 
-    expect(screen.getByRole('img', { name: 'the atoms design board' })).toBeTruthy();
+    // Assert
+    expect(screen.getByRole('img', { name: 'the atoms 1 design board' })).toBeTruthy();
     expect(revoked).toEqual(['blob:local/1']);
   });
 
   it('ignores a file that is not an image, rather than showing a broken one', () => {
+    // Arrange
     renderStage();
 
+    // Act
     pick(new File(['x'], 'notes.txt', { type: 'text/plain' }));
 
+    // Assert
     expect(created).toEqual([]);
-    expect(screen.getByRole('img', { name: 'the atoms design board' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'the atoms 1 design board' })).toBeTruthy();
   });
 });

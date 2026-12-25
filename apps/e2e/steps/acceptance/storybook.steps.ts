@@ -23,6 +23,6 @@ Then('the story is drawn in the dark theme', async ({ storybook }) => {
 Then('the story is drawn in the light theme', async ({ storybook }) => {
   await expect(storybook.story).toBeVisible();
   // Light is the absence of the attribute: tokens.css has no light block, so the
-  // preview writes none (apps/storybook/.storybook/color-scheme.ts).
+  // preview writes none (packages/storybook-kit/src/color-scheme.ts).
   await expect(storybook.previewRoot).not.toHaveAttribute('data-theme');
 });

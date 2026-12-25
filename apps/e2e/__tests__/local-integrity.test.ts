@@ -8,14 +8,14 @@ import {
   type Lane,
   type ParsedFeature,
   parseFeature,
-} from '../scripts/lib/suite-integrity-core.mjs';
+} from '@gate/e2e-kit/suite-integrity';
 
 // The script runs its check at import and exports nothing; what it owns is the
 // lane it hands the shared core. Replacing only `runIntegrityCheck` captures that
 // lane instead of spawning bddgen and Playwright, and leaves `parseFeature` real
 // so the tag rule is fed what the guard would actually parse.
 const { runIntegrityCheck } = vi.hoisted(() => ({ runIntegrityCheck: vi.fn() }));
-vi.mock('../scripts/lib/suite-integrity-core.mjs', async (importOriginal) => ({
+vi.mock('@gate/e2e-kit/suite-integrity', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   runIntegrityCheck,
 }));

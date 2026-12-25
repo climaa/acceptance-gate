@@ -8,7 +8,7 @@ import {
   type Lane,
   type ParsedFeature,
   parseFeature,
-} from '../scripts/lib/suite-integrity-core.mjs';
+} from '@gate/e2e-kit/suite-integrity';
 
 // The script runs its check at import and exports nothing; what it owns is the
 // lane it hands the shared core. Replacing `runIntegrityCheck` captures that lane
@@ -18,9 +18,8 @@ const { runIntegrityCheck, checkLaneCoverage } = vi.hoisted(() => ({
   runIntegrityCheck: vi.fn(),
   checkLaneCoverage: vi.fn(),
 }));
-vi.mock('../scripts/lib/suite-integrity-core.mjs', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../scripts/lib/suite-integrity-core.mjs')>();
+vi.mock('@gate/e2e-kit/suite-integrity', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@gate/e2e-kit/suite-integrity')>();
   checkLaneCoverage.mockImplementation(actual.checkLaneCoverage);
 
   return { ...actual, runIntegrityCheck, checkLaneCoverage };
@@ -87,7 +86,7 @@ describe('the acceptance suite', () => {
       name: 'acceptance-suite',
       workspace: WORKSPACE,
       featuresDir: 'features/acceptance',
-      expected: 97,
+      expected: 105,
       expectedName: 'EXPECTED_SCENARIOS',
     });
     expect(lane.config).toBeUndefined();
@@ -126,7 +125,7 @@ describe('the lane-coverage check', () => {
       throw new Error('the acceptance suite hands the core no extra check');
 
     // Act
-    lane.extraChecks();
+    lane.extraChecks([]);
 
     // Assert
     expect(checkLaneCoverage).toHaveBeenLastCalledWith(join(WORKSPACE, 'features'), [
@@ -141,7 +140,7 @@ describe('the lane-coverage check', () => {
       throw new Error('the acceptance suite hands the core no extra check');
 
     // Act
-    const failures = lane.extraChecks();
+    const failures = lane.extraChecks([]);
 
     // Assert
     expect(failures).toEqual([]);

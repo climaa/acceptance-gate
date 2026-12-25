@@ -342,9 +342,10 @@ jobs:
       # The comment links `steps.report-artifact.outputs.artifact-url`, which does
       # not exist until the upload has run; move the comment back above this and
       # the link silently degrades to the run URL on every PR, forever, with
-      # nothing red to notice it. Nothing in this repo validates workflow YAML or
-      # step order — there is no actionlint, no yamllint, and `.yml` is not in
-      # `format:check`'s glob — so this comment is the only guard there is.
+      # nothing red to notice it. Nothing in this repo validates this order —
+      # gate-workflow.test.ts holds only the steps the gate's manifest names, there
+      # is no actionlint, no yamllint, and `.yml` is not in `format:check`'s glob —
+      # so this comment is the only guard there is.
       - uses: actions/upload-artifact@v7
         id: report-artifact
         if: always()

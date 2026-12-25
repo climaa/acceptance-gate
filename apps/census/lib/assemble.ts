@@ -14,6 +14,8 @@ import {
   type Measurement,
 } from './measurement.ts';
 import { storyShare } from './figures.ts';
+import { gapId } from './gaps.ts';
+import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 
 /** Code fallow and the gate measure by path, never a package: named by the path and a slash. */
 export const PSEUDO_WORKSPACES = [
@@ -132,5 +134,43 @@ export function gapDiff(before: readonly Gap[] | undefined, after: readonly Gap[
   return {
     opened: [...is].filter((id) => !was.has(id)),
     closed: [...was].filter((id) => !is.has(id)),
+  };
+}
+
+/** The `layout-shift` gap ids of the routes with an address not confirmed. */
+const unconfirmedGaps = (workspaces: Measurement['workspaces']) =>
+  workspaces.flatMap((ws) => {
+    const shift = layoutShiftOf(ws);
+    if (shift === undefined) return [];
+    return shiftVerdict(shift)
+      .routes.filter((r) => r.unconfirmed.length > 0)
+      .map((r) => gapId('layout-shift', ws.path, r.route));
+  });
+
+/**
+ * What a new measurement does to the gaps of the previous one. A `layout-shift` gap
+ * that is no longer listed is closed only when every address of its route was
+ * settled: while one is not confirmed, or once its app is not measured at all, it
+ * is said to be that. One that was not confirmed is closed the run it is settled.
+ */
+export function measurementDiff(before: Measurement | undefined, after: Measurement) {
+  const { opened, closed } = gapDiff(before?.gaps, after.gaps);
+  const waited = unconfirmedGaps(before?.workspaces ?? []);
+  const open = new Set(after.gaps.map((g) => g.id));
+  const waiting = new Set(unconfirmedGaps(after.workspaces));
+  const gone = [...new Set([...closed, ...waited])].filter((id) => !open.has(id));
+  const unmeasured = after.workspaces
+    .filter((ws) => layoutShiftOf(ws) === undefined)
+    .map((ws) => `${gapId('layout-shift', ws.path)}:`);
+  const fate = (id: string) => {
+    if (waiting.has(id)) return 'notConfirmed';
+    return unmeasured.some((prefix) => id.startsWith(prefix)) ? 'notMeasured' : 'closed';
+  };
+  const those = (name: ReturnType<typeof fate>) => gone.filter((id) => fate(id) === name);
+  return {
+    opened,
+    closed: those('closed'),
+    notConfirmed: those('notConfirmed'),
+    notMeasured: those('notMeasured'),
   };
 }

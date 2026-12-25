@@ -9,7 +9,7 @@ import sitemap from '@/app/sitemap';
 const ORIGIN = 'https://census.carloslima.dev';
 
 describe('app/sitemap', () => {
-  it('lists the home and each dimension’s page, each again per category, and every workspace page the build prerenders, once each', async () => {
+  it('lists the home and each dimension’s page, each again per category, the dead code and styling pages, and every workspace page the build prerenders, once each', async () => {
     const params = await generateStaticParams();
 
     const urls = (await sitemap()).map(({ url }) => url);
@@ -28,6 +28,17 @@ describe('app/sitemap', () => {
       ...['packages', 'apps', 'scripts'].flatMap((category) =>
         pages.map((page) => `${ORIGIN}${page}/category/${category}`),
       ),
+      ...['', '/files', '/exports', '/types', '/unlisted-dependencies', '/cycles'].map(
+        (kind) => `${ORIGIN}/dimension/health/dead-code${kind}`,
+      ),
+      ...[
+        '',
+        '/token-drift',
+        '/duplicate-blocks',
+        '/complex-selectors',
+        '/important',
+        '/unused-classes',
+      ].map((kind) => `${ORIGIN}/dimension/health/styling${kind}`),
       ...params.map(({ workspace }) => `${ORIGIN}/${workspace}`),
     ]);
     expect(new Set(urls).size).toBe(urls.length);

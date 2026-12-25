@@ -12,6 +12,7 @@ export type SectionKey =
   | 'files'
   | 'gaps'
   | 'states'
+  | 'shift'
   | 'screens'
   | 'components'
   | 'boards'
@@ -24,6 +25,7 @@ export const WORKSPACE_SECTION: Record<SectionKey, { id: string; label: string }
   files: { id: 'census-files-title', label: 'files' },
   gaps: { id: 'census-gaps-title', label: 'gaps' },
   states: { id: 'census-states-title', label: 'states' },
+  shift: { id: 'census-shift-title', label: 'layout shift' },
   screens: { id: 'census-inventory-title', label: 'screens' },
   components: { id: 'census-inventory-title', label: 'components' },
   boards: { id: 'census-boards-title', label: 'boards' },
@@ -41,6 +43,7 @@ export function workspaceSections(view: WorkspaceView): SectionKey[] {
     ['files', view.files !== null],
     ['gaps', true],
     ['states', states],
+    ['shift', view.layoutShift !== null],
     [inventory, view.inventory !== null],
     ['boards', view.boards !== null],
     ['tiles', view.tileDistances !== null],
@@ -54,3 +57,10 @@ export const sectionLinks = (keys: readonly SectionKey[]) =>
     label: WORKSPACE_SECTION[key].label,
     href: `#${WORKSPACE_SECTION[key].id}`,
   }));
+
+/**
+ * Where on its workspace's page a gap of `kind` has its figure drawn: a layout-shift
+ * gap's card. Undefined for a kind whose row says it all.
+ */
+export const gapCardHash = (kind: string): string | undefined =>
+  kind === 'layout-shift' ? `#${WORKSPACE_SECTION.shift.id}` : undefined;

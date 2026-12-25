@@ -13,6 +13,10 @@
 // that commit) unless `--allow-dirty` is passed, and it writes nothing when either
 // file fails validation: it prints every failing path and exits 1.
 //
+// Each app with a serve entry is also read in a browser, as published and as built
+// here, for how much its pages shift (scripts/layout-shift-stage.mjs). That stage
+// spawns its measurer and waits for it: this file stays synchronous.
+//
 // `--root <checkout> --out <dir>` measures ANOTHER checkout with this code: a
 // repository seeded from this one, which carries a `census.config.json` at its
 // root (lib/config.ts) and none of census. Both files, a copy of the config, its
@@ -23,6 +27,14 @@
 // it runs through turbo the tasks the checkout's `test` task depends on there
 // (lib/collect/prerequisites.ts); one that fails leaves that workspace's code
 // unmeasured, naming it, and the rest of the measurement goes on.
+//
+// A checkout with no `census.config.json`, or one that leaves fields out, has its
+// config discovered from its tracked files (lib/detect.ts): its apps from the
+// workspaces with a framework, each `.feature` attributed to the app that holds
+// it or that its folder or name says, every field the file states laid over that
+// whole. A feature no rule attributes counts in the suite, is credited to no app
+// and is named in the log. The config the run used is the one written under
+// `<dir>`, so a person can copy it back as the checkout's own.
 //
 // `--config <discovery.json> --level <1-4>`, beside `--root` and `--out`, is audit
 // mode: it measures a repository this one does not own, from the discovery
@@ -59,18 +71,36 @@ import { chartScaleCss } from '../lib/chart-scale.ts';
 import {
   categoryOf,
   gapCounts,
-  gapDiff,
   historyPoint,
+  measurementDiff,
   withPoint,
 } from '../lib/assemble.ts';
 import {
   acceptanceValues,
   auditAcceptanceValues,
-  auditScenarios,
+  auditSuiteCount,
   countScenarios,
 } from '../lib/collect/acceptance.ts';
-import { configStems, listedStems, workspaceBoards } from '../lib/collect/boards.ts';
-import { codeValue, hasCoverageBlock, linesFloor } from '../lib/collect/code.ts';
+import {
+  acceptedField,
+  withoutAcceptedCouplings,
+  withoutOwnSheetCouplings,
+} from '../lib/accepted-couplings.ts';
+import { leftToParent } from '../lib/core-packages.ts';
+import {
+  configStems,
+  listedStems,
+  tierBoardsOwner,
+  workspaceBoards,
+} from '../lib/collect/boards.ts';
+import { codeValue, linesFloor, measuresCoverage } from '../lib/collect/code.ts';
+import { conventionLoads, withoutConventionLoads } from '../lib/collect/conventions.ts';
+import {
+  generatedFiles,
+  pythonWithoutGenerated,
+  withoutGenerated,
+} from '../lib/collect/generated.ts';
+import { deadCode } from '../lib/collect/dead-code.ts';
 import { fileFacts, repositoryHealth, workspaceHealth } from '../lib/collect/health.ts';
 import {
   NO_PYTHON,
@@ -79,10 +109,14 @@ import {
   readPythonReports,
   withPythonFindings,
   withPythonHealth,
+  withoutLoadedModules,
 } from '../lib/collect/python-health.ts';
+import { ownTests, withoutWorkspaces } from '../lib/collect/left-out.ts';
+import { mayShift } from '../lib/collect/may-shift.ts';
 import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
+import { routerFiles, within } from '../lib/collect/router-files.ts';
 import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
 import { screenStates } from '../lib/collect/screen-states.ts';
 import { driftedStories, tileRows } from '../lib/collect/tiles.ts';
@@ -96,17 +130,22 @@ import {
   storyIdsOf,
   storyImports,
   storyParts,
+  UI_PACKAGES,
   uiVisual,
 } from '../lib/collect/visual.ts';
 import {
   CHECKOUT_CONFIG,
   configFromDiscovery,
+  configProblems,
   DEFAULT_CONFIG,
+  parseOverrides,
   readConfig,
   readDiscovery,
+  statesEveryField,
 } from '../lib/config.ts';
+import { detectConfig, isLocalFeature } from '../lib/detect.ts';
 import { featureName, unmappedFeatures } from '../lib/features.ts';
-import { frameworkOf } from '../lib/discover.ts';
+import { discover, frameworkOf, githubRepo } from '../lib/discover.ts';
 import { deriveGaps } from '../lib/gaps.ts';
 import {
   LEVELS,
@@ -116,6 +155,7 @@ import {
   stagesFor,
 } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
+import { layoutShiftStage } from './layout-shift-stage.mjs';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FALLOW_VERSION = '3.36.0';
@@ -144,6 +184,12 @@ let CONFIG = DEFAULT_CONFIG;
 let ELSEWHERE = false;
 /** Audit mode: what census:discover said about a checkout this one does not own. */
 let DISCOVERY = null;
+/**
+ * A checkout whose config was discovered, wholly or in part (lib/detect.ts): the
+ * tracked `.feature` files the config was attributed from, the features no rule
+ * attributed, and its discovered JavaScript and TypeScript workspaces.
+ */
+let DISCOVERED = null;
 /** How much of the checkout runs (CONTEXT.md, _level_); 4 outside audit mode. */
 let LEVEL = 4;
 /** The stages the level runs (lib/stages.ts). */
@@ -240,22 +286,58 @@ function enterAudit({ config, level }) {
   STAGES = plan;
 }
 
-/** The checkout's own `census.config.json`, or exit naming every problem with it. */
+/** What the config's rules ask of the checkout, given its `.feature` files. */
+const checkoutFacts = (featureFiles) => ({
+  has: (path) => existsSync(join(ROOT, path)),
+  featureNames: featureFiles.map(featureName),
+  routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
+  tracks: (path) => tracked(path).length > 0,
+});
+
+/**
+ * This repository's config: the constants, with its apps' serve entries laid over
+ * them from a file of their own (lib/config.ts, `serve`); or exit naming every problem.
+ */
+function ownConfig() {
+  const file = join(DATA, 'serve.json');
+  let serve;
+  try {
+    serve = readJson(file);
+  } catch (error) {
+    fail(`${file} cannot be read: ${error.message}`);
+  }
+  const read = readConfig(
+    { ...DEFAULT_CONFIG, serve },
+    checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
+  );
+  if (read.problems)
+    fail(
+      `this repository's config, with ${file}, has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
+    );
+  return read.config;
+}
+
+/**
+ * The checkout's config: its own `census.config.json` when that states every
+ * field, else what its tracked files say with whatever the file states laid over
+ * it (lib/detect.ts); or exit naming every problem.
+ */
 function checkoutConfig() {
   const file = join(ROOT, CHECKOUT_CONFIG);
-  if (!existsSync(file))
-    fail(`${file} is missing: a checkout measured with --root says what it is there`);
-  let value;
-  try {
-    value = readJson(file);
-  } catch (error) {
-    fail(`${file} is not JSON: ${error.message}`);
+  const present = existsSync(file);
+  let value = {};
+  if (present) {
+    try {
+      value = readJson(file);
+    } catch (error) {
+      fail(`${file} is not JSON: ${error.message}`);
+    }
   }
-  const read = readConfig(value, {
-    has: (path) => existsSync(join(ROOT, path)),
-    featureNames: tracked('apps/e2e/features/**/*.feature').map(featureName),
-    routes: (path) => routeStates(appRouteFiles({ path })).map((r) => r.route),
-  });
+  if (!present || !statesEveryField(value)) return discoveredConfig(file, present, value);
+  const read = readConfig(
+    value,
+    checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
+  );
   if (read.problems)
     fail(
       `${file} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
@@ -263,12 +345,86 @@ function checkoutConfig() {
   return read.config;
 }
 
-/** Point the run at another checkout when `--root` and `--out` say so. */
+/** A git answer, or `null` when git has none (a checkout with no origin). */
+function gitOrNull(...args) {
+  try {
+    return git(...args);
+  } catch {
+    return null;
+  }
+}
+
+/** A tracked file's text, or `null` when it is not a readable file. */
+function textOrNull(file) {
+  try {
+    return readFileSync(join(ROOT, file), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** What census:discover would say about the checkout, read in place; or exit 2 out of scope. */
+function discoverCheckout() {
+  const found = discover(
+    { files: tracked('.'), read: textOrNull },
+    {
+      repo: githubRepo(gitOrNull('remote', 'get-url', 'origin')),
+      commit: git('rev-parse', 'HEAD'),
+    },
+  );
+  if ('outOfScope' in found) fail(`out of scope: ${found.outOfScope}`, 2);
+  return found;
+}
+
+/** The config discovered from the checkout's files, the fields `value` states laid over it. */
+function discoveredConfig(file, present, value) {
+  const stated = parseOverrides(value);
+  if (stated.problems)
+    fail(
+      `${file} has ${stated.problems.length} problem(s):\n  ${stated.problems.join('\n  ')}`,
+    );
+  const discovery = discoverCheckout();
+  const featureFiles = tracked('*.feature');
+  const detected = detectConfig(discovery, featureFiles, stated.overrides);
+  const problems =
+    detected.problems ??
+    configProblems(detected.config, checkoutFacts(featureFiles), {
+      everyFeature: stated.overrides.features !== undefined,
+    });
+  if (problems.length > 0)
+    fail(
+      `the discovered config has ${problems.length} problem(s); state the field in ${file} to settle it:\n  ${problems.join('\n  ')}`,
+    );
+  const { config, unattributed } = detected;
+  const said = Object.keys(stated.overrides);
+  log(
+    `${present ? `${CHECKOUT_CONFIG} states ${said.join(', ') || 'nothing'}; the rest is discovered` : `no ${CHECKOUT_CONFIG}: the config is discovered`}: ${
+      Object.entries(config.apps)
+        .map(([app, path]) => `${app} (${path})`)
+        .join(', ') || 'no app'
+    }`,
+  );
+  if (unattributed.length > 0)
+    log(
+      `feature(s) no rule attributes to an app, counted in the suite and credited to none: ${unattributed.join(', ')}; map them under "features" in ${CHECKOUT_CONFIG}`,
+    );
+  DISCOVERED = {
+    featureFiles,
+    unattributed,
+    workspaces: discovery.workspaces.filter((ws) => !isPython(ws)),
+  };
+  return config;
+}
+
+/** Point the run at another checkout when `--root` and `--out` say so; else read this one's config. */
 function target() {
   const root = pathFlag('--root');
   const out = pathFlag('--out');
   const audit = auditFlags(root !== undefined || out !== undefined);
-  if (root === undefined && out === undefined) return;
+  if (root === undefined && out === undefined) {
+    CONFIG = ownConfig();
+    return;
+  }
   if (root === undefined || out === undefined)
     fail(
       '--root <checkout> and --out <dir> go together: one names what is measured, the other where it is written',
@@ -316,10 +472,30 @@ function workspaces() {
       path: dirname(file),
     }),
   );
-  return [...packages, ...CONFIG.pseudoWorkspaces].map((ws) => ({
-    ...ws,
-    category: categoryOf(ws.path),
-  }));
+  // A discovered config also measures the workspaces outside apps/ and packages/.
+  const listed = new Set(packages.map((ws) => ws.path));
+  const discovered = (DISCOVERED?.workspaces ?? [])
+    .filter((ws) => !listed.has(ws.path))
+    .map(({ name, path, category }) => ({ name, path, category }));
+  return [
+    ...[...packages, ...CONFIG.pseudoWorkspaces].map((ws) => ({
+      ...ws,
+      category: categoryOf(ws.path),
+    })),
+    ...discovered,
+  ];
+}
+
+/** The workspaces to measure, and the core packages a child leaves to its parent (lib/core-packages.ts). */
+function measurable() {
+  const all = workspaces();
+  const left = DISCOVERY ? [] : leftToParent(CONFIG.repo, all);
+  if (left.length > 0)
+    log(`left to the parent to measure: ${left.map((ws) => ws.path).join(', ')}`);
+  return {
+    list: all.filter((ws) => !left.includes(ws)),
+    leftOut: left.map(({ name, path }) => ({ name, path })),
+  };
 }
 
 /** The vitest config a workspace runs under, repo-relative, if any. */
@@ -331,7 +507,7 @@ function configOf(ws) {
   return name ? `${ws.path}/${name}` : undefined;
 }
 
-/** A test file's source, or nothing for a file the report names and the tree no longer has. */
+/** A file's source, or nothing for one the tree does not have. */
 function sourceOf(file) {
   try {
     return readFileSync(file, 'utf8');
@@ -364,8 +540,8 @@ function vitestKinds(runs) {
 }
 
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
-function runSuite(config, dir) {
-  const measured = hasCoverageBlock(readFileSync(join(ROOT, config), 'utf8'));
+function runSuite(config, dir, leftOut) {
+  const measured = measuresCoverage(config, (path) => sourceOf(join(ROOT, path)));
   const out = join(OUT, dir);
   const shared = config === CONFIG.sharedVitestConfig;
   const coverage = measured
@@ -390,7 +566,7 @@ function runSuite(config, dir) {
     shared ? ROOT : join(ROOT, dirname(config)),
     { env: { NODE_V8_COVERAGE: CHILDREN } },
   );
-  const report = readJson(join(out, 'tests.json'));
+  const report = ownTests(readJson(join(out, 'tests.json')), leftOut, ROOT);
   return {
     measured,
     tests: report.numTotalTests,
@@ -438,12 +614,12 @@ function prerequisite(task) {
   return false;
 }
 
-function runSuites(list, blocked) {
+function runSuites(list, blocked, leftOut) {
   const runs = new Map();
   for (const ws of list) {
     const config = configOf(ws);
     if (config && !blocked.has(ws.path) && !runs.has(config))
-      runs.set(config, runSuite(config, config.replaceAll('/', '_')));
+      runs.set(config, runSuite(config, config.replaceAll('/', '_'), leftOut));
   }
   return runs;
 }
@@ -503,6 +679,30 @@ function groupsOf(report) {
       },
     ]),
   );
+}
+
+/** A tracked file's text, or `undefined` when it cannot be read (lib/collect/conventions.ts). */
+function readTracked(file) {
+  try {
+    return readFileSync(join(ROOT, file), 'utf8');
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * fallow's reports without the hidden couplings the config accepts, each stale pair
+ * logged, nor those between a component and its own sheet; and the pairs that
+ * explained one.
+ */
+function acceptedReports(reports) {
+  const read = withoutAcceptedCouplings(reports, CONFIG.acceptedCouplings ?? []);
+  for (const line of read.stale) log(`stale, remove it from the config: ${line}`);
+  const has = (path) => existsSync(join(ROOT, path));
+  return {
+    reports: withoutOwnSheetCouplings(read.reports, has),
+    explained: read.explained,
+  };
 }
 
 /** fallow's reports; `coverage` is the merged map, absent when no suite ran. */
@@ -589,7 +789,7 @@ function complexipy(paths, scratch) {
  * --root. What each printed is kept in the scratch directory. vulture exits 3
  * when it finds dead code and 1 on a file it cannot parse, reporting the rest.
  */
-function pythonReports(list) {
+function pythonReports(list, loads, generated) {
   const scratch = join(OUT, 'python');
   mkdirSync(scratch, { recursive: true });
   const files = pythonFiles(
@@ -614,7 +814,10 @@ function pythonReports(list) {
   writeFileSync(join(scratch, 'radon-cc.json'), outputs.cc);
   writeFileSync(join(scratch, 'vulture.txt'), outputs.vulture);
   const sources = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
-  return { reports: readPythonReports(outputs, ROOT, sources) };
+  const read = readPythonReports(outputs, ROOT, sources);
+  return {
+    reports: pythonWithoutGenerated(withoutLoadedModules(read, loads.files), generated),
+  };
 }
 
 function storybookStories() {
@@ -723,13 +926,20 @@ function withTileDistances(value, ws, stories, scores) {
   return rows.length === 0 ? value : { ...value, tileDistances: rows };
 }
 
+/** The value with how much the app's pages shift, when it is measured and the stage read it. */
+function withLayoutShift(value, ws, shifts) {
+  const layoutShift = shifts.get(ws.path);
+  if (value.state !== 'measured' || layoutShift === undefined) return value;
+  return { ...value, layoutShift };
+}
+
 /** The console's two board lists: the boards it opens, from the served repository's
  *  config, and the story sample's tile maps, read as text. `null` in a checkout with
  *  no console. */
 const CONSOLE_BOARDS = 'visual-diff.config.json';
 const CONSOLE_TILE_MAPS = 'apps/visual-diff-ui/app/_screens/board-sample.ts';
 
-function boardInputs(stories) {
+function boardInputs(stories, leftOut) {
   const stems = tracked('designs/*.pen')
     .map((file) => file.slice('designs/'.length, -'.pen'.length))
     .filter((stem) => !stem.includes('/') && !stem.endsWith('.lib'));
@@ -753,6 +963,7 @@ function boardInputs(stories) {
     exported,
     tileKeys,
     storyIds: new Set(stories.map((story) => story.id)),
+    tierOwner: tierBoardsOwner(leftOut),
     console:
       boards === null || tileMaps === null
         ? null
@@ -770,6 +981,18 @@ function withBoards(value, ws, boards) {
   return rows.length === 0 ? value : { ...value, boards: rows };
 }
 
+/**
+ * The value with the lines of the workspace's source that may shift a page, when it
+ * is measured: read from the files alone, so with no serve entry, browser or stage.
+ */
+function withMayShift(value, ws) {
+  if (value.state !== 'measured') return value;
+  const root = within(ws.path, '');
+  const files = tracked(ws.path).map((file) => file.slice(root.length));
+  const read = (file) => readFileSync(join(ROOT, ws.path, file), 'utf8');
+  return { ...value, mayShift: mayShift(files, read) };
+}
+
 /** Every deployed app's Acceptance value, and the scenarios the acceptance suite runs. */
 function acceptanceInputs() {
   if (DISCOVERY) return auditAcceptance();
@@ -777,22 +1000,39 @@ function acceptanceInputs() {
   return { values: acceptanceValues(features.counts, CONFIG), suite: features.suite };
 }
 
-/** Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from the text. */
+/**
+ * Level 1's Acceptance: the discovered suite, its Gherkin scenarios counted from
+ * the text, a Playwright or Cypress suite's spec files counted for the repository.
+ */
 function auditAcceptance() {
   const sources =
     DISCOVERY.acceptance.kind === 'gherkin'
       ? tracked('*.feature').map((file) => readFileSync(join(ROOT, file), 'utf8'))
       : [];
-  const scenarios = auditScenarios(DISCOVERY.acceptance, sources);
+  const suite = auditSuiteCount(DISCOVERY.acceptance, sources);
   return {
-    values: auditAcceptanceValues(DISCOVERY.acceptance, scenarios, CONFIG),
-    suite: scenarios,
+    values: auditAcceptanceValues(DISCOVERY.acceptance, suite, CONFIG),
+    suite,
   };
 }
 
+/**
+ * Whether a feature file is in the acceptance suite: under `features/acceptance/`
+ * in a checkout seeded from this one; in a discovered one that has no such
+ * folder, every feature not under `local/`.
+ */
+function inSuite(files) {
+  const seeded = (f) => f.includes('/features/acceptance/');
+  if (!DISCOVERED || files.some(seeded)) return seeded;
+  return (f) => !isLocalFeature(f);
+}
+
 function featureCounts() {
-  const files = tracked('apps/e2e/features/**/*.feature');
-  const unmapped = unmappedFeatures(files.map(featureName), CONFIG);
+  const files = DISCOVERED?.featureFiles ?? tracked('apps/e2e/features/**/*.feature');
+  const unattributed = new Set(DISCOVERED?.unattributed ?? []);
+  const unmapped = unmappedFeatures(files.map(featureName), CONFIG).filter(
+    (name) => !unattributed.has(name),
+  );
   if (unmapped.length > 0)
     fail(
       `features missing from ${ELSEWHERE ? CHECKOUT_CONFIG : 'apps/census/lib/features.ts'}: ${unmapped.join(', ')}`,
@@ -803,9 +1043,7 @@ function featureCounts() {
       countScenarios(readFileSync(join(ROOT, f), 'utf8')),
     ]),
   );
-  const acceptance = files
-    .filter((f) => f.includes('/features/acceptance/'))
-    .map(featureName);
+  const acceptance = files.filter(inSuite(files)).map(featureName);
   return { counts, suite: acceptance.reduce((sum, name) => sum + counts[name], 0) };
 }
 
@@ -869,7 +1107,7 @@ const NO_SUBJECTS = { incomplete: [], unstoried: [], routes: [] };
 function visualDimension(ws, stories, sources) {
   const own = stories.filter((s) => s.file.startsWith(`${ws.path}/`));
   const parts = storyParts(own, sources.tiled, sources.baselined);
-  if (ws.path === 'packages/ui') {
+  if (UI_PACKAGES.includes(ws.path)) {
     const ui = uiVisual(
       tracked(ws.path),
       stories,
@@ -932,22 +1170,9 @@ function visualDimension(ws, stories, sources) {
   };
 }
 
-/** A repo-relative path inside a workspace, where `.` is the root. */
-const within = (path, sub) => (path === '.' ? sub : `${path}/${sub}`);
-
-/** A router's files, relative to its `<router>/` (or `src/<router>/`) directory. */
-function routerFiles(ws, router) {
-  for (const dir of [router, `src/${router}`]) {
-    const at = within(ws.path, dir);
-    const files = tracked(at).map((f) => f.slice(at.length + 1));
-    if (files.length > 0) return { at, files };
-  }
-  return { at: '', files: [] };
-}
-
 /** A Next App Router workspace's route files, relative to its `app/` (or `src/app/`). */
 function appRouteFiles(ws) {
-  return routerFiles(ws, 'app').files;
+  return routerFiles(tracked(ws.path), ws.path, 'app').files;
 }
 
 /** The framework a workspace serves: discovery's word, else its package.json's dependencies. */
@@ -962,7 +1187,7 @@ function frameworkOfWorkspace(ws) {
 /** The workspace's screen states, read by the collector its framework calls for. */
 function screenStatesOf(ws) {
   const framework = frameworkOfWorkspace(ws);
-  const app = routerFiles(ws, 'app');
+  const app = routerFiles(tracked(ws.path), ws.path, 'app');
   const errorBoundaries =
     framework === 'expo'
       ? new Set(
@@ -973,15 +1198,17 @@ function screenStatesOf(ws) {
       : new Set();
   return screenStates(framework, {
     app: app.files,
-    pages: framework === 'next' ? routerFiles(ws, 'pages').files : [],
+    pages:
+      framework === 'next' ? routerFiles(tracked(ws.path), ws.path, 'pages').files : [],
     errorBoundaries,
   });
 }
 
 /**
- * Visual where the level builds no Storybook: unmeasured, but a workspace's
- * routes are still read from its file names by its framework's collector, so a
- * route with no loading, error or not-found state is still a gap.
+ * Visual where no Storybook was built, because the level builds none or the
+ * repository has none: unmeasured, but a workspace's routes are still read from
+ * its file names by its framework's collector, so a route with no loading, error
+ * or not-found state is still a gap.
  */
 function unbuiltVisual(ws) {
   // A Python workspace renders no component and has no route file a collector reads.
@@ -994,7 +1221,9 @@ function unbuiltVisual(ws) {
     value: {
       dimension: 'visual',
       state: 'unmeasured',
-      reason: `Level ${LEVEL} builds no Storybook`,
+      reason: STAGES.storybook
+        ? 'The repository has no Storybook'
+        : `Level ${LEVEL} builds no Storybook`,
     },
     subjects: {
       ...NO_SUBJECTS,
@@ -1021,14 +1250,18 @@ function healthDimension(ws, { reports, python }) {
 function measureWorkspaces(list, inputs) {
   const subjects = {};
   const measured = list.map((ws) => {
-    const visual = STAGES.storybook
+    const visual = inputs.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
-    visual.value = withTileDistances(
-      withBoards(visual.value, ws, inputs.boards),
+    visual.value = withLayoutShift(
+      withTileDistances(
+        withMayShift(withBoards(visual.value, ws, inputs.boards), ws),
+        ws,
+        inputs.stories,
+        inputs.tileScores,
+      ),
       ws,
-      inputs.stories,
-      inputs.tileScores,
+      inputs.shifts,
     );
     subjects[ws.path] = visual.subjects;
     return {
@@ -1080,12 +1313,14 @@ function report(measurement, before) {
   const counts = gapCounts(measurement.gaps);
   log(`${measurement.gaps.length} gaps at ${measurement.commit.slice(0, 7)}`);
   for (const [kind, n] of Object.entries(counts)) log(`  ${kind.padEnd(22)} ${n}`);
-  const diff = gapDiff(before?.gaps, measurement.gaps);
+  const diff = measurementDiff(before, measurement);
   log(
     `against the committed measurement: ${diff.opened.length} opened, ${diff.closed.length} closed`,
   );
   for (const id of diff.opened) log(`  + ${id}`);
   for (const id of diff.closed) log(`  - ${id}`);
+  for (const id of diff.notConfirmed) log(`  ? ${id}: not confirmed, so not closed`);
+  for (const id of diff.notMeasured) log(`  ? ${id}: no longer measured, so not closed`);
 }
 
 function write(measurement, history) {
@@ -1116,14 +1351,17 @@ function write(measurement, history) {
 /**
  * What the checkout looks like, for the app to wear over its own (lib/look.ts):
  * its design system's `tokens.css`, the `fonts.css` beside it and the woff2 they
- * name, copied under `<out>/look/` as they stand at the measured commit. A
+ * name, copied under `<out>/look/` as they stand at the measured commit. They are
+ * its own `packages/ui-extend`'s, or `packages/ui`'s where it has none. A
  * checkout whose tokens live in their own `packages/tokens` workspace (torn)
  * has its `tokens.css` read from there. When those tokens define no chart scale,
  * `charts.css` beside them carries one derived from the accent
  * (lib/chart-scale.ts).
  */
 function copyLook() {
-  const from = join(ROOT, 'packages', 'ui', 'src');
+  const own = join(ROOT, 'packages', 'ui-extend', 'src');
+  const shared = join(ROOT, 'packages', 'ui', 'src');
+  const from = existsSync(join(own, 'fonts.css')) ? own : shared;
   const to = join(DATA, 'look');
   rmSync(to, { recursive: true, force: true });
   const fonts = join(from, 'fonts');
@@ -1133,7 +1371,8 @@ function copyLook() {
         .map((name) => `fonts/${name}`)
     : [];
   const tokens = [
-    join(from, 'tokens.css'),
+    join(own, 'tokens.css'),
+    join(shared, 'tokens.css'),
     join(ROOT, 'packages', 'tokens', 'tokens.css'),
   ];
   const sources = new Map([
@@ -1164,7 +1403,9 @@ function toolVersions(list, python) {
   return {
     vitest: versionOf('vitest', ['apps/census', ...anywhere]),
     fallow: ELSEWHERE ? versionOf('fallow', ['.']) : FALLOW_VERSION,
-    storybook: versionOf('storybook', [CONFIG.storybook]),
+    ...(CONFIG.storybook === null
+      ? {}
+      : { storybook: versionOf('storybook', [CONFIG.storybook]) }),
     node: process.versions.node,
   };
 }
@@ -1180,7 +1421,7 @@ const NO_SOURCES = {
 };
 
 /** An audit's level and what its discovery said; nothing outside audit mode. */
-const auditFields = () =>
+const auditFields = (generated) =>
   DISCOVERY
     ? {
         level: LEVEL,
@@ -1188,6 +1429,7 @@ const auditFields = () =>
           repo: DISCOVERY.repo,
           commit: DISCOVERY.commit,
           missing: DISCOVERY.missing,
+          generated: { files: generated.files.size, lines: generated.lines },
         },
       }
     : {};
@@ -1199,23 +1441,48 @@ const auditGaps = (reports) => ({
   suite: DISCOVERY?.acceptance.kind !== 'none',
 });
 
+/** Outside an audit, nothing is set aside as generated. */
+const NO_GENERATED = { files: new Set(), lines: 0 };
+
+/** What a run whose level leaves the layout shift stage out has of it. */
+const NO_SHIFTS = { shifts: new Map() };
+
 export function main() {
   target();
   refuseDirtyTree();
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
-  const list = workspaces();
+  const { list, leftOut } = measurable();
   const acceptance = acceptanceInputs();
   const blocked = STAGES.prerequisites ? runPrerequisites(list) : new Map();
-  const runs = STAGES.suites ? runSuites(list, blocked) : new Map();
+  const runs = STAGES.suites ? runSuites(list, blocked, leftOut) : new Map();
   const asProcess = STAGES.processRuns ? processRuns() : new Set();
   const coverage = STAGES.fallowCoverage ? mergeCoverage(runs) : undefined;
-  const reports = list.some((ws) => !isPython(ws)) ? fallowReports(coverage) : undefined;
-  const python = list.some(isPython) ? pythonReports(list) : undefined;
+  // What a framework or a CLI loads by convention is not dead, though nothing imports it.
+  const loads = conventionLoads(tracked('.'), readTracked);
+  // An audit sets a tool's output aside: nobody can act on it by hand.
+  const generated = DISCOVERY ? generatedFiles(tracked('.'), readTracked) : NO_GENERATED;
+  const accepted = list.some((ws) => !isPython(ws))
+    ? acceptedReports(fallowReports(coverage))
+    : undefined;
+  const reports = accepted
+    ? withoutGenerated(
+        withoutConventionLoads(withoutWorkspaces(accepted.reports, leftOut), loads),
+        generated,
+      )
+    : undefined;
+  const python = list.some(isPython) ? pythonReports(list, loads, generated) : undefined;
   const findings = withPythonFindings(reports, python?.reports);
-  const stories = STAGES.storybook ? storybookStories() : [];
-  const visual = STAGES.storybook ? visualSources() : NO_SOURCES;
-  const scores = STAGES.storybook ? tileScores(visual.baselines) : new Map();
+  // A checkout with no Storybook (`storybook: null`) builds none: its visual is read as level 1's.
+  const storybook = STAGES.storybook && CONFIG.storybook !== null;
+  const before = readCommitted('measurement.json');
+  // Before the Storybook build: a build on disk changes what the console draws.
+  const layoutShift = STAGES.layoutShift
+    ? layoutShiftStage({ root: ROOT, out: OUT, config: CONFIG, before, log })
+    : NO_SHIFTS;
+  const stories = storybook ? storybookStories() : [];
+  const visual = storybook ? visualSources() : NO_SOURCES;
+  const scores = storybook ? tileScores(visual.baselines) : new Map();
   const sources = { ...visual, drifted: driftedStories(scores) };
   const measured = measureWorkspaces(list, {
     runs,
@@ -1223,12 +1490,15 @@ export function main() {
     asProcess,
     reports,
     python,
+    storybook,
     stories,
     sources,
-    boards: STAGES.storybook ? boardInputs(stories) : null,
+    boards: storybook ? boardInputs(stories, leftOut) : null,
     tileScores: scores,
+    shifts: layoutShift.shifts,
     acceptance: acceptance.values,
   });
+  const checkout = { tracked: tracked('.'), read: readTracked };
   const measurement = {
     schema: 1,
     repo: CONFIG.repo,
@@ -1241,10 +1511,18 @@ export function main() {
       acceptance: acceptance.suite,
       ...vitestKinds(runs),
     },
-    health: withPythonHealth(reports && repositoryHealth(reports), python?.reports),
+    health: {
+      ...withPythonHealth(
+        reports && repositoryHealth(reports, checkout),
+        python?.reports,
+      ),
+      ...acceptedField(accepted?.explained ?? [], leftOut),
+      deadCode: deadCode(reports?.dead, python?.reports, checkout),
+    },
     workspaces: measured.workspaces,
+    ...(leftOut.length > 0 && { leftOut }),
     gaps: deriveGaps(measured.workspaces, measured.subjects, CONFIG, auditGaps(findings)),
-    ...auditFields(),
+    ...auditFields(generated),
   };
   const overCeiling = findings.complexity.findings.filter((f) => f.cognitive > 20).length;
   const point = historyPoint(
@@ -1252,9 +1530,9 @@ export function main() {
     { dupPct: reports?.health.vital_signs.duplication_pct, overCeiling },
     CONFIG,
   );
-  const before = readCommitted('measurement.json');
   write(measurement, withPoint(readCommitted('history.json'), point));
   report(measurement, before);
+  if (layoutShift.lastLine) log(layoutShift.lastLine);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))

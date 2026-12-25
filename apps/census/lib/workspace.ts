@@ -3,9 +3,10 @@
  * home summarises; this page details. Pure, like the home's view models: every
  * figure is read off the committed measurement and the components only draw it.
  */
-import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui';
+import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui-extend';
 
 import { boardComplete } from './board-checks.ts';
+import { isCore, servesChildren } from './core-packages.ts';
 import { completeOf } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
@@ -16,6 +17,8 @@ import {
   gapPrompt,
   maintainabilityPrompt,
 } from './gap-prompt.ts';
+import { openUrls } from './layout-shift.ts';
+import { layoutShiftView, type LayoutShiftView } from './layout-shift-view.ts';
 import { blobHref } from './links.ts';
 import {
   type BoardRow,
@@ -27,13 +30,21 @@ import {
   type Workspace,
 } from './measurement.ts';
 import { healthSource, kilo, penaltyLabel } from './overview.ts';
-import { type TargetView, targetViews } from './targets.ts';
+import {
+  type AcceptedView,
+  acceptedViews,
+  type TargetView,
+  targetViews,
+} from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
+import { gapCardHash } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
 import { DIMENSION_LABEL } from './trend.ts';
 import { holds } from './workspace-path.ts';
+import { ALL, type FilterOption, INCOMPLETE, type InventoryRow } from './inventory.ts';
+import { plural } from './words.ts';
 
 /** The complexity ceiling the Health figure counts against (`scripts/complexity-gate.mjs`). */
 const CEILING = 20;
@@ -50,7 +61,6 @@ const STORYBOOK = 'https://storybook.carloslima.dev/index.html';
  */
 const SET_VIEWER = '/api/visual-diff/set/baselines';
 const FILES_SHOWN = 12;
-const INVENTORY_SHOWN = 10;
 /** The tile distances the workspace page lists: the farthest, as the board draws them. */
 const TILES_SHOWN = 5;
 
@@ -98,6 +108,7 @@ export interface HealthSection {
   views: FileView[];
   note: string;
   targets: TargetView[];
+  accepted: AcceptedView[];
 }
 
 /** A file's figure on one of the health lenses, toned as the icicle paints it. */
@@ -125,32 +136,16 @@ export interface FileRow {
 export interface GapGroup {
   dimension: Dimension;
   label: string;
-  rows: { id: string; anchor: string; title: string; kind: string; prompt: string }[];
+  rows: {
+    id: string;
+    anchor: string;
+    title: string;
+    kind: string;
+    prompt: string;
+    /** A layout-shift gap's way back to the card its figure is drawn on. */
+    seeIn?: { href: string; label: string };
+  }[];
 }
-
-export interface InventoryRow {
-  key: string;
-  name: string;
-  tier: string;
-  story: boolean;
-  tiled: boolean;
-  baselined: boolean;
-  /** A story, a tile and a baseline: folded behind the "more" line past the first ten. */
-  complete: boolean;
-  links: { label: string; href: string }[];
-}
-
-/** One option of a table's filter: `value` is what it switches on, `label` what it says. */
-export interface FilterOption {
-  value: string;
-  label: string;
-}
-
-/** The filter value every table starts on. */
-export const ALL = 'all';
-
-/** The value a table's filter switches to for its incomplete rows. */
-export const INCOMPLETE = 'incomplete';
 
 export interface BoardViewRow extends BoardRow {
   complete: boolean;
@@ -175,6 +170,9 @@ export interface WorkspaceView {
   name: string;
   path: string;
   category: Workspace['category'];
+  core: boolean;
+  /** An app its children's consoles are served from (`core-packages.ts`). */
+  servesChildren: boolean;
   tools: string;
   tiles: TileView[];
   code: CodeSection;
@@ -183,6 +181,8 @@ export interface WorkspaceView {
   gaps: { count: number; groups: GapGroup[] };
   /** Its own Screen states cards, after its gaps: an app's routes, never the repository's. */
   states: WorkspaceStates;
+  /** How far its routes move, and the code that may move them; `null` with neither. */
+  layoutShift: LayoutShiftView | null;
   inventory: {
     heading: 'Components' | 'Screens';
     count: number;
@@ -221,7 +221,6 @@ export interface WorkspaceView {
 
 const sum = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
 const thousands = (n: number) => n.toLocaleString('en-US');
-const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 
 const toolsLine = (m: Measurement) =>
@@ -539,6 +538,7 @@ function healthSection(m: Measurement, ws: Workspace): HealthSection | null {
     views: fileViews(ws),
     note: `${crapNote(scored ? m.health.crapSource : undefined)} Maintainability: under 70 is low.`,
     targets,
+    accepted: acceptedViews(m, (path) => holds(ws.path, path)),
   };
 }
 
@@ -581,6 +581,12 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
   };
 }
 
+/** A gap's way back to the card that draws its figure, for the kinds that have one. */
+function seeIn(kind: string) {
+  const href = gapCardHash(kind);
+  return href === undefined ? {} : { seeIn: { href, label: 'See it in Layout shift' } };
+}
+
 function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
   const groups = DIMENSIONS.map((dimension) => ({
     dimension,
@@ -590,7 +596,8 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       anchor: gapAnchor(g.id),
       title: g.title,
       kind: g.kind,
-      prompt: gapPrompt(g, ws.path),
+      prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
+      ...seeIn(g.kind),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };
@@ -683,32 +690,6 @@ function inventoryOf(m: Measurement, ws: Workspace): WorkspaceView['inventory'] 
   };
 }
 
-const picks = (row: InventoryRow, filter: string) =>
-  filter === ALL || (filter === INCOMPLETE ? !row.complete : row.tier === filter);
-
-/**
- * The rows a filter shows: its first ten, and every incomplete one after them, so a
- * gap is never folded away; the rest are counted on the "more" line. `expanded`
- * shows every row the filter picks.
- */
-export function foldInventory(
-  rows: readonly InventoryRow[],
-  filter: string,
-  noun: 'component' | 'screen',
-  expanded = false,
-): { rows: InventoryRow[]; more: string | null } {
-  const picked = rows.filter((row) => picks(row, filter));
-  const shown = expanded
-    ? picked
-    : picked.filter((row, i) => i < INVENTORY_SHOWN || !row.complete);
-  const folded = picked.length - shown.length;
-  return {
-    rows: shown,
-    more:
-      folded === 0 ? null : `${folded} more ${plural(folded, noun)}, each with all three`,
-  };
-}
-
 function boardsOf(m: Measurement, ws: Workspace): WorkspaceView['boards'] {
   const visual = ws.dimensions.visual;
   if (visual.state !== 'measured' || !visual.boards?.length) return null;
@@ -782,6 +763,8 @@ export function workspaceView(
     name: ws.name,
     path: ws.path,
     category: ws.category,
+    core: isCore(m, ws),
+    servesChildren: servesChildren(m, ws),
     tools: toolsLine(m),
     tiles: DIMENSIONS.map((d) => tileOf(m, ws, d)),
     code: codeSection(ws),
@@ -789,6 +772,7 @@ export function workspaceView(
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
     states: workspaceStatesOf(m, ws.name, map),
+    layoutShift: layoutShiftView(m, ws),
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),
     tileDistances: tileDistancesOf(ws),

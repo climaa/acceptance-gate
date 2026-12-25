@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { branchConflictsWithBase, dropStaleTrackingRef } from '../sandcastle-git.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * REAL behavioural tests against a scratch repository and a bare remote — no
@@ -36,6 +37,7 @@ function scratchRepo(): { dir: string; remote: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sandcastle-stale-'));
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'sandcastle-stale-remote-'));
   execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote], { stdio: 'pipe' });
+  disableAutoGc(remote);
   git(dir, ['init', '-q', '-b', 'main']);
   git(dir, ['config', 'user.email', 'test@example.com']);
   git(dir, ['config', 'user.name', 'Sandcastle Test']);
@@ -56,8 +58,8 @@ describe('stale branches, against a real repository', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(remote, { recursive: true, force: true });
+    removeScratch(dir);
+    removeScratch(remote);
   });
 
   describe('branchConflictsWithBase', () => {

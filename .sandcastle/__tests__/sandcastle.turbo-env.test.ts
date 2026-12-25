@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { REMOTE_CACHE } from '../project.mts';
 import { ROOT, SANDCASTLE, read, stripComments } from './helpers';
 
 describe('sandcastle-config.mts — gh preflight', () => {
@@ -9,18 +10,22 @@ describe('sandcastle-config.mts — gh preflight', () => {
   // failures (fetchIssue -> null, branchHasOpenPr -> false), so a missing
   // binary silently drops the sc:* model overrides instead of erroring.
   it('checks gh is resolvable', () => {
+    // Assert
     expect(stripComments(content)).toMatch(/command -v gh/);
   });
 
   it('throws rather than continuing when gh is absent', () => {
+    // Assert
     expect(stripComments(content)).toMatch(/throw new Error/);
   });
 
   it('no longer mutates process.env.PATH', () => {
+    // Assert
     expect(stripComments(content)).not.toMatch(/process\.env\.PATH\s*=/);
   });
 
   it('hardcodes no install locations', () => {
+    // Assert
     expect(stripComments(content)).not.toMatch(/\/opt\/homebrew|\/usr\/local\/bin/);
   });
 
@@ -30,7 +35,10 @@ describe('sandcastle-config.mts — gh preflight', () => {
   // explicit functions now — but an explicit call can be forgotten where an
   // import could not, so that new failure mode is what these cover.
   it('exposes the preflight as a callable rather than running it on import', () => {
+    // Arrange & Act
     const code = stripComments(content);
+
+    // Assert
     expect(code).toMatch(/export function assertGhAvailable\(\)/);
     // The execSync probe must sit INSIDE the function, not at module scope.
     const moduleScope = code.replace(/export function [\s\S]*?\n}\n/g, '');
@@ -38,25 +46,34 @@ describe('sandcastle-config.mts — gh preflight', () => {
   });
 
   it('leaves no console output at module scope', () => {
+    // Arrange & Act
     const moduleScope = stripComments(content).replace(
       /export function [\s\S]*?\n}\n/g,
       '',
     );
+
+    // Assert
     expect(moduleScope).not.toMatch(/console\./);
   });
 
   it('the orchestrator loop calls both, since importing no longer does it', () => {
+    // Arrange & Act
     const main = stripComments(read('sandcastle-orchestrator-loop.mts'));
+
+    // Assert
     expect(main).toMatch(/assertGhAvailable\(\)/);
     expect(main).toMatch(/logTurboCacheStatus\(\)/);
   });
 
   it('the orchestrator loop runs the gh preflight before any sandbox work starts', () => {
+    // Arrange & Act
     const main = stripComments(read('sandcastle-orchestrator-loop.mts'));
     const preflight = main.indexOf('assertGhAvailable()');
     // Cheapest proxy for "before any container": the image-freshness guard is
     // the first thing that shells out to docker.
     const firstDockerWork = main.indexOf('ensureImageFreshness()');
+
+    // Assert
     expect(preflight).toBeGreaterThan(-1);
     expect(firstDockerWork).toBeGreaterThan(-1);
     expect(preflight).toBeLessThan(firstDockerWork);
@@ -91,16 +108,19 @@ describe('sandcastle turbo-env passthrough', () => {
     const worktreeSandboxContent = read('sandcastle-worktree-sandbox.mts');
 
     it('delegates the decision to the pure resolver instead of inlining it', () => {
+      // Assert
       expect(stripComments(content)).toMatch(/resolveTurboCache\(/);
       expect(stripComments(content)).toMatch(/sandcastle-turbo-cache\.mts/);
     });
 
     it('exports turboToken/turboTeam for consumers to import', () => {
+      // Assert
       expect(content).toMatch(/export const turboToken/);
       expect(content).toMatch(/export const turboTeam/);
     });
 
     it('sandcastle-worktree-sandbox.mts (the createSandbox call site) imports turboToken/turboTeam from sandcastle-config.mts', () => {
+      // Assert
       expect(worktreeSandboxContent).toMatch(
         /import\s*\{[^}]*turboToken[^}]*\}\s*from\s*["']\.\/sandcastle-config\.mts["']/,
       );
@@ -118,16 +138,19 @@ describe('sandcastle turbo-env passthrough', () => {
       .map((f) => [f, read(f)] as const);
 
     it('finds .mts sources to scan', () => {
+      // Assert
       expect(sources.length).toBeGreaterThan(0);
     });
 
     it.each(sources)('%s carries no Vercel team ID literal', (_name, source) => {
+      // Assert
       expect(source).not.toMatch(/team_[A-Za-z0-9]{10,}/);
     });
   });
 
   describe('createSandbox env passthrough — the shared worktree-sandbox helper', () => {
     it('createSandbox call includes an env option', () => {
+      // Assert
       expect(createSandboxCall).toMatch(/env\s*:/);
     });
 
@@ -136,6 +159,7 @@ describe('sandcastle turbo-env passthrough', () => {
     // unit tests. Here: the worktree sandbox passes exactly that, with the
     // resolved credentials.
     it('createSandbox env spreads sandboxTurboEnv(turboToken, turboTeam)', () => {
+      // Assert
       expect(createSandboxCall).toMatch(
         /env\s*:\s*\{\s*\.\.\.sandboxTurboEnv\(turboToken,\s*turboTeam\)/,
       );
@@ -146,6 +170,7 @@ describe('sandcastle turbo-env passthrough', () => {
     // (docs/reference/system-environment-variables.mdx), and from 3 to 5 Oct
     // 2026 every agent's first push failed until it was set.
     it('the sandbox env sets TURBO_CACHE_DIR, through sandboxTurboEnv', () => {
+      // Assert
       expect(stripComments(read('sandcastle-turbo-cache.mts'))).toMatch(
         /TURBO_CACHE_DIR:/,
       );
@@ -157,36 +182,45 @@ describe('sandcastle turbo-env passthrough', () => {
   // gate, and that branch merged unreviewed.
   describe('createSandbox git setup timeout — the shared worktree-sandbox helper', () => {
     it('sets gitSetupMs from SANDBOX_GIT_SETUP_TIMEOUT_MS', () => {
+      // Assert
       expect(createSandboxCall).toMatch(
         /timeouts\s*:\s*\{\s*gitSetupMs\s*:\s*SANDBOX_GIT_SETUP_TIMEOUT_MS\s*\}/,
       );
     });
 
     it('allows well over the library default of 10s', async () => {
+      // Arrange & Act
       const { SANDBOX_GIT_SETUP_TIMEOUT_MS } =
         await import('../sandcastle-variables.mts');
+
+      // Assert
       expect(SANDBOX_GIT_SETUP_TIMEOUT_MS).toBeGreaterThanOrEqual(60_000);
     });
   });
 
   describe('createSandbox docker uid mapping — the shared worktree-sandbox helper', () => {
     it('docker() in createSandbox passes containerUid so container writes bind-mounts as host uid', () => {
+      // Assert
       expect(createSandboxCall).toMatch(/containerUid/);
     });
 
     it('docker() in createSandbox passes containerGid', () => {
+      // Assert
       expect(createSandboxCall).toMatch(/containerGid/);
     });
 
     it('containerUid is derived from process.getuid', () => {
+      // Assert
       expect(createSandboxCall).toMatch(/process\.getuid/);
     });
 
     it('containerGid is derived from process.getgid', () => {
+      // Assert
       expect(createSandboxCall).toMatch(/process\.getgid/);
     });
 
     it('containerUid falls back to 1000 when process.getuid is unavailable (e.g. Windows)', () => {
+      // Assert
       expect(createSandboxCall).toMatch(
         /getuid[^)]*\?\s*\.\s*\(\s*\)\s*\?\?.*1000|getuid\?\.\(\)\s*\?\?\s*1000/,
       );
@@ -197,26 +231,32 @@ describe('sandcastle turbo-env passthrough', () => {
     const content = read('.env.example');
 
     it('mentions TURBO_TOKEN in a comment', () => {
+      // Assert
       expect(content).toMatch(/#.*TURBO_TOKEN|TURBO_TOKEN.*#/i);
     });
 
     it('mentions TURBO_TEAM in a comment', () => {
+      // Assert
       expect(content).toMatch(/#.*TURBO_TEAM|TURBO_TEAM.*#/i);
     });
 
     it('does not add TURBO_TOKEN= as a KEY= line', () => {
+      // Assert
       expect(content).not.toMatch(/^TURBO_TOKEN\s*=/m);
     });
 
     it('does not add TURBO_TEAM= as a KEY= line', () => {
+      // Assert
       expect(content).not.toMatch(/^TURBO_TEAM\s*=/m);
     });
 
     it('mentions turbo login or turbo link for setup', () => {
+      // Assert
       expect(content).toMatch(/turbo login|turbo link/i);
     });
 
     it('points at the repo-root .env as the real location', () => {
+      // Assert
       expect(content).toMatch(/root/i);
     });
   });
@@ -224,20 +264,23 @@ describe('sandcastle turbo-env passthrough', () => {
   describe('repo-root .env.example — the committed template', () => {
     const content = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
 
-    it('declares TURBO_TOKEN as a KEY= line to fill in', () => {
-      expect(content).toMatch(/^TURBO_TOKEN=/m);
-    });
-
-    it('declares TURBO_TEAM as a KEY= line to fill in', () => {
-      expect(content).toMatch(/^TURBO_TEAM=/m);
-    });
+    // A repository that hands out no credential (REMOTE_CACHE off) asks for none.
+    it.each(['TURBO_TOKEN', 'TURBO_TEAM'])(
+      'declares %s as a KEY= line to fill in, only where the remote cache is used',
+      (key) => {
+        // Assert
+        expect(new RegExp(`^${key}=`, 'm').test(content)).toBe(REMOTE_CACHE);
+      },
+    );
 
     it('ships no real values — placeholders only', () => {
+      // Assert
       expect(content).not.toMatch(/^TURBO_TOKEN=.+/m);
       expect(content).not.toMatch(/^TURBO_TEAM=.+/m);
     });
 
     it('carries no Vercel team identifier literal', () => {
+      // Assert
       expect(content).not.toMatch(/team_[A-Za-z0-9]{10,}/);
     });
   });
@@ -247,16 +290,21 @@ describe('sandcastle turbo-env passthrough', () => {
 
     // turbo is a binary we do not control and cannot read .env itself, so the
     // scripts must inject it. Without --override, an exported TURBO_TEAM from a shell
-    // profile still wins and the leak returns silently.
+    // profile still wins and the leak returns silently. A repository whose `dev` picks
+    // what to start does it from its own `tools/`, which runs turbo in turn.
     const turboScripts = ['dev', 'build', 'lint', 'typecheck', 'test'] as const;
 
     it.each(turboScripts)('%s wraps turbo in dotenv with --override', (name) => {
-      expect(pkg.scripts[name]).toMatch(/dotenv run -q --override -- turbo run/);
+      // Assert
+      expect(pkg.scripts[name]).toMatch(
+        /dotenv run -q --override -- (turbo run|node tools\/)/,
+      );
     });
 
     // This one reads .env itself via dotenv.parse — wrapping it would put the
     // values back into process.env, which is what we are avoiding.
     it('sandcastle is NOT wrapped — it reads .env directly', () => {
+      // Assert
       expect(pkg.scripts.sandcastle).not.toMatch(/dotenv/);
     });
 
@@ -264,6 +312,7 @@ describe('sandcastle turbo-env passthrough', () => {
     // under the same name with a different syntax, and whichever pnpm links
     // last wins — so the two cannot both be installed.
     it('depends on dotenv and not on dotenv-cli', () => {
+      // Assert
       expect(pkg.devDependencies).toHaveProperty('dotenv');
       expect(pkg.devDependencies).not.toHaveProperty('dotenv-cli');
     });

@@ -21,6 +21,8 @@ export interface Stages {
   processRuns: boolean;
   /** The Storybook build, and the stories, tiles and baselines read beside it. */
   storybook: boolean;
+  /** Each app with a serve entry, read in a browser as published and as built here. */
+  layoutShift: boolean;
   /** Fallow handed the suites' merged coverage map. */
   fallowCoverage: boolean;
 }
@@ -32,6 +34,7 @@ const every = (on: boolean): Stages => ({
   suites: on,
   processRuns: on,
   storybook: on,
+  layoutShift: on,
   fallowCoverage: on,
 });
 

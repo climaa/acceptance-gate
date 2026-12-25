@@ -6,7 +6,7 @@ import { UI_TIERS } from '@gate/visual-diff/policy';
 
 # The layering rule
 
-`packages/ui/src` is organized into {UI_TIERS.length} tiers, innermost first:
+The design system is organized into {UI_TIERS.length} tiers, innermost first:
 
 <ol>
   {UI_TIERS.map((tier) => (
@@ -31,7 +31,7 @@ one entry per tier, plus one for each tier's barrel (`src/<tier>/index.ts`) — 
 mapping over the very `UI_TIERS` array rendered above, imported from
 `@gate/visual-diff/policy`. It is `TIERS`, the capture matrix's list, without its last entry,
 `screens`: the console's own pages, captured as a fifth tier but never a folder of
-`packages/ui`. So one list still names the tiers in this repo, driving this list, the
+either package. So one list still names the tiers in this repo, driving this list, the
 boundaries rule, and the visual-diff capture matrix (see the
 [Diff Policy](?path=/docs/docs-qa-diff-policy--docs) page), and a tier added to the design system
 extends all three without an edit anywhere else.
@@ -48,3 +48,15 @@ A tier's barrel is allowed to re-export its own tier — that is what a barrel i
 allowance belongs to the barrel itself, not to a component that imports through it. Reaching a
 sibling component via the tier barrel instead of a direct import is still a violation: the
 barrel may look inward, but nothing may use it to look sideways.
+
+## Two packages, one direction
+
+The tiers are split over two packages. `packages/ui` is the core: the components every
+project of the family uses, identical in all of them. `packages/ui-extend` is a repository's
+own half: the components only it draws, and the tokens and faces both halves read. The core
+states no colour, size or face, so the same `Button` wears each repository's palette.
+
+`ui-extend` may import the core, one tier at a time (`@gate/ui/atoms`), under the same rule as
+above; importing a later tier, or the whole package at once, is a lint error. The core never
+imports `ui-extend`. A test in `ui-extend` reads every variable the core's sheets use and fails
+if `tokens.css` does not declare it.

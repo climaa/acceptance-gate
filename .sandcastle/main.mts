@@ -13,6 +13,8 @@
 //   "scripts": { "sandcastle": "npx tsx .sandcastle/main.mts" }
 
 import * as sandcastle from '@ai-hero/sandcastle';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { dropAmbientGit } from '../scripts/gate/git-env.mjs';
 import {
   BASE_BRANCH,
   MAX_ITERATIONS,
@@ -20,6 +22,7 @@ import {
   logTurboCacheStatus,
 } from './sandcastle-config.mts';
 import { assertEnvOverridesValid } from './sandcastle-agent-profiles.mts';
+import { assertSandboxEnvAllowed } from './sandcastle-env-allowlist.mts';
 import { refuseWithoutDocker } from './sandcastle-docker-preflight.mts';
 import {
   commentOnIssue,
@@ -33,6 +36,7 @@ import {
   refreshBase,
   remoteBranchTip,
 } from './sandcastle-git.mts';
+import { watchHost } from './sandcastle-host-integrity.mts';
 import { ensureImageFreshness } from './sandcastle-image-freshness.mts';
 import {
   installGracefulShutdown,
@@ -41,11 +45,23 @@ import {
 import { hostReceiptProbe, startingMain } from './sandcastle-main-receipt.mts';
 import { runMerger } from './sandcastle-merge.mts';
 import { runOrchestrator } from './sandcastle-orchestrator-loop.mts';
+import { recordPush } from './sandcastle-push-log.mts';
 import { runIssue } from './sandcastle-run-issue.mts';
 import {
   collectStrandedIssues,
   verifyStrandedBranches,
 } from './sandcastle-stranded-branches.mts';
+
+// Before anything runs git: a `GIT_DIR` inherited from a hook would point every
+// call, the library's own included, at the repository that hook was pushing.
+dropAmbientGit();
+
+// On exit, not after the loop: a run that dies on a signal or a throw is the one
+// most likely to have left something behind.
+const checkHost = watchHost(process.cwd(), BASE_BRANCH);
+process.on('exit', () => {
+  for (const line of checkHost()) console.warn(`  ⚠ ${line}`);
+});
 
 await runOrchestrator({
   baseBranch: BASE_BRANCH,
@@ -55,6 +71,7 @@ await runOrchestrator({
   logTurboCacheStatus,
   installGracefulShutdown,
   assertEnvOverridesValid,
+  assertSandboxEnvAllowed,
   refuseWithoutDocker,
   reapExitedContainers,
   ensureImageFreshness,
@@ -69,6 +86,7 @@ await runOrchestrator({
   markIssueHeld,
   commentOnIssue,
   pushBranch,
+  recordPush,
   localBranchTip,
   remoteBranchTip,
   collectStrandedIssues,

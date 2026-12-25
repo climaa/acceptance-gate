@@ -1,6 +1,6 @@
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { PostTemplate } from '@gate/ui';
+import { PostTemplate } from '@gate/ui-extend';
 import { tagPath } from '@/lib/post-paths';
 import type { PostSummary } from '@/lib/posts';
 

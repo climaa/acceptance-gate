@@ -56,12 +56,13 @@ describe('merge-prompt.md — the empty-net-diff gate', () => {
     expect(gate).toMatch(/three dots|three-dot/i);
   });
 
-  it('runs before the push, not just before gh pr create', () => {
-    // Earlier is better for this class of bug, and nothing upstream needs the
-    // merger's push: main.mts already published every completed branch.
+  it('runs before the published check, not just before gh pr create', () => {
+    // Arrange & Act
     const gateIdx = content.indexOf('git diff --quiet origin/main...HEAD');
+
+    // Assert: earlier is better for this class of bug.
     expect(gateIdx).toBeGreaterThan(-1);
-    expect(content.indexOf('git push origin <branch>')).toBeGreaterThan(gateIdx);
+    expect(content.indexOf('git rev-list --left-right --count')).toBeGreaterThan(gateIdx);
     // The invocation, not Step 1's prose mention of `gh pr create --head`.
     expect(content.indexOf('gh pr create \\')).toBeGreaterThan(gateIdx);
   });

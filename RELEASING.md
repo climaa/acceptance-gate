@@ -2,7 +2,7 @@
 
 Nothing here publishes to npm. Every workspace is `private: true`, so the version is a
 coherence marker rather than a distribution fact: the repo is the product, and it carries
-one version across all twelve manifests.
+one version across all sixteen manifests.
 
 `CHANGELOG.md` at the root is the changelog's source, since 2026-10-18. There are no
 changesets. **"Add a changelog entry" means "add it under `## Unreleased` in
@@ -56,8 +56,8 @@ that rendered as an unbroken wall of text.
 
 1. Branch `release/X.Y.Z` off `main`.
 
-2. Bump **twelve** manifests in lockstep — the root, `apps/{blog,census,e2e,manual,storybook,visual-diff-ui}`
-   and `packages/{links,logger,tsconfig,ui,visual-diff}`. Nothing else in the tree carries the
+2. Bump **sixteen** manifests in lockstep — the root, `apps/{blog,census,e2e,manual,storybook,visual-diff-ui}`
+   and `packages/{e2e-kit,links,logger,manual-kit,storybook-kit,tsconfig,ui,ui-extend,visual-diff}`. Nothing else in the tree carries the
    version: the version strings in `apps/blog/app/changelog/page.tsx`'s comments and in
    `apps/blog/__tests__/giscus-threads.test.ts` are illustrative examples and fixtures, and
    are **not** bumped.
@@ -86,6 +86,10 @@ that rendered as an unbroken wall of text.
    against the PNGs git tracks — so forgetting this step now fails a gate job rather than
    going quiet. It deliberately does not check the per-workspace test counts: deriving
    those means running every suite. Those are still yours to measure.
+
+   Run `node scripts/core-sync.mjs` too: it names every child project whose copy of a
+   core package is behind this one, file by file. A drifted child does not block the
+   release; it is the next port.
 
 5. PR titled `release: X.Y.Z — <headline>`, with the release notes as the body. Gate green,
    then **squash**-merge; every release commit on `main` has a single parent and `(#NNN)`

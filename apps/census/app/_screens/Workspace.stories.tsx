@@ -6,6 +6,7 @@ import measurement from '../../fixtures/sample/measurement.json';
 import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
 import { withFrameworks } from './frameworks';
+import { withLayoutShift } from './layout-shift';
 import { sampleOf } from './sample';
 
 /** `/[workspace]`: one workspace, detailed. Baselined, as a screen is, at both viewports. */
@@ -104,4 +105,41 @@ export const ExpoRouter = {
 export const Spa = {
   ...inCensus(FRAMEWORKS_FRAME, '/legacy'),
   args: { view: pageOf('legacy', FRAMEWORKS.measurement) },
+};
+
+/** The sample with the one hidden coupling of the acceptance suite that is accepted. */
+const ACCEPTED: Measurement = {
+  ...committed.measurement,
+  health: {
+    ...committed.measurement.health,
+    acceptedCouplings: [
+      {
+        paths: [
+          'apps/e2e/steps/acceptance/fixtures.ts',
+          'apps/e2e/scripts/suite-integrity.mjs',
+        ],
+        reason:
+          'A new acceptance scenario adds its fixture and raises the expected count, which is written by hand on purpose.',
+      },
+    ],
+  },
+};
+
+/** `@gate/e2e` with the archive button of its refactor targets pressed: the pair and why. */
+export const AcceptedCouplings = {
+  ...inCensus(FRAME, '/e2e'),
+  args: { view: pageOf('e2e', ACCEPTED), acceptedOpen: true },
+};
+
+/**
+ * The sample with the blog's layout shift measured (`layout-shift.ts`). The frame is
+ * read from the same measurement, so the sidebar counts the gaps the page lists.
+ */
+const SHIFTED = withLayoutShift(committed);
+const SHIFTED_FRAME = homeView(SHIFTED, Date.parse('2026-11-20T20:00:00.000Z'));
+
+/** `@gate/blog` with its Layout shift card: a row per state, its fold closed. */
+export const LayoutShift = {
+  ...inCensus(SHIFTED_FRAME, '/blog'),
+  args: { view: pageOf('blog', SHIFTED.measurement) },
 };

@@ -60,6 +60,9 @@ import { LEDGER } from './policy.mjs';
 /** @typedef {{ inlineStyle?: CdpStyle,
  *    matchedCSSRules?: readonly { rule: { origin: string, style: CdpStyle } }[] }} MatchedStyles */
 
+/** Per property, the text that set it and where that text was written.
+ *  @typedef {Readonly<Record<string, { text: string | null, origin: string }>>} Declarations */
+
 /** The scale's steps, smallest first. Ties on value keep name order, so the same scale
  *  always walks the same way.
  *  @param {Scale} scale @returns {[string, number][]} */
@@ -307,6 +310,17 @@ export function winningDeclaration(matched, property) {
   return { text: winner.text, origin: winner.origin };
 }
 
+/** What set each measured property on one node: all a ledger reads of its matched
+ *  styles, and a sliver of them — the payload also carries every rule each ancestor
+ *  matched.
+ *  @param {MatchedStyles} matched @param {readonly string[]} properties
+ *  @returns {Declarations} */
+export function declarationsOf(matched, properties) {
+  return Object.fromEntries(
+    properties.map((property) => [property, winningDeclaration(matched, property)]),
+  );
+}
+
 /** @param {number} value @param {number} decimals @returns {number} */
 function rounded(value, decimals) {
   const factor = 10 ** decimals;
@@ -487,7 +501,7 @@ export function ledgerExpression(args) {
  *    px: readonly number[], inline: readonly (string | null)[] }} WalkedElement */
 
 /** What the CDP pass learned about one stamped node.
- *  @typedef {{ matched: MatchedStyles, ax: { role: string, name: string } }} TracedNode */
+ *  @typedef {{ declarations: Declarations, ax: { role: string, name: string } }} TracedNode */
 
 /** The role and accessible name of the node a partial accessibility tree describes.
  *  @param {{ nodes?: readonly { ignored?: boolean, role?: { value?: unknown },
@@ -529,7 +543,7 @@ export function labelOf(ax, path) {
  *  @param {Scale} scale @param {LedgerPolicy} policy @returns {Reading} */
 function readingOf(element, index, traced, scale, policy) {
   const property = policy.properties[index] ?? '';
-  const declaration = traced ? winningDeclaration(traced.matched, property) : null;
+  const declaration = traced?.declarations[property] ?? null;
   const inline = element.inline[index] ?? null;
   const authored = declaration?.text ?? inline;
   const origin = declaration?.text ? declaration.origin : inline ? 'inline' : 'unknown';
@@ -794,8 +808,19 @@ export function serializeLedgerReport(report, policy = LEDGER) {
 
 /* ---- Light against dark ---------------------------------------------------- */
 
-/** @typedef {{ tier: string, viewport: string, theme: string, id: string,
- *    ledger?: Ledger | null }} LedgerShot */
+/** @typedef {{ tier: string, viewport: string, theme: string, locale?: string,
+ *    id: string, ledger?: Ledger | null }} LedgerShot */
+
+/** Where in the drift a shot pairs: its variant key without the theme, so a story
+ *  listed for the locale axis pairs each locale's dark with that locale's light.
+ *  @param {LedgerShot} shot @returns {string} */
+const pairOf = ({ tier, viewport, locale, id }) =>
+  [tier, viewport, ...(locale === undefined ? [] : [locale]), id].join('__');
+
+/** How a drift line names a variant: its story and viewport, and its locale when it
+ *  has one. @param {LedgerShot} shot @returns {string} */
+const placeOf = ({ id, viewport, locale }) =>
+  locale === undefined ? `${id} ${viewport}` : `${id} ${viewport} ${locale}`;
 
 /** How far a ledger's trace reached; a ledger that does not say was traced whole.
  *  @param {Ledger} ledger @returns {number} */
@@ -850,14 +875,14 @@ export function themeDrift(shots) {
   const lights = new Map(
     shots
       .filter((shot) => shot.theme === 'light' && shot.ledger)
-      .map((shot) => [`${shot.tier}/${shot.viewport}/${shot.id}`, shot]),
+      .map((shot) => [pairOf(shot), shot]),
   );
 
   return shots.flatMap((dark) => {
-    const light = lights.get(`${dark.tier}/${dark.viewport}/${dark.id}`);
+    const light = lights.get(pairOf(dark));
     if (dark.theme !== 'dark' || !dark.ledger || !light?.ledger) return [];
 
     const difference = firstDifference(light.ledger, dark.ledger);
-    return difference ? [`${dark.id} ${dark.viewport}: ${difference}`] : [];
+    return difference ? [`${placeOf(dark)}: ${difference}`] : [];
   });
 }

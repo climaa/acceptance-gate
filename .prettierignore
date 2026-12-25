@@ -39,7 +39,7 @@ apps/e2e/playwright-report*/
 # record. The only file here `format`'s glob reaches is `og/PROVENANCE.md`, whose
 # checksum table it would reflow — but an editor's format-on-save reads this file
 # too, and a licence must travel byte-for-byte with the fonts it covers.
-packages/ui/src/fonts/
+packages/ui-extend/src/fonts/
 
 # Generated, marked "should not be edited", and now gitignored — but Prettier does
 # not read .gitignore, and `format:check`'s glob reaches every .ts on disk whether

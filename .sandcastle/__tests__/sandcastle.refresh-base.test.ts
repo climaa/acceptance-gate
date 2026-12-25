@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { refreshBase } from '../sandcastle-git.mts';
+import { disableAutoGc, removeScratch } from './scratch-remote';
 
 /**
  * REAL behavioural tests against scratch repositories — no mocks. The planner
@@ -42,6 +43,7 @@ describe('refreshBase', () => {
     host = path.join(root, 'host');
     other = path.join(root, 'other');
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]);
+    disableAutoGc(origin);
     execFileSync('git', ['clone', '-q', origin, other], { stdio: 'pipe' });
     identify(other);
     commitIn(other, 'first.txt');
@@ -51,7 +53,7 @@ describe('refreshBase', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(root, { recursive: true, force: true });
+    removeScratch(root);
   });
 
   /** The merge phase landing a branch: origin's main moves, the host's does not. */

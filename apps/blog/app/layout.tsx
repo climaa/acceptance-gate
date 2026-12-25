@@ -11,12 +11,13 @@ import {
 } from '@/lib/site';
 import { SITE_SHARE_IMAGE, shareImages } from '@/lib/share';
 import { THEME_SCRIPT } from '@/lib/theme';
+import { SITE_VERSION } from '@/lib/version';
 // Imported for the URL, not the bytes: the bundler emits the same hashed asset
 // the design system's `@font-face` already points at, so the preload and the
 // stylesheet ask for one file rather than two.
-import bodyFace from '@gate/ui/fonts/atkinson-hyperlegible-latin-400-normal.woff2';
-import bodyBoldFace from '@gate/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
-import displayFace from '@gate/ui/fonts/fraunces-latin-600-normal.woff2';
+import bodyFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-400-normal.woff2';
+import bodyBoldFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
+import displayFace from '@gate/ui-extend/fonts/fraunces-latin-600-normal.woff2';
 import { SiteAnalytics } from './site-analytics';
 import './globals.css';
 
@@ -41,6 +42,10 @@ const FONT_PRELOAD = {
   crossOrigin: 'anonymous',
 } as const;
 
+/** The commit this build was cut from, inlined by `next.config.mjs`. Vercel sets it;
+ *  any other build has none, and then the tag is left out rather than printed empty. */
+const COMMIT = process.env.VERCEL_GIT_COMMIT_SHA;
+
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   title: {
@@ -52,6 +57,12 @@ export const metadata: Metadata = {
   openGraph: { ...SITE_OPEN_GRAPH, images: shareImages(SITE_SHARE_IMAGE) },
   twitter: { card: 'summary_large_image', images: shareImages(SITE_SHARE_IMAGE) },
   alternates: SITE_ALTERNATES,
+  // Which release, and which commit, is being served. `other` merges by name
+  // down the segments, so every page carries both unless it names one itself.
+  other: {
+    'app-version': SITE_VERSION,
+    ...(COMMIT ? { 'app-commit': COMMIT } : {}),
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

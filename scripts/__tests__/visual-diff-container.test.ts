@@ -52,12 +52,8 @@ describe('visual-diff-container', () => {
     expect(code).toBe(0);
     expect(calls.map((call) => call.command)).toEqual(['pnpm', 'docker']);
     expect(calls[0]?.args).toEqual(STORYBOOK_BUILD);
-    expect(STORYBOOK_BUILD).toEqual([
-      'turbo',
-      'run',
-      'build',
-      '--filter=@gate/storybook',
-    ]);
+    expect(STORYBOOK_BUILD.slice(0, 2)).toEqual(['turbo', 'run']);
+    expect(STORYBOOK_BUILD[2]).toBe('@gate/storybook#build');
   });
 
   it('passes every argument to the CLI in the pinned image, verbatim', () => {

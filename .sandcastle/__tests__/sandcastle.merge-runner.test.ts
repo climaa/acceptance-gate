@@ -1,5 +1,5 @@
 import * as sandcastle from '@ai-hero/sandcastle';
-import { runMerger } from '../sandcastle-merge.mts';
+import { landSteps, runMerger } from '../sandcastle-merge.mts';
 import { currentBranch, restoreHostBranch, type IssueRef } from '../sandcastle-git.mts';
 import { refreshQueuedPrs } from '../sandcastle-pr-queue-gh.mts';
 import { headHooks } from '../sandcastle-sandbox-hooks.mts';
@@ -43,6 +43,21 @@ function runOptions(): RunOptions {
   return call[0] as RunOptions;
 }
 
+describe('landSteps', () => {
+  it.each([
+    [{ how: 'auto-merge', method: 'squash' }, 'gh pr merge <PR_NUMBER> --squash --auto'],
+    [{ how: 'direct', method: 'merge' }, 'gh pr merge <PR_NUMBER> --merge ||'],
+  ] as const)('gives the merger the steps of %j alone', (landing, command) => {
+    // Act
+    const steps = landSteps(landing);
+
+    // Assert
+    expect(steps).toContain(command);
+    expect(steps).toMatch(/^## Step 3[\s\S]*\n## Step 4/);
+    expect(steps).not.toMatch(/<MERGE_FLAG>|\{\{/);
+  });
+});
+
 describe('runMerger', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -72,6 +87,7 @@ describe('runMerger', () => {
     expect(options.hooks).toBe(headHooks);
     expect(options.sandbox).toBeDefined();
     expect(sandcastle.claudeCode).toHaveBeenCalledTimes(1);
+    expect(options.promptArgs).toHaveProperty('LAND_STEPS', landSteps());
   });
 
   it('passes one BRANCHES_WITH_ISSUES line per branch, in order', async () => {

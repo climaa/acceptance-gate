@@ -23,7 +23,7 @@ const nextConfig = {
   // casts at all. apps/visual-diff-ui declines it, and says there why.
   typedRoutes: true,
   // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
   // Defined so it can be ELIMINATED. Next inlines a `NEXT_PUBLIC_*` read only
   // when the variable exists; an absent one is left as a live `process.env`
   // lookup, so `instrumentation-client.ts`'s DSN guard stays a runtime branch
@@ -31,17 +31,23 @@ const nextConfig = {
   // every page — 438 KB, measured, to decide not to report. Normalising unset
   // to `''` makes the guard `if ('')`, which the bundler drops along with the
   // import, the chunk, and the instrumentation entry itself.
-  env: { NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '' },
+  env: {
+    NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   experimental: {
     // Posts are read from the filesystem at build time.
-    optimizePackageImports: ['@gate/ui'],
+    optimizePackageImports: ['@gate/ui', '@gate/ui-extend'],
   },
   // Every card for a known slug is prerendered, but /og/blog/<unknown>.png stays
   // reachable and renders on demand — and it reads the display face with
   // `readFile` off a path no bundler can follow statically. Name the file so the
   // deployed function ships the bytes instead of 500ing on the first such request.
   outputFileTracingIncludes: {
-    '/og/blog/[card]': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/blog/[card]': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
   },
   // /sobre-mi was a published, nav-linked URL before the route segment was
   // translated. Renaming the directory alone would start 404ing it.

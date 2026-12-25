@@ -1,6 +1,6 @@
 {
   "name": "@gate/e2e",
-  "version": "1.14.0",
+  "version": "1.22.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,19 +14,21 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "health": "node ../../scripts/complexity-gate.mjs",
-    "clean": "rm -rf .features-gen .features-gen-local playwright-report playwright-report-local test-results test-results-local .turbo node_modules",
+    "clean": "rm -rf .features-gen .features-gen-local playwright-report playwright-report-local test-results test-results-local test-results-docs .turbo node_modules",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.12.1",
+    "@gate/e2e-kit": "workspace:*",
     "@gate/logger": "workspace:*",
+    "@gate/manual-kit": "workspace:*",
     "@gate/tsconfig": "workspace:*",
     "@gate/visual-diff": "workspace:*",
     "@playwright/test": "1.62.1",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "playwright-bdd": "^9.2.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

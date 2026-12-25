@@ -18,6 +18,9 @@ const config = defineConfig({
     ],
     environment: 'node',
     globals: true,
+    // The gate may run this suite from a git hook, whose `GIT_DIR` would send every
+    // fixture's git to the repository being pushed.
+    setupFiles: ['./scripts/__tests__/setup-git-env.ts'],
     coverage: {
       // On for the plain run: thresholds are only evaluated when coverage is
       // enabled, so otherwise the floor would be a comment, not a gate.
@@ -60,12 +63,12 @@ const config = defineConfig({
           functions: 56,
           lines: 58,
         },
-        // The pixel-perfect-session script measured 63.18 / 45.45 / 56.66 / 63.31.
+        // The pixel-perfect-session script measured 90.00 / 93.18 / 96.29 / 90.84.
         '.claude/skills/pixel-perfect-session/scripts/**/*.mjs': {
-          statements: 61,
-          branches: 43,
-          functions: 54,
-          lines: 61,
+          statements: 88,
+          branches: 91,
+          functions: 94,
+          lines: 88,
         },
       },
     },

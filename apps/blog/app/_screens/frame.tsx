@@ -14,8 +14,8 @@ const SCREEN_VERSION = '1.8.0';
  * layout draws (`BlogFrame`), at `pathname`, edge to edge.
  *
  * `routes` are the route patterns the story stands for, as their directories
- * under `app/` spell them: the screens coverage check (`apps/storybook/
- * __tests__/screen-routes.test.ts`) holds every page of the app to one.
+ * under `app/` spell them: the screens coverage check (`packages/storybook-kit/
+ * src/checks/screens.ts`) holds every page of the app to one.
  */
 export function inBlog(pathname: string) {
   return {

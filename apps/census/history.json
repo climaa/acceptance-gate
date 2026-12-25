@@ -197,6 +197,78 @@
         "overCeiling": 0,
         "deadFiles": 52
       }
+    },
+    {
+      "commit": "1a9fe2ddf7a7e0a47d9b6bbeb505f4383b99639d",
+      "measuredAt": "2026-12-21T14:02:10.537Z",
+      "dimensions": {
+        "code": 95.9,
+        "visual": 100,
+        "acceptance": 100,
+        "health": 85.3
+      },
+      "fallow": {
+        "score": 85.3,
+        "grade": "A",
+        "dupPct": 1.5,
+        "crapOver": 17,
+        "overCeiling": 0,
+        "deadFiles": 56
+      }
+    },
+    {
+      "commit": "12a64053d1c51bbd117703e38d97720132d2c7bf",
+      "measuredAt": "2026-12-21T14:52:20.014Z",
+      "dimensions": {
+        "code": 95.9,
+        "visual": 100,
+        "acceptance": 100,
+        "health": 85.3
+      },
+      "fallow": {
+        "score": 85.3,
+        "grade": "A",
+        "dupPct": 1.5,
+        "crapOver": 17,
+        "overCeiling": 0,
+        "deadFiles": 56
+      }
+    },
+    {
+      "commit": "d1f0b88fa7b3739ffcedde95dcc0fe5ff0110e0a",
+      "measuredAt": "2026-12-22T15:29:57.388Z",
+      "dimensions": {
+        "code": 96.4,
+        "visual": 80,
+        "acceptance": 100,
+        "health": 85.4
+      },
+      "fallow": {
+        "score": 85.4,
+        "grade": "A",
+        "dupPct": 1.5,
+        "crapOver": 16,
+        "overCeiling": 0,
+        "deadFiles": 56
+      }
+    },
+    {
+      "commit": "c353bfb57d82aa95cb12c12195c0e87171be6e75",
+      "measuredAt": "2026-12-22T17:02:11.253Z",
+      "dimensions": {
+        "code": 96.5,
+        "visual": 80.3,
+        "acceptance": 100,
+        "health": 85.3
+      },
+      "fallow": {
+        "score": 85.3,
+        "grade": "A",
+        "dupPct": 1.4,
+        "crapOver": 16,
+        "overCeiling": 0,
+        "deadFiles": 56
+      }
     }
   ]
 }

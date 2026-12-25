@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { logger } from '@gate/logger';
 import { Button, EmptyState, Text } from '@gate/ui';
 
+import { ERROR_ACTION, ERROR_NOTE, SITE_TITLE } from '@/lib/site.ts';
+
 /**
  * The boundary for everything under the shell, so a failure renders inside
  * census's own frame and theme rather than Next's built-in page. The error is
@@ -19,11 +21,11 @@ export default function Error({ error, retry }: { error: Error; retry: () => voi
   return (
     <main className="census-main">
       <Text variant="heading-1" className="census-title">
-        Census
+        {SITE_TITLE}
       </Text>
       <EmptyState
-        message="This page could not be drawn."
-        action={<Button onClick={retry}>Try again</Button>}
+        message={ERROR_NOTE}
+        action={<Button onClick={retry}>{ERROR_ACTION}</Button>}
       />
     </main>
   );

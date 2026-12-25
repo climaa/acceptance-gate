@@ -195,12 +195,24 @@ export function readPythonReports(
   };
 }
 
+/**
+ * The reports without what vulture says of a module a framework loads by
+ * convention (lib/collect/conventions.ts): an Alembic revision's `upgrade` is
+ * called by Alembic, so neither it nor its module is dead.
+ */
+export function withoutLoadedModules(
+  reports: PythonReports,
+  loaded: ReadonlySet<string>,
+): PythonReports {
+  return { ...reports, unused: reports.unused.filter((u) => !loaded.has(u.path)) };
+}
+
 /** The functions and classes vulture reports unused: the Python dead exports. */
-const deadDefinitions = (reports: PythonReports) =>
+export const deadDefinitions = (reports: PythonReports) =>
   reports.unused.filter((u) => u.kind === 'function' || u.kind === 'class');
 
 /** The modules every top-level name of which vulture reports unused, by path. */
-function deadModules(reports: PythonReports): string[] {
+export function deadModules(reports: PythonReports): string[] {
   const unused = new Set(reports.unused.map((u) => `${u.path}:${u.name}`));
   return [...reports.definitions]
     .filter(([path, definitions]) => {

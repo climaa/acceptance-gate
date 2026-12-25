@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { withLayoutShift } from '@/app/_screens/layout-shift.ts';
 import { WorkspaceScreen } from '@/components/WorkspaceScreen';
 import { NO_FILTER } from '@/lib/filter.ts';
 import { frameAt } from '@/lib/frame.ts';
@@ -52,6 +53,22 @@ describe('workspaceSections', () => {
       expect(keys).not.toContain(key === 'screens' ? 'components' : 'screens');
     },
   );
+});
+
+describe('workspaceSections with a Layout shift card', () => {
+  it('lists it after the states, under the heading its page draws', () => {
+    // Arrange
+    const shifted = withLayoutShift(committed);
+    const view = workspaceView(shifted.measurement, 'blog')!;
+    const html = renderToStaticMarkup(createElement(WorkspaceScreen, { view }));
+
+    // Act
+    const keys = workspaceSections(view);
+
+    // Assert
+    expect(keys).toEqual(['overview', 'health', 'gaps', 'states', 'shift', 'screens']);
+    expect(html).toContain(`id="${WORKSPACE_SECTION.shift.id}"`);
+  });
 });
 
 describe('frameAt on a workspace’s page', () => {

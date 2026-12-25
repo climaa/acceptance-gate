@@ -7,6 +7,7 @@
       "dependsOn": ["^build"],
       "env": [
         "VERCEL_ENV",
+        "VERCEL_GIT_COMMIT_SHA",
         "VERCEL_OBSERVABILITY_CLIENT_CONFIG",
         "NEXT_PUBLIC_BUGSINK_DSN",
         "BLOG_RELEASES_FIXTURE",
@@ -57,6 +58,7 @@
       "dependsOn": ["^build"],
       "env": [
         "VERCEL_ENV",
+        "VERCEL_GIT_COMMIT_SHA",
         "VERCEL_OBSERVABILITY_CLIENT_CONFIG",
         "NEXT_PUBLIC_BUGSINK_DSN",
         "VISUAL_DIFF_SERVED_ROOT",
@@ -101,18 +103,34 @@
         "$TURBO_ROOT$/designs/exports/**",
         "$TURBO_ROOT$/designs/*-stories.json",
         "$TURBO_ROOT$/scripts/board-scale-integrity.mjs",
+        "$TURBO_ROOT$/scripts/board-integrity/**",
+        "$TURBO_ROOT$/packages/ui-extend/src/tokens.css",
         "$TURBO_ROOT$/packages/visual-diff/src/policy.mjs",
+        "$TURBO_ROOT$/packages/visual-diff/src/project.mjs",
         "$TURBO_ROOT$/packages/visual-diff/src/storybook-index.mjs"
       ],
       "outputs": []
     },
     "@gate/manual#build": {
       "dependsOn": ["^build"],
+      "env": ["VERCEL_GIT_COMMIT_SHA"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/e2e/features/acceptance/*.feature"
       ],
       "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "@gate/e2e#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/vitest.shared.mjs",
+        "$TURBO_ROOT$/.github/workflows/pr.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
+        "$TURBO_ROOT$/.github/workflows/changelog-deploy.yml",
+        "$TURBO_ROOT$/apps/visual-diff-ui/fixtures/**"
+      ],
+      "outputs": ["coverage/coverage-final.json"]
     },
     "@gate/manual#test": {
       "dependsOn": ["^build"],
@@ -133,7 +151,13 @@
         "$TURBO_ROOT$/.github/workflows/pr.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-deploy.yml",
-        "$TURBO_ROOT$/apps/e2e/features/**/*.feature"
+        "$TURBO_ROOT$/apps/e2e/features/**/*.feature",
+        "$TURBO_ROOT$/apps/*/package.json",
+        "$TURBO_ROOT$/apps/*/app/**/page.tsx",
+        "$TURBO_ROOT$/apps/blog/content/posts/**",
+        "$TURBO_ROOT$/visual-diff.config.json",
+        "$TURBO_ROOT$/designs/exports/**",
+        "$TURBO_ROOT$/packages/visual-diff/__baselines__/**"
       ],
       "outputs": ["coverage/coverage-final.json"]
     },
@@ -162,7 +186,9 @@
         "$TURBO_ROOT$/designs/template/*.pen",
         "$TURBO_ROOT$/designs/exports/**",
         "$TURBO_ROOT$/apps/visual-diff-ui/lib/design-urls.ts",
+        "$TURBO_ROOT$/apps/visual-diff-ui/package.json",
         "$TURBO_ROOT$/apps/visual-diff-ui/app/**",
+        "$TURBO_ROOT$/apps/blog/content/posts/**",
         "$TURBO_ROOT$/apps/blog/app/**",
         "$TURBO_ROOT$/apps/manual/app/**",
         "$TURBO_ROOT$/apps/census/app/**"
@@ -176,7 +202,8 @@
         "$TURBO_ROOT$/vitest.shared.mjs",
         "$TURBO_ROOT$/.github/workflows/pr.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
-        "$TURBO_ROOT$/packages/ui/src/**/*.css"
+        "$TURBO_ROOT$/packages/ui/src/**/*.css",
+        "$TURBO_ROOT$/packages/ui-extend/src/**/*.css"
       ],
       "outputs": ["coverage/coverage-final.json"]
     },

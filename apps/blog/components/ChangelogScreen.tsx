@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Badge, Prose, Stack, Text } from '@gate/ui';
+import { Badge, Stack, Text } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { ChangelogSyncButton } from '@/components/ChangelogSyncButton';
 import { GISCUS_CONFIGURED, releaseCommentsAttributes } from '@/lib/giscus';
 import { RELEASES_PAGE_URL } from '@/lib/github';

@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { SANDCASTLE, read, stripComments } from './helpers';
+import { SANDCASTLE, mergePrompt, read, stripComments } from './helpers';
 import {
   type QueueGateway,
   type QueuedPr,
@@ -311,12 +311,14 @@ describe('parseClosingIssuesJson', () => {
   });
 
   it('reads a PR that closes nothing as an empty list', () => {
+    // Arrange & Act & Assert
     expect(parseClosingIssuesJson('{"closingIssuesReferences":[]}')).toEqual([]);
   });
 
   it.each(['', 'not json', '{}', '{"closingIssuesReferences":[{"url":"x"}]}'])(
     'reads %j as unknown rather than as no issues',
     (out) => {
+      // Arrange & Act & Assert
       expect(parseClosingIssuesJson(out)).toBeNull();
     },
   );
@@ -325,6 +327,7 @@ describe('parseClosingIssuesJson', () => {
 type Recorded = {
   updated: number[];
   armed: number[];
+  merged: number[];
   resolved: number[];
   waits: number[];
   logs: string[];
@@ -352,6 +355,10 @@ function fakeGateway(
       recorded.armed.push(action.pr);
       return true;
     },
+    merge: (action) => {
+      recorded.merged.push(action.pr);
+      return true;
+    },
     resolveConflict: (action) => {
       recorded.resolved.push(action.pr);
       if (resolves === 'retry') return { ok: false, reason: 'push refused', retry: true };
@@ -374,8 +381,86 @@ function fakeGateway(
 }
 
 function recorder(): Recorded {
-  return { updated: [], armed: [], resolved: [], waits: [], logs: [], comments: [] };
+  return {
+    updated: [],
+    armed: [],
+    merged: [],
+    resolved: [],
+    waits: [],
+    logs: [],
+    comments: [],
+  };
 }
+
+describe('where a repository merges directly', () => {
+  it.each(['CLEAN', 'BEHIND', 'BLOCKED', 'HAS_HOOKS', 'UNSTABLE'])(
+    'merges a PR in state %s, whether or not auto-merge is armed',
+    (mergeStateStatus) => {
+      // Arrange
+      const open = pr({ mergeStateStatus, autoMergeEnabled: false });
+
+      // Act
+      const actions = decideActions(open, new Set(), 'direct');
+
+      // Assert
+      expect(actions.map((a) => a.kind)).toEqual(['merge']);
+      expect(actions.every(isWriteAction)).toBe(true);
+    },
+  );
+
+  it('waits while GitHub computes mergeability', () => {
+    // Arrange
+    const unknown = pr({ mergeStateStatus: 'UNKNOWN' });
+
+    // Act
+    const actions = decideActions(unknown, new Set(), 'direct');
+
+    // Assert
+    expect(actions.map((a) => a.kind)).toEqual(['wait']);
+  });
+
+  it.each([
+    [{ mergeStateStatus: 'DRAFT' }, 'needs-human'],
+    [{ mergeStateStatus: 'DIRTY' }, 'resolve-conflict'],
+    [{ changedFiles: 0 }, 'needs-human'],
+  ])('never merges %j', (overrides, kind) => {
+    // Act
+    const actions = decideActions(pr(overrides), new Set(), 'direct');
+
+    // Assert
+    expect(actions.map((a) => a.kind)).toEqual([kind]);
+  });
+
+  it('merges every PR of the run and says so', async () => {
+    // Arrange
+    const recorded = recorder();
+    const open = [pr({ number: 1 }), pr({ number: 2 })];
+    const gateway = fakeGateway([open, []], recorded);
+
+    // Act
+    const outcome = await reconcilePrQueue(gateway, 6, 'direct');
+
+    // Assert
+    expect(recorded.merged).toEqual([1, 2]);
+    expect(recorded.armed).toEqual([]);
+    expect(summarizeQueueOutcome(outcome)).toBe(
+      '2 pass(es); merged #1, #2; all owned PRs merged or closed',
+    );
+  });
+
+  it('leaves a PR it could not land to the next run, with no arming to promise', async () => {
+    // Arrange
+    const recorded = recorder();
+    const gateway = fakeGateway([[pr({ number: 3 })]], recorded);
+
+    // Act
+    const outcome = await reconcilePrQueue(gateway, 2, 'direct');
+
+    // Assert
+    expect(outcome.cappedOut).toBe(true);
+    expect(recorded.logs.at(-1)).toMatch(/stranded-branch rescue/);
+  });
+});
 
 describe('reconcilePrQueue', () => {
   it('updates a BEHIND PR and stops once it has merged', async () => {
@@ -709,6 +794,7 @@ describe('summarizeQueueOutcome', () => {
       passes: 3,
       updated: [1],
       armed: [2],
+      merged: [],
       resolved: [5],
       failed: [],
       conflicted: [3],
@@ -733,6 +819,7 @@ describe('summarizeQueueOutcome', () => {
       passes: 1,
       updated: [],
       armed: [],
+      merged: [],
       resolved: [],
       failed: [],
       conflicted: [],
@@ -749,23 +836,28 @@ describe('sandcastle-pr-queue-gh.mts — the gh wiring', () => {
   const source = read('sandcastle-pr-queue-gh.mts');
 
   it('updates a stale branch with gh pr update-branch', () => {
+    // Arrange & Act & Assert
     expect(source).toMatch(/gh pr update-branch/);
   });
 
-  it('re-arms auto-merge as a squash auto-merge', () => {
-    expect(source).toMatch(/gh pr merge \$\{[^}]+\} --squash --auto/);
+  it('re-arms auto-merge with the method the repository names', () => {
+    // Arrange & Act & Assert
+    expect(source).toMatch(/gh pr merge \$\{pr\} --\$\{method\} --auto/);
   });
 
   it('reads the states the policy needs, including mergeStateStatus', () => {
+    // Arrange & Act & Assert
     expect(source).toMatch(/gh pr list[\s\S]*mergeStateStatus/);
     expect(source).toMatch(/autoMergeRequest/);
   });
 
   it('reads a resolved PR’s closing issues from closingIssuesReferences', () => {
+    // Arrange & Act & Assert
     expect(source).toMatch(/gh pr view \$\{[^}]+\} --json closingIssuesReferences/);
   });
 
   it('asks gh for the changed-file count the empty-PR guard reads', () => {
+    // Arrange & Act & Assert
     // Without the field in the --json list the guard would see `null` on every
     // PR and the loop would decline every write.
     expect(source).toMatch(/gh pr list[\s\S]*changedFiles/);
@@ -781,12 +873,14 @@ describe('the queue loop never bypasses the gate', () => {
     );
 
   it.each(files)('%s does not merge with --admin', (file) => {
+    // Arrange & Act & Assert
     expect(stripComments(read(file))).not.toMatch(/--admin/);
   });
 
   // Relaxing `strict` would dodge the deadlock and hollow out the gate at the
   // same time: an up-to-date branch is what makes a green check mean something.
   it.each(files)('%s does not write to branch protection', (file) => {
+    // Arrange & Act & Assert
     expect(stripComments(read(file))).not.toMatch(
       /gh api[^\n]*protection|--method (PUT|PATCH|DELETE)/,
     );
@@ -797,41 +891,53 @@ describe('sandcastle-merge.mts — the merge phase runs the queue loop', () => {
   const source = read('sandcastle-merge.mts');
 
   it('reconciles the queue after the merger agent returns', () => {
+    // Arrange & Act
     const runIdx = source.indexOf('sandcastle.run(');
     const refreshIdx = source.indexOf('refreshQueuedPrs(');
+
+    // Assert
     expect(refreshIdx).toBeGreaterThan(runIdx);
   });
 
   it('passes the run’s own branches, not every open PR', () => {
+    // Arrange & Act & Assert
     expect(source).toMatch(/refreshQueuedPrs\(\s*branches\.map/);
   });
 });
 
 describe('merge-prompt.md — the merger unsticks its own PRs while it waits', () => {
-  const content = read('agent-docs/merge-prompt.md');
+  const content = mergePrompt();
 
   it('updates a BEHIND PR from inside the poll loop', () => {
+    // Arrange & Act
     const poll = content.slice(
       content.indexOf('## Step 4'),
       content.indexOf('## Step 5'),
     );
+
+    // Assert
     expect(poll).toMatch(/BEHIND/);
     expect(poll).toMatch(/gh pr update-branch/);
   });
 
   it('reads mergeStateStatus, not just the PR state', () => {
+    // Arrange & Act & Assert
     expect(content).toMatch(/mergeStateStatus/);
   });
 
   it('leaves a DIRTY PR to the host queue and never resolves the conflict itself', () => {
+    // Arrange & Act
     expect(content).toMatch(/DIRTY/);
     const dirtyIdx = content.indexOf('DIRTY');
+
+    // Assert
     expect(content.slice(dirtyIdx, dirtyIdx + 600)).toMatch(
       /do not.*(resolve|rebase|merge)|needs? (a )?human|manual/i,
     );
   });
 
   it('does not call a DIRTY PR a final "requires manual review"', () => {
+    // Arrange & Act
     const step5 = content.slice(
       content.indexOf('## Step 5'),
       content.indexOf('## Step 6'),
@@ -839,12 +945,15 @@ describe('merge-prompt.md — the merger unsticks its own PRs while it waits', (
     const dirty = step5
       .split('\n')
       .filter((line) => /gh issue comment/.test(line) && /DIRTY/.test(line));
+
+    // Assert
     expect(dirty).toHaveLength(1);
     expect(dirty[0]).not.toMatch(/requires manual review/i);
     expect(dirty[0]).toMatch(/host queue[\s\S]*CHANGELOG[\s\S]*will comment/i);
   });
 
   it('keeps the poll loop bounded', () => {
+    // Arrange & Act & Assert
     expect(content).toMatch(/seq 1 40/);
   });
 });

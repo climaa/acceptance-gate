@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
-import { BlogIndexTemplate, Pagination } from '@gate/ui';
+import { Pagination } from '@gate/ui';
+import { BlogIndexTemplate } from '@gate/ui-extend';
 import { listedPost } from '@/lib/listing';
 import { blogPagePath, pageCount, pageOf } from '@/lib/paging';
 import type { PostSummary } from '@/lib/posts';

@@ -1,7 +1,9 @@
+import { couplingsWithin } from './accepted-couplings.ts';
 import { targetPrompt } from './gap-prompt.ts';
 import { blobHref } from './links.ts';
 import { readRecommendation } from './recommendation.ts';
 import type { Measurement } from './measurement.ts';
+import { counted } from './words.ts';
 
 type RefactorTarget = Measurement['health']['refactorTargets'][number];
 
@@ -16,10 +18,6 @@ export interface TargetView {
   prompt: string;
 }
 
-/** `export` or `exports`, as many as there are. */
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? '' : 's'}`;
-
 /**
  * fallow's recommendation as the row reads it: the advice without the evidence
  * around it (`Remove 5 unused exports to reduce surface area (100% dead)` →
@@ -32,7 +30,7 @@ export function targetAction(recommendation: string | undefined): string {
     case 'none':
       return '';
     case 'unused-exports':
-      return `remove ${plural(read.count, 'unused export')}`;
+      return `remove ${counted(read.count, 'unused export')}`;
     case 'coupling':
       return 'make a hidden coupling explicit';
     case 'split':
@@ -47,6 +45,22 @@ export function targetAction(recommendation: string | undefined): string {
     }
   }
 }
+
+/** A pair of files that change together on purpose, as a page lists it. */
+export interface AcceptedView {
+  files: { path: string; href: string }[];
+  reason: string;
+}
+
+/** The accepted couplings with a file `within` holds; every one unless told. */
+export const acceptedViews = (
+  m: Measurement,
+  within: (path: string) => boolean = () => true,
+): AcceptedView[] =>
+  couplingsWithin(m.health.acceptedCouplings ?? [], within).map(({ paths, reason }) => ({
+    files: paths.map((path) => ({ path, href: blobHref(m, path) })),
+    reason,
+  }));
 
 /** The targets as both pages list them, costliest first. */
 export function targetViews(

@@ -1,4 +1,5 @@
-import { Pair, Text } from '@gate/ui';
+import { Text } from '@gate/ui';
+import { Pair } from '@gate/ui-extend';
 import {
   DIMENSION_SUBTITLE,
   narrowOverview,

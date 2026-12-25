@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server';
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { describe, expect, it } from 'vitest';
-import { MANUAL_PAGES, PUBLISHED_SLUGS, TOUR_SLUG } from '@/lib/allowlist';
-import { proxy } from '../proxy';
+import { MANUAL_PAGES, PUBLISHED_ROUTES, TOUR_SLUG } from '@/lib/allowlist';
+import { config, proxy } from '../proxy';
 
 /**
  * Which addresses reach a route and which are refused before one renders.
@@ -27,6 +28,77 @@ function statusOf(pathname: string): number | null {
 }
 
 describe('proxy', () => {
+  /**
+   * Written out by hand rather than read from `PUBLISHED_ROUTES`: a loop over the
+   * set the proxy consults proves nothing about whether that set is complete. A
+   * sixth page joins this list in the PR that builds it.
+   */
+  it.each(['/', '/console', '/report', '/sample', '/start'])(
+    'lets %s through',
+    (pathname) => {
+      // Arrange: the address, as a reader types it.
+
+      // Act
+      const status = statusOf(pathname);
+
+      // Assert
+      expect(status).toBeNull();
+    },
+  );
+
+  /**
+   * A two-segment address under a page this app publishes. No route answers one
+   * today, but the first two-segment dynamic route would stream and answer 200
+   * on a miss — so the proxy refuses anything it does not list in full, rather
+   * than anything whose first segment it does not know.
+   */
+  it.each(['/nonsense', '/console/x', '/start/x', '/a/b'])(
+    'refuses %s with a 404',
+    (pathname) => {
+      // Arrange
+      const request = new NextRequest(new URL(pathname, 'http://localhost:3400'));
+
+      // Act
+      const response = proxy(request);
+
+      // Assert
+      expect(response.status).toBe(404);
+      expect(response.headers.get('x-middleware-rewrite')).toContain('/_not-found');
+    },
+  );
+
+  it('runs in front of every depth, so a two-segment miss reaches the check', () => {
+    // Arrange
+    const paths = ['/', '/console', '/console/x', '/a/b/c'];
+
+    // Act
+    const matched = paths.filter((url) => unstable_doesMiddlewareMatch({ config, url }));
+
+    // Assert
+    expect(matched).toEqual(['/', '/console', '/console/x', '/a/b/c']);
+  });
+
+  it('leaves Next’s own assets out of the matcher', () => {
+    // Arrange
+    const url = '/_next/static/chunks/app.js';
+
+    // Act
+    const matched = unstable_doesMiddlewareMatch({ config, url });
+
+    // Assert
+    expect(matched).toBe(false);
+  });
+
+  it('lets a trailing slash through as the page it names', () => {
+    // Arrange: Next redirects `/start/` to `/start`, but the proxy may see either.
+
+    // Act
+    const status = statusOf('/start/');
+
+    // Assert
+    expect(status).toBeNull();
+  });
+
   it('lets every published page through', () => {
     const refused = MANUAL_PAGES.filter((page) => statusOf(`/${page.slug}`) !== null);
 
@@ -46,7 +118,7 @@ describe('proxy', () => {
   });
 
   it('lets every address the app publishes through', () => {
-    const refused = [...PUBLISHED_SLUGS].filter((slug) => statusOf(`/${slug}`) !== null);
+    const refused = [...PUBLISHED_ROUTES].filter((route) => statusOf(route) !== null);
 
     expect(refused).toEqual([]);
   });
@@ -61,11 +133,16 @@ describe('proxy', () => {
     expect(response.headers.get('x-middleware-rewrite')).toContain('/_not-found');
   });
 
-  // The regression this check could most easily cause. A root-level matcher sees
-  // static files as slugs, and refusing them would take out the favicon and
+  // The regression this check could most easily cause. A matcher at every depth
+  // sees static files as routes, and refusing them would take out the favicon and
   // every image stage 2 commits under public/.
-  it('lets a root-level static file through', () => {
-    const files = ['/favicon.ico', '/robots.txt', '/opengraph-image.png'];
+  it('lets a static file through at any depth', () => {
+    const files = [
+      '/favicon.ico',
+      '/robots.txt',
+      '/opengraph-image.png',
+      '/images/console-light.jpg',
+    ];
 
     const refused = files.filter((file) => statusOf(file) !== null);
 
@@ -76,8 +153,7 @@ describe('proxy', () => {
     expect(statusOf('/')).toBeNull();
   });
 
-  // This file rewrites to `/_not-found`, which a one-segment matcher also
-  // matches. Next renders the page either way, so this pins an invariant rather
+  // This file rewrites to `/_not-found`, which the matcher also matches. Next renders the page either way, so this pins an invariant rather
   // than a fix: a check must not refuse its own destination.
   it('lets its own rewrite target through instead of refusing it again', () => {
     expect(statusOf('/_not-found')).toBeNull();

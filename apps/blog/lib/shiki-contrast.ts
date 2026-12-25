@@ -34,7 +34,7 @@ export type Rgb = readonly [number, number, number];
 /**
  * `--color-code-bg` resolved per theme — `--c-cream-50` and `--c-ink-900`.
  *
- * Duplicated from `packages/ui/src/tokens.css` on purpose, the same way
+ * Duplicated from `packages/ui-extend/src/tokens.css` on purpose, the same way
  * `feeds.test.ts` restates the site's static routes: a constant that reads the
  * sheet it is meant to track cannot catch the sheet moving underneath it. The
  * drift guard in `__tests__/shiki-contrast.test.ts` fails when these two stop

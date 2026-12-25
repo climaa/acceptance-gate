@@ -48,7 +48,8 @@ export interface Fetched {
 
 /** What the report needs from git and the gate, so it can be tested without either. */
 export interface ReceiptProbe {
-  fetch(): Fetched;
+  /** Named apart from the browser API, which a repository may forbid by name. */
+  refresh(): Fetched;
   /** The commit `origin/main` points at, or null when it cannot be read. */
   head(): string | null;
   /** Whether `origin/main`'s tree has a receipt. */
@@ -81,7 +82,7 @@ export function mainReceiptReport(
   before: string | null,
   probe: ReceiptProbe,
 ): string | null {
-  const fetched = probe.fetch();
+  const fetched = probe.refresh();
   if (!fetched.main) {
     return `${BASE_BRANCH} receipt unknown: origin/${BASE_BRANCH} could not be fetched after the run`;
   }
@@ -154,7 +155,7 @@ export const verdictOf = (status: number | null, output = ''): Verdict =>
  */
 export function hostReceiptProbe(cwd: string): ReceiptProbe {
   return {
-    fetch() {
+    refresh() {
       if (!fetchMain(cwd)) return { main: false, notes: false };
       const notes = spawnSync(
         'git',

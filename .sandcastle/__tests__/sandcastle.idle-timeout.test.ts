@@ -1,4 +1,4 @@
-import { read } from './helpers';
+import { mergePrompt, read } from './helpers';
 
 describe('sandcastle idle-timeout budgets', () => {
   describe('explicit idleTimeoutSeconds on all four run calls', () => {
@@ -31,26 +31,31 @@ describe('sandcastle idle-timeout budgets', () => {
     const plannerBlock = mainContent.slice(plannerStart, plannerStart + 600);
 
     it('merger run has idleTimeoutSeconds: 1800', () => {
+      // Arrange & Act & Assert
       expect(mergerBlock).toMatch(/idleTimeoutSeconds:\s*1800/);
     });
 
     it('implementer run has idleTimeoutSeconds: 1200', () => {
+      // Arrange & Act & Assert
       expect(implementerBlock).toMatch(/idleTimeoutSeconds:\s*1200/);
     });
 
     it('reviewer run has idleTimeoutSeconds: 1200', () => {
+      // Arrange & Act & Assert
       expect(reviewerBlock).toMatch(/idleTimeoutSeconds:\s*1200/);
     });
 
     it('planner run has idleTimeoutSeconds: 600', () => {
+      // Arrange & Act & Assert
       expect(plannerBlock).toMatch(/idleTimeoutSeconds:\s*600/);
     });
   });
 
   describe('merge-prompt.md — poll loop emits output each iteration', () => {
-    const content = read('agent-docs/merge-prompt.md');
+    const content = mergePrompt();
 
     it('poll loop echoes state on each iteration so the SDK idle timer resets', () => {
+      // Arrange & Act & Assert
       // The echo must appear inside the for-loop block (before the sleep)
       expect(content).toMatch(/echo.*poll.*\$i|echo.*state.*\$PR_STATE/i);
     });
@@ -60,6 +65,7 @@ describe('sandcastle idle-timeout budgets', () => {
     const content = read('README.md');
 
     it('mentions idleTimeoutSeconds in the Completion-signal section', () => {
+      // Arrange & Act
       const sectionStart = content.indexOf('## Completion-signal convention');
       expect(sectionStart).toBeGreaterThan(-1);
       const nextSection = content.indexOf('\n## ', sectionStart + 1);
@@ -67,14 +73,18 @@ describe('sandcastle idle-timeout budgets', () => {
         sectionStart,
         nextSection === -1 ? undefined : nextSection,
       );
+
+      // Assert
       expect(section).toMatch(/idleTimeoutSeconds/);
     });
 
     it('mentions the merger timeout value (1800) in the README', () => {
+      // Arrange & Act & Assert
       expect(content).toMatch(/1800/);
     });
 
     it('mentions the implementer/reviewer timeout value (1200) in the README', () => {
+      // Arrange & Act & Assert
       expect(content).toMatch(/1200/);
     });
   });

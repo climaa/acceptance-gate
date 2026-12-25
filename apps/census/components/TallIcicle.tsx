@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Icicle, type IcicleNode } from '@gate/ui';
+import { Icicle, type IcicleNode } from '@gate/ui-extend';
 
 import { FILES_HEIGHT, tallColumns } from '@/lib/tall-icicle.ts';
 

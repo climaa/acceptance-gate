@@ -27,9 +27,15 @@ const { fake, libs } = vi.hoisted(() => {
   return {
     fake: {
       files,
+      /** What it deleted, so a stand-in build can put it back. */
+      removed: new Map<string, string>(),
       /** What it wrote into the workspace: the two committed files, never its `.census/` scratch. */
       written: new Map<string, string>(),
-      git: { dirty: '', listed: {} as Record<string, string[]> },
+      git: {
+        dirty: '',
+        listed: {} as Record<string, string[]>,
+        origin: 'git@github.com:climaa/landing-lab.git' as string | null,
+      },
       /** Per-command overrides: `spawnSync` answers through this. */
       spawn: vi.fn(),
       /** The state the app visual stand-in reports; `measured` lets tile rows attach. */
@@ -45,8 +51,14 @@ const { fake, libs } = vi.hoisted(() => {
             has: (p: string) => boolean;
             featureNames: string[];
             routes: (workspace: string) => readonly string[];
+            tracks: (path: string) => boolean;
           },
         ): { config?: unknown; problems?: string[] } => ({ config: value }),
+      ),
+      /** The stand-in configs are cut down, so each reads as complete unless a test says otherwise. */
+      statesEveryField: vi.fn((_value: unknown): boolean => true),
+      configProblems: vi.fn(
+        (_config: unknown, _checkout: unknown, _opts: unknown): string[] => [],
       ),
       validateMeasurement: vi.fn((_m: unknown, _map?: unknown): string[] => []),
       validateHistory: vi.fn((_h: unknown): string[] => []),
@@ -66,6 +78,9 @@ const { fake, libs } = vi.hoisted(() => {
       tileDistance: vi.fn((_tile: unknown, _shot: unknown) => ({
         distance: 0.6,
         sizeDelta: null as string | null,
+      })),
+      repositoryHealth: vi.fn((_reports: { health: { targets?: unknown[] } }) => ({
+        score: 90,
       })),
       codeValue: vi.fn((_summary: unknown, _dir: string, opts: unknown) => ({
         dimension: 'code',
@@ -87,7 +102,12 @@ vi.mock('node:fs', () => {
       return text;
     },
     readdirSync: (p: string) => under(p).map((k) => k.slice(p.length + 1)),
-    rmSync: (p: string) => under(p).forEach((k) => fake.files.delete(k)),
+    realpathSync: (p: string) => p,
+    rmSync: (p: string) =>
+      under(p).forEach((k) => {
+        fake.removed.set(k, fake.files.get(k)!);
+        fake.files.delete(k);
+      }),
     mkdirSync: () => undefined,
     writeFileSync: (p: string, text: string) => {
       fake.files.set(p, text);
@@ -100,6 +120,10 @@ vi.mock('node:child_process', () => ({
   execFileSync: (_cmd: string, args: string[]) => {
     if (args[0] === 'rev-parse') return 'abc1234def\n';
     if (args[0] === 'status') return fake.git.dirty;
+    if (args[0] === 'remote') {
+      if (fake.git.origin === null) throw new Error('no origin');
+      return `${fake.git.origin}\n`;
+    }
     const asked = args.slice(args.indexOf('--') + 1);
     return asked.flatMap((p) => fake.git.listed[p] ?? []).join('\n');
   },
@@ -123,11 +147,19 @@ vi.mock('../lib/config.ts', () => ({
     pseudoWorkspaces: [{ name: 'scripts/', path: 'scripts' }],
   },
   readConfig: libs.readConfig,
+  statesEveryField: libs.statesEveryField,
+  parseOverrides: (value: unknown) => ({ overrides: value }),
+  configProblems: libs.configProblems,
 }));
 vi.mock('../lib/assemble.ts', () => ({
   categoryOf: (p: string) => (p.startsWith('apps/') ? 'apps' : 'other'),
   gapCounts: () => ({ 'uncovered-file': 1 }),
-  gapDiff: () => ({ opened: ['opened-gap'], closed: ['closed-gap'] }),
+  measurementDiff: () => ({
+    opened: ['opened-gap'],
+    closed: ['closed-gap'],
+    notConfirmed: ['waiting-gap'],
+    notMeasured: ['dropped-gap'],
+  }),
   historyPoint: libs.historyPoint,
   withPoint: libs.withPoint,
 }));
@@ -137,14 +169,17 @@ vi.mock('../lib/collect/acceptance.ts', () => ({
   }),
   countScenarios: (source: string) => Number(source),
 }));
-vi.mock('../lib/collect/code.ts', () => ({
+vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
+  // Discovery reads every manifest through it: a discovered config needs the real one.
+  code: (await importOriginal<typeof import('../lib/collect/code.ts')>()).code,
   codeValue: libs.codeValue,
-  hasCoverageBlock: (source: string) => source.includes('coverage'),
+  measuresCoverage: (path: string, read: (path: string) => string) =>
+    read(path).includes('coverage'),
   linesFloor: (source: string) => (source.includes('floor') ? 70 : undefined),
 }));
 vi.mock('../lib/collect/health.ts', () => ({
   fileFacts: () => ({ facts: true }),
-  repositoryHealth: () => ({ score: 90 }),
+  repositoryHealth: libs.repositoryHealth,
   workspaceHealth: () => ({ dimension: 'health' }),
 }));
 vi.mock('../lib/collect/prerequisites.ts', () => ({
@@ -180,6 +215,7 @@ vi.mock('../lib/collect/visual.ts', () => ({
   storyIdsOf: (keys: string[]) => new Set(keys),
   storyImports: () => [],
   storyParts: () => [],
+  UI_PACKAGES: ['packages/ui', 'packages/ui-extend'],
   uiVisual: () => ({ value: { dimension: 'visual', state: 'ui' }, unstoried: [] }),
 }));
 vi.mock('@gate/visual-diff/tile', () => ({
@@ -209,17 +245,35 @@ type Measurement = {
   commit: string;
   tools: Record<string, string>;
   pyramid: Record<string, number | Record<string, number>>;
-  health: unknown;
+  health: { acceptedCouplings?: unknown };
   workspaces: Workspace[];
   gaps: unknown[];
 };
 
 /** What `fallow … --format json` prints: one report shape answers every call. */
 const FALLOW_REPORT = {
+  file_scores: [],
+  hotspots: [],
+  coverage_gaps: { files: [] },
+  clone_groups: [],
+  unused_dependencies: [],
+  unused_dev_dependencies: [],
+  unused_optional_dependencies: [],
+  unused_files: [],
+  unused_exports: [],
+  unused_types: [],
+  unlisted_dependencies: [],
+  circular_dependencies: [],
   groups: [{ key: 'apps', health_score: { score: 80, grade: 'B', penalties: {} } }],
-  findings: [{ cognitive: 25 }, { cognitive: 5 }],
+  findings: [
+    { path: 'apps/census/lib/a.ts', cognitive: 25 },
+    { path: 'apps/census/lib/a.ts', cognitive: 5 },
+  ],
   vital_signs: { duplication_pct: 1.5 },
 };
+
+/** This repository's own serve entries, as `serve.json` holds them. */
+const SERVE = { 'apps/census': { url: 'https://census.example.com' } };
 
 /**
  * A small repository: census (measured, with an app route), storybook (no vitest
@@ -247,6 +301,7 @@ function seedRepository(base = ROOT) {
   json('apps/storybook/storybook-static/index.json', { stories: [] });
   json('designs/exports/census.tiles.json', { tiles: { 'census--home': {} } });
   json('apps/census/measurement.json', { gaps: [] });
+  json('apps/census/serve.json', SERVE);
   fake.files.set(at('apps/e2e/features/acceptance/census.feature'), '2');
   fake.files.set(at('apps/e2e/features/smoke.feature'), '5');
   for (const file of [
@@ -298,11 +353,18 @@ const DRY_RUN = JSON.stringify({ tasks: ['the-dry-run'] });
 const flag = (args: string[], name: string) =>
   args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1);
 
-/** The tools as they behave on a green tree: vitest leaves its reports, fallow prints JSON. */
 /** What every stand-in vitest run reports; a test may swap it. */
 const TOTAL_ONLY: object = { numTotalTests: 3 };
 let suiteReport: object = TOTAL_ONLY;
 
+/** A build puts back what the layout shift stage removed, as Turbo does from its cache. */
+function restoreStorybook(args: string[]) {
+  if (args[1] !== 'run' || args[2] !== 'build') return;
+  for (const [file, text] of fake.removed)
+    if (file.includes('/storybook-static/')) fake.files.set(file, text);
+}
+
+/** The tools as they behave on a green tree: vitest leaves its reports, fallow prints JSON. */
 function spawnTools(
   command: string,
   args: string[],
@@ -310,6 +372,7 @@ function spawnTools(
 ) {
   if (command === 'npx' || args[1] === 'fallow')
     return { status: 1, stdout: JSON.stringify(FALLOW_REPORT), stderr: '' };
+  restoreStorybook(args);
   if (args[1] === 'turbo')
     return { status: 0, stdout: args.includes('--dry=json') ? DRY_RUN : '', stderr: '' };
   if (args[0] !== 'exec') return { status: 0, stdout: '', stderr: '' };
@@ -356,6 +419,7 @@ describe('census:measure', () => {
   beforeEach(() => {
     fake.files.clear();
     fake.written.clear();
+    fake.removed.clear();
     fake.git.dirty = '';
     fake.visualState = 'app';
     suiteReport = TOTAL_ONLY;
@@ -669,6 +733,8 @@ describe('census:measure', () => {
       expect(logged()).toContain('1 gaps at abc1234');
       expect(logged()).toContain('+ opened-gap');
       expect(logged()).toContain('- closed-gap');
+      expect(logged()).toContain('? waiting-gap: not confirmed');
+      expect(logged()).toContain('? dropped-gap: no longer measured');
     });
 
     it('starts a history when none is committed', async () => {
@@ -688,6 +754,210 @@ describe('census:measure', () => {
       // Assert
       expect(turboRuns()).toEqual([]);
       expect(libs.testPrerequisites).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('this repository’s serve entries (serve.json)', () => {
+    it('lays them over the default config, checked against the checkout', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      const [value, checkout] = libs.readConfig.mock.calls[0]!;
+      expect(value).toEqual({ ...HOME_CONFIG, serve: SERVE });
+      expect(checkout.featureNames).toEqual(['census', 'smoke']);
+      expect(checkout.tracks('apps/census')).toBe(true);
+      expect(checkout.tracks('designs/nowhere')).toBe(false);
+      expect(libs.validateMeasurement.mock.calls[0]![1]).toEqual({
+        ...HOME_CONFIG,
+        serve: SERVE,
+      });
+    });
+
+    it('stops before any suite runs when an entry is wrong, naming it', async () => {
+      // Arrange
+      libs.readConfig.mockReturnValueOnce({
+        problems: ['serve.apps/cencus: apps/cencus is not in apps'],
+      });
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain(MEASUREMENT.replace('measurement.json', 'serve.json'));
+      expect(logged()).toContain('serve.apps/cencus: apps/cencus is not in apps');
+      expect(fake.spawn).not.toHaveBeenCalled();
+    });
+
+    it('stops when the file is not JSON', async () => {
+      // Arrange
+      fake.files.set(at('apps/census/serve.json'), '{ nope');
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain('serve.json cannot be read');
+      expect(fake.spawn).not.toHaveBeenCalled();
+    });
+
+    it('are never read for another checkout', async () => {
+      // Arrange
+      fake.files.delete(at('apps/census/serve.json'));
+      process.argv = [...process.argv, '--root', '/nowhere', '--out', '/out'];
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      // Assert
+      expect(logged()).toContain('--root /nowhere does not exist');
+      expect(logged()).not.toContain('serve.json');
+    });
+  });
+
+  describe('the layout shift stage', () => {
+    /** Each measurer call's own arguments, in order, and the Storybook build among them. */
+    const steps = () =>
+      fake.spawn.mock.calls.flatMap(([command, args]) => {
+        const [, second, third] = args as string[];
+        if (command === process.execPath) return [second!];
+        return second === 'run' && third === 'build' ? ['storybook build'] : [];
+      });
+    /** The measurer finds every control page right and reads census as `side`. */
+    const readsCensus = (side: object, control = { status: 0, stdout: '' }) =>
+      fake.spawn.mockImplementation((command, args, opts) => {
+        if (command !== process.execPath) return spawnTools(command, args, opts);
+        if (args[1] === '--self-check') return { ...control, stderr: '' };
+        if (args[1] === '--tags') return { status: 0, stdout: '{}', stderr: '' };
+        fake.files.set(args[args.indexOf('--out') + 1], JSON.stringify(side));
+        return { status: 0, stdout: '', stderr: '' };
+      });
+
+    it('puts what each side read in the app’s measured Visual', async () => {
+      // Arrange
+      fake.visualState = 'measured';
+      const side = { state: 'measured', routes: [], unmatched: [] };
+      readsCensus(side);
+
+      // Act
+      await measure();
+
+      // Assert
+      const visual = dimension('visual')['apps/census'] as { layoutShift?: unknown };
+      expect(visual.layoutShift).toMatchObject({
+        production: { url: 'https://census.example.com', result: side },
+        local: side,
+        unconfirmed: [],
+      });
+    });
+
+    it('runs before Storybook is built, with no build of it on disk', async () => {
+      // Arrange
+      const build = at('apps/storybook/storybook-static/index.json');
+      const onDisk: boolean[] = [];
+      readsCensus({ state: 'measured', routes: [], unmatched: [] });
+      const run = fake.spawn.getMockImplementation()!;
+      fake.spawn.mockImplementation((command, args, opts) => {
+        if (args[1] === '--app') onDisk.push(fake.files.has(build));
+        return run(command, args, opts);
+      });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(steps()).toEqual([
+        '--tags',
+        '--self-check',
+        '--app',
+        '--app',
+        'storybook build',
+      ]);
+      expect(onDisk).toEqual([false, false]);
+    });
+
+    it('finishes without a browser, and says so on its last line', async () => {
+      // Arrange
+      const said = 'The control failed: no browser installed\n';
+      readsCensus({}, { status: 1, stdout: said });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(fake.written.has(MEASUREMENT)).toBe(true);
+      expect(String(stderr.mock.calls.at(-1)![0])).toContain(
+        'no browser installed. Install it: pnpm',
+      );
+    });
+  });
+
+  describe('the files that may shift', () => {
+    const rowsOf = (path: string) =>
+      (dimension('visual')[path] as { mayShift?: unknown }).mayShift;
+    const NOTICE = {
+      file: 'app/page.tsx',
+      line: 2,
+      cause: 'suspense-without-fallback',
+    };
+
+    beforeEach(() => {
+      fake.visualState = 'measured';
+      fake.files.set(
+        at('apps/census/app/page.tsx'),
+        'export default () => (\n  <Suspense fallback={null}><Notice /></Suspense>\n);',
+      );
+    });
+
+    it('are listed in a measured Visual, and an empty list says none was found', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(rowsOf('apps/e2e')).toEqual([]);
+    });
+
+    it('are not looked for where Visual is not measured', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(dimension('visual')['apps/storybook']!.state).toBe('not-applicable');
+      expect(rowsOf('apps/storybook')).toBeUndefined();
+    });
+
+    it('are listed for an app with no serve entry', async () => {
+      // Arrange
+      fake.files.set(at('apps/census/serve.json'), '{}');
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(dimension('visual')['apps/census']).not.toHaveProperty('layoutShift');
+    });
+
+    it.each([
+      ['no browser is installed', 'The control failed: no browser installed\n'],
+      ['a control page read wrong', 'The control failed: control.html read 0\n'],
+    ])('are listed when %s', async (_, said) => {
+      // Arrange
+      fake.spawn.mockImplementation((command, args, opts) =>
+        command === process.execPath && args[1] === '--self-check'
+          ? { status: 1, stdout: said, stderr: '' }
+          : spawnTools(command, args, opts),
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(rowsOf('apps/census')).toEqual([NOTICE]);
+      expect(dimension('visual')['apps/census']).toMatchObject({
+        layoutShift: { local: { state: 'unmeasured' } },
+      });
     });
   });
 
@@ -835,6 +1105,88 @@ describe('census:measure', () => {
       expect(fake.written.size).toBe(0);
     });
 
+    describe('with a copy of a core package', () => {
+      beforeEach(() => {
+        fake.files.set(
+          there('packages/logger/package.json'),
+          JSON.stringify({ name: '@lab/logger' }),
+        );
+        fake.files.set(there('packages/logger/vitest.config.ts'), 'coverage');
+        fake.git.listed['packages/*/package.json'] = [
+          'packages/logger/package.json',
+          'packages/ui/package.json',
+        ];
+      });
+
+      it('leaves it to the parent: named, and neither run nor measured', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        const { leftOut, workspaces } = writtenThere() as unknown as {
+          leftOut: unknown;
+          workspaces: { path: string }[];
+        };
+        expect(leftOut).toEqual([{ name: '@lab/logger', path: 'packages/logger' }]);
+        expect(workspaces.map((ws) => ws.path)).not.toContain('packages/logger');
+        expect(workspaces.map((ws) => ws.path)).toContain('packages/ui');
+        const ran = vitestRuns().map(([, , opts]) => (opts as { cwd: string }).cwd);
+        expect(ran).not.toContain(there('packages/logger'));
+        expect(logged()).toContain('left to the parent to measure: packages/logger');
+      });
+
+      it('hands Health no row of it', async () => {
+        // Arrange
+        const kept = { path: 'apps/web/a.ts' };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  hotspots: [{ path: 'packages/logger/src/index.ts' }, kept],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health).toMatchObject({
+          hotspots: [kept],
+        });
+      });
+    });
+
+    it('counts no test of the scripts it leaves to the parent', async () => {
+      // Arrange
+      const pseudoWorkspaces = [
+        { name: 'scripts/', path: 'scripts' },
+        { name: 'tools/', path: 'tools' },
+      ];
+      fake.files.set(
+        there('census.config.json'),
+        JSON.stringify({ ...CHILD_CONFIG, pseudoWorkspaces }),
+      );
+      fake.git.listed.tools = ['tools/own.mjs'];
+      suiteReport = {
+        numTotalTests: 3,
+        testResults: [
+          { name: there('scripts/__tests__/gate.test.ts'), assertionResults: [{}, {}] },
+          { name: there('tools/__tests__/own.test.ts'), assertionResults: [{}] },
+        ],
+      };
+
+      // Act
+      await measure();
+
+      // Assert: four suites ran, each reporting the one test that is the child's own.
+      expect(writtenThere().pyramid).toMatchObject({ unit: 4, vitest: { unit: 4 } });
+    });
+
     it('copies the checkout’s tokens, faces and their woff2 under --out/look', async () => {
       // Arrange
       fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
@@ -902,6 +1254,23 @@ describe('census:measure', () => {
       expect(look('fonts.css')).toBe('@font-face {}');
     });
 
+    it('takes the look from packages/ui-extend over what packages/ui still holds', async () => {
+      // Arrange
+      fake.files.set(there('packages/ui/src/tokens.css'), ':root { --x: 1; }');
+      fake.files.set(there('packages/ui-extend/src/tokens.css'), ':root { --own: 1; }');
+      fake.files.set(there('packages/ui-extend/src/fonts.css'), '@font-face {}');
+      fake.files.set(there('packages/ui-extend/src/fonts/plex.woff2'), 'wOF2');
+
+      // Act
+      await measure();
+
+      // Assert
+      const look = (p: string) => fake.files.get(path.join(DATA, 'look', p));
+      expect(look('tokens.css')).toBe(':root { --own: 1; }');
+      expect(look('fonts.css')).toBe('@font-face {}');
+      expect(look('fonts/plex.woff2')).toBe('wOF2');
+    });
+
     it('leaves no look for a checkout with no design system', async () => {
       // Act
       await measure();
@@ -911,6 +1280,89 @@ describe('census:measure', () => {
         k.startsWith(path.join(DATA, 'look')),
       );
       expect(look).toEqual([]);
+    });
+
+    describe('with hidden couplings it accepts', () => {
+      const PAIR = {
+        paths: ['apps/web/a.ts', 'scripts/b.mjs'],
+        reason: 'One release bumps both.',
+      };
+      const coupling = (partner: string) =>
+        `Changes with ${partner} in 6 commits (60% coupling) without an import, make the dependency explicit or move the shared logic into one module`;
+
+      beforeEach(() => {
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ ...CHILD_CONFIG, acceptedCouplings: [PAIR] }),
+        );
+      });
+
+      it('hands Health no target an accepted pair explains', async () => {
+        // Arrange
+        const kept = { path: 'apps/web/a.ts', recommendation: coupling('c.ts') };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  targets: [
+                    { path: 'apps/web/a.ts', recommendation: coupling('b.mjs') },
+                    kept,
+                  ],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health.targets).toEqual([kept]);
+        expect(logged()).not.toContain('stale');
+        expect(writtenThere().health.acceptedCouplings).toEqual([PAIR]);
+      });
+
+      it('hands Health no component coupled with its own sheet', async () => {
+        // Arrange
+        fake.files.set(there('apps/web/Card.css'), '.card {}');
+        const kept = { path: 'apps/web/Home.tsx', recommendation: coupling('Card.css') };
+        fake.spawn.mockImplementation((command: string, args: string[], opts: never) =>
+          command === 'npx' || args[1] === 'fallow'
+            ? {
+                status: 1,
+                stdout: JSON.stringify({
+                  ...FALLOW_REPORT,
+                  targets: [
+                    { path: 'apps/web/Card.tsx', recommendation: coupling('Card.css') },
+                    kept,
+                  ],
+                }),
+                stderr: '',
+              }
+            : spawnTools(command, args, opts),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.repositoryHealth.mock.calls[0]![0].health.targets).toEqual([kept]);
+      });
+
+      it('names a pair fallow does not report as stale, and still writes', async () => {
+        // Act: the stand-in fallow reports no target at all.
+        await measure();
+
+        // Assert
+        expect(logged()).toContain(
+          'acceptedCouplings.0: fallow reports no hidden coupling between apps/web/a.ts and scripts/b.mjs',
+        );
+        expect(writtenThere().repo).toBe('climaa/landing-lab');
+        expect(writtenThere().health).not.toHaveProperty('acceptedCouplings');
+      });
     });
 
     it('runs every tool inside the checkout, its reports under --out', async () => {
@@ -989,6 +1441,28 @@ describe('census:measure', () => {
       expect(libs.historyPoint.mock.calls[0]![2]).toEqual(CHILD_CONFIG);
     });
 
+    it('leaves Visual unmeasured in a checkout with no Storybook, and still finishes', async () => {
+      // Arrange: an app whose components a Storybook build would have measured.
+      fake.files.set(
+        there('census.config.json'),
+        JSON.stringify({ ...CHILD_CONFIG, storybook: null }),
+      );
+      fake.visualState = 'measured';
+
+      // Act
+      await measure();
+
+      // Assert
+      const census = writtenThere().workspaces.find((ws) => ws.path === 'apps/census')!;
+      expect(census.dimensions.visual).toEqual({
+        dimension: 'visual',
+        state: 'unmeasured',
+        reason: 'The repository has no Storybook',
+      });
+      expect(turboRuns().join('\n')).not.toContain('storybook');
+      expect(logged()).toContain('layout shift: skipped');
+    });
+
     it('tells the validator what the checkout holds', async () => {
       // Act
       await measure();
@@ -1042,16 +1516,156 @@ describe('census:measure', () => {
       expect(logged()).toContain('features missing from census.config.json: new-thing');
     });
 
-    it('refuses a checkout with no census.config.json, before any suite runs', async () => {
-      // Arrange
-      fake.files.delete(there('census.config.json'));
+    describe('with no census.config.json, or one that leaves fields out', () => {
+      /** The seeded checkout as discovery reads it: a pnpm monorepo whose one app is Next. */
+      const discoverable = () => {
+        fake.files.delete(there('census.config.json'));
+        fake.files.set(there('package.json'), JSON.stringify({ name: 'landing-lab' }));
+        fake.files.set(
+          there('pnpm-workspace.yaml'),
+          "packages:\n  - 'apps/*'\n  - 'packages/*'\n",
+        );
+        fake.git.listed['*.feature'] = [
+          'apps/e2e/features/acceptance/census.feature',
+          'apps/e2e/features/smoke.feature',
+        ];
+        fake.git.listed['.'] = [
+          ...fake.git.listed['.']!,
+          'package.json',
+          'pnpm-workspace.yaml',
+          ...fake.git.listed['apps/*/package.json']!,
+          ...fake.git.listed['packages/*/package.json']!,
+        ];
+      };
+      const writtenConfig = () =>
+        JSON.parse(fake.files.get(path.join(DATA, 'census.config.json'))!) as Record<
+          string,
+          unknown
+        >;
 
-      // Act & Assert
-      await expect(measure()).rejects.toThrow('exit 1');
+      beforeEach(() => {
+        discoverable();
+        libs.statesEveryField.mockReturnValue(false);
+      });
+      afterEach(() => {
+        libs.statesEveryField.mockReturnValue(true);
+        fake.git.origin = 'git@github.com:climaa/landing-lab.git';
+      });
 
-      // Assert
-      expect(logged()).toContain(`${there('census.config.json')} is missing`);
-      expect(fake.spawn).not.toHaveBeenCalled();
+      it('measures it from its discovered config, and writes that config under --out', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenThere().repo).toBe('climaa/landing-lab');
+        expect(writtenConfig()).toEqual({
+          repo: 'climaa/landing-lab',
+          storybook: null,
+          sharedVitestConfig: null,
+          pseudoWorkspaces: [],
+          apps: { census: 'apps/census' },
+          features: { census: 'census', smoke: 'census' },
+          localFeatures: [],
+        });
+        expect(logged()).toContain(
+          'no census.config.json: the config is discovered: census (apps/census)',
+        );
+      });
+
+      it('checks the discovered config against the checkout, tolerating a feature no rule attributes', async () => {
+        // Act
+        await measure();
+
+        // Assert
+        const [, checkout, opts] = libs.configProblems.mock.calls[0]! as [
+          unknown,
+          { featureNames: string[] },
+          unknown,
+        ];
+        expect(checkout.featureNames).toEqual(['census', 'smoke']);
+        expect(opts).toEqual({ everyFeature: false });
+      });
+
+      it('lays the fields the file states over the discovered ones', async () => {
+        // Arrange
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ repo: 'climaa/renamed', localFeatures: ['smoke'] }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenConfig()).toMatchObject({
+          repo: 'climaa/renamed',
+          apps: { census: 'apps/census' },
+          localFeatures: ['smoke'],
+        });
+        expect(logged()).toContain(
+          'census.config.json states repo, localFeatures; the rest is discovered',
+        );
+      });
+
+      it('holds every mapped feature to the file when it states features', async () => {
+        // Arrange
+        fake.files.set(
+          there('census.config.json'),
+          JSON.stringify({ features: { census: 'census', smoke: 'census' } }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(libs.configProblems.mock.calls[0]![2]).toEqual({ everyFeature: true });
+      });
+
+      it('names a feature no rule attributes, and measures the rest', async () => {
+        // Arrange: a second app, so a feature named after neither has no app.
+        fake.files.set(
+          there('apps/blank/package.json'),
+          JSON.stringify({ name: '@gate/blank', dependencies: { next: '16' } }),
+        );
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(writtenConfig()).toMatchObject({
+          apps: { blank: 'apps/blank', census: 'apps/census' },
+          features: { census: 'census' },
+        });
+        expect(logged()).toContain(
+          'feature(s) no rule attributes to an app, counted in the suite and credited to none: smoke',
+        );
+      });
+
+      it('stops before any suite runs when the discovered config disagrees with the checkout', async () => {
+        // Arrange
+        libs.configProblems.mockReturnValueOnce([
+          'apps.web: apps/web is not a workspace',
+        ]);
+
+        // Act & Assert
+        await expect(measure()).rejects.toThrow('exit 1');
+
+        // Assert
+        expect(logged()).toContain('apps.web: apps/web is not a workspace');
+        expect(fake.spawn).not.toHaveBeenCalled();
+      });
+
+      it('asks for a repo when origin is not on GitHub and the file names none', async () => {
+        // Arrange
+        fake.git.origin = null;
+
+        // Act & Assert
+        await expect(measure()).rejects.toThrow('exit 1');
+
+        // Assert
+        expect(logged()).toContain('state "repo": "owner/name" in census.config.json');
+        expect(fake.spawn).not.toHaveBeenCalled();
+      });
     });
 
     it('refuses a config that is not JSON', async () => {

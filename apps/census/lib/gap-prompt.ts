@@ -13,10 +13,12 @@
  * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
  * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
  * Files table copy for any file, whatever its figure. Nor is `targetPrompt`,
- * which a Health section's refactor target row copies.
+ * which a Health section's refactor target row copies, nor `mayShiftPrompt`, which
+ * a line that may shift the page copies.
  */
 import { BOARD_CHECK } from './gaps.ts';
-import type { GapKind } from './measurement.ts';
+import type { OpenUrl } from './layout-shift.ts';
+import type { GapKind, MayShiftRow } from './measurement.ts';
 import { readRecommendation } from './recommendation.ts';
 
 /** `a`, `a and b`, `a, b and c`. */
@@ -54,6 +56,8 @@ export interface PromptedGap {
   /** The thing that is missing: a file, a story id, a component, `route:state`, a board stem. */
   subject: string;
   title: string;
+  /** A layout-shift gap's open addresses, which neither its subject nor its title names. */
+  urls?: readonly OpenUrl[];
 }
 
 /** The work each missing part of a component or screen story asks for. */
@@ -130,6 +134,22 @@ export function crapPrompt(path: string, file: string): string {
   return `/sc:improve ${inRepo(path, file)} --type maintainability --safe`;
 }
 
+const MAY_SHIFT: Readonly<Record<MayShiftRow['cause'], (line: number) => string>> = {
+  'image-without-size': (line) =>
+    `the <img> at line ${line} may shift the page when it arrives, since it does not state both width and height: first check whether CSS already gives it its size, and only if it does not, reserve its space with the width and height of the image, keeping its proportions where CSS caps its width`,
+  'suspense-without-fallback': (line) =>
+    `the <Suspense> at line ${line} may shift the page when its content arrives, since its fallback draws nothing: first check whether CSS already holds that space or the content takes none, and only if neither is so, reserve it with a fallback of the content's size`,
+};
+
+/**
+ * The command a line that may shift the page copies: a safe performance pass, in
+ * SuperClaude's `/sc:improve` syntax. The line is a risk read in the code, which
+ * does not see CSS, so it asks for that check before any change.
+ */
+export function mayShiftPrompt(path: string, { file, line, cause }: MayShiftRow): string {
+  return `/sc:improve ${inRepo(path, file)} --type performance --safe ${MAY_SHIFT[cause](line)}`;
+}
+
 /** `file:subject`, split at the colon `at` finds: the last for a function, the first for a package. */
 function split(subject: string, at: number): [string, string] {
   return [subject.slice(0, at), subject.slice(at + 1)];
@@ -161,6 +181,22 @@ const tileBoard = (title: string) => title.match(/ on (\S+)$/)?.[1] ?? 'its boar
 
 function tileMismatchPrompt(gap: PromptedGap, path: string): string {
   return `/sc:implement make the screenshot ${gap.subject} and its tile on designs/${tileBoard(gap.title)}.pen draw the same state in ${path}: read the two side by side with the pixel-perfect-session skill on that variant key, then fix the story when it renders another state, or redraw the tile per designs/STANDARD.md when the board drew another; a new baseline is accepted only after a pixel review`;
+}
+
+/** `/blog/a reads 0.173 on mobile, where div > img moved`. */
+const shifted = ({ url, value, viewport, moved }: OpenUrl) =>
+  `${url} reads ${value} on ${viewport}${moved === undefined ? '' : `, where ${moved} moved`}`;
+
+/**
+ * The measurer's input for one route: its serve entry is the repository's own, so
+ * the reader puts it in.
+ */
+const recheckInput = (route: string, urls: readonly OpenUrl[]) =>
+  `{"serve": <the serve entry of the app>, "routes": ${JSON.stringify({ local: [route] })}, "asked": ${JSON.stringify(urls.map(({ url }) => url))}}`;
+
+function layoutShiftPrompt({ subject, urls = [] }: PromptedGap, path: string): string {
+  const read = urls.length === 0 ? '' : ` (${urls.map(shifted).join('; ')})`;
+  return `/sc:implement keep ${subject} in ${path} still while its responses arrive late, at a layout shift of 0.1 or less${read}: an element named here is what moved, not what pushed it, so look for what arrives late before it with no space reserved, and reserve it. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json`;
 }
 
 type Prompter = (gap: PromptedGap, path: string) => string;
@@ -195,6 +231,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   'acceptance-missing': (_, path) =>
     `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
   'tile-mismatch': tileMismatchPrompt,
+  'layout-shift': layoutShiftPrompt,
 };
 
 /**

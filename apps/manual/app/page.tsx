@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { IndexScreen } from '@/components/IndexScreen';
+import { coverProps } from '@/lib/cover';
 import { pageMetadata } from '@/lib/share';
 import { SITE_DEFAULT_TITLE, SITE_DESCRIPTION } from '@/lib/site';
 
@@ -10,5 +11,5 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function IndexPage() {
-  return <IndexScreen />;
+  return <IndexScreen {...coverProps()} />;
 }

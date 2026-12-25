@@ -21,9 +21,11 @@
 // baseline, so the conversion is checked without Pen; it exits 1 when a tile differs
 // by more than --max-diff percent (default 3), which is what CI runs.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 
 import {
   buildInitScript,
@@ -53,9 +55,6 @@ import {
 } from './tiles-from-dom/svg.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
-const require = createRequire(join(ROOT, 'packages/visual-diff/package.json'));
-const { PNG } = require('pngjs');
-const pixelmatch = require('pixelmatch').default ?? require('pixelmatch');
 
 const { values: args } = parseArgs({
   options: {

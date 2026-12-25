@@ -1,4 +1,5 @@
-import { Card, Prose, Skeleton, Stack } from '@gate/ui';
+import { Card, Skeleton, Stack } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 
 /** The header every manual page opens with: the title, then its lead in `Prose`. */
 function HeaderSkeleton() {
@@ -25,9 +26,10 @@ function CardSkeleton({ className }: { className?: string }) {
 }
 
 /**
- * Mirrors IndexScreen's shape: the header, the start-here card, the grid of
- * page cards and the about section. Prerendered today, so this shows only if
- * `/` goes dynamic.
+ * The index's shape before it became the cover: the header, a card under it,
+ * a grid of page cards and a closing section. Not yet redrawn as the cover's
+ * tour card and reference rows. Prerendered today, so this shows only if `/`
+ * goes dynamic.
  */
 export function IndexLoading() {
   return (

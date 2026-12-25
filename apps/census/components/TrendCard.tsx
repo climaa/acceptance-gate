@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { TrendChart, type TrendRange } from '@gate/ui';
+import { TrendChart, type TrendRange } from '@gate/ui-extend';
 import type { TrendSeries } from '@/lib/trend.ts';
 
 /**

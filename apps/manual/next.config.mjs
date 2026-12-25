@@ -20,16 +20,26 @@ const nextConfig = {
   // The slugs are guarded anyway, and better: they come from one array that
   // `generateStaticParams` and `findManualPage` both read, and `sync.test.ts`
   // asserts each one resolves to a feature that parses.
-  // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui'],
+  // The design system and the manual's kit ship as uncompiled TypeScript
+  // (source-direct).
+  transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui', '@gate/ui-extend'],
+  env: {
+    // Defined even when unset, so a build with no DSN drops the browser's SDK
+    // instead of shipping it to every reader: apps/blog/next.config.mjs has why.
+    NEXT_PUBLIC_BUGSINK_DSN: process.env.NEXT_PUBLIC_BUGSINK_DSN ?? '',
+    // The commit the root layout states (`app-commit`), fixed when the build runs: a
+    // page rendered again later would otherwise read it off the server's environment,
+    // and name whatever that holds. Unset is `''`, which prints no tag.
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   experimental: {
-    optimizePackageImports: ['@gate/ui'],
+    optimizePackageImports: ['@gate/ui', '@gate/ui-extend'],
   },
   // The site card reads the display face with `readFile` off a path no bundler
   // can follow statically. Name the file so the function ships the bytes if the
   // card ever renders on demand, instead of 500ing — apps/blog learnt it (#495).
   outputFileTracingIncludes: {
-    '/og/site.png': ['../../packages/ui/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
+    '/og/site.png': ['../../packages/ui-extend/src/fonts/og/Fraunces9pt-SemiBold.ttf'],
   },
 };
 

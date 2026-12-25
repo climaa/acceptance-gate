@@ -1,8 +1,10 @@
-import { Card, CardTitle, Prose, Stack, StepList, type Theme, Thumbnail } from '@gate/ui';
+import { Card, CardTitle, Stack, StepList, type Theme, Thumbnail } from '@gate/ui';
+import { Prose } from '@gate/ui-extend';
 import { INTROS } from '@/content/intros';
 import { SCREENSHOTS } from '@/content/screenshots';
 import type { ManualPage } from '@/lib/allowlist';
 import { parseManualPage } from '@/lib/features';
+import { toStepItems } from '@/components/steps';
 
 /**
  * The figure's two captures, in render order.
@@ -105,13 +107,7 @@ export function ManualPageScreen({ page }: { page: ManualPage }) {
           // and nothing in the source forbids it.
           <Card key={index}>
             <CardTitle>{scenario.name}</CardTitle>
-            <StepList
-              steps={scenario.steps.map((step) => ({
-                keyword: step.keyword,
-                meaning: step.keywordType,
-                text: step.text,
-              }))}
-            />
+            <StepList steps={toStepItems(scenario.steps)} />
           </Card>
         ))}
       </Stack>

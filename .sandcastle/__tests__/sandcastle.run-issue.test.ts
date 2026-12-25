@@ -238,6 +238,33 @@ describe('runIssue', () => {
     expect(sandbox.close).toHaveBeenCalledOnce();
   });
 
+  it('returns the finished issue with a warning when its sandbox does not close', async () => {
+    // Arrange
+    const sandbox = fakeSandbox({ commits: ['impl-1'] }, { commits: ['rev-1'] });
+    sandbox.close.mockRejectedValueOnce(new Error('container is gone'));
+
+    // Act
+    const result = await runIssue(ISSUE, new AbortController().signal);
+
+    // Assert
+    expect(result.commits).toEqual(['impl-1', 'rev-1']);
+    expect(console.warn).toHaveBeenCalledWith(
+      `  ⚠ #42 (${ISSUE.branch}): could not close its sandbox (container is gone).`,
+    );
+  });
+
+  it('reports why the implementer failed, not that its sandbox did not close', async () => {
+    // Arrange
+    const sandbox = fakeSandbox(new Error('agent idle'));
+    sandbox.close.mockRejectedValueOnce(new Error('container is gone'));
+
+    // Act
+    const run = runIssue(ISSUE, new AbortController().signal);
+
+    // Assert
+    await expect(run).rejects.toThrow('agent idle');
+  });
+
   it('skips the build for a docs-only diff and says so in the summary', async () => {
     // Arrange
     vi.mocked(isDocsOnlyDiff).mockReturnValue(true);

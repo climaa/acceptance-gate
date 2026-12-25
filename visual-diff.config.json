@@ -13,9 +13,14 @@
     "screens": "05-screens"
   },
   "boards": [
-    { "stem": "01-atoms", "label": "atoms" },
-    { "stem": "02-molecules", "label": "molecules" },
-    { "stem": "03-organisms", "label": "organisms" },
+    { "stem": "01-atoms-1", "label": "atoms 1" },
+    { "stem": "01-atoms-2", "label": "atoms 2" },
+    { "stem": "02-molecules-1", "label": "molecules 1" },
+    { "stem": "02-molecules-2", "label": "molecules 2" },
+    { "stem": "02-molecules-3", "label": "molecules 3" },
+    { "stem": "03-organisms-1", "label": "organisms 1" },
+    { "stem": "03-organisms-2", "label": "organisms 2" },
+    { "stem": "03-organisms-3", "label": "organisms 3" },
     { "stem": "04-templates", "label": "templates" },
     { "stem": "05-screens-visual-diff-ui-1", "label": "screens 1" },
     { "stem": "05-screens-visual-diff-ui-2", "label": "screens 2" },
@@ -29,6 +34,9 @@
     { "stem": "05-screens-census-5", "label": "census 5" },
     { "stem": "05-screens-census-6", "label": "census 6" },
     { "stem": "05-screens-census-7", "label": "census 7" },
+    { "stem": "05-screens-census-8", "label": "census 8" },
+    { "stem": "05-screens-census-9", "label": "census 9" },
+    { "stem": "05-screens-census-10", "label": "census 10" },
     { "stem": "05-screens-blog-1", "label": "blog 1" },
     { "stem": "05-screens-blog-2", "label": "blog 2" },
     { "stem": "05-screens-manual-1", "label": "manual 1" },
@@ -36,6 +44,7 @@
     { "stem": "05-pages", "label": "pages" },
     { "stem": "x-visual-diff-pages", "label": "console" },
     { "stem": "x-census-pages", "label": "census pages" },
+    { "stem": "x-manual-pages", "label": "manual pages" },
     { "stem": "06-flows-decisions", "label": "flows" }
   ]
 }

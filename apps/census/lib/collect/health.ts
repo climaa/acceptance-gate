@@ -16,6 +16,8 @@
  */
 import type { RepositoryHealth, Workspace } from '../measurement.ts';
 import { holds } from '../workspace-path.ts';
+import type { Sources } from './dead-code.ts';
+import { stylingFindings, type StylingReport } from './styling.ts';
 
 type Path = { path: string };
 type Risk = {
@@ -34,7 +36,7 @@ type DupeStats = {
 
 /** Only the fields census reads; fallow's reports carry far more. */
 export interface FallowReports {
-  health: {
+  health: StylingReport & {
     summary: { coverage_model: string };
     health_score: { score: number; grade: string; penalties: Record<string, number> };
     vital_signs: {
@@ -58,8 +60,6 @@ export interface FallowReports {
       grade: string;
       penalties: Record<string, number>;
     };
-    styling_findings?: { code: string; sub_kind?: string }[];
-    css_analytics?: { files: { analytics: { important_declarations: number } }[] };
   };
   /** `findings[].name` and `findings[].line`: the function and where it starts. */
   complexity: { findings: (Path & { name: string; line: number; cognitive: number })[] };
@@ -121,7 +121,10 @@ const profile = (risk: Risk) => [
   risk.very_high_risk,
 ];
 
-function styling(health: FallowReports['health']): RepositoryHealth['styling'] {
+function styling(
+  health: FallowReports['health'],
+  checkout: Sources | undefined,
+): RepositoryHealth['styling'] {
   if (!health.styling_health) return undefined;
   const findings = health.styling_findings ?? [];
   const count = (code: string, subKind?: string) =>
@@ -138,19 +141,27 @@ function styling(health: FallowReports['health']): RepositoryHealth['styling'] {
       (sum, file) => sum + file.analytics.important_declarations,
       0,
     ),
+    unusedClasses: health.css_analytics?.unreferenced_css_classes?.length ?? 0,
     // Those that cost nothing are kept: the card names them.
     penalties: Object.entries(health.styling_health.penalties).map(([name, points]) => ({
       name: penaltyName(name),
       points,
     })),
+    ...(checkout === undefined ? {} : { findings: stylingFindings(health, checkout) }),
   };
 }
 
-/** The repository-wide Health block of a measurement. */
-export function repositoryHealth(reports: FallowReports): RepositoryHealth {
+/**
+ * The repository-wide Health block of a measurement, with the styling findings by
+ * path where there is a `checkout` to read.
+ */
+export function repositoryHealth(
+  reports: FallowReports,
+  checkout?: Sources,
+): RepositoryHealth {
   const { health, dead, boundaries, dupesMild, dupesSemantic } = reports;
   const cognitive = new Map(health.file_scores.map((f) => [f.path, f.total_cognitive]));
-  const css = styling(health);
+  const css = styling(health, checkout);
   return {
     score: health.health_score.score,
     grade: health.health_score.grade,

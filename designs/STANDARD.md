@@ -26,7 +26,7 @@ file and its exports are one name. The boards, in order:
 | `06-flows-decisions` | Flows and the decisions behind the design       | None           |
 
 - **Reference only** means the board is shown beside a screenshot but is never a join
-  target. This repository's differ captures `packages/ui` stories and the console's own
+  target. This repository's differ captures the design system's stories and the console's own
   pages, never the blog's or the manual's, so `05-pages` has no screenshot to match.
 - **Screens** are whole app pages that a project's own differ captures as a fifth tier,
   `screens`. Such a project draws each one as a tile on `05-screens`, under the same
@@ -65,7 +65,7 @@ file and its exports are one name. The boards, in order:
      spelled as the directories under `app/` spell them:
      `parameters: { screen: { routes: ['/blog', '/blog/page/[n]'] } }`. A slot or a
      route group is not part of the route, and an intercepting route is the route it
-     intercepts. `apps/storybook/__tests__/screen-routes.test.ts` fails on a page no
+     intercepts. `packages/storybook-kit/src/checks/screens.ts` fails on a page no
      story claims and on a claim no page answers. A screen with no route of its own, such
      as the not-found page, declares `routes: []`.
   4. _Screens are baselined._ A screen is never `visual-diff:review-only` in the project
@@ -73,7 +73,7 @@ file and its exports are one name. The boards, in order:
   5. _A page reads no file in its screen._ The route loads its data; a screen component
      under `components/` draws it from props, so a story renders it in a browser. A
      module that has to read a file anyway is swapped for a story-side one in
-     `apps/storybook/.storybook/main.ts` (the manual's `@/lib/sources`).
+     `apps/storybook/.storybook/main.ts` (the manual's `lib/sources`).
   6. _A child does not repeat the parent._ A child drops one of the parent's stories only
      when its render is pixel-identical to the parent's; under its own design tokens it
      is a variant and stays.
@@ -81,7 +81,7 @@ file and its exports are one name. The boards, in order:
      child that copies `apps/visual-diff-ui` copies a tool, not its product. So the child
      writes no story for the console's pages and holds no `Screens / Visual-diff-ui`
      screenshot: its policy's `APP_ROOTS` leaves the console out, and its
-     `screen-routes` test claims no console route. Its set viewer and its report show
+     screens check claims no console route. Its set viewer and its report show
      only the child's own product.
 - **Variables are copied, not imported.** Pencil can import a `.lib.pen`'s variables, but
   they resolve on the library's own axis: a frame must set `"comp:mode"` beside `mode`, or
@@ -90,6 +90,15 @@ file and its exports are one name. The boards, in order:
   `00-foundations.pen` is the source: change a variable there, quit Pen, and run
   `pnpm boards:sync` to copy it into every other board file. The `boards` check hashes each file's own variables and themes and fails on
   a copy that differs from `00-foundations.pen`'s.
+- **A colour is changed in `tokens.css`, not on the board.** Before it copies,
+  `pnpm boards:sync` sets each colour that `00-foundations.pen` and `tokens.css` both have
+  from its `--color-*` role, in light and in dark. It writes only the `parent` look's
+  entries: a child's own entries are never written, and keep their place. A colour a child
+  has no entry for follows the parent's, as it does when the board is edited by hand. A
+  name only one side has is
+  left alone, and a difference of case alone is not written. `pnpm boards:sync --check`
+  names each colour and board that differs and writes nothing. It does not export: after
+  a recolour, the boards still have to be exported again (§ Exports and sidecars).
 - **Components a board instances live in that board's file.** A board that draws instances
   of reusable components (`05-pages`, `06-flows-decisions` and `x-visual-diff-pages` here)
   keeps its own `Components` frame beside the board. It is not exported.
@@ -115,7 +124,7 @@ A tile is the frame on a tier board that draws one story.
   the tile is not a tile.
 - **Dark is a theme, not a drawing.** The light tile is a reusable frame; the dark tile is
   a `ref` of it with `theme: {mode: "dark"}` and the `dark` key. Only the `--color-*`
-  roles change under `[data-theme='dark']` (`packages/ui/src/tokens.css:238`), and a ref
+  roles change under `[data-theme='dark']` (`packages/ui-extend/src/tokens.css:238`), and a ref
   resolves the same variables in the other mode. Make the dark ref with `Copy` of the
   light tile (`Copy(lightTileId, parent, {name, theme: {mode: "dark"}})`; copying a
   reusable makes a connected ref), never `Insert` of a `ref`. An inserted ref can draw in
@@ -148,7 +157,7 @@ A tile is drawn at 1:1 with the screenshot it is read against.
 | A screen                                 | the viewport, 1280 or 390 | the page's    |
 
 The differ shoots `#storybook-root` (`policy.mjs:62`) with its display set to block and
-no padding of its own (`apps/storybook/.storybook/preview.tsx:38-47`). Storybook's 16 px
+no padding of its own (`withFlatRoot`, `packages/storybook-kit/src/preview.tsx`). Storybook's 16 px
 canvas padding is what turns the 1280 and 390 px viewports (`policy.mjs:26-27`) into
 1248 and 358 px.
 
@@ -181,12 +190,13 @@ through the Pencil MCP, for use while a board is open, before an export.
 
 ### Sizes
 
-Once a project's `00-foundations.pen` declares its size scale as number variables
+A project's `00-foundations.pen` can declare its size scale as number variables
 (`space-*`, `radius-*`, `text-*`, `leading-*`, `weight-*` and the like, mirroring
-`tokens.css`), every size Pencil can bind inside a tile is a variable too: font size and
-weight, line height, letter spacing, gap, padding, corner radius and stroke width. A zero
-is no size and passes. Until a project declares the scale, the rule asks nothing of its
-boards; this repository's boards do not declare it yet.
+`tokens.css`). Once its tiles are bound to them, it sets `HOLD_SIZES` in
+`scripts/board-integrity/project.mjs`, and from then on every size Pencil can bind inside
+a tile is a variable too: font size and weight, line height, letter spacing, gap, padding,
+corner radius and stroke width. A zero is no size and passes. Without the switch the rule
+asks nothing of a project's boards; this repository does not hold it yet.
 
 - **Width and height** cannot be bound in Pencil. A frame whose width or height is a
   token carries the token in its name (`Status · col-status`, `Bar · space-4`).
@@ -217,12 +227,12 @@ To export, for each board file that changed:
 
 1. Make it the active document (`open -a Pen designs/<stem>.pen`) and run
    [`scripts/pen/export-boards.js`](../scripts/pen/export-boards.js) through the Pencil
-   MCP. It writes the board's PNG (named by node id, the only name `Export` can give it)
-   and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
+   MCP. It writes the board's PNG to `exports/.pending/<stem>/` (named by node id, the only
+   name `Export` can give it, and two board files can share one) and prints one line starting `MANIFEST`. Save that line to a file. When Pencil reports
    a problem on a tile, it writes nothing and prints `REFUSED <variant key>: <problem>`
    instead: remake that tile (§ Tiles) and run it again.
-2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It names
-   the PNGs by stem, writes the sidecars, and deletes the exports of any board whose
+2. Run `node scripts/pen/finish-export.mjs <file>…` with every manifest saved. It moves
+   the PNGs into place by stem, or none when one is missing, writes the sidecars, and deletes the exports of any board whose
    `.pen` no longer exists.
 
 ## The boards check
@@ -235,6 +245,9 @@ the board files themselves, not an export's account of them. It fails when:
 - a board file holds anything but one board named for its stem, or has no export, or an
   export has no board file;
 - a board file's variables differ from `00-foundations.pen`'s;
+- a colour variable of `00-foundations.pen` differs from its role in `tokens.css`, in light
+  or in dark, or only one side has the name and
+  [`project.mjs`](../scripts/board-integrity/project.mjs) does not state why;
 - a tile or a `Drawing …` frame holds a raw colour, or a raw size once the project's size
   scale is declared (§ Colour, § Sizes);
 - a PNG's size disagrees with its sidecar, or a tile lies outside its PNG;
@@ -355,5 +368,5 @@ Copy [`template/`](template/) into the new project's `designs/`, one file per bo
 - Delete the example tiles on `01`–`04` (`*-example--default`): they draw no story, so the
   `boards` check fails on each until they are gone.
 - Set the variables in `00-foundations.pen` to the project's `tokens.css` and copy them to
-  every other file with `pnpm boards:sync`. Declare the size scale with them, so the `boards` check holds sizes as
-  well as colours (§ Sizes).
+  every other file with `pnpm boards:sync`. Declare the size scale with them and set
+  `HOLD_SIZES`, so the `boards` check holds sizes as well as colours (§ Sizes).

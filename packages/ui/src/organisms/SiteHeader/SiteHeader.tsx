@@ -37,6 +37,13 @@ export interface SiteHeaderProps {
    * content reads as a different page from the one under it.
    */
   container?: 'measure' | 'full';
+  /**
+   * What sits at the row's end, after the nav. Defaults to the theme toggle; an
+   * app with controls of its own passes them instead.
+   */
+  end?: ReactNode;
+  /** A second row under the brand's, inside the same banner and container. */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -54,19 +61,20 @@ export function SiteHeader({
   as,
   skipTargetId,
   container = 'measure',
+  end = <ThemeToggle />,
+  children,
   className,
 }: SiteHeaderProps) {
+  const containerClass = clsx(
+    'ds-container',
+    container === 'full' && 'ds-container--full',
+  );
+
   return (
     <header className={clsx('ds-site-header', className)}>
       <SkipLink targetId={skipTargetId} />
 
-      <div
-        className={clsx(
-          'ds-container',
-          container === 'full' && 'ds-container--full',
-          'ds-site-header__inner',
-        )}
-      >
+      <div className={clsx(containerClass, 'ds-site-header__inner')}>
         <Link as={as} href={brandHref} className="ds-site-header__brand">
           {brand}
         </Link>
@@ -86,9 +94,13 @@ export function SiteHeader({
             </nav>
           )}
 
-          <ThemeToggle />
+          {end}
         </div>
       </div>
+
+      {children && (
+        <div className={clsx(containerClass, 'ds-site-header__below')}>{children}</div>
+      )}
     </header>
   );
 }

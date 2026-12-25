@@ -40,8 +40,8 @@ export const CARD_CACHE_CONTROL = 'public, max-age=3600, s-maxage=31536000';
 
 /**
  * The committed display face — `next/og` reads neither page CSS nor woff2, and
- * `packages/ui/src/fonts/og/` is the one documented TTF exemption for exactly
- * this. The real path, never the `node_modules/@gate/ui` link: the file tracer
+ * `packages/ui-extend/src/fonts/og/` is the one documented TTF exemption for exactly
+ * this. The real path, never the `node_modules/@gate/ui-extend` link: the file tracer
  * records a symlinked file under its target, so a read through the link is
  * ENOENT on a deployment (the blog's cards answered 500 until #495).
  */
@@ -50,7 +50,7 @@ export const OG_FONT_PATH = path.join(
   '..',
   '..',
   'packages',
-  'ui',
+  'ui-extend',
   'src',
   'fonts',
   'og',
@@ -83,7 +83,7 @@ async function loadDisplayFont(): Promise<Buffer> {
  * copy of a light-theme role; the token is the findable counterpart when the
  * palette moves. Light only: a card has no `[data-theme]` to read.
  */
-const CARD = {
+export const CARD = {
   bg: '#ede6d6', // --color-bg          -> --c-cream-100
   text: '#11120d', // --color-text        -> --c-umber-950
   muted: '#51483f', // --color-text-muted  -> --c-umber-600

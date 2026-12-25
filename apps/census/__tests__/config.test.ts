@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { PSEUDO_WORKSPACES } from '@/lib/assemble.ts';
 import {
   configFromDiscovery,
+  configProblems,
   DEFAULT_CONFIG,
+  parseOverrides,
   readConfig,
   readDiscovery,
+  statesEveryField,
   type Checkout,
 } from '@/lib/config.ts';
 import type { Discovery } from '@/lib/discover.ts';
@@ -49,6 +52,7 @@ function checkout(
     has: (path) => present.has(path),
     featureNames: over.featureNames ?? ['smoke', 'visual-diff-flow'],
     routes: (path) => (path === 'apps/web' ? ['/', '/blog', '/blog/[slug]'] : []),
+    tracks: () => true,
   };
 }
 
@@ -246,6 +250,44 @@ describe('readConfig', () => {
     // Assert
     expect(problems).toEqual(['noStory.apps/docs: apps/docs is not a workspace']);
   });
+
+  it('accepts a hidden coupling stated with its reason', () => {
+    // Arrange
+    const value = {
+      ...VALID,
+      acceptedCouplings: [
+        { paths: ['apps/web/a.ts', 'scripts/b.mjs'], reason: 'One release bumps both.' },
+      ],
+    };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it.each([
+    ['without a reason', { paths: ['apps/web/a.ts', 'scripts/b.mjs'] }, 'reason'],
+    [
+      'with a blank reason',
+      { paths: ['apps/web/a.ts', 'scripts/b.mjs'], reason: '  ' },
+      'reason',
+    ],
+    [
+      'of one file with itself',
+      { paths: ['apps/web/a.ts', 'apps/web/a.ts'], reason: 'x' },
+      'paths',
+    ],
+  ])('refuses an accepted coupling %s', (_, entry, field) => {
+    // Arrange & Act
+    const problems = problemsOf({ ...VALID, acceptedCouplings: [entry] });
+
+    // Assert
+    expect(problems.map((p) => p.split(':')[0])).toEqual([
+      `acceptedCouplings.0.${field}`,
+    ]);
+  });
 });
 
 describe('DEFAULT_CONFIG', () => {
@@ -267,6 +309,10 @@ describe('DEFAULT_CONFIG', () => {
           '/category/[category]',
           '/dimension/[dimension]',
           '/dimension/[dimension]/category/[category]',
+          '/dimension/health/dead-code',
+          '/dimension/health/dead-code/[kind]',
+          '/dimension/health/styling',
+          '/dimension/health/styling/[kind]',
         ],
       },
       noStory: {
@@ -280,6 +326,19 @@ describe('DEFAULT_CONFIG', () => {
           'ShotContents',
         ],
       },
+      acceptedCouplings: [
+        {
+          paths: [
+            'apps/e2e/steps/acceptance/fixtures.ts',
+            'apps/e2e/scripts/suite-integrity.mjs',
+          ],
+          reason: expect.stringContaining('expected count'),
+        },
+        {
+          paths: ['apps/census/lib/gaps.ts', 'apps/census/lib/validate.ts'],
+          reason: expect.stringContaining('its mistakes'),
+        },
+      ],
     });
   });
 
@@ -476,5 +535,59 @@ describe('configFromDiscovery', () => {
 
     // Assert
     expect(config.storybook).toBe('.');
+  });
+});
+
+describe('a census.config.json that leaves fields out (overrides)', () => {
+  it('reads a file with every required field as complete, as every one written before discovery is', () => {
+    // Act & Assert
+    expect(statesEveryField(VALID)).toBe(true);
+    expect(statesEveryField(DEFAULT_CONFIG)).toBe(true);
+  });
+
+  it('reads a file missing a required field as a set of overrides', () => {
+    // Arrange
+    const { features: _features, ...partial } = VALID;
+
+    // Act & Assert
+    expect(statesEveryField(partial)).toBe(false);
+    expect(statesEveryField({})).toBe(false);
+  });
+
+  it('leaves a value that is not an object to the whole-file check, which names it', () => {
+    // Act & Assert
+    expect(statesEveryField('nope')).toBe(true);
+  });
+
+  it('parses the fields an override file states, and only those', () => {
+    // Arrange & Act
+    const read = parseOverrides({ repo: 'climaa/shop', localFeatures: [] });
+
+    // Assert
+    expect(read).toEqual({ overrides: { repo: 'climaa/shop', localFeatures: [] } });
+  });
+
+  it('checks each stated field as the whole file would, naming where it is wrong', () => {
+    // Arrange & Act
+    const read = parseOverrides({ repo: 'shop', apps: { web: '' }, extra: true });
+
+    // Assert
+    expect('problems' in read && read.problems).toEqual([
+      'repo: expected owner/name',
+      'apps.web: Too small: expected string to have >=1 characters',
+      'census.config.json: Unrecognized key: "extra"',
+    ]);
+  });
+
+  it('tolerates a feature mapped to no app only when told the features were attributed by discovery', () => {
+    // Arrange
+    const config = { ...VALID, features: { smoke: 'web' }, localFeatures: [] };
+    const where = checkout();
+
+    // Act & Assert
+    expect(configProblems(config, where)).toEqual([
+      'features: visual-diff-flow.feature is not mapped to an app',
+    ]);
+    expect(configProblems(config, where, { everyFeature: false })).toEqual([]);
   });
 });

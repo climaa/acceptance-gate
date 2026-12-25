@@ -80,6 +80,7 @@ describe('the stylesheet is attached to the markup', () => {
    * and are matched in full.
    */
   it('defines no class the components never name', () => {
+    // Arrange
     const mentioned = mentionedTokens();
     const named = (cls: string) =>
       mentioned.has(cls) ||
@@ -87,20 +88,24 @@ describe('the stylesheet is attached to the markup', () => {
         token.endsWith('-') || token.endsWith('_') ? cls.startsWith(token) : false,
       );
 
+    // Act
     const orphans = [...definedClasses()]
       .filter(([cls]) => !named(cls))
       .map(([cls, file]) => `${file}: .${cls}`);
 
+    // Assert
     expect(orphans).toEqual([]);
   });
 
   /** The walk found the stylesheet, rather than passing on an empty directory. */
   it('reads every stylesheet the manifest imports', () => {
+    // Arrange & Act
     const manifest = fs.readFileSync(path.join(APP_ROOT, 'app', 'globals.css'), 'utf8');
     const imported = [...manifest.matchAll(/@import '\.\/styles\/([^']+)'/g)].map(
       (match) => match[1],
     );
 
+    // Assert
     expect(imported.sort()).toEqual(fs.readdirSync(STYLES).sort());
     expect(definedClasses().size).toBeGreaterThan(50);
   });
@@ -112,17 +117,19 @@ describe('the stylesheet is attached to the markup', () => {
    * file.
    */
   it('imports the wide-viewport overrides last', () => {
+    // Arrange & Act
     const manifest = fs.readFileSync(path.join(APP_ROOT, 'app', 'globals.css'), 'utf8');
     const imported = [...manifest.matchAll(/@import '\.\/styles\/([^']+)'/g)].map(
       (match) => match[1],
     );
 
+    // Assert
     expect(imported.at(-1)).toBe('wide.css');
   });
 });
 
 /**
- * The determinism rule `packages/ui`'s token suite holds its own sheets to, held
+ * The determinism rule `packages/ui-extend`'s token suite holds its own sheets to, held
  * to the console's: every family asked for a weight must ship a face at that
  * weight. The design system's test never read these sheets, and the console had
  * asked JetBrains Mono — then committed at 400 alone — for bold in seven rules, each
@@ -133,7 +140,7 @@ describe('the stylesheet is attached to the markup', () => {
  * cannot be seen from here, which is why `.vd-mono` pins its own weight.
  */
 describe('the stylesheet asks each family only for a weight it has a face for', () => {
-  const UI_SRC = path.join(APP_ROOT, '..', '..', 'packages', 'ui', 'src');
+  const UI_SRC = path.join(APP_ROOT, '..', '..', 'packages', 'ui-extend', 'src');
   const tokens = fs.readFileSync(path.join(UI_SRC, 'tokens.css'), 'utf8');
   const fonts = fs.readFileSync(path.join(UI_SRC, 'fonts.css'), 'utf8');
 
@@ -172,11 +179,13 @@ describe('the stylesheet asks each family only for a weight it has a face for', 
     new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]+)`).exec(body)?.[1];
 
   it('reads the faces it checks against', () => {
+    // Arrange & Act & Assert
     expect(facesByFamily.get('JetBrains Mono')).toEqual(new Set(['400', '700']));
     expect(rules.length).toBeGreaterThan(100);
   });
 
   it('pairs no rule with a weight its family does not ship', () => {
+    // Arrange & Act
     const offenders = rules.flatMap(({ file, selector, body }) => {
       const weight = declared(body, 'font-weight');
       if (weight === undefined) return [];
@@ -194,6 +203,7 @@ describe('the stylesheet asks each family only for a weight it has a face for', 
         : [`${file}: ${selector}: ${family || 'no family'} has no ${asked} face`];
     });
 
+    // Assert
     expect(offenders).toEqual([]);
   });
 });
@@ -228,10 +238,12 @@ describe('accent text on the accent tint', () => {
     );
 
   it('is painted somewhere, so the check below has rules to read', () => {
+    // Arrange & Act & Assert
     expect(rules.length).toBeGreaterThan(0);
   });
 
   it("reads a served repository's --color-accent-text before --color-accent", () => {
+    // Arrange & Act & Assert
     expect(
       rules.filter(
         ({ color }) => color !== 'var(--color-accent-text, var(--color-accent))',

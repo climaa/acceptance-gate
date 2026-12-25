@@ -3,7 +3,7 @@ import { act, createElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { bandWidths, type PyramidBand } from '@gate/ui';
+import { bandWidths, type PyramidBand } from '@gate/ui-extend';
 
 /**
  * The home's 3D pyramid: where it sits, what it draws, how it follows the

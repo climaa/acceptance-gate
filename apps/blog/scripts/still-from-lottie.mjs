@@ -41,7 +41,7 @@ const FRAME = 0;
 /**
  * The theme slots the artwork paints with, and the token each one is. Both
  * halves are decided elsewhere: the slots in the Creator file, the tokens in
- * `packages/ui/src/tokens.css`. This is only where they are tied together, and
+ * `packages/ui-extend/src/tokens.css`. This is only where they are tied together, and
  * an unmapped slot throws rather than defaulting — a still that quietly painted
  * a new slot black would be a drawing bug nobody would think to look for.
  */
@@ -588,9 +588,6 @@ ${layers.join('\n')}
 
 /** The file this generator writes, so the check can read the same path. */
 export const STILL_PATH = OUT;
-
-/** The archive this generator reads, so the asset-contract check reads the same one. */
-export const LOTTIE_PATH = LOTTIE;
 
 /**
  * One JSON entry out of the shipped `.lottie`.

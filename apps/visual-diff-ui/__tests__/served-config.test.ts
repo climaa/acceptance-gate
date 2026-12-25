@@ -31,9 +31,15 @@ afterAll(() => {
 /** The constants the config replaced, spelled out: `DESIGN_BOARDS` in order,
  *  `BOARD_LABELS` and `TIER_STEMS` as they stood before step 4b. */
 const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
-  ['01-atoms', 'atoms'],
-  ['02-molecules', 'molecules'],
-  ['03-organisms', 'organisms'],
+  // Paged since, in the config alone: each exported below 1× as one board.
+  ['01-atoms-1', 'atoms 1'],
+  ['01-atoms-2', 'atoms 2'],
+  ['02-molecules-1', 'molecules 1'],
+  ['02-molecules-2', 'molecules 2'],
+  ['02-molecules-3', 'molecules 3'],
+  ['03-organisms-1', 'organisms 1'],
+  ['03-organisms-2', 'organisms 2'],
+  ['03-organisms-3', 'organisms 3'],
   ['04-templates', 'templates'],
   ['05-screens-visual-diff-ui-1', 'screens 1'],
   ['05-screens-visual-diff-ui-2', 'screens 2'],
@@ -49,6 +55,10 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-6', 'census 6'],
   // Added since, in the config alone: census's category page.
   ['05-screens-census-7', 'census 7'],
+  // Added since, in the config alone: census's Layout shift card.
+  ['05-screens-census-8', 'census 8'],
+  ['05-screens-census-9', 'census 9'],
+  ['05-screens-census-10', 'census 10'],
   // Added since, in the config alone: blog's screens.
   ['05-screens-blog-1', 'blog 1'],
   ['05-screens-blog-2', 'blog 2'],
@@ -58,6 +68,8 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],
+  // Added since, in the config alone: the manual's tours as decided.
+  ['x-manual-pages', 'manual pages'],
   ['06-flows-decisions', 'flows'],
 ];
 

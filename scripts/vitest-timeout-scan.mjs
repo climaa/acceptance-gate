@@ -5,7 +5,7 @@
 // the floor is 20 s; this is the tripwire that keeps a workspace from quietly
 // going back to vitest's 5 s, as vitest-control-scan keeps `.only` out.
 //
-// It reads text, not the resolved config: a `testTimeout:` or `hookTimeout:`
+// It reads text, not the resolved config: a `testTimeout` or `hookTimeout`
 // whose value is not a number literal is refused rather than passed unjudged,
 // and a config that never imports the preset is refused, because it waits
 // vitest's defaults whatever it writes.
@@ -22,14 +22,23 @@ import { fileURLToPath } from 'node:url';
 
 import { TIMEOUT_FLOOR_MS } from '../vitest.shared.mjs';
 
+import { WORKSPACE_PARENTS } from './gate/project.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** A workspace's config, and the root's own suites (`vitest.sandcastle.config.mts`). */
 const WORKSPACE_CONFIG = /^vitest\.config\.[cm]?[jt]s$/;
 const ROOT_CONFIG = /^vitest\.(?:[\w-]+\.)?config\.[cm]?[jt]s$/;
 
-/** `testTimeout: 5_000,` — the key and its value up to the next `,` or `}`. */
-const TIMEOUT = /\b(testTimeout|hookTimeout)\s*:\s*([^,}\n]+)/g;
+/** `testTimeout: 5_000,` — the key, quoted or not, and its value up to the next
+ *  `,` or `}`. */
+const TIMEOUT = /\b(testTimeout|hookTimeout)['"]?\s*:\s*([^,}\n]+)/g;
+
+/** `{ testTimeout }` — a shorthand key: its value is written somewhere else. */
+const SHORTHAND = /[{,]\s*(testTimeout|hookTimeout)(?=\s*[,}])/g;
+
+/** An import up to its specifier: `import { testTimeout }` configures nothing. */
+const IMPORT_CLAUSE = /^\s*import\b[^'"]*/gm;
 
 const NUMBER = /^\d[\d_]*$/;
 
@@ -37,6 +46,24 @@ const PRESET_IMPORT = /from\s+['"](?:\.\.?\/)+vitest\.shared\.mjs['"]/;
 
 /** A whole-line comment: a timeout named there is prose, not configuration. */
 const COMMENT_LINE = /^\s*(?:\/\/|\/?\*)/;
+
+/**
+ * What is wrong with one timeout as a config writes it; null when it passes.
+ *
+ * @param {string} key  `testTimeout` or `hookTimeout`.
+ * @param {string} value  The source text of its value.
+ * @returns {string | null}
+ */
+function timeoutProblem(key, value) {
+  if (!NUMBER.test(value)) {
+    return `${key} is \`${value}\`, not a number literal the scan can judge`;
+  }
+  const ms = Number(value.replaceAll('_', ''));
+
+  return ms < TIMEOUT_FLOOR_MS
+    ? `${key} is ${ms} ms, below the preset floor of ${TIMEOUT_FLOOR_MS}`
+    : null;
+}
 
 /**
  * What is wrong with one config's timeouts, as sentences; none when it passes.
@@ -50,17 +77,10 @@ export function timeoutProblems(text) {
     .filter((line) => !COMMENT_LINE.test(line))
     .join('\n');
 
-  const timeouts = [...code.matchAll(TIMEOUT)].map(([, key, raw]) => {
-    const value = (raw ?? '').trim();
-    if (!NUMBER.test(value)) {
-      return `${key} is \`${value}\`, not a number literal the scan can judge`;
-    }
-    const ms = Number(value.replaceAll('_', ''));
-
-    return ms < TIMEOUT_FLOOR_MS
-      ? `${key} is ${ms} ms, below the preset floor of ${TIMEOUT_FLOOR_MS}`
-      : null;
-  });
+  const config = code.replaceAll(IMPORT_CLAUSE, '');
+  const timeouts = [...config.matchAll(TIMEOUT), ...config.matchAll(SHORTHAND)].map(
+    ([, key = '', value = key]) => timeoutProblem(key, value.trim()),
+  );
 
   return [
     ...(PRESET_IMPORT.test(code)
@@ -93,14 +113,14 @@ function subdirectories(dir) {
 }
 
 /**
- * Every vitest config under `root`: each workspace's under `apps/*` and
- * `packages/*`, and the root's own.
+ * Every vitest config under `root`: each workspace's under `WORKSPACE_PARENTS`,
+ * and the root's own.
  *
  * @param {string} [root]
  * @returns {string[]}
  */
 export function vitestConfigs(root = ROOT) {
-  const workspaces = ['apps', 'packages'].flatMap((parent) =>
+  const workspaces = WORKSPACE_PARENTS.flatMap((parent) =>
     subdirectories(join(root, parent)),
   );
 
@@ -110,51 +130,53 @@ export function vitestConfigs(root = ROOT) {
   ];
 }
 
-/** The file arguments, or every config; exits 2 when there is nothing to judge.
- *  @returns {string[]} */
-function filesToScan() {
-  const files =
-    process.argv.length > 2
-      ? process.argv.slice(2).map((file) => resolve(file))
-      : vitestConfigs();
-
+/**
+ * The scan's exit code and what it prints, for the files named or, when none
+ * is, for every config under `root`.
+ *
+ * @param {string[]} args  The file arguments.
+ * @param {string} [root]
+ * @returns {{ code: 0 | 1 | 2, message: string }}
+ */
+export function scan(args, root = ROOT) {
+  const files = args.length > 0 ? args.map((file) => resolve(file)) : vitestConfigs(root);
   if (files.length === 0) {
-    console.error(
-      'vitest-timeout-scan: no vitest config found. A scan that reads nothing proves nothing',
-    );
-    process.exit(2);
+    return {
+      code: 2,
+      message:
+        'vitest-timeout-scan: no vitest config found. A scan that reads nothing proves nothing',
+    };
   }
 
   const missing = files.filter((file) => !existsSync(file));
   if (missing.length > 0) {
-    console.error(
-      `vitest-timeout-scan: no such file ${missing.map((file) => relative(ROOT, file)).join(', ')}`,
-    );
-    process.exit(2);
+    const names = missing.map((file) => relative(root, file)).join(', ');
+
+    return { code: 2, message: `vitest-timeout-scan: no such file ${names}` };
   }
-
-  return files;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = filesToScan();
 
   const findings = files.flatMap((file) =>
     timeoutProblems(readFileSync(file, 'utf8')).map(
-      (problem) => `  ${relative(ROOT, file)} — ${problem}`,
+      (problem) => `  ${relative(root, file)} — ${problem}`,
     ),
   );
-
   if (findings.length > 0) {
-    console.error(findings.join('\n'));
-    console.error(
+    const summary =
       `vitest-timeout-scan: ${findings.length} problem(s). Extend vitest.shared.mjs and ` +
-        `wait at least ${TIMEOUT_FLOOR_MS} ms; raise a timeout, never lower it`,
-    );
-    process.exit(1);
+      `wait at least ${TIMEOUT_FLOOR_MS} ms; raise a timeout, never lower it`;
+
+    return { code: 1, message: [...findings, summary].join('\n') };
   }
 
-  console.log(
-    `vitest-timeout-scan: ${files.length} config(s), every timeout at or above ${TIMEOUT_FLOOR_MS} ms`,
-  );
+  return {
+    code: 0,
+    message: `vitest-timeout-scan: ${files.length} config(s), every timeout at or above ${TIMEOUT_FLOOR_MS} ms`,
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { code, message } = scan(process.argv.slice(2));
+  if (code === 0) console.log(message);
+  else console.error(message);
+  process.exitCode = code;
 }

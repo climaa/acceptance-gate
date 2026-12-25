@@ -108,23 +108,19 @@ vi.mock('node:fs', () => ({
   writeFileSync: (path: string, data: string | Buffer) => m.disk.set(path, data),
 }));
 
-vi.mock('node:module', () => ({
-  createRequire: () => (id: string) => {
-    if (id === 'pngjs')
-      return {
-        PNG: {
-          sync: {
-            read: (png: Buffer) => ({
-              width: png.readUInt32BE(16),
-              height: png.readUInt32BE(20),
-              data: png.subarray(24),
-            }),
-          },
-        },
-      };
-    if (id === 'pixelmatch')
-      return (a: Buffer, b: Buffer) => a.filter((byte, i) => byte !== b[i]).length;
-    throw new Error(`unexpected require ${id}`);
+vi.mock('pixelmatch', () => ({
+  default: (a: Buffer, b: Buffer) => a.filter((byte, i) => byte !== b[i]).length,
+}));
+
+vi.mock('pngjs', () => ({
+  PNG: {
+    sync: {
+      read: (png: Buffer) => ({
+        width: png.readUInt32BE(16),
+        height: png.readUInt32BE(20),
+        data: png.subarray(24),
+      }),
+    },
   },
 }));
 

@@ -45,7 +45,9 @@ const RULE = 'boundaries/dependencies';
 const ATOM = 'src/atoms/Skeleton/boundaries-probe.tsx';
 const MOLECULE = 'src/molecules/Card/boundaries-probe.tsx';
 
-/** The boundaries messages a one-import module at `filePath` produces. */
+const ACROSS_PACKAGES = 'no-restricted-imports';
+
+/** The layering messages a one-import module at `filePath` produces. */
 const boundaryErrors = async (filePath: string, specifier: string) => {
   const [result] = await eslint.lintText(
     `import { thing } from '${specifier}';\nexport const probe = thing;\n`,
@@ -53,7 +55,7 @@ const boundaryErrors = async (filePath: string, specifier: string) => {
   );
 
   return (result?.messages ?? [])
-    .filter((message) => message.ruleId === RULE)
+    .filter((message) => [RULE, ACROSS_PACKAGES].includes(message.ruleId ?? ''))
     .map((message) => message.message);
 };
 
@@ -79,6 +81,11 @@ const ALLOWED = [
     edge: 'a molecule importing an atom through the atom barrel',
     from: MOLECULE,
     specifier: '../../atoms',
+  },
+  {
+    edge: 'a molecule of `ui-extend` importing a shared atom',
+    from: MOLECULE,
+    specifier: '@gate/ui/atoms',
   },
 ];
 
@@ -115,6 +122,16 @@ const REFUSED = [
     from: MOLECULE,
     specifier: '../../organisms',
   },
+  {
+    edge: 'a molecule of `ui-extend` importing a shared organism',
+    from: MOLECULE,
+    specifier: '@gate/ui/organisms',
+  },
+  {
+    edge: 'a molecule of `ui-extend` importing every tier at once',
+    from: MOLECULE,
+    specifier: '@gate/ui',
+  },
 ];
 
 /**
@@ -145,14 +162,18 @@ beforeAll(async () => {
 
 describe('the tier layering rule', () => {
   it.each(ALLOWED)('permits $edge', async ({ from, specifier }) => {
+    // Arrange & Act
     const messages = await boundaryErrors(from, specifier);
 
+    // Assert
     expect(messages).toEqual([]);
   });
 
   it.each(REFUSED)('refuses $edge', async ({ from, specifier }) => {
+    // Arrange & Act
     const messages = await boundaryErrors(from, specifier);
 
+    // Assert
     expect(messages).toHaveLength(1);
   });
 });

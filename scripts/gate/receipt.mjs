@@ -25,6 +25,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
+import { TIERS } from './project.mjs';
+
 /** Where the receipt is kept. */
 export const NOTES_REF = 'gate';
 
@@ -61,7 +63,7 @@ export const treeOf = (ref) => git('rev-parse', [`${ref}^{tree}`]);
  * the wait in would no longer compare with one that did not.
  *
  * @param {string} sha
- * @param {'fast' | 'full'} tier
+ * @param {string} tier
  * @param {Timings} [timings]
  * @returns {string}
  */
@@ -78,6 +80,8 @@ export const noteFor = (sha, tier, timings) =>
  * @typedef {object} Timings
  * @property {number} waitedMs  Spent waiting for the machine's gate lock.
  * @property {number} ranMs     Spent running the checks, once the lock was held.
+ * @property {Readonly<Record<string, number>>} [durationsMs]
+ *   Each check's own time. A receipt from before it was kept has none.
  */
 
 /**
@@ -90,9 +94,9 @@ export const TIMINGS_ENV = 'GATE_TIMINGS_FILE';
 /** @param {string} path @returns {Timings | undefined} */
 export function readTimings(path) {
   try {
-    const { waitedMs, ranMs } = JSON.parse(readFileSync(path, 'utf8'));
+    const { waitedMs, ranMs, durationsMs } = JSON.parse(readFileSync(path, 'utf8'));
 
-    return { waitedMs, ranMs };
+    return { waitedMs, ranMs, durationsMs };
   } catch {
     return undefined;
   }
@@ -101,13 +105,13 @@ export function readTimings(path) {
 /** What a receipt with no `tier` field meant when it was written. */
 export const DEFAULT_TIER = 'fast';
 
-/** Strongest first: a tree verified at both tiers is vouched for by the full one.
- *  @type {readonly ('full' | 'fast')[]} */
-export const TIERS_BY_STRENGTH = ['full', 'fast'];
+/** Strongest first: a tree verified at several tiers is vouched for by the strongest.
+ *  @type {readonly string[]} */
+const TIERS_BY_STRENGTH = [...TIERS].reverse();
 
 /** One note's payload, or `null` if it is missing or not ours.
  *  @param {string} sha
- *  @returns {{ tree?: string, at?: string, tier?: 'fast' | 'full' } | null} */
+ *  @returns {{ tree?: string, at?: string, tier?: string } | null} */
 export function readReceipt(sha) {
   const shown = spawnSync('git', ['notes', `--ref=${NOTES_REF}`, 'show', sha], {
     encoding: 'utf8',
@@ -152,12 +156,12 @@ function annotated() {
  * ordering, so the full one is preferred when both exist.
  *
  * @param {string} ref
- * @returns {{ sha: string, at?: string, tier: 'fast' | 'full' } | null}
+ * @returns {{ sha: string, at?: string, tier: string } | null}
  */
 export function findReceipt(ref) {
   const tree = treeOf(ref);
 
-  /** @type {{ sha: string, at?: string, tier: 'fast' | 'full' }[]} */
+  /** @type {{ sha: string, at?: string, tier: string }[]} */
   const found = [];
 
   for (const sha of annotated()) {

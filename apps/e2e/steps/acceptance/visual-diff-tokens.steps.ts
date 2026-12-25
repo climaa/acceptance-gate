@@ -24,7 +24,7 @@ const overlapArea = (a: Rect, b: Rect): number =>
 // Reused steps and their homes — one definition per Gherkin line:
 //   "a shared comparison link is open"         → visual-diff-share.steps.ts
 //   "I unfold the spacing readings"            → visual-diff-shot.steps.ts
-//   "the page has no accessibility violations" → a11y.steps.ts (blog suite)
+//   "the page has no accessibility violations" → a11y.steps.ts (packages/e2e-kit)
 
 /** The fixture report that reads #460 backwards: its after side is the Dialog
  *  story with the browser's own button, so its token ledgers carry a real

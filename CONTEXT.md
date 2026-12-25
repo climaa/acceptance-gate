@@ -37,9 +37,10 @@ is never queued work however its status column reads.
 _Avoid_: treating a Todo draft and a Todo issue as the same state.
 
 **manual**:
-The end-user manual for the visual-diff console: the `apps/manual` workspace and
-the pages it publishes. Storybook's addon-docs pages are _docs_ — developer
-material, never this. The adjective is unrelated: a _manual step_ is a human one.
+The end-user manual of a product of this repository: `apps/manual` and the
+pages it publishes. Its genre is tours first, reference under them. Storybook's
+addon-docs pages are _docs_ — developer material, never this. The adjective is
+unrelated: a _manual step_ is a human one.
 _Avoid_: docs for the end-user manual; manual for Storybook's pages.
 
 **served repository**:
@@ -159,7 +160,7 @@ correctness.
 _Avoid_: wrong, invalid, violation.
 
 **design token**:
-A named value in `packages/ui/src/tokens.css`. Always qualified: the bare word
+A named value in `packages/ui-extend/src/tokens.css`. Always qualified: the bare word
 _token_ also names OAuth, GitHub and Turbo credentials in this repository.
 
 **summary row**, **report card**:
@@ -206,7 +207,8 @@ _Avoid_: audit, scan, collect.
 
 **measurement**:
 The committed file every dimension's numbers come from, at one commit. One per
-repository.
+repository. A layout shift read in production can belong to another commit, the
+published one: the measurement then names that one beside it.
 _Avoid_: report, which is the console's; snapshot, which is retired; coverage,
 which is one dimension, not the whole.
 
@@ -224,10 +226,51 @@ _Avoid_: layer, tier (atomic design's), mode.
 One of the three groups a workspace belongs to: packages, apps, scripts.
 _Avoid_: tier, group, area.
 
+**core package**:
+A package this repository shares with its child projects, each of which keeps a
+copy at the same path: the logger, the interface, the differ, the acceptance
+suites' kit, the Storybook's kit, the manual's kit and the compiler settings. A
+child with no manual has no copy of the manual's. Still in the
+category `packages`; census lists it apart. A child leaves its copy to this
+repository to measure, and its sidebar shows the row _locked_;
+`packages/ui` is still measured there until the child's own components are in
+`packages/ui-extend`. `scripts/`, `.sandcastle/` and the pixel perfect skill are
+copied and locked the same way, once the child's own scripts are in `tools/`.
+_Avoid_: shared package, which any `packages/*` is within its own repository;
+core for a fourth category.
+
+**extend package**:
+`packages/ui-extend`: what a repository adds to the shared interface, its own
+components, design tokens and faces. It builds on `packages/ui` and is never read by
+it. Not a core package: each repository's is its own, and is measured where it is.
+_Avoid_: theme, which is light or dark; fork, copy, override.
+
 **gap**:
 One thing a dimension expected and did not find, named by what is missing and
 where. Each one may become an issue.
 _Avoid_: hole; finding, which belongs to axe; violation; failure.
+
+**priority**:
+How much one piece of dead code or one styling finding matters, decided by census
+and not by fallow: high, medium, low, or _to verify_ for one that is probably there
+on purpose or loaded by name. A styling finding is never high. Never a gap: neither
+opens one.
+_Avoid_: severity, which is fallow's and the same for every one; bucket; level.
+
+**layout shift**:
+How much a page moves while its responses arrive late, per address and viewport,
+read from the real app in a browser: 0 when nothing moves. A worst case made on
+purpose, never what readers' own browsers report. Past its line the address's
+route is a gap.
+_Avoid_: CLS alone in prose, which readers take for the field figure; diff and
+tile distance, which compare two images.
+
+**serve entry**:
+What a repository states about one of its apps so that its layout shift can be
+measured: where it is published, and how it is built and started locally. An app
+with none is left out on purpose. Unrelated to a _served repository_, which is
+about whose consoles this one serves.
+_Avoid_: served app; server.
 
 **integration test**:
 A vitest case whose file reaches past the code under test into something real:
@@ -262,10 +305,72 @@ One measurement of a repository this one does not own, at one level, and the
 report made from it.
 _Avoid_: review, scan.
 
+**override**:
+A field a checkout's `census.config.json` states, replacing whole what
+discovery would have said for it. A file that states every field overrides
+everything; a checkout with no file is measured from its discovery alone.
+_Avoid_: patch, merge, which suggest key-by-key blending.
+
 **verdict**:
 The written answer an audit report leads with: can this be built on, and at
 what cost. Written by a person, never computed from the numbers.
 _Avoid_: grade, score, which are fallow's.
+
+## Touring
+
+**product**:
+What a manual is the manual of, for the people who use it: the visual-diff
+console here. A manual with one product opens on its tour; one with several
+opens on a question that picks the tours. Named in a manual's path only where
+it has several.
+_Avoid_: app or workspace, which are the code's; project, which is this
+repository.
+
+**tour**:
+A short ordered walk through a product, a few tour steps long, that can be read
+as a page or played. A manual's tours come first; its reference pages sit under
+them.
+_Avoid_: walkthrough, guide, demo, onboarding.
+
+**tour step**:
+One stop of a tour: a still, its callouts and the words for each, anchored on
+one acceptance-suite scenario that checks what it shows at merge.
+_Avoid_: step alone, which is Gherkin's; slide; page.
+
+**still**:
+The image a tour step shows: a product's screen photographed by a capture, at
+one viewport and one theme, with no device drawn around it. Never cropped into
+a second file: at a phone's width it is cropped where it is shown.
+_Avoid_: screenshot, which is one story at one variant; image; frame, which is
+the design board's.
+
+**callout**:
+A numbered circle on a still, set on the corner of the element it names from
+that element's measured box, and the same number in the list under the still.
+The one being read is _current_: a ring on the circle and an outline on the
+element, nothing else.
+_Avoid_: hotspot, pin, marker for the place; spotlight, which is not drawn.
+
+**playback**:
+A tour shown on a timer, one callout at a time: the still on a stage, the
+caption under it, a pause control and a scrubber with one segment per tour
+step. Starts only when asked and stops when told. The same tour read is not
+playback.
+_Avoid_: video, which is an export; animation; autoplay.
+
+**narration**:
+The words a tour says, one line per callout: the caption in playback and the
+transcript under the player. Text first; sound, where there is any, reads the
+same words and is off by default.
+_Avoid_: voice-over or subtitles for the words themselves; caption for the
+whole of it, which is one line.
+
+**export**:
+A tour's playback written out as a file that plays outside the manual, made
+from the same stills and narration. A noun for the file and a verb for making
+it.
+_Avoid_: recording or render, which suggest a camera on a screen; the bare
+word for a design board's export into `designs/exports/`, which is the board's.
 
 ## Deprecated
 

@@ -277,6 +277,7 @@ describe('gapCounts', () => {
       cycle: 0,
       'acceptance-missing': 0,
       'tile-mismatch': 0,
+      'layout-shift': 0,
     });
   });
 });

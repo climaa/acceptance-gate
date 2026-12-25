@@ -21,6 +21,7 @@ describe('stagesFor', () => {
       suites: false,
       processRuns: false,
       storybook: false,
+      layoutShift: false,
       fallowCoverage: false,
     });
   });
@@ -33,6 +34,7 @@ describe('stagesFor', () => {
       suites: true,
       processRuns: true,
       storybook: true,
+      layoutShift: true,
       fallowCoverage: true,
     });
   });

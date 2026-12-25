@@ -9,7 +9,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import githubDarkDimmed from 'shiki/themes/github-dark-dimmed.mjs';
 import rosePineDawn from 'shiki/themes/rose-pine-dawn.mjs';
-import { CodeBlock } from '@gate/ui';
+import { CodeBlock } from '@gate/ui-extend';
 import { MermaidDiagram } from '../components/MermaidDiagram';
 import { remarkReleaseReferences, remarkShiftHeadings } from './remark-release-body';
 import { CODE_GROUND, withAccessibleTokens } from './shiki-contrast';

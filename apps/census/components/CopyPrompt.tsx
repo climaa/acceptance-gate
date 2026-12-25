@@ -4,15 +4,13 @@ import { IconButton } from '@gate/ui';
 import type { ReactNode } from 'react';
 
 import { CheckGlyph, ClipboardGlyph } from './CopyGlyphs';
-import { copyStatus, useCopyOutcome } from './useCopyOutcome';
+import { type CopiedThing, copyStatus, useCopyOutcome } from './useCopyOutcome';
 
-export interface CopyPromptProps {
-  /** What the row names; it goes into the button's accessible name. */
-  app: string;
+interface CopyPromptOwnProps {
   /** The SuperClaude command the button copies: `/sc:implement` for a gap or a route, another for a refactor target. */
   prompt: string;
-  /** The button's accessible name, when "prompt for <app>" does not say it. */
-  label?: string;
+  /** What the status calls the text: a prompt, unless told. */
+  copies?: CopiedThing;
   /** The route list the row shows between the button and its status. */
   children?: ReactNode;
   /**
@@ -22,6 +20,11 @@ export interface CopyPromptProps {
    */
   statusClassName?: string;
 }
+
+/** What names the button: the app its prompt is for, or the whole name when that does not say it. */
+type CopyPromptName = { app: string; label?: never } | { app?: never; label: string };
+
+export type CopyPromptProps = CopyPromptOwnProps & CopyPromptName;
 
 /**
  * One row of "routes without loading", or the end of a gap row: a ghost
@@ -35,6 +38,7 @@ export function CopyPrompt({
   app,
   prompt,
   label,
+  copies = 'prompt',
   children,
   statusClassName = 'census-routes__status',
 }: CopyPromptProps) {
@@ -56,7 +60,7 @@ export function CopyPrompt({
         <span className="census-routes__routes">{children}</span>
       )}
       <span role="status" className={statusClassName}>
-        {copyStatus(outcome)}
+        {copyStatus(outcome, copies)}
       </span>
     </>
   );

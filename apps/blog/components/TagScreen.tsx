@@ -1,5 +1,5 @@
 import NextLink from 'next/link';
-import { BlogIndexTemplate } from '@gate/ui';
+import { BlogIndexTemplate } from '@gate/ui-extend';
 import { tagPath } from '@/lib/post-paths';
 import type { PostSummary } from '@/lib/posts';
 

@@ -2,16 +2,39 @@
 //
 // The one place every visual-diff literal is written. It is imported by
 // `packages/ui/eslint.config.mjs`, by Storybook's `preview.tsx` and by the capture
-// CLI, so it stays zero-import and side-effect free: `preview.tsx` loads it through
-// Vite, and `capture.mjs` is the only module allowed a `playwright` import.
+// CLI, so it stays side-effect free and imports nothing but `project.mjs`, the values
+// each repository states for itself: `preview.tsx` loads both through Vite, and
+// `capture.mjs` is the only module allowed a `playwright` import.
+
+import {
+  APP_ROOTS,
+  BASELINE_BUDGET_BYTES,
+  BASELINE_PNG_BUDGET_BYTES,
+  LOCALES,
+  OWN_LEDGER_EXEMPTIONS,
+  REVIEW_THEMES,
+  STORYBOOKS,
+} from './project.mjs';
+
+export {
+  APP_ROOTS,
+  BASELINE_BUDGET_BYTES,
+  BASELINE_PNG_BUDGET_BYTES,
+  LOCALES,
+  REVIEW_THEMES,
+  STORYBOOKS,
+};
 
 /** @typedef {'atoms' | 'molecules' | 'organisms' | 'templates' | 'screens'} Tier */
 /** @typedef {'light' | 'dark'} Theme */
+/** Any look a shot can be in: a {@link Theme}, or one of {@link REVIEW_THEMES}.
+ *  @typedef {string} CaptureTheme */
 /** @typedef {'desktop' | 'mobile'} ViewportName */
 /** @typedef {{ tier: Tier, viewport: ViewportName, theme: Theme }} Mode */
 /** `locale` is present only on a story listed with {@link LOCALES_TAG}; every other
  *  variant has no such field, which is what keeps its key the one it always had.
- *  @typedef {Mode & { locale?: string, id: string }} Variant */
+ *  @typedef {{ tier: Tier, viewport: ViewportName, theme: CaptureTheme,
+ *              locale?: string, id: string }} Variant */
 
 /** Atomic-design tiers, innermost first. Import order matters: the layering rule
  *  allows a tier to import only from tiers earlier in this array.
@@ -34,6 +57,17 @@ export const APP_TIER = 'screens';
 /** Theme values. Selected via `data-theme` on <html> — never prefers-color-scheme.
  *  @type {readonly Theme[]} */
 export const THEMES = ['light', 'dark'];
+
+/** Every look a shot can be taken in: the gate's two, then the review-only ones. What
+ *  {@link parseVariantKey} reads back, so a console set holding a review look is a set
+ *  of variants rather than a directory of files no cell names.
+ *  @type {readonly CaptureTheme[]} */
+export const CAPTURE_THEMES = [...THEMES, ...REVIEW_THEMES];
+
+/** Whether a theme is one of {@link REVIEW_THEMES} — never baselined.
+ *  @param {string | null | undefined} theme @returns {boolean} */
+export const isReviewTheme = (theme) =>
+  REVIEW_THEMES.some((candidate) => candidate === theme);
 
 /** Capture viewports, in CSS pixels at deviceScaleFactor 1.
  *  @type {Readonly<Record<ViewportName, { width: number, height: number }>>} */
@@ -66,6 +100,13 @@ export const MODES = TIERS.flatMap((tier) =>
  *  the report lists skipped stories rather than hiding them. */
 export const SKIP_TAG = 'visual-diff:skip';
 
+/** Applied to a story captured only when a person asks for one from
+ *  `apps/visual-diff-ui`, and never by the gate. The third state beside baselined and
+ *  {@link SKIP_TAG}: a skipped story is never captured at all, a review-only one is
+ *  captured on request and still never enters the committed corpus — `accept` refuses to
+ *  write one by any path. */
+export const REVIEW_ONLY_TAG = 'visual-diff:review-only';
+
 /** Applied to a story shot whole-page instead of at {@link CAPTURE_TARGET} — a
  *  template whose fixed header only exists relative to the viewport, say. */
 export const FULLPAGE_TAG = 'visual-diff:fullpage';
@@ -84,6 +125,15 @@ export const ABSENT_TAG = 'visual-diff:absent';
  *  Its desktop variants are expected to draw, as an untagged story's are; its mobile
  *  variants are read exactly as {@link ABSENT_TAG}'s, stale warning included. */
 export const MOBILE_ABSENT_TAG = 'visual-diff:absent-mobile';
+
+/** Applied to a story that draws, but nothing it draws is something the token ledger's
+ *  walk keeps — a decorative avatar of `aria-hidden` boxes with no padding, no gap, no
+ *  role and no `ds-*` class. Unlike {@link ABSENT_TAG} the story leaves ink, so its
+ *  baseline is not empty; like it, the tag changes nothing about the shot and tells the
+ *  ledger that an empty walk is the story's answer, recorded as a ledger with no
+ *  elements instead of a warning. A tagged story whose walk does find an element has
+ *  started spacing something, and the tag has gone stale: that one warns. */
+export const UNMEASURED_TAG = 'visual-diff:unmeasured';
 
 /** Per-story override of {@link TIER_VIEWPORTS}: capture at every viewport in
  *  {@link VIEWPORTS} whatever the tier says. For the component that does reflow with
@@ -104,14 +154,6 @@ export const MOBILE_ONLY_TAG = 'visual-diff:mobile-only';
  *  viewports. */
 export const LOCALES_TAG = 'visual-diff:locales';
 
-/** The locales a {@link LOCALES_TAG} story is captured in, as the language subtags
- *  the Storybook {@link LOCALE_GLOBAL} takes. This repository ships English only, so
- *  the axis is declared and inert here: no story is listed, and a child with
- *  translated UI lists its own locales (torn: `en`, `es`). Lowercase letters only, so
- *  a key still splits back into its fields on {@link KEY_SEPARATOR}.
- *  @type {readonly string[]} */
-export const LOCALES = ['en'];
-
 /** Storybook's story root: the element every non-fullpage shot is taken of. */
 export const CAPTURE_TARGET = '#storybook-root';
 
@@ -129,27 +171,15 @@ export const COLOR_SCHEME_GLOBAL = 'colorScheme';
 export const LOCALE_GLOBAL = 'locale';
 
 /** The component packages whose `src/<tier>/` folders hold tiered stories: the web
- *  one, and the React Native one a child with a native app keeps beside it, whose
+ *  one every repository shares, the one holding what only this repository draws,
+ *  and the React Native one a child with a native app keeps beside them, whose
  *  stories its own Storybook renders through react-native-web. A repository without
- *  `packages/ui-native` simply has no story there.
+ *  one of them simply has no story there.
  *  @type {readonly (readonly string[])[]} */
 const UI_SRCS = [
   ['packages', 'ui', 'src'],
+  ['packages', 'ui-extend', 'src'],
   ['packages', 'ui-native', 'src'],
-];
-
-/** The app directories whose stories are `screens`, named one by one rather than
- *  matched as every app's `app/`: every app that serves web routes, one section
- *  each (designs/STANDARD.md, "Every route is a screen"). Here the console comes
- *  first, because in this repository it is the product; the blog, the manual
- *  and census follow. A child lists its own apps and captures its console review-only, since
- *  there it is the tool rather than the thing shot.
- *  @type {readonly (readonly string[])[]} */
-export const APP_ROOTS = [
-  ['apps', 'visual-diff-ui', 'app'],
-  ['apps', 'blog', 'app'],
-  ['apps', 'manual', 'app'],
-  ['apps', 'census', 'app'],
 ];
 
 /** The name an {@link APP_ROOTS} entry gives its app: the directory under `apps/`,
@@ -217,7 +247,8 @@ function segmentsOf(storyPath) {
 }
 
 /** The tier a story belongs to, derived from its `importPath`. A story under
- *  `packages/ui/src/<tier>/` is in that tier, and one under an {@link APP_ROOTS}
+ *  `packages/ui/src/<tier>/`, or the same folder of another of {@link UI_SRCS}, is in
+ *  that tier, and one under an {@link APP_ROOTS}
  *  directory is a `screens` story. Anything else — the barrels, a path in another
  *  workspace — is `null` rather than a guess: a story the matrix cannot place is
  *  reported, never captured under a tier it does not have.
@@ -297,7 +328,7 @@ function parseCell(tier, viewport, theme, id) {
 
   const knownTier = TIERS.find((candidate) => candidate === tier);
   const knownViewport = VIEWPORT_NAMES.find((candidate) => candidate === viewport);
-  const knownTheme = THEMES.find((candidate) => candidate === theme);
+  const knownTheme = CAPTURE_THEMES.find((candidate) => candidate === theme);
   if (!knownTier || !knownViewport || !knownTheme) return null;
 
   return { tier: knownTier, viewport: knownViewport, theme: knownTheme, id };
@@ -379,30 +410,6 @@ const BASELINES = 'packages/visual-diff/__baselines__';
  *  what `check`'s host guard reads back. */
 export const BASELINE_ENV = 'BASELINE_ENV.json';
 
-/**
- * Every Storybook the differ reads, and how the console links to its stories.
- *
- * `static` is the build, repo-root-relative. `devPort` is where its dev server
- * listens: the console's dev link joins it to the page's own hostname, so a
- * reviewer reaching the console from another device lands on the same machine.
- * `published` is the deployed build's origin; a root without one gets no
- * published link, since sending its stories to another Storybook's build opens a
- * story that is not there. `globals` are appended after `colorScheme:` to every
- * link into the root (a native Storybook's `viewport.value:mobile2`).
- * `idPrefix` claims the story ids that start with it; the first root owns every
- * id no other root claims, as a variant naming no build is the first build's.
- * One here; a child with a native Storybook lists its build second.
- * @type {readonly { static: string, devPort: number, published?: string,
- *                   globals?: readonly string[], idPrefix?: string }[]}
- */
-export const STORYBOOKS = [
-  {
-    static: 'apps/storybook/storybook-static',
-    devPort: 6006,
-    published: 'https://storybook.carloslima.dev',
-  },
-];
-
 /** Repo-root-relative, so a path means the same thing whichever workspace the CLI
  *  was invoked from. */
 export const PATHS = {
@@ -442,29 +449,16 @@ export const EXIT = {
   broken: 2,
 };
 
-/** Total budget for the committed baseline set. Baselines live in git forever, so the
- *  ceiling is on the whole directory. 15 MB since every route became a screen
- *  (designs/STANDARD.md): the console's, the blog's and the manual's pages, each a page
- *  tall at both viewports in both themes, came to 14.4 MB, where the four
- *  design-system tiers fit in under 3 MB. The next screen raises it on purpose.
- *  32 MB for census (`apps/census`): its 24 screen PNGs and 64 new tier baselines were
- *  projected from their drawn tiles against the console's committed screens, at most
- *  15.7 MB and 1.3 MB beside the set's 14.4 MB. The bound is the densest console
- *  page's bytes per pixel over every census screen, so the real captures should land
- *  under it; when they do, the census home's PR lowers this to what they measure.
- *  36 MB for census's `home--summary-open`: the home again, its Summary opened, four
- *  more page-tall PNGs (about 4.2 MB, as `home--sample`'s four weigh) over 29.5 MB. */
-export const BASELINE_BUDGET_BYTES = 36_000_000;
+/** The ceiling on one baseline: its tier's when `budget` is per tier, and the smallest
+ *  for a key that names none.
+ *  @param {string} key @param {number | Readonly<Record<string, number>>} [budget]
+ *  @returns {number} */
+export function pngBudgetOf(key, budget = BASELINE_PNG_BUDGET_BYTES) {
+  if (typeof budget === 'number') return budget;
 
-/** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
- *  large is a story rendering something it should not — a whole page shot as an atom,
- *  a photograph inlined into a fixture — and the corpus budget would not catch it until
- *  ten more had landed beside it. 1.3 MB since census's home screen is 1280 × 8354
- *  desktop and 390 × 11959 mobile, twice the tallest page baselined before it: projected
- *  at 0.47–1.22 MB a PNG, where the largest committed baseline was 466 KB. Still far
- *  over anything a component renders (the largest tier baseline is 65 KB), so a story
- *  shooting a whole page is still caught. */
-export const BASELINE_PNG_BUDGET_BYTES = 1_300_000;
+  const tier = parseVariantKey(key)?.tier ?? '';
+  return budget[tier] ?? Math.min(...Object.values(budget));
+}
 
 /** Both budgets, over the set a caller is about to commit. Baselines live in git
  *  forever, so the ceilings are checked before a byte is written and a corpus that
@@ -480,12 +474,13 @@ export const BASELINE_PNG_BUDGET_BYTES = 1_300_000;
  *  @param {number} retainedBytes Committed bytes this write does not replace.
  *  @throws {Error} */
 export function assertWithinBudget(shots, retainedBytes) {
-  const oversized = [...shots]
-    .filter(([, bytes]) => bytes.length > BASELINE_PNG_BUDGET_BYTES)
-    .map(([key]) => key);
+  const oversized = [...shots].flatMap(([key, bytes]) => {
+    const ceiling = pngBudgetOf(key);
+    return bytes.length > ceiling ? [`${key}: ${bytes.length} > ${ceiling}`] : [];
+  });
   if (oversized.length > 0) {
     throw new Error(
-      `${oversized.length} baseline(s) over the ${BASELINE_PNG_BUDGET_BYTES}-byte per-file budget (${oversized.join(', ')}) — nothing was written`,
+      `${oversized.length} baseline(s) over the per-file budget (${oversized.join(', ')}) — nothing was written`,
     );
   }
 
@@ -498,7 +493,8 @@ export function assertWithinBudget(shots, retainedBytes) {
   }
 }
 
-/** @typedef {{ anchor: string, properties: readonly string[], px: number, reason: string }} LedgerExemption */
+/** @typedef {{ anchor: string, properties: readonly string[], px: number, reason: string,
+ *    authored?: string }} LedgerExemption */
 /** @typedef {{ floorMs: number, perNodeMs: number, ceilingMs: number }} TraceBudget */
 
 /** What a token ledger measures and how it names what it measured — the one home for
@@ -518,23 +514,22 @@ export function assertWithinBudget(shots, retainedBytes) {
  *  - `relativeUnits`: a value written in one of these is a function of its context,
  *    not a choice from the scale, and is exempt rather than off it. `rem` is not among
  *    them — it is the unit the scale is written in.
- *  - `exempt`: the only paddings in packages/ui that sit off the scale on purpose,
- *    each with the reason a reader is shown. A match needs the anchor, the property
+ *  - `exempt`: the only paddings that sit off the scale on purpose, `packages/ui`'s here
+ *    and this repository's own from `project.mjs`, each with the reason a reader is shown. A match needs the anchor, the property
  *    and the px; anything else off the scale is still reported.
  *  - `trace`: how long the CDP pass may run on one variant, sized to its walk:
  *    `perNodeMs` for each stamped element, never less than `floorMs` nor more than
- *    `ceilingMs`. Measured on the 2026-10-30 set, a screen costs about 13.5 ms a node
- *    (the report screen walked 223 elements, and a flat 1000 ms reached the 74th); a
- *    component story, 37–64 ms for 8–12. 50 ms is over three times the screen's
- *    rate, so the largest storied page — 223 elements, 11.15 s — is traced whole.
- *    Census's screens have since grown to 850–1000 elements, and on the 2026-12-07
- *    set a screen cost 25–40 ms a node under a four-worker capture, nearly all of it
- *    in `CSS.getMatchedStylesForNode` (the accessibility half traced 849 nodes in
- *    half a second, and pipelining the calls bought nothing: the renderer is the
- *    bottleneck). A 20 s ceiling cut those walks at 500–800 elements. 60 s keeps
- *    50 ms a node up to 1200 elements and still stops a trace that has gone wrong.
- *    The floor keeps a small walk from being cut by a cold first call. A walk cut
- *    short reads the rest from the page alone, and its ledger says how far the trace
+ *    `ceilingMs`. It is there to stop a trace that has gone wrong, never one that is
+ *    only slow: a budget no trace spends costs nothing, and one cut short reads the
+ *    rest from the page alone, so its ledger is not compared. So it is sized to a
+ *    loaded host, not to a quiet one. A screen costs 12–28 ms a node on a quiet host,
+ *    nearly all of it in `CSS.getMatchedStylesForNode`, whose payload is mostly the
+ *    rules the ancestors matched; 25–40 ms on the 2026-12-07 set; and up to 85 ms on
+ *    the 2026-12-23 set, captured two minutes after the machine started, where 50 ms a
+ *    node cut 16 variants. The same screens held to one CPU cost up to 179 ms. 250 ms
+ *    clears that, and 300 s keeps it up to 1200 elements (census's largest screen walks
+ *    926). The floor is the same allowance for a story of 20 elements or fewer, where
+ *    one cold first call is most of the walk. Each ledger says how far its trace
  *    reached.
  *  @type {Readonly<{ scalePrefix: string, properties: readonly string[],
  *    tolerancePx: number, decimals: number, nearestTie: 'lower' | 'upper',
@@ -579,8 +574,9 @@ export const LEDGER = Object.freeze({
       px: 3,
       reason: 'track inset',
     },
+    ...OWN_LEDGER_EXEMPTIONS,
   ]),
-  trace: Object.freeze({ floorMs: 1000, perNodeMs: 50, ceilingMs: 60_000 }),
+  trace: Object.freeze({ floorMs: 5000, perNodeMs: 250, ceilingMs: 300_000 }),
   fileSuffix: '.ledger.json',
   reportDir: 'ledger',
 });

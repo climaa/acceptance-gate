@@ -3,11 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import {
+  DeadCodeCard,
   GapPillsCard,
   HealthCard,
   HealthPair,
   PyramidCard,
 } from '@/components/HomeSections';
+import { deadCodeView } from '@/lib/dead-code-view.ts';
+import { stylingView } from '@/lib/styling-view.ts';
+import type { Overview } from '@/lib/overview.ts';
+import { sample } from './sample';
 
 const PYRAMID = {
   bands: [
@@ -57,12 +62,13 @@ describe('the home cards that compare the dimensions', () => {
   });
 });
 
-const DEAD = {
+const DEAD: NonNullable<Overview['dead']> = {
   rows: [{ name: 'Unused types', detail: 'types nothing references', value: '2' }],
+  pages: deadCodeView(sample().measurement),
   boundariesConfigured: true,
 };
 
-const STYLING = {
+const STYLING: NonNullable<Overview['styling']> = {
   score: 98.7,
   grade: 'A',
   source: 'of 100 · fallow 3.36.0',
@@ -70,6 +76,7 @@ const STYLING = {
   findings: [
     { name: 'Token drift', detail: 'raw value where a design token exists', value: '1' },
   ],
+  pages: stylingView(sample().measurement)!,
 };
 
 const pair = (dead: typeof DEAD | null, styling: typeof STYLING | null) =>
@@ -102,6 +109,59 @@ describe('the dead code and styling health pair', () => {
 
     // Assert
     expect(html).toBe('');
+  });
+});
+
+describe('the dead code card', () => {
+  const card = (data: NonNullable<Overview['dead']>) =>
+    renderToStaticMarkup(createElement(DeadCodeCard, { data }));
+
+  it('links its title and each row that lists something, and no other', () => {
+    // Arrange
+    const rows = [
+      { ...DEAD.rows[0]!, href: '/dimension/health/dead-code/types' },
+      { name: 'Circular dependencies', detail: 'import cycles', value: '0' },
+    ];
+
+    // Act
+    const html = card({ ...DEAD, rows, href: '/dimension/health/dead-code' });
+
+    // Assert
+    expect(html.match(/href="[^"]+"/g)).toEqual([
+      'href="/dimension/health/dead-code"',
+      'href="/dimension/health/dead-code/types"',
+    ]);
+    expect(html.match(/<svg/g)).toHaveLength(1);
+    expect(html).not.toContain('<button');
+  });
+
+  it('links nothing where the measurement kept no paths', () => {
+    // Act
+    const html = card(DEAD);
+
+    // Assert
+    expect(html).not.toContain('href=');
+    expect(html).not.toContain('census-row-link');
+  });
+
+  it('gives the boundaries note a button while none is configured', () => {
+    // Act
+    const html = card({
+      ...DEAD,
+      boundariesConfigured: false,
+      boundariesPrompt: '/sc:implement propose them',
+    });
+
+    // Assert
+    expect(html).toContain('aria-label="Copy /sc:implement prompt for boundaries"');
+  });
+
+  it('drops the note and its button once boundaries are configured', () => {
+    // Act
+    const html = card({ ...DEAD, boundariesPrompt: '/sc:implement propose them' });
+
+    // Assert
+    expect(html).not.toContain('boundaries');
   });
 });
 

@@ -19,6 +19,10 @@ export function absoluteUrl(pathname: string): string {
 
 export const SITE_TITLE = 'Census';
 
+/** What both error boundaries say, `app/error.tsx` and `app/global-error.tsx`. */
+export const ERROR_NOTE = 'This page could not be drawn.';
+export const ERROR_ACTION = 'Try again';
+
 /**
  * What a tab reads: the site and the repository it measures, by short name
  * (`climaa/portafolio` → `portafolio`). One census serves several repositories

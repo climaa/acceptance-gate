@@ -11,8 +11,8 @@ const { When, Then } = createBdd(test);
 //   "a finished comparison report exists"      → visual-diff-report.steps.ts
 //   "I open the report"                        → visual-diff-report.steps.ts
 //   "the comparison modal is open"             → visual-diff-report.steps.ts
-//   "I switch to the dark theme"               → a11y.steps.ts (blog suite)
-//   "the page has no accessibility violations" → a11y.steps.ts (blog suite)
+//   "I switch to the dark theme"               → a11y.steps.ts (packages/e2e-kit)
+//   "the page has no accessibility violations" → a11y.steps.ts (packages/e2e-kit)
 
 const A11Y_STORY = 'Badge — Tones';
 

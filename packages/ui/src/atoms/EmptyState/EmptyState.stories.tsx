@@ -33,3 +33,13 @@ export const WithIconAndAction: Story = {
     action: <Button variant="secondary">Clear filter</Button>,
   },
 };
+
+/** A list with nothing in it yet: a title over the message, which says what to do. */
+export const WithTitle: Story = {
+  args: {
+    title: 'No posts yet.',
+    message: 'Write one and publish it.',
+    icon,
+    action: <Button>New post</Button>,
+  },
+};

@@ -20,7 +20,7 @@ import {
  * The served repository's differ, and only its differ (D8, D9, FR-V3, FR-V4).
  *
  * The fixture is a torn-like child: a checkout whose differ is a copy of this one's
- * with two policy lines changed — `LOCALES` lists `es` too, and `HOST.image` is a
+ * with one line changed in each of two files — `LOCALES` lists `es` too, and `HOST.image` is a
  * sentinel. The console's own policy reads an `__es__` key as no variant at all, so
  * a set holding one is the case where reading a child's set under the parent's
  * policy loses shots, as it loses 50 of torn's 662.
@@ -79,19 +79,20 @@ function servedChild(): string {
     'dir',
   );
 
-  const policy = path.join(differ, 'src', 'policy.mjs');
-  const source = fs.readFileSync(policy, 'utf8');
-  const patched = source
-    .replace("export const LOCALES = ['en'];", "export const LOCALES = ['en', 'es'];")
-    .replace(
-      'image: `mcr.microsoft.com/playwright:${PLAYWRIGHT_IMAGE_TAG}`',
-      `image: '${SENTINEL_IMAGE}'`,
-    );
-  // A fixture that silently stayed the parent's would prove nothing.
-  expect(patched).not.toBe(source);
-  expect(patched).toContain("['en', 'es']");
-  expect(patched).toContain(SENTINEL_IMAGE);
-  fs.writeFileSync(policy, patched);
+  // A fixture that silently stayed the parent's would prove nothing, so each patch is
+  // held to have changed its file.
+  const patch = (file: string, from: string, to: string) => {
+    const target = path.join(differ, 'src', file);
+    const source = fs.readFileSync(target, 'utf8');
+    expect(source).toContain(from);
+    fs.writeFileSync(target, source.replace(from, to));
+  };
+  patch('project.mjs', "LOCALES = ['en'];", "LOCALES = ['en', 'es'];");
+  patch(
+    'policy.mjs',
+    'image: `mcr.microsoft.com/playwright:${PLAYWRIGHT_IMAGE_TAG}`',
+    `image: '${SENTINEL_IMAGE}'`,
+  );
 
   return root;
 }
@@ -142,13 +143,17 @@ function seedLocaleSets(dataDir: string): string {
 
 describe('the build-time alias (D8)', () => {
   it('points the console policy import at the served differ', () => {
+    // Arrange
     const child = servedChild();
     const consoleDir = process.cwd();
 
     const aliases = differAliases(child, { differ: 'packages/visual-diff' }, consoleDir);
 
+    // Act
     expect(Object.keys(aliases)).toEqual(['@gate/visual-diff/policy']);
     const target = aliases['@gate/visual-diff/policy']!;
+
+    // Assert
     // `./`-relative to the console: the form Turbopack reads as a path.
     expect(target.startsWith('./')).toBe(true);
     expect(path.resolve(consoleDir, target)).toBe(
@@ -157,13 +162,16 @@ describe('the build-time alias (D8)', () => {
   });
 
   it('aliases policy alone, which is pure and bundled on both sides', () => {
+    // Arrange & Act & Assert
     expect(ALIASED_SUBPATHS).toEqual(['./policy']);
   });
 
   it('refuses a differ that does not export a subpath', () => {
+    // Arrange & Act
     const differ = tempDir('vd-differ-');
     fs.writeFileSync(path.join(differ, 'package.json'), JSON.stringify({ exports: {} }));
 
+    // Assert
     expect(() => differExport(differ, './policy')).toThrow(/does not export \.\/policy/);
   });
 
@@ -172,24 +180,30 @@ describe('the build-time alias (D8)', () => {
     ['/a/b', '/a/b/c', '/a/b'],
     ['/x/y', '/z/w', '/'],
   ])('roots a build of %s for %s at %s', (first, second, expected) => {
+    // Arrange & Act & Assert
     expect(commonRoot(first, second)).toBe(expected);
   });
 });
 
 describe('the differ a compare runs (D9)', () => {
   it('is the installed one when no repository is named', async () => {
+    // Arrange & Act
     const differ = await differFor(servedRepo({}, process.cwd()));
 
+    // Assert
     expect(differ.policy.HOST.image).toBe(HOST.image);
   });
 
   it('is the served repository’s own when one is named', async () => {
+    // Arrange
     const child = servedChild();
 
+    // Act
     const differ = await differFor(
       servedRepo({ VISUAL_DIFF_SERVED_ROOT: child }, process.cwd()),
     );
 
+    // Assert
     expect(differ.policy.HOST.image).toBe(SENTINEL_IMAGE);
     expect(differ.policy.LOCALES).toEqual(['en', 'es']);
     expect(
@@ -204,6 +218,7 @@ describe('a served repository’s sets, compared', () => {
   it(
     'compares a child’s set under the child’s policy, and writes nothing in its worktree',
     async () => {
+      // Arrange
       const child = servedChild();
       const dataDir = tempDir('vd-data-');
       const esKey = seedLocaleSets(dataDir);
@@ -217,12 +232,15 @@ describe('a served repository’s sets, compared', () => {
         (line) => lines.push(line),
       );
 
+      // Act
       const summary = JSON.parse(
         fs.readFileSync(
           path.join(dataDir, 'reports', 'set-a__set-b', 'summary.json'),
           'utf8',
         ),
       ) as { variants: { key: string }[] };
+
+      // Assert
       expect(summary.variants.map((variant) => variant.key)).toContain(esKey);
       expect(lines.join('\n')).not.toMatch(/ignored/);
       expect(digest(child)).toBe(before);
@@ -233,10 +251,12 @@ describe('a served repository’s sets, compared', () => {
   // The control: the same sets under the console's own policy lose the shot, which
   // is the loss the test above proves a served repository is spared.
   it('loses that shot under the parent’s policy', async () => {
+    // Arrange & Act
     const dataDir = tempDir('vd-data-');
     const esKey = seedLocaleSets(dataDir);
     const lines: string[] = [];
 
+    // Assert
     await expect(
       compareSets(
         dataDir,

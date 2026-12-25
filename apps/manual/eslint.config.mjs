@@ -9,9 +9,11 @@ const config = [
       'app/**/*.{ts,tsx}',
       'lib/**/*.{ts,tsx}',
       'content/**/*.{ts,tsx}',
-      // Root-level, and shipped: Next loads this entry point before any app
+      // Root-level, and shipped: Next loads these entry points before any app
       // code runs.
       'proxy.ts',
+      'instrumentation.ts',
+      'instrumentation-client.ts',
     ],
     rules: { 'no-console': 'error' },
   },

@@ -26,6 +26,12 @@ export function read(file: string): string {
   return fs.readFileSync(path.join(SANDCASTLE, file), 'utf8');
 }
 
+/** The merge prompt as a merger reads it, its landing steps in place. */
+export function mergePrompt(how: 'auto-merge' | 'direct' = 'auto-merge'): string {
+  const steps = read(`agent-docs/land-${how}.md`).replaceAll('<MERGE_FLAG>', '--squash');
+  return read('agent-docs/merge-prompt.md').replace('{{LAND_STEPS}}', () => steps);
+}
+
 /** Read a file relative to the repository root. */
 export function readFromRoot(file: string): string {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');

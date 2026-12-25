@@ -1,0 +1,5 @@
+{
+  "extends": "@gate/tsconfig/react-library.json",
+  "compilerOptions": { "allowJs": true, "allowImportingTsExtensions": true },
+  "include": ["src", "vitest.config.ts"]
+}

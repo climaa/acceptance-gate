@@ -36,11 +36,11 @@ Once the DSN was live, verification should have been simple: throw an error on t
 
 The issue wasn't the server; it was my browser. Privacy blocklist blocked Sentry's ingestion URL, so my shields blocked telemetry before it left the machine. The root was reachable, but the ingestion path wasn't. A clean Chromium without extensions sent the identical error and it landed immediately.
 
-<img src="/images/bugsink/first-real-error-issues-list.jpg" alt="The Bugsink issues list for acceptance-gate-blog showing the first real production error at the top, above two direct-API probe events from earlier in the verification." />
+<img src="/images/bugsink/first-real-error-issues-list.jpg" width="1325" height="896" alt="The Bugsink issues list for acceptance-gate-blog showing the first real production error at the top, above two direct-API probe events from earlier in the verification." />
 
 This is worth noting: **client-side error tracking undercounts, structurally.** Some visitors run the same blocklist I do, so their errors won't be recorded. For this blog, numbers aren't critical — one real stack trace beats counting nothing. But if decisions rely on error *rates* rather than *existence*, the blind spot is real and uneven among users. The Sentry SDKs offer a `tunnel` option to proxy envelopes through your domain, designed to bypass blocklist. I declined it, as it makes every error a served route and function call on a non-critical blog. It's a fix if error existence proofs are ever compromised.
 
-<img src="/images/bugsink/issue-detail-production.jpg" alt="The Bugsink issue detail page for the verification error: environment production, handled false, browser and OS tags populated, and a minified stack frame with no code context available." />
+<img src="/images/bugsink/issue-detail-production.jpg" width="1325" height="896" alt="The Bugsink issue detail page for the verification error: environment production, handled false, browser and OS tags populated, and a minified stack frame with no code context available." />
 
 The detail view confirms the entire chain: `environment: production`, `handled: false`, browser and OS tags are filled in — and it accurately exposes the honest minified frame, including the sourcemap gap, as expected.
 

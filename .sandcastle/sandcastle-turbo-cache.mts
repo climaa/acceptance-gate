@@ -19,7 +19,9 @@ export type TurboCacheDisabledReason =
   /** No usable `.turbo/config.json`, so nothing to verify the team against. */
   | 'no-link'
   /** `.env` names a team that is not this repo's. */
-  | 'foreign-team';
+  | 'foreign-team'
+  /** The repository hands no sandbox a credential (REMOTE_CACHE, project.mts). */
+  | 'switched-off';
 
 export type TurboCache =
   | { readonly enabled: true; readonly token: string; readonly team: string }
@@ -69,7 +71,9 @@ export function parseTurboLink(contents: string | null): string {
 export function resolveTurboCache(
   envFileContents: string | null,
   turboLinkContents: string | null,
+  allowed: boolean = true,
 ): TurboCache {
+  if (!allowed) return { enabled: false, reason: 'switched-off', team: '' };
   const fileEnv = envFileContents ? dotenv.parse(envFileContents) : {};
   const team = fileEnv.TURBO_TEAM ?? '';
   const token = fileEnv.TURBO_TOKEN ?? '';
@@ -95,6 +99,8 @@ export function describeTurboCache(cache: TurboCache): string {
       return `[turbo] remote cache disabled — no .turbo/config.json to verify TURBO_TEAM="${cache.team}" against (run \`turbo link\`); refusing to write to an unverified team cache`;
     case 'foreign-team':
       return `[turbo] remote cache disabled — .env TURBO_TEAM="${cache.team}" is not this repo's scope; refusing to write to a foreign team cache`;
+    case 'switched-off':
+      return '[turbo] remote cache disabled — REMOTE_CACHE is off in .sandcastle/project.mts';
   }
 }
 

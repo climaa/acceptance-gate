@@ -4,8 +4,12 @@
  * Built once at build, for the whole repository; a category's page is built
  * from the same measurement kept to its workspaces (`category-view.ts`).
  */
-import type { IcicleNode, IcicleTone } from '@gate/ui';
+import type { IcicleNode, IcicleTone } from '@gate/ui-extend';
 
+import { DEAD_PAGES, type DeadKind } from './dead-code-pages.ts';
+import { boundariesPrompt } from './dead-code-prompt.ts';
+import { type DeadCodeView, deadCodeView } from './dead-code-view.ts';
+import type { FindingsView } from './findings.ts';
 import { exemptFromLoading, FEATURE_MAP, type FeatureMap } from './features.ts';
 import { gapRows, type GapRow } from './filter.ts';
 import { listed, loadingPrompt } from './gap-prompt.ts';
@@ -28,10 +32,17 @@ import {
   type History,
   type Measurement,
 } from './measurement.ts';
+import { STYLING_PAGES, type StylingKind } from './styling-pages.ts';
+import { type StylingView, stylingView } from './styling-view.ts';
 import { summaryOf, type Summary } from './summary.ts';
 import { workspaceHref } from './workspace-address.ts';
 import { WORKSPACE_SECTION } from './workspace-sections.ts';
-import { type TargetView, targetViews } from './targets.ts';
+import {
+  type AcceptedView,
+  acceptedViews,
+  type TargetView,
+  targetViews,
+} from './targets.ts';
 import {
   DIMENSION_LABEL,
   WINDOW_DAYS,
@@ -41,6 +52,7 @@ import {
   type TrendSeries,
 } from './trend.ts';
 import { holds } from './workspace-path.ts';
+import { capitalized } from './words.ts';
 
 export const WINDOW = `${WINDOW_DAYS} d`;
 export const MEASURE_COMMAND = 'pnpm census:measure';
@@ -82,6 +94,8 @@ export interface NamedCount {
   value: string;
   /** 0–100, for a count that is part of a measured total. */
   share?: number;
+  /** The page that lists what the row counts; none where there is nothing to list. */
+  href?: string;
 }
 
 export interface PyramidView {
@@ -133,7 +147,16 @@ export interface Overview {
     interfacing?: readonly [number, number, number, number];
     sparks: SparkView[];
   } | null;
-  dead: { rows: NamedCount[]; boundariesConfigured: boolean } | null;
+  dead: {
+    rows: NamedCount[];
+    /** The page over every kind; none where the measurement kept no paths. */
+    href?: string;
+    /** What the dead code pages draw. */
+    pages: DeadCodeView;
+    boundariesConfigured: boolean;
+    /** The command the boundaries note copies, where fallow ran. */
+    boundariesPrompt?: string;
+  } | null;
   styling: {
     score: number;
     grade: string;
@@ -141,6 +164,10 @@ export interface Overview {
     /** Empty when the measurement recorded none. */
     penalties: { name: string; points: number }[];
     findings: NamedCount[];
+    /** The page over every kind; none where the measurement kept no paths. */
+    href?: string;
+    /** What the styling health pages draw. */
+    pages: StylingView;
   } | null;
   hotspots: {
     dots: {
@@ -153,6 +180,7 @@ export interface Overview {
     complexity: IcicleNode;
     targets: TargetView[];
     targetCount: number;
+    accepted: AcceptedView[];
   };
   codeCoverage: IcicleNode;
   gaps: GapRow[];
@@ -537,36 +565,111 @@ function shareRow(
 const countRow = (name: string, detail: string, count: number | undefined) =>
   count === undefined ? [] : [{ name, detail, value: String(count) }];
 
-function deadRows(m: Measurement): NamedCount[] {
-  const { dead } = m.health;
-  return [
-    shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles),
-    shareRow(
-      'Unused exports',
-      'exports nothing imports',
-      dead.exports,
-      dead.totalExports,
-    ),
-    ...countRow('Unused types', 'types nothing references', dead.types),
-    ...countRow(
-      'Unlisted dependencies',
-      'imported, missing from package.json',
-      dead.unlistedDeps,
-    ),
-    ...countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
+/** `row` over the page of its kind: the split by priority and the link, where it has them. */
+function linked<K extends string>(
+  kind: K,
+  pages: FindingsView<K>,
+  row: NamedCount,
+): NamedCount {
+  const listed = pages.rows.find((r) => r.kind === kind);
+  return listed?.href === undefined || listed.split === null
+    ? row
+    : { ...row, detail: listed.split, href: listed.href };
+}
+
+function deadRows({ health: { dead } }: Measurement, pages: DeadCodeView): NamedCount[] {
+  const kinds: [DeadKind, NamedCount[]][] = [
+    [
+      'files',
+      [shareRow('Unused files', 'files nothing imports', dead.files, dead.totalFiles)],
+    ],
+    [
+      'exports',
+      [
+        shareRow(
+          'Unused exports',
+          'exports nothing imports',
+          dead.exports,
+          dead.totalExports,
+        ),
+      ],
+    ],
+    ['types', countRow('Unused types', 'types nothing references', dead.types)],
+    [
+      'unlisted-dependencies',
+      countRow(
+        'Unlisted dependencies',
+        'imported, missing from package.json',
+        dead.unlistedDeps,
+      ),
+    ],
+    [
+      'cycles',
+      countRow('Circular dependencies', 'import cycles between modules', dead.cycles),
+    ],
   ];
+  return kinds.flatMap(([kind, rows]) => rows.map((row) => linked(kind, pages, row)));
+}
+
+function deadOf(m: Measurement): NonNullable<Overview['dead']> {
+  const prompt = boundariesPrompt(m.tools);
+  const pages = deadCodeView(m);
+  return {
+    rows: deadRows(m, pages),
+    pages,
+    ...(pages.split === null ? {} : { href: DEAD_PAGES.href }),
+    boundariesConfigured: m.health.dead.boundaries === true,
+    ...(prompt === undefined ? {} : { boundariesPrompt: prompt }),
+  };
 }
 
 /** fallow's penalty name as the card reads it: `dead surface` → `Dead surface`. */
 export function penaltyLabel(name: string): string {
   if (name === 'unit size') return 'Function size';
   if (name === 'structural') return 'Structure';
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
+}
+
+type Styling = NonNullable<Measurement['health']['styling']>;
+
+function stylingRows(styling: Styling, pages: StylingView): NamedCount[] {
+  const kinds: [StylingKind, NamedCount[]][] = [
+    [
+      'token-drift',
+      countRow(
+        'Token drift',
+        'raw value where a design token exists',
+        styling.tokenDrift,
+      ),
+    ],
+    [
+      'duplicate-blocks',
+      countRow('Duplicate blocks', 'same declarations twice', styling.duplicateBlocks),
+    ],
+    [
+      'complex-selectors',
+      countRow(
+        'Complex selectors',
+        "over fallow's selector complexity",
+        styling.complexSelectors,
+      ),
+    ],
+    [
+      'important',
+      countRow('!important', 'declarations that force a win', styling.important),
+    ],
+    [
+      'unused-classes',
+      countRow('Unused classes', 'classes no file names', styling.unusedClasses),
+    ],
+  ];
+  return kinds.flatMap(([kind, rows]) => rows.map((row) => linked(kind, pages, row)));
 }
 
 function stylingOf(m: Measurement): Overview['styling'] {
-  const styling = m.health.styling;
-  if (styling === undefined) return null;
+  const { styling } = m.health;
+  const pages = stylingView(m);
+  if (styling === undefined || pages === null) return null;
   const fallow = m.tools.fallow === undefined ? '' : ` · fallow ${m.tools.fallow}`;
   return {
     score: styling.score,
@@ -576,28 +679,9 @@ function stylingOf(m: Measurement): Overview['styling'] {
       name: penaltyLabel(p.name),
       points: p.points,
     })),
-    findings: [
-      {
-        name: 'Token drift',
-        detail: 'raw value where a design token exists',
-        value: String(styling.tokenDrift),
-      },
-      {
-        name: 'Duplicate blocks',
-        detail: 'same declarations twice',
-        value: String(styling.duplicateBlocks),
-      },
-      {
-        name: 'Complex selectors',
-        detail: "over fallow's selector complexity",
-        value: String(styling.complexSelectors),
-      },
-      {
-        name: '!important',
-        detail: 'declarations that force a win',
-        value: String(styling.important),
-      },
-    ],
+    findings: stylingRows(styling, pages),
+    pages,
+    ...(pages.split === null ? {} : { href: STYLING_PAGES.href }),
   };
 }
 
@@ -681,6 +765,7 @@ function hotspotsOf(m: Measurement): Overview['hotspots'] {
     complexity: complexityTree(m),
     targets: targetViews(m, refactorTargets).slice(0, TARGETS_SHOWN),
     targetCount: refactorTargets.length,
+    accepted: acceptedViews(m),
   };
 }
 
@@ -755,7 +840,7 @@ export function overviewOf(
     stories: storiesOf(m),
     trend: trendSeries(history),
     health: healthOf(m, history),
-    dead: { rows: deadRows(m), boundariesConfigured: m.health.dead.boundaries === true },
+    dead: deadOf(m),
     styling: stylingOf(m),
     hotspots: hotspotsOf(m),
     codeCoverage: codeCoverageOf(m),
