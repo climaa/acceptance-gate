@@ -64,6 +64,8 @@ interface Drawn {
   /** Milliseconds the browser takes to open its page. */
   opens?: number;
   asks?: { type: string; url: string };
+  /** What the page's largest paint reads as. */
+  paint?: { value: number; largest?: string };
 }
 
 /**
@@ -108,6 +110,7 @@ function standIn(drawn: Drawn = {}) {
       viewport: 844,
       scrollY,
       path: drawn.path ?? '/page',
+      paint: drawn.paint,
     }),
     readImages: () => ({
       painted,
@@ -461,5 +464,67 @@ describe('measureUrl', () => {
 
     // Assert
     expect(load).toMatchObject({ reason: 'did not load: page.goto: net::ERR_FAILED' });
+  });
+});
+
+describe('measureUrl, clean', () => {
+  it('reads the largest paint of a page at rest, with nothing held and no scroll', async () => {
+    // Arrange
+    const origin = await startSite({ '/late.png': { after: 5 } });
+    const { browser, scrolls } = standIn({
+      paint: { value: 812.5, largest: 'img.hero' },
+      image: { path: '/late.png', top: 2000 },
+      height: 3000,
+    });
+
+    // Act
+    const { load, placed } = await measureUrl(browser, { ...job, origin, clean: true });
+
+    // Assert
+    expect(load).toEqual({
+      url: '/page',
+      viewport: 'mobile',
+      status: 200,
+      paint: 812.5,
+      largest: 'img.hero',
+    });
+    expect([scrolls, placed]).toEqual([[], 0]);
+  });
+
+  it('names no element when the largest has no selector', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn({ paint: { value: 40 } });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin, clean: true });
+
+    // Assert
+    expect(load).toMatchObject({ paint: 40 });
+    expect(load).not.toHaveProperty('largest');
+  });
+
+  it('gives no figure to a page that named no largest paint', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn();
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin, clean: true });
+
+    // Assert
+    expect(load).toMatchObject({ reason: 'never painted' });
+  });
+
+  it('gives no figure to a page that ends on another address', async () => {
+    // Arrange
+    const origin = await startSite();
+    const { browser } = standIn({ paint: { value: 40 }, path: '/elsewhere' });
+
+    // Act
+    const { load } = await measureUrl(browser, { ...job, origin, clean: true });
+
+    // Assert
+    expect(load).toMatchObject({ reason: 'redirects to /elsewhere' });
   });
 });

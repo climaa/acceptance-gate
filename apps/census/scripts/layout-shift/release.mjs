@@ -90,3 +90,26 @@ export function createRelease({ styles = 0 } = {}) {
     held: () => [...held],
   };
 }
+
+/**
+ * A release that holds nothing: what the clean load is read through, where the page's
+ * largest paint is timed as its responses come.
+ */
+export function createFreeRelease() {
+  const now = async () => undefined;
+  return {
+    data: now,
+    style: now,
+    font: now,
+    html: now,
+    image: now,
+    look: () => undefined,
+    place: () => undefined,
+    looks: () => 0,
+    wentTooSoon: () => false,
+    images: () => new Map(),
+    waiting: () => [],
+    isHeld: () => false,
+    held: () => [],
+  };
+}

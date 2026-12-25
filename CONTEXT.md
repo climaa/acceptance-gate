@@ -274,6 +274,15 @@ Read from the files, so it says that a page states some, never which fields
 are served. Short form: _metadata_.
 _Avoid_: SEO, head, meta tags.
 
+**largest paint**:
+How long a page's largest element takes to show, per address and viewport, read
+from the real app in census's browser in a load of its own with nothing made
+late. The library's figure, LCP, on this machine and this network: never what
+readers' own browsers report. Read beside the layout shift, never in the same
+load, whose late responses would slow it on purpose.
+_Avoid_: LCP alone in prose, which readers take for the field figure; speed,
+performance, load time.
+
 **serve entry**:
 What a repository states about one of its apps so that its layout shift can be
 measured: where it is published, and how it is built and started locally. An app

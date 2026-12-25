@@ -23,6 +23,10 @@ import type {
 export const GOOD = 0.1;
 export const NEEDS_WORK = 0.25;
 
+/** The largest paint's lines, in milliseconds: the library's own. */
+export const PAINT_GOOD = 2500;
+export const PAINT_NEEDS_WORK = 4000;
+
 export type Band = 'good' | 'needs-work' | 'poor';
 
 export function bandOf(value: number): Band {

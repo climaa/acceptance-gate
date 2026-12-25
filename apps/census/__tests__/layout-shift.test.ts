@@ -4,6 +4,10 @@ import {
   CONDITIONS,
   CONTROL_PAGES,
   controlProblem,
+  paintControlProblem,
+  paintRecord,
+  type PaintLoad,
+  paintToRepeat,
   cutAt,
   documentProblem,
   imagesByUrl,
@@ -665,5 +669,165 @@ describe('controlProblem', () => {
 
     // Assert
     expect(problem).toBeUndefined();
+  });
+});
+
+/** Both viewports of one URL's clean load. */
+const painted = (
+  url: string,
+  mobile: number,
+  desktop: number,
+  largest = 'h1',
+): PaintLoad[] => [
+  { url, viewport: 'mobile', paint: mobile, largest: `${largest}.mobile` },
+  { url, viewport: 'desktop', paint: desktop, largest: `${largest}.desktop` },
+];
+
+describe('paintRecord', () => {
+  it('keeps the quicker of two readings at each viewport, and the slower viewport’s element', () => {
+    // Arrange
+    const loads = [...painted('/a', 3100.4, 900), ...painted('/a', 2600.6, 950)];
+
+    // Act
+    const record = paintRecord(loads);
+
+    // Assert
+    expect(record).toEqual({
+      state: 'measured',
+      mobile: 2601,
+      desktop: 900,
+      largest: 'h1.mobile',
+    });
+  });
+
+  it('gives no figure when a viewport was never read, and says why', () => {
+    // Arrange
+    const loads: PaintLoad[] = [
+      { url: '/a', viewport: 'mobile', paint: 800 },
+      { url: '/a', viewport: 'desktop', reason: 'timed out' },
+    ];
+
+    // Act
+    const record = paintRecord(loads);
+
+    // Assert
+    expect(record).toEqual({ state: 'unmeasured', reason: 'timed out' });
+  });
+
+  it('names no element when the page’s largest has no selector', () => {
+    // Arrange
+    const loads: PaintLoad[] = [
+      { url: '/a', viewport: 'mobile', paint: 800 },
+      { url: '/a', viewport: 'desktop', paint: 700 },
+    ];
+
+    // Act
+    const record = paintRecord(loads);
+
+    // Assert
+    expect(record).toEqual({ state: 'measured', mobile: 800, desktop: 700 });
+  });
+
+  it('is nothing for a URL no clean load was made of', () => {
+    // Act
+    const record = paintRecord([]);
+
+    // Assert
+    expect(record).toBeUndefined();
+  });
+});
+
+describe('paintToRepeat', () => {
+  it('names once each URL over the first line at a viewport, and no other', () => {
+    // Arrange
+    const first: PaintLoad[] = [
+      ...painted('/slow', 2501, 2600),
+      ...painted('/at-the-line', 2500, 100),
+      { url: '/lost', viewport: 'mobile', reason: 'timed out' },
+    ];
+
+    // Act
+    const urls = paintToRepeat(first);
+
+    // Assert
+    expect(urls).toEqual(['/slow']);
+  });
+});
+
+describe('shiftSide with clean loads', () => {
+  it('keeps each URL’s largest paint beside its shift, and none where none was read', () => {
+    // Arrange
+    const routes = ['/blog/[slug]'];
+    const side = { routes, sitemap: ['/blog/a', '/blog/b'] };
+    const loads = [...read('/blog/a', 0.2), ...read('/blog/b', 0)];
+
+    // Act
+    const result = shiftSide(
+      loads,
+      { urls: ['/blog/a', '/blog/b'], routes, side },
+      painted('/blog/a', 1000, 800),
+    );
+
+    // Assert
+    expect(result).toMatchObject({
+      routes: [
+        {
+          urls: [
+            { url: '/blog/a', mobile: 0.2, paint: { state: 'measured', mobile: 1000 } },
+            { url: '/blog/b', mobile: 0 },
+          ],
+        },
+      ],
+    });
+    expect(JSON.stringify(result)).not.toContain(
+      '"/blog/b","mobile":0,"desktop":0,"paint"',
+    );
+  });
+});
+
+describe('paintControlProblem', () => {
+  const paints = CONTROL_PAGES.find(({ file }) => file === 'control.html')!;
+  const never = CONTROL_PAGES.find(({ file }) => file === 'never-paints.html')!;
+  const load = (extra: object) =>
+    ({ url: '/x', viewport: 'mobile', ...extra }) as PaintLoad;
+
+  it.each([
+    [
+      'a page read within the line that names its element',
+      paints,
+      { paint: 300, largest: 'p' },
+      undefined,
+    ],
+    [
+      'a page that was not read',
+      paints,
+      { reason: 'timed out' },
+      'control.html (mobile, clean) was not read: timed out',
+    ],
+    [
+      'a page that names no element',
+      paints,
+      { paint: 300 },
+      'control.html (mobile, clean) names no element',
+    ],
+    [
+      'a page read over the line',
+      paints,
+      { paint: 2600.4, largest: 'p' },
+      'control.html (mobile, clean) read 2600 ms',
+    ],
+    ['a page that never paints, refused', never, { reason: 'never painted' }, undefined],
+    [
+      'a page that never paints, timed',
+      never,
+      { paint: 10 },
+      'never-paints.html (mobile, clean) read 10 ms, not refused',
+    ],
+  ])('of %s', (_, page, read, expected) => {
+    // Act
+    const problem = paintControlProblem(page, load(read));
+
+    // Assert
+    expect(problem).toBe(expected);
   });
 });

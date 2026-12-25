@@ -167,18 +167,41 @@ const shift = z
   .nonnegative()
   .refine((v) => Math.round(v * 1000) / 1000 === v, 'at most three decimals');
 
-/** One address on one side, by its path; `moved` is the element that moved, not what pushed it. */
+/** Whole milliseconds. */
+const milliseconds = z.number().int().nonnegative();
+
+/**
+ * How long an address's largest element took to paint (CONTEXT.md, _largest paint_), in
+ * a load of its own with nothing held; `largest` is that element at the slower viewport.
+ */
+const paint = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('measured'),
+    mobile: milliseconds,
+    desktop: milliseconds,
+    largest: z.string().min(1).optional(),
+  }),
+  z.object({ state: z.literal('unmeasured'), reason: z.string().min(1) }),
+]);
+
+/**
+ * One address on one side, by its path; `moved` is the element that moved, not what
+ * pushed it. `paint` is absent where the clean load was not made: a skipped address, or
+ * a measurement written before it was read.
+ */
 const measuredUrl = z.object({
   state: z.literal('measured'),
   url: z.string().min(1),
   mobile: shift,
   desktop: shift,
   moved: z.string().min(1).optional(),
+  paint: paint.optional(),
 });
 const unmeasuredUrl = z.object({
   state: z.literal('unmeasured'),
   url: z.string().min(1),
   reason: z.string().min(1),
+  paint: paint.optional(),
 });
 /** `absent` is a stated fact: that side does not have the address. */
 const shiftUrl = z.discriminatedUnion('state', [
@@ -617,6 +640,7 @@ export type TileDistance = z.infer<typeof tileDistance>;
 export type MeasuredUrl = z.infer<typeof measuredUrl>;
 export type UnmeasuredUrl = z.infer<typeof unmeasuredUrl>;
 export type ShiftUrl = z.infer<typeof shiftUrl>;
+export type Paint = z.infer<typeof paint>;
 export type ShiftRoute = z.infer<typeof shiftRoute>;
 export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;

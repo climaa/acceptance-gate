@@ -71,6 +71,9 @@ import {
   controlProblem,
   INSTALL_BROWSER,
   NO_BROWSER,
+  PAINT_CONTROLS,
+  paintControlProblem,
+  paintToRepeat,
   PASSES,
   recorded,
   shiftSide,
@@ -126,7 +129,24 @@ export async function pooled(jobs, size, work) {
   return results;
 }
 
-/** Every control page at both viewports, and again with a late paint. The problems found. */
+/** One control page's clean load at one viewport: its problem, logged with its figure. */
+async function checkPaint(browser, origin, { page, viewport }) {
+  const { load } = await measureUrl(browser, {
+    origin,
+    url: `/${page.file}`,
+    viewport,
+    clean: true,
+  });
+  const problem = paintControlProblem(page, load);
+  const read = load.reason ?? `largest paint ${Math.round(load.paint)} ms`;
+  log(`${problem ? '✗' : '✓'} ${page.file} ${viewport}, clean: ${read}`);
+  return problem;
+}
+
+/**
+ * Every control page at both viewports, and again with a late paint; then the pages
+ * read clean, for their largest paint. The problems found.
+ */
 export async function selfCheck(browser) {
   const server = await createStaticServer(FIXTURES).listen();
   const origin = `http://${LOOPBACK_HOST}:${server.port}`;
@@ -154,7 +174,13 @@ export async function selfCheck(browser) {
         return problem;
       },
     );
-    return problems.filter(Boolean);
+    const clean = CONTROL_PAGES.filter(({ file }) => PAINT_CONTROLS.includes(file));
+    const paints = await pooled(
+      clean.flatMap((page) => VIEWPORT_NAMES.map((viewport) => ({ page, viewport }))),
+      CONDITIONS.contexts,
+      (job) => checkPaint(browser, origin, job),
+    );
+    return [...problems, ...paints].filter(Boolean);
   } finally {
     await server.close();
   }
@@ -245,6 +271,18 @@ const skipped = (url, why) =>
     skipped: true,
   }));
 
+/** Each URL's clean load, and one more of those over the first line; logged. */
+async function readPaints(loadAll, urls) {
+  const first = (await loadAll(urls, true)).map((pass) => pass.load);
+  const again = (await loadAll(paintToRepeat(first), true)).map((pass) => pass.load);
+  const loads = [...first, ...again];
+  for (const load of loads) {
+    const read = load.reason ?? `${Math.round(load.paint)} ms`;
+    log(`${load.url} ${load.viewport}, clean: largest paint ${read}`);
+  }
+  return loads;
+}
+
 /**
  * One side, from the URLs it is asked for: each one loaded, those worth it again,
  * and the record. `skip` maps a route to why its URLs are not loaded on this side,
@@ -263,16 +301,24 @@ async function measureSide(
   );
   const why = (url) => skip[routeOf(url, every, rewrites[url])];
   const matched = (load) => ({ matched: rewrites[load.url], ...load });
-  const loadAll = (list) =>
+  const loadAll = (list, clean = false) =>
     pooled(
       list.flatMap((url) => VIEWPORT_NAMES.map((viewport) => ({ url, viewport }))),
       CONDITIONS.contexts,
       async (job) => {
-        const pass = await measureUrl(browser, { ...job, origin, host, until, limits });
+        const pass = await measureUrl(browser, {
+          ...job,
+          origin,
+          host,
+          until,
+          limits,
+          ...(clean && { clean }),
+        });
         return { ...pass, load: matched(pass.load) };
       },
     );
-  const first = await loadAll(own.filter((url) => why(url) === undefined));
+  const asked = own.filter((url) => why(url) === undefined);
+  const first = await loadAll(asked);
   const again = toRepeat(
     first.map((pass) => pass.load),
     every,
@@ -282,6 +328,8 @@ async function measureSide(
     ...(await loadAll(Array.from({ length: PASSES - 1 }, () => again).flat())),
   ];
   logAll(passes);
+  // After every shift is read: a side short of time loses its paints, never its shifts.
+  const paints = await readPaints(loadAll, asked);
   const left = own.filter((url) => why(url) !== undefined);
   for (const url of left) log(`${url}: skipped, ${why(url)}`);
   return shiftSide(
@@ -290,6 +338,7 @@ async function measureSide(
       ...left.flatMap((url) => skipped(url, why(url))).map(matched),
     ],
     { urls, routes: every, side },
+    paints,
   );
 }
 
