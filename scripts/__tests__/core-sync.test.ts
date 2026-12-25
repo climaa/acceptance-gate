@@ -6,16 +6,16 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { CORE_FOLDERS, CORE_PACKAGES } from '../../apps/census/lib/core-packages.ts';
+// @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
+import { checkChild, exitCode } from '../core-sync.mjs';
 import {
   FOLDERS,
   PACKAGES,
-  checkChild,
-  drifted,
-  exitCode,
   coreSources,
+  drifted,
   withoutScope,
   // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
-} from '../core-sync.mjs';
+} from '../gate/core-files.mjs';
 
 let dir: string;
 
@@ -116,6 +116,7 @@ describe('coreSources', () => {
       'packages/visual-diff/src/policy.mjs': 'shared',
       'packages/ui-extend/src/index.ts': 'own',
       'scripts/core-sync.mjs': 'the parent alone',
+      'scripts/gate/core-lock.json': 'own',
       'scripts/gate/crap-frozen.json': 'own',
       'scripts/gate/project.mjs': 'own',
       'scripts/gate/run.mjs': 'shared',

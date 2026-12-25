@@ -89,7 +89,9 @@ that rendered as an unbroken wall of text.
 
    Run `node scripts/core-sync.mjs` too: it names every child project whose copy of a
    core package is behind this one, file by file. A drifted child does not block the
-   release; it is the next port.
+   release; it is the next port. A port ends in the child with
+   `node scripts/gate/core-lock.mjs --write <this checkout>`: its gate compares every core
+   file with that lock, and is red until the lock is written.
 
 5. PR titled `release: X.Y.Z — <headline>`, with the release notes as the body. Gate green,
    then **squash**-merge; every release commit on `main` has a single parent and `(#NNN)`

@@ -99,6 +99,13 @@ export const SHARED_CHECKS = [
     why: 'Cognitive-complexity ceiling of 20 per function, plus .sandcastle/; no Vitest skip/only.',
   },
   {
+    name: 'core-lock',
+    job: 'checks',
+    command: 'node scripts/gate/core-lock.mjs',
+    tier: 'fast',
+    why: 'A core file is a copy: one edited here is lost at the next port, or stops it. The parent has no lock and omits this.',
+  },
+  {
     name: 'boards',
     job: 'checks',
     command: 'pnpm turbo run boards:check',

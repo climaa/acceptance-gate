@@ -36,7 +36,10 @@ export const GATE_CHECKS = [
 
 /** The shared checks this repository does not run, each with why.
  *  @type {Readonly<Record<string, string>>} */
-export const OMITTED = {};
+export const OMITTED = {
+  'core-lock':
+    'The core is written here, so there is no copy to hold. A lock here would also conflict in every two open pull requests that touch the core.',
+};
 
 /**
  * What `pr.yml` is: `matrix`, a job per check restated by hand, or `gate`, one job
