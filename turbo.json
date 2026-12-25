@@ -169,7 +169,8 @@
         "$TURBO_ROOT$/.github/workflows/pr.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-check.yml",
         "$TURBO_ROOT$/.github/workflows/changelog-deploy.yml",
-        "$TURBO_ROOT$/apps/e2e/steps/acceptance/blog.steps.ts"
+        "$TURBO_ROOT$/apps/e2e/steps/acceptance/blog.steps.ts",
+        "$TURBO_ROOT$/apps/*/app/icon.svg"
       ],
       "outputs": ["coverage/coverage-final.json"]
     },

@@ -46,7 +46,7 @@ const FRAME = 0;
  * a new slot black would be a drawing bug nobody would think to look for.
  */
 /** @type {Record<string, string | undefined>} */
-const TOKENS = {
+export const TOKENS = {
   'gate-outline': '--color-text',
   'gate-outline-muted': '--color-border-strong',
   'gate-surface': '--color-bg-subtle',
@@ -72,7 +72,7 @@ const CUSTOM_PREFIX = '--lottie-';
 const STILL_CLASS = 'changelog-sync-still';
 
 /** The two theme entries, by the `[data-theme]` value each one answers to. */
-const THEME_FILES = { light: 't/gate-light.json', dark: 't/gate-dark.json' };
+export const THEME_FILES = { light: 't/gate-light.json', dark: 't/gate-dark.json' };
 
 /** The layer that exists only to catch pointer events — never drawn. */
 const HIT_AREA = 'hit-area';

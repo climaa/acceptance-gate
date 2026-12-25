@@ -47,8 +47,8 @@ because the repetition is deliberate. A copy is only as good as the check that t
 flowchart TD
     S[("tokens.css")]
     S -->|"var(), getComputedStyle, ?raw"| R["<b>Readers</b><br/>· component sheets<br/>· Tokens page: colour, type size<br/>· token ledger: spacing<br/>· the blog's Mermaid diagrams<br/>· census's 3D pyramid"]
-    S -.->|"by hand"| C["<b>Copies a check holds</b><br/>· colour variables of the boards<br/>· CARD, in four social cards<br/>· CODE_GROUND, in the blog"]
-    S -.->|"by hand"| L["<b>Copies nothing checks</b><br/>· site icons<br/>· changelog animation<br/>· raw swatches on 00-foundations"]
+    S -.->|"by hand"| C["<b>Copies a check holds</b><br/>· colour variables of the boards<br/>· CARD, in four social cards<br/>· CODE_GROUND, in the blog<br/>· the site icon, one drawing<br/>· changelog animation"]
+    S -.->|"by hand"| L["<b>Copies nothing checks</b><br/>· raster icons, made from the SVG<br/>· raw swatches on 00-foundations"]
 `}
 />
 
@@ -78,17 +78,19 @@ Change one raw step in the sheet and nothing else, and these are the checks that
 flowchart LR
     X["One value changes<br/>in tokens.css"] --> BC["boards:check"]
     X --> OG["og-colours.test.ts<br/>in each of four apps"]
+    X --> IC["icon-colours.test.ts and<br/>changelog-sync-asset.test.ts"]
     X --> SH["shiki-contrast.test.ts"]
     X --> TT["tokens.test.ts"]
     BC -->|"a board variable differs,<br/>light or dark"| RED["The gate is red"]
     OG -->|"a card colour differs"| RED
+    IC -->|"an icon or the animation differs"| RED
     SH -->|"the code slab differs"| RED
     TT -->|"a contrast falls below AA"| RED
 `}
 />
 
 Each one fires only if the step you changed is one it covers. `--c-terra-500` stops
-`boards:check` and all four card tests, and leaves the code slab's test green.
+`boards:check`, all four card tests, the icon's and the animation's, and leaves the code slab's test green.
 
 - **`boards:check`** compares the colour variables of `00-foundations.pen` with the
   `--color-*` roles, by name and by theme
@@ -98,6 +100,11 @@ Each one fires only if the step you changed is one it covers. `--c-terra-500` st
   fails too.
 - **`og-colours.test.ts`** compares `CARD` with the light theme, the only one a card is drawn
   in. It also searches the file for any other colour, so one added later cannot go untied.
+- **`icon-colours.test.ts`**, in the blog, compares the site icon with the accent and the
+  inverted text, in both themes, and says the four apps still ship one drawing. The raster
+  icons made from it are not read.
+- **`changelog-sync-asset.test.ts`** compares each theme slot of the animation with its token,
+  in both themes. The pencil's own colours have none.
 - **`shiki-contrast.test.ts`** compares `CODE_GROUND` with `--color-code-bg` in both themes.
 
 A renamed or misspelt name is a different drift: the value is fine, and a rule reads a name
@@ -136,7 +143,8 @@ None of them repairs anything. A red check names the copy to edit.
 
 Green does not cover these. Look at them by hand when a colour changes.
 
-- **The icons and the animation.** No test compares them with the sheet.
+- **The raster icons** (`apple-icon.png`, `favicon.ico`). They are made by hand from the SVG,
+  and only the SVG is compared with the sheet.
 - **The raw swatches on `00-foundations`.** They are exempt from the board's colour rule
   because they show the palette itself. On 23 December 2026, 24 of the 49 showed a colour no
   raw step has any more.
