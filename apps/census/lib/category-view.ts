@@ -13,7 +13,14 @@
 import { couplingsWithin } from './accepted-couplings.ts';
 import { acceptanceHeadline, codeHeadline } from './assemble.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
-import type { Category, Dimension, History, Measurement } from './measurement.ts';
+import { dimensionHref, filterHref } from './filter.ts';
+import {
+  DIMENSIONS,
+  type Category,
+  type Dimension,
+  type History,
+  type Measurement,
+} from './measurement.ts';
 import {
   coverageDetails,
   overviewOf,
@@ -191,6 +198,12 @@ function coverageFigure(figure: Overview['codeCoverage'], category: Category) {
   return { ...figure, label: category, children: only?.children ?? [] };
 }
 
+/** A summary line's page kept to the category: a dimension's page of it. */
+function withinCategory(href: string | undefined, category: Category) {
+  const dimension = DIMENSIONS.find((d) => href === dimensionHref(d));
+  return dimension === undefined ? href : filterHref({ dimension, category });
+}
+
 /** The home's overview for one category; `opts` as `overviewOf` takes them. */
 export function categoryOverview(
   m: Measurement,
@@ -203,7 +216,9 @@ export function categoryOverview(
     ...overview,
     summary: {
       ...overview.summary,
-      highlights: overview.summary.highlights.filter((h) => h.tone !== 'health'),
+      highlights: overview.summary.highlights
+        .filter((h) => h.tone !== 'health')
+        .map((h) => ({ ...h, href: withinCategory(h.href, category) })),
     },
     coverage: coverageOf(narrowed, map),
     metrics: metricsOf(overview.metrics, codeHeadline(narrowed)),

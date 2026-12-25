@@ -70,6 +70,20 @@
   color: var(--color-text);
 }
 
+/* A finding that leads somewhere reads as the others do until it is pointed at:
+   the card is a list of findings first, and a column of underlines would lead. */
+.ds-text.ds-highlights__link {
+  color: inherit;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ds-text.ds-highlights__link:hover,
+.ds-text.ds-highlights__link:focus-visible {
+  text-decoration: underline;
+}
+
 .ds-highlights .ds-badge {
   font-family: var(--font-mono);
 }
@@ -128,4 +142,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The one line cuts what overflows it, a focus ring drawn outside included: the
+   ring sits inside the words' box instead. */
+.ds-highlights--collapsed .ds-highlights__link {
+  outline-offset: -2px;
 }

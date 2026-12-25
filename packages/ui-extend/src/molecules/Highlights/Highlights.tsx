@@ -4,12 +4,15 @@ import { type ReactNode, useId } from 'react';
 import { Badge } from '@gate/ui/atoms';
 import { ChevronGlyph } from '@gate/ui/atoms';
 import { IconButton } from '@gate/ui/atoms';
+import { Text } from '@gate/ui/atoms';
 import { type CoverageDimension, dimensionHue } from '../CoverageList/CoverageList';
 
 export interface Highlight {
   /** `alert` leads with the alert badge; a dimension, with its key colour. */
   tone: 'alert' | CoverageDimension;
   text: string;
+  /** The page that shows what the finding counts: its words become the link. */
+  href?: string;
 }
 
 export interface HighlightsProps {
@@ -30,7 +33,8 @@ export interface HighlightsProps {
  * A card of short findings, each led by the alert badge or a dimension's key.
  * Collapsed it is one line per finding under its title (02-molecules,
  * molecules-highlights--collapsed); open it adds its description and lets each
- * finding wrap (--open). Presentational: the caller holds the state and passes
+ * finding wrap (--open). A finding with an `href` is a link in the words' own
+ * colour, underlined only when pointed at or focused. Presentational: the caller holds the state and passes
  * `onToggle`, and the chevron's `aria-expanded` says which state is shown.
  */
 export function Highlights({
@@ -83,7 +87,20 @@ export function Highlights({
                 className={`ds-highlights__key ds-highlights__key--${dimensionHue(h.tone)}`}
               />
             )}
-            <span className="ds-highlights__text">{h.text}</span>
+            <span className="ds-highlights__text">
+              {h.href === undefined ? (
+                h.text
+              ) : (
+                <Text
+                  as="a"
+                  variant="body-sm"
+                  className="ds-highlights__link"
+                  href={h.href}
+                >
+                  {h.text}
+                </Text>
+              )}
+            </span>
           </li>
         ))}
       </ul>

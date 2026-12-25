@@ -175,6 +175,18 @@ describe('categoryOverview', () => {
     expect(overview.summary.highlights.map((h) => h.tone)).not.toContain('health');
   });
 
+  it('keeps a summary line’s dimension page to the category', () => {
+    // Act
+    const hrefs = categoryOverview(measurement, 'apps').summary.highlights.map(
+      (h) => h.href,
+    );
+
+    // Assert
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs)
+      expect(href).toMatch(/^\/dimension\/\w+\/category\/apps$|#census-gaps-title$/);
+  });
+
   it('roots the code-coverage and complexity figures at the category', () => {
     // Act
     const { codeCoverage, hotspots } = categoryOverview(measurement, 'packages');

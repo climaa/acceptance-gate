@@ -87,6 +87,24 @@ describe('narrowOverview', () => {
     });
   });
 
+  it('links a line to another page, never to the page it is on', () => {
+    // Act
+    const hrefs = Object.fromEntries(
+      DIMENSIONS.map((d) => [
+        d,
+        narrowOverview(overview(), d).summary.highlights.map((h) => h.href),
+      ]),
+    );
+
+    // Assert: the alert names one workspace, so it still leads to its gaps
+    expect(hrefs).toEqual({
+      code: [undefined],
+      visual: ['/visual-diff-ui#census-gaps-title'],
+      acceptance: [undefined],
+      health: [undefined],
+    });
+  });
+
   it('keeps the summary’s caption', () => {
     // Arrange
     const whole = overview();

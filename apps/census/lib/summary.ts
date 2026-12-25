@@ -15,6 +15,7 @@ import {
   staticReach,
   unmeasuredCode,
 } from './figures.ts';
+import { dimensionHref } from './filter.ts';
 import {
   DIMENSIONS,
   type Dimension,
@@ -22,6 +23,8 @@ import {
   type Measurement,
 } from './measurement.ts';
 import { DIMENSION_LABEL, WINDOW_DAYS, deltaOf } from './trend.ts';
+import { workspaceHref } from './workspace-address.ts';
+import { WORKSPACE_SECTION } from './workspace-sections.ts';
 
 export interface Highlight {
   /** `alert` leads with the alert badge; a dimension, with its key colour. */
@@ -29,7 +32,15 @@ export interface Highlight {
   /** The dimension an `alert` is about, so a dimension's page can keep its own. */
   about?: Dimension;
   text: string;
+  /**
+   * Where the line's figure is drawn: its dimension's page, or the gaps of the
+   * one workspace it names. A page that is already there leaves it out.
+   */
+  href?: string;
 }
+
+/** A line's words, and the page that shows what they count. */
+type Detail = Pick<Highlight, 'text' | 'href'>;
 
 export interface Summary {
   caption: string;
@@ -41,7 +52,7 @@ export interface Summary {
  * counted from the story-missing gaps, so a component exempt from a story
  * (`noStory`) is not counted here either.
  */
-function storyDetail(m: Measurement, map: FeatureMap): string | undefined {
+function storyDetail(m: Measurement, map: FeatureMap): Detail | undefined {
   const missing = (name: string) =>
     m.gaps.filter((g) => g.kind === 'story-missing' && g.workspace === name).length;
   const [widest] = componentsOf(m)
@@ -49,7 +60,10 @@ function storyDetail(m: Measurement, map: FeatureMap): string | undefined {
     .sort((a, b) => b.unstoried - a.unstoried);
   if (widest === undefined || widest.unstoried === 0) return undefined;
   const owner = appsByPath(map)[widest.ws.path] ?? widest.ws.name;
-  return `${widest.unstoried} of ${widest.total} ${owner} components have no story`;
+  return {
+    text: `${widest.unstoried} of ${widest.total} ${owner} components have no story`,
+    href: `${workspaceHref(m, widest.ws)}#${WORKSPACE_SECTION.gaps.id}`,
+  };
 }
 
 /** Visual's other detail: screenshots that no longer draw their tile. */
@@ -67,14 +81,17 @@ function widestGap(m: Measurement, map: FeatureMap): Highlight[] {
   }));
   const [top] = [...counts].sort((a, b) => b.n - a.n);
   if (top === undefined || top.n === 0) return [];
+  const story = top.d === 'visual' ? storyDetail(m, map) : undefined;
   const detail =
-    (top.d === 'visual' ? (storyDetail(m, map) ?? tileDetail(m)) : undefined) ??
+    story?.text ??
+    (top.d === 'visual' ? tileDetail(m) : undefined) ??
     `${top.n} of the ${m.gaps.length} gaps`;
   return [
     {
       tone: 'alert',
       about: top.d,
       text: `${DIMENSION_LABEL[top.d]} is the widest gap: ${detail}.`,
+      href: story?.href ?? dimensionHref(top.d),
     },
   ];
 }
@@ -86,6 +103,7 @@ function unmeasuredNotUntested(m: Measurement): Highlight[] {
     {
       tone: 'code',
       text: `Most red coverage is unmeasured, not untested: ${reach}% of files are reached by a test.`,
+      href: dimensionHref('code'),
     },
   ];
 }
@@ -107,22 +125,27 @@ function biggestRise(m: Measurement, history: History, map: FeatureMap): Highlig
     {
       tone: top.d,
       text: `${DIMENSION_LABEL[top.d]} rose ${top.delta} points in ${WINDOW_DAYS} days${detail}.`,
+      href: dimensionHref(top.d),
     },
   ];
 }
 
 function healthCost(m: Measurement): Highlight {
+  return { tone: 'health', text: healthWords(m), href: dimensionHref('health') };
+}
+
+function healthWords(m: Measurement): string {
   const { score, grade, penalties } = m.health;
   // No score to cost points from: the headline is what is over the ceiling.
   if (score === undefined || grade === undefined)
-    return { tone: 'health', text: `Health: ${overCeilingOf(m)} over 20.` };
+    return `Health: ${overCeilingOf(m)} over 20.`;
   const lost = Math.round(penalties.reduce((a, p) => a + p.points, 0) * 10) / 10;
   const [worst] = [...penalties].sort((a, b) => b.points - a.points);
   const cost =
     worst === undefined || lost === 0
       ? ''
       : ` ${worst.name} costs ${worst.points} of the ${lost} points it loses.`;
-  return { tone: 'health', text: `Health ${score} ${grade}.${cost}` };
+  return `Health ${score} ${grade}.${cost}`;
 }
 
 export function summaryOf(

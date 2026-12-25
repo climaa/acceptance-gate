@@ -22,6 +22,21 @@ describe('Highlights', () => {
     expect(container.querySelector('.ds-highlights__key--chart')).toBeTruthy();
   });
 
+  it('links a finding to its page, and leaves one without a page as words', () => {
+    // Arrange / Act
+    render(
+      <Highlights
+        title="Summary"
+        highlights={[{ ...HIGHLIGHTS[0], href: '/dimension/visual' }, HIGHLIGHTS[1]]}
+      />,
+    );
+
+    // Assert
+    const link = screen.getByRole('link', { name: 'Visual is the widest gap.' });
+    expect(link.getAttribute('href')).toBe('/dimension/visual');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
   it('titles itself at the level the page asks for', () => {
     // Arrange / Act
     render(<Highlights title="Summary" highlights={[...HIGHLIGHTS]} headingLevel="h3" />);
