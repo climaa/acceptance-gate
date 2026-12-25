@@ -6608,6 +6608,166 @@
             },
             {
               "type": "frame",
+              "id": "sSFka",
+              "name": "molecules-shiftbar--seconds",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "K1Efz",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-shiftbar--seconds"
+                },
+                {
+                  "type": "frame",
+                  "id": "M46NH7",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "f7sXGN",
+                      "name": "molecules__desktop__light__molecules-shiftbar--seconds",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 46,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JQHMP",
+                          "name": "ShiftBar",
+                          "width": 400,
+                          "height": 46,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "S8Aie",
+                              "x": 0,
+                              "y": 14,
+                              "name": "baseline",
+                              "width": 400,
+                              "height": 1,
+                              "fill": "$border-strong"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "e7PiM",
+                              "x": 0,
+                              "y": 8,
+                              "name": "bar",
+                              "width": 320,
+                              "height": 12,
+                              "fill": "$danger-text",
+                              "cornerRadius": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "I7xgHk",
+                              "x": 165,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "wWA69",
+                              "x": 167,
+                              "y": 0,
+                              "name": "line 2.5 s",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "QyY7c",
+                              "x": 265,
+                              "y": 0,
+                              "name": "halo",
+                              "width": 5,
+                              "height": 28,
+                              "fill": "$bg"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "fCxAK",
+                              "x": 267,
+                              "y": 0,
+                              "name": "line 4 s",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "vojIs",
+                              "x": 0,
+                              "y": 0,
+                              "name": "line 0",
+                              "width": 1,
+                              "height": 28,
+                              "fill": "$text-muted"
+                            },
+                            {
+                              "type": "text",
+                              "id": "F9etWu",
+                              "x": 167,
+                              "y": 28,
+                              "name": "tick",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "2.5 s"
+                            },
+                            {
+                              "type": "text",
+                              "id": "U1LG1X",
+                              "x": 267,
+                              "y": 28,
+                              "name": "tick",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-mono",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.5,
+                              "content": "4 s"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "xbgYy",
+                      "type": "ref",
+                      "ref": "f7sXGN",
+                      "name": "molecules__desktop__dark__molecules-shiftbar--seconds",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
               "id": "XrHb0",
               "name": "molecules-sparkstat--default",
               "layout": "vertical",

@@ -60,6 +60,7 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   ['05-screens-census-9', 'census 9'],
   ['05-screens-census-10', 'census 10'],
   ['05-screens-census-11', 'census 11'],
+  ['05-screens-census-12', 'census 12'],
   // Added since, in the config alone: blog's screens.
   ['05-screens-blog-1', 'blog 1'],
   ['05-screens-blog-2', 'blog 2'],
