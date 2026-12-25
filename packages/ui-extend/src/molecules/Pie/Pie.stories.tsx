@@ -27,3 +27,15 @@ export const Default: Story = {
 export const Empty: Story = {
   args: { slices: [{ key: 'exports', value: 0, tone: 'chart' }] },
 };
+
+/** Small, among other figures: parts that are something to fix, a seam between them. */
+export const Small: Story = {
+  args: {
+    size: 'sm',
+    slices: [
+      { key: 'own', value: 4, tone: 'chart-2' },
+      { key: 'inherited', value: 24, tone: 'warning' },
+      { key: 'none', value: 3, tone: 'danger' },
+    ],
+  },
+};

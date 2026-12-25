@@ -225,12 +225,15 @@ describe('census:measure in audit mode', () => {
 
   describe('at level 1', () => {
     it('spawns only the pinned fallow through npx, without coverage, and otherwise only git', async () => {
+      // Act
       await measure();
 
       const commands = fake.spawn.mock.calls.map(([command, args]) => [
         command,
         ...(args as string[]).slice(0, 2),
       ]);
+
+      // Assert
       expect(new Set(commands.map((c) => c.join(' ')))).toEqual(
         new Set(['npx -y fallow@3.36.0']),
       );
@@ -244,18 +247,24 @@ describe('census:measure in audit mode', () => {
     });
 
     it('writes nothing under --root', async () => {
+      // Arrange
       const before = underRoot().map((k) => [k, fake.files.get(k)]);
 
+      // Act
       await measure();
 
+      // Assert
       expect(underRoot().map((k) => [k, fake.files.get(k)])).toEqual(before);
     });
 
     it('writes a measurement the validator accepts, with the discovery beside it, not a census.config.json', async () => {
+      // Arrange
       const { validateMeasurement } = await import('@/lib/validate.ts');
 
+      // Act
       await measure();
 
+      // Assert
       expect(validateMeasurement(written())).toEqual([]);
       expect(JSON.parse(fake.files.get(CONFIG)!)).toEqual(DISCOVERY);
       expect(fake.files.has(path.join(DATA, 'census.config.json'))).toBe(false);
@@ -263,8 +272,10 @@ describe('census:measure in audit mode', () => {
     });
 
     it('names its level, the discovery’s repo, commit and missing fields, fallow and node only, and an acceptance-only pyramid', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(written()).toMatchObject({
         repo: 'someone/landing',
         commit: COMMIT,
@@ -290,8 +301,10 @@ describe('census:measure in audit mode', () => {
     });
 
     it('leaves Code and Visual unmeasured, naming the level, and Acceptance with the spec files counted for the repository', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(written().workspaces).toEqual([
         {
           name: 'landing',
@@ -320,19 +333,29 @@ describe('census:measure in audit mode', () => {
       ]);
     });
 
-    it('still files a route with no loading state, read from the app’s file names', async () => {
+    it('still files what a route lacks, read from the app’s files', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(
         written()
           .gaps.filter((gap) => gap.dimension !== 'health')
           .map((gap) => gap.id),
-      ).toEqual(['unmeasured-workspace:.', 'route-state-missing:.:/:loading']);
+      ).toEqual([
+        'unmeasured-workspace:.',
+        'route-state-missing:.:/:loading',
+        'metadata-missing:.:/',
+        'metadata-missing:.:/about',
+        'metadata-base-missing:.',
+      ]);
     });
 
     it('files what fallow found as Health gaps, one per finding, by kind', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(
         written()
           .gaps.filter((gap) => gap.dimension === 'health')
@@ -347,19 +370,24 @@ describe('census:measure in audit mode', () => {
     });
 
     it('prints how many gaps of each kind it filed', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(logged()).toMatch(/over-ceiling +1\n/);
       expect(logged()).toMatch(/cycle +1\n/);
       expect(logged()).toMatch(/acceptance-missing +0\n/);
     });
 
     it('records Code and Visual as null in the history, never 0', async () => {
+      // Act
       await measure();
 
       const history = JSON.parse(fake.files.get(path.join(DATA, 'history.json'))!) as {
         points: { dimensions: Record<string, number | null> }[];
       };
+
+      // Assert
       expect(history.points.at(-1)!.dimensions).toMatchObject({
         code: null,
         visual: null,
@@ -367,6 +395,7 @@ describe('census:measure in audit mode', () => {
     });
 
     it('counts a Gherkin suite’s scenarios from its .feature text', async () => {
+      // Arrange
       seedCheckout({
         ...DISCOVERY,
         acceptance: { kind: 'gherkin', specs: 1, paths: ['features'] },
@@ -377,16 +406,21 @@ describe('census:measure in audit mode', () => {
       );
       fake.listed['*.feature'] = ['features/home.feature'];
 
+      // Act
       await measure();
 
+      // Assert
       expect(written().pyramid.acceptance).toBe(2);
     });
 
     it('leaves the app’s Acceptance unmeasured when the repository has no suite', async () => {
+      // Arrange
       seedCheckout({ ...DISCOVERY, acceptance: { kind: 'none', specs: 0, paths: [] } });
 
+      // Act
       await measure();
 
+      // Assert
       expect(written().workspaces[0]!.dimensions.acceptance).toEqual({
         dimension: 'acceptance',
         state: 'unmeasured',
@@ -395,10 +429,13 @@ describe('census:measure in audit mode', () => {
     });
 
     it('files the app as having no acceptance suite when the repository has none', async () => {
+      // Arrange
       seedCheckout({ ...DISCOVERY, acceptance: { kind: 'none', specs: 0, paths: [] } });
 
+      // Act
       await measure();
 
+      // Assert
       expect(written().gaps.filter((gap) => gap.dimension === 'acceptance')).toEqual([
         {
           id: 'acceptance-missing:.',
@@ -414,8 +451,10 @@ describe('census:measure in audit mode', () => {
 
   describe('refuses before anything runs', () => {
     it.each(['2', '3'])('level %s, which needs the audit container', async (level) => {
+      // Arrange
       audit('--config', CONFIG, '--level', level);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 2');
 
       expect(logged()).toContain(
@@ -426,8 +465,10 @@ describe('census:measure in audit mode', () => {
     });
 
     it('a --config its schema refuses, naming every problem', async () => {
+      // Arrange
       fake.files.set(CONFIG, JSON.stringify({ ...DISCOVERY, commit: 'HEAD' }));
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain(`${CONFIG} has 1 problem(s)`);
@@ -436,8 +477,10 @@ describe('census:measure in audit mode', () => {
     });
 
     it('a --config that is not JSON', async () => {
+      // Arrange
       fake.files.set(CONFIG, '{ nope');
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain(`${CONFIG} is not JSON`);
@@ -445,48 +488,60 @@ describe('census:measure in audit mode', () => {
     });
 
     it('a --config that does not exist', async () => {
+      // Arrange
       fake.files.delete(CONFIG);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain(`--config ${CONFIG} does not exist`);
     });
 
     it('--config without --level', async () => {
+      // Arrange
       audit('--config', CONFIG);
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--config needs --level <1-4>');
     });
 
     it('--level without --config', async () => {
+      // Arrange
       audit('--level', '1');
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--level goes with --config <discovery.json>');
     });
 
     it('--config without --root and --out', async () => {
+      // Arrange
       process.argv = [process.argv[0]!, 'vitest', '--config', CONFIG, '--level', '1'];
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--config needs --root <checkout> and --out <dir>');
     });
 
     it('a level that is not one', async () => {
+      // Arrange
       audit('--config', CONFIG, '--level', '5');
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--level 5 is not a level: one of 1, 2, 3, 4');
     });
 
     it('--config with no file after it', async () => {
+      // Arrange
       audit('--config', '--level', '1');
 
+      // Act & Assert
       await expect(measure()).rejects.toThrow('exit 1');
 
       expect(logged()).toContain('--config needs a discovery.json');
@@ -668,11 +723,14 @@ describe('census:measure at level 1 over Python', () => {
 
   describe('in a Python-only repository', () => {
     it('spawns only git and the three tools pinned through uvx, never python, pip, pytest, npx or pnpm', async () => {
+      // Act
       await measure();
 
       const commands = fake.spawn.mock.calls.map(([command, args]) =>
         [command, ...(args as string[]).slice(0, 4)].join(' '),
       );
+
+      // Assert
       expect(new Set(commands)).toEqual(
         new Set([
           'uvx --no-config --from radon==6.0.1 radon',
@@ -687,6 +745,7 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('hands each tool every tracked .py file of the Python workspaces, none under an excluded directory', async () => {
+      // Act
       await measure();
 
       const files = [
@@ -697,14 +756,18 @@ describe('census:measure at level 1 over Python', () => {
         'lib/pkg/__init__.py',
         'lib/pkg/core.py',
       ];
+
+      // Assert
       expect(handedTo('radon')).toEqual([...files, ...files]);
       expect(handedTo('complexipy')).toEqual(files);
       expect(handedTo('vulture')).toEqual(files);
     });
 
     it('runs every tool from the scratch directory, its output, cache and all, never under --root', async () => {
+      // Arrange
       const before = underRoot().map((k) => [k, fake.files.get(k)]);
 
+      // Act
       await measure();
 
       for (const [, args, options] of uvxCalls()) {
@@ -713,14 +776,19 @@ describe('census:measure at level 1 over Python', () => {
           if (args.includes(flag))
             expect(args[args.indexOf(flag) + 1]!.startsWith(`${DATA}/`)).toBe(true);
       }
+
+      // Assert
       expect(underRoot().map((k) => [k, fake.files.get(k)])).toEqual(before);
     });
 
     it('writes a measurement the validator accepts, naming the three tools and node, and no fallow', async () => {
+      // Arrange
       const { validateMeasurement } = await import('@/lib/validate.ts');
 
+      // Act
       await measure();
 
+      // Assert
       expect(validateMeasurement(written())).toEqual([]);
       expect(written().tools).toEqual({
         radon: '6.0.1',
@@ -731,8 +799,10 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('values a Python workspace: Code unmeasured by the level, Visual with no components, Health with no score', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(written().workspaces[0]).toEqual({
         name: 'backend',
         path: 'backend',
@@ -767,8 +837,10 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('files the Python findings as over-ceiling and dead-file gaps, under the workspace holding each', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(
         written()
           .gaps.filter((gap) => gap.dimension === 'health')
@@ -782,9 +854,12 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('gives the repository no score, and its history point no Health headline', async () => {
+      // Act
       await measure();
 
       const { deadCode, ...health } = written().health;
+
+      // Assert
       expect(health).toEqual({
         penalties: [],
         dead: { files: 2, exports: 7, totalFiles: 5, totalExports: 9 },
@@ -805,12 +880,15 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('leaves the Python workspaces unmeasured, naming uvx, when it is not installed', async () => {
+      // Arrange
       fake.spawn.mockImplementation((command: string) =>
         command === 'uvx' ? NO_UVX() : spawnTools(command),
       );
 
+      // Act
       await measure();
 
+      // Assert
       expect(written().workspaces.map((ws) => ws.dimensions.health)).toEqual([
         { dimension: 'health', state: 'unmeasured', reason: 'uvx is not installed' },
         { dimension: 'health', state: 'unmeasured', reason: 'uvx is not installed' },
@@ -826,6 +904,7 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('runs fallow and the three Python tools, the Python ones over the Python workspace alone', async () => {
+      // Act
       await measure();
 
       const commands = new Set(
@@ -833,6 +912,8 @@ describe('census:measure at level 1 over Python', () => {
           [command, ...(args as string[]).slice(0, command === 'uvx' ? 4 : 2)].join(' '),
         ),
       );
+
+      // Assert
       expect(commands).toEqual(
         new Set([
           'npx -y fallow@3.36.0',
@@ -857,8 +938,10 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('keeps fallow’s score for the repository and adds the Python dead code to its counts', async () => {
+      // Act
       await measure();
 
+      // Assert
       expect(written().health).toMatchObject({
         score: HEALTH.score,
         grade: HEALTH.grade,
@@ -867,9 +950,12 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('values the JS workspace by fallow and the Python one by the Python tools', async () => {
+      // Act
       await measure();
 
       const [web, backend] = written().workspaces;
+
+      // Assert
       expect(web!.dimensions.health).toEqual({
         dimension: 'health',
         state: 'not-applicable',
@@ -888,12 +974,15 @@ describe('census:measure at level 1 over Python', () => {
     });
 
     it('still measures the JS workspace with fallow when uvx is not installed', async () => {
+      // Arrange
       fake.spawn.mockImplementation((command: string) =>
         command === 'uvx' ? NO_UVX() : spawnTools(command),
       );
 
+      // Act
       await measure();
 
+      // Assert
       expect(written().health).toMatchObject({ score: HEALTH.score, dead: HEALTH.dead });
       expect(written().workspaces[1]!.dimensions.health).toEqual({
         dimension: 'health',

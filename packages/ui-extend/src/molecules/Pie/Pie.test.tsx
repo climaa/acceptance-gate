@@ -42,6 +42,16 @@ describe('Pie', () => {
     expect(container.querySelector('svg')).not.toBeNull();
   });
 
+  it('is smaller among other figures', () => {
+    // Act
+    const { container } = render(<Pie size="sm" slices={[]} />);
+
+    // Assert
+    expect(container.querySelector('svg')?.getAttribute('class')).toBe(
+      'ds-pie ds-pie--sm',
+    );
+  });
+
   it('is hidden from assistive technology, as its swatches are', () => {
     // Act
     const { container } = render(

@@ -18,7 +18,7 @@ import {
 import { gapPrompt } from './gap-prompt.ts';
 import { openUrls } from './layout-shift.ts';
 import { workspaceHref } from './workspace-address.ts';
-import { gapCardHash } from './workspace-sections.ts';
+import { gapCard } from './workspace-sections.ts';
 
 export interface HomeFilter {
   dimension: Dimension | null;
@@ -101,7 +101,7 @@ export function gapRows(measurement: Measurement): GapRow[] {
       kind: gap.kind,
       title: gap.title,
       workspace: gap.workspace,
-      workspaceHref: `${workspaceHref(measurement, ws)}${gapCardHash(gap.kind) ?? ''}`,
+      workspaceHref: `${workspaceHref(measurement, ws)}${gapCard(gap.kind)?.hash ?? ''}`,
       prompt: gapPrompt({ ...gap, urls: openUrls(ws, gap) }, ws.path),
     };
   });

@@ -9,6 +9,7 @@ import {
   loadingPrompt,
   maintainabilityPrompt,
   mayShiftPrompt,
+  metadataPrompt,
   targetPrompt,
 } from '@/lib/gap-prompt.ts';
 
@@ -451,5 +452,34 @@ describe('targetPrompt', () => {
 
     // Assert
     expect(prompt).toBe('/sc:analyze lib/home.ts --focus quality --depth deep');
+  });
+});
+
+describe('the metadata prompts', () => {
+  it.each([
+    [
+      'metadata-missing',
+      '/privacy',
+      '/sc:implement give /privacy in apps/web metadata of its own: export metadata from',
+    ],
+    [
+      'metadata-base-missing',
+      'app/layout.tsx',
+      '/sc:implement set metadataBase in apps/web/app/layout.tsx: the app',
+    ],
+  ] as const)('ask, for %s, for what is missing and where', (kind, subject, start) => {
+    // Arrange & Act
+    const prompt = gapPrompt({ kind, subject, title: 'x' }, 'apps/web');
+
+    // Assert
+    expect(prompt.startsWith(start)).toBe(true);
+  });
+
+  it('name every route of a group', () => {
+    // Arrange & Act
+    const prompt = metadataPrompt('apps/web', ['/a', '/b']);
+
+    // Assert
+    expect(prompt).toContain('give /a and /b in apps/web metadata of their own');
   });
 });

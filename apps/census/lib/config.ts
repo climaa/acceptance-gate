@@ -88,6 +88,11 @@ const configSchema = z.strictObject({
    */
   noStory: z.record(text, z.array(text)).optional(),
   /**
+   * Deployed-app workspace path → route → why it deliberately has no metadata of
+   * its own (`FeatureMap.noMetadata`).
+   */
+  noMetadata: z.record(text, routeNotes).optional(),
+  /**
    * Deployed-app workspace path → how its layout shift is measured. An app with
    * no entry takes no part. This repository's own are in `apps/census/serve.json`,
    * not in `DEFAULT_CONFIG`: a note under `worked` is data, and a change under
@@ -195,6 +200,18 @@ function noLoadingProblems(config: CensusConfig, checkout: Checkout): string[] {
   });
 }
 
+/** A `noMetadata` key that is no deployed app, or a route its app does not have. */
+function noMetadataProblems(config: CensusConfig, checkout: Checkout): string[] {
+  const deployed = new Set(Object.values(config.apps));
+  return Object.entries(config.noMetadata ?? {}).flatMap(([path, reasons]) => {
+    if (!deployed.has(path)) return [`noMetadata.${path}: ${path} is not in apps`];
+    const known = new Set(checkout.routes(path));
+    return Object.keys(reasons)
+      .filter((route) => !known.has(route))
+      .map((route) => `noMetadata.${path}: ${route} is not a route of ${path}`);
+  });
+}
+
 type ServeEntry = z.infer<typeof serveEntry>;
 
 /** What is wrong with one app's entry, once the app is known to be deployed. */
@@ -271,6 +288,7 @@ export function configProblems(
     ...featureProblems(config, checkout, everyFeature),
     ...noLoadingProblems(config, checkout),
     ...noStoryProblems(config, checkout),
+    ...noMetadataProblems(config, checkout),
     ...serveProblems(config, checkout),
   ];
 }

@@ -7,6 +7,7 @@ import history from '../../fixtures/sample/history.json';
 import { inCensus } from './frame';
 import { withFrameworks } from './frameworks';
 import { withLayoutShift } from './layout-shift';
+import { withPageMetadata } from './page-metadata';
 import { sampleOf } from './sample';
 
 /** `/[workspace]`: one workspace, detailed. Baselined, as a screen is, at both viewports. */
@@ -142,4 +143,14 @@ const SHIFTED_FRAME = homeView(SHIFTED, Date.parse('2026-11-20T20:00:00.000Z'));
 export const LayoutShift = {
   ...inCensus(SHIFTED_FRAME, '/blog'),
   args: { view: pageOf('blog', SHIFTED.measurement) },
+};
+
+/** The sample with the blog's metadata read from its files (`page-metadata.ts`). */
+const DESCRIBED = withPageMetadata(committed);
+const DESCRIBED_FRAME = homeView(DESCRIBED, Date.parse('2026-11-20T20:00:00.000Z'));
+
+/** `@gate/blog` with its Metadata card: every source, its fold closed, no `metadataBase`. */
+export const Metadata = {
+  ...inCensus(DESCRIBED_FRAME, '/blog'),
+  args: { view: pageOf('blog', DESCRIBED.measurement) },
 };

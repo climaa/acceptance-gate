@@ -117,6 +117,7 @@ import { testPrerequisites } from '../lib/collect/prerequisites.ts';
 import { inWorkspace, testedAsProcess } from '../lib/collect/process.ts';
 import { sumKinds, testKinds } from '../lib/collect/test-kinds.ts';
 import { routerFiles, within } from '../lib/collect/router-files.ts';
+import { pageMetadata } from '../lib/collect/page-metadata.ts';
 import { exportsErrorBoundary, routeStates } from '../lib/collect/routes.ts';
 import { screenStates } from '../lib/collect/screen-states.ts';
 import { driftedStories, tileRows } from '../lib/collect/tiles.ts';
@@ -993,6 +994,23 @@ function withMayShift(value, ws) {
   return { ...value, mayShift: mayShift(files, read) };
 }
 
+/**
+ * Where a Next.js workspace's routes take their metadata from, read from the source of
+ * its pages and layouts; `undefined` for any other workspace.
+ */
+function pageMetadataOf(ws) {
+  if (isPython(ws) || frameworkOfWorkspace(ws) !== 'next') return undefined;
+  const app = routerFiles(tracked(ws.path), ws.path, 'app');
+  const read = (file) => readFileSync(join(ROOT, app.at, file), 'utf8');
+  return pageMetadata(app.files, read, app.at.slice(within(ws.path, '').length));
+}
+
+/** The value with its app's metadata, when it is measured and the app has any route. */
+function withPageMetadata(value, metadata) {
+  if (value.state !== 'measured' || metadata === undefined) return value;
+  return { ...value, pageMetadata: metadata };
+}
+
 /** Every deployed app's Acceptance value, and the scenarios the acceptance suite runs. */
 function acceptanceInputs() {
   if (DISCOVERY) return auditAcceptance();
@@ -1253,9 +1271,13 @@ function measureWorkspaces(list, inputs) {
     const visual = inputs.storybook
       ? visualDimension(ws, inputs.stories, inputs.sources)
       : unbuiltVisual(ws);
+    const metadata = pageMetadataOf(ws);
     visual.value = withLayoutShift(
       withTileDistances(
-        withMayShift(withBoards(visual.value, ws, inputs.boards), ws),
+        withPageMetadata(
+          withMayShift(withBoards(visual.value, ws, inputs.boards), ws),
+          metadata,
+        ),
         ws,
         inputs.stories,
         inputs.tileScores,
@@ -1263,7 +1285,7 @@ function measureWorkspaces(list, inputs) {
       ws,
       inputs.shifts,
     );
-    subjects[ws.path] = visual.subjects;
+    subjects[ws.path] = { ...visual.subjects, pageMetadata: metadata };
     return {
       name: ws.name,
       path: ws.path,

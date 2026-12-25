@@ -1,0 +1,118 @@
+/* The Metadata card. From the phone up: the pie sits beside its key, and each route
+   is a line; from 768px the key goes under the pie and the routes run on. */
+.census-metadata__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.census-metadata__badges > li {
+  display: flex;
+}
+
+.census-metadata__sources {
+  --ds-pie-seam: var(--color-bg-subtle);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-family: var(--font-mono);
+}
+
+.census-metadata__key,
+.census-metadata__key > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.census-metadata__name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.census-metadata__count {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.census-metadata__count--inherited {
+  font-weight: var(--weight-bold);
+  color: var(--color-warning-text);
+}
+
+.census-metadata__count--none {
+  font-weight: var(--weight-bold);
+  color: var(--color-danger-text);
+}
+
+.census-metadata__missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The copy button's status is visually hidden, absolutely: `relative` keeps it here. */
+.census-metadata__fix {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* 7px puts the first line level with the 32px button's glyph. */
+.census-metadata__what {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-block-start: 7px;
+}
+
+.census-metadata__from {
+  color: var(--color-text-muted);
+}
+
+.census-metadata__what > p,
+.census-metadata__routes > li {
+  overflow-wrap: anywhere;
+}
+
+.census-metadata__routes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.census-metadata .census-fold {
+  margin-block-start: var(--space-2);
+}
+
+.census-metadata .census-fold[open] > summary {
+  margin-block-end: var(--space-3);
+}
+
+@media (width >= 768px) {
+  .census-metadata__sources {
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: calc(var(--space-16) * 2 + var(--space-8));
+  }
+
+  .census-metadata__key {
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .census-metadata__routes {
+    flex-flow: row wrap;
+    column-gap: var(--space-4);
+  }
+}

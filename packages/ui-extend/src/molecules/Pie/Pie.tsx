@@ -2,8 +2,12 @@ import { clsx } from 'clsx';
 
 import { slicePath, turnsOf } from './slices';
 
-/** A slice's colour: a data colour, or `rest` for what the data colours do not name. */
-export type PieTone = 'chart' | 'chart-2' | 'chart-3' | 'chart-4' | 'rest';
+/**
+ * A slice's colour: a data colour, `rest` for what the data colours do not name, or
+ * `warning` and `danger` for a part that is itself something to fix.
+ */
+export type PieTone =
+  'chart' | 'chart-2' | 'chart-3' | 'chart-4' | 'rest' | 'warning' | 'danger';
 
 export interface PieSlice {
   key: string;
@@ -13,6 +17,8 @@ export interface PieSlice {
 
 export interface PieProps {
   slices: readonly PieSlice[];
+  /** `sm`: one figure among others in a card, the size of a StatePies pie. */
+  size?: 'md' | 'sm';
   className?: string;
 }
 
@@ -24,9 +30,13 @@ export interface PieProps {
  * beside it with their names and counts, each with a `PieSwatch` of its slice, so
  * colour is never the only key.
  */
-export function Pie({ slices, className }: PieProps) {
+export function Pie({ slices, size = 'md', className }: PieProps) {
   return (
-    <svg className={clsx('ds-pie', className)} viewBox="0 0 100 100" aria-hidden="true">
+    <svg
+      className={clsx('ds-pie', size === 'sm' && 'ds-pie--sm', className)}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+    >
       {turnsOf(slices, (slice) => slice.value).map(({ item, ...turn }) => (
         <path
           key={item.key}

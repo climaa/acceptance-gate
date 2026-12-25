@@ -20,11 +20,13 @@ import {
 import { openUrls } from './layout-shift.ts';
 import { layoutShiftView, type LayoutShiftView } from './layout-shift-view.ts';
 import { blobHref } from './links.ts';
+import { pageMetadataView, type PageMetadataView } from './page-metadata-view.ts';
 import {
   type BoardRow,
   DIMENSIONS,
   type Dimension,
   type FileValue,
+  type GapKind,
   type InventoryItem,
   type Measurement,
   type Workspace,
@@ -37,7 +39,7 @@ import {
   targetViews,
 } from './targets.ts';
 import { workspaceLeaf, workspaceSlug } from './workspace-address.ts';
-import { gapCardHash } from './workspace-sections.ts';
+import { gapCard } from './workspace-sections.ts';
 import { type WorkspaceStates, workspaceStatesOf } from './workspace-states.ts';
 
 export { workspaceHref, workspaceParams, workspaceSlug } from './workspace-address.ts';
@@ -142,7 +144,7 @@ export interface GapGroup {
     title: string;
     kind: string;
     prompt: string;
-    /** A layout-shift gap's way back to the card its figure is drawn on. */
+    /** A gap's way back to the card its figure is drawn on, where it has one. */
     seeIn?: { href: string; label: string };
   }[];
 }
@@ -181,6 +183,8 @@ export interface WorkspaceView {
   gaps: { count: number; groups: GapGroup[] };
   /** Its own Screen states cards, after its gaps: an app's routes, never the repository's. */
   states: WorkspaceStates;
+  /** Where its routes take their metadata from; `null` with no App Router route. */
+  pageMetadata: PageMetadataView | null;
   /** How far its routes move, and the code that may move them; `null` with neither. */
   layoutShift: LayoutShiftView | null;
   inventory: {
@@ -581,10 +585,14 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
   };
 }
 
-/** A gap's way back to the card that draws its figure, for the kinds that have one. */
-function seeIn(kind: string) {
-  const href = gapCardHash(kind);
-  return href === undefined ? {} : { seeIn: { href, label: 'See it in Layout shift' } };
+/** A gap's way back to the card that draws its figure, for the kinds that have one.
+ * An audit that measures no Visual files the gap and draws no card to go to. */
+function seeIn(ws: Workspace, kind: GapKind) {
+  const drawn = ws.dimensions.visual.state === 'measured';
+  const card = drawn ? gapCard(kind) : undefined;
+  return card === undefined
+    ? {}
+    : { seeIn: { href: card.hash, label: `See it in ${card.title}` } };
 }
 
 function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
@@ -597,7 +605,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       title: g.title,
       kind: g.kind,
       prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
-      ...seeIn(g.kind),
+      ...seeIn(ws, g.kind),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };
@@ -772,6 +780,7 @@ export function workspaceView(
     files: filesTable(m, ws),
     gaps: gapsOf(m, ws),
     states: workspaceStatesOf(m, ws.name, map),
+    pageMetadata: pageMetadataView(ws, map),
     layoutShift: layoutShiftView(m, ws),
     inventory: inventoryOf(m, ws),
     boards: boardsOf(m, ws),

@@ -4170,6 +4170,113 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "cpmRw",
+              "name": "molecules-pie--small",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rNhCq",
+                  "name": "Caption",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.2,
+                  "content": "molecules-pie--small"
+                },
+                {
+                  "type": "frame",
+                  "id": "wLJH6",
+                  "name": "Tiles",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Qvpk2",
+                      "name": "molecules__desktop__light__molecules-pie--small",
+                      "theme": {
+                        "mode": "light"
+                      },
+                      "width": 1248,
+                      "height": 128,
+                      "fill": "$bg",
+                      "reusable": true,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "PluYs",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Pie",
+                          "width": 128,
+                          "height": 128,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "i5Hsn",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice own",
+                              "width": 128,
+                              "height": 128,
+                              "stroke": "$bg",
+                              "strokeWidth": 2,
+                              "fill": "$chart-2",
+                              "startAngle": 90,
+                              "sweepAngle": -46.45161290322581
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "QWi0f",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice inherited",
+                              "width": 128,
+                              "height": 128,
+                              "stroke": "$bg",
+                              "strokeWidth": 2,
+                              "fill": "$warning-text",
+                              "startAngle": 43.54838709677419,
+                              "sweepAngle": -278.7096774193548
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "EiOPD",
+                              "x": 0,
+                              "y": 0,
+                              "name": "slice none",
+                              "width": 128,
+                              "height": 128,
+                              "stroke": "$bg",
+                              "strokeWidth": 2,
+                              "fill": "$danger-text",
+                              "startAngle": -235.1612903225806,
+                              "sweepAngle": -34.83870967741935
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gFjG3",
+                      "type": "ref",
+                      "ref": "Qvpk2",
+                      "name": "molecules__desktop__dark__molecules-pie--small",
+                      "theme": {
+                        "mode": "dark"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

@@ -4,6 +4,7 @@
  * them. A section is listed only where the page draws it, read off the page's own
  * view, so the two never disagree.
  */
+import type { GapKind } from './measurement.ts';
 import type { WorkspaceView } from './workspace.ts';
 
 export type SectionKey =
@@ -12,6 +13,7 @@ export type SectionKey =
   | 'files'
   | 'gaps'
   | 'states'
+  | 'metadata'
   | 'shift'
   | 'screens'
   | 'components'
@@ -25,6 +27,7 @@ export const WORKSPACE_SECTION: Record<SectionKey, { id: string; label: string }
   files: { id: 'census-files-title', label: 'files' },
   gaps: { id: 'census-gaps-title', label: 'gaps' },
   states: { id: 'census-states-title', label: 'states' },
+  metadata: { id: 'census-metadata-title', label: 'metadata' },
   shift: { id: 'census-shift-title', label: 'layout shift' },
   screens: { id: 'census-inventory-title', label: 'screens' },
   components: { id: 'census-inventory-title', label: 'components' },
@@ -43,6 +46,7 @@ export function workspaceSections(view: WorkspaceView): SectionKey[] {
     ['files', view.files !== null],
     ['gaps', true],
     ['states', states],
+    ['metadata', view.pageMetadata !== null],
     ['shift', view.layoutShift !== null],
     [inventory, view.inventory !== null],
     ['boards', view.boards !== null],
@@ -58,9 +62,15 @@ export const sectionLinks = (keys: readonly SectionKey[]) =>
     href: `#${WORKSPACE_SECTION[key].id}`,
   }));
 
-/**
- * Where on its workspace's page a gap of `kind` has its figure drawn: a layout-shift
- * gap's card. Undefined for a kind whose row says it all.
- */
-export const gapCardHash = (kind: string): string | undefined =>
-  kind === 'layout-shift' ? `#${WORKSPACE_SECTION.shift.id}` : undefined;
+/** The card of its workspace's page that draws a gap's figure, for the kinds with one. */
+const GAP_CARD: Partial<Record<GapKind, { section: SectionKey; title: string }>> = {
+  'layout-shift': { section: 'shift', title: 'Layout shift' },
+  'metadata-missing': { section: 'metadata', title: 'Metadata' },
+  'metadata-base-missing': { section: 'metadata', title: 'Metadata' },
+};
+
+/** That card's fragment and title. Undefined for a kind whose row says it all. */
+export function gapCard(kind: GapKind): { hash: string; title: string } | undefined {
+  const card = GAP_CARD[kind];
+  return card && { hash: `#${WORKSPACE_SECTION[card.section].id}`, title: card.title };
+}
