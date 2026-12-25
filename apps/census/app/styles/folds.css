@@ -1,0 +1,28 @@
+/* What more than one card draws a long list with: a name that breaks between its
+   parts, and the fold over the rows past the tenth. */
+
+/* Moves to the next line whole, and breaks inside only when longer than a line. */
+.census-part {
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: pre-wrap;
+}
+
+/* The control is the design system's small button, on the native summary. */
+.census-fold > summary {
+  inline-size: fit-content;
+  list-style: none;
+}
+
+.census-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.census-fold[open] > summary {
+  margin-block-end: var(--space-5);
+}
+
+.census-fold[open] .census-fold__show,
+.census-fold:not([open]) .census-fold__hide {
+  display: none;
+}

@@ -12,6 +12,7 @@ import { FileViews } from './FileViews';
 import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections';
 import { LayoutShift } from './LayoutShift';
 import { Legend } from './Legend';
+import { PageMetadata } from './PageMetadata';
 import { RefactorTargets } from './RefactorTargets';
 import { SectionCard } from './SectionCard';
 import { SectionHeading } from './SectionHeading';
@@ -303,6 +304,7 @@ export function WorkspaceScreen({
         cards={view.states.frameworks}
         {...(view.states.next === null ? { titleId: WORKSPACE_SECTION.states.id } : {})}
       />
+      {view.pageMetadata !== null && <PageMetadata view={view.pageMetadata} />}
       {view.layoutShift !== null && <LayoutShift view={view.layoutShift} />}
       {view.inventory !== null && <Inventory data={view.inventory} />}
       {view.boards !== null && <Boards data={view.boards} />}

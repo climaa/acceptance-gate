@@ -4,7 +4,6 @@ import { type AriaAttributes, type ReactNode, useId } from 'react';
 
 import { GOOD, NEEDS_WORK } from '@/lib/layout-shift.ts';
 import type {
-  Fold,
   LayoutShiftView,
   MayShiftLine,
   MayShiftView,
@@ -13,22 +12,12 @@ import type {
   ShiftRow,
 } from '@/lib/layout-shift-view.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
+import { Breakable } from './Breakable';
 import { CopyPrompt } from './CopyPrompt';
+import { Folded } from './Folded';
 import { SectionCard } from './SectionCard';
 
 const LINES = [GOOD, NEEDS_WORK] as const;
-
-/** Where each kind of name may take a new line: after a slash; or between a selector's parts. */
-const BREAKS = { path: /(?<=\/)/, selector: /(?<=[>.])|(?=__)/ };
-
-/** A name with no spaces, each of its parts whole on a line until one is longer than the line. */
-function Breakable({ text, as = 'path' }: { text: string; as?: keyof typeof BREAKS }) {
-  return text.split(BREAKS[as]).map((part, i) => (
-    <span key={i} className="census-shift__part">
-      {part}
-    </span>
-  ));
-}
 
 const Mono = ({ children, className }: { children: ReactNode; className?: string }) => (
   <Text variant="label" as="p" className={className}>
@@ -170,26 +159,6 @@ function Unread({ data }: { data: { heading: string; rows: readonly ShiftRow[] }
         ))}
       </ul>
     </div>
-  );
-}
-
-/** A native fold: its control stays where it was pressed, and keeps the focus. */
-function Folded<Row>({
-  fold,
-  children,
-}: {
-  fold: Fold<Row> | null;
-  children: (rows: readonly Row[]) => ReactNode;
-}) {
-  if (fold === null) return null;
-  return (
-    <details className="census-shift__fold">
-      <summary className="ds-btn ds-btn--secondary ds-btn--sm">
-        <span className="census-shift__show">{fold.show}</span>
-        <span className="census-shift__hide">{fold.hide}</span>
-      </summary>
-      {children(fold.rows)}
-    </details>
   );
 }
 

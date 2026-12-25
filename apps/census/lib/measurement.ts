@@ -49,6 +49,8 @@ export const GAP_KINDS = [
   ...AUDIT_GAP_KINDS,
   'tile-mismatch',
   'layout-shift',
+  'metadata-missing',
+  'metadata-base-missing',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -248,6 +250,27 @@ const mayShiftRow = z.object({
   cause: z.enum(['image-without-size', 'suspense-without-fallback']),
 });
 
+/** Where one route takes its metadata from; `from`, the nearest layout that states some. */
+const routeMetadata = z.discriminatedUnion('source', [
+  z.object({ route: z.string().min(1), source: z.literal('own') }),
+  z.object({
+    route: z.string().min(1),
+    source: z.literal('inherited'),
+    /** Relative to the workspace: `app/[locale]/layout.tsx`. */
+    from: relativePath,
+  }),
+  z.object({ route: z.string().min(1), source: z.literal('none') }),
+]);
+
+/** An App Router app's metadata, as its files state it (`collect/page-metadata.ts`). */
+const pageMetadata = z.object({
+  /** Whether a layout sets it, so that a relative image address resolves. */
+  metadataBase: z.boolean(),
+  /** The outermost layout, where `metadataBase` belongs, relative to the workspace. */
+  layout: relativePath,
+  routes: z.array(routeMetadata).min(1),
+});
+
 /** A router's route counts where it has no loading file. */
 const errorRoutes = z.object({ total: count, error: stateCount, notFound: stateCount });
 
@@ -293,6 +316,8 @@ const visualValue = z.discriminatedUnion('state', [
     layoutShift: layoutShift.optional(),
     /** `[]`: looked and found none. Absent: written before it was looked for. */
     mayShift: z.array(mayShiftRow).optional(),
+    /** Absent: no App Router route that draws, or written before it was read. */
+    pageMetadata: pageMetadata.optional(),
   }),
   ...reasoned('visual'),
 ]);
@@ -596,6 +621,8 @@ export type ShiftRoute = z.infer<typeof shiftRoute>;
 export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
 export type MayShiftRow = z.infer<typeof mayShiftRow>;
+export type RouteMetadata = z.infer<typeof routeMetadata>;
+export type PageMetadata = z.infer<typeof pageMetadata>;
 export type DeadCode = z.infer<typeof deadCode>;
 export type StylingFindings = z.infer<typeof stylingFindings>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;

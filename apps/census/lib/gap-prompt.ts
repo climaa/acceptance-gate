@@ -50,6 +50,20 @@ export function errorPrompt(
     : `/sc:implement give ${listed(routes)} in ${path} an error boundary: export ErrorBoundary from each screen under app/, or from the _layout above them; token-only styling, no mount animation`;
 }
 
+/**
+ * The prompt a group of routes without metadata of their own copies, and a single
+ * route's gap. It says what Next does with a page's `openGraph` and with a Client
+ * Component, the two ways of following it that leave the page worse or do nothing.
+ */
+export function metadataPrompt(path: string, routes: readonly string[]): string {
+  return `/sc:implement give ${listed(routes)} in ${path} metadata of ${routes.length === 1 ? 'its' : 'their'} own: export metadata from each page.tsx, or generateMetadata where it depends on the params, with a title and a description written for that page, openGraph with an image, twitter and the canonical address; use the app's own metadata helper where it has one. A page's openGraph replaces its layout's whole, image included, and a 'use client' page cannot export metadata, so keep page.tsx a Server Component that renders the client part`;
+}
+
+/** The prompt an app with no `metadataBase` copies; `layout` is its outermost one. */
+export function metadataBasePrompt(path: string, layout: string): string {
+  return `/sc:implement set metadataBase in ${inRepo(path, layout)}: the app's published origin as a URL, read from where the app already keeps it, so that a relative openGraph image and canonical resolve to it`;
+}
+
 /** What a gap row carries that its prompt needs. */
 export interface PromptedGap {
   kind: string;
@@ -232,6 +246,8 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
     `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
   'tile-mismatch': tileMismatchPrompt,
   'layout-shift': layoutShiftPrompt,
+  'metadata-missing': (gap, path) => metadataPrompt(path, [gap.subject]),
+  'metadata-base-missing': (gap, path) => metadataBasePrompt(path, gap.subject),
 };
 
 /**

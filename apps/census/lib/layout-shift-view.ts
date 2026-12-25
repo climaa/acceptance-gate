@@ -7,6 +7,7 @@
  * that decides gives the figure; the other is a note.
  */
 import { gapHash } from './filter.ts';
+import { type Fold, fold, SHOWN } from './fold.ts';
 import { mayShiftPrompt } from './gap-prompt.ts';
 import {
   type Band,
@@ -30,9 +31,6 @@ import type {
   Workspace,
 } from './measurement.ts';
 import { capitalized, counted } from './words.ts';
-
-/** The rows a list shows before it folds. */
-const SHOWN = 10;
 
 export type ShiftTone = 'neutral' | 'success' | 'warning' | 'danger';
 
@@ -68,13 +66,6 @@ export interface ShiftRow {
   moved?: { short: string; full: string };
   /** Its row in the page's Gaps section. */
   gapHref?: string;
-}
-
-/** Rows behind a fold, and what its control says closed and open. */
-export interface Fold<Row> {
-  rows: Row[];
-  show: string;
-  hide: string;
 }
 
 export interface MayShiftView {
@@ -294,22 +285,6 @@ const valueOf = ({ shown }: RouteVerdict) =>
 /** The card's order: by rank, the worse viewport's figure, then the route's name. */
 const inOrder = (a: RouteVerdict, b: RouteVerdict) =>
   rankOf(a) - rankOf(b) || valueOf(b) - valueOf(a) || (a.route < b.route ? -1 : 1);
-
-/** The first `shown` rows, and the rest behind a fold that says how many it hides. */
-function fold<Row>(rows: readonly Row[], shown: number, noun: string) {
-  const hidden = rows.slice(shown);
-  return {
-    rows: rows.slice(0, shown),
-    folded:
-      hidden.length === 0
-        ? null
-        : {
-            rows: hidden,
-            show: `Show ${counted(hidden.length, `more ${noun}`)}`,
-            hide: `Hide ${counted(hidden.length, noun)}`,
-          },
-  };
-}
 
 const short = (commit: string) => commit.slice(0, 7);
 

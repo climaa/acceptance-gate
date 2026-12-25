@@ -16,6 +16,23 @@
   }
 }
 
+/* A StatePies pie's 128px, and 92px on a phone. */
+.ds-pie--sm {
+  inline-size: calc(var(--space-16) + var(--space-6) + var(--space-1));
+}
+
+@media (width >= 768px) {
+  .ds-pie--sm {
+    inline-size: calc(var(--space-16) * 2);
+  }
+}
+
+/* Warning beside danger is close in hue: a seam of the ground parts them. */
+.ds-pie--sm .ds-pie__slice {
+  stroke: var(--ds-pie-seam, var(--color-bg));
+  stroke-width: 1.5;
+}
+
 .ds-pie__slice--chart {
   fill: var(--color-chart);
 }
@@ -34,6 +51,14 @@
 
 .ds-pie__slice--rest {
   fill: var(--color-text-muted);
+}
+
+.ds-pie__slice--warning {
+  fill: var(--color-warning-text);
+}
+
+.ds-pie__slice--danger {
+  fill: var(--color-danger-text);
 }
 
 .ds-pie-swatch {
@@ -63,4 +88,12 @@
 
 .ds-pie-swatch--rest {
   background-color: var(--color-text-muted);
+}
+
+.ds-pie-swatch--warning {
+  background-color: var(--color-warning-text);
+}
+
+.ds-pie-swatch--danger {
+  background-color: var(--color-danger-text);
 }

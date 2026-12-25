@@ -45,13 +45,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Moves to the next line whole, and breaks inside only when longer than a line. */
-.census-shift__part {
-  display: inline-block;
-  max-inline-size: 100%;
-  white-space: pre-wrap;
-}
-
 .census-shift__route {
   font-weight: var(--weight-bold);
 }
@@ -150,25 +143,6 @@
   gap: 2px;
 }
 
-/* The control is the design system's small button, on the native summary. */
-.census-shift__fold > summary {
-  inline-size: fit-content;
-  list-style: none;
-}
-
-.census-shift__fold > summary::-webkit-details-marker {
-  display: none;
-}
-
-.census-shift__fold[open] > summary {
-  margin-block-end: var(--space-5);
-}
-
-.census-shift__fold[open] .census-shift__show,
-.census-shift__fold:not([open]) .census-shift__hide {
-  display: none;
-}
-
 .census-shift__panel {
   display: flex;
   flex-direction: column;
@@ -191,7 +165,7 @@
   gap: var(--space-2);
 }
 
-.census-shift__panel .census-shift__fold[open] > summary {
+.census-shift__panel .census-fold[open] > summary {
   margin-block-end: var(--space-3);
 }
 

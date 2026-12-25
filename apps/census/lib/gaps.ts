@@ -20,12 +20,19 @@ import { mismatched } from './collect/tiles.ts';
 import type { FallowReports } from './collect/health.ts';
 import {
   exemptFromLoading,
+  exemptFromMetadata,
   exemptFromStory,
   FEATURE_MAP,
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
-import type { Gap, GapKind, Workspace } from './measurement.ts';
+import type {
+  Gap,
+  GapKind,
+  PageMetadata,
+  RouteMetadata,
+  Workspace,
+} from './measurement.ts';
 import { holds } from './workspace-path.ts';
 
 /** What a component or screen story can lack. */
@@ -47,6 +54,8 @@ export interface VisualSubjects {
     error: BoundarySource;
     notFound: BoundarySource;
   }[];
+  /** An App Router app's metadata: kept here too, for a level that measures no Visual. */
+  pageMetadata?: PageMetadata | undefined;
 }
 
 /** `<kind>:<workspace path>[:<subject>]`, the subject left out when it is the workspace. */
@@ -102,7 +111,7 @@ const isRouteGap =
 function visualGaps(
   ws: Workspace,
   subjects: VisualSubjects,
-  map: Pick<FeatureMap, 'noLoading' | 'noStory'>,
+  map: Pick<FeatureMap, 'noLoading' | 'noStory' | 'noMetadata'>,
 ): Draft[] {
   const incomplete: Draft[] = subjects.incomplete
     .filter((story) => story.missing.length > 0)
@@ -137,9 +146,48 @@ function visualGaps(
     ...incomplete,
     ...unstoried,
     ...routes,
+    ...metadataGaps(ws, subjects.pageMetadata, map),
     ...boardGaps(ws),
     ...tileGaps(ws),
     ...shiftGaps(ws),
+  ];
+}
+
+const metadataTitle = (route: RouteMetadata) =>
+  route.source === 'inherited'
+    ? `${route.route} has no metadata of its own, only what ${route.from} states`
+    : `${route.route} has no metadata, in its page or a layout`;
+
+/**
+ * One gap per route whose page states no metadata, inherited or not, unless the map
+ * says why (`FeatureMap.noMetadata`); and one for an app none of whose layouts sets
+ * `metadataBase`.
+ */
+function metadataGaps(
+  ws: Workspace,
+  read: PageMetadata | undefined,
+  map: Pick<FeatureMap, 'noMetadata'>,
+): Draft[] {
+  if (read === undefined) return [];
+  const routes: Draft[] = read.routes
+    .filter(({ source }) => source !== 'own')
+    .filter(({ route }) => !exemptFromMetadata(map, ws.path, route))
+    .map((route) => ({
+      dimension: 'visual',
+      kind: 'metadata-missing',
+      subject: route.route,
+      idSubject: route.route,
+      title: `${ws.name}: ${metadataTitle(route)}`,
+    }));
+  if (read.metadataBase) return routes;
+  return [
+    ...routes,
+    {
+      dimension: 'visual',
+      kind: 'metadata-base-missing',
+      subject: read.layout,
+      title: `${ws.name}: no layout sets metadataBase`,
+    },
   ];
 }
 
@@ -404,7 +452,8 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * workspace missing from it has no Visual subjects to judge. `map` says which
  * workspaces are deployed apps: this repository's unless another's is given.
  * A loading state the map declares a route without on purpose is no gap, nor is
- * a story the map declares a component without.
+ * a story the map declares a component without, nor metadata it says why a route
+ * does without.
  * `audit` brings the audit kinds, and only when its `level` is set.
  */
 export function deriveGaps(

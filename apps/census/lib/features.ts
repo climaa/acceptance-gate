@@ -82,6 +82,12 @@ export interface FeatureMap {
    * story-missing gap; it still counts as unstoried in the Visual figures.
    */
   readonly noStory?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Deployed-app workspace path → route → why it deliberately has no metadata of
+   * its own. Such a route is never a metadata gap; it still counts as inherited or
+   * none in the Metadata pie.
+   */
+  readonly noMetadata?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** Whether `map` declares `route` of the app built from `workspace` exempt from a loading state. */
@@ -95,6 +101,18 @@ export function exemptFromLoading(
       ? map.noLoading[workspace]
       : undefined;
   return routes?.includes(route) ?? false;
+}
+
+/** Whether `map` says why `route` of the app built from `workspace` has no metadata of its own. */
+export function exemptFromMetadata(
+  map: Pick<FeatureMap, 'noMetadata'>,
+  workspace: string,
+  route: string,
+): boolean {
+  const { noMetadata = {} } = map;
+  return (
+    Object.hasOwn(noMetadata, workspace) && Object.hasOwn(noMetadata[workspace]!, route)
+  );
 }
 
 /** Whether `map` declares `component` of `workspace` exempt from a story. */

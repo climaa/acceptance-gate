@@ -278,6 +278,8 @@ describe('gapCounts', () => {
       'acceptance-missing': 0,
       'tile-mismatch': 0,
       'layout-shift': 0,
+      'metadata-missing': 0,
+      'metadata-base-missing': 0,
     });
   });
 });

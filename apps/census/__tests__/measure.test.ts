@@ -197,6 +197,10 @@ vi.mock('../lib/collect/routes.ts', () => ({
   errorSummary: () => ({ routes: 0 }),
   exportsErrorBoundary: () => false,
 }));
+vi.mock('../lib/collect/page-metadata.ts', () => ({
+  pageMetadata: (files: string[], read: (file: string) => string, at: string) =>
+    files.includes('page.tsx') ? { at, source: read('page.tsx') } : undefined,
+}));
 vi.mock('../lib/collect/visual.ts', () => ({
   appComponents: () => [],
   appModules: () => [],
@@ -889,6 +893,35 @@ describe('census:measure', () => {
       expect(String(stderr.mock.calls.at(-1)![0])).toContain(
         'no browser installed. Install it: pnpm',
       );
+    });
+  });
+
+  describe('the metadata of its pages', () => {
+    const metadataOf = (path: string) =>
+      (dimension('visual')[path] as { pageMetadata?: unknown }).pageMetadata;
+
+    beforeEach(() => {
+      fake.files.set(at('apps/census/app/page.tsx'), 'the page');
+    });
+
+    it('is read for an App Router app alone, from its own app directory', async () => {
+      // Arrange
+      fake.visualState = 'measured';
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(metadataOf('apps/census')).toEqual({ at: 'app', source: 'the page' });
+      expect(metadataOf('apps/e2e')).toBeUndefined();
+    });
+
+    it('is not drawn where Visual is not measured', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(metadataOf('apps/census')).toBeUndefined();
     });
   });
 
