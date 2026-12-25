@@ -3,7 +3,7 @@ import path from 'node:path';
 // Imported explicitly rather than relying on `globals: true` — same reason as
 // content.test.ts: tsconfig's `**/*.ts` include means tsc typechecks this file.
 import { describe, expect, it } from 'vitest';
-import { readArchiveJson } from '../scripts/still-from-lottie.mjs';
+import { readArchiveJson, THEME_FILES, TOKENS } from '../scripts/still-from-lottie.mjs';
 import {
   ALL_STATES,
   EVENTS,
@@ -13,6 +13,7 @@ import {
   STATE_MACHINE,
   THEMES,
 } from '../lib/changelog-sync-asset';
+import { tokenValue } from './token-sheet';
 
 /**
  * The contract between `ChangelogSyncButton` and `changelog-sync.lottie`.
@@ -103,5 +104,40 @@ describe('the state machine', () => {
 
   it('accepts exactly the five inputs the control fires', () => {
     expect(sorted(declaredInputs)).toEqual(sorted(Object.values(EVENTS)));
+  });
+});
+
+/**
+ * A Lottie theme stores a colour as numbers, so the file repeats the palette. The
+ * still's generator says which token each slot is; this says the numbers are still
+ * that token's.
+ */
+describe('the theme colours', () => {
+  /** The slots with no role in the design system: the pencil's own colours. */
+  const ARTWORK = ['pencil-eraser', 'pencil-body', 'pencil-tip'];
+
+  type Rule = { id: string; value: number[] };
+
+  const hex = (value: number[]) =>
+    `#${value
+      .map((part) =>
+        Math.round(part * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+
+  it.each(['light', 'dark'] as const)('are their tokens in %s', (theme) => {
+    // Arrange
+    const rules: Rule[] = readArchiveJson(THEME_FILES[theme]).rules;
+    const tied = rules.filter(({ id }) => !ARTWORK.includes(id));
+
+    // Act
+    const stored = tied.map(({ id, value }) => [id, hex(value)]);
+
+    // Assert
+    expect(stored).toEqual(
+      Object.entries(TOKENS).map(([id, token]) => [id, tokenValue(token ?? '', theme)]),
+    );
   });
 });
