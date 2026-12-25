@@ -3,6 +3,7 @@
  * home summarises; this page details. Pure, like the home's view models: every
  * figure is read off the committed measurement and the components only draw it.
  */
+import { slowUrls } from './paint.ts';
 import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui-extend';
 
 import { boardComplete } from './board-checks.ts';
@@ -604,7 +605,10 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       anchor: gapAnchor(g.id),
       title: g.title,
       kind: g.kind,
-      prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
+      prompt: gapPrompt(
+        { ...g, urls: [...openUrls(ws, g), ...slowUrls(ws, g)] },
+        ws.path,
+      ),
       ...seeIn(ws, g.kind),
     })),
   })).filter((g) => g.rows.length > 0);

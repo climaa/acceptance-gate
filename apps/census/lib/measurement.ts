@@ -51,6 +51,7 @@ export const GAP_KINDS = [
   'layout-shift',
   'metadata-missing',
   'metadata-base-missing',
+  'slow-paint',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 

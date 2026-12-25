@@ -70,7 +70,7 @@ export interface PromptedGap {
   /** The thing that is missing: a file, a story id, a component, `route:state`, a board stem. */
   subject: string;
   title: string;
-  /** A layout-shift gap's open addresses, which neither its subject nor its title names. */
+  /** A layout-shift or slow-paint gap's open addresses, which neither its subject nor its title names. */
   urls?: readonly OpenUrl[];
 }
 
@@ -213,6 +213,19 @@ function layoutShiftPrompt({ subject, urls = [] }: PromptedGap, path: string): s
   return `/sc:implement keep ${subject} in ${path} still while its responses arrive late, at a layout shift of 0.1 or less${read}: an element named here is what moved, not what pushed it, so look for what arrives late before it with no space reserved, and reserve it. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json`;
 }
 
+/** `/blog/a takes 4.8 s on mobile, where its largest element is img.hero`. */
+const painted = ({ url, value, viewport, largest }: OpenUrl) =>
+  `${url} takes ${(value / 1000).toFixed(1)} s on ${viewport}${largest === undefined ? '' : `, where its largest element is ${largest}`}`;
+
+/**
+ * Analyse, then fix: the figure says the largest element is late, never why. The
+ * causes named are the ones a clean load can show, since nothing was made late.
+ */
+function slowPaintPrompt({ subject, urls = [] }: PromptedGap, path: string): string {
+  const read = urls.length === 0 ? '' : ` (${urls.map(painted).join('; ')})`;
+  return `/sc:improve ${path} --type performance --safe ${subject} paints its largest element later than 4 s on a clean load${read}: first find why it is late (an image far larger than its box or loaded lazily, a font that holds the text back, data or a script the first paint waits for), then fix that cause alone, without changing what the page draws. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json; each address's paint is in out.json`;
+}
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
 const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
@@ -248,6 +261,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   'layout-shift': layoutShiftPrompt,
   'metadata-missing': (gap, path) => metadataPrompt(path, [gap.subject]),
   'metadata-base-missing': (gap, path) => metadataBasePrompt(path, gap.subject),
+  'slow-paint': slowPaintPrompt,
 };
 
 /**

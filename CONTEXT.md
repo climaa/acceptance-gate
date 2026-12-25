@@ -279,7 +279,8 @@ How long a page's largest element takes to show, per address and viewport, read
 from the real app in census's browser in a load of its own with nothing made
 late. The library's figure, LCP, on this machine and this network: never what
 readers' own browsers report. Read beside the layout shift, never in the same
-load, whose late responses would slow it on purpose.
+load, whose late responses would slow it on purpose. Past 4 s the address's
+route is a gap; between 2.5 s and 4 s it needs work and is none.
 _Avoid_: LCP alone in prose, which readers take for the field figure; speed,
 performance, load time.
 
