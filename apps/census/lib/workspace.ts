@@ -585,9 +585,11 @@ function filesTable(m: Measurement, ws: Workspace): WorkspaceView['files'] {
   };
 }
 
-/** A gap's way back to the card that draws its figure, for the kinds that have one. */
-function seeIn(kind: GapKind) {
-  const card = gapCard(kind);
+/** A gap's way back to the card that draws its figure, for the kinds that have one.
+ * An audit that measures no Visual files the gap and draws no card to go to. */
+function seeIn(ws: Workspace, kind: GapKind) {
+  const drawn = ws.dimensions.visual.state === 'measured';
+  const card = drawn ? gapCard(kind) : undefined;
   return card === undefined
     ? {}
     : { seeIn: { href: card.hash, label: `See it in ${card.title}` } };
@@ -603,7 +605,7 @@ function gapsOf(m: Measurement, ws: Workspace): WorkspaceView['gaps'] {
       title: g.title,
       kind: g.kind,
       prompt: gapPrompt({ ...g, urls: openUrls(ws, g) }, ws.path),
-      ...seeIn(g.kind),
+      ...seeIn(ws, g.kind),
     })),
   })).filter((g) => g.rows.length > 0);
   return { count: sum(groups.map((g) => g.rows.length)), groups };

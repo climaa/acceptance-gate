@@ -177,6 +177,34 @@ describe('the metadata gaps', () => {
   });
 });
 
+describe('the metadata gaps of an audit that measures no Visual', () => {
+  it('offer no way back to a card the page does not draw', () => {
+    // Arrange
+    const visual = {
+      dimension: 'visual',
+      state: 'unmeasured',
+      reason: 'level 1',
+    } as const;
+    const audited = {
+      ...measurement,
+      workspaces: measurement.workspaces.map((ws) =>
+        ws === blog ? { ...ws, dimensions: { ...ws.dimensions, visual } } : ws,
+      ),
+    };
+
+    // Act
+    const view = workspaceView(audited, 'blog', map)!;
+
+    // Assert
+    const rows = view.gaps.groups
+      .flatMap((group) => group.rows)
+      .filter(({ kind }) => kind.startsWith('metadata-'));
+    expect(view.pageMetadata).toBeNull();
+    expect(rows).toHaveLength(13);
+    expect(rows.every(({ seeIn }) => seeIn === undefined)).toBe(true);
+  });
+});
+
 describe('PageMetadata', () => {
   const { writeText, render, find } = clipboardHarness();
   const all = (selector: string) => [
