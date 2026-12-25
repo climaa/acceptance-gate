@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **`semver` is patched everywhere in the lockfile.** Storybook held 7.8.5, where a very long version range blocks the process (CVE-2026-137201); 7.8.6 is in its range. Only the build tools use it here, on ranges this repository writes.
 - **A child's locked rows in census can be read, and say why they are locked.** They were dimmed to 2.3:1 in light, and only a screen reader heard the reason. The names now take the full muted colour, and `in parent` stands beside `core`; a screen reader hears it once for the list.
 - **The Storybook kit's token check holds a repository with more looks than two.** It read every role after the dark block's opening as a dark one, so a palette of its own that keeps a role's light value turned it red. Found while porting the kit to pension-imss.
 - **The CRAP gate no longer refuses a repository for covering its last measured function.** With only Playwright steps left on the frozen list, which no coverage map holds, every score was an estimate and the gate read that as a missing map. It now asks that only of files the map holds. Found while porting to mape-tournament.
