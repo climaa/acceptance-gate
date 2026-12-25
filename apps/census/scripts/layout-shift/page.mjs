@@ -18,7 +18,7 @@ import {
 } from '../../lib/collect/layout-shift.ts';
 import { withOptOut } from '../../lib/collect/route-urls.ts';
 import { startProxy } from './proxy.mjs';
-import { createRelease, sleep } from './release.mjs';
+import { createFreeRelease, createRelease, sleep } from './release.mjs';
 
 /** How often the page and the waits are looked at. */
 const POLL = 50;
@@ -45,6 +45,12 @@ function installMeter(library) {
     ({ value, attribution }) => {
       Object.assign(meter, { value, moved: attribution.largestShiftTarget });
       meter.calls += 1;
+    },
+    { reportAllChanges: true },
+  );
+  library.onLCP(
+    ({ value, attribution }) => {
+      meter.paint = { value, largest: attribution.target };
     },
     { reportAllChanges: true },
   );
@@ -257,6 +263,27 @@ async function read(load) {
   return { value, ...(moved ? { moved } : {}) };
 }
 
+/**
+ * The clean load: nothing is held and nothing is scrolled, since a scroll by script
+ * would not end the metric and one by input would. Its figure is the last candidate
+ * the page had named once it was at rest.
+ */
+async function readPaint(load) {
+  await open(load);
+  const { paint, path } = await atRest(load);
+  const problem = loadProblem({
+    asked: new URL(load.url, load.proxy.base).pathname,
+    ended: path,
+    calls: paint === undefined ? 0 : 1,
+    tooSoon: false,
+    held: [],
+    failed: load.proxy.seen.failed,
+    blocked: [...load.blocked, ...load.proxy.seen.blocked],
+  });
+  if (problem) throw new Unmeasured(problem);
+  return { paint: paint.value, ...(paint.largest ? { largest: paint.largest } : {}) };
+}
+
 /** A limit that can be put back once the page's height is known, never past `most`. */
 function timeLimit(most, base) {
   const started = Date.now();
@@ -298,15 +325,18 @@ function answerOf({ document, matched }) {
 }
 
 /**
- * Load `url` once and say how much it shifted, or why that is not known. Never
+ * Load `url` once and say how much it shifted, or how long its largest element took to
+ * paint, or why that is not known. Never
  * throws: one URL that fails costs no other its figure.
  * @param {import('playwright').Browser} browser
  * @param {{ origin: string, host?: string, url: string, viewport: 'mobile' | 'desktop',
- *   styles?: number, until?: number, limits?: { urlBase: number, urlMost: number } }} job
+ *   styles?: number, clean?: boolean, until?: number,
+ *   limits?: { urlBase: number, urlMost: number } }} job
  *   `until` is when the app's own time ends; `limits`, one URL's, CONDITIONS' by default.
+ *   `clean` reads the largest paint with nothing held, in place of the shift.
  */
 export async function measureUrl(browser, job) {
-  const { origin, host, url, viewport, styles, until: end = Infinity } = job;
+  const { origin, host, url, viewport, styles, clean, until: end = Infinity } = job;
   const { limits = CONDITIONS } = job;
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
@@ -314,7 +344,7 @@ export async function measureUrl(browser, job) {
     colorScheme: 'light',
     serviceWorkers: 'block',
   });
-  const release = createRelease({ styles });
+  const release = clean ? createFreeRelease() : createRelease({ styles });
   const proxy = await startProxy({ origin, host, release });
   const limit = timeLimit(end, limits.urlBase);
   const blocked = [];
@@ -342,7 +372,7 @@ export async function measureUrl(browser, job) {
     load.page = await context.newPage();
     followRequests(load);
     watchImages(load);
-    outcome = await Promise.race([read(load), limit.expired]);
+    outcome = await Promise.race([(clean ? readPaint : read)(load), limit.expired]);
   } catch (cause) {
     outcome = { reason: reasonOf(cause) };
   } finally {

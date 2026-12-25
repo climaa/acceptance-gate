@@ -12,8 +12,10 @@ type Job = {
   url: string;
   viewport: 'mobile' | 'desktop';
   styles?: number;
+  clean?: boolean;
 };
 type Outcome = Pick<Load, 'value' | 'reason'> & { status?: number; moved?: string };
+type Painted = { paint?: number; largest?: string; reason?: string };
 
 const fake = vi.hoisted(() => ({
   launch: vi.fn(),
@@ -36,13 +38,28 @@ const control = ({ url, viewport }: Job): Outcome => {
   return page.expected ? { value: page.expected[viewport] } : { reason: 'never painted' };
 };
 
+/** What each control page's clean load should read. */
+const cleanControl = (job: Job): Painted =>
+  control(job).reason === undefined
+    ? { paint: 300, largest: 'p.text' }
+    : { reason: 'never painted' };
+
+/** What a clean load reads of the app, unless a case says otherwise. */
+let paints: (job: Job) => Painted;
+
 /** The measurer reads what `site` says of the app, and the control pages as they are. */
-function readings(site: (job: Job) => Outcome, controls = control) {
+function readings(
+  site: (job: Job) => Outcome,
+  controls = control,
+  cleanControls = cleanControl,
+) {
+  const shifted = (job: Job) => (job.origin === SITE ? site(job) : controls(job));
+  const painted = (job: Job) => (job.origin === SITE ? paints(job) : cleanControls(job));
   fake.measureUrl.mockImplementation(async (_browser: unknown, job: Job) => ({
     load: {
       url: job.url,
       viewport: job.viewport,
-      ...(job.origin === SITE ? site(job) : controls(job)),
+      ...(job.clean ? painted(job) : shifted(job)),
     },
     delayed: { image: 1 },
     placed: 0,
@@ -50,10 +67,29 @@ function readings(site: (job: Job) => Outcome, controls = control) {
   }));
 }
 
-const asked = () =>
+const fromSite = () =>
   fake.measureUrl.mock.calls
     .map(([, job]) => job as Job)
     .filter((job) => job.origin === SITE);
+/** The loads that read the shift, and those that read the largest paint. */
+const asked = () => fromSite().filter((job) => !job.clean);
+const askedClean = () => fromSite().filter((job) => job.clean);
+
+/** What `JSON.parse` gives: the written side, read as loosely as it always was here. */
+type Json = ReturnType<typeof JSON.parse>;
+
+/** A side without its largest paints: what the cases about the shift compare. */
+function shiftsOf(side: Json): Json {
+  const bare = ({ paint: _paint, ...url }: { paint?: unknown }) => url;
+  if (side.routes === undefined) return side;
+  return {
+    ...side,
+    routes: side.routes.map((route: { urls?: object[] }) =>
+      route.urls ? { ...route, urls: route.urls.map(bare) } : route,
+    ),
+    unmatched: side.unmatched.map(bare),
+  };
+}
 
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'layout-shift-'));
@@ -65,6 +101,7 @@ beforeEach(() => {
     'fetch',
     vi.fn(async () => sitemap()),
   );
+  paints = () => ({ paint: 1200.4, largest: 'h1.title' });
   readings(() => ({ value: 0 }));
 });
 afterEach(() => {
@@ -93,7 +130,8 @@ async function inputArgs(input: object) {
 /** Runs the app command over `input`; the exit code and the side it wrote. */
 async function runApp(input: object = INPUT, ...flags: string[]) {
   const code = await main([...(await inputArgs(input)), ...flags]);
-  return { code, side: JSON.parse(readFileSync(path.join(dir, 'out.json'), 'utf8')) };
+  const whole = JSON.parse(readFileSync(path.join(dir, 'out.json'), 'utf8'));
+  return { code, side: shiftsOf(whole), whole };
 }
 
 describe('main --self-check', () => {
@@ -115,6 +153,40 @@ describe('main --self-check', () => {
     expect(held).toHaveLength(CONTROL_PAGES.filter((p) => p.paintsLate).length * 2);
   });
 
+  it('reads the pages kept for it once more with nothing held', async () => {
+    // Arrange & Act
+    await main(['--self-check']);
+
+    // Assert
+    const clean = fake.measureUrl.mock.calls
+      .map(([, job]) => job as Job)
+      .filter((job) => job.clean);
+    expect(clean.map(({ url, viewport }) => `${url} ${viewport}`)).toEqual([
+      '/control.html mobile',
+      '/control.html desktop',
+      '/never-paints.html mobile',
+      '/never-paints.html desktop',
+    ]);
+  });
+
+  it('exits 1 when a clean load times a page that never paints', async () => {
+    // Arrange
+    readings(
+      () => ({ value: 0 }),
+      control,
+      () => ({ paint: 300, largest: 'p.text' }),
+    );
+
+    // Act
+    const code = await main(['--self-check']);
+
+    // Assert
+    expect(code).toBe(1);
+    expect(lines).toContain(
+      'The control failed: never-paints.html (mobile, clean) read 300 ms, not refused',
+    );
+  });
+
   it('exits 1 when the control reads as the still page does', async () => {
     // Arrange
     readings(
@@ -134,6 +206,57 @@ describe('main --self-check', () => {
 });
 
 describe('main --app', () => {
+  it('reads each URL once more with nothing held, and keeps its largest paint beside its shift', async () => {
+    // Arrange & Act
+    const { whole } = await runApp(INPUT, '--checked');
+
+    // Assert
+    const [url] = whole.routes.find(({ route }: { route: string }) => route === '/').urls;
+    expect(url.paint).toEqual({
+      state: 'measured',
+      mobile: 1200,
+      desktop: 1200,
+      largest: 'h1.title',
+    });
+    expect(askedClean()).toHaveLength(new Set(asked().map(({ url }) => url)).size * 2);
+    expect(lines).toContain('/ mobile, clean: largest paint 1200 ms');
+  });
+
+  it('reads again a paint over the first line, and keeps the quicker', async () => {
+    // Arrange
+    let reads = 0;
+    paints = ({ url }) => {
+      if (url !== '/') return { paint: 900, largest: 'h1.title' };
+      reads += 1;
+      return { paint: reads > 2 ? 2400 : 3100, largest: 'img.hero' };
+    };
+
+    // Act
+    const { whole } = await runApp(INPUT, '--checked');
+
+    // Assert
+    const [url] = whole.routes.find(({ route }: { route: string }) => route === '/').urls;
+    expect(url.paint).toMatchObject({ mobile: 2400, desktop: 2400 });
+    expect(askedClean().filter((job) => job.url === '/')).toHaveLength(4);
+    expect(askedClean().filter((job) => job.url === '/blog/a')).toHaveLength(2);
+  });
+
+  it('says why a largest paint is not known, and keeps the shift', async () => {
+    // Arrange
+    paints = () => ({ reason: 'timed out' });
+
+    // Act
+    const { whole } = await runApp(INPUT, '--checked');
+
+    // Assert
+    const [url] = whole.routes.find(({ route }: { route: string }) => route === '/').urls;
+    expect(url).toMatchObject({
+      state: 'measured',
+      mobile: 0,
+      paint: { state: 'unmeasured', reason: 'timed out' },
+    });
+  });
+
   it('writes the side: every URL with its figures, and what the code lacks as absent', async () => {
     // Arrange
     readings(({ url }) =>
@@ -255,7 +378,7 @@ describe('main --app', () => {
     await runApp(INPUT, '--checked');
 
     // Assert
-    expect(fake.measureUrl.mock.calls).toHaveLength(asked().length);
+    expect(fake.measureUrl.mock.calls).toHaveLength(fromSite().length);
   });
 
   it('measures the known routes of a site with no sitemap', async () => {

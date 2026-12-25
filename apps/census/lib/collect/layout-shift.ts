@@ -7,9 +7,16 @@
  * conditions are the same for every repository: never a field of its config.
  * Nothing here opens a browser; scripts/layout-shift.mjs does.
  */
-import { type Filed, GOOD, listedOn, type MeasuredSide } from '../layout-shift.ts';
+import {
+  type Filed,
+  GOOD,
+  listedOn,
+  type MeasuredSide,
+  PAINT_GOOD,
+} from '../layout-shift.ts';
 import type {
   MeasuredUrl,
+  Paint,
   ShiftRoute,
   ShiftSide,
   ShiftUrl,
@@ -303,6 +310,50 @@ export function toRepeat(first: readonly Load[], routes: readonly string[]): str
   return [...repeated];
 }
 
+/** One URL at one viewport in the clean load: its largest paint, or why there is none. */
+export type PaintLoad = {
+  url: string;
+  viewport: ViewportName;
+  status?: number;
+  matched?: string;
+} & (
+  | { paint: number; largest?: string; reason?: undefined }
+  | { reason: string; paint?: undefined }
+);
+
+type ReadPaint = Extract<PaintLoad, { paint: number }>;
+const wasPainted = (load: PaintLoad): load is ReadPaint => load.paint !== undefined;
+
+/** The URLs whose largest paint is read again: any over the first line at a viewport. */
+export const paintToRepeat = (first: readonly PaintLoad[]): string[] => [
+  ...new Set(
+    first.filter((load) => wasPainted(load) && load.paint > PAINT_GOOD).map((l) => l.url),
+  ),
+];
+
+/** The quickest reading: the machine can only slow a load down, never hurry it. */
+const quickest = (loads: readonly PaintLoad[]): ReadPaint | undefined =>
+  loads.filter(wasPainted).sort((a, b) => a.paint - b.paint)[0];
+
+/** One URL's largest paint, from its clean loads; undefined when none was made. */
+export function paintRecord(loads: readonly PaintLoad[]): Paint | undefined {
+  if (loads.length === 0) return undefined;
+  const at = (name: ViewportName) => loads.filter((load) => load.viewport === name);
+  const mobile = quickest(at('mobile'));
+  const desktop = quickest(at('desktop'));
+  if (mobile === undefined || desktop === undefined) {
+    const [failed] = at(mobile === undefined ? 'mobile' : 'desktop');
+    return { state: 'unmeasured', reason: failed?.reason ?? NOT_LISTED };
+  }
+  const { largest } = desktop.paint > mobile.paint ? desktop : mobile;
+  return {
+    state: 'measured',
+    mobile: Math.round(mobile.paint),
+    desktop: Math.round(desktop.paint),
+    ...(largest === undefined ? {} : { largest }),
+  };
+}
+
 const NOT_LISTED = 'not asked for: only the other side lists it';
 const NOT_ASKED = 'No known URL: neither the sitemap nor the config names one';
 
@@ -337,6 +388,7 @@ function urlRecord(url: string, loads: readonly Load[]): MeasuredUrl | Unmeasure
  * One side's record, as the measurement holds it: `urls` are all the known ones,
  * `routes` every route either side has, and `side` what this one says about
  * itself. A URL no route answers is kept apart, with its figures or its reason.
+ * `paints` are the clean loads, each URL's kept beside its shift.
  */
 export function shiftSide(
   loads: readonly Load[],
@@ -345,14 +397,19 @@ export function shiftSide(
     routes,
     side,
   }: { urls: readonly string[]; routes: readonly string[]; side: SidePages },
+  paints: readonly PaintLoad[] = [],
 ): ShiftSide {
   const groups = byUrl(loads);
+  const paintOf = (url: string) => {
+    const paint = paintRecord(paints.filter((load) => load.url === url));
+    return paint === undefined ? {} : { paint };
+  };
   const asked = new Map<string, ShiftUrl[]>();
   const unmatched: (MeasuredUrl | UnmeasuredUrl)[] = [];
   for (const url of urls) {
     const own = groups.get(url) ?? [];
     const route = routeOf(url, routes, matchedBy(own));
-    const record = urlRecord(url, own);
+    const record = { ...urlRecord(url, own), ...paintOf(url) };
     if (route === undefined) {
       unmatched.push(record);
       continue;
@@ -571,6 +628,25 @@ export const CONTROL_TOLERANCE = 0.002;
 
 /** Milliseconds the stylesheet of a page that paints late is held. */
 export const CONTROL_STYLES_HELD = 800;
+
+/** The control pages read once more with nothing held, for their largest paint. */
+export const PAINT_CONTROLS = ['control.html', 'never-paints.html'] as const;
+
+/**
+ * What is wrong with one clean reading of a control page: a page that paints is read
+ * within the first line and names its element, and one that does not is refused.
+ */
+export function paintControlProblem(
+  page: ControlPage,
+  load: PaintLoad,
+): string | undefined {
+  const at = `${page.file} (${load.viewport}, clean)`;
+  if (page.expected === undefined)
+    return wasPainted(load) ? `${at} read ${load.paint} ms, not refused` : undefined;
+  if (!wasPainted(load)) return `${at} was not read: ${load.reason}`;
+  if (load.largest === undefined) return `${at} names no element`;
+  return load.paint > PAINT_GOOD ? `${at} read ${Math.round(load.paint)} ms` : undefined;
+}
 
 /** What is wrong with one control reading; undefined when it is as it should be. */
 export function controlProblem(page: ControlPage, load: Load): string | undefined {
