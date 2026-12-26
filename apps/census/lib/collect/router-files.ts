@@ -37,12 +37,25 @@ const CATCH_ALL_PAGE =
 const ONLY_MISSES =
   /export\s+default\s+(?:async\s+)?(?:function\b|\()([^;]*)\{\s*(?:return\s+)?notFound\(\);?\s*\}\s*;?\s*$/;
 
+const withoutComments = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+
+/** A default export whose last statement is `redirect(…)`, with what comes before it. */
+const ENDS_IN_REDIRECT =
+  /export\s+default\s+(?:async\s+)?function\b([\s\S]*)\b(?:redirect|permanentRedirect)\([\s\S]*\);?\s*\}\s*$/;
+
+/** Whether a page's source returns nothing and ends sending its reader elsewhere. */
+export function onlyRedirects(source: string): boolean {
+  const before = ENDS_IN_REDIRECT.exec(withoutComments(source))?.[1];
+  return before !== undefined && !/\breturn\b/.test(before);
+}
+
 /**
  * Whether a catch-all page's source only calls `notFound()`. It exists to draw
  * the not-found page inside a layout, so it is not a page of its own.
  */
 export function onlyMisses(source: string): boolean {
-  const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+  const code = withoutComments(source);
   const before = ONLY_MISSES.exec(code)?.[1];
   return before !== undefined && !/\breturn\b/.test(before);
 }

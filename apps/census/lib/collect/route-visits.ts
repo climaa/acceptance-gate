@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { type FeatureMap, featureWorkspace } from '../features.ts';
 import type { RouteVisits } from '../measurement.ts';
 import { routeOf } from './route-urls.ts';
-import { withoutMissPages } from './router-files.ts';
+import { onlyRedirects, withoutMissPages } from './router-files.ts';
 import { routeStates } from './routes.ts';
 
 export const scenarioVisitsSchema = z.object({
@@ -48,18 +48,35 @@ function appOrigins(
   );
 }
 
+const PAGE = /(?:^|\/)page\.[jt]sx?$/;
+
 /**
- * The routes, among an App Router app's `files`, whose page only draws the miss: a
- * catch-all that always answers 404, which no scenario can visit.
+ * The routes, among an App Router app's `files`, no scenario can visit: a catch-all
+ * that always answers 404, and a page that always sends its reader to another.
  */
-export function missRoutes(
+export function unvisitableRoutes(
   files: readonly string[],
   sourceOf: (file: string) => string,
 ): Set<string> {
-  const pages = new Set(withoutMissPages(files, sourceOf));
-  const misses = files.filter((file) => !pages.has(file));
-  return new Set(routeStates(misses).map(({ route }) => route));
+  const pages = new Set(
+    withoutMissPages(files, sourceOf).filter(
+      (file) => !(PAGE.test(file) && onlyRedirects(sourceOf(file))),
+    ),
+  );
+  const others = files.filter((file) => !pages.has(file));
+  return new Set(routeStates(others).map(({ route }) => route));
 }
+
+/** Whether a route opens with one parameter, as `/[locale]/work` does. */
+const isPrefixed = (route: string) => /^\/\[(?![.[])/.test(route);
+
+/**
+ * The route that answers a path. One that fits no route may be a page whose first
+ * parameter the app fills in without redirecting: `/` answered by `/[locale]`, in the
+ * default language.
+ */
+const answering = (pathname: string, routes: readonly string[]) =>
+  routeOf(pathname, routes) ?? routeOf(`/_${pathname}`, routes.filter(isPrefixed));
 
 const UNRECORDED: RouteVisits = {
   state: 'unmeasured',
@@ -82,7 +99,7 @@ export function routeVisits(
         const route =
           workspace === undefined
             ? undefined
-            : routeOf(pathname, routes[workspace] ?? []);
+            : answering(pathname, routes[workspace] ?? []);
         return route === undefined ? [] : [`${workspace} ${route}`];
       }),
     ),
