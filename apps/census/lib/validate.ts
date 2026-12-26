@@ -15,7 +15,6 @@ import {
   featureWorkspace,
   type FeatureMap,
 } from './features.ts';
-import { openUnvisited } from './gaps.ts';
 import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 import { paintVerdict } from './paint.ts';
 import {
@@ -29,6 +28,7 @@ import {
   type ShiftSide,
   type Workspace,
 } from './measurement.ts';
+import { openUnvisited } from './route-visits.ts';
 
 type Lines = { covered: number; total: number; pct: number };
 

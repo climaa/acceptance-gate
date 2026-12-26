@@ -21,13 +21,13 @@ import type { FallowReports } from './collect/health.ts';
 import {
   exemptFromLoading,
   exemptFromMetadata,
-  exemptFromScenario,
   exemptFromStory,
   FEATURE_MAP,
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
 import { paintVerdict, seconds, slowerOf } from './paint.ts';
+import { openUnvisited } from './route-visits.ts';
 import { counted, plural } from './words.ts';
 import type {
   Gap,
@@ -269,22 +269,6 @@ function paintGaps(ws: Workspace): Draft[] {
       },
     ];
   });
-}
-
-/**
- * The routes no scenario opens, but those the map says why (`FeatureMap.noScenario`).
- * None for an app no scenario visits: that is one gap, not one per route.
- */
-export function openUnvisited(
-  ws: Workspace,
-  map: Pick<FeatureMap, 'noScenario'>,
-): string[] {
-  const acceptance = ws.dimensions.acceptance;
-  if (acceptance.state !== 'measured' || acceptance.scenarios === 0) return [];
-  if (acceptance.routes?.state !== 'measured') return [];
-  return acceptance.routes.unvisited.filter(
-    (route) => !exemptFromScenario(map, ws.path, route),
-  );
 }
 
 const unvisitedGaps = (ws: Workspace, map: Pick<FeatureMap, 'noScenario'>): Draft[] =>
