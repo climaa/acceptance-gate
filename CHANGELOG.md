@@ -7,95 +7,99 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- **A blog page that is not found keeps the reader's dark theme.** Next answers a miss with its error document, which React builds again in the browser, so the mark the layout's script left on `<html>` was lost: the page came dark and turned light. The page now puts the theme back before the paint, as census's does.
-- **Every route of the blog and of census is now opened by an acceptance scenario.** Five scenarios close the eight gaps census found: the blog's home leads to its latest articles, a dimension and a category keep their filter, and the dead code and styling pages account for every finding they count.
-- **The rules a token sheet keeps are written once.** Each repository carried its own copy of the token and font checks, up to a thousand lines of it. They are `tokenContract` in `packages/ui` now, and a repository states only its own contrast pairs, themes and font tokens.
-- **What every Next app wires the same way is one package, `packages/next-kit`.** The page-view beacon, the server half of the error reporter and the release tags were copied into each app, with their tests. An app now imports them, and its suite runs the kit's checks over its own files.
-- **Census says nothing of the routes of an app whose scenarios it did not record.** A repository with several lanes may record one of them, and every route of the others' apps would have read as visited by none. Such an app is now unmeasured, with the reason. A page that only draws the 404 or only redirects is left out too, since no scenario can stay on it, and `/` counts as a visit to `/[locale]` when the app serves it there without redirecting. Found while porting the recorder to the children.
-- **Census names the routes no scenario visits.** An app counted as visited with one scenario, whatever its other pages. The acceptance suite now notes each page a passing scenario opens, by a load, a link or a push, and `census:measure` runs it to compare them with the app's routes. Each route left over is a gap, whose command drafts the scenario and stops for review. A route that needs none is in the config's `noScenario`, with the reason. A suite that fails opens no gap.
-- **census reads how long each page's largest element takes to show.** The Layout shift card becomes Web vitals: each route has two bars, how far it moves when its responses arrive late and how long its largest element takes to paint in a second load with nothing held. Past 4 s the route opens a gap, whose command asks for the cause before the fix. A measurement written before the paints were read draws the card as it was.
-- **census says where each Next.js route takes its metadata from.** A page with no title, description or link preview of its own shows its layout's, and nothing said so. Each route is now own, inherited or none, and an app says whether a layout sets `metadataBase`. Inherited opens a gap as much as none; `noMetadata` holds the routes that do without on purpose, with the reason.
-- **census counts a scenario when a runner compiles it.** It went by folder and file name, so a second folder of features was left out and a scenario no lane keeps was counted. Each Playwright config is now read for the features and tags it takes. A scenario no lane runs opens a gap, whose command never edits the `.feature`.
-- **A push runs 25 smoke scenarios, and the whole acceptance suite runs at night.** Every push booted the servers for all 105. The critical path of each app is tagged `@smoke` and has its own exact count; every scenario still runs each night and in the gate's full tier, before a release.
-- **A census page that is not found keeps the reader's dark theme.** Next answers a miss with its error document, which React builds again in the browser, so the mark the layout's script left on `<html>` was lost: the page came dark and turned light. The page now puts the stored theme back before the paint.
-- **Each line of the census Summary leads to what it counts.** They were words alone, so a reader who wanted the gap behind one went looking for it. A line now links to its dimension's page, or to the gaps of the workspace it names; on a category's page it stays within the category, and a page never links to itself. At rest a line looks as before: the underline comes with the pointer or the keyboard.
-- **A census workspace's page no longer jumps on a phone when its heading's face arrives.** The browser's own serif is a fifth narrower than Fraunces, so a name and its tags took one line and then two, and the page moved by 0.247. Headings are now laid out in a stand-in of Fraunces's width until it comes. The page reads as before.
-- **The core lock holds nothing a scanner mistakes for a secret.** A child that scans its commits refused the lock: among some 470 hex digests, a few read as an API key beside a path named `tokens`, and a few held a run of eleven digits. A digest is now letters alone, in groups of eight. Found while porting to pension-imss.
-- **The site icon and the changelog animation are held to their tokens.** Both repeat colours of `tokens.css` that nothing compared, so a new palette would have left them behind. The blog's tests now read the icon, which the four apps share, and each theme of the animation. The raster icons are still made by hand.
-- **A child's gate fails when a core file was edited there.** A child's copy of the core could be changed by hand and nothing said so until someone ran `core-sync` here. Each child now keeps `scripts/gate/core-lock.json`, this repository's commit and a hash of each core file, and the shared check `core-lock` compares its files with it, offline. A port ends by writing the lock, from what is merged here and never from the child's own files. This repository has no lock and omits the check.
-- **`semver` is patched everywhere in the lockfile.** Storybook held 7.8.5, where a very long version range blocks the process (CVE-2026-137201); 7.8.6 is in its range. Only the build tools use it here, on ranges this repository writes.
-- **A child's locked rows in census can be read, and say why they are locked.** They were dimmed to 2.3:1 in light, and only a screen reader heard the reason. The names now take the full muted colour, and `in parent` stands beside `core`; a screen reader hears it once for the list.
-- **The Storybook kit's token check holds a repository with more looks than two.** It read every role after the dark block's opening as a dark one, so a palette of its own that keeps a role's light value turned it red. Found while porting the kit to pension-imss.
-- **The CRAP gate no longer refuses a repository for covering its last measured function.** With only Playwright steps left on the frozen list, which no coverage map holds, every score was an estimate and the gate read that as a missing map. It now asks that only of files the map holds. Found while porting to mape-tournament.
-- **The boards check refuses a sidecar that states no size or scale.** The comparison with the PNG came out as not a number, which nothing found wrong, so an empty sidecar passed. The check now has tests as a command.
-- **A scan no longer hangs on a page with folded content.** The shared axe step waited for each transition's `finished` promise, which Chromium leaves pending under a trace when the content is not rendered; it now reads each animation's state.
-- A page that only redirects owes no screen, and the screens check reads Next's route trees alone: an Expo app answers for its own. The boards check no longer asks for template starters a repository does not have, and the token checks read the sheet a repository names. A page read as a crawler now says what it asks of one (`robots`). Both kits need this to serve every repository of the family.
-- **What every Storybook shares is one package.** `packages/storybook-kit` holds the config, the preview, the build and the checks each repository's `apps/storybook` runs over its own files, so a fix no longer has to reach six copies. A swapped module is now answered however the app imports it, and a repository whose Storybook is published nowhere sends no link preview. It is core, like `packages/e2e-kit`. The published Storybook is unchanged.
-- **The suite-integrity checks fit every child's lanes.** A lane whose projects drive several builds of an app states one exact count per build; an outline is counted by its `Examples` rows, and a control tag on an `Examples` block is laid to its own outline, no longer to the next scenario. A lane's own checks are handed the listed specs, so a rule one repository needs stays there.
+## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
-- **What every acceptance suite shares is one package.** `packages/e2e-kit` holds the steps the family says in the same words (the dark theme, the axe claim, the link previews), the analytics guard and the suite-integrity checks, whose tests no child had. It is core: `scripts/core-sync.mjs` compares it and census locks it in a child. `apps/e2e` stays each repository's own. The axe scan now waits for colour transitions to end, a fix trucutru had first.
+_Released 2026-12-26._
 
-- **The root declares the two packages its tile script imports.** `scripts/pen/tiles-from-dom.mjs` took `pixelmatch` and `pngjs` from `packages/visual-diff`'s manifest; it now imports them by name, at the versions already locked. A child that takes this copy of `scripts/` adds both to its own root `package.json`.
+Sixty-eight PRs since [v1.22.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.22.0) (#1318 → #1392), and two stories. The first: **an app is not covered because one scenario opened it.** Census now names each route no passing scenario opens; it found eight in the blog and in census itself, and five scenarios closed them. The second is what v1.22.0 left open: a copy that nothing compares drifts. What the seven repositories of the family share is now one core, file for file, in packages, scripts and the orchestrator, and a child's gate fails when a core file is edited there.
 
-- **census shows the hidden couplings someone accepted.** They left the refactor targets without a word, their reason in the code alone. An archive button beside the list now carries their count and opens them, each pair with its reason; the measurement records the ones that explained a target. The gap rules and their validator join the list.
+### What earns the minor
 
-- **census leaves a child's copy of the scripts to this repository.** `scripts/`, `.sandcastle/` and the pixel perfect skill are locked under `core` in a child's sidebar and not measured there, as the core packages are, once the child keeps its own scripts in `tools/`.
+| Layer                                                                                                                                                                                     | PRs                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Census names each route no scenario visits, read from the pages the acceptance suite opened, and says nothing of an app whose scenarios it did not record; the routes it found are opened | #1385, #1386, #1387, #1388, #1392               |
+| Census reads each page's largest paint beside its layout shift, and the card becomes Web vitals; a paint past 4 s is a gap                                                                | #1374, #1375, #1377, #1379                      |
+| Census says where each Next.js route takes its metadata from, and an inherited one is a gap                                                                                               | #1372, #1373, #1380                             |
+| Census counts a scenario when a runner compiles it, and a scenario no lane runs is a gap                                                                                                  | #1376, #1378                                    |
+| Census is easier to read: each Summary line leads to what it counts, the accepted couplings open with their reasons, and a workspace's page no longer jumps on a phone                    | #1350, #1369, #1384                             |
+| Census leaves a child's copies to this repository to measure, shows them locked, and says why; coverage from a shared preset counts                                                       | #1327, #1328, #1330, #1345, #1363               |
+| The design system is two packages, `packages/ui` for the family and `packages/ui-extend` for each repository; the differ is one package with one file of its own                          | #1331, #1332, #1333, #1334, #1335, #1336        |
+| The scripts, the orchestrator and the pixel-perfect skill are core, and what a repository answers for itself is in a `project` file beside each                                           | #1341, #1342, #1343, #1344                      |
+| Three new core packages: `packages/e2e-kit`, `packages/storybook-kit` and `packages/next-kit`; the token rules are one contract in `packages/ui`                                          | #1354, #1355, #1356, #1357, #1358, #1390, #1391 |
+| One command names the child that is behind on the core, and a child's gate fails when a core file was edited there                                                                        | #1337, #1366, #1368                             |
+| A push runs 25 smoke scenarios, and every scenario runs each night and before a release                                                                                                   | #1381                                           |
+| The gate verifies the commit that is pushed and not the edits beside it, refuses a wrong token name and a sidecar with no size, and the boards take their colours from the sheet          | #1338, #1339, #1340, #1360, #1361, #1362        |
 
-- **The scripts, the Sandcastle orchestrator and the pixel perfect skill are core.** `scripts/core-sync.mjs` compares them with every child project's copy as it does the core packages, by folder, but for the files where a repository answers for itself. The skill keeps its own answers (console, token sheet, where the CSS lives, the worked example) in `PROJECT.md`. The CRAP gate's frozen list splits the same way: the core's own functions are listed in `crap-frozen-core.json`, which travels with them.
+A reader of the sites sees little of this. The blog and census keep the dark theme on a page that is not found, where before it came dark and turned light (#1370, #1371). In census, the hotspots plot no longer confuses two files of the same name (#1329). The rest is what the family runs on.
 
-- **The boards take their colours from the sheet.** A recolour was typed twice per theme, once in `tokens.css` and once on `00-foundations.pen`. `pnpm boards:sync` now writes each shared colour from its `--color-*` role, light and dark, in this repository's look only, before copying the variables to every board; it reads the sheet the way the `boards` check does. The boards still have to be exported again.
+### Fixes, tests and dependencies
 
-- **A wrong token name in an app's sheet turns the gate red.** `var(--color-acent)` resolves to nothing and every suite stayed green; the packages were already held to their names, the apps' twenty sheets were not. `scripts/token-names.mjs`, in `health:check`, names the file, the line and the closest declared name.
+- The token ledger is no longer cut short because the machine is busy: 16 variants had been traced in part in one capture (#1318).
+- `semver` is patched everywhere in the lockfile, past CVE-2026-137201 (#1365). The minor and patch group moved 20 packages (#1348), `eslint-plugin-storybook` went to 11 (#1243), and the root declares the two packages its tile script imports (#1351).
+- Tests for what had none: the boards check as a command (#1359), the differ's capture of one variant (#1347), the changelog page (#1364), the site icon and the changelog animation held to their tokens (#1367), the chevron (#1346) and the crop press (#1349).
+- `measure.mjs` refuses and leaves unmeasured in one way each (#1382), and exports nothing imports are gone (#1352, #1353).
+- A session or an agent may add a scenario its task asks for; an existing one is still never edited to make a test pass (#1389). The unreleased notes caught up in #1383.
 
-- **What a repository answers for its gate is one file.** `scripts/gate/project.mjs` states its tiers, its checks and their order, its workspaces and its Storybook builds; the rest of `scripts/gate` is the same in every repository of the family. A shared check that is neither listed nor omitted with a reason stops the gate as it loads, so a new one cannot go missing in silence. `pnpm gate --list` answers as before.
+### Seventeen manifests
 
-- **The gate says how long each check took, and never reads another team's cache.** Each check's time is printed and kept in the receipt. On a person's machine the checks use turbo's local cache alone: a `TURBO_TEAM` left in a shell profile could turn a check green for work that never ran here.
+There were thirteen. `packages/ui-extend`, `packages/e2e-kit`, `packages/storybook-kit` and `packages/next-kit` are new. All seventeen are at 1.23.0. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
 
-- **The complexity gate no longer races itself.** Turbo runs it once per workspace, in parallel, and every run wrote the same files under `.fallow/`: some lost the rename and warned. Workspace runs now skip fallow's cache; turbo's own still answers for them.
+### The corpus
 
-- **A JSON file a test imports no longer counts against the CRAP gate.** Coverage lists it, fallow analyses no JSON, and the gate read the difference as a map that did not match.
+Twenty-six baselines joined and none left or changed: 554 → 580. They are the three new states of census's workspace page, the locked sidebar, and four states of other components. The corpus is 52,364,422 bytes against a budget raised from 47,000,000 to 53,000,000. Census has twelve screen boards, up from ten, so 38 boards are exported, up from 36.
 
-- **What a repository answers for its boards is one file.** `scripts/board-integrity/project.mjs` states the token sheet, the theme its colours are read in, the names only one side has, and whether raw sizes are held. The size rule used to turn itself on as soon as `00-foundations` declared a number variable; it is now a switch, off here as before.
+### The index, measured rather than adjusted
 
-- **Exporting several boards at once keeps each one's pixels.** Boards copied from one another share a node id, the only name Pencil can give a PNG, so in one folder each export overwrote the last. Each now waits in a folder of its own, and none is moved until all are there.
+Every count was measured on the release branch with nothing read from the turbo cache, on Node 22.23.4. The first column is what the index said; some lines had been corrected since v1.22.0 and were late again.
 
-- **The boards check reads every Storybook a repository builds, and stories captured in several languages.** A second build's stories join the same boards, and a tile stands for the first language.
+| Claim                                           | Corrected to                                                                                 |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 114 / 1693             | **127 / 1904**: 82 files of the orchestrator's, up from 77, and 44 of `scripts/`, up from 36 |
+| 35 orchestrator modules                         | **38**                                                                                       |
+| 105 acceptance scenarios (197 tests)            | **110 (207)**, 25 of them in the smoke lane                                                  |
+| `apps/census` 133 / 2268                        | **143 / 2543**                                                                               |
+| `apps/blog` 39 / 789 (786 passed)               | **41 / 798 (795 passed)**                                                                    |
+| `apps/visual-diff-ui` 109 / 1674                | **110 / 1679**, one skipped                                                                  |
+| `apps/storybook` 5 / 393                        | **5 / 401**                                                                                  |
+| `apps/e2e` 5 / 121                              | **6 / 126**                                                                                  |
+| `packages/ui` 31 / 468                          | **33 / 552**                                                                                 |
+| `packages/ui-extend` 47 / 868                   | **47 / 865**                                                                                 |
+| `packages/visual-diff` 13 / 556                 | **17 / 606**                                                                                 |
+| `packages/storybook-kit` 11 / 173               | **11 / 178**                                                                                 |
+| `packages/e2e-kit` 3 / 54                       | **5 / 70**                                                                                   |
+| `packages/next-kit`, in no test list            | **3 / 7**                                                                                    |
+| `packages/visual-diff` floors 90/86/91/91       | **96/91/96/96**                                                                              |
+| CRAP frozen list, 10 entries                    | **7**, 2 of them the core's                                                                  |
+| `packages/ui` with 67 components                | **25**, and 42 in `packages/ui-extend`                                                       |
+| `next` 16.5.0, `three` 0.187.0, `turbo` 2.11.14 | **16.5.3**, **0.188.0**, **2.11.17**                                                         |
 
-- **What a repository answers for its Sandcastle runs is one file.** `.sandcastle/project.mts` states how pull requests land (armed auto-merge, or merged at once where a repository has neither rulesets nor checks), whether a sandbox gets the remote cache, the Claude Code version and the tools the image must hold. `Dockerfile.project` adds to the image and `PROJECT_STANDARDS.md` to the review contract; the rest is shared as it is.
+Unchanged and checked: `apps/manual` 30 / 318, the console's `pixel` project 1 / 6, `packages/logger` 3 / 47, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, 2 local scenarios, 87 story files and 22 docs pages.
 
-- **A Sandcastle run looks after the checkout it works on.** Its sandboxes mount the developer's own repository, so an agent's stray `git config` or `git init` lands there. The run now compares `core.bare`, the local identity and `main` before and after: it puts the first two back and reports a commit on `main` that origin lacks. The four prompts say what not to run, and the orchestrator ignores a repository inherited from a git hook.
+### Known gaps
 
-- **The merger no longer pushes.** Its container has no browser, so its gate could not pass there. The host publishes each branch, writes the outcome to `.sandcastle/logs/ci-trigger.log`, and a branch it could not publish gets one comment instead of a PR.
+**Census still lists three gaps here.** The console's comparison page reads 0.132 against a layout shift limit of 0.1, and `Mermaid` and `ThemedDocsContainer`, in `packages/storybook-kit`, have no story.
 
-- **`.sandcastle/.env` may name only what a sandbox needs.** Every key in that file reaches every agent, so a run refuses to start when it finds any other.
+**A visit is not a check.** A route counts as visited when a passing scenario opens it, whatever the scenario then asserts.
 
-- **One command says which child project is behind on the core.** `scripts/core-sync.mjs` replaces `logger-sync.mjs`: it compares all five core packages with every child's `origin/main`, not the logger alone, and names each file that differs. What a repository states for itself (its versions, coverage floors, baselines and the differ's `project.mjs`) is not compared.
+**The differ keeps only what axe calls a violation.** What axe leaves for a person to review, such as a contrast it cannot compute, is dropped.
 
-- **A push made over uncommitted changes verifies the commit, not the changes.** The gate read the working tree whenever the commit pushed was the one checked out, so with an edit or a stray file beside it the checks passed or failed on code the push did not carry, and a green run signed that commit all the same. Such a push is now verified in a worktree of the commit.
+**Census's Overview is tight at half a window's width.** The metric cards and the search box overlap there; it needs a drawing first.
 
-- **A bucket chip is named by what it shows.** Its accessible name was the bucket word alone, with the count as a description, so a reader who says "click changed 17" found no such button (WCAG 2.5.3, a default axe rule since 4.14). The name is now the word and then the count, and nothing drawn moves.
+**The metadata card reads files, not pages.** It says that a route states some metadata, never what is served.
 
-- **The core's own tests hold in every repository that copies it.** Three knew only this one: one Storybook, one language, and no component of its own that reads `--color-accent-fg`.
+**Carried over from v1.22.0:**
 
-- **The differ's own tests hold where each tier has its own size limit.** `BASELINE_PNG_BUDGET_BYTES` may be one number or one per tier, but two tests of `accept` only knew the first, so they failed in a repository that states the second. They now ask for the limit the way `accept` does.
+- no error has reached the tracker from production yet, and a test event per app is still to be sent;
+- the tracker undercounts readers, because ad blockers stop its requests;
+- census's priorities come from rules, not from use, and its layout shift and largest paint are lab figures;
+- two coverage floors are stale: `scripts/` and `.sandcastle/`;
+- a renamed route can close a layout shift gap by name alone;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only;
+- whether to offer the level-1 audit is not decided (Issue #1112).
 
-- **The token ledger is no longer cut short because the machine is busy.** Its trace may run for a time sized to the elements a story draws, and that time was measured on a quiet machine. A capture started two minutes after boot ran up to five times slower, so 16 variants were traced in part and four warnings said their light and dark were not compared. The limit now allows for a loaded machine, and still stops a trace that has gone wrong. A normal capture takes the same time.
-
-- **A child project no longer measures the packages it only copies.** A gap in one of them is fixed here, so listing it in five other consoles asked for work nobody should do there. Each child's sidebar still shows those packages under `core`, dimmed and with a padlock, beside census and the visual-diff console, which this repository keeps for all of them. `packages/ui` stays measured in a child until its own components move to a package of their own. Here, those two apps now say `serves children` beside their name.
-
-- **Census reads coverage that a shared vitest preset turns on.** It looked for the block only in each workspace's own config, so a child project that switches coverage on once, for all of them, was told that 27 of its workspaces were not measured. On a phone, a tile whose text names a long path also no longer runs over the tile beside it.
-
-- **Census's hotspots plot takes two files of the same name.** It told its dots apart by file name alone, so two files called `adapter.ts` in different folders were one key to React, which may then drop or repeat a dot.
-
-- **`packages/manual-kit` is a core package.** Census lists it under `core`, and a child with a manual shows its copy locked and leaves it to this repository to measure.
-
-- **The tools read a `packages/ui-extend`.** The differ, the boards check, census and both consoles' looks take a repository's own components, colours and faces from there, and from `packages/ui` where it has none.
-
-- **The design system is two packages.** `packages/ui` keeps the 25 components every child project uses and becomes the same in all of them. The 42 that only this repository draws move to `packages/ui-extend`, with the tokens and the faces, so a child changes its look without touching the shared code. No screenshot changes.
-
-- **The shared components gain what one child project had added to its copy.** A dialog can carry a title, refuse to close while a save is in flight, and open on the field it exists to fill. An empty list can have a title over its message, a segmented control can span its column, and the site header takes its own controls and a second row. A link drawn as a button is no longer underlined. Nothing changes where these are not used.
-
-- **The differ is one package with one file of its own.** What a repository answers for itself (its apps with screens, its languages, its Storybooks, its budgets) is in `project.mjs`, and everything else is the same in every child project. It takes in what three of them had added. `visual-diff accept` rewrites only the baselines that changed, so noise under the threshold no longer shows up as a change to commit. It refuses a screenshot with an accessibility violation, where before it could save one and stop mentioning it. A story or a look can be captured for a person to review without ever becoming a baseline.
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.22.0...v1.23.0
 
 ## v1.22.0 — the logger stops sending who the visitor is, and names the copies that fall behind
 
