@@ -18775,14 +18775,6 @@
       "kind": "story-missing",
       "subject": "Mermaid",
       "title": "@gate/storybook-kit: Mermaid has no story"
-    },
-    {
-      "id": "story-missing:packages/storybook-kit:ThemedDocsContainer",
-      "workspace": "@gate/storybook-kit",
-      "dimension": "visual",
-      "kind": "story-missing",
-      "subject": "ThemedDocsContainer",
-      "title": "@gate/storybook-kit: ThemedDocsContainer has no story"
     }
   ]
 }

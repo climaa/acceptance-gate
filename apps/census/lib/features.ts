@@ -185,6 +185,9 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
  *   `ShotView`. Their reads open files and request headers, which Storybook's
  *   browser cannot, and every pixel they draw is the component they hand to,
  *   which the Report, Comparison and Shot screen stories already capture.
+ * - storybook-kit's `ThemedDocsContainer`, addon-docs's own container handed the
+ *   toolbar's theme. Every pixel is addon-docs's, and it takes the context of a
+ *   docs page, which a story is not.
  *
  * One list,
  * read by `census:measure` through `DEFAULT_CONFIG` and by the app, as
@@ -194,6 +197,7 @@ export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
   'apps/census': ['Scene'],
   'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
   'packages/next-kit': ['SiteAnalytics'],
+  'packages/storybook-kit': ['ThemedDocsContainer'],
 };
 
 export const FEATURE_MAP: FeatureMap = {
