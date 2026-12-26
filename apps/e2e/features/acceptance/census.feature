@@ -43,3 +43,14 @@ Feature: Census
       | card           |
       | Dead code      |
       | Styling health |
+
+  @desktop
+  Scenario: Census keeps its layout in half a window
+    When I open these census pages in windows 768, 960 and 1120 pixels wide:
+      | page       |
+      | Overview   |
+      | @gate/blog |
+    Then none of them is wider than its window
+    And their breadcrumbs stay clear of the search
+    And their cards stay clear of each other
+    And their tables leave the first column room for a name

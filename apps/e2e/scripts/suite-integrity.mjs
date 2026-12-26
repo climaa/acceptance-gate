@@ -143,12 +143,15 @@ const LANES = ['acceptance', 'local'];
  * census's dimension, category, dead code and styling pages, eight routes in five
  * scenarios.
  *
+ * It was 110 until census was read in half a window: no baseline is captured between
+ * a phone's width and 1280px, so one scenario holds the layout there.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 110;
+const EXPECTED_SCENARIOS = 111;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];
