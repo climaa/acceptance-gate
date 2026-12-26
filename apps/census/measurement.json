@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repo": "climaa/acceptance-gate",
-  "commit": "05c0ce0386d29cb6f4eafdb9df516a2e9a557f75",
-  "measuredAt": "2026-12-26T11:00:37.313Z",
+  "commit": "3b09160e12dd9df8f60303c7f13c6a9d0297a4e2",
+  "measuredAt": "2026-12-26T13:13:51.734Z",
   "tools": {
     "vitest": "5.1.2",
     "fallow": "3.36.0",
@@ -10,12 +10,12 @@
     "node": "22.23.4"
   },
   "pyramid": {
-    "unit": 10093,
+    "unit": 10178,
     "visual": 580,
-    "acceptance": 105,
+    "acceptance": 110,
     "vitest": {
-      "unit": 5955,
-      "integration": 4138
+      "unit": 5954,
+      "integration": 4224
     }
   },
   "health": {
@@ -57,15 +57,15 @@
       "types": 1,
       "unlistedDeps": 0,
       "cycles": 0,
-      "totalFiles": 1648,
-      "totalExports": 3807,
+      "totalFiles": 1663,
+      "totalExports": 3857,
       "boundaries": false
     },
     "duplication": {
       "semanticPct": 7.9,
-      "mildPct": 1.4,
-      "lines": 1625,
-      "groups": 38
+      "mildPct": 1.3,
+      "lines": 1548,
+      "groups": 37
     },
     "styling": {
       "score": 96.4,
@@ -1329,7 +1329,7 @@
     "hotspots": [
       {
         "path": "apps/census/scripts/measure.mjs",
-        "churn": 49,
+        "churn": 50,
         "complexity": 206
       },
       {
@@ -1353,14 +1353,14 @@
         "complexity": 32
       },
       {
+        "path": "apps/census/lib/gap-prompt.ts",
+        "churn": 16,
+        "complexity": 17
+      },
+      {
         "path": "scripts/board-scale-integrity.mjs",
         "churn": 25,
         "complexity": 36
-      },
-      {
-        "path": "apps/census/lib/gap-prompt.ts",
-        "churn": 15,
-        "complexity": 17
       },
       {
         "path": "apps/census/lib/gaps.ts",
@@ -1461,13 +1461,13 @@
       },
       {
         "path": "apps/census/app/_screens/Workspace.stories.tsx",
-        "priority": 32,
+        "priority": 31.9,
         "effort": "medium",
         "recommendation": "Remove 11 unused exports to reduce surface area (100% dead)"
       },
       {
         "path": "apps/census/components/HomeSections.tsx",
-        "priority": 31.2,
+        "priority": 31.1,
         "effort": "medium",
         "recommendation": "Changes with globals.css in 21 commits (54% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -1485,7 +1485,7 @@
       },
       {
         "path": "apps/census/components/WorkspaceScreen.tsx",
-        "priority": 28.2,
+        "priority": 28.1,
         "effort": "medium",
         "recommendation": "Changes with workspace.test.ts in 11 commits (54% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -1559,7 +1559,7 @@
         "path": "apps/census/scripts/measure.mjs",
         "priority": 30,
         "effort": "high",
-        "recommendation": "Changes with measure.test.ts in 26 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with measure.test.ts in 26 commits (70% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/census/lib/collect/code.ts",
@@ -1598,12 +1598,6 @@
         "recommendation": "Split high-impact file (36 LOC), 4 dependents amplify every change"
       },
       {
-        "path": "apps/census/app/layout.tsx",
-        "priority": 17.4,
-        "effort": "medium",
-        "recommendation": "Changes with next.config.mjs in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
         "path": "apps/census/scripts/layout-shift/release.mjs",
         "priority": 17.4,
         "effort": "medium",
@@ -1617,9 +1611,15 @@
       },
       {
         "path": "apps/census/lib/report.ts",
-        "priority": 17.2,
+        "priority": 17.1,
         "effort": "medium",
         "recommendation": "Changes with assemble.test.ts in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
+        "path": "apps/census/app/layout.tsx",
+        "priority": 17,
+        "effort": "medium",
+        "recommendation": "Changes with next.config.mjs in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "scripts/gate/resolve-checks.mjs",
@@ -1659,9 +1659,9 @@
       },
       {
         "path": "apps/census/__tests__/measure.test.ts",
-        "priority": 20,
+        "priority": 19.9,
         "effort": "high",
-        "recommendation": "Changes with measure.mjs in 26 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+        "recommendation": "Changes with measure.mjs in 26 commits (70% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/app/api/jobs/current/route.ts",
@@ -1677,7 +1677,7 @@
       },
       {
         "path": "apps/visual-diff-ui/components/ComparisonModal.tsx",
-        "priority": 18.3,
+        "priority": 18.2,
         "effort": "high",
         "recommendation": "Changes with DesignStage.tsx in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -1695,7 +1695,7 @@
       },
       {
         "path": "apps/visual-diff-ui/__tests__/served-config.test.ts",
-        "priority": 10.7,
+        "priority": 10.6,
         "effort": "medium",
         "recommendation": "Changes with board-sample.ts in 12 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -1730,16 +1730,16 @@
         "recommendation": "Changes with visual-diff-console.steps.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/census/next.config.mjs",
+        "priority": 9.1,
+        "effort": "medium",
+        "recommendation": "Changes with layout.tsx in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
         "priority": 9.1,
         "effort": "medium",
         "recommendation": "Changes with capture-set.d.mts in 5 commits (83% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/census/next.config.mjs",
-        "priority": 9,
-        "effort": "medium",
-        "recommendation": "Changes with layout.tsx in 5 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/next.config.mjs",
@@ -1748,16 +1748,16 @@
         "recommendation": "Changes with designs-route.test.ts in 5 commits (50% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
+        "path": "apps/e2e/__tests__/suite-integrity.test.ts",
+        "priority": 8.5,
+        "effort": "medium",
+        "recommendation": "Changes with fixtures.ts in 7 commits (56% coupling) without an import, make the dependency explicit or move the shared logic into one module"
+      },
+      {
         "path": "apps/visual-diff-ui/app/_screens/board-sample.ts",
         "priority": 8.4,
         "effort": "medium",
         "recommendation": "Changes with served-config.test.ts in 12 commits (77% coupling) without an import, make the dependency explicit or move the shared logic into one module"
-      },
-      {
-        "path": "apps/e2e/__tests__/suite-integrity.test.ts",
-        "priority": 8.3,
-        "effort": "medium",
-        "recommendation": "Changes with fixtures.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
       {
         "path": "apps/visual-diff-ui/__tests__/console.test.tsx",
@@ -1785,7 +1785,7 @@
       },
       {
         "path": "apps/visual-diff-ui/__tests__/shot-tools.test.tsx",
-        "priority": 9.6,
+        "priority": 9.5,
         "effort": "high",
         "recommendation": "Changes with OverlayStage.tsx in 7 commits (61% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       },
@@ -1797,7 +1797,7 @@
       },
       {
         "path": "apps/e2e/steps/acceptance/visual-diff-console.steps.ts",
-        "priority": 5.2,
+        "priority": 5.1,
         "effort": "medium",
         "recommendation": "Changes with console.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module"
       }
@@ -1805,7 +1805,7 @@
     "profiles": {
       "unitSize": [
         82,
-        10.9,
+        10.8,
         4.3,
         2.9
       ],
@@ -1816,7 +1816,7 @@
         0
       ]
     },
-    "crapOver30": 12,
+    "crapOver30": 13,
     "crapSource": "measured",
     "acceptedCouplings": [
       {
@@ -2522,8 +2522,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 805,
-            "total": 818,
+            "covered": 804,
+            "total": 817,
             "pct": 98.4
           },
           "floor": 77,
@@ -2643,11 +2643,11 @@
               "path": "app/layout.tsx",
               "group": "app",
               "lines": {
-                "covered": 6,
-                "total": 6,
+                "covered": 5,
+                "total": 5,
                 "pct": 100
               },
-              "maintainability": 90.2,
+              "maintainability": 90.3,
               "crap": 3
             },
             {
@@ -2658,7 +2658,7 @@
                 "total": 2,
                 "pct": 100
               },
-              "maintainability": 93.9,
+              "maintainability": 93,
               "crap": 1
             },
             {
@@ -2703,17 +2703,6 @@
                 "pct": 100
               },
               "maintainability": 93.5,
-              "crap": 1
-            },
-            {
-              "path": "app/site-analytics.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
-                "pct": 100
-              },
-              "maintainability": 96.6,
               "crap": 1
             },
             {
@@ -2860,6 +2849,17 @@
               "crap": 1
             },
             {
+              "path": "components/StoredTheme.tsx",
+              "group": "components",
+              "lines": {
+                "covered": 3,
+                "total": 3,
+                "pct": 100
+              },
+              "maintainability": 96.6,
+              "crap": 1
+            },
+            {
               "path": "components/TagScreen.tsx",
               "group": "components",
               "lines": {
@@ -2905,12 +2905,12 @@
             {
               "path": "instrumentation.ts",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 2,
+                "total": 2,
                 "pct": 100
               },
-              "maintainability": 95.5,
-              "crap": 2
+              "maintainability": 95.4,
+              "crap": 1
             },
             {
               "path": "lib/changelog-sync-asset.ts",
@@ -3090,11 +3090,11 @@
               "path": "lib/theme.ts",
               "group": "lib",
               "lines": {
-                "covered": 9,
-                "total": 9,
+                "covered": 10,
+                "total": 10,
                 "pct": 100
               },
-              "maintainability": 94.8,
+              "maintainability": 94.5,
               "crap": 5
             },
             {
@@ -3134,10 +3134,10 @@
           "state": "measured",
           "components": {
             "total": 12,
-            "storied": 11,
-            "tiled": 11,
-            "baselined": 11,
-            "matched": 11
+            "storied": 12,
+            "tiled": 12,
+            "baselined": 12,
+            "matched": 12
           },
           "screens": {
             "stories": 10,
@@ -3543,8 +3543,8 @@
                         "moved": "#main>div.ds-stack>section.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 140,
-                          "desktop": 676,
+                          "mobile": 392,
+                          "desktop": 472,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       }
@@ -3562,8 +3562,8 @@
                         "moved": "#main>div.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 244,
-                          "desktop": 148,
+                          "mobile": 260,
+                          "desktop": 496,
                           "largest": "#main>div.ds-stack>div.ds-prose>p"
                         }
                       }
@@ -3580,8 +3580,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 368,
-                          "desktop": 372,
+                          "mobile": 476,
+                          "desktop": 244,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       }
@@ -3599,21 +3599,21 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 212,
-                          "desktop": 284,
+                          "mobile": 236,
+                          "desktop": 312,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
                       {
                         "state": "measured",
                         "url": "/blog/the-tour-was-tested-and-its-words-were-wrong",
-                        "mobile": 0.026,
+                        "mobile": 0.039,
                         "desktop": 0.004,
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose",
                         "paint": {
                           "state": "measured",
-                          "mobile": 296,
-                          "desktop": 224,
+                          "mobile": 640,
+                          "desktop": 396,
                           "largest": "header.ds-stack>h1.ds-post-template__title.ds-text.ds-text--heading-1"
                         }
                       },
@@ -3638,8 +3638,8 @@
                         "moved": "#twenty-four-hours-as-merges",
                         "paint": {
                           "state": "measured",
-                          "mobile": 272,
-                          "desktop": 400,
+                          "mobile": 188,
+                          "desktop": 396,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                         }
                       },
@@ -3651,8 +3651,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 348,
-                          "desktop": 340,
+                          "mobile": 364,
+                          "desktop": 360,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                         }
                       },
@@ -3663,8 +3663,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 380,
-                          "desktop": 356,
+                          "mobile": 344,
+                          "desktop": 560,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                         }
                       },
@@ -3676,8 +3676,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 148,
-                          "desktop": 220,
+                          "mobile": 292,
+                          "desktop": 212,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
@@ -3689,8 +3689,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 256,
-                          "desktop": 204,
+                          "mobile": 296,
+                          "desktop": 260,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
@@ -3702,8 +3702,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 152,
-                          "desktop": 532,
+                          "mobile": 148,
+                          "desktop": 220,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>blockquote>p"
                         }
                       },
@@ -3715,8 +3715,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 288,
-                          "desktop": 612,
+                          "mobile": 212,
+                          "desktop": 256,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
@@ -3728,21 +3728,21 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code",
                         "paint": {
                           "state": "measured",
-                          "mobile": 268,
-                          "desktop": 232,
+                          "mobile": 308,
+                          "desktop": 224,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
                       {
                         "state": "measured",
                         "url": "/blog/the-migration-that-passed-ci",
-                        "mobile": 0.045,
+                        "mobile": 0.026,
                         "desktop": 0.012,
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose",
                         "paint": {
                           "state": "measured",
-                          "mobile": 184,
-                          "desktop": 180,
+                          "mobile": 288,
+                          "desktop": 160,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
@@ -3754,8 +3754,8 @@
                         "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                         "paint": {
                           "state": "measured",
-                          "mobile": 616,
-                          "desktop": 252,
+                          "mobile": 168,
+                          "desktop": 220,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       },
@@ -3764,10 +3764,11 @@
                         "url": "/blog/visual-regression-with-agents",
                         "mobile": 0,
                         "desktop": 0,
+                        "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p>TEXT",
                         "paint": {
                           "state": "measured",
-                          "mobile": 184,
-                          "desktop": 180,
+                          "mobile": 240,
+                          "desktop": 216,
                           "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                         }
                       }
@@ -3785,8 +3786,8 @@
                         "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                         "paint": {
                           "state": "measured",
-                          "mobile": 272,
-                          "desktop": 168,
+                          "mobile": 244,
+                          "desktop": 172,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3798,8 +3799,8 @@
                         "moved": "div.ds-stack>div.ds-post-meta.ds-text.ds-text--caption",
                         "paint": {
                           "state": "measured",
-                          "mobile": 216,
-                          "desktop": 176,
+                          "mobile": 136,
+                          "desktop": 284,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3810,8 +3811,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 312,
-                          "desktop": 228,
+                          "mobile": 192,
+                          "desktop": 180,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       }
@@ -3829,9 +3830,9 @@
                         "moved": "#main>div.changelog-layout>div.changelog-layout__main>div.ds-stack>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 424,
-                          "desktop": 468,
-                          "largest": "#v1.22.0>div.ds-stack>div.ds-prose>p"
+                          "mobile": 672,
+                          "desktop": 488,
+                          "largest": "#main>div.changelog-layout>div.changelog-layout__main>div.ds-stack>div.ds-prose>p"
                         }
                       }
                     ]
@@ -3848,8 +3849,8 @@
                         "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                         "paint": {
                           "state": "measured",
-                          "mobile": 240,
-                          "desktop": 196,
+                          "mobile": 144,
+                          "desktop": 240,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3860,8 +3861,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 188,
-                          "desktop": 164,
+                          "mobile": 212,
+                          "desktop": 180,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3873,8 +3874,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 380,
-                          "desktop": 208,
+                          "mobile": 552,
+                          "desktop": 300,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3886,8 +3887,8 @@
                         "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                         "paint": {
                           "state": "measured",
-                          "mobile": 276,
-                          "desktop": 148,
+                          "mobile": 208,
+                          "desktop": 168,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3899,8 +3900,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 172,
-                          "desktop": 244,
+                          "mobile": 160,
+                          "desktop": 380,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3912,8 +3913,8 @@
                         "moved": "div.ds-stack>p.ds-post-card__description",
                         "paint": {
                           "state": "measured",
-                          "mobile": 160,
-                          "desktop": 248,
+                          "mobile": 200,
+                          "desktop": 160,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3925,8 +3926,8 @@
                         "moved": "div.ds-stack>p.ds-post-card__description",
                         "paint": {
                           "state": "measured",
-                          "mobile": 192,
-                          "desktop": 240,
+                          "mobile": 172,
+                          "desktop": 268,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3938,7 +3939,7 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 256,
+                          "mobile": 168,
                           "desktop": 236,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
@@ -3951,8 +3952,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 416,
-                          "desktop": 484,
+                          "mobile": 160,
+                          "desktop": 240,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3963,8 +3964,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 368,
-                          "desktop": 244,
+                          "mobile": 168,
+                          "desktop": 180,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3976,8 +3977,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 144,
-                          "desktop": 156,
+                          "mobile": 260,
+                          "desktop": 188,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -3989,8 +3990,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 168,
-                          "desktop": 276,
+                          "mobile": 528,
+                          "desktop": 224,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4002,8 +4003,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 148,
-                          "desktop": 144,
+                          "mobile": 560,
+                          "desktop": 156,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4015,8 +4016,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 176,
-                          "desktop": 596,
+                          "mobile": 240,
+                          "desktop": 172,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4028,8 +4029,8 @@
                         "moved": "div.ds-stack>p.ds-post-card__description",
                         "paint": {
                           "state": "measured",
-                          "mobile": 204,
-                          "desktop": 180,
+                          "mobile": 232,
+                          "desktop": 144,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4041,8 +4042,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 472,
-                          "desktop": 236,
+                          "mobile": 240,
+                          "desktop": 220,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4054,8 +4055,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 132,
-                          "desktop": 144,
+                          "mobile": 532,
+                          "desktop": 220,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4067,8 +4068,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 452,
-                          "desktop": 164,
+                          "mobile": 256,
+                          "desktop": 144,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4080,8 +4081,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 440,
-                          "desktop": 236,
+                          "mobile": 216,
+                          "desktop": 156,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4093,21 +4094,21 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 232,
-                          "desktop": 252,
+                          "mobile": 152,
+                          "desktop": 128,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
                       {
                         "state": "measured",
                         "url": "/tags/orchestration",
-                        "mobile": 0.036,
+                        "mobile": 0.028,
                         "desktop": 0,
                         "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                         "paint": {
                           "state": "measured",
-                          "mobile": 456,
-                          "desktop": 164,
+                          "mobile": 512,
+                          "desktop": 260,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4118,8 +4119,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 248,
-                          "desktop": 276,
+                          "mobile": 144,
+                          "desktop": 160,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4132,7 +4133,7 @@
                         "paint": {
                           "state": "measured",
                           "mobile": 216,
-                          "desktop": 144,
+                          "desktop": 220,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4144,8 +4145,8 @@
                         "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                         "paint": {
                           "state": "measured",
-                          "mobile": 152,
-                          "desktop": 156,
+                          "mobile": 360,
+                          "desktop": 204,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4156,8 +4157,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 144,
-                          "desktop": 152,
+                          "mobile": 296,
+                          "desktop": 148,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4169,8 +4170,8 @@
                         "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                         "paint": {
                           "state": "measured",
-                          "mobile": 500,
-                          "desktop": 192,
+                          "mobile": 512,
+                          "desktop": 164,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       },
@@ -4181,8 +4182,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 296,
-                          "desktop": 144,
+                          "mobile": 228,
+                          "desktop": 564,
                           "largest": "div.ds-stack>p.ds-post-card__description"
                         }
                       }
@@ -4207,8 +4208,8 @@
                       "moved": "#main>div.ds-stack>section.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 40,
+                        "mobile": 56,
+                        "desktop": 56,
                         "largest": "#main>div.ds-stack>section.ds-stack>p.hero__lead"
                       }
                     }
@@ -4227,7 +4228,7 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 52,
-                        "desktop": 60,
+                        "desktop": 68,
                         "largest": "#main>div.ds-stack>div.ds-prose>p"
                       }
                     }
@@ -4244,8 +4245,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 36,
-                        "desktop": 36,
+                        "mobile": 56,
+                        "desktop": 56,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     }
@@ -4263,21 +4264,21 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 48,
-                        "desktop": 64,
+                        "mobile": 60,
+                        "desktop": 76,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
                     {
                       "state": "measured",
                       "url": "/blog/the-tour-was-tested-and-its-words-were-wrong",
-                      "mobile": 0.026,
+                      "mobile": 0.039,
                       "desktop": 0.004,
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose",
                       "paint": {
                         "state": "measured",
-                        "mobile": 36,
-                        "desktop": 36,
+                        "mobile": 48,
+                        "desktop": 48,
                         "largest": "header.ds-stack>h1.ds-post-template__title.ds-text.ds-text--heading-1"
                       }
                     },
@@ -4289,8 +4290,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>ul",
                       "paint": {
                         "state": "measured",
-                        "mobile": 56,
-                        "desktop": 28,
+                        "mobile": 40,
+                        "desktop": 32,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
@@ -4303,7 +4304,7 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 52,
-                        "desktop": 84,
+                        "desktop": 92,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                       }
                     },
@@ -4315,8 +4316,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 108,
-                        "desktop": 64,
+                        "mobile": 112,
+                        "desktop": 56,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                       }
                     },
@@ -4327,8 +4328,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 104,
-                        "desktop": 92,
+                        "mobile": 68,
+                        "desktop": 88,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code>pre.ds-code__pre"
                       }
                     },
@@ -4340,8 +4341,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 80,
+                        "mobile": 64,
+                        "desktop": 84,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
@@ -4353,8 +4354,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 48,
-                        "desktop": 44,
+                        "mobile": 56,
+                        "desktop": 72,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
@@ -4366,8 +4367,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 92,
+                        "mobile": 64,
+                        "desktop": 64,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>blockquote>p"
                       }
                     },
@@ -4379,9 +4380,9 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 52,
-                        "desktop": 48,
-                        "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>blockquote>p"
+                        "mobile": 56,
+                        "desktop": 68,
+                        "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
                     {
@@ -4392,21 +4393,21 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>div.ds-code",
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 100,
+                        "mobile": 84,
+                        "desktop": 84,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
                     {
                       "state": "measured",
                       "url": "/blog/the-migration-that-passed-ci",
-                      "mobile": 0.045,
+                      "mobile": 0.026,
                       "desktop": 0.012,
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose",
                       "paint": {
                         "state": "measured",
-                        "mobile": 48,
-                        "desktop": 60,
+                        "mobile": 56,
+                        "desktop": 68,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
@@ -4418,8 +4419,8 @@
                       "moved": "#main>article.ds-post-template.ds-stack>div.ds-prose>p",
                       "paint": {
                         "state": "measured",
-                        "mobile": 76,
-                        "desktop": 72,
+                        "mobile": 68,
+                        "desktop": 92,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     },
@@ -4430,8 +4431,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 44,
-                        "desktop": 60,
+                        "mobile": 68,
+                        "desktop": 72,
                         "largest": "#main>article.ds-post-template.ds-stack>div.ds-prose>p"
                       }
                     }
@@ -4449,8 +4450,8 @@
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 80,
+                        "mobile": 56,
+                        "desktop": 88,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4462,8 +4463,8 @@
                       "moved": "div.ds-stack>div.ds-post-meta.ds-text.ds-text--caption",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 48,
+                        "mobile": 56,
+                        "desktop": 84,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4474,8 +4475,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 52,
+                        "mobile": 72,
+                        "desktop": 88,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     }
@@ -4504,8 +4505,8 @@
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                       "paint": {
                         "state": "measured",
-                        "mobile": 44,
-                        "desktop": 40,
+                        "mobile": 52,
+                        "desktop": 60,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4516,8 +4517,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 68,
+                        "mobile": 80,
+                        "desktop": 88,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4530,7 +4531,7 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 60,
-                        "desktop": 40,
+                        "desktop": 60,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4542,8 +4543,8 @@
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                       "paint": {
                         "state": "measured",
-                        "mobile": 68,
-                        "desktop": 44,
+                        "mobile": 60,
+                        "desktop": 84,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4555,8 +4556,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 40,
+                        "mobile": 72,
+                        "desktop": 68,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4568,8 +4569,8 @@
                       "moved": "div.ds-stack>p.ds-post-card__description",
                       "paint": {
                         "state": "measured",
-                        "mobile": 52,
-                        "desktop": 44,
+                        "mobile": 60,
+                        "desktop": 60,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4581,14 +4582,78 @@
                       "moved": "div.ds-stack>p.ds-post-card__description",
                       "paint": {
                         "state": "measured",
-                        "mobile": 36,
-                        "desktop": 44,
+                        "mobile": 48,
+                        "desktop": 52,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
                     {
                       "state": "measured",
                       "url": "/tags/cypress",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
+                      "paint": {
+                        "state": "measured",
+                        "mobile": 44,
+                        "desktop": 52,
+                        "largest": "div.ds-stack>p.ds-post-card__description"
+                      }
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/tags/design",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
+                      "paint": {
+                        "state": "measured",
+                        "mobile": 52,
+                        "desktop": 60,
+                        "largest": "div.ds-stack>p.ds-post-card__description"
+                      }
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/tags/design-systems",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "paint": {
+                        "state": "measured",
+                        "mobile": 56,
+                        "desktop": 112,
+                        "largest": "div.ds-stack>p.ds-post-card__description"
+                      }
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/tags/e2e",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
+                      "paint": {
+                        "state": "measured",
+                        "mobile": 52,
+                        "desktop": 56,
+                        "largest": "div.ds-stack>p.ds-post-card__description"
+                      }
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/tags/error-tracking",
+                      "mobile": 0,
+                      "desktop": 0,
+                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
+                      "paint": {
+                        "state": "measured",
+                        "mobile": 72,
+                        "desktop": 84,
+                        "largest": "div.ds-stack>p.ds-post-card__description"
+                      }
+                    },
+                    {
+                      "state": "measured",
+                      "url": "/tags/gherkin",
                       "mobile": 0,
                       "desktop": 0,
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
@@ -4601,78 +4666,14 @@
                     },
                     {
                       "state": "measured",
-                      "url": "/tags/design",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
-                      "paint": {
-                        "state": "measured",
-                        "mobile": 28,
-                        "desktop": 32,
-                        "largest": "div.ds-stack>p.ds-post-card__description"
-                      }
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/tags/design-systems",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "paint": {
-                        "state": "measured",
-                        "mobile": 44,
-                        "desktop": 40,
-                        "largest": "div.ds-stack>p.ds-post-card__description"
-                      }
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/tags/e2e",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
-                      "paint": {
-                        "state": "measured",
-                        "mobile": 36,
-                        "desktop": 40,
-                        "largest": "div.ds-stack>p.ds-post-card__description"
-                      }
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/tags/error-tracking",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
-                      "paint": {
-                        "state": "measured",
-                        "mobile": 52,
-                        "desktop": 64,
-                        "largest": "div.ds-stack>p.ds-post-card__description"
-                      }
-                    },
-                    {
-                      "state": "measured",
-                      "url": "/tags/gherkin",
-                      "mobile": 0,
-                      "desktop": 0,
-                      "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
-                      "paint": {
-                        "state": "measured",
-                        "mobile": 44,
-                        "desktop": 44,
-                        "largest": "div.ds-stack>p.ds-post-card__description"
-                      }
-                    },
-                    {
-                      "state": "measured",
                       "url": "/tags/git",
                       "mobile": 0,
                       "desktop": 0,
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 44,
-                        "desktop": 48,
+                        "mobile": 60,
+                        "desktop": 60,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4684,7 +4685,7 @@
                       "moved": "div.ds-stack>p.ds-post-card__description",
                       "paint": {
                         "state": "measured",
-                        "mobile": 36,
+                        "mobile": 52,
                         "desktop": 56,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
@@ -4697,8 +4698,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 48,
-                        "desktop": 68,
+                        "mobile": 60,
+                        "desktop": 56,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4710,8 +4711,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 44,
+                        "mobile": 52,
+                        "desktop": 76,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4723,8 +4724,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 44,
-                        "desktop": 76,
+                        "mobile": 60,
+                        "desktop": 52,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4736,8 +4737,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 36,
-                        "desktop": 40,
+                        "mobile": 56,
+                        "desktop": 56,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4750,20 +4751,20 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 52,
-                        "desktop": 60,
+                        "desktop": 52,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
                     {
                       "state": "measured",
                       "url": "/tags/orchestration",
-                      "mobile": 0.036,
+                      "mobile": 0.028,
                       "desktop": 0,
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 48,
+                        "mobile": 48,
+                        "desktop": 64,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4774,8 +4775,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 64,
-                        "desktop": 60,
+                        "mobile": 88,
+                        "desktop": 84,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4787,8 +4788,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 44,
-                        "desktop": 36,
+                        "mobile": 56,
+                        "desktop": 56,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4800,8 +4801,8 @@
                       "moved": "div.ds-card.ds-card--interactive.ds-post-card.ds-surface.ds-surface--base.ds-surface--pad-5",
                       "paint": {
                         "state": "measured",
-                        "mobile": 52,
-                        "desktop": 52,
+                        "mobile": 68,
+                        "desktop": 68,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4812,8 +4813,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 56,
-                        "desktop": 40,
+                        "mobile": 48,
+                        "desktop": 72,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4825,8 +4826,8 @@
                       "moved": "html>body>footer.ds-container.ds-site-footer>nav.ds-stack>a.ds-link.ds-link--muted",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 40,
+                        "mobile": 52,
+                        "desktop": 44,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     },
@@ -4837,8 +4838,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 28,
-                        "desktop": 28,
+                        "mobile": 36,
+                        "desktop": 40,
                         "largest": "div.ds-stack>p.ds-post-card__description"
                       }
                     }
@@ -4853,7 +4854,7 @@
         "acceptance": {
           "dimension": "acceptance",
           "state": "measured",
-          "scenarios": 34,
+          "scenarios": 35,
           "features": [
             "a11y",
             "about",
@@ -4865,6 +4866,7 @@
           "routes": {
             "state": "measured",
             "visited": [
+              "/",
               "/about",
               "/blog",
               "/blog/[slug]",
@@ -4872,15 +4874,13 @@
               "/changelog",
               "/tags/[tag]"
             ],
-            "unvisited": [
-              "/"
-            ]
+            "unvisited": []
           }
         },
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 84.1,
+          "score": 84.2,
           "grade": "B",
           "overCeiling": 0,
           "deadFiles": 26,
@@ -4893,7 +4893,7 @@
             },
             {
               "name": "dead files",
-              "points": 4
+              "points": 3.9
             },
             {
               "name": "coupling",
@@ -4916,8 +4916,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 6032,
-            "total": 6141,
+            "covered": 6043,
+            "total": 6156,
             "pct": 98.2
           },
           "floor": 73,
@@ -5114,8 +5114,8 @@
               "path": "app/layout.tsx",
               "group": "app",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 3,
+                "total": 3,
                 "pct": 100
               },
               "maintainability": 88.6,
@@ -5174,17 +5174,6 @@
                 "pct": 100
               },
               "maintainability": 96.7,
-              "crap": 1
-            },
-            {
-              "path": "app/site-analytics.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
-                "pct": 100
-              },
-              "maintainability": 96.6,
               "crap": 1
             },
             {
@@ -5629,12 +5618,12 @@
             {
               "path": "instrumentation.ts",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 2,
+                "total": 2,
                 "pct": 100
               },
               "maintainability": 95.4,
-              "crap": 2
+              "crap": 1
             },
             {
               "path": "lib/accepted-couplings.ts",
@@ -5882,22 +5871,22 @@
               "path": "lib/collect/route-visits.ts",
               "group": "lib",
               "lines": {
-                "covered": 24,
-                "total": 24,
+                "covered": 35,
+                "total": 35,
                 "pct": 100
               },
-              "maintainability": 86.7,
+              "maintainability": 85.6,
               "crap": 6
             },
             {
               "path": "lib/collect/router-files.ts",
               "group": "lib",
               "lines": {
-                "covered": 15,
-                "total": 15,
+                "covered": 20,
+                "total": 20,
                 "pct": 100
               },
-              "maintainability": 93.1,
+              "maintainability": 92.8,
               "crap": 3
             },
             {
@@ -6715,10 +6704,10 @@
               "group": "scripts",
               "lines": {
                 "covered": 527,
-                "total": 542,
-                "pct": 97.2
+                "total": 546,
+                "pct": 96.5
               },
-              "maintainability": 78.6,
+              "maintainability": 78.5,
               "crap": 25
             },
             {
@@ -6738,7 +6727,7 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 64,
+            "total": 63,
             "storied": 62,
             "tiled": 62,
             "baselined": 62,
@@ -7725,12 +7714,15 @@
                     "route": "/",
                     "urls": [
                       {
-                        "state": "unmeasured",
+                        "state": "measured",
                         "url": "/",
-                        "reason": "needs fetch from climaa.bugsink.com",
+                        "mobile": 0,
+                        "desktop": 0,
                         "paint": {
-                          "state": "unmeasured",
-                          "reason": "needs fetch from climaa.bugsink.com"
+                          "state": "measured",
+                          "mobile": 556,
+                          "desktop": 568,
+                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
                     ]
@@ -7747,8 +7739,8 @@
                         "moved": "#census-overview>span.ds-badge.ds-badge--neutral",
                         "paint": {
                           "state": "measured",
-                          "mobile": 728,
-                          "desktop": 400,
+                          "mobile": 472,
+                          "desktop": 460,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7760,9 +7752,9 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 728,
-                          "desktop": 636,
-                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                          "mobile": 552,
+                          "desktop": 584,
+                          "largest": "#census-overview"
                         }
                       },
                       {
@@ -7773,8 +7765,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 452,
-                          "desktop": 284,
+                          "mobile": 404,
+                          "desktop": 356,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7786,8 +7778,8 @@
                         "moved": "#census-overview>span.ds-badge.ds-badge--neutral",
                         "paint": {
                           "state": "measured",
-                          "mobile": 484,
-                          "desktop": 400,
+                          "mobile": 504,
+                          "desktop": 384,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7795,13 +7787,13 @@
                         "state": "measured",
                         "url": "/storybook",
                         "mobile": 0,
-                        "desktop": 0.011,
+                        "desktop": 0.006,
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 556,
-                          "desktop": 268,
-                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                          "mobile": 360,
+                          "desktop": 408,
+                          "largest": "#census-overview"
                         }
                       },
                       {
@@ -7812,9 +7804,9 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles",
                         "paint": {
                           "state": "measured",
-                          "mobile": 464,
-                          "desktop": 660,
-                          "largest": "#census-overview"
+                          "mobile": 604,
+                          "desktop": 568,
+                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
                       {
@@ -7825,8 +7817,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 300,
-                          "desktop": 328,
+                          "mobile": 284,
+                          "desktop": 364,
                           "largest": "#census-overview"
                         }
                       },
@@ -7838,9 +7830,9 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 412,
-                          "desktop": 468,
-                          "largest": "#census-overview"
+                          "mobile": 388,
+                          "desktop": 360,
+                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
                       {
@@ -7851,8 +7843,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles",
                         "paint": {
                           "state": "measured",
-                          "mobile": 584,
-                          "desktop": 588,
+                          "mobile": 340,
+                          "desktop": 396,
                           "largest": "#census-overview"
                         }
                       },
@@ -7864,8 +7856,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>ul.census-tiles",
                         "paint": {
                           "state": "measured",
-                          "mobile": 584,
-                          "desktop": 408,
+                          "mobile": 1084,
+                          "desktop": 384,
                           "largest": "#census-overview"
                         }
                       },
@@ -7877,9 +7869,9 @@
                         "moved": "#census-overview>span.ds-badge.ds-badge--neutral",
                         "paint": {
                           "state": "measured",
-                          "mobile": 852,
-                          "desktop": 472,
-                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                          "mobile": 372,
+                          "desktop": 432,
+                          "largest": "ul.census-tiles>li>div.ds-stat-tile.ds-stat-tile--measured>p.ds-stat-tile__value"
                         }
                       },
                       {
@@ -7890,8 +7882,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 908,
-                          "desktop": 452,
+                          "mobile": 364,
+                          "desktop": 276,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7903,8 +7895,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 592,
-                          "desktop": 584,
+                          "mobile": 420,
+                          "desktop": 332,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7916,8 +7908,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 452,
-                          "desktop": 436,
+                          "mobile": 900,
+                          "desktop": 276,
                           "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
@@ -7929,8 +7921,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                         "paint": {
                           "state": "measured",
-                          "mobile": 904,
-                          "desktop": 296,
+                          "mobile": 628,
+                          "desktop": 368,
                           "largest": "#census-overview"
                         }
                       },
@@ -7960,8 +7952,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                         "paint": {
                           "state": "measured",
-                          "mobile": 644,
-                          "desktop": 420,
+                          "mobile": 372,
+                          "desktop": 476,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -7973,8 +7965,8 @@
                         "moved": "html>body>div.census-shell>div.census-shell__column>main.census-main>div.census-bento",
                         "paint": {
                           "state": "measured",
-                          "mobile": 420,
-                          "desktop": 448,
+                          "mobile": 436,
+                          "desktop": 588,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -7986,8 +7978,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                         "paint": {
                           "state": "measured",
-                          "mobile": 468,
-                          "desktop": 384,
+                          "mobile": 364,
+                          "desktop": 792,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
@@ -8005,9 +7997,9 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 528,
-                          "desktop": 512,
-                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
+                          "mobile": 380,
+                          "desktop": 784,
+                          "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                         }
                       },
                       {
@@ -8018,8 +8010,8 @@
                         "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span",
                         "paint": {
                           "state": "measured",
-                          "mobile": 360,
-                          "desktop": 472,
+                          "mobile": 480,
+                          "desktop": 564,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8031,8 +8023,8 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 376,
-                          "desktop": 348,
+                          "mobile": 444,
+                          "desktop": 804,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8043,9 +8035,9 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 388,
-                          "desktop": 472,
-                          "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
+                          "mobile": 852,
+                          "desktop": 616,
+                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
                     ]
@@ -8062,9 +8054,9 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 812,
-                          "desktop": 452,
-                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
+                          "mobile": 476,
+                          "desktop": 516,
+                          "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                         }
                       },
                       {
@@ -8075,8 +8067,8 @@
                         "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span",
                         "paint": {
                           "state": "measured",
-                          "mobile": 532,
-                          "desktop": 312,
+                          "mobile": 508,
+                          "desktop": 476,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8088,9 +8080,9 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 600,
-                          "desktop": 368,
-                          "largest": "html>body>div.census-shell>div.census-shell__column>main.census-main>p.ds-text.ds-text--body"
+                          "mobile": 448,
+                          "desktop": 612,
+                          "largest": "main.census-main>div.census-header>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                         }
                       },
                       {
@@ -8101,9 +8093,9 @@
                         "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                         "paint": {
                           "state": "measured",
-                          "mobile": 860,
-                          "desktop": 1120,
-                          "largest": "main.census-main>div.census-header>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
+                          "mobile": 568,
+                          "desktop": 512,
+                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
                       {
@@ -8114,8 +8106,8 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 404,
-                          "desktop": 832,
+                          "mobile": 440,
+                          "desktop": 564,
                           "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                         }
                       },
@@ -8127,8 +8119,8 @@
                         "moved": "main.census-main>section.census-card>div.ds-stories-list>p.ds-stories-list__headline>span",
                         "paint": {
                           "state": "measured",
-                          "mobile": 744,
-                          "desktop": 388,
+                          "mobile": 384,
+                          "desktop": 888,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8140,9 +8132,9 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 452,
-                          "desktop": 860,
-                          "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
+                          "mobile": 480,
+                          "desktop": 424,
+                          "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
                       {
@@ -8152,8 +8144,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 416,
-                          "desktop": 288,
+                          "mobile": 848,
+                          "desktop": 360,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8165,8 +8157,8 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 456,
-                          "desktop": 412,
+                          "mobile": 560,
+                          "desktop": 356,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8178,8 +8170,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                         "paint": {
                           "state": "measured",
-                          "mobile": 360,
-                          "desktop": 400,
+                          "mobile": 404,
+                          "desktop": 436,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8191,8 +8183,8 @@
                         "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                         "paint": {
                           "state": "measured",
-                          "mobile": 440,
-                          "desktop": 424,
+                          "mobile": 456,
+                          "desktop": 412,
                           "largest": "html>body>div.census-shell>div.census-shell__column>main.census-main>p.ds-text.ds-text--body"
                         }
                       },
@@ -8204,8 +8196,8 @@
                         "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                         "paint": {
                           "state": "measured",
-                          "mobile": 444,
-                          "desktop": 396,
+                          "mobile": 700,
+                          "desktop": 428,
                           "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
@@ -8222,8 +8214,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 476,
-                          "desktop": 412,
+                          "mobile": 788,
+                          "desktop": 520,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
@@ -8240,8 +8232,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 268,
-                          "desktop": 1128,
+                          "mobile": 308,
+                          "desktop": 388,
                           "largest": "main.census-main>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                         }
                       },
@@ -8252,8 +8244,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 896,
-                          "desktop": 720,
+                          "mobile": 288,
+                          "desktop": 416,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8264,8 +8256,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 712,
-                          "desktop": 820,
+                          "mobile": 500,
+                          "desktop": 916,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8276,8 +8268,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 312,
-                          "desktop": 256,
+                          "mobile": 480,
+                          "desktop": 408,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8288,8 +8280,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 336,
-                          "desktop": 676,
+                          "mobile": 456,
+                          "desktop": 484,
                           "largest": "main.census-main>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                         }
                       }
@@ -8306,8 +8298,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 400,
-                          "desktop": 524,
+                          "mobile": 404,
+                          "desktop": 420,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
@@ -8324,21 +8316,21 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 620,
-                          "desktop": 260,
+                          "mobile": 904,
+                          "desktop": 396,
                           "largest": "ul.census-priorities.census-priorities--three>li.census-priority>span.census-priority__meaning"
                         }
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/health/styling/duplicate-blocks",
-                        "mobile": 0,
+                        "mobile": 0.002,
                         "desktop": 0,
                         "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb",
                         "paint": {
                           "state": "measured",
-                          "mobile": 428,
-                          "desktop": 348,
+                          "mobile": 360,
+                          "desktop": 288,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8349,21 +8341,21 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 792,
-                          "desktop": 304,
+                          "mobile": 424,
+                          "desktop": 656,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
                       {
                         "state": "measured",
                         "url": "/dimension/health/styling/important",
-                        "mobile": 0,
+                        "mobile": 0.002,
                         "desktop": 0,
                         "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb",
                         "paint": {
                           "state": "measured",
-                          "mobile": 496,
-                          "desktop": 444,
+                          "mobile": 280,
+                          "desktop": 392,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       },
@@ -8375,7 +8367,7 @@
                         "paint": {
                           "state": "measured",
                           "mobile": 472,
-                          "desktop": 544,
+                          "desktop": 376,
                           "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                         }
                       }
@@ -8397,11 +8389,10 @@
                       "url": "/",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 108,
-                        "desktop": 116,
+                        "mobile": 192,
+                        "desktop": 188,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     }
@@ -8419,8 +8410,8 @@
                       "moved": "div.ds-meter.ds-meter--chart-4.ds-stat-tile__meter>span.ds-meter__fill",
                       "paint": {
                         "state": "measured",
-                        "mobile": 132,
-                        "desktop": 136,
+                        "mobile": 136,
+                        "desktop": 164,
                         "largest": "#census-overview"
                       }
                     },
@@ -8428,12 +8419,12 @@
                       "state": "measured",
                       "url": "/census",
                       "mobile": 0,
-                      "desktop": 0.005,
-                      "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
+                      "desktop": 0,
+                      "moved": "div.ds-meter.ds-meter--chart-4.ds-stat-tile__meter>span.ds-meter__fill",
                       "paint": {
                         "state": "measured",
-                        "mobile": 148,
-                        "desktop": 132,
+                        "mobile": 156,
+                        "desktop": 152,
                         "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
@@ -8445,8 +8436,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 88,
-                        "desktop": 104,
+                        "mobile": 64,
+                        "desktop": 92,
                         "largest": "#census-overview"
                       }
                     },
@@ -8458,9 +8449,9 @@
                       "moved": "div.ds-meter.ds-meter--chart-4.ds-stat-tile__meter>span.ds-meter__fill",
                       "paint": {
                         "state": "measured",
-                        "mobile": 108,
-                        "desktop": 120,
-                        "largest": "#census-overview"
+                        "mobile": 116,
+                        "desktop": 92,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8471,8 +8462,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 68,
+                        "mobile": 88,
+                        "desktop": 84,
                         "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
@@ -8485,8 +8476,8 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 116,
-                        "desktop": 104,
-                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                        "desktop": 124,
+                        "largest": "#census-overview"
                       }
                     },
                     {
@@ -8497,8 +8488,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 56,
-                        "desktop": 52,
+                        "mobile": 96,
+                        "desktop": 96,
                         "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
@@ -8510,9 +8501,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 56,
-                        "desktop": 64,
-                        "largest": "#census-overview"
+                        "mobile": 72,
+                        "desktop": 68,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8523,9 +8514,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 52,
+                        "mobile": 84,
                         "desktop": 80,
-                        "largest": "#census-overview"
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8536,9 +8527,9 @@
                       "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb",
                       "paint": {
                         "state": "measured",
-                        "mobile": 56,
-                        "desktop": 72,
-                        "largest": "#census-overview"
+                        "mobile": 84,
+                        "desktop": 80,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8549,9 +8540,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 68,
-                        "largest": "#census-overview"
+                        "mobile": 88,
+                        "desktop": 84,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8561,8 +8552,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 64,
+                        "mobile": 80,
+                        "desktop": 80,
                         "largest": "#census-overview"
                       }
                     },
@@ -8574,8 +8565,8 @@
                       "moved": "div.ds-meter.ds-meter--chart-4.ds-stat-tile__meter>span.ds-meter__fill",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 108,
+                        "mobile": 100,
+                        "desktop": 132,
                         "largest": "#census-overview"
                       }
                     },
@@ -8587,9 +8578,9 @@
                       "moved": "div.ds-meter.ds-meter--chart-4.ds-stat-tile__meter>span.ds-meter__fill",
                       "paint": {
                         "state": "measured",
-                        "mobile": 96,
-                        "desktop": 96,
-                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                        "mobile": 100,
+                        "desktop": 104,
+                        "largest": "ul.census-tiles>li>div.ds-stat-tile.ds-stat-tile--measured>p.ds-stat-tile__value"
                       }
                     },
                     {
@@ -8600,9 +8591,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 68,
-                        "desktop": 72,
-                        "largest": "#census-overview"
+                        "mobile": 92,
+                        "desktop": 92,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8613,9 +8604,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 76,
-                        "largest": "ul.census-tiles>li>div.ds-stat-tile.ds-stat-tile--measured>p.ds-stat-tile__value"
+                        "mobile": 92,
+                        "desktop": 68,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8626,9 +8617,9 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 92,
-                        "largest": "#census-overview"
+                        "mobile": 88,
+                        "desktop": 80,
+                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
                       }
                     },
                     {
@@ -8639,8 +8630,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>main.census-main.census-workspace>section.census-card",
                       "paint": {
                         "state": "measured",
-                        "mobile": 64,
-                        "desktop": 68,
+                        "mobile": 80,
+                        "desktop": 88,
                         "largest": "#census-overview"
                       }
                     }
@@ -8657,8 +8648,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 100,
-                        "desktop": 100,
+                        "mobile": 188,
+                        "desktop": 188,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8670,8 +8661,8 @@
                       "moved": "html>body>div.census-shell>div.census-shell__column>main.census-main>div.census-bento",
                       "paint": {
                         "state": "measured",
-                        "mobile": 96,
-                        "desktop": 112,
+                        "mobile": 92,
+                        "desktop": 152,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8683,8 +8674,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                       "paint": {
                         "state": "measured",
-                        "mobile": 112,
-                        "desktop": 108,
+                        "mobile": 128,
+                        "desktop": 160,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     }
@@ -8699,11 +8690,12 @@
                       "url": "/dimension/code",
                       "mobile": 0,
                       "desktop": 0,
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 116,
-                        "largest": "header.census-card__heading>p.census-card__description.ds-text.ds-text--body-sm"
+                        "mobile": 160,
+                        "desktop": 156,
+                        "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
                     {
@@ -8711,12 +8703,12 @@
                       "url": "/dimension/visual",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
+                      "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 100,
-                        "desktop": 84,
-                        "largest": "#_R_canpfivadb_>li.ds-highlights__item>span.ds-highlights__text"
+                        "mobile": 80,
+                        "desktop": 96,
+                        "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                       }
                     },
                     {
@@ -8724,11 +8716,11 @@
                       "url": "/dimension/acceptance",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
+                      "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                       "paint": {
                         "state": "measured",
-                        "mobile": 88,
-                        "desktop": 128,
+                        "mobile": 80,
+                        "desktop": 104,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8737,10 +8729,11 @@
                       "url": "/dimension/health",
                       "mobile": 0,
                       "desktop": 0,
+                      "moved": "div.census-bar__gaps>div.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 76,
+                        "mobile": 136,
+                        "desktop": 144,
                         "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                       }
                     }
@@ -8755,12 +8748,11 @@
                       "url": "/dimension/code/category/packages",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 116,
-                        "desktop": 112,
-                        "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
+                        "mobile": 136,
+                        "desktop": 140,
+                        "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                       }
                     },
                     {
@@ -8771,7 +8763,7 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 152,
-                        "desktop": 164,
+                        "desktop": 180,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8780,11 +8772,10 @@
                       "url": "/dimension/acceptance/category/packages",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 76,
+                        "mobile": 100,
+                        "desktop": 120,
                         "largest": "main.census-main>div.census-header>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                       }
                     },
@@ -8795,8 +8786,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 92,
-                        "desktop": 100,
+                        "mobile": 128,
+                        "desktop": 192,
                         "largest": "main.census-main>div.census-header>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                       }
                     },
@@ -8808,9 +8799,9 @@
                       "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 124,
-                        "desktop": 92,
-                        "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
+                        "mobile": 96,
+                        "desktop": 152,
+                        "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                       }
                     },
                     {
@@ -8820,8 +8811,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 72,
+                        "mobile": 128,
+                        "desktop": 128,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8830,10 +8821,11 @@
                       "url": "/dimension/acceptance/category/apps",
                       "mobile": 0,
                       "desktop": 0,
+                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 76,
-                        "desktop": 76,
+                        "mobile": 144,
+                        "desktop": 144,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8844,8 +8836,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 76,
-                        "desktop": 80,
+                        "mobile": 124,
+                        "desktop": 140,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8854,11 +8846,10 @@
                       "url": "/dimension/code/category/scripts",
                       "mobile": 0,
                       "desktop": 0,
-                      "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 92,
+                        "mobile": 112,
+                        "desktop": 168,
                         "largest": "section.ds-coverage-list>header.ds-coverage-list__heading>p.ds-coverage-list__description"
                       }
                     },
@@ -8870,8 +8861,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                       "paint": {
                         "state": "measured",
-                        "mobile": 92,
-                        "desktop": 100,
+                        "mobile": 124,
+                        "desktop": 160,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8883,8 +8874,8 @@
                       "moved": "div.census-bar__narrow.ds-segmented>a.ds-segmented__segment.ds-segmented__segment--link",
                       "paint": {
                         "state": "measured",
-                        "mobile": 68,
-                        "desktop": 88,
+                        "mobile": 88,
+                        "desktop": 152,
                         "largest": "main.census-main>div.census-header>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                       }
                     },
@@ -8896,8 +8887,8 @@
                       "moved": "body>div.census-shell>div.census-shell__column>div.census-bar.census-bar--filters>div.ds-segmented",
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 96,
+                        "mobile": 144,
+                        "desktop": 176,
                         "largest": "main.census-main>div.census-header>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     }
@@ -8914,8 +8905,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 92,
+                        "mobile": 88,
+                        "desktop": 128,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     }
@@ -8932,9 +8923,9 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 84,
-                        "desktop": 92,
-                        "largest": "ul.census-findings__items>li.census-finding>span.census-finding__text>strong"
+                        "mobile": 140,
+                        "desktop": 116,
+                        "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
                     {
@@ -8944,8 +8935,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 60,
-                        "desktop": 92,
+                        "mobile": 108,
+                        "desktop": 144,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -8956,9 +8947,9 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 88,
-                        "desktop": 92,
-                        "largest": "main.census-main>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
+                        "mobile": 136,
+                        "desktop": 140,
+                        "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
                     {
@@ -8968,8 +8959,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 64,
-                        "desktop": 68,
+                        "mobile": 88,
+                        "desktop": 96,
                         "largest": "main.census-main>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                       }
                     },
@@ -8980,8 +8971,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 92,
-                        "desktop": 60,
+                        "mobile": 100,
+                        "desktop": 100,
                         "largest": "main.census-main>div.census-intro>h1.census-title.ds-text.ds-text--heading-1"
                       }
                     }
@@ -8998,7 +8989,7 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
+                        "mobile": 88,
                         "desktop": 88,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
@@ -9017,20 +9008,20 @@
                       "paint": {
                         "state": "measured",
                         "mobile": 72,
-                        "desktop": 84,
+                        "desktop": 92,
                         "largest": "ul.census-findings__items>li.census-finding>span.census-finding__text>span"
                       }
                     },
                     {
                       "state": "measured",
                       "url": "/dimension/health/styling/duplicate-blocks",
-                      "mobile": 0.002,
+                      "mobile": 0,
                       "desktop": 0,
                       "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb",
                       "paint": {
                         "state": "measured",
-                        "mobile": 68,
-                        "desktop": 92,
+                        "mobile": 100,
+                        "desktop": 104,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -9041,8 +9032,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 72,
-                        "desktop": 72,
+                        "mobile": 100,
+                        "desktop": 92,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -9054,8 +9045,8 @@
                       "moved": "div.census-shell>div.census-shell__column>header.ds-topbar>nav.ds-breadcrumb.ds-topbar__breadcrumb",
                       "paint": {
                         "state": "measured",
-                        "mobile": 76,
-                        "desktop": 100,
+                        "mobile": 84,
+                        "desktop": 112,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     },
@@ -9066,8 +9057,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 80,
-                        "desktop": 76,
+                        "mobile": 104,
+                        "desktop": 88,
                         "largest": "div.census-shell__column>main.census-main>div.census-intro>p.census-subtitle.ds-text.ds-text--body"
                       }
                     }
@@ -9082,7 +9073,7 @@
         "acceptance": {
           "dimension": "acceptance",
           "state": "measured",
-          "scenarios": 2,
+          "scenarios": 6,
           "features": [
             "census"
           ],
@@ -9090,9 +9081,7 @@
             "state": "measured",
             "visited": [
               "/",
-              "/[workspace]"
-            ],
-            "unvisited": [
+              "/[workspace]",
               "/category/[category]",
               "/dimension/[dimension]",
               "/dimension/[dimension]/category/[category]",
@@ -9100,7 +9089,8 @@
               "/dimension/health/dead-code/[kind]",
               "/dimension/health/styling",
               "/dimension/health/styling/[kind]"
-            ]
+            ],
+            "unvisited": []
           }
         },
         "health": {
@@ -9250,7 +9240,7 @@
         "health": {
           "dimension": "health",
           "state": "measured",
-          "score": 94,
+          "score": 94.2,
           "grade": "A",
           "overCeiling": 0,
           "deadFiles": 1,
@@ -9259,7 +9249,7 @@
           "penalties": [
             {
               "name": "unit size",
-              "points": 4.3
+              "points": 4.1
             },
             {
               "name": "coupling",
@@ -9286,8 +9276,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 522,
-            "total": 524,
+            "covered": 517,
+            "total": 519,
             "pct": 99.6
           },
           "floor": 88,
@@ -9341,11 +9331,11 @@
               "path": "app/layout.tsx",
               "group": "app",
               "lines": {
-                "covered": 6,
-                "total": 6,
+                "covered": 5,
+                "total": 5,
                 "pct": 100
               },
-              "maintainability": 90.2,
+              "maintainability": 90.3,
               "crap": 3
             },
             {
@@ -9398,17 +9388,6 @@
               "lines": {
                 "covered": 1,
                 "total": 1,
-                "pct": 100
-              },
-              "maintainability": 96.6,
-              "crap": 1
-            },
-            {
-              "path": "app/site-analytics.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
                 "pct": 100
               },
               "maintainability": 96.6,
@@ -9566,12 +9545,12 @@
             {
               "path": "instrumentation.ts",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 2,
+                "total": 2,
                 "pct": 100
               },
               "maintainability": 95.4,
-              "crap": 2
+              "crap": 1
             },
             {
               "path": "lib/allowlist.ts",
@@ -9810,7 +9789,7 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 7,
+            "total": 6,
             "storied": 6,
             "tiled": 6,
             "baselined": 6,
@@ -10001,8 +9980,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 520,
-                          "desktop": 1076,
+                          "mobile": 508,
+                          "desktop": 612,
                           "largest": "img.ds-thumbnail__img"
                         }
                       }
@@ -10020,8 +9999,8 @@
                         "moved": "#main>div.ds-stack>figure.manual-figure",
                         "paint": {
                           "state": "measured",
-                          "mobile": 212,
-                          "desktop": 740,
+                          "mobile": 180,
+                          "desktop": 412,
                           "largest": "span.ds-thumbnail.ds-thumbnail--reserved>img.ds-thumbnail__img"
                         }
                       },
@@ -10033,8 +10012,8 @@
                         "moved": "#main>div.ds-stack>figure.manual-figure",
                         "paint": {
                           "state": "measured",
-                          "mobile": 312,
-                          "desktop": 480,
+                          "mobile": 320,
+                          "desktop": 388,
                           "largest": "span.ds-thumbnail.ds-thumbnail--reserved>img.ds-thumbnail__img"
                         }
                       },
@@ -10045,8 +10024,8 @@
                         "desktop": 0,
                         "paint": {
                           "state": "measured",
-                          "mobile": 224,
-                          "desktop": 156,
+                          "mobile": 528,
+                          "desktop": 444,
                           "largest": "#main>div.ds-stack>div.ds-stack>div.ds-prose>p"
                         }
                       }
@@ -10064,9 +10043,9 @@
                         "moved": "#main>div.ds-stack>ol.manual-start__tour",
                         "paint": {
                           "state": "measured",
-                          "mobile": 552,
-                          "desktop": 548,
-                          "largest": "div.ds-video-facade__frame>a.ds-video-facade__link>img.ds-video-facade__poster"
+                          "mobile": 244,
+                          "desktop": 668,
+                          "largest": "div.ds-still-figure__still>img.ds-still-figure__image.ds-still-figure__image--light"
                         }
                       }
                     ]
@@ -10088,10 +10067,8 @@
                       "mobile": 0,
                       "desktop": 0,
                       "paint": {
-                        "state": "measured",
-                        "mobile": 152,
-                        "desktop": 96,
-                        "largest": "img.ds-thumbnail__img"
+                        "state": "unmeasured",
+                        "reason": "did not answer"
                       }
                     }
                   ]
@@ -10108,8 +10085,8 @@
                       "moved": "#main>div.ds-stack>figure.manual-figure",
                       "paint": {
                         "state": "measured",
-                        "mobile": 40,
-                        "desktop": 120,
+                        "mobile": 68,
+                        "desktop": 128,
                         "largest": "span.ds-thumbnail.ds-thumbnail--reserved>img.ds-thumbnail__img"
                       }
                     },
@@ -10121,8 +10098,8 @@
                       "moved": "#main>div.ds-stack>figure.manual-figure",
                       "paint": {
                         "state": "measured",
-                        "mobile": 76,
-                        "desktop": 128,
+                        "mobile": 60,
+                        "desktop": 100,
                         "largest": "span.ds-thumbnail.ds-thumbnail--reserved>img.ds-thumbnail__img"
                       }
                     },
@@ -10133,8 +10110,8 @@
                       "desktop": 0,
                       "paint": {
                         "state": "measured",
-                        "mobile": 28,
-                        "desktop": 36,
+                        "mobile": 60,
+                        "desktop": 60,
                         "largest": "#main>div.ds-stack>div.ds-stack>div.ds-prose>p"
                       }
                     }
@@ -10151,10 +10128,8 @@
                       "desktop": 0.041,
                       "moved": "#main>div.ds-stack>ol.manual-start__tour",
                       "paint": {
-                        "state": "measured",
-                        "mobile": 64,
-                        "desktop": 88,
-                        "largest": "div.ds-still-figure__still>img.ds-still-figure__image.ds-still-figure__image--light"
+                        "state": "unmeasured",
+                        "reason": "did not answer"
                       }
                     }
                   ]
@@ -10321,8 +10296,8 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 3037,
-            "total": 3154,
+            "covered": 3032,
+            "total": 3149,
             "pct": 96.3
           },
           "floor": 93,
@@ -10497,11 +10472,11 @@
               "path": "app/layout.tsx",
               "group": "app",
               "lines": {
-                "covered": 9,
-                "total": 9,
+                "covered": 8,
+                "total": 8,
                 "pct": 100
               },
-              "maintainability": 88.6,
+              "maintainability": 88.9,
               "crap": 3
             },
             {
@@ -10711,17 +10686,6 @@
                 "pct": 100
               },
               "maintainability": 93.3,
-              "crap": 1
-            },
-            {
-              "path": "app/site-analytics.tsx",
-              "group": "app",
-              "lines": {
-                "covered": 2,
-                "total": 2,
-                "pct": 100
-              },
-              "maintainability": 96.6,
               "crap": 1
             },
             {
@@ -11375,12 +11339,12 @@
             {
               "path": "instrumentation.ts",
               "lines": {
-                "covered": 4,
-                "total": 4,
+                "covered": 2,
+                "total": 2,
                 "pct": 100
               },
-              "maintainability": 95.5,
-              "crap": 2
+              "maintainability": 95.4,
+              "crap": 1
             },
             {
               "path": "lib/anchors.ts",
@@ -12107,7 +12071,7 @@
           "dimension": "visual",
           "state": "measured",
           "components": {
-            "total": 54,
+            "total": 53,
             "storied": 50,
             "tiled": 50,
             "baselined": 50,
@@ -12254,7 +12218,7 @@
           "mayShift": [
             {
               "file": "app/layout.tsx",
-              "line": 120,
+              "line": 114,
               "cause": "suspense-without-fallback"
             },
             {
@@ -12479,9 +12443,9 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 360,
-                          "desktop": 388,
-                          "largest": "#vd-run-fields>div.ds-stack>p.vd-note"
+                          "mobile": 680,
+                          "desktop": 480,
+                          "largest": "section.vd-panel>div.ds-stack>div.ds-stack.vd-canonical>div.ds-stack>p.vd-note"
                         }
                       }
                     ]
@@ -12498,8 +12462,8 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 588,
-                          "desktop": 640,
+                          "mobile": 756,
+                          "desktop": 464,
                           "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                         }
                       },
@@ -12511,8 +12475,8 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 384,
-                          "desktop": 604,
+                          "mobile": 360,
+                          "desktop": 932,
                           "largest": "figure.vd-shot>button.vd-shot__open>span.ds-thumbnail.vd-shot__frame>img.ds-thumbnail__img"
                         }
                       },
@@ -12524,8 +12488,8 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 472,
-                          "desktop": 320,
+                          "mobile": 508,
+                          "desktop": 428,
                           "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                         }
                       }
@@ -12543,9 +12507,9 @@
                         "moved": "html>body>div.ds-dialog.vd-compare>div.ds-dialog__surface",
                         "paint": {
                           "state": "measured",
-                          "mobile": 308,
-                          "desktop": 740,
-                          "largest": "div.ds-dialog__content>div.ds-stack>div.vd-compare__stage>img.vd-compare__shot"
+                          "mobile": 404,
+                          "desktop": 632,
+                          "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                         }
                       }
                     ]
@@ -12562,9 +12526,9 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 512,
-                          "desktop": 708,
-                          "largest": "div.vd-story__viewport>div.vd-story__cells>figure.vd-cell>a.vd-cell__open>img.vd-cell__img"
+                          "mobile": 740,
+                          "desktop": 732,
+                          "largest": "#main>div.ds-stack>div.ds-stack.vd-set-view>div.vd-set__header>div.ds-stack>div.ds-stack>p.vd-note"
                         }
                       },
                       {
@@ -12575,8 +12539,8 @@
                         "moved": "#main>div.ds-stack",
                         "paint": {
                           "state": "measured",
-                          "mobile": 428,
-                          "desktop": 500,
+                          "mobile": 1116,
+                          "desktop": 420,
                           "largest": "#main>div.ds-stack>div.ds-stack.vd-set-view>div.vd-set__header>div.ds-stack>div.ds-stack>p.vd-note"
                         }
                       }
@@ -12594,8 +12558,8 @@
                         "moved": "div.vd-compare__stage.vd-compare__stage--design>div.vd-compare__design>div.vd-compare__column",
                         "paint": {
                           "state": "measured",
-                          "mobile": 1204,
-                          "desktop": 908,
+                          "mobile": 1352,
+                          "desktop": 960,
                           "largest": "div.vd-compare__column>div.ds-panzoom.vd-compare__panzoom>div.ds-panzoom__pane>img.ds-panzoom__image"
                         }
                       }
@@ -12620,8 +12584,8 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 168,
-                        "desktop": 168,
+                        "mobile": 192,
+                        "desktop": 192,
                         "largest": "section.vd-panel>div.ds-stack>div.ds-stack.vd-canonical>div.ds-stack>p.vd-note"
                       }
                     }
@@ -12639,8 +12603,8 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 116,
-                        "desktop": 116,
+                        "mobile": 128,
+                        "desktop": 136,
                         "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                       }
                     },
@@ -12652,8 +12616,8 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 124,
-                        "desktop": 208,
+                        "mobile": 144,
+                        "desktop": 216,
                         "largest": "figure.vd-shot>button.vd-shot__open>span.ds-thumbnail.vd-shot__frame>img.ds-thumbnail__img"
                       }
                     },
@@ -12665,8 +12629,8 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 140,
-                        "desktop": 156,
+                        "mobile": 128,
+                        "desktop": 104,
                         "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                       }
                     }
@@ -12684,9 +12648,9 @@
                       "moved": "html>body>div.ds-dialog.vd-compare>div.ds-dialog__surface",
                       "paint": {
                         "state": "measured",
-                        "mobile": 284,
-                        "desktop": 136,
-                        "largest": "div.ds-dialog__content>div.ds-stack>div.vd-compare__stage>img.vd-compare__shot"
+                        "mobile": 144,
+                        "desktop": 144,
+                        "largest": "div.vd-report__header>div.ds-stack>div.ds-stack>h1.ds-text.ds-text--heading-2.vd-mono.vd-report-id"
                       }
                     }
                   ]
@@ -12703,7 +12667,7 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 140,
+                        "mobile": 144,
                         "desktop": 224,
                         "largest": "div.vd-story__viewport>div.vd-story__cells>figure.vd-cell>a.vd-cell__open>img.vd-cell__img"
                       }
@@ -12716,8 +12680,8 @@
                       "moved": "#main>div.ds-stack",
                       "paint": {
                         "state": "measured",
-                        "mobile": 108,
-                        "desktop": 108,
+                        "mobile": 140,
+                        "desktop": 136,
                         "largest": "#main>div.ds-stack>div.ds-stack.vd-set-view>div.vd-set__header>div.ds-stack>div.ds-stack>p.vd-note"
                       }
                     }
@@ -12735,8 +12699,8 @@
                       "moved": "div.vd-compare__stage.vd-compare__stage--design>div.vd-compare__design>div.vd-compare__column",
                       "paint": {
                         "state": "measured",
-                        "mobile": 344,
-                        "desktop": 304,
+                        "mobile": 352,
+                        "desktop": 208,
                         "largest": "div.vd-compare__column>div.ds-panzoom.vd-compare__panzoom>div.ds-panzoom__pane>img.ds-panzoom__image"
                       }
                     }
@@ -13152,6 +13116,88 @@
               "points": 10
             }
           ]
+        }
+      }
+    },
+    {
+      "name": "@gate/next-kit",
+      "path": "packages/next-kit",
+      "category": "packages",
+      "dimensions": {
+        "code": {
+          "dimension": "code",
+          "state": "measured",
+          "lines": {
+            "covered": 8,
+            "total": 8,
+            "pct": 100
+          },
+          "floor": 98,
+          "staticReachPct": 100,
+          "files": [
+            {
+              "path": "src/analytics.tsx",
+              "group": "src",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 96.6,
+              "crap": 1
+            },
+            {
+              "path": "src/instrumentation.ts",
+              "group": "src",
+              "lines": {
+                "covered": 4,
+                "total": 4,
+                "pct": 100
+              },
+              "maintainability": 95.5,
+              "crap": 2
+            },
+            {
+              "path": "src/release-tags.ts",
+              "group": "src",
+              "lines": {
+                "covered": 2,
+                "total": 2,
+                "pct": 100
+              },
+              "maintainability": 98.8,
+              "crap": 2
+            }
+          ]
+        },
+        "visual": {
+          "dimension": "visual",
+          "state": "measured",
+          "components": {
+            "total": 1,
+            "storied": 0,
+            "tiled": 0,
+            "baselined": 0,
+            "matched": 0
+          },
+          "inventory": [],
+          "mayShift": []
+        },
+        "acceptance": {
+          "dimension": "acceptance",
+          "state": "not-applicable",
+          "reason": "Not a deployed app"
+        },
+        "health": {
+          "dimension": "health",
+          "state": "measured",
+          "score": 100,
+          "grade": "A",
+          "overCeiling": 0,
+          "deadFiles": 0,
+          "deadExports": 0,
+          "refactorTargets": 0,
+          "penalties": []
         }
       }
     },
@@ -15508,9 +15554,9 @@
           "dimension": "code",
           "state": "measured",
           "lines": {
-            "covered": 486,
-            "total": 492,
-            "pct": 98.8
+            "covered": 804,
+            "total": 811,
+            "pct": 99.1
           },
           "floor": 70,
           "staticReachPct": 100,
@@ -15747,6 +15793,17 @@
               "crap": 1
             },
             {
+              "path": "src/contracts/colour.ts",
+              "group": "src",
+              "lines": {
+                "covered": 37,
+                "total": 37,
+                "pct": 100
+              },
+              "maintainability": 93.4,
+              "crap": 5
+            },
+            {
               "path": "src/contracts/stylesheets.ts",
               "group": "src",
               "lines": {
@@ -15756,6 +15813,39 @@
               },
               "maintainability": 94,
               "crap": 6
+            },
+            {
+              "path": "src/contracts/token-rules.ts",
+              "group": "src",
+              "lines": {
+                "covered": 105,
+                "total": 106,
+                "pct": 99.1
+              },
+              "maintainability": 86.3,
+              "crap": 6
+            },
+            {
+              "path": "src/contracts/token-sheets.ts",
+              "group": "src",
+              "lines": {
+                "covered": 80,
+                "total": 80,
+                "pct": 100
+              },
+              "maintainability": 90.3,
+              "crap": 3.1
+            },
+            {
+              "path": "src/contracts/tokens.ts",
+              "group": "src",
+              "lines": {
+                "covered": 96,
+                "total": 96,
+                "pct": 100
+              },
+              "maintainability": 90.5,
+              "crap": 2
             },
             {
               "path": "src/contracts/viewport.ts",
@@ -18670,70 +18760,6 @@
     }
   ],
   "gaps": [
-    {
-      "id": "route-unvisited:apps/blog:/",
-      "workspace": "@gate/blog",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/",
-      "title": "@gate/blog: no scenario visits /"
-    },
-    {
-      "id": "route-unvisited:apps/census:/category/[category]",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/category/[category]",
-      "title": "@gate/census: no scenario visits /category/[category]"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/[dimension]",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/[dimension]",
-      "title": "@gate/census: no scenario visits /dimension/[dimension]"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/[dimension]/category/[category]",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/[dimension]/category/[category]",
-      "title": "@gate/census: no scenario visits /dimension/[dimension]/category/[category]"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/health/dead-code",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/health/dead-code",
-      "title": "@gate/census: no scenario visits /dimension/health/dead-code"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/health/dead-code/[kind]",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/health/dead-code/[kind]",
-      "title": "@gate/census: no scenario visits /dimension/health/dead-code/[kind]"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/health/styling",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/health/styling",
-      "title": "@gate/census: no scenario visits /dimension/health/styling"
-    },
-    {
-      "id": "route-unvisited:apps/census:/dimension/health/styling/[kind]",
-      "workspace": "@gate/census",
-      "dimension": "acceptance",
-      "kind": "route-unvisited",
-      "subject": "/dimension/health/styling/[kind]",
-      "title": "@gate/census: no scenario visits /dimension/health/styling/[kind]"
-    },
     {
       "id": "layout-shift:apps/visual-diff-ui:/report/[id]/compare/[key]",
       "workspace": "@gate/visual-diff-ui",
