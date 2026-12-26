@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { routeVisits } from '@/lib/collect/route-visits.ts';
+import { missRoutes, routeVisits } from '@/lib/collect/route-visits.ts';
 import { DEFAULT_CONFIG } from '@/lib/config.ts';
 import type { FeatureMap } from '@/lib/features.ts';
 import { gapPrompt } from '@/lib/gap-prompt.ts';
@@ -81,7 +81,7 @@ describe('routeVisits', () => {
     // Assert
     expect([most, draw].map((read) => read['apps/blog'])).toMatchObject([
       { visited: ['/'] },
-      { visited: [] },
+      { state: 'unmeasured' },
     ]);
   });
 
@@ -100,8 +100,37 @@ describe('routeVisits', () => {
     // Assert
     expect(read).toMatchObject({
       'apps/blog': { visited: [] },
-      'apps/census': { visited: [] },
+      'apps/census': { state: 'unmeasured' },
     });
+  });
+
+  it('says nothing of the routes of an app whose scenarios were not recorded', () => {
+    // Act
+    const read = routeVisits([{ feature: 'home', visits: [`${BLOG}/`] }], ROUTES, MAP);
+
+    // Assert
+    expect(read['apps/census']).toEqual({
+      state: 'unmeasured',
+      reason: 'The suite recorded no scenario of this app',
+    });
+  });
+});
+
+describe('missRoutes', () => {
+  it('names the catch-all pages that only miss, and no other', () => {
+    // Arrange
+    const sources: Record<string, string> = {
+      '[locale]/page.tsx': 'export default function Home() { return <main />; }',
+      '[locale]/[...missing]/page.tsx':
+        'export default function Missing(): never { notFound(); }',
+      'docs/[...path]/page.tsx': 'export default function Docs() { return <main />; }',
+    };
+
+    // Act
+    const routes = missRoutes(Object.keys(sources), (file) => sources[file]!);
+
+    // Assert
+    expect([...routes]).toEqual(['/[locale]/[...missing]']);
   });
 });
 

@@ -30,6 +30,12 @@ function readVisits(folder) {
     );
 }
 
+/** What was read of one app, in a line of the log. */
+const summaryOf = (app) =>
+  app.state === 'measured'
+    ? `${app.visited.length} of ${app.visited.length + app.unvisited.length} routes visited`
+    : app.reason;
+
 /** The run's visits, or why there are none to go by. */
 function runSuite({ root, visits: { task, results }, log, run }) {
   const folder = join(root, results, FOLDER);
@@ -70,9 +76,6 @@ export function routeVisitsStage({ root, config, routes, log, run = spawnSync })
     );
   }
   const read = routeVisits(scenarios, routes, config);
-  for (const [path, { visited, unvisited }] of Object.entries(read))
-    log(
-      `${path}: ${visited.length} of ${visited.length + unvisited.length} routes visited`,
-    );
+  for (const [path, app] of Object.entries(read)) log(`${path}: ${summaryOf(app)}`);
   return read;
 }

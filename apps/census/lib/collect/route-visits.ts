@@ -8,12 +8,17 @@
  * and the first page a scenario opens is that app's. An origin is the app most
  * scenarios begin on it for. So a scenario that follows a link into another app
  * still counts as a visit to that one.
+ *
+ * An app no origin is found for is unmeasured, and none of its routes is open: its
+ * scenarios may run in a lane that records nothing, which says nothing of its routes.
  */
 import { z } from 'zod';
 
 import { type FeatureMap, featureWorkspace } from '../features.ts';
 import type { RouteVisits } from '../measurement.ts';
 import { routeOf } from './route-urls.ts';
+import { withoutMissPages } from './router-files.ts';
+import { routeStates } from './routes.ts';
 
 export const scenarioVisitsSchema = z.object({
   feature: z.string().min(1),
@@ -43,6 +48,24 @@ function appOrigins(
   );
 }
 
+/**
+ * The routes, among an App Router app's `files`, whose page only draws the miss: a
+ * catch-all that always answers 404, which no scenario can visit.
+ */
+export function missRoutes(
+  files: readonly string[],
+  sourceOf: (file: string) => string,
+): Set<string> {
+  const pages = new Set(withoutMissPages(files, sourceOf));
+  const misses = files.filter((file) => !pages.has(file));
+  return new Set(routeStates(misses).map(({ route }) => route));
+}
+
+const UNRECORDED: RouteVisits = {
+  state: 'unmeasured',
+  reason: 'The suite recorded no scenario of this app',
+};
+
 /** Per workspace with routes, which of them some scenario opened and which none did. */
 export function routeVisits(
   scenarios: readonly ScenarioVisits[],
@@ -50,6 +73,7 @@ export function routeVisits(
   map: FeatureMap,
 ): Record<string, RouteVisits> {
   const origins = appOrigins(scenarios, map);
+  const found = new Set(origins.values());
   const opened = new Set(
     scenarios.flatMap(({ visits }) =>
       visits.flatMap((visit) => {
@@ -67,6 +91,7 @@ export function routeVisits(
     Object.entries(routes)
       .filter(([, own]) => own.length > 0)
       .map(([workspace, own]) => {
+        if (!found.has(workspace)) return [workspace, UNRECORDED];
         const isOpened = (route: string) => opened.has(`${workspace} ${route}`);
         return [
           workspace,
