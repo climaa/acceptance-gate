@@ -807,9 +807,6 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
-      postcss:
-        specifier: ^8.5.35
-        version: 8.5.35
       storybook:
         specifier: 10.6.2
         version: 10.6.2(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)

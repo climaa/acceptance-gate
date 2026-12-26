@@ -33,7 +33,8 @@ flowchart LR
 />
 
 [`tokens.test.ts`](https://github.com/climaa/acceptance-gate/blob/main/packages/ui-extend/src/__tests__/tokens.test.ts)
-holds the sheet to its own rules: no raw step used outside it, no raw step without a role,
+holds the sheet to `tokenContract`, the rules every repository's sheet keeps
+(`packages/ui/src/contracts`): no raw step used outside it, no raw step without a role,
 every colour role remapped in dark, and text that clears WCAG AA in both themes.
 
 ## Who reads it, and who copies it

@@ -15,7 +15,7 @@
 //   - one a component of either package sets from code, as a quoted `style` key
 //     (`'--x': …`) or through `setProperty('--x', …)` — an app's sheet may style
 //     a package component's element, which carries what the component sets, as
-//     `setInline` in tokens.test.ts allows for the packages' own sheets;
+//     `tokenContract` (packages/ui) allows for the packages' own sheets;
 //   - one declared in any sheet of app A;
 //   - one app A sets from code, the same two ways.
 // A name declared or set only by another app does not count.
