@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- Census no longer asks for a story of storybook-kit's `ThemedDocsContainer`: it is addon-docs's container handed the toolbar's theme, draws nothing of its own, and cannot mount outside a docs page.
+
 ## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
 _Released 2026-12-26._

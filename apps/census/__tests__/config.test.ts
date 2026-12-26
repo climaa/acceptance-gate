@@ -375,6 +375,7 @@ describe('DEFAULT_CONFIG', () => {
         'apps/census': ['Scene'],
         'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
         'packages/next-kit': ['SiteAnalytics'],
+        'packages/storybook-kit': ['ThemedDocsContainer'],
       },
       acceptedCouplings: [
         {

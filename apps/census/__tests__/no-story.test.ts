@@ -71,6 +71,22 @@ describe('deriveGaps with components exempt from a story', () => {
     expect(gaps).toEqual([]);
   });
 
+  it("exempts storybook-kit's docs container under this repository's map, and keeps its other gaps", () => {
+    // Arrange
+    const kit = app('@gate/storybook-kit', 'packages/storybook-kit');
+    const subjects = {
+      'packages/storybook-kit': unstoried('Mermaid', 'ThemedDocsContainer'),
+    };
+
+    // Act
+    const gaps = deriveGaps([kit], subjects);
+
+    // Assert
+    expect(gaps.map((g) => g.id)).toEqual([
+      'story-missing:packages/storybook-kit:Mermaid',
+    ]);
+  });
+
   it("exempts census's WebGL Scene under this repository's map, and keeps its other gaps", () => {
     // Arrange
     const census = app('@gate/census', 'apps/census');
