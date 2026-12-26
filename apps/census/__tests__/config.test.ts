@@ -240,6 +240,28 @@ describe('readConfig', () => {
     expect(read).toEqual({ config: value });
   });
 
+  it('refuses a noScenario app that is not deployed, a route it lacks, and no reason', () => {
+    // Act
+    const problems = [
+      problemsOf({
+        ...VALID,
+        noScenario: { 'apps/web': { '/pricing': 'Why' }, 'apps/docs': { '/': 'Why' } },
+      }),
+      problemsOf({ ...VALID, noScenario: { 'apps/web': { '/blog': '' } } }).map(
+        (problem) => problem.split(':')[0],
+      ),
+    ];
+
+    // Assert
+    expect(problems).toEqual([
+      [
+        'noScenario.apps/web: /pricing is not a route of apps/web',
+        'noScenario.apps/docs: apps/docs is not in apps',
+      ],
+      ['noScenario.apps/web./blog'],
+    ]);
+  });
+
   it('refuses a noMetadata app that is not deployed, a route it lacks, and no reason', () => {
     // Arrange & Act
     const problems = [
@@ -327,6 +349,7 @@ describe('DEFAULT_CONFIG', () => {
   it('is this repository, from the constants the app reads', () => {
     // Arrange & Act & Assert
     expect(DEFAULT_CONFIG).toEqual({
+      visits: { task: 'e2e', results: 'apps/e2e/test-results' },
       repo: 'climaa/acceptance-gate',
       storybook: 'apps/storybook',
       sharedVitestConfig: 'vitest.sandcastle.config.mts',

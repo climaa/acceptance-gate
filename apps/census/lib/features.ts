@@ -88,6 +88,12 @@ export interface FeatureMap {
    * none in the Metadata pie.
    */
   readonly noMetadata?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /**
+   * Deployed-app workspace path → route → why no acceptance scenario needs to open
+   * it. Such a route is never a route-unvisited gap; the measurement still lists it
+   * among the unvisited.
+   */
+  readonly noScenario?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** Whether `map` declares `route` of the app built from `workspace` exempt from a loading state. */
@@ -103,17 +109,27 @@ export function exemptFromLoading(
   return routes?.includes(route) ?? false;
 }
 
+/** Whether `reasons` says why, for `route` of the app built from `workspace`. */
+const hasReason = (
+  reasons: FeatureMap['noMetadata'] = {},
+  workspace: string,
+  route: string,
+): boolean =>
+  Object.hasOwn(reasons, workspace) && Object.hasOwn(reasons[workspace]!, route);
+
 /** Whether `map` says why `route` of the app built from `workspace` has no metadata of its own. */
-export function exemptFromMetadata(
+export const exemptFromMetadata = (
   map: Pick<FeatureMap, 'noMetadata'>,
   workspace: string,
   route: string,
-): boolean {
-  const { noMetadata = {} } = map;
-  return (
-    Object.hasOwn(noMetadata, workspace) && Object.hasOwn(noMetadata[workspace]!, route)
-  );
-}
+): boolean => hasReason(map.noMetadata, workspace, route);
+
+/** Whether `map` says why no scenario opens `route` of the app built from `workspace`. */
+export const exemptFromScenario = (
+  map: Pick<FeatureMap, 'noScenario'>,
+  workspace: string,
+  route: string,
+): boolean => hasReason(map.noScenario, workspace, route);
 
 /** Whether `map` declares `component` of `workspace` exempt from a story. */
 export function exemptFromStory(

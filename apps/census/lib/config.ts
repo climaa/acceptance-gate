@@ -93,6 +93,18 @@ const configSchema = z.strictObject({
    */
   noMetadata: z.record(text, routeNotes).optional(),
   /**
+   * Deployed-app workspace path → route → why no acceptance scenario needs to open
+   * it (`FeatureMap.noScenario`).
+   */
+  noScenario: z.record(text, routeNotes).optional(),
+  /**
+   * The acceptance suite census runs to learn which routes its scenarios open: the
+   * turbo task that runs all of it, and the folder its Playwright config writes
+   * results to. The suite extends `@gate/e2e-kit`'s `test`, which records them.
+   * Without this no route is said to be visited or not.
+   */
+  visits: z.strictObject({ task: text, results: text }).optional(),
+  /**
    * Deployed-app workspace path → how its layout shift is measured. An app with
    * no entry takes no part. This repository's own are in `apps/census/serve.json`,
    * not in `DEFAULT_CONFIG`: a note under `worked` is data, and a change under
@@ -117,6 +129,7 @@ export const DEFAULT_CONFIG: CensusConfig = {
   apps: { ...FEATURE_MAP.apps },
   features: { ...FEATURE_MAP.features },
   localFeatures: [...FEATURE_MAP.localFeatures],
+  visits: { task: 'e2e', results: 'apps/e2e/test-results' },
   noLoading: Object.fromEntries(
     Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
   ),
@@ -200,15 +213,19 @@ function noLoadingProblems(config: CensusConfig, checkout: Checkout): string[] {
   });
 }
 
-/** A `noMetadata` key that is no deployed app, or a route its app does not have. */
-function noMetadataProblems(config: CensusConfig, checkout: Checkout): string[] {
+/** A key of `field` that is no deployed app, or a route its app does not have. */
+function reasonProblems(
+  config: CensusConfig,
+  checkout: Checkout,
+  field: 'noMetadata' | 'noScenario',
+): string[] {
   const deployed = new Set(Object.values(config.apps));
-  return Object.entries(config.noMetadata ?? {}).flatMap(([path, reasons]) => {
-    if (!deployed.has(path)) return [`noMetadata.${path}: ${path} is not in apps`];
+  return Object.entries(config[field] ?? {}).flatMap(([path, reasons]) => {
+    if (!deployed.has(path)) return [`${field}.${path}: ${path} is not in apps`];
     const known = new Set(checkout.routes(path));
     return Object.keys(reasons)
       .filter((route) => !known.has(route))
-      .map((route) => `noMetadata.${path}: ${route} is not a route of ${path}`);
+      .map((route) => `${field}.${path}: ${route} is not a route of ${path}`);
   });
 }
 
@@ -288,7 +305,8 @@ export function configProblems(
     ...featureProblems(config, checkout, everyFeature),
     ...noLoadingProblems(config, checkout),
     ...noStoryProblems(config, checkout),
-    ...noMetadataProblems(config, checkout),
+    ...reasonProblems(config, checkout, 'noMetadata'),
+    ...reasonProblems(config, checkout, 'noScenario'),
     ...serveProblems(config, checkout),
   ];
 }

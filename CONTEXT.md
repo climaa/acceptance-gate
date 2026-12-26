@@ -315,6 +315,12 @@ not reaching.
 _Avoid_: the word for every vitest case: the measurement's `pyramid.unit` is all
 of them, and `pyramid.vitest` is the split.
 
+**visit**:
+A page's route opened by a scenario that passed: loaded, reached by a link or
+pushed. An address asked for without a page is none, and neither is one that
+answers with a miss. A deployed app's route with no visit is a gap.
+_Avoid_: coverage, which is Code's; hit; page view, which is analytics'.
+
 **end-to-end test**:
 A scenario of the acceptance suite. The tip of the Code page's pyramid.
 _Avoid_: E2E for a vitest case that drives a browser, which is an integration test.

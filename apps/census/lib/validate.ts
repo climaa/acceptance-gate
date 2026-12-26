@@ -15,6 +15,7 @@ import {
   featureWorkspace,
   type FeatureMap,
 } from './features.ts';
+import { openUnvisited } from './gaps.ts';
 import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 import { paintVerdict } from './paint.ts';
 import {
@@ -242,8 +243,10 @@ interface RouteGapRule {
   kind: GapKind;
   /** The routes of a workspace that are open. */
   open: (ws: Workspace) => string[];
+  /** Where in a workspace's dimensions the figure is. */
+  at: string;
   unfiled: string;
-  unfounded: string;
+  unfounded: (route: string) => string;
 }
 
 /** A kind's gaps against the routes that are open: one each, and no other. */
@@ -260,14 +263,14 @@ function routeGapProblems(measurement: Measurement, rule: RouteGapRule): string[
       return filed.has(`${ws.name} ${route}`)
         ? []
         : [
-            `workspaces.${w}.dimensions.visual.layoutShift: ${route} ${rule.unfiled} and has no ${rule.kind} gap`,
+            `workspaces.${w}.dimensions.${rule.at}: ${route} ${rule.unfiled} and has no ${rule.kind} gap`,
           ];
     }),
   );
   const unfounded = measurement.gaps.flatMap((gap, g) =>
     gap.kind !== rule.kind || open.has(`${gap.workspace} ${gap.subject}`)
       ? []
-      : [`gaps.${g}: no address of ${gap.subject} ${rule.unfounded} in ${gap.workspace}`],
+      : [`gaps.${g}: ${rule.unfounded(gap.subject)} in ${gap.workspace}`],
   );
   return [...unfiled, ...unfounded];
 }
@@ -281,16 +284,26 @@ const SHIFT_GAPS: RouteGapRule = {
     const shift = layoutShiftOf(ws);
     return shift === undefined ? [] : openRoutes(shiftVerdict(shift).routes);
   },
+  at: 'visual.layoutShift',
   unfiled: 'is over the line',
-  unfounded: 'is over the line',
+  unfounded: (route) => `no address of ${route} is over the line`,
 };
 
 const PAINT_GAPS: RouteGapRule = {
   kind: 'slow-paint',
   open: (ws) => openRoutes(paintVerdict(ws)),
+  at: 'visual.layoutShift',
   unfiled: 'paints its largest element past the line',
-  unfounded: 'paints its largest element past the line',
+  unfounded: (route) => `no address of ${route} paints its largest element past the line`,
 };
+
+const visitGaps = (map: FeatureMap): RouteGapRule => ({
+  kind: 'route-unvisited',
+  open: (ws) => openUnvisited(ws, map),
+  at: 'acceptance.routes',
+  unfiled: 'is opened by no scenario',
+  unfounded: (route) => `${route} is not a route no scenario opens`,
+});
 
 const AUDIT_ONLY = ' is filed only in an audit, and the measurement has no level';
 const isAuditKind = (kind: string) =>
@@ -323,6 +336,7 @@ export function validateMeasurement(
     ...shiftProblems(parsed.data),
     ...routeGapProblems(parsed.data, SHIFT_GAPS),
     ...routeGapProblems(parsed.data, PAINT_GAPS),
+    ...routeGapProblems(parsed.data, visitGaps(map)),
     ...auditGapProblems(parsed.data),
   ];
 }
