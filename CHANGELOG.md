@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- **A blog page that is not found keeps the reader's dark theme.** Next answers a miss with its error document, which React builds again in the browser, so the mark the layout's script left on `<html>` was lost: the page came dark and turned light. The page now puts the theme back before the paint, as census's does.
 - **Every route of the blog and of census is now opened by an acceptance scenario.** Five scenarios close the eight gaps census found: the blog's home leads to its latest articles, a dimension and a category keep their filter, and the dead code and styling pages account for every finding they count.
 - **The rules a token sheet keeps are written once.** Each repository carried its own copy of the token and font checks, up to a thousand lines of it. They are `tokenContract` in `packages/ui` now, and a repository states only its own contrast pairs, themes and font tokens.
 - **Census says nothing of the routes of an app whose scenarios it did not record.** A repository with several lanes may record one of them, and every route of the others' apps would have read as visited by none. Such an app is now unmeasured, with the reason. A page that only draws the 404 or only redirects is left out too, since no scenario can stay on it, and `/` counts as a visit to `/[locale]` when the app serves it there without redirecting. Found while porting the recorder to the children.

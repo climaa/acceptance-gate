@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { Link } from '@gate/ui';
 import { BlogIndexTemplate } from '@gate/ui-extend';
+import { StoredTheme } from '@/components/StoredTheme';
 import { NOT_FOUND_ACTION, NOT_FOUND_NOTE, NOT_FOUND_TITLE } from '@/lib/site';
 
 /**
@@ -22,21 +23,27 @@ import { NOT_FOUND_ACTION, NOT_FOUND_NOTE, NOT_FOUND_TITLE } from '@/lib/site';
  * one-thing-to-do-next block below it is exactly the arrangement it already
  * owns, and it is what gives this page its `<h1>` without an app inventing type
  * styles of its own.
+ *
+ * Next builds this document in the browser instead of hydrating it, so the
+ * theme the layout's script set is applied again (`components/StoredTheme.tsx`).
  */
 
 export const metadata: Metadata = { title: NOT_FOUND_TITLE };
 
 export default function NotFound() {
   return (
-    <BlogIndexTemplate
-      title={NOT_FOUND_TITLE}
-      posts={[]}
-      empty={NOT_FOUND_NOTE}
-      emptyAction={
-        <Link as={NextLink} href="/blog">
-          {NOT_FOUND_ACTION}
-        </Link>
-      }
-    />
+    <>
+      <StoredTheme />
+      <BlogIndexTemplate
+        title={NOT_FOUND_TITLE}
+        posts={[]}
+        empty={NOT_FOUND_NOTE}
+        emptyAction={
+          <Link as={NextLink} href="/blog">
+            {NOT_FOUND_ACTION}
+          </Link>
+        }
+      />
+    </>
   );
 }

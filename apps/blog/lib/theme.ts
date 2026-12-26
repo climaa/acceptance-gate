@@ -70,7 +70,19 @@ export function resolveTheme(): Theme {
   }
 }
 
-/** The theme a document React built rather than parsed has to be given. */
+/**
+ * The theme a document React built rather than parsed has to be given: the
+ * root-layout error's, and a miss's (`components/StoredTheme.tsx`).
+ */
 export function applyStoredTheme(): void {
   applyTheme(resolveTheme());
+}
+
+/**
+ * The inline script's one act, as code: mark the document dark, or leave it.
+ * Never unmarks, as the script never does, so a document whose theme something
+ * else chose (a story's, in Storybook) keeps it when nothing is stored.
+ */
+export function markStoredTheme(): void {
+  if (resolveTheme() === 'dark') applyTheme('dark');
 }
