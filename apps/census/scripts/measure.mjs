@@ -162,6 +162,7 @@ import {
   stagesFor,
 } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
+import { unvisitableRoutes } from '../lib/collect/route-visits.ts';
 import { layoutShiftStage } from './layout-shift-stage.mjs';
 import { routeVisitsStage } from './route-visits-stage.mjs';
 
@@ -1279,7 +1280,13 @@ function suiteVisits(list) {
   const routes = Object.fromEntries(
     list
       .filter((ws) => deployed.has(ws.path) && !isPython(ws))
-      .map((ws) => [ws.path, screenStatesOf(ws).routes.map(({ route }) => route)]),
+      .map((ws) => {
+        const { at, files } = routerFiles(tracked(ws.path), ws.path, 'app');
+        const read = (file) => readFileSync(join(ROOT, at, file), 'utf8');
+        const unvisitable = unvisitableRoutes(files, read);
+        const own = screenStatesOf(ws).routes.map(({ route }) => route);
+        return [ws.path, own.filter((route) => !unvisitable.has(route))];
+      }),
   );
   return routeVisitsStage({ root: ROOT, config: CONFIG, routes, log });
 }

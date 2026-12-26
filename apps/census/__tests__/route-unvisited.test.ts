@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { routeVisits } from '@/lib/collect/route-visits.ts';
+import { routeVisits, unvisitableRoutes } from '@/lib/collect/route-visits.ts';
 import { DEFAULT_CONFIG } from '@/lib/config.ts';
 import type { FeatureMap } from '@/lib/features.ts';
 import { gapPrompt } from '@/lib/gap-prompt.ts';
@@ -81,7 +81,7 @@ describe('routeVisits', () => {
     // Assert
     expect([most, draw].map((read) => read['apps/blog'])).toMatchObject([
       { visited: ['/'] },
-      { visited: [] },
+      { state: 'unmeasured' },
     ]);
   });
 
@@ -100,8 +100,72 @@ describe('routeVisits', () => {
     // Assert
     expect(read).toMatchObject({
       'apps/blog': { visited: [] },
-      'apps/census': { visited: [] },
+      'apps/census': { state: 'unmeasured' },
     });
+  });
+
+  it('reads a page served without its first parameter as that page', () => {
+    // Arrange
+    const routes = {
+      'apps/blog': ['/[locale]', '/[locale]/work/[slug]', '/[locale]/cv'],
+    };
+    const visits = [`${BLOG}/`, `${BLOG}/work/one`];
+
+    // Act
+    const read = routeVisits([{ feature: 'home', visits }], routes, MAP);
+
+    // Assert
+    expect(read['apps/blog']).toEqual({
+      state: 'measured',
+      visited: ['/[locale]', '/[locale]/work/[slug]'],
+      unvisited: ['/[locale]/cv'],
+    });
+  });
+
+  it('reads no page in an address that fits none, with no parameter to fill in', () => {
+    // Arrange
+    const routes = { 'apps/blog': ['/about', '/[...rest]'] };
+
+    // Act
+    const read = routeVisits([{ feature: 'home', visits: [`${BLOG}/`] }], routes, MAP);
+
+    // Assert
+    expect(read['apps/blog']).toMatchObject({ visited: [] });
+  });
+
+  it('says nothing of the routes of an app whose scenarios were not recorded', () => {
+    // Act
+    const read = routeVisits([{ feature: 'home', visits: [`${BLOG}/`] }], ROUTES, MAP);
+
+    // Assert
+    expect(read['apps/census']).toEqual({
+      state: 'unmeasured',
+      reason: 'The suite recorded no scenario of this app',
+    });
+  });
+});
+
+describe('unvisitableRoutes', () => {
+  it('names the pages that only miss or only redirect, and no other', () => {
+    // Arrange
+    const sources: Record<string, string> = {
+      '[locale]/page.tsx': 'export default function Home() { return <main />; }',
+      '[locale]/[...missing]/page.tsx':
+        'export default function Missing(): never { notFound(); }',
+      'docs/[...path]/page.tsx': 'export default function Docs() { return <main />; }',
+      'page.tsx': 'export default function Root() { redirect(homePath(DEFAULT)); }',
+      'old/page.tsx':
+        'export default async function Old({ params }) { const { id } = await params; permanentRedirect(`/new/${id}`); }',
+      'cases/page.tsx':
+        'export default async function Cases() { if (!user) redirect("/access"); return <main />; }',
+      'page-layout.tsx': 'export default function Not() { redirect("/x"); }',
+    };
+
+    // Act
+    const routes = unvisitableRoutes(Object.keys(sources), (file) => sources[file]!);
+
+    // Assert
+    expect([...routes].sort()).toEqual(['/', '/[locale]/[...missing]', '/old']);
   });
 });
 

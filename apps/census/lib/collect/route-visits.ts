@@ -8,12 +8,17 @@
  * and the first page a scenario opens is that app's. An origin is the app most
  * scenarios begin on it for. So a scenario that follows a link into another app
  * still counts as a visit to that one.
+ *
+ * An app no origin is found for is unmeasured, and none of its routes is open: its
+ * scenarios may run in a lane that records nothing, which says nothing of its routes.
  */
 import { z } from 'zod';
 
 import { type FeatureMap, featureWorkspace } from '../features.ts';
 import type { RouteVisits } from '../measurement.ts';
 import { routeOf } from './route-urls.ts';
+import { onlyRedirects, withoutMissPages } from './router-files.ts';
+import { routeStates } from './routes.ts';
 
 export const scenarioVisitsSchema = z.object({
   feature: z.string().min(1),
@@ -43,6 +48,41 @@ function appOrigins(
   );
 }
 
+const PAGE = /(?:^|\/)page\.[jt]sx?$/;
+
+/**
+ * The routes, among an App Router app's `files`, no scenario can visit: a catch-all
+ * that always answers 404, and a page that always sends its reader to another.
+ */
+export function unvisitableRoutes(
+  files: readonly string[],
+  sourceOf: (file: string) => string,
+): Set<string> {
+  const pages = new Set(
+    withoutMissPages(files, sourceOf).filter(
+      (file) => !(PAGE.test(file) && onlyRedirects(sourceOf(file))),
+    ),
+  );
+  const others = files.filter((file) => !pages.has(file));
+  return new Set(routeStates(others).map(({ route }) => route));
+}
+
+/** Whether a route opens with one parameter, as `/[locale]/work` does. */
+const isPrefixed = (route: string) => /^\/\[(?![.[])/.test(route);
+
+/**
+ * The route that answers a path. One that fits no route may be a page whose first
+ * parameter the app fills in without redirecting: `/` answered by `/[locale]`, in the
+ * default language.
+ */
+const answering = (pathname: string, routes: readonly string[]) =>
+  routeOf(pathname, routes) ?? routeOf(`/_${pathname}`, routes.filter(isPrefixed));
+
+const UNRECORDED: RouteVisits = {
+  state: 'unmeasured',
+  reason: 'The suite recorded no scenario of this app',
+};
+
 /** Per workspace with routes, which of them some scenario opened and which none did. */
 export function routeVisits(
   scenarios: readonly ScenarioVisits[],
@@ -50,6 +90,7 @@ export function routeVisits(
   map: FeatureMap,
 ): Record<string, RouteVisits> {
   const origins = appOrigins(scenarios, map);
+  const found = new Set(origins.values());
   const opened = new Set(
     scenarios.flatMap(({ visits }) =>
       visits.flatMap((visit) => {
@@ -58,7 +99,7 @@ export function routeVisits(
         const route =
           workspace === undefined
             ? undefined
-            : routeOf(pathname, routes[workspace] ?? []);
+            : answering(pathname, routes[workspace] ?? []);
         return route === undefined ? [] : [`${workspace} ${route}`];
       }),
     ),
@@ -67,6 +108,7 @@ export function routeVisits(
     Object.entries(routes)
       .filter(([, own]) => own.length > 0)
       .map(([workspace, own]) => {
+        if (!found.has(workspace)) return [workspace, UNRECORDED];
         const isOpened = (route: string) => opened.has(`${workspace} ${route}`);
         return [
           workspace,
