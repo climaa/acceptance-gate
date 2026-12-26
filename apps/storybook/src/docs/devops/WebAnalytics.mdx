@@ -174,7 +174,7 @@ blocked site data, an unparseable URL — sends the event as it came: miscountin
 once is cheaper than losing a reader's view. Views already counted cannot be removed.
 
 Two wiring details. In the Next apps the function is passed from a small client component,
-`app/site-analytics.tsx`, because a server layout cannot hand a function to a client one; the
+`SiteAnalytics` in `packages/next-kit`, because a server layout cannot hand a function to a client one; the
 production gate stays in the layout. In Storybook it is inlined via `.toString()` like the
 `?path=` rewrite — which is why it closes over nothing — and runs once from the manager head
 against the address it was opened at, before the manager's router can drop the parameter

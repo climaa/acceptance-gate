@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FEATURE_MAP, NO_STORY } from '@/lib/features.ts';
+import { FEATURE_MAP } from '@/lib/features.ts';
 import { deriveGaps, type VisualSubjects } from '@/lib/gaps.ts';
 import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
@@ -59,23 +59,15 @@ describe('deriveGaps with components exempt from a story', () => {
     expect(gaps.map((g) => g.id)).toEqual(['story-missing:apps/blog:SiteAnalytics']);
   });
 
-  it("exempts every app's SiteAnalytics under this repository's map", () => {
+  it("exempts next-kit's SiteAnalytics under this repository's map", () => {
     // Arrange
-    const apps = Object.keys(NO_STORY).map((path) => app(`@gate/${path}`, path));
-    const subjects = Object.fromEntries(
-      apps.map((ws) => [ws.path, unstoried('SiteAnalytics')]),
-    );
+    const kit = app('@gate/next-kit', 'packages/next-kit');
+    const subjects = { 'packages/next-kit': unstoried('SiteAnalytics') };
 
     // Act
-    const gaps = deriveGaps(apps, subjects);
+    const gaps = deriveGaps([kit], subjects);
 
     // Assert
-    expect(Object.keys(NO_STORY)).toEqual([
-      'apps/blog',
-      'apps/census',
-      'apps/manual',
-      'apps/visual-diff-ui',
-    ]);
     expect(gaps).toEqual([]);
   });
 

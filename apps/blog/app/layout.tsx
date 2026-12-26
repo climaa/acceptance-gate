@@ -1,3 +1,5 @@
+import { SiteAnalytics } from '@gate/next-kit/analytics';
+import { releaseTags } from '@gate/next-kit/release-tags';
 import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import { BlogFrame } from '@/components/BlogFrame';
@@ -18,7 +20,6 @@ import { SITE_VERSION } from '@/lib/version';
 import bodyFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-400-normal.woff2';
 import bodyBoldFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
 import displayFace from '@gate/ui-extend/fonts/fraunces-latin-600-normal.woff2';
-import { SiteAnalytics } from './site-analytics';
 import './globals.css';
 
 /**
@@ -42,10 +43,6 @@ const FONT_PRELOAD = {
   crossOrigin: 'anonymous',
 } as const;
 
-/** The commit this build was cut from, inlined by `next.config.mjs`. Vercel sets it;
- *  any other build has none, and then the tag is left out rather than printed empty. */
-const COMMIT = process.env.VERCEL_GIT_COMMIT_SHA;
-
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   title: {
@@ -59,10 +56,7 @@ export const metadata: Metadata = {
   alternates: SITE_ALTERNATES,
   // Which release, and which commit, is being served. `other` merges by name
   // down the segments, so every page carries both unless it names one itself.
-  other: {
-    'app-version': SITE_VERSION,
-    ...(COMMIT ? { 'app-commit': COMMIT } : {}),
-  },
+  other: releaseTags(SITE_VERSION, process.env.VERCEL_GIT_COMMIT_SHA),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

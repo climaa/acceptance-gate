@@ -1,0 +1,39 @@
+{
+  "name": "@gate/next-kit",
+  "version": "1.22.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./analytics": "./src/analytics.tsx",
+    "./checks": "./src/checks/index.ts",
+    "./instrumentation": "./src/instrumentation.ts",
+    "./release-tags": "./src/release-tags.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "health": "node ../../scripts/complexity-gate.mjs",
+    "clean": "rm -rf .turbo node_modules"
+  },
+  "dependencies": {
+    "@gate/logger": "workspace:*",
+    "@vercel/analytics": "^2.0.1"
+  },
+  "peerDependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@gate/tsconfig": "workspace:*",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

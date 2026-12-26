@@ -13,6 +13,7 @@ export const PACKAGES = [
   'packages/e2e-kit',
   'packages/logger',
   'packages/manual-kit',
+  'packages/next-kit',
   'packages/storybook-kit',
   'packages/tsconfig',
   'packages/ui',

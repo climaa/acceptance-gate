@@ -372,15 +372,9 @@ describe('DEFAULT_CONFIG', () => {
         ],
       },
       noStory: {
-        'apps/blog': ['SiteAnalytics'],
-        'apps/census': ['SiteAnalytics', 'Scene'],
-        'apps/manual': ['SiteAnalytics'],
-        'apps/visual-diff-ui': [
-          'SiteAnalytics',
-          'ReportContents',
-          'ComparisonContents',
-          'ShotContents',
-        ],
+        'apps/census': ['Scene'],
+        'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
+        'packages/next-kit': ['SiteAnalytics'],
       },
       acceptedCouplings: [
         {

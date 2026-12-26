@@ -1,0 +1,4 @@
+{
+  "extends": "@gate/tsconfig/react-library.json",
+  "include": ["src", "vitest.config.ts"]
+}

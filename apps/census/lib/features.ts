@@ -172,7 +172,7 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
 /**
  * This repository's components that draw no pixels a capture can hold:
  *
- * - each app's `SiteAnalytics`, which only mounts Vercel's page-view beacon. A
+ * - next-kit's `SiteAnalytics`, which only mounts Vercel's page-view beacon. A
  *   story of it would load that third-party script inside a capture to
  *   photograph an empty frame.
  * - census's `Scene`, the WebGL pyramid laid over the flat `TestPyramid`. Its
@@ -191,15 +191,9 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
  * `NO_LOADING` is.
  */
 export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
-  'apps/blog': ['SiteAnalytics'],
-  'apps/census': ['SiteAnalytics', 'Scene'],
-  'apps/manual': ['SiteAnalytics'],
-  'apps/visual-diff-ui': [
-    'SiteAnalytics',
-    'ReportContents',
-    'ComparisonContents',
-    'ShotContents',
-  ],
+  'apps/census': ['Scene'],
+  'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
+  'packages/next-kit': ['SiteAnalytics'],
 };
 
 export const FEATURE_MAP: FeatureMap = {

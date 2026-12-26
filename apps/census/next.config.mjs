@@ -75,7 +75,7 @@ const nextConfig = {
   // next/link's route type parameter to `unknown` (apps/visual-diff-ui records
   // why at length), so the flag could only be satisfied with casts.
   // The design system and the logger ship as uncompiled TypeScript.
-  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
+  transpilePackages: ['@gate/logger', '@gate/next-kit', '@gate/ui', '@gate/ui-extend'],
   env: {
     // Defined even when unset, so a build with no DSN drops the browser's SDK
     // instead of shipping it to every reader: apps/blog/next.config.mjs has why.

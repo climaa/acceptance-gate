@@ -1,3 +1,5 @@
+import { SiteAnalytics } from '@gate/next-kit/analytics';
+import { releaseTags } from '@gate/next-kit/release-tags';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ConsoleFrame, SampleBanner } from '@/components/ConsoleChrome';
@@ -21,12 +23,7 @@ import bodyFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-400-norm
 import bodyBoldFace from '@gate/ui-extend/fonts/atkinson-hyperlegible-latin-700-normal.woff2';
 import displayFace from '@gate/ui-extend/fonts/fraunces-latin-600-normal.woff2';
 import monoFace from '@gate/ui-extend/fonts/jetbrains-mono-latin-400-normal.woff2';
-import { SiteAnalytics } from './site-analytics';
 import './globals.css';
-
-/** The commit this build was cut from, inlined by `next.config.mjs`. Vercel sets it;
- *  any other build has none, and then the tag is left out rather than printed empty. */
-const COMMIT = process.env.VERCEL_GIT_COMMIT_SHA;
 
 /** What a page that names no preview of its own — the 404 — still shares: the
  *  site fields and the site card. Every page with an address names its own
@@ -42,10 +39,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: SITE_SHARE_IMAGES },
   // Which release, and which commit, is being served. `other` merges by name
   // down the segments, so every page carries both unless it names one itself.
-  other: {
-    'app-version': SITE_VERSION,
-    ...(COMMIT ? { 'app-commit': COMMIT } : {}),
-  },
+  other: releaseTags(SITE_VERSION, process.env.VERCEL_GIT_COMMIT_SHA),
 };
 
 /**
