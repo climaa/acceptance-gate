@@ -1,3 +1,5 @@
+import { SiteAnalytics } from '@gate/next-kit/analytics';
+import { releaseTags } from '@gate/next-kit/release-tags';
 import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import { ManualFrame } from '@/components/ManualFrame';
@@ -17,7 +19,6 @@ import {
 import { SITE_SHARE_IMAGES } from '@/lib/share';
 import { THEME_SCRIPT } from '@/lib/theme';
 import { SITE_VERSION } from '@/lib/version';
-import { SiteAnalytics } from './site-analytics';
 import './globals.css';
 
 /**
@@ -43,10 +44,6 @@ const FONT_PRELOAD = {
   crossOrigin: 'anonymous',
 } as const;
 
-/** The commit this build was cut from, inlined by `next.config.mjs`. Vercel sets it;
- *  any other build has none, and then the tag is left out rather than printed empty. */
-const COMMIT = process.env.VERCEL_GIT_COMMIT_SHA;
-
 export const metadata: Metadata = {
   // Every absolute URL in the metadata below resolves against this, so it has to
   // name a host that answers — see `lib/site.ts`.
@@ -62,10 +59,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: SITE_SHARE_IMAGES },
   // Which release, and which commit, is being served. `other` merges by name
   // down the segments, so every page carries both unless it names one itself.
-  other: {
-    'app-version': SITE_VERSION,
-    ...(COMMIT ? { 'app-commit': COMMIT } : {}),
-  },
+  other: releaseTags(SITE_VERSION, process.env.VERCEL_GIT_COMMIT_SHA),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

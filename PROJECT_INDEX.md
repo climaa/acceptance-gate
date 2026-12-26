@@ -133,6 +133,9 @@ packages/
                        the tour's shapes, its six refusals (`validateProduct`), the
                        pinned-inventory guards and the stills manifest's checks —
                        pure, reading no file; `apps/manual` hands it its sources
+  next-kit/            what every Next app wires the same way: the page-view beacon,
+                       the server half of the error reporter, the release tags, and
+                       the checks each app's suite runs over its own files
   logger/              the shared error/warn/info logger: silent in production, and
                        `error()` always forwards to a reporter — with the Bugsink
                        adapter behind `@gate/logger/bugsink`, inert until a DSN exists
@@ -210,7 +213,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 
 - `README.md` — thesis, status table, the autonomous loop
 - `AGENTS.md` — the routing table agents read first
-- `RELEASING.md` — the sixteen manifests, the index/README refresh that belongs in the same PR, and the four-part shape every release body has carried since 1.0.0
+- `RELEASING.md` — the seventeen manifests, the index/README refresh that belongs in the same PR, and the four-part shape every release body has carried since 1.0.0
 - `.sandcastle/agent-docs/CODING_STANDARDS.md` — the review contract (testing conventions, scope discipline)
 - `apps/storybook/src/docs/` — the published written half: System Design, Atomic Design, QA, DevOps, Skills
 - `packages/visual-diff/README.md` — capture matrix, determinism controls, exit codes, and why the job never joins `gate.needs`

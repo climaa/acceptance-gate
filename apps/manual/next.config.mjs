@@ -22,7 +22,13 @@ const nextConfig = {
   // asserts each one resolves to a feature that parses.
   // The design system and the manual's kit ship as uncompiled TypeScript
   // (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/manual-kit', '@gate/ui', '@gate/ui-extend'],
+  transpilePackages: [
+    '@gate/logger',
+    '@gate/manual-kit',
+    '@gate/next-kit',
+    '@gate/ui',
+    '@gate/ui-extend',
+  ],
   env: {
     // Defined even when unset, so a build with no DSN drops the browser's SDK
     // instead of shipping it to every reader: apps/blog/next.config.mjs has why.

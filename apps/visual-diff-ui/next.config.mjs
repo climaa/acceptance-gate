@@ -70,7 +70,7 @@ const nextConfig = {
   // shared shell. Revisit when the report route gains links of its own.
 
   // The design system ships as uncompiled TypeScript (source-direct).
-  transpilePackages: ['@gate/logger', '@gate/ui', '@gate/ui-extend'],
+  transpilePackages: ['@gate/logger', '@gate/next-kit', '@gate/ui', '@gate/ui-extend'],
   // Defined so it can be ELIMINATED. Next inlines a `NEXT_PUBLIC_*` read only
   // when the variable exists; an absent one is left as a live `process.env`
   // lookup, so `instrumentation-client.ts`'s DSN guard stays a runtime branch
