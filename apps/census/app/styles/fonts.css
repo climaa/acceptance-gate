@@ -1,0 +1,32 @@
+/* ── The display face's stand-in ──────────────────────────────────────── */
+
+/* Until Fraunces arrives a heading is laid out in the browser's own serif, which
+   is a fifth narrower. On a phone `@gate/tsconfig` and its tags then fit one line,
+   take two once the face is in, and push the whole page down.
+
+   This is Times New Roman at Fraunces's width, so a heading breaks where it will
+   break. It downloads nothing and is never what a reader is left with. A machine
+   without that face goes on to `serif`, as before. The range is Fraunces's own: a
+   glyph Fraunces does not draw must still go to `serif`, or a capture would depend
+   on the machine.
+
+   `size-adjust` is the ratio of the two faces' widths over the workspaces' names,
+   which are what wraps here; the other two are Fraunces's own metrics over it.
+   In this app and not in the design system, whose faces are all self-hosted. A
+   served repository's look names its own face and drops this one. */
+@font-face {
+  font-family: 'Fraunces stand-in';
+  font-weight: 600;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  size-adjust: 121%;
+  ascent-override: 80.83%;
+  descent-override: 21.07%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --font-display: 'Fraunces', 'Fraunces stand-in', serif;
+}
