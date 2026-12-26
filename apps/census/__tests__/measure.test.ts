@@ -619,6 +619,7 @@ describe('census:measure', () => {
         expect(said()).toContain(
           'census: 2 scenario(s) written that no lane runs: not counted',
         );
+        expect(said()).not.toContain('census: census:');
       });
 
       it('adds up two features of one name in two folders', async () => {
@@ -663,6 +664,7 @@ describe('census:measure', () => {
         expect(said()).toContain(
           `census: ${CONFIG}: its features cannot be read, so every scenario is counted, run or not`,
         );
+        expect(said()).not.toContain('census: census:');
       });
     });
 

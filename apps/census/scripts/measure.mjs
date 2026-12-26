@@ -174,6 +174,7 @@ const NO_UVX = 'uvx is not installed';
  * What one run measures and where it writes. This repository until `main()` reads
  * `--root` and `--out`; `target()` is the only place that sets them.
  */
+
 /** The checkout being measured. */
 let ROOT = HERE;
 /** Scratch: every suite's reports and fallow's snapshot. Emptied at the start of a run. */
@@ -224,9 +225,39 @@ const tracked = (...paths) =>
     .split('\n')
     .filter(Boolean);
 
+/** A file of the checkout, by its repo-relative path; throws when it cannot be read. */
+const readSource = (...path) => readFileSync(join(ROOT, ...path), 'utf8');
+
+/** A file's text, or `undefined` when it cannot be read. */
+function readIfAny(path) {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return undefined;
+  }
+}
+
+/** The same, for a file of the checkout (lib/collect/conventions.ts). */
+const readTracked = (file) => readIfAny(join(ROOT, file));
+
 function fail(message, code = 1) {
   log(message);
   process.exit(code);
+}
+
+/** Exit naming every problem, when there is any. */
+function failOn(problems, what, hint = '') {
+  if (problems?.length > 0)
+    fail(`${what} ${problems.length} problem(s)${hint}:\n  ${problems.join('\n  ')}`);
+}
+
+/** A JSON file a person handed the run, or exit saying it is not JSON. */
+function readJsonOrFail(file) {
+  try {
+    return readJson(file);
+  } catch (error) {
+    return fail(`${file} is not JSON: ${error.message}`);
+  }
 }
 
 /** The value after a flag; `undefined` when the flag is absent. */
@@ -276,17 +307,8 @@ function enterAudit({ config, level }) {
   const plan = stagesFor(level, true);
   if ('refusal' in plan) fail(plan.refusal, 2);
   if (!existsSync(config)) fail(`--config ${config} does not exist`);
-  let value;
-  try {
-    value = readJson(config);
-  } catch (error) {
-    fail(`${config} is not JSON: ${error.message}`);
-  }
-  const read = readDiscovery(value);
-  if ('problems' in read)
-    fail(
-      `${config} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
-    );
+  const read = readDiscovery(readJsonOrFail(config));
+  failOn(read.problems, `${config} has`);
   DISCOVERY = read.discovery;
   CONFIG = configFromDiscovery(read.discovery);
   LEVEL = level;
@@ -317,10 +339,7 @@ function ownConfig() {
     { ...DEFAULT_CONFIG, serve },
     checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
   );
-  if (read.problems)
-    fail(
-      `this repository's config, with ${file}, has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
-    );
+  failOn(read.problems, `this repository's config, with ${file}, has`);
   return read.config;
 }
 
@@ -332,23 +351,13 @@ function ownConfig() {
 function checkoutConfig() {
   const file = join(ROOT, CHECKOUT_CONFIG);
   const present = existsSync(file);
-  let value = {};
-  if (present) {
-    try {
-      value = readJson(file);
-    } catch (error) {
-      fail(`${file} is not JSON: ${error.message}`);
-    }
-  }
+  const value = present ? readJsonOrFail(file) : {};
   if (!present || !statesEveryField(value)) return discoveredConfig(file, present, value);
   const read = readConfig(
     value,
     checkoutFacts(tracked('apps/e2e/features/**/*.feature')),
   );
-  if (read.problems)
-    fail(
-      `${file} has ${read.problems.length} problem(s):\n  ${read.problems.join('\n  ')}`,
-    );
+  failOn(read.problems, `${file} has`);
   return read.config;
 }
 
@@ -361,19 +370,10 @@ function gitOrNull(...args) {
   }
 }
 
-/** A tracked file's text, or `null` when it is not a readable file. */
-function textOrNull(file) {
-  try {
-    return readFileSync(join(ROOT, file), 'utf8');
-  } catch {
-    return null;
-  }
-}
-
 /** What census:discover would say about the checkout, read in place; or exit 2 out of scope. */
 function discoverCheckout() {
   const found = discover(
-    { files: tracked('.'), read: textOrNull },
+    { files: tracked('.'), read: (file) => readTracked(file) ?? null },
     {
       repo: githubRepo(gitOrNull('remote', 'get-url', 'origin')),
       commit: git('rev-parse', 'HEAD'),
@@ -386,10 +386,7 @@ function discoverCheckout() {
 /** The config discovered from the checkout's files, the fields `value` states laid over it. */
 function discoveredConfig(file, present, value) {
   const stated = parseOverrides(value);
-  if (stated.problems)
-    fail(
-      `${file} has ${stated.problems.length} problem(s):\n  ${stated.problems.join('\n  ')}`,
-    );
+  failOn(stated.problems, `${file} has`);
   const discovery = discoverCheckout();
   const featureFiles = tracked('*.feature');
   const detected = detectConfig(discovery, featureFiles, stated.overrides);
@@ -398,10 +395,11 @@ function discoveredConfig(file, present, value) {
     configProblems(detected.config, checkoutFacts(featureFiles), {
       everyFeature: stated.overrides.features !== undefined,
     });
-  if (problems.length > 0)
-    fail(
-      `the discovered config has ${problems.length} problem(s); state the field in ${file} to settle it:\n  ${problems.join('\n  ')}`,
-    );
+  failOn(
+    problems,
+    'the discovered config has',
+    `; state the field in ${file} to settle it`,
+  );
   const { config, unattributed } = detected;
   const said = Object.keys(stated.overrides);
   log(
@@ -514,15 +512,6 @@ function configOf(ws) {
   return name ? `${ws.path}/${name}` : undefined;
 }
 
-/** A file's source, or nothing for one the tree does not have. */
-function sourceOf(file) {
-  try {
-    return readFileSync(file, 'utf8');
-  } catch {
-    return '';
-  }
-}
-
 /**
  * A suite's tests as unit and integration tests, from vitest's per-file results
  * and each file's source (`lib/collect/test-kinds.ts`). `undefined` for a report
@@ -533,7 +522,7 @@ function suiteKinds(report) {
   return testKinds(
     report.testResults.map((file) => ({
       tests: file.assertionResults?.length ?? 0,
-      source: sourceOf(file.name),
+      source: readIfAny(file.name) ?? '',
     })),
   );
 }
@@ -548,7 +537,7 @@ function vitestKinds(runs) {
 
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
 function runSuite(config, dir, leftOut) {
-  const measured = measuresCoverage(config, (path) => sourceOf(join(ROOT, path)));
+  const measured = measuresCoverage(config, (path) => readTracked(path) ?? '');
   const out = join(OUT, dir);
   const shared = config === CONFIG.sharedVitestConfig;
   const coverage = measured
@@ -688,15 +677,6 @@ function groupsOf(report) {
   );
 }
 
-/** A tracked file's text, or `undefined` when it cannot be read (lib/collect/conventions.ts). */
-function readTracked(file) {
-  try {
-    return readFileSync(join(ROOT, file), 'utf8');
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * fallow's reports without the hidden couplings the config accepts, each stale pair
  * logged, nor those between a component and its own sheet; and the pairs that
@@ -820,7 +800,7 @@ function pythonReports(list, loads, generated) {
   writeFileSync(join(scratch, 'radon-mi.json'), outputs.mi);
   writeFileSync(join(scratch, 'radon-cc.json'), outputs.cc);
   writeFileSync(join(scratch, 'vulture.txt'), outputs.vulture);
-  const sources = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
+  const sources = new Map(files.map((f) => [f, readSource(f)]));
   const read = readPythonReports(outputs, ROOT, sources);
   return {
     reports: pythonWithoutGenerated(withoutLoadedModules(read, loads.files), generated),
@@ -859,10 +839,7 @@ function visualSources() {
     f.endsWith('.png'),
   );
   const imports = new Map(
-    tracked('*.stories.tsx').map((file) => [
-      file,
-      storyImports(file, readFileSync(join(ROOT, file), 'utf8')),
-    ]),
+    tracked('*.stories.tsx').map((file) => [file, storyImports(file, readSource(file))]),
   );
   const names = baselines.map((f) => f.split('/').at(-1));
   return {
@@ -961,8 +938,7 @@ function boardInputs(stories, leftOut) {
         Object.keys(readJson(join(ROOT, 'designs/exports', name)).tiles),
       ]),
   );
-  const source = (file) =>
-    existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), 'utf8') : null;
+  const source = (file) => (existsSync(join(ROOT, file)) ? readSource(file) : null);
   const boards = source(CONSOLE_BOARDS);
   const tileMaps = source(CONSOLE_TILE_MAPS);
   return {
@@ -996,7 +972,7 @@ function withMayShift(value, ws) {
   if (value.state !== 'measured') return value;
   const root = within(ws.path, '');
   const files = tracked(ws.path).map((file) => file.slice(root.length));
-  const read = (file) => readFileSync(join(ROOT, ws.path, file), 'utf8');
+  const read = (file) => readSource(ws.path, file);
   return { ...value, mayShift: mayShift(files, read) };
 }
 
@@ -1007,7 +983,7 @@ function withMayShift(value, ws) {
 function pageMetadataOf(ws) {
   if (isPython(ws) || frameworkOfWorkspace(ws) !== 'next') return undefined;
   const app = routerFiles(tracked(ws.path), ws.path, 'app');
-  const read = (file) => readFileSync(join(ROOT, app.at, file), 'utf8');
+  const read = (file) => readSource(app.at, file);
   return pageMetadata(app.files, read, app.at.slice(within(ws.path, '').length));
 }
 
@@ -1034,7 +1010,7 @@ function acceptanceInputs() {
 function auditAcceptance() {
   const sources =
     DISCOVERY.acceptance.kind === 'gherkin'
-      ? tracked('*.feature').map((file) => readFileSync(join(ROOT, file), 'utf8'))
+      ? tracked('*.feature').map((file) => readSource(file))
       : [];
   const suite = auditSuiteCount(DISCOVERY.acceptance, sources);
   return {
@@ -1061,12 +1037,10 @@ function inSuite(files) {
 function bddLanes() {
   const read = tracked('*playwright*.config.*')
     .filter((file) => LANE_CONFIG.test(file))
-    .map((file) => lanesIn(file, readFileSync(join(ROOT, file), 'utf8')));
+    .map((file) => lanesIn(file, readSource(file)));
   const unknown = read.find(({ state }) => state === 'unknown');
   if (unknown) {
-    log(
-      `census: ${unknown.config}: ${unknown.why}, so every scenario is counted, run or not`,
-    );
+    log(`${unknown.config}: ${unknown.why}, so every scenario is counted, run or not`);
     return undefined;
   }
   const lanes = read.flatMap((config) => config.lanes);
@@ -1078,7 +1052,7 @@ function scenariosByFile(files) {
   const lanes = bddLanes();
   const notRun = [];
   const counted = files.map((file) => {
-    const scenarios = scenariosOf(readFileSync(join(ROOT, file), 'utf8'));
+    const scenarios = scenariosOf(readSource(file));
     if (lanes === undefined) return [file, scenarios.length];
     const left = scenariosNotRun(lanes, file, scenarios);
     if (left.length > 0) notRun.push({ file, scenarios: left });
@@ -1086,8 +1060,7 @@ function scenariosByFile(files) {
     return [file, scenariosRun(lanes, file, tags)];
   });
   const unrun = notRun.reduce((sum, { scenarios }) => sum + scenarios.length, 0);
-  if (unrun > 0)
-    log(`census: ${unrun} scenario(s) written that no lane runs: not counted`);
+  if (unrun > 0) log(`${unrun} scenario(s) written that no lane runs: not counted`);
   return { counted, lanes, notRun };
 }
 
@@ -1120,7 +1093,15 @@ function featureCounts() {
   return { counts, suite, notRun };
 }
 
-const NO_CODE = { dimension: 'code', state: 'not-applicable', reason: 'No code' };
+/** A dimension with nothing to measure, or that this run did not measure, and why. */
+const notApplicable = (dimension, reason) => ({
+  dimension,
+  state: 'not-applicable',
+  reason,
+});
+const unmeasured = (dimension, reason) => ({ dimension, state: 'unmeasured', reason });
+
+const NO_CODE = notApplicable('code', 'No code');
 
 /** Whether the workspace tracks any code a suite would measure: Python's, in a Python workspace. */
 const hasCode = (ws) =>
@@ -1131,40 +1112,22 @@ const hasCode = (ws) =>
 /** Code where the level runs no suite. */
 function untestedCode(ws) {
   if (!hasCode(ws)) return NO_CODE;
-  return {
-    dimension: 'code',
-    state: 'unmeasured',
-    reason: `Level ${LEVEL} runs no tests`,
-  };
+  return unmeasured('code', `Level ${LEVEL} runs no tests`);
 }
 
 function codeDimension(ws, inputs) {
   const { runs, reports, asProcess, blocked } = inputs;
   if (!hasCode(ws)) return NO_CODE;
   const config = configOf(ws);
-  if (!config)
-    return { dimension: 'code', state: 'unmeasured', reason: 'No vitest config' };
+  if (!config) return unmeasured('code', 'No vitest config');
   if (blocked.has(ws.path))
-    return {
-      dimension: 'code',
-      state: 'unmeasured',
-      reason: `Its test prerequisite ${blocked.get(ws.path)} failed`,
-    };
+    return unmeasured('code', `Its test prerequisite ${blocked.get(ws.path)} failed`);
   const suite = runs.get(config);
-  if (!suite.measured)
-    return {
-      dimension: 'code',
-      state: 'unmeasured',
-      reason: `No coverage block in ${config}`,
-    };
+  if (!suite.measured) return unmeasured('code', `No coverage block in ${config}`);
   const summary = join(suite.dir, 'coverage-summary.json');
   if (!existsSync(summary))
-    return {
-      dimension: 'code',
-      state: 'unmeasured',
-      reason: 'The coverage run wrote no summary',
-    };
-  const floor = linesFloor(readFileSync(join(ROOT, config), 'utf8'), ws.path);
+    return unmeasured('code', 'The coverage run wrote no summary');
+  const floor = linesFloor(readSource(config), ws.path);
   return codeValue(readJson(summary), join(ROOT, ws.path), {
     ...(floor === undefined ? {} : { floor }),
     ...fileFacts(reports, ws.path),
@@ -1198,11 +1161,7 @@ function visualDimension(ws, stories, sources) {
   }
   if (ws.path === CONFIG.storybook) {
     return {
-      value: {
-        dimension: 'visual',
-        state: 'not-applicable',
-        reason: 'Renders the stories; owns none',
-      },
+      value: notApplicable('visual', 'Renders the stories; owns none'),
       subjects: NO_SUBJECTS,
     };
   }
@@ -1212,13 +1171,13 @@ function visualDimension(ws, stories, sources) {
   const files = tracked(ws.path).filter((f) => f.endsWith('.tsx'));
   if (appFiles.length === 0 && files.length === 0) {
     return {
-      value: { dimension: 'visual', state: 'not-applicable', reason: 'No components' },
+      value: notApplicable('visual', 'No components'),
       subjects: NO_SUBJECTS,
     };
   }
   const states = screenStatesOf(ws);
   const { routes: appRoutes, ...otherRouters } = states.value;
-  const read = (path) => ({ path, source: readFileSync(join(ROOT, path), 'utf8') });
+  const read = (path) => ({ path, source: readSource(path) });
   const components = appComponents(files.map(read));
   const modules = appModules(
     tracked(ws.path)
@@ -1263,11 +1222,7 @@ function screenStatesOf(ws) {
   const app = routerFiles(tracked(ws.path), ws.path, 'app');
   const errorBoundaries =
     framework === 'expo'
-      ? new Set(
-          app.files.filter((f) =>
-            exportsErrorBoundary(readFileSync(join(ROOT, app.at, f), 'utf8')),
-          ),
-        )
+      ? new Set(app.files.filter((f) => exportsErrorBoundary(readSource(app.at, f))))
       : new Set();
   return screenStates(framework, {
     app: app.files,
@@ -1287,17 +1242,16 @@ function unbuiltVisual(ws) {
   // A Python workspace renders no component and has no route file a collector reads.
   if (isPython(ws))
     return {
-      value: { dimension: 'visual', state: 'not-applicable', reason: 'No components' },
+      value: notApplicable('visual', 'No components'),
       subjects: NO_SUBJECTS,
     };
   return {
-    value: {
-      dimension: 'visual',
-      state: 'unmeasured',
-      reason: STAGES.storybook
+    value: unmeasured(
+      'visual',
+      STAGES.storybook
         ? 'The repository has no Storybook'
         : `Level ${LEVEL} builds no Storybook`,
-    },
+    ),
     subjects: {
       ...NO_SUBJECTS,
       routes: screenStatesOf(ws).routes,
@@ -1309,14 +1263,13 @@ function acceptanceDimension(ws, values) {
   if (values[ws.path]) return values[ws.path];
   const reason =
     ws.path === 'apps/e2e' ? 'The acceptance suite itself' : 'Not a deployed app';
-  return { dimension: 'acceptance', state: 'not-applicable', reason };
+  return notApplicable('acceptance', reason);
 }
 
 /** A workspace's Health: fallow's for JavaScript and TypeScript, the Python tools' for Python. */
 function healthDimension(ws, { reports, python }) {
   if (!isPython(ws)) return workspaceHealth(reports, ws);
-  if (python.reports === undefined)
-    return { dimension: 'health', state: 'unmeasured', reason: python.reason };
+  if (python.reports === undefined) return unmeasured('health', python.reason);
   return pythonWorkspaceHealth(python.reports, ws);
 }
 
@@ -1405,10 +1358,7 @@ function write(measurement, history) {
     ...validateMeasurement(measurement, CONFIG).map((p) => `measurement.json ${p}`),
     ...validateHistory(history).map((p) => `history.json ${p}`),
   ];
-  if (problems.length > 0)
-    fail(
-      `nothing was written; ${problems.length} problem(s):\n  ${problems.join('\n  ')}`,
-    );
+  failOn(problems, 'nothing was written;');
   writeFileSync(
     join(DATA, 'measurement.json'),
     `${JSON.stringify(measurement, null, 2)}\n`,
