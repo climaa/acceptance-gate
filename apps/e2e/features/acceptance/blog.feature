@@ -48,3 +48,10 @@ Feature: Blog publication
   Scenario: A page past the last one is a real 404
     When I request a blog page number past the last page
     Then the response status is 404
+
+  Scenario: The home leads to the latest articles
+    Given more than four published articles exist
+    When I visit the blog home
+    Then I see the four articles the index opens with, newest first
+    When I open the newest article from the home
+    Then the article title is the page's main heading
