@@ -51,3 +51,5 @@
 @import './styles/frameworks.css';
 /* The dead code and styling pages under Health, and the rows that link to them. */
 @import './styles/findings.css';
+/* From 768 px to 1280: half a window beside the sidebar. */
+@import './styles/half-window.css';

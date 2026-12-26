@@ -6,7 +6,7 @@ import { AboutPage } from '../../pages/about';
 import { BlogHomePage } from '../../pages/blog-home';
 import { BlogIndexPage } from '../../pages/blog-index';
 import { BLOG_PREVIEW_PAGES } from '../../pages/blog-previews';
-import { CensusPage } from '../../pages/census';
+import { type CensusLayout, CensusPage } from '../../pages/census';
 import { ChangelogPage } from '../../pages/changelog';
 import { ComparisonModal } from '../../pages/comparison-modal';
 import { ConsolePage } from '../../pages/console';
@@ -47,6 +47,8 @@ export interface ScenarioState {
   findingKind?: { name: string; count: number };
   /** The variant a census scenario read off a workspace's tile distances. */
   variantKey?: string;
+  /** How each census page a scenario opened was laid out, at each width. */
+  layouts?: CensusLayout[];
   /** Set by a step that opened a screenshot whose story has no tile on the
    *  board, once the board's tiles have arrived: there is no crop to clear. */
   boardOpensWhole?: boolean;

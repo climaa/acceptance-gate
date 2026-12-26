@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
-import { createBdd } from 'playwright-bdd';
+import { createBdd, type DataTable } from 'playwright-bdd';
 
-import type { CensusDimension } from '../../pages/census';
+import type { CensusDimension, CensusLayout } from '../../pages/census';
 import { VD_HOSTS } from '../../pages/visual-diff-hosts';
-import { test } from './fixtures';
+import { type ScenarioState, test } from './fixtures';
 
 const { When, Then } = createBdd(test);
 
@@ -164,3 +164,60 @@ Then(
     await expect(shot.screenshotPane).toBeVisible();
   },
 );
+
+/** The narrowest a first column may be: some ten characters of a name. */
+const NAME_ROOM = 64;
+
+// The gate photographs census at 390 and 1280px, so nothing else sees these widths.
+When(
+  'I open these census pages in windows {int}, {int} and {int} pixels wide:',
+  async (
+    { census, scenarioState },
+    narrow: number,
+    middle: number,
+    wide: number,
+    pages: DataTable,
+  ) => {
+    scenarioState.layouts = [];
+    for (const { page } of pages.hashes()) {
+      await census.openHome();
+      if (page !== 'Overview') {
+        await census.workspace(page!).click();
+        await expect(census.mainHeading).toContainText(page!);
+      }
+      scenarioState.layouts.push(
+        ...(await census.layoutsAt(page!, [narrow, middle, wide])),
+      );
+    }
+  },
+);
+
+/** The layouts the step before read, each of which must have been read. */
+function layoutsOf({ layouts }: ScenarioState): CensusLayout[] {
+  if (!layouts?.length) throw new Error('no census page was measured');
+  return layouts;
+}
+
+Then('none of them is wider than its window', ({ scenarioState }) => {
+  for (const { where, overflow } of layoutsOf(scenarioState)) {
+    expect(overflow, `${where} runs past its window`).toBeLessThanOrEqual(0);
+  }
+});
+
+Then('their breadcrumbs stay clear of the search', ({ scenarioState }) => {
+  for (const { where, breadcrumbClearance } of layoutsOf(scenarioState)) {
+    expect(breadcrumbClearance, `${where}, breadcrumb to search`).toBeGreaterThan(0);
+  }
+});
+
+Then('their cards stay clear of each other', ({ scenarioState }) => {
+  for (const { where, overlaps } of layoutsOf(scenarioState)) {
+    expect(overlaps, where).toEqual([]);
+  }
+});
+
+Then('their tables leave the first column room for a name', ({ scenarioState }) => {
+  for (const { where, narrowestName } of layoutsOf(scenarioState)) {
+    expect(narrowestName, `${where}, narrowest name`).toBeGreaterThanOrEqual(NAME_ROOM);
+  }
+});

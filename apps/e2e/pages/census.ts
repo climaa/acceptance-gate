@@ -14,6 +14,55 @@ export const CENSUS_HOST = 'http://localhost:3202';
 
 export type CensusDimension = 'Code' | 'Visual' | 'Acceptance' | 'Health';
 
+/** How one census page is laid out in a window of one width, in CSS pixels. */
+export interface CensusLayout {
+  /** The page and the width, for a failure to name: `Overview at 768px`. */
+  where: string;
+  /** How far the page runs past its window. */
+  overflow: number;
+  /** From the breadcrumb's last pixel to the search: negative when it runs under it. */
+  breadcrumbClearance: number;
+  /** The cards and dimension tiles that cover a sibling, as `<one> over <other>`. */
+  overlaps: string[];
+  /** The width of the narrowest first column among the page's tables. */
+  narrowestName: number;
+}
+
+/** Runs in the page: Playwright serializes it, so it closes over nothing. */
+function readLayout(): Omit<CensusLayout, 'where'> {
+  const all = (selector: string) => [...document.querySelectorAll(selector)];
+  const box = (element: Element) => element.getBoundingClientRect();
+  const name = (element: Element) => element.textContent?.trim().slice(0, 24) ?? '';
+  const covers = (a: DOMRect, b: DOMRect) =>
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+
+  // Contents, not boxes: a tile's words leave its box before the box itself moves.
+  const spills = (element: Element) => element.scrollWidth - element.clientWidth > 1;
+  const cards = all('main ul[aria-label="Dimensions"] > li, main section');
+  const siblings = (a: Element) =>
+    cards.filter((b) => b !== a && b.parentElement === a.parentElement);
+
+  const crumbs = all('nav[aria-label="Breadcrumb"] li').map((item) => box(item).right);
+  const search = document.querySelector('header button[aria-label="Search"]');
+  if (crumbs.length === 0 || !search)
+    throw new Error('census has no breadcrumb or search');
+
+  return {
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    breadcrumbClearance: box(search).left - Math.max(...crumbs),
+    overlaps: cards.flatMap((a) => [
+      ...(spills(a) ? [`${name(a)} past its own edge`] : []),
+      ...siblings(a)
+        .filter((b) => covers(box(a), box(b)))
+        .map((b) => `${name(a)} over ${name(b)}`),
+    ]),
+    narrowestName: Math.min(
+      ...all('main table th:first-child').map((header) => box(header).width),
+    ),
+  };
+}
+
 /** The census home and the pages it links to, located by role. */
 export class CensusPage {
   readonly mainHeading: Locator;
@@ -172,5 +221,16 @@ export class CensusPage {
   /** The link that opens a variant's shot, named `<variant key>: shot`. */
   shotLink(variantKey: string): Locator {
     return this.page.getByRole('link', { name: `${variantKey}: shot`, exact: true });
+  }
+
+  /** How the page now open is laid out in a window of each width. */
+  async layoutsAt(page: string, widths: readonly number[]): Promise<CensusLayout[]> {
+    const layouts: CensusLayout[] = [];
+    for (const width of widths) {
+      await this.page.setViewportSize({ width, height: 900 });
+      const layout = await this.page.evaluate(readLayout);
+      layouts.push({ where: `${page} at ${width}px`, ...layout });
+    }
+    return layouts;
   }
 }

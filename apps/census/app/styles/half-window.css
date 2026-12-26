@@ -1,0 +1,89 @@
+/* Half a window: the sidebar stays and leaves the page 503px of content at 768,
+   and 1015 only at 1280, where the desktop tiles start. Drawn at 800 on
+   x-census-pages. No baseline is captured in between, so
+   `apps/e2e/features/acceptance/census.feature` is what holds this block. */
+@media (768px <= width < 1280px) {
+  /* Four on a row would leave their columns: two and two. */
+  .census-tiles,
+  .census-sparks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Without a column of its own the grid grows to its widest card. */
+  .census-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The pies keep their size and the legend goes under them, as tall as its keys. */
+  .census-card .ds-state-pies {
+    flex-wrap: wrap;
+  }
+
+  .census-card .ds-state-pies__states {
+    min-inline-size: 0;
+  }
+
+  .census-card .ds-state-pies__legend {
+    block-size: auto;
+  }
+
+  .census-trend .ds-trend-chart__legend {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  /* A label wraps before the plot's right edge rather than leaving the card, as on
+     a phone. */
+  .census-card .ds-hotspots__label--end {
+    max-inline-size: calc(
+      100% - var(--hotspot-x) - var(--hotspot-size) / 2 - var(--space-2)
+    );
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* A workspace's tables: each column takes what its words need, 8px apart, and
+     the name takes the rest. At their full widths they leave it none, and it
+     breaks letter by letter. The lengths land on the `<col>`s that `narrowable`
+     (`components/columns.ts`) writes. */
+  .census-section {
+    --census-col-lines: 3.25rem;
+    --census-col-covered: 4.25rem;
+    --census-col-coverage: 5rem;
+    --census-col-maintainability: 8rem;
+    --census-col-crap: 3rem;
+    --census-col-tier: 6rem;
+    --census-col-story: 3rem;
+    --census-col-tile: 2.75rem;
+    --census-col-baseline: 4.5rem;
+    --census-col-png: 2.5rem;
+    --census-col-json: 2.75rem;
+    --census-col-tiles: 3.25rem;
+    --census-col-console: 4.25rem;
+    --census-col-screens: 4.25rem;
+    --census-col-open: 10rem;
+    --census-col-board: 7rem;
+    --census-col-distance: 5rem;
+    --census-col-size: 5rem;
+    --census-col-shot: 5rem;
+  }
+
+  .census-boards {
+    --census-col-open: 5.5rem;
+  }
+
+  .census-section .ds-table__cell {
+    padding-inline-end: var(--space-2);
+  }
+
+  .census-section td.ds-table__cell:first-child {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* A variant still takes a line of its own, and breaks where that is too short. */
+  .census-tile-key__variant {
+    display: inline-block;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+}

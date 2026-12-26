@@ -3,7 +3,7 @@ import { StatTile } from '@gate/ui-extend';
 import type { IcicleTone } from '@gate/ui-extend';
 import type { FileFigure, WorkspaceView } from '@/lib/workspace.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
-import { MARK, PILL } from './columns';
+import { MARK, narrowable, PILL } from './columns';
 import { CopyBadge } from './CopyBadge';
 import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
@@ -133,11 +133,11 @@ function HealthCard({
 /** Lines, Covered and CRAP take a mark's width, so the longest path keeps its line. */
 const FILE_COLUMNS = [
   { header: 'File' },
-  { header: 'Lines', numeric: true, width: MARK },
-  { header: 'Covered', numeric: true, width: MARK },
-  { header: 'Coverage', width: PILL },
-  { header: 'Maintainability', width: PILL },
-  { header: 'CRAP', width: MARK },
+  { header: 'Lines', numeric: true, width: narrowable('lines', MARK) },
+  { header: 'Covered', numeric: true, width: narrowable('covered', MARK) },
+  { header: 'Coverage', width: narrowable('coverage', PILL) },
+  { header: 'Maintainability', width: narrowable('maintainability', PILL) },
+  { header: 'CRAP', width: narrowable('crap', MARK) },
 ] as const;
 
 /** The dashed dash a lens shows where the file has no figure on it. */

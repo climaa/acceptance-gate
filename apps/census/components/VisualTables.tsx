@@ -20,7 +20,7 @@ import {
 } from '@/lib/inventory.ts';
 import type { BoardViewRow, WorkspaceView } from '@/lib/workspace.ts';
 import { type SectionKey, WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
-import { FIGURE, MARK, OPEN } from './columns';
+import { FIGURE, MARK, narrowable, OPEN, PILL } from './columns';
 import { SectionHeading } from './SectionHeading';
 
 type Of<K extends keyof WorkspaceView> = { data: NonNullable<WorkspaceView[K]> };
@@ -111,11 +111,11 @@ function Filter({
 
 const INVENTORY_COLUMNS = [
   { header: 'Visual' },
-  { header: 'Tier', width: FIGURE },
-  { header: 'Story', width: MARK },
-  { header: 'Tile', width: MARK },
-  { header: 'Baseline', width: MARK },
-  { header: 'Open', width: OPEN },
+  { header: 'Tier', width: narrowable('tier', FIGURE) },
+  { header: 'Story', width: narrowable('story', MARK) },
+  { header: 'Tile', width: narrowable('tile', MARK) },
+  { header: 'Baseline', width: narrowable('baseline', MARK) },
+  { header: 'Open', width: narrowable('open', OPEN) },
 ] as const;
 
 /**
@@ -183,12 +183,12 @@ export function Inventory({ data }: Of<'inventory'>) {
 
 const BOARD_COLUMNS = [
   { header: 'Board' },
-  { header: 'PNG', width: MARK },
-  { header: 'JSON', width: MARK },
-  { header: 'Tiles', width: MARK },
-  { header: 'Console', width: MARK },
-  { header: 'Screens', width: MARK },
-  { header: 'Open', width: OPEN },
+  { header: 'PNG', width: narrowable('png', MARK) },
+  { header: 'JSON', width: narrowable('json', MARK) },
+  { header: 'Tiles', width: narrowable('tiles', MARK) },
+  { header: 'Console', width: narrowable('console', MARK) },
+  { header: 'Screens', width: narrowable('screens', MARK) },
+  { header: 'Open', width: narrowable('open', OPEN) },
 ] as const;
 
 function boardCells(row: BoardViewRow) {
@@ -256,10 +256,10 @@ const SHOT = 'calc(var(--space-16) + var(--space-8))';
 
 const TILE_COLUMNS = [
   { header: 'Variant' },
-  { header: 'Board', width: 'calc(var(--space-16) + var(--space-12) + var(--space-2))' },
-  { header: 'Distance', width: DISTANCE, numeric: true },
-  { header: 'Size', width: SIZE },
-  { header: 'Open', width: SHOT },
+  { header: 'Board', width: narrowable('board', PILL) },
+  { header: 'Distance', width: narrowable('distance', DISTANCE), numeric: true },
+  { header: 'Size', width: narrowable('size', SIZE) },
+  { header: 'Open', width: narrowable('shot', SHOT) },
 ] as const;
 
 /**
