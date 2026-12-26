@@ -162,7 +162,7 @@ describe('gapPrompt', () => {
 
     // Assert
     expect(prompt).toBe(
-      '/sc:implement draft one acceptance scenario for apps/manual in apps/e2e/features/acceptance: stop for owner review of the .feature before writing any step',
+      "/sc:implement add one acceptance scenario for apps/manual in apps/e2e/features/acceptance, with its steps and the raised scenario count in the same PR, and name it in the PR's body",
     );
   });
 
@@ -264,7 +264,7 @@ describe('gapPrompt', () => {
 
     // Assert
     expect(prompt).toBe(
-      '/sc:implement set up an acceptance suite that visits apps/web: draft its first scenario as a .feature, then stop for owner review before writing any step',
+      "/sc:implement set up an acceptance suite that visits apps/web: write its first scenario as a .feature, with its steps in the same PR, and name it in the PR's body",
     );
   });
 

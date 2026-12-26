@@ -106,8 +106,12 @@ findings, never from ambition.
 
 - **`.feature` files describe product requirements and are not edited to make a
   test pass.** If a scenario fails and you believe the scenario is wrong, say so in
-  the PR and wait for human review. The diff simply must not touch `features/`,
-  unless the project's own rules name a move an issue may ask for.
+  the PR and wait for human review.
+- **An agent may add a scenario its issue asks for.** The scenario, its steps and the
+  raised `EXPECTED_SCENARIOS` land in one PR, whose body names it: a `.feature`
+  without its steps stops the whole suite. A diff touches `features/` for that, for a
+  change to a scenario the issue itself asks for, or for a move the project's own
+  rules name, and for nothing else.
 
 ## Scope discipline
 
