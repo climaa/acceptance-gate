@@ -282,6 +282,7 @@ describe('gapCounts', () => {
       'metadata-base-missing': 0,
       'slow-paint': 0,
       'scenario-not-run': 0,
+      'route-unvisited': 0,
     });
   });
 });

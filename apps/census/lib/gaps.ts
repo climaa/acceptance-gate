@@ -27,6 +27,7 @@ import {
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
 import { paintVerdict, seconds, slowerOf } from './paint.ts';
+import { openUnvisited } from './route-visits.ts';
 import { counted, plural } from './words.ts';
 import type {
   Gap,
@@ -270,10 +271,20 @@ function paintGaps(ws: Workspace): Draft[] {
   });
 }
 
+const unvisitedGaps = (ws: Workspace, map: Pick<FeatureMap, 'noScenario'>): Draft[] =>
+  openUnvisited(ws, map).map((route) => ({
+    dimension: 'acceptance',
+    kind: 'route-unvisited',
+    subject: route,
+    idSubject: route,
+    title: `${ws.name}: no scenario visits ${route}`,
+  }));
+
 function acceptanceGaps(
   ws: Workspace,
   deployed: ReadonlySet<string>,
   audit: AuditInputs | undefined,
+  map: Pick<FeatureMap, 'noScenario'>,
 ): Draft[] {
   const acceptance = ws.dimensions.acceptance;
   if (!deployed.has(ws.path)) return [];
@@ -295,7 +306,7 @@ function acceptanceGaps(
     idSubject: file,
     title: `${ws.name}: ${counted(scenarios.length, 'scenario')} of ${file} ${plural(scenarios.length, 'is', 'are')} run by no lane`,
   }));
-  if (acceptance.scenarios > 0) return notRun;
+  if (acceptance.scenarios > 0) return [...notRun, ...unvisitedGaps(ws, map)];
   return [
     {
       dimension: 'acceptance',
@@ -509,7 +520,7 @@ export function deriveGaps(
     [
       ...codeGaps(ws),
       ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS, map),
-      ...acceptanceGaps(ws, deployed, audited),
+      ...acceptanceGaps(ws, deployed, audited, map),
       ...(audited === undefined ? [] : healthGaps(audited.reports, ws, owner)),
     ].map(({ idSubject, ...draft }) => ({
       id: gapId(draft.kind, ws.path, idSubject),

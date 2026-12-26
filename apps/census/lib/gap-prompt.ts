@@ -240,6 +240,10 @@ function notRunPrompt({ subject, scenarios = [] }: PromptedGap): string {
   return `/sc:implement run ${named} of ${subject} in a lane: write the steps it still lacks, then select it into the Playwright config it belongs to, by that config's tags or its list of features, and raise that lane's expected scenario count in the same PR. The .feature is a product requirement: leave its text and its tags as they are, and if it cannot run yet, say why and stop for owner review`;
 }
 
+/** The requirement is the owner's to write, so the work stops at a draft of it. */
+const unvisitedPrompt = ({ subject }: PromptedGap, path: string): string =>
+  `/sc:implement draft the acceptance scenario ${path} lacks: none opens ${subject}. Read the page and the features beside it, then propose in Gherkin the one thing a reader comes to that route for, reached as a reader reaches it. A .feature is a product requirement: write the draft in the reply or the issue, never under features/, and stop for owner review; the steps come after it is approved. If the route needs no scenario, propose its reason for noScenario in census's config instead`;
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
 const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
@@ -277,6 +281,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
   'metadata-base-missing': (gap, path) => metadataBasePrompt(path, gap.subject),
   'slow-paint': slowPaintPrompt,
   'scenario-not-run': notRunPrompt,
+  'route-unvisited': unvisitedPrompt,
 };
 
 /**

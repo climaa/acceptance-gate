@@ -14,42 +14,52 @@ import {
  */
 describe('stagesFor', () => {
   it.each([true, false])('turns every stage off at level 1 (audit mode %s)', (audit) => {
+    // Act
     const plan = stagesFor(1, audit);
 
+    // Assert
     expect(plan).toEqual({
       prerequisites: false,
       suites: false,
       processRuns: false,
       storybook: false,
       layoutShift: false,
+      routeVisits: false,
       fallowCoverage: false,
     });
   });
 
   it('turns every stage on at level 4 outside audit mode, as every run did before levels', () => {
+    // Act
     const plan = stagesFor(4, false);
 
+    // Assert
     expect(plan).toEqual({
       prerequisites: true,
       suites: true,
       processRuns: true,
       storybook: true,
       layoutShift: true,
+      routeVisits: true,
       fallowCoverage: true,
     });
   });
 
   it.each([2, 3])('refuses level %i in audit mode: it needs a container', (level) => {
+    // Act
     const plan = stagesFor(level, true);
 
+    // Assert
     expect(plan).toEqual({
       refusal: `level ${level} runs only inside the audit container, which does not exist yet`,
     });
   });
 
   it('refuses level 4 in audit mode too: it runs the repository it measures', () => {
+    // Act
     const plan = stagesFor(4, true);
 
+    // Assert
     expect(plan).toEqual({
       refusal: 'level 4 runs only inside the audit container, which does not exist yet',
     });
@@ -62,8 +72,10 @@ describe('stagesFor', () => {
  */
 describe('fallowInvocation', () => {
   it('runs the named version without a cache on an audited checkout', () => {
+    // Act
     const invocation = fallowInvocation('audit', '3.36.0');
 
+    // Assert
     expect(invocation).toEqual({
       command: 'npx',
       prefix: ['-y', 'fallow@3.36.0'],
@@ -72,8 +84,10 @@ describe('fallowInvocation', () => {
   });
 
   it('runs the named version, cache kept, on this checkout', () => {
+    // Act
     const invocation = fallowInvocation('own', '3.36.0');
 
+    // Assert
     expect(invocation).toEqual({
       command: 'npx',
       prefix: ['-y', 'fallow@3.36.0'],
@@ -82,8 +96,10 @@ describe('fallowInvocation', () => {
   });
 
   it("runs a seeded checkout's own pinned fallow", () => {
+    // Act
     const invocation = fallowInvocation('elsewhere', '3.36.0');
 
+    // Assert
     expect(invocation).toEqual({
       command: 'pnpm',
       prefix: ['exec', 'fallow'],
@@ -98,22 +114,28 @@ describe('fallowInvocation', () => {
  */
 describe('fallowGroupings', () => {
   it('scores an audited single-package repository by directory alone', () => {
+    // Act
     const groupings = fallowGroupings('audit', false);
 
+    // Assert
     expect(groupings).toEqual(['directory']);
   });
 
   it('scores an audited monorepo by directory and by package', () => {
+    // Act
     const groupings = fallowGroupings('audit', true);
 
+    // Assert
     expect(groupings).toEqual(['directory', 'package']);
   });
 
   it.each(['own', 'elsewhere'] as const)(
     'keeps both groupings on a %s checkout',
     (checkout) => {
+      // Act
       const groupings = fallowGroupings(checkout, false);
 
+      // Assert
       expect(groupings).toEqual(['directory', 'package']);
     },
   );
@@ -132,8 +154,10 @@ describe('pythonToolInvocation', () => {
   ])(
     'runs %s at the pinned version through uvx, reading no uv config',
     (tool, version) => {
+      // Act
       const invocation = pythonToolInvocation(tool, version);
 
+      // Assert
       expect(invocation).toEqual({
         command: 'uvx',
         prefix: ['--no-config', '--from', `${tool}==${version}`, tool],

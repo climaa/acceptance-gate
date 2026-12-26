@@ -50,6 +50,7 @@ const THEME_OF_KIND: Record<GapKind, Theme> = {
   'metadata-base-missing': 'Metadata',
   'slow-paint': 'UI states',
   'scenario-not-run': 'Acceptance',
+  'route-unvisited': 'Acceptance',
   'acceptance-missing': 'Acceptance',
   'app-unvisited': 'Acceptance',
 };

@@ -163,6 +163,7 @@ import {
 } from '../lib/stages.ts';
 import { validateHistory, validateMeasurement } from '../lib/validate.ts';
 import { layoutShiftStage } from './layout-shift-stage.mjs';
+import { routeVisitsStage } from './route-visits-stage.mjs';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FALLOW_VERSION = '3.36.0';
@@ -1259,11 +1260,28 @@ function unbuiltVisual(ws) {
   };
 }
 
-function acceptanceDimension(ws, values) {
-  if (values[ws.path]) return values[ws.path];
+/** An app's Acceptance value, with the routes the suite opens when it was run for them. */
+function acceptanceDimension(ws, values, visits) {
+  const value = values[ws.path];
+  if (value) {
+    const routes = visits[ws.path];
+    return value.state === 'measured' && routes ? { ...value, routes } : value;
+  }
   const reason =
     ws.path === 'apps/e2e' ? 'The acceptance suite itself' : 'Not a deployed app';
   return notApplicable('acceptance', reason);
+}
+
+/** Which routes of each deployed app the acceptance suite opens (scripts/route-visits-stage.mjs). */
+function suiteVisits(list) {
+  if (CONFIG.visits === undefined) return {};
+  const deployed = new Set(Object.values(CONFIG.apps));
+  const routes = Object.fromEntries(
+    list
+      .filter((ws) => deployed.has(ws.path) && !isPython(ws))
+      .map((ws) => [ws.path, screenStatesOf(ws).routes.map(({ route }) => route)]),
+  );
+  return routeVisitsStage({ root: ROOT, config: CONFIG, routes, log });
 }
 
 /** A workspace's Health: fallow's for JavaScript and TypeScript, the Python tools' for Python. */
@@ -1301,7 +1319,7 @@ function measureWorkspaces(list, inputs) {
       dimensions: {
         code: STAGES.suites ? codeDimension(ws, inputs) : untestedCode(ws),
         visual: visual.value,
-        acceptance: acceptanceDimension(ws, inputs.acceptance),
+        acceptance: acceptanceDimension(ws, inputs.acceptance, inputs.visits),
         health: healthDimension(ws, inputs),
       },
     };
@@ -1524,6 +1542,7 @@ export function main() {
     tileScores: scores,
     shifts: layoutShift.shifts,
     acceptance: acceptance.values,
+    visits: STAGES.routeVisits ? suiteVisits(list) : {},
   });
   const checkout = { tracked: tracked('.'), read: readTracked };
   const measurement = {

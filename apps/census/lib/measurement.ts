@@ -53,6 +53,7 @@ export const GAP_KINDS = [
   'metadata-base-missing',
   'slow-paint',
   'scenario-not-run',
+  'route-unvisited',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -347,6 +348,17 @@ const visualValue = z.discriminatedUnion('state', [
   ...reasoned('visual'),
 ]);
 
+/** Which of an app's routes some acceptance scenario opens (lib/collect/route-visits.ts). */
+const routeVisits = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('measured'),
+    visited: z.array(z.string().startsWith('/')),
+    unvisited: z.array(z.string().startsWith('/')),
+  }),
+  z.object({ state: z.literal('unmeasured'), reason: z.string().min(1) }),
+]);
+export type RouteVisits = z.infer<typeof routeVisits>;
+
 const acceptanceValue = z.discriminatedUnion('state', [
   z.object({
     dimension: z.literal('acceptance'),
@@ -362,6 +374,8 @@ const acceptanceValue = z.discriminatedUnion('state', [
         }),
       )
       .optional(),
+    /** Absent: the app has no route read, or the suite was not run for them. */
+    routes: routeVisits.optional(),
   }),
   ...reasoned('acceptance'),
 ]);
