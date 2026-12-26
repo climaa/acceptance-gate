@@ -261,7 +261,7 @@ describe('the route-unvisited gap', () => {
     ]);
   });
 
-  it('copies a command that drafts the scenario and stops for the owner', () => {
+  it('copies a command that asks for the scenario, its steps and the count in one PR', () => {
     // Act
     const prompt = gapPrompt(
       { kind: 'route-unvisited', subject: '/about', title: 'x' },
@@ -270,9 +270,11 @@ describe('the route-unvisited gap', () => {
 
     // Assert
     expect(prompt).toContain(
-      '/sc:implement draft the acceptance scenario apps/blog lacks: none opens /about.',
+      '/sc:implement add the acceptance scenario apps/blog lacks: none opens /about.',
     );
-    expect(prompt).toContain('never under features/, and stop for owner review');
+    expect(prompt).toContain(
+      'write it with its steps and the raised scenario count in the same PR',
+    );
   });
 });
 

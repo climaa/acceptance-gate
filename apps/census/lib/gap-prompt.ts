@@ -6,9 +6,9 @@
  * One sentence per gap kind, because each kind is a different piece of work:
  * a test, a story and its tile, a route boundary, a board's exports, a coverage
  * run, and in an audit a refactor, a deletion, an extraction or a broken cycle.
- * The two parts an agent may not finish alone say so in the prompt: a baseline
- * is accepted after a pixel review, and a `.feature` is a product requirement
- * the owner reviews before any step is written.
+ * A baseline is accepted after a pixel review, which the prompt says. A new scenario
+ * is a product requirement, so its prompt asks for it by name in the PR's body, with
+ * its steps beside it: a `.feature` without them stops the whole suite.
  *
  * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
  * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
@@ -240,9 +240,9 @@ function notRunPrompt({ subject, scenarios = [] }: PromptedGap): string {
   return `/sc:implement run ${named} of ${subject} in a lane: write the steps it still lacks, then select it into the Playwright config it belongs to, by that config's tags or its list of features, and raise that lane's expected scenario count in the same PR. The .feature is a product requirement: leave its text and its tags as they are, and if it cannot run yet, say why and stop for owner review`;
 }
 
-/** The requirement is the owner's to write, so the work stops at a draft of it. */
+/** One scenario that opens the route, whole: its text, its steps and the count. */
 const unvisitedPrompt = ({ subject }: PromptedGap, path: string): string =>
-  `/sc:implement draft the acceptance scenario ${path} lacks: none opens ${subject}. Read the page and the features beside it, then propose in Gherkin the one thing a reader comes to that route for, reached as a reader reaches it. A .feature is a product requirement: write the draft in the reply or the issue, never under features/, and stop for owner review; the steps come after it is approved. If the route needs no scenario, propose its reason for noScenario in census's config instead`;
+  `/sc:implement add the acceptance scenario ${path} lacks: none opens ${subject}. Read the page and the features beside it, then write in Gherkin the one thing a reader comes to that route for, reached as a reader reaches it. A .feature is a product requirement: write it with its steps and the raised scenario count in the same PR, name it in the PR's body, and leave the scenarios already there as they are. If the route needs no scenario, propose its reason for noScenario in census's config instead`;
 
 type Prompter = (gap: PromptedGap, path: string) => string;
 
@@ -265,7 +265,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
       'export it, its scale .json and its tile map, and list it in the console',
     )}`,
   'app-unvisited': (_, path) =>
-    `/sc:implement draft one acceptance scenario for ${path} in apps/e2e/features/acceptance: stop for owner review of the .feature before writing any step`,
+    `/sc:implement add one acceptance scenario for ${path} in apps/e2e/features/acceptance, with its steps and the raised scenario count in the same PR, and name it in the PR's body`,
   'over-ceiling': overCeilingPrompt,
   'dead-file': (gap, path) =>
     `/sc:implement delete ${inRepo(path, gap.subject)}: nothing imports it; first check that no script, config or entry point loads it by name`,
@@ -274,7 +274,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
     `/sc:implement extract the block duplicated at ${inRepo(path, gap.subject)}${copies(gap.title)} into one shared function every copy calls, without changing their behaviour`,
   cycle: cyclePrompt,
   'acceptance-missing': (_, path) =>
-    `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
+    `/sc:implement set up an acceptance suite that visits ${path}: write its first scenario as a .feature, with its steps in the same PR, and name it in the PR's body`,
   'tile-mismatch': tileMismatchPrompt,
   'layout-shift': layoutShiftPrompt,
   'metadata-missing': (gap, path) => metadataPrompt(path, [gap.subject]),

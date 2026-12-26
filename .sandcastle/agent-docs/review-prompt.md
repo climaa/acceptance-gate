@@ -37,7 +37,8 @@ Check whether any of the listed files plausibly relate to issue #{{TASK_ID}} ("{
 Load `.sandcastle/agent-docs/CODING_STANDARDS.md` and `.sandcastle/agent-docs/PROJECT_STANDARDS.md` and review against them —
 especially the testing conventions (AAA, pyramid, regression-test-with-bugfix,
 no happy-path-only suites) and the `.feature`-files rule: a diff that edits
-`features/` to make a test pass is an automatic revision request. So is a diff that
+`features/` to make a test pass is an automatic revision request, and so is a scenario
+added without its steps or without the issue asking for it. So is a diff that
 edits a file under `designs/` by hand: the `.pen` files are edited only in the Pencil
 app, and `designs/exports/` is written only by the export (`designs/STANDARD.md`).
 
