@@ -52,6 +52,30 @@ function dirsMatching(files: readonly string[][], pattern: RegExp): Set<string> 
   );
 }
 
+/** One route's page: its URL, its file, and the directory that holds it. */
+export interface RoutePage {
+  route: string;
+  file: string;
+  dir: string[];
+}
+
+/** The page of every route in `files` (paths relative to the app's `app/` directory), sorted by URL. */
+export function routePages(files: readonly string[]): RoutePage[] {
+  return (
+    files
+      .map((file) => ({ file, parts: file.split('/') }))
+      .map(({ file, parts }) => ({
+        file,
+        name: String(parts.at(-1)),
+        dir: parts.slice(0, -1),
+      }))
+      .filter(({ name, dir }) => PAGE.test(name) && !dir.some(isSkipped))
+      .map(({ file, dir }) => ({ route: urlOf(dir), file, dir }))
+      // Each page has its own directory, so two routes never share a URL.
+      .sort((a, b) => (a.route < b.route ? -1 : 1))
+  );
+}
+
 /** Every route in `files` (paths relative to the app's `app/` directory), sorted by URL. */
 export function routeStates(files: readonly string[]): RouteState[] {
   const parts = files.map((file) => file.split('/'));
@@ -60,19 +84,12 @@ export function routeStates(files: readonly string[]): RouteState[] {
     error: dirsMatching(parts, BOUNDARY.error),
     notFound: dirsMatching(parts, BOUNDARY.notFound),
   };
-  return (
-    parts
-      .filter((p) => PAGE.test(String(p.at(-1))) && !p.slice(0, -1).some(isSkipped))
-      .map((p) => p.slice(0, -1))
-      .map((dir) => ({
-        route: urlOf(dir),
-        loading: sourceOf(dir, boundaries.loading),
-        error: sourceOf(dir, boundaries.error),
-        notFound: sourceOf(dir, boundaries.notFound),
-      }))
-      // Each page has its own directory, so two routes never share a URL.
-      .sort((a, b) => (a.route < b.route ? -1 : 1))
-  );
+  return routePages(files).map(({ route, dir }) => ({
+    route,
+    loading: sourceOf(dir, boundaries.loading),
+    error: sourceOf(dir, boundaries.error),
+    notFound: sourceOf(dir, boundaries.notFound),
+  }));
 }
 
 const SCRIPT = /\.(tsx|ts|jsx|js)$/;

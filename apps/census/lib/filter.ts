@@ -8,6 +8,8 @@
  *     /dimension/code                Code, every category
  *     /dimension/code/category/apps  Code, apps
  */
+import { notRunScenarios } from './gaps.ts';
+import { slowUrls } from './paint.ts';
 import {
   CATEGORIES,
   DIMENSIONS,
@@ -18,7 +20,7 @@ import {
 import { gapPrompt } from './gap-prompt.ts';
 import { openUrls } from './layout-shift.ts';
 import { workspaceHref } from './workspace-address.ts';
-import { gapCardHash } from './workspace-sections.ts';
+import { gapCard } from './workspace-sections.ts';
 
 export interface HomeFilter {
   dimension: Dimension | null;
@@ -101,8 +103,15 @@ export function gapRows(measurement: Measurement): GapRow[] {
       kind: gap.kind,
       title: gap.title,
       workspace: gap.workspace,
-      workspaceHref: `${workspaceHref(measurement, ws)}${gapCardHash(gap.kind) ?? ''}`,
-      prompt: gapPrompt({ ...gap, urls: openUrls(ws, gap) }, ws.path),
+      workspaceHref: `${workspaceHref(measurement, ws)}${gapCard(gap.kind)?.hash ?? ''}`,
+      prompt: gapPrompt(
+        {
+          ...gap,
+          urls: [...openUrls(ws, gap), ...slowUrls(ws, gap)],
+          scenarios: notRunScenarios(ws, gap),
+        },
+        ws.path,
+      ),
     };
   });
 }

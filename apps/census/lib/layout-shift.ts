@@ -23,6 +23,10 @@ import type {
 export const GOOD = 0.1;
 export const NEEDS_WORK = 0.25;
 
+/** The largest paint's lines, in milliseconds: the library's own. */
+export const PAINT_GOOD = 2500;
+export const PAINT_NEEDS_WORK = 4000;
+
 export type Band = 'good' | 'needs-work' | 'poor';
 
 export function bandOf(value: number): Band {
@@ -267,6 +271,13 @@ function sidesOf({ url, route, ...reads }: Listed, shift: LayoutShift): UrlSides
   };
 }
 
+/** Every address any side lists, with the route it is filed under and each side's record. */
+export const listedSides = (shift: LayoutShift) =>
+  listedUrls(shift).map((listed) => ({
+    route: listed.route,
+    sides: sidesOf(listed, shift),
+  }));
+
 /** The routes a side knows no address of, with its reason. */
 const notAskedOn = (side: SideName, result: ShiftSide | undefined) =>
   result?.state === 'measured'
@@ -409,9 +420,11 @@ export interface OpenUrl {
   viewport: 'mobile' | 'desktop';
   /** The element that moved, not the one that pushed it. */
   moved?: string;
+  /** A slow paint's element: the largest one the page drew. */
+  largest?: string;
 }
 
-/** The open addresses behind a `layout-shift` gap; none for any other kind. */
+/** The open addresses behind a `layout-shift` gap; none for a kind this module does not judge. */
 export function openUrls(ws: Workspace, gap: Pick<Gap, 'kind' | 'subject'>): OpenUrl[] {
   const shift = layoutShiftOf(ws);
   if (gap.kind !== 'layout-shift' || shift === undefined) return [];

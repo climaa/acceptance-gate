@@ -185,6 +185,18 @@ The command that commits a fresh capture as the new `baselines`.
 The Gherkin end-to-end suite. Unrelated to `accept`, despite this repository's
 name.
 
+**smoke lane**:
+The scenarios of the acceptance suite tagged `@smoke`: the critical path of
+each app, and what a push and a pull request run of the suite. The tag is on
+the scenario, in its `.feature`.
+_Avoid_: smoke test for a single scenario; the bare word, which is also a
+feature's name (`smoke.feature`).
+
+**regression**:
+The whole acceptance suite, every scenario, run each night and before a
+release. Not a tag: a scenario with no tag is in it.
+_Avoid_: full suite, which `--tier full` already names for the gate.
+
 **refusal**:
 A mutation the console declines to perform, together with the sentence saying
 why. An HTTP error status and a thrown budget error are neither of these.
@@ -265,6 +277,25 @@ route is a gap.
 _Avoid_: CLS alone in prose, which readers take for the field figure; diff and
 tile distance, which compare two images.
 
+**page metadata**:
+What a Next.js page states about itself for a browser tab, a search result and a
+link preview: its title, description, `openGraph` and the rest. _Own_ when the
+page states it, _inherited_ when only a layout above does, _none_ otherwise.
+Inherited is a gap as much as none: every such route shows the same preview.
+Read from the files, so it says that a page states some, never which fields
+are served. Short form: _metadata_.
+_Avoid_: SEO, head, meta tags.
+
+**largest paint**:
+How long a page's largest element takes to show, per address and viewport, read
+from the real app in census's browser in a load of its own with nothing made
+late. The library's figure, LCP, on this machine and this network: never what
+readers' own browsers report. Read beside the layout shift, never in the same
+load, whose late responses would slow it on purpose. Past 4 s the address's
+route is a gap; between 2.5 s and 4 s it needs work and is none.
+_Avoid_: LCP alone in prose, which readers take for the field figure; speed,
+performance, load time.
+
 **serve entry**:
 What a repository states about one of its apps so that its layout shift can be
 measured: where it is published, and how it is built and started locally. An app
@@ -283,6 +314,12 @@ A vitest case whose file reaches none of those. Reading a committed fixture is
 not reaching.
 _Avoid_: the word for every vitest case: the measurement's `pyramid.unit` is all
 of them, and `pyramid.vitest` is the split.
+
+**visit**:
+A page's route opened by a scenario that passed: loaded, reached by a link or
+pushed. An address asked for without a page is none, and neither is one that
+answers with a miss. A deployed app's route with no visit is a gap.
+_Avoid_: coverage, which is Code's; hit; page view, which is analytics'.
 
 **end-to-end test**:
 A scenario of the acceptance suite. The tip of the Code page's pyramid.

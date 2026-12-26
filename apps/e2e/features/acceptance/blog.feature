@@ -6,11 +6,13 @@ Feature: Blog publication
   Background:
     Given at least one published article exists
 
+  @smoke
   Scenario: The index lists the articles
     When I visit the blog index
     Then I see the list of articles
     And each article shows its date and reading time
 
+  @smoke
   Scenario: Read a full article
     When I visit the blog index
     And I open the first article
@@ -21,6 +23,7 @@ Feature: Blog publication
     When I visit the blog index
     Then no listed article is marked as a draft
 
+  @smoke
   Scenario: An address that was never published is a real 404
     When I request an article address that was never published
     Then the response status is 404
@@ -45,3 +48,10 @@ Feature: Blog publication
   Scenario: A page past the last one is a real 404
     When I request a blog page number past the last page
     Then the response status is 404
+
+  Scenario: The home leads to the latest articles
+    Given more than four published articles exist
+    When I visit the blog home
+    Then I see the four articles the index opens with, newest first
+    When I open the newest article from the home
+    Then the article title is the page's main heading

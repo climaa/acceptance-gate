@@ -7,6 +7,7 @@ const config = [
     ignores: [
       '.features-gen/**',
       '.features-gen-local/**',
+      '.features-gen-smoke/**',
       'playwright-report*/**',
       'test-results*/**',
       '.turbo/**',

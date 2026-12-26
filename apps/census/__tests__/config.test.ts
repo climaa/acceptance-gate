@@ -229,6 +229,61 @@ describe('readConfig', () => {
       'noLoading.apps/docs: apps/docs is not in apps',
     ]);
   });
+  it('accepts a route without metadata of its own, with the reason', () => {
+    // Arrange
+    const value = { ...VALID, noMetadata: { 'apps/web': { '/blog': 'Behind a login' } } };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it('refuses a noScenario app that is not deployed, a route it lacks, and no reason', () => {
+    // Act
+    const problems = [
+      problemsOf({
+        ...VALID,
+        noScenario: { 'apps/web': { '/pricing': 'Why' }, 'apps/docs': { '/': 'Why' } },
+      }),
+      problemsOf({ ...VALID, noScenario: { 'apps/web': { '/blog': '' } } }).map(
+        (problem) => problem.split(':')[0],
+      ),
+    ];
+
+    // Assert
+    expect(problems).toEqual([
+      [
+        'noScenario.apps/web: /pricing is not a route of apps/web',
+        'noScenario.apps/docs: apps/docs is not in apps',
+      ],
+      ['noScenario.apps/web./blog'],
+    ]);
+  });
+
+  it('refuses a noMetadata app that is not deployed, a route it lacks, and no reason', () => {
+    // Arrange & Act
+    const problems = [
+      problemsOf({
+        ...VALID,
+        noMetadata: { 'apps/web': { '/pricing': 'Why' }, 'apps/docs': { '/': 'Why' } },
+      }),
+      problemsOf({ ...VALID, noMetadata: { 'apps/web': { '/blog': '' } } }).map(
+        (p) => p.split(':')[0],
+      ),
+    ];
+
+    // Assert
+    expect(problems).toEqual([
+      [
+        'noMetadata.apps/web: /pricing is not a route of apps/web',
+        'noMetadata.apps/docs: apps/docs is not in apps',
+      ],
+      ['noMetadata.apps/web./blog'],
+    ]);
+  });
+
   it('accepts components declared without a story', () => {
     // Arrange
     const value = { ...VALID, noStory: { 'apps/web': ['SiteAnalytics'] } };
@@ -294,6 +349,7 @@ describe('DEFAULT_CONFIG', () => {
   it('is this repository, from the constants the app reads', () => {
     // Arrange & Act & Assert
     expect(DEFAULT_CONFIG).toEqual({
+      visits: { task: 'e2e', results: 'apps/e2e/test-results' },
       repo: 'climaa/acceptance-gate',
       storybook: 'apps/storybook',
       sharedVitestConfig: 'vitest.sandcastle.config.mts',

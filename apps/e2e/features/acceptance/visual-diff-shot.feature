@@ -1,5 +1,6 @@
 Feature: Reading one screenshot from a set beside its design
 
+  @smoke
   Scenario: A screenshot in a set opens beside a design board
     Given a screenshot set captured from the console is open
     When I open the "Badge — Accent" desktop light screenshot

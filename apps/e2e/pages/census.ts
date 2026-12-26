@@ -12,7 +12,9 @@ import { escapeRegExp } from './regexp';
  */
 export const CENSUS_HOST = 'http://localhost:3202';
 
-/** The census home and the workspace pages it links to, located by role. */
+export type CensusDimension = 'Code' | 'Visual' | 'Acceptance' | 'Health';
+
+/** The census home and the pages it links to, located by role. */
 export class CensusPage {
   readonly mainHeading: Locator;
   /** The sidebar's Workspaces section: every workspace, grouped by category. */
@@ -34,8 +36,97 @@ export class CensusPage {
    * the Meter atom (`role="meter"`, labelled "<Dimension> coverage"), so the value
    * is read from `aria-valuenow` rather than from the figure printed beside it.
    */
-  coverageMeter(dimension: 'Code' | 'Visual' | 'Acceptance' | 'Health'): Locator {
+  coverageMeter(dimension: CensusDimension): Locator {
     return this.page.getByRole('meter', { name: `${dimension} coverage`, exact: true });
+  }
+
+  /** Every bar of the coverage card, whichever dimensions the page keeps. */
+  coverageMeters(): Locator {
+    return this.page.getByRole('meter', { name: / coverage$/ });
+  }
+
+  /**
+   * How many gaps the home counts in a dimension, or undefined on a page with no such
+   * figure. Read from the name of the "Gaps per dimension" drawing, which says every
+   * count at both widths, where the phone's filter strip drops them.
+   */
+  async gapsCounted(dimension: CensusDimension): Promise<number | undefined> {
+    const figure = this.page.getByRole('img', { name: /^Gaps per dimension: / });
+    if ((await figure.count()) === 0) return undefined;
+    const name = await figure.getAttribute('aria-label');
+    const count = new RegExp(`\\b${dimension} (\\d+)`, 'i').exec(name ?? '')?.[1];
+    return count === undefined ? undefined : Number(count);
+  }
+
+  /** The heading over a page's list of gaps, which counts them all, folded or not. */
+  gapsHeading(): Locator {
+    return this.page.getByRole('heading', { level: 2, name: /^Gaps \d+$/ });
+  }
+
+  /** Follows a link that routes on the client, until the address has changed. */
+  private async follow(link: Locator) {
+    const before = this.page.url();
+    await link.click();
+    await this.page.waitForURL((url) => url.href !== before);
+  }
+
+  /** By the band's filter: "Gaps by dimension" on a desktop, "Dimension" on a phone. */
+  async openDimension(dimension: CensusDimension) {
+    await this.follow(
+      this.page
+        .getByRole('group', { name: /^(Gaps by dimension|Dimension)$/ })
+        .getByRole('link', { name: new RegExp(`^${dimension}\\b`) }),
+    );
+  }
+
+  /** A workspace's category is the last link of its breadcrumb. */
+  async openCategoryFromBreadcrumb() {
+    await this.follow(
+      this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').last(),
+    );
+  }
+
+  /** A card whose title opens a page of its own. */
+  async openCard(title: string) {
+    await this.follow(
+      this.page
+        .getByRole('heading', { name: title, exact: true })
+        .getByRole('link', { name: title, exact: true }),
+    );
+  }
+
+  /** The first row under "By kind" that opens a page: a kind with no findings has none. */
+  private firstKindRow(): Locator {
+    return this.page
+      .locator('section', { has: this.page.getByRole('heading', { name: 'By kind' }) })
+      .getByRole('listitem')
+      .filter({ has: this.page.getByRole('link') })
+      .first();
+  }
+
+  /** Opens that kind, and says what its row called it and how many it counted. */
+  async openFirstKind(): Promise<{ name: string; count: number }> {
+    const row = this.firstKindRow();
+    const link = row.getByRole('link');
+    const name = (await link.innerText()).trim();
+    // The row ends in its count, after the priorities' own.
+    const count = Number(/(\d+)\s*$/.exec(await row.innerText())?.[1]);
+    await this.follow(link);
+    return { name, count };
+  }
+
+  /** A kind's findings, one section per priority that has any. */
+  priorityGroups(): Locator {
+    return this.page.locator('section', {
+      has: this.page.getByRole('heading', { name: / priority: \d+$/ }),
+    });
+  }
+
+  /** How many findings each of those headings counts. */
+  async priorityCounts(): Promise<number[]> {
+    const headings = this.priorityGroups().getByRole('heading', { level: 2 });
+    const texts = await headings.allInnerTexts();
+    return texts.map((text) => Number(/(\d+)\s*$/.exec(text)?.[1]));
   }
 
   /**

@@ -3,6 +3,7 @@ import { LinkPreviews } from '@gate/e2e-kit/link-preview';
 import type { Response } from '@playwright/test';
 
 import { AboutPage } from '../../pages/about';
+import { BlogHomePage } from '../../pages/blog-home';
 import { BlogIndexPage } from '../../pages/blog-index';
 import { BLOG_PREVIEW_PAGES } from '../../pages/blog-previews';
 import { CensusPage } from '../../pages/census';
@@ -22,7 +23,7 @@ import { ShotView } from '../../pages/shot-view';
  *  value: playwright-bdd steps take fixtures, not each other's results. */
 export interface ScenarioState {
   articleTitle?: string;
-  /** The titles listed on page 1 of the index, read before the step that leaves it. */
+  /** The titles on page 1 of the index, read before a step leaves it. */
   firstPageTitles?: string[];
   /** How many variants were marked reviewed before the step that marks one. */
   reviewedBefore?: number;
@@ -40,6 +41,10 @@ export interface ScenarioState {
   releaseTag?: string;
   /** The workspace a census scenario opened, read off the link it clicked. */
   workspaceName?: string;
+  /** How many gaps census's home counted in the dimension a scenario opened from it. */
+  gapCount?: number;
+  /** The kind of finding a census scenario opened, and how many its row counted. */
+  findingKind?: { name: string; count: number };
   /** The variant a census scenario read off a workspace's tile distances. */
   variantKey?: string;
   /** Set by a step that opened a screenshot whose story has no tile on the
@@ -58,6 +63,7 @@ export interface ScenarioState {
  *  bind to the local lane's `test` (whose page objects point at the dev server on 3300). */
 export const test = base.extend<{
   about: AboutPage;
+  blogHome: BlogHomePage;
   blogIndex: BlogIndexPage;
   census: CensusPage;
   changelog: ChangelogPage;
@@ -74,6 +80,9 @@ export const test = base.extend<{
 }>({
   about: async ({ page }, use) => {
     await use(new AboutPage(page));
+  },
+  blogHome: async ({ page }, use) => {
+    await use(new BlogHomePage(page));
   },
   blogIndex: async ({ page }, use) => {
     await use(new BlogIndexPage(page));

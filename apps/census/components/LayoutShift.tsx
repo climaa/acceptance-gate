@@ -1,34 +1,29 @@
 import { Badge, EmptyState, Link, Text } from '@gate/ui';
 import { SHIFT_BAR_END, ShiftBar, shiftBarPlace } from '@gate/ui-extend';
+import { clsx } from 'clsx';
 import { type AriaAttributes, type ReactNode, useId } from 'react';
 
-import { GOOD, NEEDS_WORK } from '@/lib/layout-shift.ts';
+import { GOOD, NEEDS_WORK, PAINT_GOOD, PAINT_NEEDS_WORK } from '@/lib/layout-shift.ts';
 import type {
-  Fold,
   LayoutShiftView,
   MayShiftLine,
   MayShiftView,
+  PaintRow,
   ShiftFigures,
   ShiftReadings,
   ShiftRow,
 } from '@/lib/layout-shift-view.ts';
 import { WORKSPACE_SECTION } from '@/lib/workspace-sections.ts';
+import { Breakable } from './Breakable';
 import { CopyPrompt } from './CopyPrompt';
+import { Folded } from './Folded';
 import { SectionCard } from './SectionCard';
 
 const LINES = [GOOD, NEEDS_WORK] as const;
-
-/** Where each kind of name may take a new line: after a slash; or between a selector's parts. */
-const BREAKS = { path: /(?<=\/)/, selector: /(?<=[>.])|(?=__)/ };
-
-/** A name with no spaces, each of its parts whole on a line until one is longer than the line. */
-function Breakable({ text, as = 'path' }: { text: string; as?: keyof typeof BREAKS }) {
-  return text.split(BREAKS[as]).map((part, i) => (
-    <span key={i} className="census-shift__part">
-      {part}
-    </span>
-  ));
-}
+const PAINT_LINES = [PAINT_GOOD, PAINT_NEEDS_WORK] as const;
+/** Where the paint's axis ends: half as far again as its second line, as the shift's does. */
+const PAINT_END = 6000;
+const inSeconds = (ms: number) => `${ms / 1000} s`;
 
 const Mono = ({ children, className }: { children: ReactNode; className?: string }) => (
   <Text variant="label" as="p" className={className}>
@@ -69,7 +64,15 @@ function Badges({ badges }: Pick<ShiftRow, 'badges'>) {
   );
 }
 
-function Figures({ data, badges }: { data: ShiftFigures } & Pick<ShiftRow, 'badges'>) {
+/** A figure on its worse viewport, the other viewport's, and what they read as. */
+function Figures({
+  data,
+  badges,
+}: {
+  data: Pick<ShiftFigures, 'text' | 'viewport' | 'other' | 'otherOver'> & {
+    band: string;
+  };
+} & Pick<ShiftRow, 'badges'>) {
   return (
     <div className="census-shift__figures" data-band={data.band}>
       <div className="census-shift__values">
@@ -87,7 +90,76 @@ function Figures({ data, badges }: { data: ShiftFigures } & Pick<ShiftRow, 'badg
   );
 }
 
+/** One of a route's two figures on a Web vitals card: what it is, its bar, its words. */
+function Metric({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="census-shift__metric">
+      <Mono className="census-shift__metric-name">{name}</Mono>
+      {children}
+    </div>
+  );
+}
+
+function PaintMetric({ paint }: { paint: PaintRow }) {
+  const { figures, badge } = paint;
+  return (
+    <Metric name="LCP · largest paint, clean load">
+      <ShiftBar
+        className="census-shift__bar"
+        value={figures?.value ?? 0}
+        band={figures?.band ?? 'good'}
+        lines={PAINT_LINES}
+        end={PAINT_END}
+        tick={inSeconds}
+        ticks="always"
+      />
+      {figures ? (
+        <Figures data={figures} badges={[badge]} />
+      ) : (
+        <div className="census-shift__figures">
+          <Badges badges={[badge]} />
+        </div>
+      )}
+    </Metric>
+  );
+}
+
+/** A selector's short form, and a button that copies the whole. */
+function Selector({
+  prefix,
+  selector,
+  label,
+}: {
+  prefix: string;
+  selector: { short: string; full: string };
+  label: string;
+}) {
+  return (
+    <div className="census-shift__moved">
+      <Mono className="census-shift__muted">
+        {prefix}: <Breakable as="selector" text={selector.short} />
+      </Mono>
+      <CopyPrompt
+        prompt={selector.full}
+        label={label}
+        copies="selector"
+        statusClassName="ds-visually-hidden"
+      />
+    </div>
+  );
+}
+
+function GapLink({ href, route, text }: { href: string; route: string; text: string }) {
+  return (
+    <Link href={href} className="census-jump">
+      {text}
+      <span className="ds-visually-hidden">: {route}</span>
+    </Link>
+  );
+}
+
 function Notes({ row }: { row: ShiftRow }) {
+  const { paint, route } = row;
   return (
     <div className="census-shift__notes">
       {row.url !== undefined && (
@@ -99,22 +171,29 @@ function Notes({ row }: { row: ShiftRow }) {
       {row.more !== undefined && <Text variant="body-sm">{row.more}</Text>}
       {row.worked !== undefined && <Text variant="body-sm">{row.worked}</Text>}
       {row.moved !== undefined && (
-        <div className="census-shift__moved">
-          <Mono className="census-shift__muted">
-            moved: <Breakable as="selector" text={row.moved.short} />
-          </Mono>
-          <CopyPrompt
-            prompt={row.moved.full}
-            label={`Copy the selector of what moved on ${row.route}`}
-            copies="selector"
-            statusClassName="ds-visually-hidden"
-          />
-        </div>
+        <Selector
+          prefix="moved"
+          selector={row.moved}
+          label={`Copy the selector of what moved on ${route}`}
+        />
+      )}
+      {paint?.note !== undefined && <Text variant="body-sm">{paint.note}</Text>}
+      {paint?.largest !== undefined && (
+        <Selector
+          prefix="largest"
+          selector={paint.largest}
+          label={`Copy the selector of the largest element on ${route}`}
+        />
       )}
       {row.gapHref !== undefined && (
-        <Link href={row.gapHref} className="census-jump">
-          See its gap<span className="ds-visually-hidden">: {row.route}</span>
-        </Link>
+        <GapLink
+          href={row.gapHref}
+          route={route}
+          text={paint ? 'See its layout shift gap' : 'See its gap'}
+        />
+      )}
+      {paint?.gapHref !== undefined && (
+        <GapLink href={paint.gapHref} route={route} text="See its LCP gap" />
       )}
     </div>
   );
@@ -128,22 +207,47 @@ function Route({ row }: { row: ShiftRow }) {
   );
 }
 
+/** A route's layout shift: its bar and its words, when a side has a figure. */
+function ShiftMetric({ row, ticked }: { row: ShiftRow; ticked?: boolean }) {
+  if (!row.figures) return null;
+  return (
+    <>
+      <ShiftBar
+        className="census-shift__bar"
+        value={row.figures.value}
+        band={row.figures.band}
+        lines={LINES}
+        {...(ticked && { ticks: 'always' as const })}
+      />
+      <Figures data={row.figures} badges={row.badges} />
+    </>
+  );
+}
+
+/** Both figures of a route, each under its name; the shift's left out when it has none. */
+function Metrics({ row, paint }: { row: ShiftRow; paint: PaintRow }) {
+  return (
+    <div className="census-shift__metrics">
+      {row.figures && (
+        <Metric name="CLS · layout shift, responses late">
+          <ShiftMetric row={row} ticked />
+        </Metric>
+      )}
+      <PaintMetric paint={paint} />
+    </div>
+  );
+}
+
 function Rows({ rows, label }: { rows: readonly ShiftRow[]; label: string }) {
   return (
     <ul role="list" className="census-shift__rows" aria-label={label}>
       {rows.map((row) => (
         <li key={row.route} className="census-shift__row">
           <Route row={row} />
-          {row.figures && (
-            <>
-              <ShiftBar
-                className="census-shift__bar"
-                value={row.figures.value}
-                band={row.figures.band}
-                lines={LINES}
-              />
-              <Figures data={row.figures} badges={row.badges} />
-            </>
+          {row.paint ? (
+            <Metrics row={row} paint={row.paint} />
+          ) : (
+            <ShiftMetric row={row} />
           )}
           <Notes row={row} />
         </li>
@@ -173,26 +277,6 @@ function Unread({ data }: { data: { heading: string; rows: readonly ShiftRow[] }
   );
 }
 
-/** A native fold: its control stays where it was pressed, and keeps the focus. */
-function Folded<Row>({
-  fold,
-  children,
-}: {
-  fold: Fold<Row> | null;
-  children: (rows: readonly Row[]) => ReactNode;
-}) {
-  if (fold === null) return null;
-  return (
-    <details className="census-shift__fold">
-      <summary className="ds-btn ds-btn--secondary ds-btn--sm">
-        <span className="census-shift__show">{fold.show}</span>
-        <span className="census-shift__hide">{fold.hide}</span>
-      </summary>
-      {children(fold.rows)}
-    </details>
-  );
-}
-
 type Measured = Extract<ShiftReadings, { state: 'measured' }>;
 
 function Details({ data }: { data: Measured }) {
@@ -206,6 +290,9 @@ function Details({ data }: { data: Measured }) {
         ))}
       </ul>
       <Mono className="census-shift__muted">{data.bands}</Mono>
+      {data.paintBands !== undefined && (
+        <Mono className="census-shift__muted">{data.paintBands}</Mono>
+      )}
       <Mono className="census-shift__muted">{data.source}</Mono>
     </>
   );
@@ -216,7 +303,7 @@ function MeasuredRoutes({ data }: { data: Measured }) {
     <>
       {data.rows.length > 0 && (
         <div>
-          <Axis />
+          {data.paintBands === undefined && <Axis />}
           <Rows rows={data.rows} label="Measured routes" />
         </div>
       )}
@@ -313,7 +400,8 @@ function MayShift({ data }: { data: MayShiftView }) {
 
 /**
  * How far each of an app's routes moves while its responses arrive late, one bar
- * a route, and under them the code that may move it. A Server Component: only its
+ * a route, and under them the code that may move it. With the largest paints read
+ * it is Web vitals: two bars a route, each under its name. A Server Component: only its
  * copy buttons run in the browser.
  */
 export function LayoutShift({ view }: { view: LayoutShiftView }) {
@@ -324,7 +412,12 @@ export function LayoutShift({ view }: { view: LayoutShiftView }) {
       titleId={WORKSPACE_SECTION.shift.id}
       description={view.caption}
       details={readings?.state === 'measured' && <Details data={readings} />}
-      className="census-shift"
+      className={clsx(
+        'census-shift',
+        readings?.state === 'measured' &&
+          readings.paintBands !== undefined &&
+          'census-shift--vitals',
+      )}
     >
       {readings && <Readings data={readings} />}
       {mayShift && <MayShift data={mayShift} />}

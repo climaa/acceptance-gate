@@ -20,12 +20,22 @@ import { mismatched } from './collect/tiles.ts';
 import type { FallowReports } from './collect/health.ts';
 import {
   exemptFromLoading,
+  exemptFromMetadata,
   exemptFromStory,
   FEATURE_MAP,
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
-import type { Gap, GapKind, Workspace } from './measurement.ts';
+import { paintVerdict, seconds, slowerOf } from './paint.ts';
+import { openUnvisited } from './route-visits.ts';
+import { counted, plural } from './words.ts';
+import type {
+  Gap,
+  GapKind,
+  PageMetadata,
+  RouteMetadata,
+  Workspace,
+} from './measurement.ts';
 import { holds } from './workspace-path.ts';
 
 /** What a component or screen story can lack. */
@@ -47,6 +57,8 @@ export interface VisualSubjects {
     error: BoundarySource;
     notFound: BoundarySource;
   }[];
+  /** An App Router app's metadata: kept here too, for a level that measures no Visual. */
+  pageMetadata?: PageMetadata | undefined;
 }
 
 /** `<kind>:<workspace path>[:<subject>]`, the subject left out when it is the workspace. */
@@ -102,7 +114,7 @@ const isRouteGap =
 function visualGaps(
   ws: Workspace,
   subjects: VisualSubjects,
-  map: Pick<FeatureMap, 'noLoading' | 'noStory'>,
+  map: Pick<FeatureMap, 'noLoading' | 'noStory' | 'noMetadata'>,
 ): Draft[] {
   const incomplete: Draft[] = subjects.incomplete
     .filter((story) => story.missing.length > 0)
@@ -137,9 +149,49 @@ function visualGaps(
     ...incomplete,
     ...unstoried,
     ...routes,
+    ...metadataGaps(ws, subjects.pageMetadata, map),
     ...boardGaps(ws),
     ...tileGaps(ws),
     ...shiftGaps(ws),
+    ...paintGaps(ws),
+  ];
+}
+
+const metadataTitle = (route: RouteMetadata) =>
+  route.source === 'inherited'
+    ? `${route.route} has no metadata of its own, only what ${route.from} states`
+    : `${route.route} has no metadata, in its page or a layout`;
+
+/**
+ * One gap per route whose page states no metadata, inherited or not, unless the map
+ * says why (`FeatureMap.noMetadata`); and one for an app none of whose layouts sets
+ * `metadataBase`.
+ */
+function metadataGaps(
+  ws: Workspace,
+  read: PageMetadata | undefined,
+  map: Pick<FeatureMap, 'noMetadata'>,
+): Draft[] {
+  if (read === undefined) return [];
+  const routes: Draft[] = read.routes
+    .filter(({ source }) => source !== 'own')
+    .filter(({ route }) => !exemptFromMetadata(map, ws.path, route))
+    .map((route) => ({
+      dimension: 'visual',
+      kind: 'metadata-missing',
+      subject: route.route,
+      idSubject: route.route,
+      title: `${ws.name}: ${metadataTitle(route)}`,
+    }));
+  if (read.metadataBase) return routes;
+  return [
+    ...routes,
+    {
+      dimension: 'visual',
+      kind: 'metadata-base-missing',
+      subject: read.layout,
+      title: `${ws.name}: no layout sets metadataBase`,
+    },
   ];
 }
 
@@ -201,10 +253,38 @@ function shiftGaps(ws: Workspace): Draft[] {
   });
 }
 
+/** One gap per route some address of which paints its largest element past the line. */
+function paintGaps(ws: Workspace): Draft[] {
+  return paintVerdict(ws).flatMap(({ route, open }) => {
+    const slowest = open[0]?.shown;
+    if (slowest === undefined) return [];
+    const { value, viewport } = slowerOf(slowest.read);
+    return [
+      {
+        dimension: 'visual' as const,
+        kind: 'slow-paint' as const,
+        subject: route,
+        idSubject: route,
+        title: `${ws.name}: ${route} paints its largest element in ${seconds(value)} on ${viewport}`,
+      },
+    ];
+  });
+}
+
+const unvisitedGaps = (ws: Workspace, map: Pick<FeatureMap, 'noScenario'>): Draft[] =>
+  openUnvisited(ws, map).map((route) => ({
+    dimension: 'acceptance',
+    kind: 'route-unvisited',
+    subject: route,
+    idSubject: route,
+    title: `${ws.name}: no scenario visits ${route}`,
+  }));
+
 function acceptanceGaps(
   ws: Workspace,
   deployed: ReadonlySet<string>,
   audit: AuditInputs | undefined,
+  map: Pick<FeatureMap, 'noScenario'>,
 ): Draft[] {
   const acceptance = ws.dimensions.acceptance;
   if (!deployed.has(ws.path)) return [];
@@ -218,7 +298,15 @@ function acceptanceGaps(
       },
     ];
   }
-  if (acceptance.state !== 'measured' || acceptance.scenarios > 0) return [];
+  if (acceptance.state !== 'measured') return [];
+  const notRun: Draft[] = (acceptance.notRun ?? []).map(({ file, scenarios }) => ({
+    dimension: 'acceptance',
+    kind: 'scenario-not-run',
+    subject: file,
+    idSubject: file,
+    title: `${ws.name}: ${counted(scenarios.length, 'scenario')} of ${file} ${plural(scenarios.length, 'is', 'are')} run by no lane`,
+  }));
+  if (acceptance.scenarios > 0) return [...notRun, ...unvisitedGaps(ws, map)];
   return [
     {
       dimension: 'acceptance',
@@ -226,7 +314,18 @@ function acceptanceGaps(
       subject: ws.path,
       title: `${ws.name}: no acceptance scenario`,
     },
+    ...notRun,
   ];
+}
+
+/** The scenarios behind a `scenario-not-run` gap, which its title only counts; none for any other kind. */
+export function notRunScenarios(
+  ws: Workspace,
+  gap: Pick<Gap, 'kind' | 'subject'>,
+): string[] {
+  const acceptance = ws.dimensions.acceptance;
+  if (gap.kind !== 'scenario-not-run' || acceptance.state !== 'measured') return [];
+  return acceptance.notRun?.find(({ file }) => file === gap.subject)?.scenarios ?? [];
 }
 
 /**
@@ -404,7 +503,8 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * workspace missing from it has no Visual subjects to judge. `map` says which
  * workspaces are deployed apps: this repository's unless another's is given.
  * A loading state the map declares a route without on purpose is no gap, nor is
- * a story the map declares a component without.
+ * a story the map declares a component without, nor metadata it says why a route
+ * does without.
  * `audit` brings the audit kinds, and only when its `level` is set.
  */
 export function deriveGaps(
@@ -420,7 +520,7 @@ export function deriveGaps(
     [
       ...codeGaps(ws),
       ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS, map),
-      ...acceptanceGaps(ws, deployed, audited),
+      ...acceptanceGaps(ws, deployed, audited, map),
       ...(audited === undefined ? [] : healthGaps(audited.reports, ws, owner)),
     ].map(({ idSubject, ...draft }) => ({
       id: gapId(draft.kind, ws.path, idSubject),

@@ -169,8 +169,9 @@ Once complete, output `<promise>COMPLETE</promise>` on its own line as your **ve
 ## FINAL RULES
 
 **`.feature` files are product requirements — never edit one to make a test pass.**
-If a scenario seems wrong, say so in the issue/PR and stop; the diff must not touch
-`features/`. Respect the issue's do-not-touch list.
+If a scenario seems wrong, say so in the issue/PR and stop. You may add a scenario the
+issue asks for, with its steps and the raised `EXPECTED_SCENARIOS` in the same diff.
+Respect the issue's do-not-touch list.
 
 **A story ships with its tile, and you cannot draw one.** Tiles live in the `.pen`
 files under `designs/`, which only the Pencil app edits; `designs/exports/` is written by

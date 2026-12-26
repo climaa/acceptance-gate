@@ -1,0 +1,10 @@
+{
+  "board": "05-screens-census-12 — Screens",
+  "scale": 0.773486,
+  "tiles": {
+    "screens__desktop__dark__screens-census-workspace--web-vitals": [1077, 213, 990, 5309],
+    "screens__desktop__light__screens-census-workspace--web-vitals": [50, 213, 990, 5309],
+    "screens__mobile__dark__screens-census-workspace--web-vitals": [2443, 213, 302, 7929],
+    "screens__mobile__light__screens-census-workspace--web-vitals": [2104, 213, 302, 7929]
+  }
+}

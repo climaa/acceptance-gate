@@ -3,14 +3,15 @@
  *
  * Scenarios are counted from the `.feature` source with the Gherkin parser, the
  * way the suite runs them: a Scenario is one, a Scenario Outline is one per
- * example row, a Background is none. Which app a feature visits comes from the
+ * example row, a Background is none. In a repository whose Playwright configs can
+ * be read, a scenario none of them keeps is not counted (`bdd-lanes.ts`). Which app a feature visits comes from the
  * hand-kept map in `features.ts`; a feature it does not name is refused upstream,
  * before anything is counted.
  */
 import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
 
 import type { DiscoveredAcceptance } from '../discover.ts';
-import { FEATURE_MAP, type FeatureMap } from '../features.ts';
+import { FEATURE_MAP, type FeatureMap, featureName } from '../features.ts';
 import type { Workspace } from '../measurement.ts';
 
 type GherkinDocument = ReturnType<InstanceType<typeof Parser>['parse']>;
@@ -19,23 +20,55 @@ type Child = NonNullable<GherkinDocument['feature']>['children'][number];
 /** The parser asks for ids; nothing here reads one. */
 const NO_ID = () => '';
 
-function scenariosIn(children: readonly Child[]): number {
-  return children.reduce((sum, child) => {
-    if (child.rule) return sum + scenariosIn(child.rule.children);
-    const scenario = child.scenario;
-    if (!scenario) return sum;
-    if (scenario.examples.length === 0) return sum + 1;
-    return (
-      sum + scenario.examples.reduce((rows, table) => rows + table.tableBody.length, 0)
-    );
-  }, 0);
+const namesOf = (tags: readonly { name: string }[]) => tags.map(({ name }) => name);
+
+/** One scenario as it runs: an outline is one per example row, each under the outline's name. */
+export interface WrittenScenario {
+  name: string;
+  /** Its feature's tags, its rule's, its own and its examples'. */
+  tags: string[];
 }
 
-/** The scenarios one `.feature` file runs. */
-export function countScenarios(source: string): number {
+function scenariosIn(
+  children: readonly Child[],
+  inherited: readonly string[],
+): WrittenScenario[] {
+  return children.flatMap((child) => {
+    if (child.rule)
+      return scenariosIn(child.rule.children, [
+        ...inherited,
+        ...namesOf(child.rule.tags),
+      ]);
+    const scenario = child.scenario;
+    if (!scenario) return [];
+    const { name } = scenario;
+    const own = [...inherited, ...namesOf(scenario.tags)];
+    if (scenario.examples.length === 0) return [{ name, tags: own }];
+    return scenario.examples.flatMap((table) =>
+      table.tableBody.map(() => ({ name, tags: [...own, ...namesOf(table.tags)] })),
+    );
+  });
+}
+
+/** The scenarios one `.feature` file holds, each by its name and its tags. */
+export function scenariosOf(source: string): WrittenScenario[] {
   const parser = new Parser(new AstBuilder(NO_ID), new GherkinClassicTokenMatcher());
   const feature = parser.parse(source).feature;
-  return feature ? scenariosIn(feature.children) : 0;
+  return feature ? scenariosIn(feature.children, namesOf(feature.tags)) : [];
+}
+
+/** The scenarios one `.feature` file holds, each by its tags. */
+export const scenarioTags = (source: string): string[][] =>
+  scenariosOf(source).map(({ tags }) => tags);
+
+/** The scenarios one `.feature` file runs. */
+export const countScenarios = (source: string): number => scenariosOf(source).length;
+
+/** A feature file's scenarios that no lane runs, by name. */
+export interface NotRun {
+  /** From the repository's root. */
+  file: string;
+  scenarios: string[];
 }
 
 type AcceptanceValue = Workspace['dimensions']['acceptance'];
@@ -45,13 +78,19 @@ type AcceptanceValue = Workspace['dimensions']['acceptance'];
  * scenario count of each feature (keyed by feature name). Local features run on a
  * machine with a data directory, never in the suite, so they never make an app
  * visited. `map` is the measured repository's: this one's unless another is given.
+ * `notRun` are the scenarios written and run by no lane, kept with the app their
+ * feature visits; a feature that visits none keeps them nowhere.
  */
 export function acceptanceValues(
   counts: Readonly<Record<string, number>>,
   map: FeatureMap = FEATURE_MAP,
+  notRun: readonly NotRun[] = [],
 ): Record<string, AcceptanceValue> {
   const values: Record<string, AcceptanceValue> = {};
   for (const [app, path] of Object.entries(map.apps)) {
+    const own = notRun
+      .filter(({ file }) => map.features[featureName(file)] === app)
+      .sort((a, b) => (a.file < b.file ? -1 : 1));
     const visiting = Object.entries(counts)
       .filter(([name]) => map.features[name] === app && !map.localFeatures.includes(name))
       .sort(([a], [b]) => (a < b ? -1 : 1));
@@ -60,6 +99,7 @@ export function acceptanceValues(
       state: 'measured',
       scenarios: visiting.reduce((sum, [, n]) => sum + n, 0),
       features: visiting.map(([name]) => name),
+      ...(own.length > 0 && { notRun: own }),
     };
   }
   return values;

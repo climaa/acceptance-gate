@@ -20,6 +20,8 @@
 
 @import '@gate/ui-extend/styles.css';
 
+/* What the headings are laid out in until their face arrives. */
+@import './styles/fonts.css';
 /* The frame: the shell, the sidebar, the band and its filters, tags, the empty
    and stale states, the header and its Summary. */
 @import './styles/shell.css';
@@ -39,8 +41,12 @@
 /* Spaced sections, the Tiles section and its distances, the Table on a phone and
    from 768 px. */
 @import './styles/sections.css';
+/* A name that breaks between its parts, and the fold over a long list. */
+@import './styles/folds.css';
 /* The Layout shift card, and the links between it and its gaps. */
 @import './styles/layout-shift.css';
+/* The Metadata card. */
+@import './styles/page-metadata.css';
 /* A framework card's two pies. */
 @import './styles/frameworks.css';
 /* The dead code and styling pages under Health, and the rows that link to them. */

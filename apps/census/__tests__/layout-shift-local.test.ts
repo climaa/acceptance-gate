@@ -14,6 +14,7 @@ type Job = {
   host?: string;
   until?: number;
   limits?: { urlBase: number };
+  clean?: boolean;
 };
 
 const fake = vi.hoisted(() => ({
@@ -36,14 +37,36 @@ let lines: string[];
 /** Every URL reads `value`, unless `read` says otherwise. */
 function readings(read: (job: Job) => Partial<Load> = () => ({ value: 0 })) {
   fake.measureUrl.mockImplementation(async (_browser: unknown, job: Job) => ({
-    load: { url: job.url, viewport: job.viewport, ...read(job) },
+    load: {
+      url: job.url,
+      viewport: job.viewport,
+      ...(job.clean ? { paint: 900, largest: 'h1' } : read(job)),
+    },
     delayed: {},
     placed: 0,
     blocked: [],
   }));
 }
 
-const asked = () => fake.measureUrl.mock.calls.map(([, job]) => job as Job);
+/** The loads that read the shift: the clean ones, for the largest paint, are the script's own case. */
+const asked = () =>
+  fake.measureUrl.mock.calls.map(([, job]) => job as Job).filter((job) => !job.clean);
+
+/** What `JSON.parse` gives: the written side, read as loosely as it always was here. */
+type Json = ReturnType<typeof JSON.parse>;
+
+/** A side without its largest paints: what the cases about the shift compare. */
+function shiftsOf(side: Json): Json {
+  const bare = ({ paint: _paint, ...url }: { paint?: unknown }) => url;
+  if (side.routes === undefined) return side;
+  return {
+    ...side,
+    routes: side.routes.map((route: { urls?: object[] }) =>
+      route.urls ? { ...route, urls: route.urls.map(bare) } : route,
+    ),
+    unmatched: side.unmatched.map(bare),
+  };
+}
 
 beforeEach(() => {
   web = fakeApp();
@@ -84,7 +107,7 @@ async function runLocal(
   const args = ['--app', web.app, '--source', 'local', '--root', web.root];
   const flags = ['--in', file, '--out', out, '--checked'];
   const code = await main([...args, ...flags], { limits });
-  return { code, out, side: JSON.parse(readFileSync(out, 'utf8')) };
+  return { code, out, side: shiftsOf(JSON.parse(readFileSync(out, 'utf8'))) };
 }
 
 describe('main --source local', () => {

@@ -92,8 +92,13 @@ export const STORYBOOKS = [
  *  47 MB for census's styling health pages: four screens (`sample`, `duplicate-blocks`,
  *  `complex-selectors`, `unused-classes`) at both viewports in both themes, measured
  *  1.7 MB together in the pinned container, taking the set from 44.2 to 45.9 MB.
+ *  50 MB for census's `workspace--metadata`, 1280 × 5132 and 390 × 6565: its four PNGs
+ *  measured 2.2 MB together in the pinned container, taking the set from 46.7 to 49.0 MB.
+ *  53 MB for census's `workspace--web-vitals`, 1280 × 6864 and 390 × 10251, the Layout
+ *  shift screen with a second bar a route: its four PNGs measured 3.4 MB together in the
+ *  pinned container, taking the set from 49.0 to 52.4 MB.
  *  @type {number} */
-export const BASELINE_BUDGET_BYTES = 47_000_000;
+export const BASELINE_BUDGET_BYTES = 53_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,

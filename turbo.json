@@ -50,6 +50,16 @@
       ],
       "cache": false
     },
+    "e2e:smoke": {
+      "dependsOn": [
+        "@gate/blog#build",
+        "@gate/visual-diff-ui#build",
+        "@gate/census#build",
+        "@gate/manual#build",
+        "@gate/storybook#build"
+      ],
+      "cache": false
+    },
     "health": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/complexity-gate.mjs"],
       "outputs": []

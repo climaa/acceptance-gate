@@ -25,6 +25,7 @@ export const THEMES = [
   'Dependencies',
   'Duplication',
   'UI states',
+  'Metadata',
   'Acceptance',
   'Scaffolding',
 ] as const;
@@ -45,6 +46,11 @@ const THEME_OF_KIND: Record<GapKind, Theme> = {
   'board-incomplete': 'UI states',
   'tile-mismatch': 'UI states',
   'layout-shift': 'UI states',
+  'metadata-missing': 'Metadata',
+  'metadata-base-missing': 'Metadata',
+  'slow-paint': 'UI states',
+  'scenario-not-run': 'Acceptance',
+  'route-unvisited': 'Acceptance',
   'acceptance-missing': 'Acceptance',
   'app-unvisited': 'Acceptance',
 };

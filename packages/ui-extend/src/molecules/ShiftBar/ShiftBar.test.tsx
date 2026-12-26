@@ -72,4 +72,38 @@ describe('ShiftBar', () => {
     // Assert
     expect(parts(container, 'cut')).toHaveLength(cuts);
   });
+
+  it('draws another scale to its own end, its lines named as told and kept at every width', () => {
+    // Arrange & Act
+    const { container } = render(
+      <ShiftBar
+        value={3000}
+        band="needs-work"
+        lines={[2500, 4000]}
+        end={6000}
+        tick={(line) => `${line / 1000} s`}
+        ticks="always"
+      />,
+    );
+
+    // Assert
+    expect(container.firstElementChild?.className).toContain('ds-shift-bar--ticked');
+    expect(parts(container, 'bar')[0]?.style.inlineSize).toBe('50%');
+    expect(parts(container, 'tick').map((tick) => tick.textContent)).toEqual([
+      '2.5 s',
+      '4 s',
+    ]);
+    expect(parts(container, 'cut')).toHaveLength(0);
+  });
+
+  it('cuts a value past another scale’s end', () => {
+    // Arrange & Act
+    const { container } = render(
+      <ShiftBar value={7000} band="poor" lines={[2500]} end={6000} />,
+    );
+
+    // Assert
+    expect(parts(container, 'cut')).toHaveLength(2);
+    expect(shiftBarPlace(7000, 6000)).toBe('100%');
+  });
 });

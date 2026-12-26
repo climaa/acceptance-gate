@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CONDITIONS, type HeldImage } from '@/lib/collect/layout-shift.ts';
 
-import { createRelease } from '../scripts/layout-shift/release.mjs';
+import { createFreeRelease, createRelease } from '../scripts/layout-shift/release.mjs';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -163,5 +163,34 @@ describe('createRelease', () => {
 
     // Assert
     expect(at).toEqual({ held: 800, free: 0 });
+  });
+});
+
+describe('createFreeRelease', () => {
+  it('holds nothing, and has nothing to say of the page', async () => {
+    // Arrange
+    const release = createFreeRelease();
+
+    // Act
+    const at = timed({
+      data: release.data(),
+      style: release.style(),
+      font: release.font(),
+      html: release.html(),
+      image: release.image(),
+    });
+    release.look();
+    release.place();
+    await vi.advanceTimersByTimeAsync(0);
+
+    // Assert
+    expect(at).toEqual({ data: 0, style: 0, font: 0, html: 0, image: 0 });
+    expect([
+      release.looks(),
+      release.wentTooSoon(),
+      release.waiting(),
+      release.held(),
+    ]).toEqual([0, false, [], []]);
+    expect([release.isHeld(), release.images().size]).toEqual([false, 0]);
   });
 });

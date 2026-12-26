@@ -164,10 +164,16 @@ vi.mock('../lib/assemble.ts', () => ({
   withPoint: libs.withPoint,
 }));
 vi.mock('../lib/collect/acceptance.ts', () => ({
-  acceptanceValues: () => ({
-    'apps/census': { dimension: 'acceptance', state: 'measured' },
-  }),
-  countScenarios: (source: string) => Number(source),
+  acceptanceValues: (counts: Record<string, number>, _map: unknown, notRun: unknown) => {
+    Object.assign(fake, { featureCounts: counts, notRun });
+    return { 'apps/census': { dimension: 'acceptance', state: 'measured' } };
+  },
+  // A feature's text is its scenario count here, and no scenario has a tag.
+  scenariosOf: (source: string) =>
+    Array.from({ length: Number(source) }, (_, i) => ({
+      name: `scenario ${i + 1}`,
+      tags: [],
+    })),
 }));
 vi.mock('../lib/collect/code.ts', async (importOriginal) => ({
   // Discovery reads every manifest through it: a discovered config needs the real one.
@@ -196,6 +202,10 @@ vi.mock('../lib/collect/routes.ts', () => ({
   expoRouteStates: () => [],
   errorSummary: () => ({ routes: 0 }),
   exportsErrorBoundary: () => false,
+}));
+vi.mock('../lib/collect/page-metadata.ts', () => ({
+  pageMetadata: (files: string[], read: (file: string) => string, at: string) =>
+    files.includes('page.tsx') ? { at, source: read('page.tsx') } : undefined,
 }));
 vi.mock('../lib/collect/visual.ts', () => ({
   appComponents: () => [],
@@ -557,6 +567,107 @@ describe('census:measure', () => {
       expect(written().pyramid).toEqual({ unit: 12, visual: 1, acceptance: 2 });
     });
 
+    describe('with a Playwright config that states its lanes', () => {
+      const CONFIG = 'apps/e2e/playwright.config.ts';
+      const counts = () => (fake as { featureCounts?: object }).featureCounts;
+      const said = () => stderr.mock.calls.map(([line]) => String(line)).join('');
+      const lane = (options: string) => {
+        fake.git.listed['*playwright*.config.*'] = [CONFIG, 'apps/e2e/playwright.md'];
+        fake.files.set(at(CONFIG), `export default defineBddConfig({ ${options} });`);
+      };
+
+      it('counts every feature a lane runs, whatever its folder', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 7 });
+        expect(counts()).toEqual({ census: 2, smoke: 5 });
+      });
+
+      it('leaves out a feature no lane compiles, without a word', async () => {
+        // Arrange
+        lane("features: 'features/acceptance/*.feature'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 2 });
+        expect(counts()).toEqual({ census: 2, smoke: 0 });
+        expect(said()).not.toContain('no lane runs');
+      });
+
+      it('leaves out the scenarios its tags do not keep, and says how many', async () => {
+        // Arrange
+        lane("features: 'features/acceptance/*.feature', tags: '@web'");
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 0 });
+        expect((fake as { notRun?: object }).notRun).toEqual([
+          {
+            file: 'apps/e2e/features/acceptance/census.feature',
+            scenarios: ['scenario 1', 'scenario 2'],
+          },
+        ]);
+        expect(said()).toContain(
+          'census: 2 scenario(s) written that no lane runs: not counted',
+        );
+        expect(said()).not.toContain('census: census:');
+      });
+
+      it('adds up two features of one name in two folders', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+        const twin = 'apps/e2e/features/conformance/census.feature';
+        fake.files.set(at(twin), '3');
+        fake.git.listed['apps/e2e/features/**/*.feature']!.push(twin);
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(counts()).toEqual({ census: 5, smoke: 5 });
+        expect(written().pyramid).toMatchObject({ acceptance: 10 });
+      });
+
+      it('keeps a local feature out of the suite, though a lane runs it', async () => {
+        // Arrange
+        lane("features: 'features/**/*.feature'");
+        const local = 'apps/e2e/features/local/smoke.feature';
+        fake.files.set(at(local), '4');
+        fake.git.listed['apps/e2e/features/**/*.feature']!.push(local);
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 7 });
+        expect(counts()).toEqual({ census: 2, smoke: 9 });
+      });
+
+      it('counts as before, and says why, when a lane cannot be read', async () => {
+        // Arrange
+        lane('features: fromElsewhere()');
+
+        // Act
+        await measure();
+
+        // Assert
+        expect(written().pyramid).toMatchObject({ acceptance: 2 });
+        expect(said()).toContain(
+          `census: ${CONFIG}: its features cannot be read, so every scenario is counted, run or not`,
+        );
+        expect(said()).not.toContain('census: census:');
+      });
+    });
+
     it('splits the vitest cases by kind when every suite’s report lists its files', async () => {
       // Arrange
       fake.files.set(at('a.test.ts'), "import { add } from './add';");
@@ -889,6 +1000,35 @@ describe('census:measure', () => {
       expect(String(stderr.mock.calls.at(-1)![0])).toContain(
         'no browser installed. Install it: pnpm',
       );
+    });
+  });
+
+  describe('the metadata of its pages', () => {
+    const metadataOf = (path: string) =>
+      (dimension('visual')[path] as { pageMetadata?: unknown }).pageMetadata;
+
+    beforeEach(() => {
+      fake.files.set(at('apps/census/app/page.tsx'), 'the page');
+    });
+
+    it('is read for an App Router app alone, from its own app directory', async () => {
+      // Arrange
+      fake.visualState = 'measured';
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(metadataOf('apps/census')).toEqual({ at: 'app', source: 'the page' });
+      expect(metadataOf('apps/e2e')).toBeUndefined();
+    });
+
+    it('is not drawn where Visual is not measured', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(metadataOf('apps/census')).toBeUndefined();
     });
   });
 

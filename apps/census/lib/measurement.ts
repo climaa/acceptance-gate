@@ -49,6 +49,11 @@ export const GAP_KINDS = [
   ...AUDIT_GAP_KINDS,
   'tile-mismatch',
   'layout-shift',
+  'metadata-missing',
+  'metadata-base-missing',
+  'slow-paint',
+  'scenario-not-run',
+  'route-unvisited',
 ] as const;
 export type GapKind = (typeof GAP_KINDS)[number];
 
@@ -165,18 +170,41 @@ const shift = z
   .nonnegative()
   .refine((v) => Math.round(v * 1000) / 1000 === v, 'at most three decimals');
 
-/** One address on one side, by its path; `moved` is the element that moved, not what pushed it. */
+/** Whole milliseconds. */
+const milliseconds = z.number().int().nonnegative();
+
+/**
+ * How long an address's largest element took to paint (CONTEXT.md, _largest paint_), in
+ * a load of its own with nothing held; `largest` is that element at the slower viewport.
+ */
+const paint = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('measured'),
+    mobile: milliseconds,
+    desktop: milliseconds,
+    largest: z.string().min(1).optional(),
+  }),
+  z.object({ state: z.literal('unmeasured'), reason: z.string().min(1) }),
+]);
+
+/**
+ * One address on one side, by its path; `moved` is the element that moved, not what
+ * pushed it. `paint` is absent where the clean load was not made: a skipped address, or
+ * a measurement written before it was read.
+ */
 const measuredUrl = z.object({
   state: z.literal('measured'),
   url: z.string().min(1),
   mobile: shift,
   desktop: shift,
   moved: z.string().min(1).optional(),
+  paint: paint.optional(),
 });
 const unmeasuredUrl = z.object({
   state: z.literal('unmeasured'),
   url: z.string().min(1),
   reason: z.string().min(1),
+  paint: paint.optional(),
 });
 /** `absent` is a stated fact: that side does not have the address. */
 const shiftUrl = z.discriminatedUnion('state', [
@@ -248,6 +276,27 @@ const mayShiftRow = z.object({
   cause: z.enum(['image-without-size', 'suspense-without-fallback']),
 });
 
+/** Where one route takes its metadata from; `from`, the nearest layout that states some. */
+const routeMetadata = z.discriminatedUnion('source', [
+  z.object({ route: z.string().min(1), source: z.literal('own') }),
+  z.object({
+    route: z.string().min(1),
+    source: z.literal('inherited'),
+    /** Relative to the workspace: `app/[locale]/layout.tsx`. */
+    from: relativePath,
+  }),
+  z.object({ route: z.string().min(1), source: z.literal('none') }),
+]);
+
+/** An App Router app's metadata, as its files state it (`collect/page-metadata.ts`). */
+const pageMetadata = z.object({
+  /** Whether a layout sets it, so that a relative image address resolves. */
+  metadataBase: z.boolean(),
+  /** The outermost layout, where `metadataBase` belongs, relative to the workspace. */
+  layout: relativePath,
+  routes: z.array(routeMetadata).min(1),
+});
+
 /** A router's route counts where it has no loading file. */
 const errorRoutes = z.object({ total: count, error: stateCount, notFound: stateCount });
 
@@ -293,9 +342,22 @@ const visualValue = z.discriminatedUnion('state', [
     layoutShift: layoutShift.optional(),
     /** `[]`: looked and found none. Absent: written before it was looked for. */
     mayShift: z.array(mayShiftRow).optional(),
+    /** Absent: no App Router route that draws, or written before it was read. */
+    pageMetadata: pageMetadata.optional(),
   }),
   ...reasoned('visual'),
 ]);
+
+/** Which of an app's routes some acceptance scenario opens (lib/collect/route-visits.ts). */
+const routeVisits = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('measured'),
+    visited: z.array(z.string().startsWith('/')),
+    unvisited: z.array(z.string().startsWith('/')),
+  }),
+  z.object({ state: z.literal('unmeasured'), reason: z.string().min(1) }),
+]);
+export type RouteVisits = z.infer<typeof routeVisits>;
 
 const acceptanceValue = z.discriminatedUnion('state', [
   z.object({
@@ -303,6 +365,17 @@ const acceptanceValue = z.discriminatedUnion('state', [
     state: z.literal('measured'),
     scenarios: count,
     features: z.array(z.string().min(1)),
+    /** Scenarios written in a feature that visits this app and run by no lane, by file. */
+    notRun: z
+      .array(
+        z.object({
+          file: z.string().min(1),
+          scenarios: z.array(z.string().min(1)).min(1),
+        }),
+      )
+      .optional(),
+    /** Absent: the app has no route read, or the suite was not run for them. */
+    routes: routeVisits.optional(),
   }),
   ...reasoned('acceptance'),
 ]);
@@ -592,10 +665,13 @@ export type TileDistance = z.infer<typeof tileDistance>;
 export type MeasuredUrl = z.infer<typeof measuredUrl>;
 export type UnmeasuredUrl = z.infer<typeof unmeasuredUrl>;
 export type ShiftUrl = z.infer<typeof shiftUrl>;
+export type Paint = z.infer<typeof paint>;
 export type ShiftRoute = z.infer<typeof shiftRoute>;
 export type ShiftSide = z.infer<typeof shiftSideSchema>;
 export type LayoutShift = z.infer<typeof layoutShift>;
 export type MayShiftRow = z.infer<typeof mayShiftRow>;
+export type RouteMetadata = z.infer<typeof routeMetadata>;
+export type PageMetadata = z.infer<typeof pageMetadata>;
 export type DeadCode = z.infer<typeof deadCode>;
 export type StylingFindings = z.infer<typeof stylingFindings>;
 export type RepositoryHealth = z.infer<typeof repositoryHealth>;

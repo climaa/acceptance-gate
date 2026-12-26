@@ -84,12 +84,36 @@ Then("the article title is the page's main heading", async ({ post, scenarioStat
 // scenario says "four", and the suite must fail the day the page size moves.
 const POSTS_PER_PAGE = 4;
 
-Given('more than four published articles exist', async ({ blogIndex }) => {
+Given('more than four published articles exist', async ({ blogIndex, scenarioState }) => {
   await blogIndex.open();
   // The control renders only when there is a second page, so its presence is
   // the fact this step asserts — without reading a post count the suite must
   // not know.
   await expect(blogIndex.pagination).toBeVisible();
+  scenarioState.firstPageTitles = await blogIndex.articleTitles.allInnerTexts();
+});
+
+When('I visit the blog home', async ({ blogHome }) => {
+  await blogHome.open();
+});
+
+Then(
+  'I see the four articles the index opens with, newest first',
+  async ({ blogHome, scenarioState }) => {
+    const { firstPageTitles } = scenarioState;
+    expect(firstPageTitles, 'a step before read the index').toHaveLength(POSTS_PER_PAGE);
+    await expect(blogHome.articleTitles).toHaveText(firstPageTitles!);
+
+    // Both pages list posts in one order, so the titles alone would agree on a wrong one.
+    const dates = await blogHome.dates();
+    expect(dates).toHaveLength(POSTS_PER_PAGE);
+    expect(dates).toEqual([...dates].sort().reverse());
+  },
+);
+
+When('I open the newest article from the home', async ({ blogHome, scenarioState }) => {
+  scenarioState.articleTitle = await blogHome.articleTitles.first().innerText();
+  await blogHome.openNewestArticle();
 });
 
 When('I open the next page', async ({ blogIndex, scenarioState }) => {

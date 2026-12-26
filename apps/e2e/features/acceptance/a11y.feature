@@ -1,5 +1,6 @@
 Feature: Accessibility
 
+  @smoke
   Scenario: The blog index has no accessibility violations
     When I visit the blog index
     Then the page has no accessibility violations

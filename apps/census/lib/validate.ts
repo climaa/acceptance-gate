@@ -16,15 +16,19 @@ import {
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
+import { paintVerdict } from './paint.ts';
 import {
   AUDIT_GAP_KINDS,
+  type GapKind,
   historySchema,
   measurementSchema,
   type History,
   type LayoutShift,
   type Measurement,
   type ShiftSide,
+  type Workspace,
 } from './measurement.ts';
+import { openUnvisited } from './route-visits.ts';
 
 type Lines = { covered: number; total: number; pct: number };
 
@@ -234,35 +238,72 @@ function shiftProblems(measurement: Measurement): string[] {
   });
 }
 
-/** The `layout-shift` gaps against the routes that have an open address: one each, and no other. */
-function shiftGapProblems(measurement: Measurement): string[] {
+/** What a kind of gap is held to: the routes it must be filed for, and how its problems read. */
+interface RouteGapRule {
+  kind: GapKind;
+  /** The routes of a workspace that are open. */
+  open: (ws: Workspace) => string[];
+  /** Where in a workspace's dimensions the figure is. */
+  at: string;
+  unfiled: string;
+  unfounded: (route: string) => string;
+}
+
+/** A kind's gaps against the routes that are open: one each, and no other. */
+function routeGapProblems(measurement: Measurement, rule: RouteGapRule): string[] {
   const filed = new Set(
     measurement.gaps
-      .filter((gap) => gap.kind === 'layout-shift')
+      .filter((gap) => gap.kind === rule.kind)
       .map((gap) => `${gap.workspace} ${gap.subject}`),
   );
   const open = new Set<string>();
-  const unfiled = measurement.workspaces.flatMap((ws, w) => {
-    const shift = layoutShiftOf(ws);
-    if (shift === undefined) return [];
-    return shiftVerdict(shift)
-      .routes.filter((route) => route.gap)
-      .flatMap(({ route }) => {
-        open.add(`${ws.name} ${route}`);
-        return filed.has(`${ws.name} ${route}`)
-          ? []
-          : [
-              `workspaces.${w}.dimensions.visual.layoutShift: ${route} is over the line and has no layout-shift gap`,
-            ];
-      });
-  });
+  const unfiled = measurement.workspaces.flatMap((ws, w) =>
+    rule.open(ws).flatMap((route) => {
+      open.add(`${ws.name} ${route}`);
+      return filed.has(`${ws.name} ${route}`)
+        ? []
+        : [
+            `workspaces.${w}.dimensions.${rule.at}: ${route} ${rule.unfiled} and has no ${rule.kind} gap`,
+          ];
+    }),
+  );
   const unfounded = measurement.gaps.flatMap((gap, g) =>
-    gap.kind !== 'layout-shift' || open.has(`${gap.workspace} ${gap.subject}`)
+    gap.kind !== rule.kind || open.has(`${gap.workspace} ${gap.subject}`)
       ? []
-      : [`gaps.${g}: no address of ${gap.subject} is over the line in ${gap.workspace}`],
+      : [`gaps.${g}: ${rule.unfounded(gap.subject)} in ${gap.workspace}`],
   );
   return [...unfiled, ...unfounded];
 }
+
+const openRoutes = (routes: readonly { route: string; gap: boolean }[]) =>
+  routes.filter(({ gap }) => gap).map(({ route }) => route);
+
+const SHIFT_GAPS: RouteGapRule = {
+  kind: 'layout-shift',
+  open: (ws) => {
+    const shift = layoutShiftOf(ws);
+    return shift === undefined ? [] : openRoutes(shiftVerdict(shift).routes);
+  },
+  at: 'visual.layoutShift',
+  unfiled: 'is over the line',
+  unfounded: (route) => `no address of ${route} is over the line`,
+};
+
+const PAINT_GAPS: RouteGapRule = {
+  kind: 'slow-paint',
+  open: (ws) => openRoutes(paintVerdict(ws)),
+  at: 'visual.layoutShift',
+  unfiled: 'paints its largest element past the line',
+  unfounded: (route) => `no address of ${route} paints its largest element past the line`,
+};
+
+const visitGaps = (map: FeatureMap): RouteGapRule => ({
+  kind: 'route-unvisited',
+  open: (ws) => openUnvisited(ws, map),
+  at: 'acceptance.routes',
+  unfiled: 'is opened by no scenario',
+  unfounded: (route) => `${route} is not a route no scenario opens`,
+});
 
 const AUDIT_ONLY = ' is filed only in an audit, and the measurement has no level';
 const isAuditKind = (kind: string) =>
@@ -293,7 +334,9 @@ export function validateMeasurement(
     ...featureProblems(parsed.data, map),
     ...gapProblems(parsed.data),
     ...shiftProblems(parsed.data),
-    ...shiftGapProblems(parsed.data),
+    ...routeGapProblems(parsed.data, SHIFT_GAPS),
+    ...routeGapProblems(parsed.data, PAINT_GAPS),
+    ...routeGapProblems(parsed.data, visitGaps(map)),
     ...auditGapProblems(parsed.data),
   ];
 }

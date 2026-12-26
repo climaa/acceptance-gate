@@ -6,9 +6,9 @@
  * One sentence per gap kind, because each kind is a different piece of work:
  * a test, a story and its tile, a route boundary, a board's exports, a coverage
  * run, and in an audit a refactor, a deletion, an extraction or a broken cycle.
- * The two parts an agent may not finish alone say so in the prompt: a baseline
- * is accepted after a pixel review, and a `.feature` is a product requirement
- * the owner reviews before any step is written.
+ * A baseline is accepted after a pixel review, which the prompt says. A new scenario
+ * is a product requirement, so its prompt asks for it by name in the PR's body, with
+ * its steps beside it: a `.feature` without them stops the whole suite.
  *
  * Three commands are not a gap's: `coveragePrompt`, `maintainabilityPrompt` and
  * `crapPrompt`, which a file's Coverage, Maintainability and CRAP pills in the
@@ -50,14 +50,30 @@ export function errorPrompt(
     : `/sc:implement give ${listed(routes)} in ${path} an error boundary: export ErrorBoundary from each screen under app/, or from the _layout above them; token-only styling, no mount animation`;
 }
 
+/**
+ * The prompt a group of routes without metadata of their own copies, and a single
+ * route's gap. It says what Next does with a page's `openGraph` and with a Client
+ * Component, the two ways of following it that leave the page worse or do nothing.
+ */
+export function metadataPrompt(path: string, routes: readonly string[]): string {
+  return `/sc:implement give ${listed(routes)} in ${path} metadata of ${routes.length === 1 ? 'its' : 'their'} own: export metadata from each page.tsx, or generateMetadata where it depends on the params, with a title and a description written for that page, openGraph with an image, twitter and the canonical address; use the app's own metadata helper where it has one. A page's openGraph replaces its layout's whole, image included, and a 'use client' page cannot export metadata, so keep page.tsx a Server Component that renders the client part`;
+}
+
+/** The prompt an app with no `metadataBase` copies; `layout` is its outermost one. */
+export function metadataBasePrompt(path: string, layout: string): string {
+  return `/sc:implement set metadataBase in ${inRepo(path, layout)}: the app's published origin as a URL, read from where the app already keeps it, so that a relative openGraph image and canonical resolve to it`;
+}
+
 /** What a gap row carries that its prompt needs. */
 export interface PromptedGap {
   kind: string;
   /** The thing that is missing: a file, a story id, a component, `route:state`, a board stem. */
   subject: string;
   title: string;
-  /** A layout-shift gap's open addresses, which neither its subject nor its title names. */
+  /** A layout-shift or slow-paint gap's open addresses, which neither its subject nor its title names. */
   urls?: readonly OpenUrl[];
+  /** A scenario-not-run gap's scenarios, by name: its title only counts them. */
+  scenarios?: readonly string[];
 }
 
 /** The work each missing part of a component or screen story asks for. */
@@ -199,6 +215,35 @@ function layoutShiftPrompt({ subject, urls = [] }: PromptedGap, path: string): s
   return `/sc:implement keep ${subject} in ${path} still while its responses arrive late, at a layout shift of 0.1 or less${read}: an element named here is what moved, not what pushed it, so look for what arrives late before it with no space reserved, and reserve it. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json`;
 }
 
+/** `/blog/a takes 4.8 s on mobile, where its largest element is img.hero`. */
+const painted = ({ url, value, viewport, largest }: OpenUrl) =>
+  `${url} takes ${(value / 1000).toFixed(1)} s on ${viewport}${largest === undefined ? '' : `, where its largest element is ${largest}`}`;
+
+/**
+ * Analyse, then fix: the figure says the largest element is late, never why. The
+ * causes named are the ones a clean load can show, since nothing was made late.
+ */
+function slowPaintPrompt({ subject, urls = [] }: PromptedGap, path: string): string {
+  const read = urls.length === 0 ? '' : ` (${urls.map(painted).join('; ')})`;
+  return `/sc:improve ${path} --type performance --safe ${subject} paints its largest element later than 4 s on a clean load${read}: first find why it is late (an image far larger than its box or loaded lazily, a font that holds the text back, data or a script the first paint waits for), then fix that cause alone, without changing what the page draws. Re-check it locally from an acceptance-gate checkout: node apps/census/scripts/layout-shift.mjs --app ${path} --source local --root <this checkout> --in <in.json> --out <out.json>, where in.json holds ${recheckInput(subject, urls)} and the serve entry is in apps/census/serve.json or this checkout's census.config.json; each address's paint is in out.json`;
+}
+
+/**
+ * A `.feature` is a requirement, so the work is on the runner's side: its steps and
+ * the lane that selects it. The text is never changed to make it run.
+ */
+function notRunPrompt({ subject, scenarios = [] }: PromptedGap): string {
+  const named =
+    scenarios.length === 0
+      ? 'every scenario'
+      : listed(scenarios.map((name) => `"${name}"`));
+  return `/sc:implement run ${named} of ${subject} in a lane: write the steps it still lacks, then select it into the Playwright config it belongs to, by that config's tags or its list of features, and raise that lane's expected scenario count in the same PR. The .feature is a product requirement: leave its text and its tags as they are, and if it cannot run yet, say why and stop for owner review`;
+}
+
+/** One scenario that opens the route, whole: its text, its steps and the count. */
+const unvisitedPrompt = ({ subject }: PromptedGap, path: string): string =>
+  `/sc:implement add the acceptance scenario ${path} lacks: none opens ${subject}. Read the page and the features beside it, then write in Gherkin the one thing a reader comes to that route for, reached as a reader reaches it. A .feature is a product requirement: write it with its steps and the raised scenario count in the same PR, name it in the PR's body, and leave the scenarios already there as they are. If the route needs no scenario, propose its reason for noScenario in census's config instead`;
+
 type Prompter = (gap: PromptedGap, path: string) => string;
 
 const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
@@ -220,7 +265,7 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
       'export it, its scale .json and its tile map, and list it in the console',
     )}`,
   'app-unvisited': (_, path) =>
-    `/sc:implement draft one acceptance scenario for ${path} in apps/e2e/features/acceptance: stop for owner review of the .feature before writing any step`,
+    `/sc:implement add one acceptance scenario for ${path} in apps/e2e/features/acceptance, with its steps and the raised scenario count in the same PR, and name it in the PR's body`,
   'over-ceiling': overCeilingPrompt,
   'dead-file': (gap, path) =>
     `/sc:implement delete ${inRepo(path, gap.subject)}: nothing imports it; first check that no script, config or entry point loads it by name`,
@@ -229,9 +274,14 @@ const PROMPTS: Readonly<Record<GapKind, Prompter>> = {
     `/sc:implement extract the block duplicated at ${inRepo(path, gap.subject)}${copies(gap.title)} into one shared function every copy calls, without changing their behaviour`,
   cycle: cyclePrompt,
   'acceptance-missing': (_, path) =>
-    `/sc:implement set up an acceptance suite that visits ${path}: draft its first scenario as a .feature, then stop for owner review before writing any step`,
+    `/sc:implement set up an acceptance suite that visits ${path}: write its first scenario as a .feature, with its steps in the same PR, and name it in the PR's body`,
   'tile-mismatch': tileMismatchPrompt,
   'layout-shift': layoutShiftPrompt,
+  'metadata-missing': (gap, path) => metadataPrompt(path, [gap.subject]),
+  'metadata-base-missing': (gap, path) => metadataBasePrompt(path, gap.subject),
+  'slow-paint': slowPaintPrompt,
+  'scenario-not-run': notRunPrompt,
+  'route-unvisited': unvisitedPrompt,
 };
 
 /**
