@@ -1,12 +1,20 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
+import type { CensusDimension } from '../../pages/census';
 import { VD_HOSTS } from '../../pages/visual-diff-hosts';
 import { test } from './fixtures';
 
 const { When, Then } = createBdd(test);
 
 const DIMENSIONS = ['Code', 'Visual', 'Acceptance', 'Health'] as const;
+
+/** A sentence's dimension, refused by name when it is none of the four. */
+function dimensionNamed(name: string): CensusDimension {
+  const found = DIMENSIONS.find((dimension) => dimension === name);
+  if (found === undefined) throw new Error(`"${name}" is no dimension of the census.`);
+  return found;
+}
 
 When('I visit the census home', async ({ census }) => {
   await census.openHome();
@@ -50,6 +58,77 @@ When('I visit the census page of {string}', async ({ census }, workspace: string
   await census.workspace(workspace).click();
   await expect(census.mainHeading).toContainText(workspace);
 });
+
+When('I open the dimension {string}', async ({ census, scenarioState }, name: string) => {
+  const dimension = dimensionNamed(name);
+  await expect(census.mainHeading).toBeVisible();
+  scenarioState.gapCount = await census.gapsCounted(dimension);
+  await census.openDimension(dimension);
+});
+
+Then(
+  'the coverage shows a value for {string} alone',
+  async ({ census }, name: string) => {
+    await expect(census.coverageMeter(dimensionNamed(name))).toHaveAttribute(
+      'aria-valuenow',
+      /^\d+(\.\d+)?$/,
+    );
+    await expect(census.coverageMeters()).toHaveCount(1);
+  },
+);
+
+// The heading counts every gap, folded or not, and holds at none: a dimension whose
+// last gap is closed is no fault of the page.
+Then(
+  'the gaps listed are as many as the home counted for {string}',
+  async ({ census, scenarioState }, name: string) => {
+    expect(scenarioState.gapCount, `the home counted ${name}'s gaps`).toBeDefined();
+    await expect(census.gapsHeading()).toHaveText(`Gaps ${scenarioState.gapCount}`);
+  },
+);
+
+When('I open its category from the breadcrumb', async ({ census }) => {
+  await census.openCategoryFromBreadcrumb();
+});
+
+When('I open the {string} card', async ({ census }, title: string) => {
+  await census.openCard(title);
+});
+
+When('I open the first kind that has findings', async ({ census, scenarioState }) => {
+  scenarioState.findingKind = await census.openFirstKind();
+});
+
+Then("the kind is the page's main heading", async ({ census, scenarioState }) => {
+  expect(scenarioState.findingKind?.name, 'the step before read a kind').toBeTruthy();
+  await expect(census.mainHeading).toHaveText(scenarioState.findingKind!.name);
+});
+
+// The row's count and the groups come from two parts of the measurement
+// (`health.dead` and `health.deadCode`), so they can disagree.
+Then(
+  'its priorities add up to the findings the kind counted',
+  async ({ census, scenarioState }) => {
+    await expect(census.priorityGroups().first()).toBeVisible();
+    const counts = await census.priorityCounts();
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    expect(total).toBe(scenarioState.findingKind?.count);
+  },
+);
+
+Then(
+  'each priority with findings offers one prompt for all of them',
+  async ({ census }) => {
+    const groups = census.priorityGroups();
+    await expect(groups.first()).toBeVisible();
+    for (const [index, count] of (await census.priorityCounts()).entries()) {
+      const prompt = new RegExp(`^Copy /sc:\\S+ prompt for all ${count} `);
+      await expect(groups.nth(index).getByRole('button', { name: prompt })).toHaveCount(
+        1,
+      );
+    }
+  },
+);
 
 // Read off the page, never pinned: which variant sits farthest from its tile moves
 // with every measurement. The link's name carries the key whole; the cell's text

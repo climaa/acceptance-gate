@@ -139,12 +139,16 @@ const LANES = ['acceptance', 'local'];
  * it, each still with its callouts and theme, a step's address, playback only
  * on a press, the keyboard, reduced motion, and the pages answering.
  *
+ * It was 105 until census named the routes no scenario visited: the blog's home, and
+ * census's dimension, category, dead code and styling pages, eight routes in five
+ * scenarios.
+ *
  * Exact equality, not a floor: a floor decays, and after ten more scenarios a
  * floor of 47 would permit deleting ten of them. Raising this alongside a new
  * scenario is a two-line diff; LOWERING it is a product decision and belongs in
  * its own hand-authored PR with the reason written down.
  */
-const EXPECTED_SCENARIOS = 105;
+const EXPECTED_SCENARIOS = 110;
 
 /** The two project selectors. Carrying both excludes a scenario from both. */
 const PROJECT_TAGS = ['@desktop', '@mobile'];
