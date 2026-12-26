@@ -54,6 +54,7 @@ const DECLARED_APPS: Record<App, true> = {
   blog: true,
   manual: true,
   census: true,
+  storybook: true,
 };
 
 describe('the declared App type', () => {

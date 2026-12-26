@@ -11,10 +11,11 @@ import { OWN_LEDGER_EXEMPTIONS, REVIEW_THEMES, STORYBOOKS } from '../project.mjs
  */
 describe('this repository', () => {
   // Every app that serves web routes: the console, which is the product here, the blog,
-  // the manual and census. `apps/storybook` and `apps/e2e` serve none.
-  it('has a screen section for each app that serves routes', () => {
+  // the manual and census. `apps/storybook` serves none and is here for what its docs
+  // pages draw with. `apps/e2e` has nothing to draw.
+  it('has a screen section for each app that serves routes, and the Storybook', () => {
     // Arrange & Act & Assert
-    expect(APPS).toEqual(['visual-diff-ui', 'blog', 'manual', 'census']);
+    expect(APPS).toEqual(['visual-diff-ui', 'blog', 'manual', 'census', 'storybook']);
   });
 
   it('reads one Storybook, published', () => {
