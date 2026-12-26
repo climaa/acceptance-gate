@@ -67,6 +67,7 @@ const BEFORE_BOARDS: readonly (readonly [string, string])[] = [
   // Added since, in the config alone: the manual's screens.
   ['05-screens-manual-1', 'manual 1'],
   ['05-screens-manual-2', 'manual 2'],
+  ['05-screens-storybook-1', 'storybook 1'],
   ['05-pages', 'pages'],
   ['x-visual-diff-pages', 'console'],
   ['x-census-pages', 'census pages'],

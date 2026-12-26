@@ -13,14 +13,16 @@
  *  matched as every app's `app/`: every app that serves web routes, one section
  *  each (designs/STANDARD.md, "Every route is a screen"). Here the console comes
  *  first, because in this repository it is the product; the blog, the manual
- *  and census follow. A child lists its own apps and captures its console review-only, since
- *  there it is the tool rather than the thing shot.
+ *  and census follow, and last the Storybook, which serves no route: what its docs
+ *  pages draw with. A child lists its own apps and captures its console review-only,
+ *  since there it is the tool rather than the thing shot.
  *  @type {readonly (readonly string[])[]} */
 export const APP_ROOTS = [
   ['apps', 'visual-diff-ui', 'app'],
   ['apps', 'blog', 'app'],
   ['apps', 'manual', 'app'],
   ['apps', 'census', 'app'],
+  ['apps', 'storybook', '_screens'],
 ];
 
 /** The locales a `LOCALES_TAG` story is captured in, as the language subtags

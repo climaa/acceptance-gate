@@ -9,6 +9,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 - Census no longer asks for a story of storybook-kit's `ThemedDocsContainer`: it is addon-docs's container handed the toolbar's theme, draws nothing of its own, and cannot mount outside a docs page.
 - Census keeps its layout in half a window: between 768 and 1279px its dimension tiles go two by two, the search folds to its glyph so the breadcrumb no longer runs under it, and a workspace's tables leave their names room instead of breaking them letter by letter.
+- The Storybook's `Mermaid` diagram has a story, baselines and a design board, so a change to how the docs draw their diagrams is seen by visual-diff.
 
 ## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
