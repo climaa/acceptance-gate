@@ -56,7 +56,7 @@ describe('RefactorTargets', () => {
     render(createElement(RefactorTargets, { targets: [target], count: 1, accepted }));
 
     // Assert
-    expect(toggle()?.getAttribute('aria-label')).toBe('1 accepted coupling');
+    expect(toggle()?.getAttribute('aria-label')).toBe('1 allowed exception');
     expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
     expect(toggle()?.getAttribute('aria-controls')).toBe(panel()?.id);
     expect(panel()?.hidden).toBe(true);

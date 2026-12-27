@@ -13714,13 +13714,13 @@
                               "id": "NqGp6",
                               "x": 258,
                               "y": 1176.950000228882,
-                              "name": "ACCEPTED COUPLINGS ·",
+                              "name": "ALLOWED EXCEPTIONS ·",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
                               "letterSpacing": 0.96,
-                              "content": "ACCEPTED COUPLINGS ·"
+                              "content": "ALLOWED EXCEPTIONS ·"
                             },
                             {
                               "type": "text",
@@ -15254,13 +15254,13 @@
                               "id": "v3Iqq",
                               "x": 37,
                               "y": 1370.450000228882,
-                              "name": "ACCEPTED COUPLINGS ·",
+                              "name": "ALLOWED EXCEPTIONS ·",
                               "fill": "$text-muted",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
                               "letterSpacing": 0.96,
-                              "content": "ACCEPTED COUPLINGS ·"
+                              "content": "ALLOWED EXCEPTIONS ·"
                             },
                             {
                               "type": "text",
