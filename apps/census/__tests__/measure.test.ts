@@ -87,9 +87,22 @@ const { fake, libs } = vi.hoisted(() => {
         state: 'measured',
         opts,
       })),
+      /** The suite's run for its visits: every route it is asked about is opened. */
+      routeVisitsStage: vi.fn(({ routes }: { routes: Record<string, string[]> }) =>
+        Object.fromEntries(
+          Object.entries(routes).map(([app, visited]) => [
+            app,
+            { state: 'measured', visited, unvisited: [] },
+          ]),
+        ),
+      ),
     },
   };
 });
+
+vi.mock('../scripts/route-visits-stage.mjs', () => ({
+  routeVisitsStage: libs.routeVisitsStage,
+}));
 
 vi.mock('node:fs', () => {
   const under = (dir: string) =>
@@ -1000,6 +1013,38 @@ describe('census:measure', () => {
       expect(String(stderr.mock.calls.at(-1)![0])).toContain(
         'no browser installed. Install it: pnpm',
       );
+    });
+  });
+
+  describe('the routes the acceptance suite opens', () => {
+    const VISITS = { task: 'e2e', results: 'test-results' };
+
+    it('are asked of the deployed apps alone, and join their Acceptance', async () => {
+      // Arrange
+      const apps = { census: 'apps/census' };
+      libs.readConfig.mockReturnValueOnce({
+        config: { ...HOME_CONFIG, apps, visits: VISITS },
+      });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(libs.routeVisitsStage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ root: ROOT, routes: { 'apps/census': ['/'] } }),
+      );
+      expect(dimension('acceptance')).toMatchObject({
+        'apps/census': { state: 'measured', routes: { visited: ['/'], unvisited: [] } },
+      });
+    });
+
+    it('are not read where the config names no suite to run for them', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(libs.routeVisitsStage).not.toHaveBeenCalled();
+      expect(dimension('acceptance')['apps/census']).not.toHaveProperty('routes');
     });
   });
 
