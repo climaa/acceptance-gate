@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -296,9 +297,16 @@ describe('routeVisitsStage', () => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, name), JSON.stringify({ feature: 'home', visits }));
   };
+  const put = (file: string, text = '') => {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), text);
+  };
   /** The stage over a suite that `suite` stands in for. */
   function stage(suite: () => { status: number; stderr?: string }, over = {}) {
-    const run = vi.fn(suite);
+    // Only the suite is stood in for: the gate's variables are read by a real process.
+    const run = vi.fn((command: string, args: string[], options: object) =>
+      command === 'pnpm' ? suite() : spawnSync(command, args, options),
+    );
     const log = vi.fn();
     const read = routeVisitsStage({
       root,
@@ -324,6 +332,69 @@ describe('routeVisitsStage', () => {
       expect.objectContaining({ cwd: root, env: expect.objectContaining({ CI: '1' }) }),
     );
     expect(read['apps/blog']).toMatchObject({ visited: ['/'] });
+  });
+
+  it('runs the suite with the variables of the repository’s gate, under the shell’s own', () => {
+    // Arrange
+    vi.stubEnv('STATED_TWICE', 'by the shell');
+    put(
+      'scripts/gate/project.mjs',
+      "export const CHECK_ENV = { STORE: 'browser', STATED_TWICE: 'by the gate' };",
+    );
+
+    // Act
+    const { run } = stage(() => ({ status: 0 }));
+    vi.unstubAllEnvs();
+
+    // Assert
+    expect(run).toHaveBeenLastCalledWith(
+      'pnpm',
+      expect.anything(),
+      expect.objectContaining({
+        env: expect.objectContaining({ STORE: 'browser', STATED_TWICE: 'by the shell' }),
+      }),
+    );
+  });
+
+  it.each([
+    ['throws', "throw new Error('broken');"],
+    [
+      'prints something else',
+      "process.stdout.write('hello'); export const CHECK_ENV = {};",
+    ],
+  ])('runs no suite when the gate’s file %s', (_, source) => {
+    // Arrange
+    put('scripts/gate/project.mjs', source);
+
+    // Act
+    const { read, run } = stage(() => ({ status: 0 }));
+
+    // Assert
+    expect(read['apps/blog']).toEqual({
+      state: 'unmeasured',
+      reason: 'scripts/gate/project.mjs could not be read',
+    });
+    expect(run).not.toHaveBeenCalledWith('pnpm', expect.anything(), expect.anything());
+  });
+
+  it('removes the pages an earlier build’s server kept before the suite starts, and no build', () => {
+    // Arrange
+    const kept = ['.next', '.next-e2e'].map(
+      (build) => `apps/blog/${build}/server/route-cache/APP_PAGE/old.html`,
+    );
+    const built = 'apps/blog/.next/server/app/index.html';
+    [...kept, built].forEach((file) => put(file));
+    const there = () => [...kept, built].map((file) => existsSync(join(root, file)));
+    let atStart: boolean[] = [];
+
+    // Act
+    stage(() => {
+      atStart = there();
+      return { status: 0 };
+    });
+
+    // Assert
+    expect(atStart).toEqual([false, false, true]);
   });
 
   it('is unmeasured when the suite fails, whatever its scenarios left', () => {
