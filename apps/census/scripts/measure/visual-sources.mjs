@@ -30,6 +30,16 @@ export function storybookStories(ctx) {
 const storybookIndex = (ctx) =>
   readJson(join(ctx.root, ctx.config.storybook, 'storybook-static', 'index.json'));
 
+/**
+ * The stories a child shares with this repository, which draws their tiles for it
+ * (designs/STANDARD.md, § In a child project); none in a checkout with no such list.
+ * The boards check asks the child no tile of them, so neither does census.
+ */
+function sharedStories(ctx) {
+  const file = join(ctx.root, 'designs/shared-stories.json');
+  return existsSync(file) ? readJson(file).stories : [];
+}
+
 export function visualSources(ctx) {
   const tileMaps = ctx.tracked('designs/exports/*.tiles.json').map((file) => ({
     board: file
@@ -52,7 +62,7 @@ export function visualSources(ctx) {
   );
   const names = baselines.map((f) => f.split('/').at(-1));
   return {
-    tiled: storyIdsOf(tileKeys),
+    tiled: new Set([...storyIdsOf(tileKeys), ...sharedStories(ctx)]),
     boards,
     baselined: storyIdsOf(names),
     baselines,

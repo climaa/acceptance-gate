@@ -4,10 +4,11 @@
  *
  * Read from what the repository already commits or builds, never from a capture:
  * the built Storybook's `index.json` (which stories exist), every board's
- * `*.tiles.json` (which have a tile, named by variant key), and the tracked
- * `__baselines__` PNGs (which have a baseline, file name = variant key). A story
- * tagged `visual-diff:skip` is never captured, so it is never asked for a
- * baseline. A story drawn ahead of its code has a tile and no index entry: it is
+ * `*.tiles.json` (which have a tile, named by variant key), a child's
+ * `designs/shared-stories.json` (which have theirs on this repository's boards),
+ * and the tracked `__baselines__` PNGs (which have a baseline, file name =
+ * variant key). A story tagged `visual-diff:skip` is never captured, so it is
+ * never asked for a baseline. A story drawn ahead of its code has a tile and no index entry: it is
  * not a subject until it exists.
  *
  * An app component counts as storied when a screen story renders it: a story
