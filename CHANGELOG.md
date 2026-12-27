@@ -13,6 +13,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - Census keeps its layout in half a window: between 768 and 1279px its dimension tiles go two by two, the search folds to its glyph so the breadcrumb no longer runs under it, and a workspace's tables leave their names room instead of breaking them letter by letter.
 - The Storybook's `Mermaid` diagram has a story, baselines and a design board, so a change to how the docs draw their diagrams is seen by visual-diff.
 - Every workspace compiles with TypeScript 6.0, the version between 5.9 and 7: four apps' configs no longer set `baseUrl`, which 6.0 deprecates and 7 removes, and nothing hides the deprecations 7 will refuse.
+- Census no longer asks a child for the tile of a story it shares with this repository: `designs/shared-stories.json` lists the stories drawn on the parent's boards, the boards check already left them out, and census now does too.
 
 ## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
