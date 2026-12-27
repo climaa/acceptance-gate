@@ -22,7 +22,7 @@ function AcceptedCouplings({
   return (
     <div id={id} className="census-accepted" hidden={!open}>
       <div className="census-targets__head">
-        <h3 className="census-subtitle-caps">Accepted couplings · {accepted.length}</h3>
+        <h3 className="census-subtitle-caps">Allowed exceptions · {accepted.length}</h3>
         <span className="census-caption">not counted above</span>
       </div>
       <Text as="p" variant="body-sm" className="census-accepted__note">
@@ -77,7 +77,7 @@ export function RefactorTargets({
           {accepted.length > 0 && (
             <IconButton
               size="sm"
-              label={counted(accepted.length, 'accepted coupling')}
+              label={counted(accepted.length, 'allowed exception')}
               className="census-accepted__toggle"
               aria-expanded={open}
               aria-controls={panelId}

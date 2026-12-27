@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- Census calls the pairs of files kept out of the refactor targets "Allowed exceptions", where it said "Accepted couplings": the name says what they are to a reader who does not know what a coupling is.
 - Census runs a repository's acceptance suite as its gate does, with the gate's variables and without the pages a server of an earlier build kept: trucutru's suite failed for the first and mape-tournament's for the second, and the routes of both went unmeasured.
 - Census no longer asks for a story of storybook-kit's `ThemedDocsContainer`: it is addon-docs's container handed the toolbar's theme, draws nothing of its own, and cannot mount outside a docs page.
 - Census keeps its layout in half a window: between 768 and 1279px its dimension tiles go two by two, the search folds to its glyph so the breadcrumb no longer runs under it, and a workspace's tables leave their names room instead of breaking them letter by letter.
