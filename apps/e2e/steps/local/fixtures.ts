@@ -75,7 +75,7 @@ Written by the local lane. Removed by it too.
 `;
 
 /** What the probe steps hand each other, and what teardown cleans up after. */
-export interface ContentProbe {
+interface ContentProbe {
   slug: string;
   write(): void;
   remove(): void;
@@ -87,7 +87,7 @@ export interface ContentProbe {
  * earlier step and compared here — which is what makes these scenarios
  * invariants rather than facts.
  */
-export interface LocalState {
+interface LocalState {
   /** The report id an earlier step opened, read off the console's own link. */
   reportId?: string;
   /** The set a delete step aimed at, so the assertion after it can name the row
