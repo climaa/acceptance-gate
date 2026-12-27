@@ -535,6 +535,63 @@ describe('deriveGaps', () => {
     });
   });
 
+  describe('acceptance left to the parent', () => {
+    const storybook = (notRun?: { file: string; scenarios: string[] }[]) =>
+      workspace('@child/storybook', 'apps/storybook', {
+        acceptance: { ...acceptance(0), ...(notRun && { notRun }) },
+      });
+
+    it('is no app-unvisited gap for a path the parent’s scenario holds', () => {
+      // Arrange
+      const app = storybook();
+
+      // Act
+      const gaps = deriveGaps([app], {}, FEATURE_MAP, undefined, ['apps/storybook']);
+
+      // Assert
+      expect(gaps).toEqual([]);
+    });
+
+    it('still opens the gap for another app with no scenario', () => {
+      // Arrange
+      const manual = workspace('@child/manual', 'apps/manual', {
+        acceptance: acceptance(0),
+      });
+
+      // Act
+      const gaps = deriveGaps([storybook(), manual], {}, FEATURE_MAP, undefined, [
+        'apps/storybook',
+      ]);
+
+      // Assert
+      expect(gaps.map((g) => g.id)).toEqual(['app-unvisited:apps/manual']);
+    });
+
+    it('still files a scenario no lane runs', () => {
+      // Arrange
+      const app = storybook([
+        { file: 'acceptance/storybook.feature', scenarios: ['A theme by address'] },
+      ]);
+
+      // Act
+      const gaps = deriveGaps([app], {}, FEATURE_MAP, undefined, ['apps/storybook']);
+
+      // Assert
+      expect(gaps.map((g) => g.kind)).toEqual(['scenario-not-run']);
+    });
+
+    it('derives the gap as before without the argument', () => {
+      // Arrange
+      const app = storybook();
+
+      // Act
+      const gaps = deriveGaps([app], {});
+
+      // Assert
+      expect(gaps.map((g) => g.id)).toEqual(['app-unvisited:apps/storybook']);
+    });
+  });
+
   describe('not-applicable and Health', () => {
     it('never yields a gap from a not-applicable dimension', () => {
       // Arrange

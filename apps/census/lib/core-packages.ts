@@ -80,6 +80,34 @@ export function leftToParent<W extends Pick<Workspace, 'path'>>(
   });
 }
 
+/** A Storybook workspace, and the names its `package.json` depends on. */
+export interface StorybookManifest {
+  path: string;
+  dependencies: readonly string[];
+}
+
+const STORYBOOK_KIT = 'packages/storybook-kit';
+
+/**
+ * The paths of a child whose acceptance is left to this repository: its Storybook,
+ * when built on the kit the run left out. The scenario that a story's address
+ * chooses its theme (`storybook.feature`) checks the kit's code, which every child
+ * copies file for file, so it is written here once and no child is asked for a copy.
+ * The kit is matched by the name the run gave it, never by a scope: each child has
+ * its own. None in this repository, nor in another owner's, nor in an audit.
+ */
+export function acceptanceLeftToParent(
+  { repo, audit }: Pick<Measurement, 'repo' | 'audit'>,
+  storybook: StorybookManifest | null,
+  leftOut: readonly Pick<Workspace, 'name' | 'path'>[],
+): string[] {
+  if (audit !== undefined || !isChild(repo) || storybook === null) return [];
+  const kit = leftOut.find((ws) => ws.path === STORYBOOK_KIT);
+  return kit !== undefined && storybook.dependencies.includes(kit.name)
+    ? [storybook.path]
+    : [];
+}
+
 /** One sidebar row a child shows and does not open. */
 export interface LockedRow {
   name: string;
