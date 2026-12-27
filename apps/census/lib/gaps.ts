@@ -285,6 +285,7 @@ function acceptanceGaps(
   deployed: ReadonlySet<string>,
   audit: AuditInputs | undefined,
   map: Pick<FeatureMap, 'noScenario'>,
+  leftToParent: ReadonlySet<string>,
 ): Draft[] {
   const acceptance = ws.dimensions.acceptance;
   if (!deployed.has(ws.path)) return [];
@@ -307,6 +308,8 @@ function acceptanceGaps(
     title: `${ws.name}: ${counted(scenarios.length, 'scenario')} of ${file} ${plural(scenarios.length, 'is', 'are')} run by no lane`,
   }));
   if (acceptance.scenarios > 0) return [...notRun, ...unvisitedGaps(ws, map)];
+  // The parent's scenario checks this app's code (lib/core-packages.ts): no copy is asked for.
+  if (leftToParent.has(ws.path)) return notRun;
   return [
     {
       dimension: 'acceptance',
@@ -506,21 +509,25 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * a story the map declares a component without, nor metadata it says why a route
  * does without.
  * `audit` brings the audit kinds, and only when its `level` is set.
+ * `acceptanceLeftToParent` names the paths whose scenario this repository holds
+ * for a child (lib/core-packages.ts): none of them opens an `app-unvisited` gap.
  */
 export function deriveGaps(
   workspaces: readonly Workspace[],
   subjects: Readonly<Record<string, VisualSubjects>>,
   map: FeatureMap = FEATURE_MAP,
   audit?: AuditInputs,
+  acceptanceLeftToParent: readonly string[] = [],
 ): Gap[] {
   const deployed = new Set(Object.values(map.apps));
+  const leftToParent = new Set(acceptanceLeftToParent);
   const audited = audit?.level === undefined ? undefined : audit;
   const owner = ownerAmong(workspaces);
   return workspaces.flatMap((ws) =>
     [
       ...codeGaps(ws),
       ...visualGaps(ws, subjects[ws.path] ?? NO_SUBJECTS, map),
-      ...acceptanceGaps(ws, deployed, audited, map),
+      ...acceptanceGaps(ws, deployed, audited, map, leftToParent),
       ...(audited === undefined ? [] : healthGaps(audited.reports, ws, owner)),
     ].map(({ idSubject, ...draft }) => ({
       id: gapId(draft.kind, ws.path, idSubject),

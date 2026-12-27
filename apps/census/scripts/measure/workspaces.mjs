@@ -53,6 +53,22 @@ export function measurable(ctx) {
   };
 }
 
+/**
+ * The checkout's Storybook workspace and the names its package.json depends on, as
+ * `acceptanceLeftToParent` (lib/core-packages.ts) reads it; null when it has none.
+ */
+export function storybookManifest(ctx) {
+  const path = ctx.config.storybook;
+  if (path === null || path === undefined) return null;
+  const file = join(ctx.root, within(path, 'package.json'));
+  if (!existsSync(file)) return null;
+  const pkg = readJson(file);
+  return {
+    path,
+    dependencies: Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }),
+  };
+}
+
 /** The vitest config a workspace runs under, repo-relative, if any. */
 export function configOf(ctx, ws) {
   // The pseudo-workspaces have no config of their own: the shared hermetic one measures them.

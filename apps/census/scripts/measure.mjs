@@ -67,6 +67,7 @@ import { repositoryHealth } from '../lib/collect/health.ts';
 import { withoutWorkspaces } from '../lib/collect/left-out.ts';
 import { withPythonFindings, withPythonHealth } from '../lib/collect/python-health.ts';
 import { driftedStories } from '../lib/collect/tiles.ts';
+import { acceptanceLeftToParent } from '../lib/core-packages.ts';
 import { deriveGaps } from '../lib/gaps.ts';
 import { layoutShiftStage } from './layout-shift-stage.mjs';
 import { acceptanceInputs } from './measure/acceptance.mjs';
@@ -91,7 +92,7 @@ import {
   tileScores,
   visualSources,
 } from './measure/visual-sources.mjs';
-import { isPython, measurable } from './measure/workspaces.mjs';
+import { isPython, measurable, storybookManifest } from './measure/workspaces.mjs';
 
 /** The installed version of a package, read from the first of `froms` that depends on it. */
 function versionOf(ctx, pkg, froms) {
@@ -224,6 +225,13 @@ export function main() {
     visits: ctx.stages.routeVisits ? suiteVisits(ctx, list) : {},
   });
   const checkout = { tracked: ctx.tracked('.'), read: ctx.readTracked };
+  const audit = auditFields(ctx, generated);
+  // The scenario this repository holds for a child's Storybook is not asked of it again.
+  const parentScenarios = acceptanceLeftToParent(
+    { repo: ctx.config.repo, audit: audit.audit },
+    storybookManifest(ctx),
+    leftOut,
+  );
   const measurement = {
     schema: 1,
     repo: ctx.config.repo,
@@ -251,8 +259,9 @@ export function main() {
       measured.subjects,
       ctx.config,
       auditGaps(ctx, findings),
+      parentScenarios,
     ),
-    ...auditFields(ctx, generated),
+    ...audit,
   };
   const overCeiling = findings.complexity.findings.filter((f) => f.cognitive > 20).length;
   const point = historyPoint(

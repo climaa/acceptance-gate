@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PSEUDO_WORKSPACES } from '@/lib/assemble.ts';
 import {
+  acceptanceLeftToParent,
   CORE_FOLDERS,
   CORE_PACKAGES,
   isCore,
@@ -137,6 +138,83 @@ describe('leftToParent', () => {
       expect(left).toEqual([]);
     },
   );
+});
+
+describe('acceptanceLeftToParent', () => {
+  const kit = { name: '@child/storybook-kit', path: 'packages/storybook-kit' };
+  const storybook = (...dependencies: string[]) => ({
+    path: 'apps/storybook',
+    dependencies,
+  });
+
+  it('leaves a child’s Storybook built on the kit to the parent’s scenario', () => {
+    // Arrange & Act
+    const left = acceptanceLeftToParent(
+      { repo: CHILD },
+      storybook('@child/storybook-kit'),
+      [kit],
+    );
+
+    // Assert
+    expect(left).toEqual(['apps/storybook']);
+  });
+
+  it('leaves nothing when the child’s Storybook does not depend on the kit', () => {
+    // Arrange & Act
+    const left = acceptanceLeftToParent({ repo: CHILD }, storybook('react'), [kit]);
+
+    // Assert
+    expect(left).toEqual([]);
+  });
+
+  // Each child has its own scope: the name is the one the run left out.
+  it('compares the dependency by the left-out kit’s name, not by a scope', () => {
+    // Arrange & Act
+    const left = acceptanceLeftToParent(
+      { repo: CHILD },
+      storybook('@gate/storybook-kit'),
+      [kit],
+    );
+
+    // Assert
+    expect(left).toEqual([]);
+  });
+
+  it('leaves nothing when the run measured the kit itself', () => {
+    // Arrange & Act
+    const left = acceptanceLeftToParent(
+      { repo: CHILD },
+      storybook('@child/storybook-kit'),
+      [],
+    );
+
+    // Assert
+    expect(left).toEqual([]);
+  });
+
+  it('leaves nothing when the checkout has no Storybook', () => {
+    // Arrange & Act
+    const left = acceptanceLeftToParent({ repo: CHILD }, null, [kit]);
+
+    // Assert
+    expect(left).toEqual([]);
+  });
+
+  it('leaves nothing in this repository, another owner’s and an audit', () => {
+    // Arrange
+    const audit = { repo: null, commit: 'a'.repeat(40), missing: [] };
+    const app = storybook('@child/storybook-kit');
+
+    // Act
+    const left = [
+      acceptanceLeftToParent({ repo: 'climaa/acceptance-gate' }, app, [kit]),
+      acceptanceLeftToParent({ repo: 'someone/else' }, app, [kit]),
+      acceptanceLeftToParent({ repo: CHILD, audit }, app, [kit]),
+    ];
+
+    // Assert
+    expect(left).toEqual([[], [], []]);
+  });
 });
 
 describe('lockedRows', () => {

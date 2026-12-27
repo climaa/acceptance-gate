@@ -87,6 +87,7 @@ const { fake, libs } = vi.hoisted(() => {
         state: 'measured',
         opts,
       })),
+      deriveGaps: vi.fn((..._args: unknown[]) => [{ id: 'the-gap' }]),
       /** The suite's run for its visits: every route it is asked about is opened. */
       routeVisitsStage: vi.fn(({ routes }: { routes: Record<string, string[]> }) =>
         Object.fromEntries(
@@ -250,7 +251,7 @@ vi.mock('../lib/features.ts', () => ({
   featureName: (file: string) => path.basename(file, '.feature'),
   unmappedFeatures: libs.unmappedFeatures,
 }));
-vi.mock('../lib/gaps.ts', () => ({ deriveGaps: () => [{ id: 'the-gap' }] }));
+vi.mock('../lib/gaps.ts', () => ({ deriveGaps: libs.deriveGaps }));
 vi.mock('../lib/validate.ts', () => ({
   validateMeasurement: libs.validateMeasurement,
   validateHistory: libs.validateHistory,
@@ -1318,6 +1319,47 @@ describe('census:measure', () => {
         const ran = vitestRuns().map(([, , opts]) => (opts as { cwd: string }).cwd);
         expect(ran).not.toContain(there('packages/logger'));
         expect(logged()).toContain('left to the parent to measure: packages/logger');
+      });
+
+      describe('and of the Storybook kit', () => {
+        const leftToParent = () => libs.deriveGaps.mock.calls.at(-1)![4];
+
+        beforeEach(() => {
+          fake.files.set(
+            there('packages/storybook-kit/package.json'),
+            JSON.stringify({ name: '@lab/storybook-kit' }),
+          );
+          fake.git.listed['packages/*/package.json'] = [
+            'packages/logger/package.json',
+            'packages/storybook-kit/package.json',
+            'packages/ui/package.json',
+          ];
+        });
+
+        it('leaves the Storybook built on it to the parent’s scenario', async () => {
+          // Arrange
+          fake.files.set(
+            there('apps/storybook/package.json'),
+            JSON.stringify({
+              name: '@lab/storybook',
+              devDependencies: { '@lab/storybook-kit': 'workspace:*' },
+            }),
+          );
+
+          // Act
+          await measure();
+
+          // Assert
+          expect(leftToParent()).toEqual(['apps/storybook']);
+        });
+
+        it('asks the scenario of a Storybook not built on it', async () => {
+          // Act
+          await measure();
+
+          // Assert
+          expect(leftToParent()).toEqual([]);
+        });
       });
 
       it('hands Health no row of it', async () => {

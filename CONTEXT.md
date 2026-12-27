@@ -249,6 +249,8 @@ repository to measure, and its sidebar shows the row _locked_;
 `packages/ui` is still measured there until the child's own components are in
 `packages/ui-extend`. `scripts/`, `.sandcastle/` and the pixel perfect skill are
 copied and locked the same way, once the child's own scripts are in `tools/`.
+The scenario that checks the Storybook's kit is left to this repository too:
+a child whose Storybook is built on its copy is not asked for one.
 _Avoid_: shared package, which any `packages/*` is within its own repository;
 core for a fourth category.
 
