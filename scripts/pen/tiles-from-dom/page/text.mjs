@@ -1,42 +1,104 @@
 // @ts-nocheck — a part of extractPage (../extract-page.mjs), which runs in the browser:
 // it may close over nothing outside itself, and takes the parts it uses as arguments.
 //
-// Text: a node's characters one line box at a time, and the single line a form control
-// shows, which no DOM node holds.
+// Text: a node's characters one line box at a time, and what a form control shows,
+// which no DOM node holds: a field's single line, a textarea's lines.
 export function createText({ ops, frame, colours }) {
   const { sx, sy, clipFor, opac } = frame;
   const { parseColor, withAlpha } = colours;
+  const fontOf = (cs) =>
+    `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   const ascentCache = new Map();
   const cv = document.createElement('canvas').getContext('2d');
   const ascent = (cs) => {
-    const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const font = fontOf(cs);
     if (!ascentCache.has(font)) {
       cv.font = font;
       ascentCache.set(font, cv.measureText('Hg').fontBoundingBoxAscent);
     }
     return ascentCache.get(font);
   };
+  const fieldOp = (s, x, y, cs, c) => ({
+    t: 't',
+    x,
+    y,
+    s,
+    lead: 0,
+    ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+    fs: parseFloat(cs.fontSize),
+    fw: cs.fontWeight,
+    it: false,
+    ls: 0,
+    c,
+  });
+
   // One line of text a form control shows, centred in its box after its border and
   // padding: a select's chosen option, a text field's value or else its placeholder.
   const fieldText = (s, x, y, r, cs, c) => {
-    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    cv.font = fontOf(cs);
     const mt = cv.measureText('Hg');
     const base =
       y +
       (r.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 +
       mt.fontBoundingBoxAscent;
-    ops.push({
-      t: 't',
-      x: x + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft),
-      y: base,
-      s,
-      lead: 0,
-      ff: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
-      fs: parseFloat(cs.fontSize),
-      fw: cs.fontWeight,
-      it: false,
-      ls: 0,
-      c,
+    ops.push(
+      fieldOp(
+        s,
+        x + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft),
+        base,
+        cs,
+        c,
+      ),
+    );
+  };
+
+  // A word too wide for a line on its own, broken between characters as the browser
+  // breaks it in a textarea.
+  const breakWord = (word, width) => {
+    const parts = [''];
+    for (const ch of word) {
+      const last = parts.length - 1;
+      if (parts[last] && cv.measureText(parts[last] + ch).width > width) parts.push(ch);
+      else parts[last] += ch;
+    }
+    return parts;
+  };
+
+  // One paragraph of a textarea in the lines its content box breaks it into.
+  const wrap = (paragraph, width) => {
+    const lines = [''];
+    for (const word of paragraph.split(' ')) {
+      const last = lines.length - 1;
+      const joined = lines[last] ? `${lines[last]} ${word}` : word;
+      if (cv.measureText(joined.trimEnd()).width <= width) lines[last] = joined;
+      else if (cv.measureText(word).width <= width) lines.push(word);
+      else {
+        if (!lines[last]) lines.pop();
+        lines.push(...breakWord(word, width));
+      }
+    }
+    return lines;
+  };
+
+  const px = (v) => parseFloat(v) || 0;
+
+  // What a textarea shows, from the top of its content box, one operation per line:
+  // its value, or its placeholder while it is empty. A line below the box is not drawn.
+  const areaText = (s, x, y, r, cs, c) => {
+    cv.font = fontOf(cs);
+    const mt = cv.measureText('Hg');
+    const asc = mt.fontBoundingBoxAscent,
+      desc = mt.fontBoundingBoxDescent;
+    const lh = cs.lineHeight === 'normal' ? asc + desc : px(cs.lineHeight);
+    const left = x + px(cs.borderLeftWidth) + px(cs.paddingLeft);
+    const top = y + px(cs.borderTopWidth) + px(cs.paddingTop);
+    const bottom = y + r.height - px(cs.borderBottomWidth) - px(cs.paddingBottom);
+    const inset = left - x + px(cs.borderRightWidth) + px(cs.paddingRight);
+    const lines = s.split('\n').flatMap((p) => wrap(p, r.width - inset));
+    lines.forEach((line, i) => {
+      const at = top + i * lh;
+      if (line.trim() && at < bottom)
+        ops.push(fieldOp(line.trimEnd(), left, at + (lh - asc - desc) / 2 + asc, cs, c));
     });
   };
 
@@ -112,5 +174,5 @@ export function createText({ ops, frame, colours }) {
       });
     }
   };
-  return { text, fieldText };
+  return { text, fieldText, areaText };
 }

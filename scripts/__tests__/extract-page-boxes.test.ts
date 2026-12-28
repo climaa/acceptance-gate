@@ -248,14 +248,16 @@ describe('extractPage on a hatch', () => {
     );
   const half = `${INK} 0%, ${INK} 50%, ${PAPER} 50%, ${PAPER} 100%`;
 
-  it('lays the second colour down and each band of the first over it, from the bottom left', () => {
+  it('lays the second colour down and each band of the first over it, from the bottom left, faded as one', () => {
     // Arrange: one period spans the diagonal, so its band is the lower-left half.
     const root = element({}, ROOT, [hatch(half, [10, 20, 10, 10], { opacity: '0.5' })]);
 
     // Act
-    const { ops } = extract(root);
+    const [faded] = extract(root).ops;
 
     // Assert
+    expect(faded).toMatchObject({ t: 'o', o: 0.5 });
+    const { ops } = faded;
     expect(ops[0]).toEqual({
       t: 'r',
       x: 0,
@@ -263,9 +265,9 @@ describe('extractPage on a hatch', () => {
       w: 10,
       h: 10,
       rad: 0,
-      c: [200, 210, 220, 0.5],
+      c: [200, 210, 220, 1],
     });
-    expect(ops[1]).toMatchObject({ t: 'p', c: [10, 20, 30, 0.5] });
+    expect(ops[1]).toMatchObject({ t: 'p', c: [10, 20, 30, 1] });
     const first = ops[1].d.split('Z')[0].slice(1).split('L');
     expect(new Set(first)).toEqual(new Set(['0.00 0.00', '0.00 10.00', '10.00 10.00']));
     expect(ops).toHaveLength(2);
