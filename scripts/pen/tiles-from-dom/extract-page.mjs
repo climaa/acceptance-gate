@@ -10,11 +10,17 @@
 //
 // What it draws: backgrounds and borders (a uniform border on a rounded box as one
 // stroke, its radius held to half its box as the background's is, any other side as
-// its own rectangle), every text node one line box at a time, SVG shapes in screen
-// space, the hatch of a repeating 45° gradient, a select's chosen option and, unless
-// its `appearance` is `none`, its chevron, a text field's line, a textarea's lines,
-// and a radio or checkbox. Pseudo-elements are swapped for real spans first so their
-// boxes can be measured. An <img> and any other gradient are reported (`t: 'img'`,
+// its own rectangle; a rounded background its clip cuts as a path that keeps the
+// corners the clip leaves), an `outline` after what its element holds, a `box-shadow`
+// that is a ring (a spread with no offset and no blur; an `inset` one from the
+// border's inner edge), every text node one line box at a time, a grapheme at a time
+// so an emoji stays whole, a line `text-overflow: ellipsis` cuts ending in `…`, a
+// `line-through` as a rectangle, a lone `tabular-nums` figure from where its ink
+// starts, SVG shapes in screen space, the hatch of a repeating 45° gradient, a
+// select's chosen option and, unless its `appearance` is `none`, its chevron, a text
+// field's line where its `text-align` puts it, a textarea's lines, and a radio or
+// checkbox. Any other shadow is not drawn. Pseudo-elements are swapped for real spans
+// first so their boxes can be measured. An <img> and any other gradient are reported (`t: 'img'`,
 // `t: 'g'`) rather than drawn.
 //
 // Siblings paint in CSS's order: a positioned one after the rest, by z-index. An
@@ -62,7 +68,7 @@ export function extractPage({ fullPage, target }) {
   const hatch = createHatch({ ops, frame, colours });
   const { rootBox, sx, sy, visible } = frame;
   const { text } = texts;
-  const { box } = createBoxes({ ops, frame, colours, hatch });
+  const { box, outline } = createBoxes({ ops, frame, colours, hatch });
   const { control } = createControls({ ops, frame, colours, texts });
   const { walkSvg } = createSvgShapes({ ops, frame, colours });
   const { fadeOf, gather } = createFade({ ops, frame, colours });
@@ -121,6 +127,7 @@ export function extractPage({ fullPage, target }) {
         if (vis) text(ch, el, cs);
       } else if (ch.nodeType === 1) walk(ch);
     }
+    if (vis) outline(el, cs);
   };
 
   const walk = (el) => {
