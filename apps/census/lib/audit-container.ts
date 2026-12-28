@@ -170,11 +170,19 @@ export function proxyPlans(run: AuditRun): string[][] {
 
 /** How each package manager installs from its lockfile; `null` for one the image lacks. */
 export function installCommand(manager: PackageManager | null): string[] | null {
-  if (manager === 'pnpm') return ['pnpm', 'install', '--frozen-lockfile'];
-  if (manager === 'yarn') return ['yarn', 'install', '--frozen-lockfile'];
-  if (manager === 'bun') return null;
-  // npm, or none discovered: npm's own lockfile when there is one.
-  return manager === 'npm' ? ['npm', 'ci'] : ['npm', 'install'];
+  switch (manager) {
+    case 'pnpm':
+      return ['pnpm', 'install', '--frozen-lockfile'];
+    case 'yarn':
+      return ['yarn', 'install', '--frozen-lockfile'];
+    case 'npm':
+      return ['npm', 'ci'];
+    case 'bun':
+      return null;
+    default:
+      // None discovered: npm, from a lockfile if there is one.
+      return ['npm', 'install'];
+  }
 }
 
 /** _Install_: the package manager, its every request through the proxy. */
@@ -356,8 +364,11 @@ export function vitestBin(
   exists: (path: string) => boolean,
 ): string | undefined {
   const dirs = [cwd];
-  while (dirs.at(-1) !== root && dirs.at(-1)!.startsWith(`${root}/`))
-    dirs.push(dirs.at(-1)!.slice(0, dirs.at(-1)!.lastIndexOf('/')));
+  let dir = cwd;
+  while (dir !== root && dir.startsWith(`${root}/`)) {
+    dir = dir.slice(0, dir.lastIndexOf('/'));
+    dirs.push(dir);
+  }
   return dirs.map((dir) => `${dir}/node_modules/.bin/vitest`).find(exists);
 }
 

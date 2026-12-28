@@ -461,14 +461,12 @@ describe('census:measure in audit mode', () => {
     const dockerCalls = () =>
       (fake.spawn.mock.calls as [string, string[]][]).map(([command, args]) => {
         expect(command).toBe('docker');
-        if (args[0] !== 'run') return args.slice(0, 2).join(' ');
-        const name = args[args.indexOf('--name') + 1]!;
-        return `run ${name.slice(name.lastIndexOf('-') + 1)}`;
+        const phase = phaseName(args);
+        return phase ? `run ${phase}` : args.slice(0, 2).join(' ');
       });
     const phaseArgs = (phase: string) =>
       (fake.spawn.mock.calls as [string, string[]][]).find(
-        ([, args]) =>
-          args[0] === 'run' && args[args.indexOf('--name') + 1]!.endsWith(`-${phase}`),
+        ([, args]) => phaseName(args) === phase,
       )?.[1];
 
     /** Docker as it answers on a machine with it; `answer` overrides one phase's status. */
