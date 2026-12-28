@@ -26,6 +26,7 @@ import {
   type FeatureMap,
 } from './features.ts';
 import { layoutShiftOf, shiftVerdict, worseOf } from './layout-shift.ts';
+import { routeStateSubject } from './route-gap.ts';
 import { paintVerdict, seconds, slowerOf } from './paint.ts';
 import { openUnvisited } from './route-visits.ts';
 import { counted, plural } from './words.ts';
@@ -140,8 +141,8 @@ function visualGaps(
       .map(([, state]) => ({
         dimension: 'visual' as const,
         kind: 'route-state-missing' as const,
-        subject: `${route.route}:${state}`,
-        idSubject: `${route.route}:${state}`,
+        subject: routeStateSubject(route.route, state),
+        idSubject: routeStateSubject(route.route, state),
         title: `${ws.name}: ${route.route} has no ${state} state`,
       })),
   );

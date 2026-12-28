@@ -9,7 +9,7 @@ import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui-e
 
 import { boardComplete } from './board-checks.ts';
 import { isCore, servesChildren } from './core-packages.ts';
-import { visualHeadline } from './assemble.ts';
+import { visualPercent } from './assemble.ts';
 import { visualShare } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
@@ -276,16 +276,15 @@ type MeasuredVisual = Extract<Workspace['dimensions']['visual'], { state: 'measu
 
 /** The home's Visual count (`visualShare`) over this workspace alone, so full means no gap. */
 function visualTile(m: Measurement, ws: Workspace, visual: MeasuredVisual): TileView {
-  const own = { ...m, workspaces: [ws] };
-  const { part, whole } = visualShare(own);
+  const share = visualShare({ ...m, workspaces: [ws] });
   return {
     label: 'Visual',
-    value: `${part} / ${whole}`,
+    value: `${share.part} / ${share.whole}`,
     detail: `${visual.screens === undefined ? 'components and boards' : 'screens and routes'} with no gap left`,
     state: stateOf(m, ws, 'visual'),
     meter: {
       label: METER_LABEL.visual,
-      value: visualHeadline(own) ?? 0,
+      value: visualPercent(share) ?? 0,
       hue: HUE.visual,
     },
   };
