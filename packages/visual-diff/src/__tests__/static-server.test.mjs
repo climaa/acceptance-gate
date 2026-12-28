@@ -55,8 +55,15 @@ beforeAll(async () => {
   await writeFile(path.join(root, 'assets', 'iframe.js'), 'globalThis.ready = true;\n');
   await writeFile(path.join(root, 'assets', 'tokens.css'), ':root { color: red; }\n');
   await writeFile(path.join(root, 'assets', 'body.woff2'), 'woff2 bytes');
+  await writeFile(path.join(root, 'assets', 'logo.svg'), '<svg/>');
+  await writeFile(path.join(root, 'assets', 'shot.png'), 'png bytes');
   await writeFile(path.join(root, 'assets', 'stats.bin'), 'unknown bytes');
   await writeFile(path.join(sandbox, 'outside.txt'), 'not part of the corpus');
+  await mkdir(path.join(sandbox, 'storybook-static-old'));
+  await writeFile(
+    path.join(sandbox, 'storybook-static-old', 'index.html'),
+    'stale build',
+  );
 
   server = await createStaticServer(root).listen();
 });
@@ -97,6 +104,17 @@ describe('listen', () => {
     expect(second.port).not.toBe(server.port);
 
     await second.close();
+  });
+
+  it('rejects when the port it is given is taken', async () => {
+    // Arrange
+    const { port } = server;
+
+    // Act
+    const listening = createStaticServer(root).listen(port);
+
+    // Assert
+    await expect(listening).rejects.toMatchObject({ code: 'EADDRINUSE' });
   });
 
   it('stops answering once closed', async () => {
@@ -171,6 +189,16 @@ describe('serving', () => {
     expect(response.status).toBe(404);
   });
 
+  // A null byte is refused by the file system call itself, not as a missing file: a read
+  // that failed must not pass for a file the build never wrote.
+  it('500s a file it cannot read', async () => {
+    // Act
+    const response = await request('/index%00.html');
+
+    // Assert
+    expect(response.status).toBe(500);
+  });
+
   // Every run has to read the same bytes; a conditional request answered 304 from a
   // browser cache is a shot of whatever was cached, not of this build.
   it('sends no caching headers', async () => {
@@ -194,6 +222,8 @@ describe('content types', () => {
     ['/index.json', 'application/json'],
     ['/assets/tokens.css', 'text/css'],
     ['/assets/body.woff2', 'font/woff2'],
+    ['/assets/logo.svg', 'image/svg+xml'],
+    ['/assets/shot.png', 'image/png'],
     ['/assets/stats.bin', 'application/octet-stream'],
   ];
 
@@ -231,6 +261,15 @@ describe('path guards', () => {
   it('403s a climb hidden behind encoded separators', async () => {
     // Act
     const response = await request('/assets%2f..%2f..%2foutside.txt');
+
+    // Assert
+    expect(response.status).toBe(403);
+  });
+
+  // The sibling's path starts with the root's own, so a bare prefix check lets it by.
+  it('403s a sibling directory whose name starts with the root’s', async () => {
+    // Act
+    const response = await request('/../storybook-static-old/index.html');
 
     // Assert
     expect(response.status).toBe(403);
