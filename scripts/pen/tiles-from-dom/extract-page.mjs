@@ -19,8 +19,8 @@
 // starts, SVG shapes in screen space, the hatch of a repeating 45° gradient, a
 // select's chosen option and, unless its `appearance` is `none`, its chevron, a text
 // field's line where its `text-align` puts it, a textarea's lines, and a radio or
-// checkbox. Any other shadow is not drawn. Pseudo-elements are swapped for real spans first so their
-// boxes can be measured. An <img> and any other gradient are reported (`t: 'img'`,
+// checkbox. Any other shadow is not drawn. Pseudo-elements are swapped for real spans
+// first so their boxes can be measured. An <img> and any other gradient are reported (`t: 'img'`,
 // `t: 'g'`) rather than drawn.
 //
 // Siblings paint in CSS's order: a positioned one after the rest, by z-index. An

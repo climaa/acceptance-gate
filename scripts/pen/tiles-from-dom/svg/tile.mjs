@@ -37,13 +37,14 @@ function elements(pairs, tables, undrawn) {
  *  @param {Pair} pair @param {ReturnType<typeof import('./tables.mjs').createTables>} tables
  *  @returns {string[]} */
 function themed(pair, tables) {
-  const [la, da] = [pair.light?.[3] ?? 1, pair.dark?.[3] ?? 1];
-  const split = pair.flag === 0 && Math.abs(la - da) > 0.004;
+  const lightAlpha = pair.light?.[3] ?? 1;
+  const darkAlpha = pair.dark?.[3] ?? 1;
+  const split = pair.flag === 0 && Math.abs(lightAlpha - darkAlpha) > 0.004;
   return (split ? [1, 2] : [pair.flag]).map((flag) =>
     element(
       pair.op,
       sentinel(flag, tables.style(pair.op), tables.slot(pair)),
-      flag === 2 ? da : la,
+      flag === 2 ? darkAlpha : lightAlpha,
     ),
   );
 }

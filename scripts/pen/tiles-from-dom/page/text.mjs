@@ -42,9 +42,8 @@ export function createText({ ops, frame, colours }) {
       y +
       (r.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 +
       mt.fontBoundingBoxAscent;
-    const left = x + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
-    const right =
-      x + r.width - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+    const left = x + px(cs.borderLeftWidth) + px(cs.paddingLeft);
+    const right = x + r.width - px(cs.borderRightWidth) - px(cs.paddingRight);
     const spare = Math.max(0, right - left - cv.measureText(s).width);
     const share = { center: 0.5, right: 1, end: 1 }[cs.textAlign] ?? 0;
     ops.push(fieldOp(s, left + spare * share, base, cs, c));
@@ -120,6 +119,7 @@ export function createText({ ops, frame, colours }) {
   };
 
   const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
   // Whether the character in box `q` is past `limit`, ending the line `cur` in `…`.
   const cutsAt = (limit, q, cur) => {
     if (!limit || q.right <= limit.right) return false;

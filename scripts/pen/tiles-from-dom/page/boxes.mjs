@@ -49,20 +49,16 @@ export function createBoxes({ ops, frame, colours, hatch }) {
   // A rounded box its clip cuts, as a path: its corners in short chords, then the part
   // of that polygon inside the clip `k`.
   const cutRounded = (x, y, w, h, rad, k) => {
-    let pts = [];
-    const corner = (cx, cy, from) => {
-      for (let i = 0; i <= 16; i += 1) {
-        const a = from + (i / 16) * (Math.PI / 2);
-        pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
-      }
-    };
-    corner(x + w - rad, y + rad, -Math.PI / 2);
-    corner(x + w - rad, y + h - rad, 0);
-    corner(x + rad, y + h - rad, Math.PI / 2);
-    corner(x + rad, y + rad, Math.PI);
-    const cut = (axis, at, sign) => {
+    const chords = 16;
+    const corner = (cx, cy, from) =>
+      Array.from({ length: chords + 1 }, (_, i) => {
+        const a = from + (i / chords) * (Math.PI / 2);
+        return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+      });
+    // The part of polygon `pts` on the `sign` side of the line `axis` = `at`.
+    const cut = (pts, axis, at, sign) => {
       const inside = (p) => sign * (p[axis] - at) >= 0;
-      pts = pts.flatMap((p, i) => {
+      return pts.flatMap((p, i) => {
         const q = pts[(i + 1) % pts.length];
         const f = (at - p[axis]) / (q[axis] - p[axis]);
         const mid = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])];
@@ -70,10 +66,16 @@ export function createBoxes({ ops, frame, colours, hatch }) {
         return inside(q) ? [mid] : [];
       });
     };
-    cut(0, k[0], 1);
-    cut(0, k[0] + k[2], -1);
-    cut(1, k[1], 1);
-    cut(1, k[1] + k[3], -1);
+    let pts = [
+      ...corner(x + w - rad, y + rad, -Math.PI / 2),
+      ...corner(x + w - rad, y + h - rad, 0),
+      ...corner(x + rad, y + h - rad, Math.PI / 2),
+      ...corner(x + rad, y + rad, Math.PI),
+    ];
+    pts = cut(pts, 0, k[0], 1);
+    pts = cut(pts, 0, k[0] + k[2], -1);
+    pts = cut(pts, 1, k[1], 1);
+    pts = cut(pts, 1, k[1] + k[3], -1);
     return `M${pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join('L')}Z`;
   };
 
@@ -85,23 +87,13 @@ export function createBoxes({ ops, frame, colours, hatch }) {
     const x = r.left + sx,
       y = r.top + sy;
     const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+    const fit = Math.min(rad, r.width / 2, r.height / 2);
     const bg = withAlpha(parseColor(cs.backgroundColor), o);
     const k = clipRect(x, y, r.width, r.height, c);
     if (!k) return;
     const full = k[2] === r.width && k[3] === r.height;
     if (bg && !full && rad > 0)
-      ops.push({
-        t: 'p',
-        d: cutRounded(
-          x,
-          y,
-          r.width,
-          r.height,
-          Math.min(rad, r.height / 2, r.width / 2),
-          k,
-        ),
-        c: bg,
-      });
+      ops.push({ t: 'p', d: cutRounded(x, y, r.width, r.height, fit, k), c: bg });
     else if (bg)
       ops.push({
         t: 'r',
@@ -109,7 +101,7 @@ export function createBoxes({ ops, frame, colours, hatch }) {
         y: k[1],
         w: k[2],
         h: k[3],
-        rad: full ? Math.min(rad, r.height / 2, r.width / 2) : 0,
+        rad: full ? fit : 0,
         c: bg,
       });
     if (cs.backgroundImage.includes('repeating-linear-gradient'))
@@ -141,7 +133,7 @@ export function createBoxes({ ops, frame, colours, hatch }) {
         w: r.width - bw,
         h: r.height - bw,
         // Half of the stroke's own box at most, as the background's is half of its.
-        rad: Math.max(0, Math.min(rad, r.width / 2, r.height / 2) - bw / 2),
+        rad: Math.max(0, fit - bw / 2),
         sw: bw,
         c: sides[0].c,
       });
