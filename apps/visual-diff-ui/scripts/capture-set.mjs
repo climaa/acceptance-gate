@@ -49,6 +49,11 @@
 // feed it to the real `parseArgs` below. One test, both implementations, no
 // string copied between them.
 //
+// `main()` itself is exported and run in process by
+// `__tests__/capture-set-main.test.ts`, against a differ the test writes: `check`
+// is only ever reached through `--differ`, so a directory with a fake `./commands`
+// and `./ledger` stands in for the browser and the pinned image.
+//
 // WHAT WRITES THE ROW. `writeSet` below is the only thing that registers a
 // capture set. lib/jobs.ts had a TypeScript twin of it, `recordSet`, back when
 // the console wrote sets itself; that twin outlived its callers and is gone, and
@@ -241,9 +246,10 @@ export function requiredArgs(args) {
  *
  * The guard below is the whole reason the seam is testable: `check` reaches for a
  * browser and the pinned image, so a module that called it at import could not be
- * loaded by a test at all. See the header.
+ * loaded by a test at all. Exported for the suite that runs it against a differ of
+ * its own; see the header.
  */
-async function main(argv) {
+export async function main(argv) {
   const args = parseArgs(argv);
   const required = requiredArgs(args);
   if (!required) {

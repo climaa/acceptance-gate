@@ -155,14 +155,15 @@ const config = defineConfig({
       // Re-set when QA-03 (pyramid track A, owner ruling 26 Nov 2026) widened
       // `include` to `lib/og.tsx`, `scripts/local-data-dir.mjs` and
       // `scripts/project-name.mjs`. That is a bigger denominator by ruling, not
-      // a floor lowered to make a red run green: measured 94.39 / 89.36 /
-      // 94.32 / 95.18 (statements / branches / functions / lines), each floor
-      // that less about two points, rounded down. `local-data-dir.mjs` measures
-      // zero and capture-set.mjs's `main()` reaches a browser and the pinned
-      // container, so the aggregate will not climb on its own. If a future
-      // change breaks one of these by a fraction, read the per-file table
-      // before touching the number.
-      thresholds: { statements: 92, branches: 87, functions: 92, lines: 93 },
+      // a floor lowered to make a red run green. Raised since, once
+      // capture-set.mjs's `main()` was run in process against a fake differ
+      // (`__tests__/capture-set-main.test.ts`): it was the one half of a file
+      // no suite reached, and kept the aggregate from climbing. Measured
+      // 97.06 / 91.76 / 96.79 / 98.06 (statements / branches / functions /
+      // lines), each floor that less about two points, rounded down. If a
+      // future change breaks one of these by a fraction, read the per-file
+      // table before touching the number.
+      thresholds: { statements: 95, branches: 89, functions: 94, lines: 96 },
     },
   },
 });
