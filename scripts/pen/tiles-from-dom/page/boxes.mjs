@@ -55,7 +55,8 @@ export function createBoxes({ ops, frame, colours, hatch }) {
         y: y + bw / 2,
         w: r.width - bw,
         h: r.height - bw,
-        rad: Math.max(0, rad - bw / 2),
+        // Half of the stroke's own box at most, as the background's is half of its.
+        rad: Math.max(0, Math.min(rad, r.width / 2, r.height / 2) - bw / 2),
         sw: bw,
         c: sides[0].c,
       });
