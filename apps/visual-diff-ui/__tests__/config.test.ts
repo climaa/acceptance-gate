@@ -316,11 +316,12 @@ describe('fixture tracing', () => {
     'resolveSetShotPath',
     'freeLabel',
     'readLedgerReport',
-    // Not readers themselves, but the server components every report and
-    // comparison route reads through — a route that renders one reads what it
+    // Not readers themselves, but the server components every report,
+    // comparison and set route reads through — a route that renders one reads what it
     // reads, and naming the wrapper is what keeps that from hiding the route.
     'ReportContents',
     'ComparisonContents',
+    'SetContents',
     'comparisonCardBytes',
   ];
 

@@ -10,11 +10,6 @@
     "crap": 71.3
   },
   {
-    "path": "apps/visual-diff-ui/app/set/[label]/page.tsx",
-    "name": "SetContents",
-    "crap": 42
-  },
-  {
     "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
     "name": "writeSet",
     "crap": 30
