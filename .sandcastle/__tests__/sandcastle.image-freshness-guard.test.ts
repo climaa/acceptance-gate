@@ -10,6 +10,7 @@ import {
   ensureImageFreshness,
 } from '../sandcastle-image-freshness.mts';
 import { MIN_CLAUDE_CODE_VERSION } from '../sandcastle-model-overrides.mts';
+import { CLAUDE_CODE_VERSION } from '../project.mts';
 
 // A production incident: a bump moved pnpm 11.15.1 -> 11.17.0 in package.json and the
 // Dockerfile, but the `sandcastle:<checkout-dirname>` image was never rebuilt,
@@ -525,5 +526,152 @@ describe('sandcastle image-freshness guard', () => {
       // Act & Assert
       expect(mod).toMatch(/['"]--no-cache['"]/);
     });
+  });
+});
+
+// The probes the guard asks by default, reached through a `docker` of the test's own:
+// a script first on PATH that records every call and answers from files beside it. A
+// `build` records its stdin, clears `fail` and moves each `<answer>.after` over
+// `<answer>`, so the image it "built" answers as a new one would.
+describe('ensureImageFreshness — the docker it asks when nothing is injected', () => {
+  const FAKE_DOCKER = `#!/bin/sh
+dir="$(dirname "$0")"
+printf '%s\\n' "$*" >> "$dir/calls"
+if [ "$1" = build ]; then
+  cat > "$dir/stdin"
+  rm -f "$dir/fail"
+  for answer in pnpm claude created; do
+    if [ -f "$dir/$answer.after" ]; then mv "$dir/$answer.after" "$dir/$answer"; fi
+  done
+  exit 0
+fi
+if [ -f "$dir/fail" ]; then echo "Error: No such image" >&2; exit 1; fi
+case "$*" in
+  *"--entrypoint pnpm"*) cat "$dir/pnpm" ;;
+  *"--entrypoint claude"*) cat "$dir/claude" ;;
+  "image inspect"*) cat "$dir/created" ;;
+esac
+`;
+  const pinned = readPinnedPnpmVersion(path.join(ROOT, 'package.json'));
+  const originalPath = process.env.PATH;
+  let bin: string;
+  let dockerfile: string;
+
+  beforeEach(() => {
+    bin = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-docker-'));
+    fs.writeFileSync(path.join(bin, 'docker'), FAKE_DOCKER, { mode: 0o755 });
+    dockerfile = path.join(bin, 'Dockerfile');
+    fs.writeFileSync(dockerfile, 'FROM shared\n');
+    fs.writeFileSync(`${dockerfile}.project`, 'RUN own\n');
+    process.env.PATH = `${bin}${path.delimiter}${originalPath}`;
+  });
+
+  afterEach(() => {
+    process.env.PATH = originalPath;
+    fs.rmSync(bin, { recursive: true, force: true });
+  });
+
+  /** What the image answers: each value is written as the file the fake reads. */
+  const image = (answers: Record<string, string>) => {
+    for (const [file, value] of Object.entries(answers)) {
+      fs.writeFileSync(path.join(bin, file), value);
+    }
+  };
+  const calls = () => {
+    const file = path.join(bin, 'calls');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n') : [];
+  };
+  const builds = () => calls().filter((call) => call.startsWith('build '));
+  const fresh = {
+    pnpm: `${pinned}\n`,
+    claude: '2.1.400 (Claude Code)\n',
+    created: '2026-11-10T00:00:00.000000000Z\n',
+  };
+
+  const guard = () =>
+    ensureImageFreshness({
+      packageJsonPath: path.join(ROOT, 'package.json'),
+      dockerfilePath: dockerfile,
+      imageName: 'sandcastle:test',
+      tools: [{ name: 'uv', probe: ['uv', '--version'] }],
+      now: new Date('2026-11-11T00:00:00Z'),
+      maxAgeDays: 14,
+      minClaude: '2.1.354',
+      logger: { log: () => {}, warn: () => {} },
+    });
+
+  it('leaves an image whose pnpm, CLI, tools and age are right alone', () => {
+    // Arrange
+    image(fresh);
+
+    // Act
+    guard();
+
+    // Assert
+    expect(builds()).toEqual([]);
+    expect(calls()).toEqual([
+      'run --rm --entrypoint pnpm sandcastle:test --version',
+      'run --rm --entrypoint uv sandcastle:test --version',
+      'run --rm --entrypoint claude sandcastle:test --version',
+      'image inspect -f {{.Created}} sandcastle:test',
+    ]);
+  });
+
+  it('reads a docker that exits non-zero as an image to rebuild, not as a crash', () => {
+    // Arrange
+    image({ ...fresh, fail: '' });
+
+    // Act
+    guard();
+
+    // Assert
+    expect(builds()).toHaveLength(1);
+    expect(builds()[0]).toMatch(/^build --no-cache /);
+  });
+
+  it('leaves the age undecided for a creation date that is no date, and rebuilds nothing for it', () => {
+    // Arrange
+    image({ ...fresh, created: '<no value>\n' });
+
+    // Act
+    guard();
+
+    // Assert
+    expect(builds()).toEqual([]);
+  });
+
+  it('sends the composed Dockerfile on stdin, with no context and the CLI build argument', () => {
+    // Arrange
+    image({ ...fresh, pnpm: '11.15.1\n', 'pnpm.after': `${pinned}\n` });
+
+    // Act
+    guard();
+
+    // Assert
+    expect(builds()).toEqual([
+      `build --build-arg CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} -t sandcastle:test -`,
+    ]);
+    expect(fs.readFileSync(path.join(bin, 'stdin'), 'utf8')).toBe(
+      'FROM shared\n\nRUN own\n',
+    );
+  });
+
+  it.each([
+    ['a CLI below the minimum', { claude: '2.1.300\n', 'claude.after': fresh.claude }],
+    [
+      'an image past the age limit',
+      { created: '2026-10-01T00:00:00Z\n', 'created.after': fresh.created },
+    ],
+  ])('rebuilds with --no-cache for %s', (_reason, answers) => {
+    // Arrange
+    image({ ...fresh, ...answers });
+
+    // Act
+    guard();
+
+    // Assert
+    expect(builds()).toEqual([
+      `build --no-cache --build-arg CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION} -t sandcastle:test -`,
+    ]);
   });
 });
