@@ -10,8 +10,8 @@
 # git, pnpm and tini), plus census installed for Linux and the fallow census pins
 # (FALLOW_VERSION in scripts/measure/fallow.mjs), so the measure phase, which has
 # no network, needs none. The host's node_modules holds its own platform's
-# binaries and is never mounted. Dockerfile.dockerignore, beside this file, keeps every
-# node_modules, the git directory, every .env and the boards out of the context.
+# binaries and is never mounted. Dockerfile.dockerignore, beside this file, lists what
+# the context holds: census, the packages it imports and what the install reads.
 ARG BASE
 FROM ${BASE}
 

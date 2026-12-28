@@ -723,7 +723,12 @@ describe('census:measure in audit mode', () => {
       // Assert
       expect(calls().map(([command]) => command)[0]).toBe(VITEST);
       expect(calls()[0]![1]).toEqual(
-        expect.arrayContaining(['run', '--coverage.reporter=json']),
+        expect.arrayContaining([
+          'run',
+          '--coverage.enabled=true',
+          '--coverage.reportOnFailure=true',
+          '--coverage.reporter=json',
+        ]),
       );
       expect(calls()[0]![2].timeout).toBe(20 * 60_000);
       const fallow = calls().filter(([command]) => command === 'fallow');

@@ -211,10 +211,26 @@ function discoveredConfig(ctx, file, present, value) {
   };
 }
 
+/**
+ * git as a reader: it takes no lock, or `status` would rewrite the checkout's index,
+ * and starts no file monitor that the checkout's own config names.
+ */
+const READ_ONLY_GIT = {
+  GIT_OPTIONAL_LOCKS: '0',
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.fsmonitor',
+  GIT_CONFIG_VALUE_0: 'false',
+};
+
 /** The checkout at `root`, written about under `data`: its paths, and how its files are read. */
 function checkoutAt(root, data, out) {
   const git = (...args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: BIG }).trim();
+    execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: BIG,
+      env: { ...process.env, ...READ_ONLY_GIT },
+    }).trim();
   return {
     root,
     out,

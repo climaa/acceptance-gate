@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -275,6 +278,33 @@ describe('buildPlan', () => {
 
     // Assert
     expect(name).toBe(image);
+  });
+});
+
+describe("the audit image's context", () => {
+  it('lets in what is listed alone, so a file git ignores never reaches audited code', () => {
+    // Arrange
+    const file = resolve(__dirname, '..', 'Dockerfile.dockerignore');
+
+    // Act
+    const rules = readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => line !== '' && !line.startsWith('#'));
+
+    // Assert
+    expect(rules[0]).toBe('*');
+    expect(rules.filter((rule) => rule.startsWith('!'))).toEqual([
+      '!package.json',
+      '!pnpm-lock.yaml',
+      '!pnpm-workspace.yaml',
+      '!.npmrc',
+      '!patches',
+      '!apps/*/package.json',
+      '!apps/census',
+      '!packages',
+      '!.npmrc',
+    ]);
+    expect(rules.lastIndexOf('**/.*')).toBeGreaterThan(rules.indexOf('!packages'));
   });
 });
 

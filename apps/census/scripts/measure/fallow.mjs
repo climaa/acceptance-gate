@@ -6,6 +6,7 @@ import {
   withoutAcceptedCouplings,
   withoutOwnSheetCouplings,
 } from '../../lib/accepted-couplings.ts';
+import { withEmptyLists } from '../../lib/collect/empty-lists.ts';
 import { fallowGroupings, fallowInvocation } from '../../lib/stages.ts';
 import { fail, log, run } from './io.mjs';
 
@@ -78,7 +79,7 @@ export function fallowReports(ctx, coverage) {
     ...(ctx.elsewhere ? [] : ['--save-snapshot', join('.census', 'snapshot.json')]),
   ]);
   return {
-    health,
+    health: withEmptyLists(health),
     complexity: fallow(ctx, [
       'health',
       '--complexity',

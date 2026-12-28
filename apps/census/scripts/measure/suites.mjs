@@ -41,6 +41,12 @@ export function vitestKinds(runs) {
 }
 
 /**
+ * What this repository's configs state and an audited one's may not: coverage on,
+ * which many turn on from a script's flag, and written though a test failed.
+ */
+const AUDITED_COVERAGE = ['--coverage.enabled=true', '--coverage.reportOnFailure=true'];
+
+/**
  * An audited suite, inside the audit container: the vitest its install laid out,
  * stopped past its timeout. A suite whose tests fail still reports; one that
  * wrote no report, or ran too long, is why its Code is unmeasured.
@@ -83,6 +89,7 @@ function runSuite(ctx, config, dir, leftOut) {
         '--coverage.reporter=json-summary',
         '--coverage.reporter=json',
         `--coverage.reportsDirectory=${out}`,
+        ...(ctx.discovery ? AUDITED_COVERAGE : []),
       ]
     : ['--coverage.enabled=false'];
   log(`vitest ${config}${measured ? ' (coverage)' : ''}`);

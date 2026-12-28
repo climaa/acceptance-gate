@@ -1,19 +1,25 @@
-# What the audit image's build (apps/census/Dockerfile) leaves out of its context,
-# the repository's root. node_modules holds the host's platform's binaries; .env
-# files hold secrets, and the image must never carry one.
+# What the audit image's build (apps/census/Dockerfile) takes from its context, the
+# repository's root: a list of what goes in, not of what stays out. The audited
+# repository's code runs in this image and its install can reach the package
+# registry, which takes uploads too, so a file the image holds is a file it could
+# leak. A checkout also holds what git ignores, notes, logs and secrets, and a list
+# of exclusions misses the next one.
+#
+# In: census, the workspace packages it imports, and what a frozen install reads.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!patches
+!apps/*/package.json
+!apps/census
+!packages
+# Out again, from inside those: the host platform's binaries, secrets and leftovers.
 **/node_modules
-.pnpm-store
-.git
-**/.env
-**/.env.*
-!.env.example
-.claude
-.census
-.visual-diff
-**/.visual-diff
-**/.next
-**/.next-*
-**/.turbo
+**/.*
+!.npmrc
+**/coverage
+**/*.tsbuildinfo
 **/storybook-static
 **/__baselines__
-designs
