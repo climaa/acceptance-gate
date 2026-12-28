@@ -486,6 +486,7 @@ describe('POST /api/jobs', () => {
     expect(((await response.json()) as { error: string }).error).toBe(NOT_LOCAL);
     expect(readLock(dir)).toBeNull();
   });
+
   // The daemon can go down between the poll that enabled the panel's button and
   // the click, so a capture asked for then is refused before the lock is taken.
   it('refuses a capture while Docker is down, before taking the lock', async () => {

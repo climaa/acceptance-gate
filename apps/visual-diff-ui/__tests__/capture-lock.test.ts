@@ -56,10 +56,11 @@ describe('acquireWorktreeLock', () => {
     // Arrange
     const dir = path.join(lockDir(), 'locks');
 
-    // Act & Assert
-    expect(acquireWorktreeLock(dir, 'torn')).not.toBeNull();
+    // Act
+    const held = acquireWorktreeLock(dir, 'torn');
 
     // Assert
+    expect(held).not.toBeNull();
     expect(fs.existsSync(path.join(dir, 'torn.lock'))).toBe(true);
   });
 
@@ -68,10 +69,11 @@ describe('acquireWorktreeLock', () => {
     const dir = lockDir();
     const lock = seed(dir, String(process.pid));
 
-    // Act & Assert
-    expect(acquireWorktreeLock(dir, 'pension-imss', 4242)).toBeNull();
+    // Act
+    const held = acquireWorktreeLock(dir, 'pension-imss', 4242);
 
     // Assert
+    expect(held).toBeNull();
     expect(fs.readFileSync(path.join(lock, 'pid'), 'utf8')).toBe(String(process.pid));
   });
 
