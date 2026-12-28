@@ -596,6 +596,16 @@ const TEXT_STYLE: Style = {
   fontWeight: '600',
   fontStyle: 'normal',
   letterSpacing: 'normal',
+  fontVariantNumeric: 'normal',
+  textDecorationLine: 'none',
+  textOverflow: 'clip',
+  textAlign: 'start',
+  position: 'static',
+  boxShadow: 'none',
+  outlineStyle: 'none',
+  outlineWidth: '0px',
+  borderRightWidth: '0px',
+  paddingRight: '0px',
 };
 // Character i sits 5px wide on the first line, starting at the root's left edge.
 const inRow = (i: number, top = 20, from = 0): CharRect => ({
@@ -859,6 +869,28 @@ describe('extractPage on a text field', () => {
 
     // Assert
     expect(ops).toEqual([inField('Dialog', [10, 20, 30, 1])]);
+  });
+
+  it("starts a centred field's text at half the width its content box leaves spare", () => {
+    // Arrange: a content box from 1 + 8 to 100 - 1 - 8, 82px, holding 30px of text.
+    const style = {
+      ...TEXT_STYLE,
+      borderLeftWidth: '1px',
+      paddingLeft: '8px',
+      borderRightWidth: '1px',
+      paddingRight: '8px',
+      textAlign: 'center',
+    };
+    const root = {
+      ...textElement('', {}),
+      childNodes: [field({ value: 'Dialog', style })],
+    };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toEqual([{ ...inField('Dialog', [10, 20, 30, 1]), x: 9 + 26 }]);
   });
 
   it.each([
@@ -1202,5 +1234,228 @@ describe('a faded group in the tile', () => {
     expect(out).toMatch(
       /<g opacity="0.5"><rect [^>]*fill="#000001"\/><text [^>]*>Models<\/text><\/g><\/svg>$/,
     );
+  });
+});
+
+describe('extractPage on outlines and ring shadows', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const strokes = (ops: { t: string }[]) => ops.filter((op) => op.t === 's');
+  const ringed = (boxShadow: string, style: Style = {}) =>
+    child('', { style: { ...TEXT_STYLE, boxShadow, ...style } });
+
+  it('draws a solid outline as one stroke outside its offset, after what its element holds', () => {
+    // Arrange: 100 x 50 at the root's corner, a 2px outline 1px off it.
+    const outlined = child('Hi', {
+      style: {
+        ...TEXT_STYLE,
+        outlineStyle: 'solid',
+        outlineWidth: '2px',
+        outlineOffset: '1px',
+        outlineColor: STROKE,
+      },
+    });
+    const root = { ...textElement('', {}), childNodes: [outlined] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert: the stroke's middle is 1 + 2 / 2 px outside the box.
+    expect(ops).toEqual([
+      glyph('Hi', 0, 8),
+      { t: 's', x: -2, y: -2, w: 104, h: 54, rad: 0, sw: 2, c: [1, 2, 3, 1] },
+    ]);
+  });
+
+  it('draws a ring shadow outside the box and an inset one inside its border, and no blurred or offset shadow', () => {
+    // Arrange
+    const border = Object.fromEntries(
+      ['Top', 'Right', 'Bottom', 'Left'].flatMap((s) => [
+        [`border${s}Style`, 'solid'],
+        [`border${s}Width`, '1px'],
+        [`border${s}Color`, FILL],
+      ]),
+    );
+    const root = {
+      ...textElement('', {}),
+      childNodes: [
+        ringed(`${STROKE} 0px 0px 0px 2px`),
+        ringed(`${STROKE} 0px 0px 0px 2px inset`, border),
+        ringed(`${STROKE} 0px 0px 4px 2px`),
+        ringed(`${STROKE} 2px 2px 0px 0px`),
+      ],
+    };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert: the outer ring covers 2px outside the box, the inset one 1px to 3px in.
+    expect(strokes(ops)).toEqual([
+      { t: 's', x: -1, y: -1, w: 102, h: 52, rad: 0, sw: 2, c: [1, 2, 3, 1] },
+      { t: 's', x: 2, y: 2, w: 96, h: 46, rad: 0, sw: 2, c: [1, 2, 3, 1] },
+    ]);
+  });
+});
+
+describe('extractPage on a rounded box its clip cuts', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('draws the rounded box as a path inside the clip, keeping the corner the clip leaves', () => {
+    // Arrange: a 100 x 50 box with a 10px radius, in a parent clipping it at x 50.
+    const rounded = child('', {
+      style: { ...TEXT_STYLE, backgroundColor: FILL, borderTopLeftRadius: '10px' },
+    });
+    const clipper = child('', {
+      style: { ...TEXT_STYLE, overflowX: 'hidden' },
+      childNodes: [rounded],
+      getBoundingClientRect: () => ({
+        left: 10,
+        top: 20,
+        width: 50,
+        height: 50,
+        right: 60,
+        bottom: 70,
+      }),
+    });
+    Object.assign(rounded, { parentElement: clipper });
+    const root = { ...textElement('', {}), childNodes: [clipper] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toHaveLength(1);
+    expect(ops[0]).toMatchObject({ t: 'p', c: [10, 20, 30, 1] });
+    const points = [...ops[0].d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+    }));
+    expect(points.every(({ x, y }) => x >= 0 && x <= 50 && y >= 0 && y <= 50)).toBe(true);
+    expect(Math.max(...points.map(({ x }) => x))).toBe(50);
+    expect(points).not.toContainEqual({ x: 0, y: 0 });
+    expect(points).toContainEqual({ x: 0, y: 10 });
+  });
+});
+
+describe('extractPage on what a line of text carries', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps an emoji of several code units whole', () => {
+    // Arrange: the browser gives a range starting inside a character no box.
+    const data = '\u{1F44D}\u{1F3FD} ok';
+    const at = (i: number) => (/[\uDC00-\uDFFF]/.test(data.charAt(i)) ? null : inRow(i));
+
+    // Act
+    const ops = extractText(data, at);
+
+    // Assert
+    expect(ops).toEqual([glyph('\u{1F44D}\u{1F3FD} ok', 0, 8)]);
+  });
+
+  it.each([
+    [
+      'ends a line wider than its box in an ellipsis',
+      'Hello world, again and again',
+      'Hello world, again…',
+    ],
+    [
+      'leaves a line as wide as its box as it is',
+      'Twenty characters ok',
+      'Twenty characters ok',
+    ],
+  ])('%s', (_, data, expected) => {
+    // Arrange: characters of 5px in a box 100px wide; the ellipsis is 5px.
+    const style = { textOverflow: 'ellipsis', overflowX: 'hidden' };
+    const root = {
+      ...textElement(data, style),
+      scrollWidth: Math.max(100, data.length * 5),
+      clientWidth: 100,
+    };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops.map((op: { s: string }) => op.s)).toEqual([expected]);
+  });
+
+  it("strikes struck text with a rectangle in the decoration's colour", () => {
+    // Arrange
+    const style = { textDecorationLine: 'line-through', textDecorationColor: STROKE };
+
+    // Act
+    const ops = extractText('Hi', inRow, style);
+
+    // Assert: a third of the 8px ascent over the baseline, a tenth of 10px thick.
+    expect(ops).toEqual([
+      glyph('Hi', 0, 8),
+      { t: 'r', x: 0, y: 4, w: 10, h: 1, rad: 0, c: [1, 2, 3, 1] },
+    ]);
+  });
+
+  it('does not strike an inline block inside struck text', () => {
+    // Arrange
+    const badge = child('Hi', { style: { ...TEXT_STYLE, display: 'inline-block' } });
+    const struck = {
+      ...textElement('', { textDecorationLine: 'line-through' }),
+      childNodes: [badge],
+    };
+    Object.assign(badge, { parentElement: struck });
+
+    // Act
+    const ops = extractFrom(struck);
+
+    // Assert
+    expect(ops).toEqual([glyph('Hi', 0, 8)]);
+  });
+
+  it('moves a lone tabular figure by half the width its box leaves spare, and two figures not', () => {
+    // Arrange: each figure's box is 8px wide and its ink 5px.
+    const style = { fontVariantNumeric: 'tabular-nums' };
+    const at = (i: number) => ({ ...inRow(i), left: 10 + i * 8, width: 8 });
+
+    // Act
+    const ops = [...extractText('7', at, style), ...extractText('42', at, style)];
+
+    // Assert
+    expect(ops.map((op: { x: number }) => op.x)).toEqual([1.5, 0]);
+  });
+});
+
+describe('a colour whose opacity differs between the themes', () => {
+  const fills = (out: string) =>
+    [
+      ...out.matchAll(/<rect [^>]*fill="(#[0-9a-f]{6})"(?: fill-opacity="([\d.]+)")?/g),
+    ].map((m) => [readSentinel(m[1]).flag, Number(m[2] ?? 1)]);
+
+  it.each([
+    [
+      'one element per theme where the opacities differ',
+      0.8,
+      [
+        [1, 0.5],
+        [2, 0.8],
+      ],
+    ],
+    ['one element for both where they match', 0.5, [[0, 0.5]]],
+  ])('writes %s', (_, darkAlpha, expected) => {
+    // Arrange
+    const tables = createTables();
+    const pairs = pairThemes(
+      [rect([238, 243, 241, 0.5])],
+      [rect([13, 21, 19, darkAlpha])],
+    );
+
+    // Act
+    const { svg: out } = renderTile({ key: 'k', size: [10, 10], pairs, tables });
+
+    // Assert
+    expect(fills(out)).toEqual(expected);
   });
 });
