@@ -9,7 +9,8 @@ import type { IcicleNode, IcicleTone, MeterHue, StatTileState } from '@gate/ui-e
 
 import { boardComplete } from './board-checks.ts';
 import { isCore, servesChildren } from './core-packages.ts';
-import { completeOf } from './figures.ts';
+import { visualPercent } from './assemble.ts';
+import { visualShare } from './figures.ts';
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { mismatched, TILE_BANDS, TILE_MISMATCH, tileBands } from './collect/tiles.ts';
 import { gapAnchor } from './filter.ts';
@@ -227,7 +228,6 @@ export interface WorkspaceView {
 
 const sum = (ns: readonly number[]) => ns.reduce((a, b) => a + b, 0);
 const thousands = (n: number) => n.toLocaleString('en-US');
-const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 
 const toolsLine = (m: Measurement) =>
   Object.entries(m.tools)
@@ -242,12 +242,9 @@ const gapsIn = (m: Measurement, ws: Workspace, d?: Dimension) =>
 const stateOf = (m: Measurement, ws: Workspace, d: Dimension): StatTileState =>
   gapsIn(m, ws, d).length > 0 ? 'gaps' : 'measured';
 
-const percentOf = (part: number, whole: number) =>
-  whole === 0 ? 0 : oneDecimal((part / whole) * 100);
-
 const METER_LABEL: Record<Dimension, string> = {
   code: 'Code: lines covered',
-  visual: 'Visual: components complete',
+  visual: 'Visual: checks with no gap left',
   acceptance: 'Acceptance: visited by a scenario',
   health: 'Health: functions under the ceiling',
 };
@@ -277,22 +274,19 @@ function codeTile(m: Measurement, ws: Workspace, code: MeasuredCode): TileView {
 
 type MeasuredVisual = Extract<Workspace['dimensions']['visual'], { state: 'measured' }>;
 
+/** The home's Visual count (`visualShare`) over this workspace alone, so full means no gap. */
 function visualTile(m: Measurement, ws: Workspace, visual: MeasuredVisual): TileView {
-  const { screens, components } = visual;
-  const [part, whole, detail] =
-    screens === undefined
-      ? [
-          completeOf(components),
-          components.total,
-          'components with a story, a tile and a baseline',
-        ]
-      : [completeOf(screens), screens.stories, 'screens with a tile and a baseline'];
+  const share = visualShare({ ...m, workspaces: [ws] });
   return {
     label: 'Visual',
-    value: `${part} / ${whole}`,
-    detail,
+    value: `${share.part} / ${share.whole}`,
+    detail: `${visual.screens === undefined ? 'components and boards' : 'screens and routes'} with no gap left`,
     state: stateOf(m, ws, 'visual'),
-    meter: { label: METER_LABEL.visual, value: percentOf(part, whole), hue: HUE.visual },
+    meter: {
+      label: METER_LABEL.visual,
+      value: visualPercent(share) ?? 0,
+      hue: HUE.visual,
+    },
   };
 }
 

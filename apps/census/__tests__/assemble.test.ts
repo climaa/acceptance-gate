@@ -11,6 +11,7 @@ import {
   visualHeadline,
   withPoint,
 } from '@/lib/assemble.ts';
+import { visualShare } from '@/lib/figures.ts';
 import type { Gap, GapKind, History, Measurement } from '@/lib/measurement.ts';
 
 const FIXTURES = path.resolve(import.meta.dirname, '..', 'fixtures');
@@ -118,6 +119,8 @@ const WHOLE: Partial<MeasuredVisual> = {
   },
 };
 const WHOLE_APP = appWith(WHOLE);
+/** What it counts: four components, a route, a board and its `metadataBase`. */
+const UNITS = 7;
 
 /** The app each Visual gap is found in, by kind; `null` for a kind of another dimension. */
 const VISUAL_GAPS: Record<
@@ -278,18 +281,85 @@ describe('visualHeadline', () => {
   });
 
   it.each(Object.entries(VISUAL_GAPS).filter(([, app]) => app !== null))(
-    'is under 100 with a %s gap',
+    'counts what a %s gap names: exactly one of the whole is left',
     (kind, app) => {
       // Arrange
       const { ws, subject } = app!;
+      // A component without a story is counted only for its gap: one more, not one of the seven.
+      const whole = kind === 'story-missing' ? UNITS + 1 : UNITS;
 
       // Act
-      const pct = visualHeadline(withGaps([ws], [visualGap(kind as GapKind, subject)]));
+      const share = visualShare(withGaps([ws], [visualGap(kind as GapKind, subject)]));
 
       // Assert
-      expect(pct).toBeLessThan(100);
+      expect(share).toEqual({ part: whole - 1, whole });
     },
   );
+
+  it('counts each story no component or screen holds, once however many variants differ', () => {
+    // Arrange
+    const m = withGaps(
+      [WHOLE_APP],
+      [
+        visualGap('component-incomplete', 'loose-a--default'),
+        visualGap('tile-mismatch', 'atoms__desktop__light__loose-b--default'),
+        visualGap('tile-mismatch', 'atoms__desktop__dark__loose-b--default'),
+        visualGap('layout-shift', '/a'),
+      ],
+    );
+
+    // Act
+    const share = visualShare(m);
+
+    // Assert
+    expect(share).toEqual({ part: UNITS - 1, whole: UNITS + 2 });
+  });
+
+  it('counts the open routes of a workspace whose Visual does not apply', () => {
+    // Arrange
+    const storybook = {
+      ...WHOLE_APP,
+      name: '@gate/storybook',
+      dimensions: {
+        ...WHOLE_APP.dimensions,
+        visual: {
+          dimension: 'visual' as const,
+          state: 'not-applicable' as const,
+          reason: 'Renders the stories; owns none',
+        },
+      },
+    };
+    const gap = { ...visualGap('layout-shift', '/'), workspace: storybook.name };
+
+    // Act
+    const share = visualShare(withGaps([WHOLE_APP, storybook], [gap]));
+
+    // Assert
+    expect(share).toEqual({ part: UNITS, whole: UNITS + 1 });
+  });
+
+  it('stays null where no Visual is measured, whatever gaps the routes have', () => {
+    // Arrange
+    const unbuilt = {
+      ...WHOLE_APP,
+      dimensions: {
+        ...WHOLE_APP.dimensions,
+        visual: {
+          dimension: 'visual' as const,
+          state: 'unmeasured' as const,
+          reason: 'Level 1 builds no Storybook',
+        },
+      },
+    };
+
+    // Act
+    const pct = visualHeadline(
+      withGaps([unbuilt], [visualGap('route-state-missing', '/a:loading')]),
+    );
+
+    // Assert
+    expect(pct).toBeNull();
+  });
 
   it("agrees with the committed history's latest point: the bar and the metrics row read one count", () => {
     // Arrange

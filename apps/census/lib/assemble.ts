@@ -13,7 +13,7 @@ import {
   type HistoryPoint,
   type Measurement,
 } from './measurement.ts';
-import { visualShare } from './figures.ts';
+import { type Share, visualShare } from './figures.ts';
 import { gapId } from './gaps.ts';
 import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 
@@ -36,14 +36,20 @@ export function categoryOf(path: string): Category {
 const percent = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
 
 /**
- * Visual's headline: the share of what a Visual gap can name that has none
- * (`visualShare`), so the bar, its detail line and the metrics row read one count.
- * 100 says no gap is left, so a share that only rounds to it stays under.
+ * A Visual share as the percent its bars draw, or `null` with nothing to count. 100
+ * says no gap is left, so a share that only rounds to it stays under.
  */
-export function visualHeadline(measurement: Measurement): number | null {
-  const { part, whole } = visualShare(measurement);
+export function visualPercent({ part, whole }: Share): number | null {
   if (whole === 0) return null;
   return part === whole ? 100 : Math.min(99.9, percent(part, whole));
+}
+
+/**
+ * Visual's headline: the share of what a Visual gap can name that has none
+ * (`visualShare`), so the bar, its detail line and the metrics row read one count.
+ */
+export function visualHeadline(measurement: Measurement): number | null {
+  return visualPercent(visualShare(measurement));
 }
 
 /** Code's headline: the share of lines a test covers, over the measured workspaces. */

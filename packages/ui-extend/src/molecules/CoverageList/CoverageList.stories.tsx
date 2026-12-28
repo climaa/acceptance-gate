@@ -28,7 +28,7 @@ export const Default: Story = {
       {
         dimension: 'visual',
         name: 'Visual',
-        detail: '37 of 49 with story · tile · baseline',
+        detail: '37 of 49 with no gap left to file',
         value: 76,
         delta: 7,
       },

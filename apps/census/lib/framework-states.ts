@@ -10,6 +10,7 @@ import { FEATURE_MAP, type FeatureMap } from './features.ts';
 import { appsByPath } from './figures.ts';
 import { errorPrompt, listed } from './gap-prompt.ts';
 import type { Measurement, Workspace } from './measurement.ts';
+import { readRouteState } from './route-gap.ts';
 
 type Visual = Extract<Workspace['dimensions']['visual'], { state: 'measured' }>;
 type Tally = { own: number; inherited: number; none: number };
@@ -80,8 +81,9 @@ function rowsWithoutError(
   return members.flatMap((ws) => {
     const routes = m.gaps
       .filter((g) => g.kind === 'route-state-missing' && g.workspace === ws.name)
-      .filter((g) => g.subject.endsWith(':error'))
-      .map((g) => g.subject.slice(0, -':error'.length));
+      .map((g) => readRouteState(g.subject))
+      .filter(({ state }) => state === 'error')
+      .map(({ route }) => route);
     return routes.length === 0
       ? []
       : [

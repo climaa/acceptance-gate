@@ -20,6 +20,7 @@ import { BOARD_CHECK } from './gaps.ts';
 import type { OpenUrl } from './layout-shift.ts';
 import type { GapKind, MayShiftRow } from './measurement.ts';
 import { readRecommendation } from './recommendation.ts';
+import { readRouteState } from './route-gap.ts';
 
 /** `a`, `a and b`, `a, b and c`. */
 export const listed = (names: readonly string[]) =>
@@ -113,9 +114,7 @@ function boundaryPrompt(path: string, route: string, state: string): string {
 }
 
 function routeStatePrompt(path: string, subject: string): string {
-  const cut = subject.lastIndexOf(':');
-  const route = subject.slice(0, cut);
-  const state = subject.slice(cut + 1);
+  const { route, state } = readRouteState(subject);
   return state === 'loading'
     ? loadingPrompt(path, [route])
     : boundaryPrompt(path, route, state);

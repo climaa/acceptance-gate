@@ -53,6 +53,7 @@ import {
 } from './trend.ts';
 import { holds } from './workspace-path.ts';
 import { capitalized } from './words.ts';
+import { readRouteState } from './route-gap.ts';
 
 export const WINDOW = `${WINDOW_DAYS} d`;
 export const MEASURE_COMMAND = 'pnpm census:measure';
@@ -439,13 +440,15 @@ export function statesOf(m: Measurement, map: FeatureMap): StatesView {
   const pathOf = new Map(m.workspaces.map((ws) => [ws.name, ws.path]));
   const byApp = new Map<string, { path: string; routes: string[] }>();
   for (const gap of m.gaps) {
-    if (gap.kind !== 'route-state-missing' || !gap.subject.endsWith(':loading')) continue;
+    if (gap.kind !== 'route-state-missing') continue;
+    const { route, state } = readRouteState(gap.subject);
+    if (state !== 'loading') continue;
     const app = appOf.get(gap.workspace) ?? gap.workspace;
     const row = byApp.get(app) ?? {
       path: pathOf.get(gap.workspace) ?? gap.workspace,
       routes: [],
     };
-    row.routes.push(gap.subject.slice(0, -':loading'.length));
+    row.routes.push(route);
     byApp.set(app, row);
   }
   const inherited = s.error.own + s.error.none + s.notFound.own + s.notFound.none === 0;

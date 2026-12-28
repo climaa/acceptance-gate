@@ -11,7 +11,7 @@ export type CoverageDimension = 'code' | 'visual' | 'acceptance' | 'health';
 export interface CoverageRow {
   dimension: CoverageDimension;
   name: string;
-  /** What the figure counts: `37 of 49 with story · tile · baseline`. */
+  /** What the figure counts: `37 of 49 with no gap left to file`. */
   detail?: ReactNode;
   /** 0–100: the share of the repository the dimension covers. */
   value: number;
