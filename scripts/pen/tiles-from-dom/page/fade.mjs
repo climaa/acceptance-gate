@@ -16,8 +16,11 @@ export function createFade({ ops, frame, colours }) {
   // Gathers what `el` pushed since `start` into its group.
   const gather = (el, start, o) => {
     const inner = ops.splice(start);
-    if (inner.length === 1) ops.push(fold(inner[0], o));
-    if (inner.length < 2) return;
+    if (inner.length === 0) return;
+    if (inner.length === 1) {
+      ops.push(fold(inner[0], o));
+      return;
+    }
     const r = el.getBoundingClientRect();
     ops.push({
       t: 'o',
