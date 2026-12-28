@@ -13,9 +13,9 @@ import {
   type Landing,
   type QueueGateway,
   type QueueOutcome,
-  MAX_QUEUE_PASSES,
   parseClosingIssuesJson,
   parsePrQueueJson,
+  queuePassCap,
   reconcilePrQueue,
   summarizeQueueOutcome,
 } from './sandcastle-pr-queue.mts';
@@ -141,7 +141,7 @@ export async function refreshQueuedPrs(
   try {
     const outcome = await reconcilePrQueue(
       ghQueueGateway(branches, abortSignal, landing),
-      MAX_QUEUE_PASSES,
+      queuePassCap(branches.length, landing.how),
       landing.how,
     );
     console.log(`[pr-queue] ${summarizeQueueOutcome(outcome)}`);

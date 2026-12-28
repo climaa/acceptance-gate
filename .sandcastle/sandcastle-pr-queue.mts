@@ -205,33 +205,86 @@ export function decideActions(
     : autoMergeActions(queued, status);
 }
 
-/** Every action this pass, in PR order. */
+/**
+ * Every action this pass, in PR order. `stalled` holds the PRs that sat still
+ * past HOLD_PASSES this run: they no longer hold a conflict for their landing.
+ */
 export function planPass(
   prs: QueuedPr[],
   unresolvable: ReadonlySet<number> = new Set(),
   how: Landing['how'] = 'auto-merge',
+  stalled: ReadonlySet<number> = new Set(),
 ): QueueAction[] {
-  const actions = prs.flatMap((queued) => decideActions(queued, unresolvable, how));
-  return oneResolutionPerPass(actions);
+  const planned = prs.map((queued) => ({
+    queued,
+    actions: decideActions(queued, unresolvable, how),
+  }));
+  const holder = planned.find(
+    ({ queued, actions }) =>
+      !stalled.has(queued.number) && isAboutToLand(queued, actions, how),
+  );
+  return oneResolutionPerPass(
+    planned.flatMap(({ actions }) => actions),
+    holder?.queued.number,
+    stalled,
+  );
+}
+
+/** The kinds an armed PR on its way to landing under auto-merge is given. */
+const LANDING_KINDS: readonly QueueActionKind[] = [
+  'update-branch',
+  'arm-auto-merge',
+  'wait',
+];
+
+/**
+ * Will this PR reach the base branch soon, making a sibling's resolution stale?
+ * Where a repository merges directly, when this pass merges it. Under auto-merge,
+ * when it is armed and on its way: not DIRTY, a draft or a person's, all of which
+ * decideActions answers with something else.
+ */
+function isAboutToLand(
+  queued: QueuedPr,
+  actions: QueueAction[],
+  how: Landing['how'],
+): boolean {
+  if (how === 'direct') return actions.some((action) => action.kind === 'merge');
+  return (
+    queued.autoMergeEnabled &&
+    actions.length > 0 &&
+    actions.every((action) => LANDING_KINDS.includes(action.kind))
+  );
 }
 
 /**
  * Only the first DIRTY PR goes to the resolver in one pass; the rest wait.
  * Resolving them all against the same `main` costs a gate run each, and the
  * first one to land makes every sibling conflict again, so the others are better
- * resolved once it has landed.
+ * resolved once it has landed. For the same reason none goes while a sibling is
+ * about to land: its landing would make the resolved PR conflict again at once.
+ * A stalled PR's conflict comes last, so a PR whose check stays red is not
+ * resolved again ahead of the siblings that can land.
  */
-function oneResolutionPerPass(actions: QueueAction[]): QueueAction[] {
-  const first = actions.find((action) => action.kind === 'resolve-conflict');
-  return actions.map((action) =>
-    action.kind === 'resolve-conflict' && action !== first
-      ? {
-          ...action,
-          kind: 'wait' as const,
-          reason: `conflict waits for #${first!.pr} to settle first`,
-        }
-      : action,
-  );
+function oneResolutionPerPass(
+  actions: QueueAction[],
+  holder: number | undefined,
+  stalled: ReadonlySet<number>,
+): QueueAction[] {
+  const resolutions = actions.filter((action) => action.kind === 'resolve-conflict');
+  const first = resolutions.find((action) => !stalled.has(action.pr)) ?? resolutions[0];
+  return actions.map((action) => {
+    if (action.kind !== 'resolve-conflict') return action;
+    if (holder !== undefined) {
+      return waitFor(action, `conflict waits for #${holder}, which is about to land`);
+    }
+    return action === first
+      ? action
+      : waitFor(action, `conflict waits for #${first!.pr} to settle first`);
+  });
+}
+
+function waitFor(action: QueueAction, reason: string): QueueAction {
+  return { ...action, kind: 'wait', reason };
 }
 
 type RawPr = {
@@ -346,12 +399,42 @@ export type QueueOutcome = {
 };
 
 /**
- * Default pass cap. Updating one branch re-breaks its siblings only when a PR
- * actually merges, so passes are consumed roughly one per merge — six covers
- * the batch sizes a single iteration produces, and the cap is what guarantees
- * this terminates when CI is simply slower than the loop.
+ * The fewest passes the queue is given, and the cap when no count of PRs is
+ * known. The cap is what guarantees the loop ends when CI is simply slower than
+ * it, or a PR never leaves BEHIND.
  */
-export const MAX_QUEUE_PASSES = 6;
+const MIN_QUEUE_PASSES = 6;
+
+/**
+ * How many passes a PR may sit in one state, other than DIRTY, and still hold a
+ * sibling's conflict for its landing. Under auto-merge a pass is 60 s
+ * (QUEUE_PASS_INTERVAL_MS) and the required check takes 5 to 9 minutes, so ten
+ * passes let the check finish; a PR still in the same state after them is not
+ * moving, a red check say, and stops holding the others for the rest of the run.
+ */
+export const HOLD_PASSES = 10;
+
+/**
+ * Passes one PR can need when every landing makes the next conflict. The
+ * resolver takes one PR at a time and each landing re-breaks the rest, so in
+ * the worst case they go one after another: a pass to resolve, then a pass to
+ * merge. Directly, add one for GitHub to compute mergeability after the push.
+ * Under auto-merge the check runs between the two, up to HOLD_PASSES of passes
+ * that only wait.
+ */
+const PASSES_PER_PR: Record<Landing['how'], number> = {
+  direct: 3,
+  'auto-merge': 2 + HOLD_PASSES,
+};
+
+/**
+ * The pass cap for a queue that owns `owned` PRs: PASSES_PER_PR for each, one
+ * more to see that nothing is left open, and never under MIN_QUEUE_PASSES.
+ * Seven PRs directly get 22 passes; five under auto-merge get 61.
+ */
+export function queuePassCap(owned: number, how: Landing['how']): number {
+  return Math.max(MIN_QUEUE_PASSES, 1 + owned * PASSES_PER_PR[how]);
+}
 
 const list = (prs: number[]): string => prs.map((n) => `#${n}`).join(', ');
 
@@ -376,6 +459,9 @@ export function summarizeQueueOutcome(outcome: QueueOutcome): string {
   return parts.join('; ');
 }
 
+/** The state each PR was in last pass, and for how many passes in a row. */
+type Stillness = Map<number, { status: PrMergeState; passes: number }>;
+
 type Tally = {
   updated: Set<number>;
   armed: Set<number>;
@@ -387,6 +473,9 @@ type Tally = {
   unresolvable: Set<number>;
   /** Refusals the resolver called passing, by PR: one earns a second try. */
   retried: Set<number>;
+  seen: Stillness;
+  /** PRs that sat still past HOLD_PASSES: they hold no sibling's conflict. */
+  stalled: Set<number>;
 };
 
 /**
@@ -477,6 +566,80 @@ function applyAction(gateway: QueueGateway, action: QueueAction, tally: Tally): 
 }
 
 /**
+ * Count one more pass for each PR still in the state it had last pass. A PR
+ * past HOLD_PASSES in one state other than DIRTY joins `stalled` for good: a
+ * DIRTY PR is the one being held, and waiting is not its fault.
+ */
+function noteStillness(prs: QueuedPr[], seen: Stillness, stalled: Set<number>): void {
+  for (const { number: pr, mergeStateStatus } of prs) {
+    const status = normalizeMergeState(mergeStateStatus);
+    const last = seen.get(pr);
+    const passes = last?.status === status ? last.passes + 1 : 1;
+    seen.set(pr, { status, passes });
+    if (status !== 'DIRTY' && passes > HOLD_PASSES) stalled.add(pr);
+  }
+}
+
+/** Is this PR left to land on its arming, under auto-merge? */
+function landsOnArming(queued: QueuedPr): boolean {
+  const status = normalizeMergeState(queued.mergeStateStatus);
+  return queued.autoMergeEnabled && status !== 'DIRTY' && status !== 'DRAFT';
+}
+
+/**
+ * The last line of a loop that ran out of passes. Nothing lands a PR left open
+ * where a repository merges directly: the stranded-branch rescue skips a branch
+ * with an open PR. Under auto-merge an armed PR may still land, once its check
+ * passes; a conflict, a draft or an unarmed PR never does.
+ */
+function capOutLine(maxPasses: number, open: QueuedPr[], how: Landing['how']): string {
+  const numbers = (prs: QueuedPr[]): string => list(prs.map((p) => p.number));
+  const head =
+    `  Queue pass cap (${maxPasses}) reached with ${open.length} PR(s) still open: ` +
+    `${numbers(open)}.`;
+  if (how === 'direct') {
+    return (
+      `${head} Nothing lands them on its own — the stranded-branch rescue skips a ` +
+      `branch that has an open PR — so a person has to land ${numbers(open)}.`
+    );
+  }
+  const armed = open.filter(landsOnArming);
+  const person = open.filter((queued) => !landsOnArming(queued));
+  const parts = [head];
+  if (person.length > 0) {
+    parts.push(
+      `Nothing lands ${numbers(person)} on its own — auto-merge never lands a ` +
+        `conflict, a draft or a PR it is not armed on — so a person has to.`,
+    );
+  }
+  if (armed.length === 1) {
+    parts.push(
+      `${numbers(armed)} stays armed and lands on its own only if its required check passes.`,
+    );
+  } else if (armed.length > 1) {
+    parts.push(
+      `${numbers(armed)} stay armed and land on their own only if their required checks pass.`,
+    );
+  }
+  return parts.join(' ');
+}
+
+function emptyTally(): Tally {
+  return {
+    updated: new Set(),
+    armed: new Set(),
+    merged: new Set(),
+    resolved: new Set(),
+    failed: new Set(),
+    conflicted: new Set(),
+    unresolvable: new Set(),
+    retried: new Set(),
+    seen: new Map(),
+    stalled: new Set(),
+  };
+}
+
+/**
  * Loop until every owned PR has landed, or the cap is hit.
  *
  * A single sweep cannot work: updating one branch makes it mergeable, and the
@@ -488,29 +651,21 @@ function applyAction(gateway: QueueGateway, action: QueueAction, tally: Tally): 
  */
 export async function reconcilePrQueue(
   gateway: QueueGateway,
-  maxPasses: number = MAX_QUEUE_PASSES,
+  maxPasses: number = MIN_QUEUE_PASSES,
   how: Landing['how'] = 'auto-merge',
 ): Promise<QueueOutcome> {
-  const tally: Tally = {
-    updated: new Set(),
-    armed: new Set(),
-    merged: new Set(),
-    resolved: new Set(),
-    failed: new Set(),
-    conflicted: new Set(),
-    unresolvable: new Set(),
-    retried: new Set(),
-  };
+  const tally = emptyTally();
   let pass = 0;
-  let stillOpen: number[] = [];
+  let open: QueuedPr[] = [];
   let humanBlocked = false;
 
   while (pass < maxPasses) {
     pass++;
     const prs = await gateway.listOwnedPrs();
-    const actions = planPass(prs, tally.unresolvable, how);
-    stillOpen = prs.filter((p) => p.state === 'OPEN').map((p) => p.number);
-    if (stillOpen.length === 0) break;
+    open = prs.filter((p) => p.state === 'OPEN');
+    if (open.length === 0) break;
+    noteStillness(open, tally.seen, tally.stalled);
+    const actions = planPass(prs, tally.unresolvable, how, tally.stalled);
 
     const human = actions.map((action) => applyAction(gateway, action, tally));
 
@@ -524,16 +679,8 @@ export async function reconcilePrQueue(
 
   // Only a loop that ran out of passes with work left is a cap-out: stopping
   // because every remaining PR is a human's is a decision, not a budget.
-  const cappedOut = !humanBlocked && pass === maxPasses && stillOpen.length > 0;
-  if (cappedOut) {
-    gateway.log(
-      `  Queue pass cap (${maxPasses}) reached with ${stillOpen.length} PR(s) still open: ` +
-        `${list(stillOpen)}. ` +
-        (how === 'direct'
-          ? "The next run's stranded-branch rescue picks them up."
-          : 'They keep their auto-merge arming.'),
-    );
-  }
+  const cappedOut = !humanBlocked && pass === maxPasses && open.length > 0;
+  if (cappedOut) gateway.log(capOutLine(maxPasses, open, how));
   return {
     passes: pass,
     updated: [...tally.updated],
@@ -542,7 +689,7 @@ export async function reconcilePrQueue(
     resolved: [...tally.resolved],
     failed: [...tally.failed],
     conflicted: [...tally.conflicted],
-    stillOpen,
+    stillOpen: open.map((p) => p.number),
     cappedOut,
   };
 }
