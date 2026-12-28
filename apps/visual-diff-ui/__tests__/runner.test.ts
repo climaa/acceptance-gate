@@ -91,18 +91,21 @@ const summaryBytes = (dataDir: string, reportId: string) =>
 
 describe('compareSets', () => {
   it('reports a candidate with no baseline as added, and a baseline with no candidate as removed', async () => {
+    // Arrange
     const dir = makeDataDir();
     const shots = fixtureShots('candidate');
     const [first, second] = [...shots.keys()];
     seedSet(dir, 'set-a', new Map([[first!, shots.get(first!)!]]));
     seedSet(dir, 'set-b', new Map([[second!, shots.get(second!)!]]));
 
+    // Act
     await compareSets(
       dir,
       { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
       silent,
     );
 
+    // Assert
     const summary = SummarySchema.parse(
       JSON.parse(
         fs.readFileSync(
@@ -115,15 +118,18 @@ describe('compareSets', () => {
   });
 
   it('refuses a set that holds no shots, naming it', async () => {
+    // Arrange
     const dir = makeDataDir();
     seedSet(dir, 'set-a', fixtureShots('baseline'));
 
+    // Act
     const refusal = compareSets(
       dir,
       { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
       silent,
     );
 
+    // Assert
     await expect(refusal).rejects.toThrow(/set-b/);
   });
 
@@ -133,18 +139,21 @@ describe('compareSets', () => {
   it(
     'ignores a file whose name is not a variant key, and says so',
     async () => {
+      // Arrange
       const dir = makeDataDir();
       const lines: string[] = [];
       seedSet(dir, 'set-a', fixtureShots('baseline'));
       seedSet(dir, 'set-b', fixtureShots('candidate'));
       fs.writeFileSync(path.join(dir, 'sets', 'set-b', 'notes.txt'), 'not a shot');
 
+      // Act
       await compareSets(
         dir,
         { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
         (line) => lines.push(line),
       );
 
+      // Assert
       expect(lines.join('\n')).toContain('notes.txt');
     },
     PIXEL_WORK_MS,
@@ -160,6 +169,7 @@ describe('compareSets against the committed corpus', () => {
   it(
     'reads the token ledgers beside a set’s shots without calling them ignored',
     async () => {
+      // Arrange
       const dir = makeDataDir();
       const lines: string[] = [];
       const shots = fixtureShots('candidate');
@@ -171,18 +181,21 @@ describe('compareSets against the committed corpus', () => {
         '{"schema":1}\n',
       );
 
+      // Act
       await compareSets(
         dir,
         { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
         (line) => lines.push(line),
       );
 
+      // Assert
       expect(lines.join('\n')).not.toContain('ignored');
     },
     PIXEL_WORK_MS,
   );
 
   it('collects a set’s ledgers by variant key, beside its shots', () => {
+    // Arrange
     const dir = makeDataDir();
     const shots = fixtureShots('candidate');
     seedSet(dir, 'set-b', shots);
@@ -192,8 +205,10 @@ describe('compareSets against the committed corpus', () => {
       '{"schema":1}\n',
     );
 
+    // Act
     const set = readSet(dir, 'set-b', silent);
 
+    // Assert
     expect({ shots: set.shots.size, ledgers: [...set.ledgers.keys()] }).toEqual({
       shots: shots.size,
       ledgers: [key],
@@ -210,16 +225,19 @@ describe('compareSets against the committed corpus', () => {
   it(
     'says nothing about the host stamp beside the shots',
     async () => {
+      // Arrange
       const dir = makeDataDir();
       const lines: string[] = [];
       seedSet(dir, 'candidate-set', fixtureShots('candidate'));
 
+      // Act
       await compareSets(
         dir,
         { mode: 'compare', baseline: CANONICAL_LABEL, candidate: 'candidate-set' },
         (line) => lines.push(line),
       );
 
+      // Assert
       expect(lines.join('\n')).not.toContain(BASELINE_ENV);
     },
     PIXEL_WORK_MS,
@@ -265,10 +283,13 @@ describe('the ledger reports beside a compare', () => {
   it(
     'pairs the two sides and writes what moved, under the report’s own ledger/',
     async () => {
+      // Arrange
       const { dir, key } = seedPair({ before: 16, after: 6 });
 
+      // Act
       await compare(dir);
 
+      // Assert
       expect(ledgerReport(dir, key)).toMatchObject({
         schema: 1,
         key,
@@ -294,10 +315,13 @@ describe('the ledger reports beside a compare', () => {
   it(
     'reads a set whose other side measured nothing as after-only',
     async () => {
+      // Arrange
       const { dir, key } = seedPair({ after: 6 });
 
+      // Act
       await compare(dir);
 
+      // Assert
       expect(ledgerReport(dir, key)).toMatchObject({
         mode: 'after-only',
         changes: [{ property: 'padding-right', change: 'present', before: null }],
@@ -309,10 +333,13 @@ describe('the ledger reports beside a compare', () => {
   it(
     'writes no ledger directory at all when neither set measured one',
     async () => {
+      // Arrange
       const { dir } = seedPair({});
 
+      // Act
       await compare(dir);
 
+      // Assert
       expect(fs.existsSync(path.join(dir, 'reports', 'set-a__set-b', 'ledger'))).toBe(
         false,
       );
@@ -331,12 +358,15 @@ describe('the ledger reports beside a compare', () => {
   it(
     'leaves summary.json byte-identical to the same compare without ledgers',
     async () => {
+      // Arrange
       const withLedgers = seedPair({ before: 16, after: 6 });
       const without = seedPair({});
 
+      // Act
       await compare(withLedgers.dir);
       await compare(without.dir);
 
+      // Assert
       expect(summaryBytes(withLedgers.dir, 'set-a__set-b')).toBe(
         summaryBytes(without.dir, 'set-a__set-b'),
       );
@@ -350,16 +380,19 @@ describe('the ledger reports beside a compare', () => {
   it(
     'names a ledger it could not read and keeps the report it already wrote',
     async () => {
+      // Arrange
       const lines: string[] = [];
       const { dir, key } = seedPair({ after: 6 });
       fs.writeFileSync(path.join(dir, 'sets', 'set-b', `${key}.ledger.json`), 'not json');
 
+      // Act
       const outcome = await compareSets(
         dir,
         { mode: 'compare', baseline: 'set-a', candidate: 'set-b' },
         (line) => lines.push(line),
       );
 
+      // Assert
       expect(outcome.reportId).toBe('set-a__set-b');
       expect(lines.join('\n')).toContain(key);
       expect(
@@ -383,14 +416,21 @@ describe('runCheck', () => {
   let started: { command: string; args: string[]; cwd: unknown }[] = [];
   /** What the next spawn should exit with, shifted per call. */
   let exits: number[] = [];
+  /** What the next spawn writes to its stdout before it closes, shifted per call. */
+  let writes: string[][] = [];
+  /** Why the next spawn cannot be started, or null when it can, shifted per call. */
+  let unstartable: (Error | null)[] = [];
 
   beforeEach(() => {
     started = [];
     exits = [];
+    writes = [];
+    unstartable = [];
   });
 
   /** `child_process.spawn`, replaced for the length of one case: a child that
-   *  writes nothing and closes with the code the case queued. */
+   *  writes the lines the case queued and closes with the code it queued once
+   *  both streams have ended, as a real one does, or that never starts. */
   async function withSpawn(
     run: (runner: typeof import('../lib/runner')) => Promise<void>,
   ) {
@@ -408,9 +448,19 @@ describe('runCheck', () => {
           stdout: Readable;
           stderr: Readable;
         };
-        child.stdout = Readable.from([]);
+        child.stdout = Readable.from((writes.shift() ?? []).map((line) => `${line}\n`));
         child.stderr = Readable.from([]);
-        queueMicrotask(() => child.emit('close', exits.shift() ?? 0));
+        const cannotStart = unstartable.shift() ?? null;
+        const exit = exits.shift() ?? 0;
+        if (cannotStart) {
+          queueMicrotask(() => child.emit('error', cannotStart));
+        } else {
+          const ended = (stream: Readable) =>
+            new Promise((resolve) => stream.once('end', resolve));
+          void Promise.all([ended(child.stdout), ended(child.stderr)]).then(() =>
+            setImmediate(() => child.emit('close', exit)),
+          );
+        }
 
         return child;
       },
@@ -430,12 +480,15 @@ describe('runCheck', () => {
   // every story file, and a capture of a build one commit behind is a report
   // about code nobody is looking at.
   it('builds storybook before it captures', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     expect(started).toHaveLength(2);
     expect(started[0]).toMatchObject({
       command: 'pnpm',
@@ -447,23 +500,28 @@ describe('runCheck', () => {
   // VISUAL_DIFF_SERVED_ROOT, the build runs in the checkout this console sits in —
   // the parent's own root, the path it has always used.
   it('builds storybook in its own checkout when no repository is named', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     expect(started[0]?.cwd).toBe(REPO_ROOT);
   });
 
   // A named repository is the one built, wherever the console runs from.
   it('builds storybook in the served repository when one is named', async () => {
+    // Arrange
     const dir = makeDataDir();
     const served = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
     temporaryDirs.push(served);
     fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
 
+    // Act
     try {
       await withSpawn(async ({ runCheck }) => {
         await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
@@ -472,6 +530,7 @@ describe('runCheck', () => {
       vi.unstubAllEnvs();
     }
 
+    // Assert
     expect(started[0]?.cwd).toBe(served);
   });
 
@@ -510,12 +569,14 @@ describe('runCheck', () => {
   // A variable naming a directory that is no checkout refuses, rather than
   // falling back to the console's own repository and capturing the wrong one.
   it('refuses when the named repository is not a checkout', async () => {
+    // Arrange
     const dir = makeDataDir();
     const lines: string[] = [];
     const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-'));
     temporaryDirs.push(notACheckout);
     vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', notACheckout);
 
+    // Act
     try {
       await withSpawn(async ({ runCheck }) => {
         const outcome = await runCheck(
@@ -524,6 +585,7 @@ describe('runCheck', () => {
           (line) => lines.push(line),
         );
 
+        // Assert
         expect(outcome.exitCode).toBe(EXIT.broken);
       });
     } finally {
@@ -537,15 +599,18 @@ describe('runCheck', () => {
   // The build writes a line per asset, some two thousand of them, so its output
   // is held back — and released only when it is the thing the reviewer needs.
   it('keeps the build quiet when it succeeds', async () => {
+    // Arrange
     const dir = makeDataDir();
     const lines: string[] = [];
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, (line) =>
         lines.push(line),
       );
     });
 
+    // Assert
     expect(lines).toContain('building storybook');
     expect(lines.join('\n')).not.toContain('storybook-static/assets');
   });
@@ -553,10 +618,12 @@ describe('runCheck', () => {
   // A build that failed leaves nothing to capture against, and the capture never
   // starts — rather than starting and reporting the missing build itself.
   it('does not capture when the build failed', async () => {
+    // Arrange
     const dir = makeDataDir();
     const lines: string[] = [];
     exits = [1];
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       const outcome = await runCheck(
         dir,
@@ -564,6 +631,7 @@ describe('runCheck', () => {
         (line) => lines.push(line),
       );
 
+      // Assert
       expect(outcome.exitCode).toBe(EXIT.broken);
     });
 
@@ -571,16 +639,130 @@ describe('runCheck', () => {
     expect(lines).toContain(STORYBOOK_FAILED);
   });
 
+  /** The lines a build that writes `count` of them says, numbered from one. */
+  const buildLines = (count: number) =>
+    Array.from(
+      { length: count },
+      (_, index) => `storybook-static/assets/${index + 1}.js`,
+    );
+
+  it('logs none of what a build that succeeds wrote', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    const lines: string[] = [];
+    writes = [buildLines(3)];
+
+    // Act
+    await withSpawn(async ({ runCheck }) => {
+      await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, (line) =>
+        lines.push(line),
+      );
+    });
+
+    // Assert
+    expect(lines.filter((line) => line.startsWith('storybook-static/'))).toEqual([]);
+  });
+
+  // The end of a failed build is where it says what went wrong; the asset lines
+  // above it are what made it quiet in the first place.
+  it('logs the last forty lines of a build that failed, in order', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    const lines: string[] = [];
+    writes = [buildLines(45)];
+    exits = [1];
+
+    // Act
+    await withSpawn(async ({ runCheck }) => {
+      await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, (line) =>
+        lines.push(line),
+      );
+    });
+
+    // Assert
+    expect(lines.filter((line) => line.startsWith('storybook-static/'))).toEqual(
+      buildLines(45).slice(5),
+    );
+    expect(lines.at(-1)).toBe(STORYBOOK_FAILED);
+  });
+
+  // The capture is what the reviewer watches, so its lines reach the log as it
+  // writes them, success or not.
+  it('logs every line the capture writes', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    const lines: string[] = [];
+    writes = [buildLines(2), ['captured 1 of 2', 'captured 2 of 2']];
+
+    // Act
+    await withSpawn(async ({ runCheck }) => {
+      await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, (line) =>
+        lines.push(line),
+      );
+    });
+
+    // Assert
+    expect(lines.slice(-2)).toEqual(['captured 1 of 2', 'captured 2 of 2']);
+  });
+
+  // A process that never started still ends the job, with its reason in the log:
+  // a promise that rejected there would be a lock nobody released.
+  it('logs why a command could not be started, and captures nothing', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    const lines: string[] = [];
+    unstartable = [new Error('spawn pnpm ENOENT')];
+
+    // Act
+    let outcome: Awaited<ReturnType<typeof import('../lib/runner').runCheck>> | undefined;
+    await withSpawn(async ({ runCheck }) => {
+      outcome = await runCheck(
+        dir,
+        { mode: 'capture', label: 'main-2026-08-17' },
+        (line) => lines.push(line),
+      );
+    });
+
+    // Assert
+    expect(outcome).toEqual({ exitCode: EXIT.broken, reportId: null });
+    expect(started).toHaveLength(1);
+    expect(lines).toEqual([
+      'building storybook',
+      'pnpm could not be started: spawn pnpm ENOENT',
+      STORYBOOK_FAILED,
+    ]);
+  });
+
+  // `POST /api/jobs` hands every job to `runJob`, so a capture asked for there
+  // is the build and the capture, not a compare.
+  it('runs a capture handed to runJob as the build and the capture', async () => {
+    // Arrange
+    const dir = makeDataDir();
+
+    // Act
+    let outcome: Awaited<ReturnType<typeof import('../lib/runner').runJob>> | undefined;
+    await withSpawn(async ({ runJob }) => {
+      outcome = await runJob(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
+    });
+
+    // Assert
+    expect(outcome).toEqual({ exitCode: 0, reportId: null });
+    expect(started.map((spawned) => spawned.command)).toEqual(['pnpm', 'docker']);
+  });
+
   // The whole point of the mode on a developer's machine: `check` guards its
   // host, so the console borrows the image the baselines came from instead of
   // handing over a command to paste.
   it('runs the capture inside the pinned container', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     expect(capture()?.command).toBe('docker');
     expect(capture()?.args).toContain(HOST.image);
     expect(capture()?.args.join(' ')).toContain(`${REPO_ROOT}:${REPO_MOUNT}`);
@@ -591,12 +773,15 @@ describe('runCheck', () => {
   // that only works when it happens to sit inside the checkout is a trap that
   // springs the first time it does not.
   it('addresses both directories by their mount, never by their host path', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     const args = capture()?.args ?? [];
     expect(args[args.indexOf('--root') + 1]).toBe(REPO_MOUNT);
     expect(args[args.indexOf('--data-dir') + 1]).toBe(DATA_MOUNT);
@@ -618,12 +803,15 @@ describe('runCheck', () => {
     [[], []],
     [undefined, []],
   ])('passes --filter %j as %j', async (filter, expected) => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17', filter }, silent);
     });
 
+    // Assert
     const args = capture()?.args ?? [];
     const passed = args.filter((_, index) => args[index - 1] === '--filter');
     expect(passed).toEqual(expected);
@@ -632,13 +820,16 @@ describe('runCheck', () => {
   // Git is the host's answer: the container has no `.git` worth reading and may
   // have no `git` at all, and a set's provenance is not a thing to guess.
   it('hands the container the checkout git described', async () => {
+    // Arrange
     const dir = makeDataDir();
     const checkout = describeCheckout(REPO_ROOT);
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     const args = capture()?.args ?? [];
     expect(args[args.indexOf('--sha') + 1]).toBe(checkout?.sha);
     expect(args[args.indexOf('--branch') + 1]).toBe(checkout?.branch);
@@ -653,12 +844,15 @@ describe('runCheck', () => {
   // served repository's differ to run (D8 (c)): never the served root's copy of
   // the script, which a child need not have and the console does not trust.
   it('runs the console’s own script against the served differ', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     const args = capture()?.args ?? [];
     expect(args).toContain(`${CONSOLE_MOUNT}/capture-set.mjs`);
     expect(args.join(' ')).toContain(
@@ -674,6 +868,7 @@ describe('runCheck', () => {
     // A live holder is the morning sync resetting the tree, or another capture of
     // it: refused by name, not queued, and nothing is built.
     it('refuses while a live process holds it', async () => {
+      // Arrange
       const dir = makeDataDir();
       const lockDir = makeDataDir();
       fs.mkdirSync(lockOf(lockDir));
@@ -681,6 +876,7 @@ describe('runCheck', () => {
       vi.stubEnv('VISUAL_DIFF_LOCK_DIR', lockDir);
       const lines: string[] = [];
 
+      // Act
       try {
         await withSpawn(async ({ runCheck }) => {
           const outcome = await runCheck(
@@ -689,6 +885,7 @@ describe('runCheck', () => {
             (line) => lines.push(line),
           );
 
+          // Assert
           expect(outcome.exitCode).toBe(EXIT.broken);
         });
       } finally {
@@ -703,11 +900,13 @@ describe('runCheck', () => {
     // Taken for the build and the capture, and gone when the job is: the next
     // morning sync must find the tree free.
     it('holds it for the job and releases it after', async () => {
+      // Arrange
       const dir = makeDataDir();
       const lockDir = makeDataDir();
       vi.stubEnv('VISUAL_DIFF_LOCK_DIR', lockDir);
       const heldDuring: boolean[] = [];
 
+      // Act
       try {
         await withSpawn(async ({ runCheck }) => {
           const job = runCheck(
@@ -722,6 +921,7 @@ describe('runCheck', () => {
         vi.unstubAllEnvs();
       }
 
+      // Assert
       expect(heldDuring).toEqual([true]);
       expect(started).toHaveLength(2);
       expect(fs.existsSync(lockOf(lockDir))).toBe(false);
@@ -731,13 +931,16 @@ describe('runCheck', () => {
   // Labels are date-shaped, so a second capture on one day asks for a name that
   // is taken. Neither set is lost and neither is overwritten.
   it('suffixes a label this instance has already captured', async () => {
+    // Arrange
     const dir = makeDataDir();
     seedSet(dir, 'main-2026-08-17', fixtureShots('baseline'));
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       await runCheck(dir, { mode: 'capture', label: 'main-2026-08-17' }, silent);
     });
 
+    // Assert
     const args = capture()?.args ?? [];
     expect(args[args.indexOf('--label') + 1]).toBe('main-2026-08-17-2');
   });
@@ -747,9 +950,11 @@ describe('runCheck', () => {
   // says which is missing rather than starting a build in someone's home
   // directory.
   it('refuses outright when it is not running inside a checkout', async () => {
+    // Arrange
     const dir = makeDataDir();
     const lines: string[] = [];
 
+    // Act
     await withSpawn(async ({ runCheck }) => {
       const outcome = await runCheck(
         dir,
@@ -758,6 +963,7 @@ describe('runCheck', () => {
         os.tmpdir(),
       );
 
+      // Assert
       expect(outcome.exitCode).toBe(EXIT.broken);
     });
 
@@ -768,14 +974,17 @@ describe('runCheck', () => {
 
 describe('confinement', () => {
   it('refuses a set label that climbs out of the data directory', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     const escape = compareSets(
       dir,
       { mode: 'compare', baseline: '../../etc', candidate: 'set-b' },
       silent,
     );
 
+    // Assert
     await expect(escape).rejects.toThrow(/outside the data directory/);
   });
 });

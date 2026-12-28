@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { acquireWorktreeLock } from '../lib/capture-lock';
 
 /**
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function lockDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-locks-'));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-locks-')));
   temporaryDirs.push(dir);
 
   return dir;
@@ -39,10 +39,13 @@ const DEAD_PID = '2147483646';
 
 describe('acquireWorktreeLock', () => {
   it('takes a free lock in the script’s format', () => {
+    // Arrange
     const dir = lockDir();
 
+    // Act
     const held = acquireWorktreeLock(dir, 'pension-imss', 4242);
 
+    // Assert
     expect(held).not.toBeNull();
     expect(fs.readFileSync(path.join(dir, 'pension-imss.lock', 'pid'), 'utf8')).toBe(
       '4242\n',
@@ -50,17 +53,25 @@ describe('acquireWorktreeLock', () => {
   });
 
   it('creates the lock directory when the script has not yet', () => {
+    // Arrange
     const dir = path.join(lockDir(), 'locks');
 
+    // Act & Assert
     expect(acquireWorktreeLock(dir, 'torn')).not.toBeNull();
+
+    // Assert
     expect(fs.existsSync(path.join(dir, 'torn.lock'))).toBe(true);
   });
 
   it('answers null while a live process holds it, and leaves it alone', () => {
+    // Arrange
     const dir = lockDir();
     const lock = seed(dir, String(process.pid));
 
+    // Act & Assert
     expect(acquireWorktreeLock(dir, 'pension-imss', 4242)).toBeNull();
+
+    // Assert
     expect(fs.readFileSync(path.join(lock, 'pid'), 'utf8')).toBe(String(process.pid));
   });
 
@@ -71,11 +82,14 @@ describe('acquireWorktreeLock', () => {
     ['no pid file', undefined],
     ['a pid that is not a number', 'nobody'],
   ])('clears a stale lock with %s and takes it', (_, pid) => {
+    // Arrange
     const dir = lockDir();
     seed(dir, pid);
 
+    // Act
     const held = acquireWorktreeLock(dir, 'pension-imss', 4242);
 
+    // Assert
     expect(held).not.toBeNull();
     expect(fs.readFileSync(path.join(dir, 'pension-imss.lock', 'pid'), 'utf8')).toBe(
       '4242\n',
@@ -85,28 +99,60 @@ describe('acquireWorktreeLock', () => {
   // Two consoles cleared the same stale lock and the other one took it: this
   // handle's release must leave the winner's lock where it is.
   it('leaves a lock another holder took in its place', () => {
+    // Arrange
     const dir = lockDir();
     const held = acquireWorktreeLock(dir, 'pension-imss', 4242)!;
     fs.writeFileSync(path.join(dir, 'pension-imss.lock', 'pid'), '5151\n');
 
+    // Act
     held.release();
 
+    // Assert
     expect(fs.readFileSync(path.join(dir, 'pension-imss.lock', 'pid'), 'utf8')).toBe(
       '5151\n',
     );
   });
 
   it('releases once, removing the lock', () => {
+    // Arrange
     const dir = lockDir();
     const held = acquireWorktreeLock(dir, 'pension-imss', 4242)!;
 
+    // Act
     held.release();
     // A second capture took it in between; a stale handle must not free theirs.
     acquireWorktreeLock(dir, 'pension-imss', 5151);
     held.release();
 
+    // Assert
     expect(fs.readFileSync(path.join(dir, 'pension-imss.lock', 'pid'), 'utf8')).toBe(
       '5151\n',
     );
+  });
+
+  // Another console took the lock after this one looked and found none. Only
+  // `existsSync` is replaced, to answer as it did before the other took it: the
+  // take itself meets the real lock on disk.
+  it('answers null when the lock is taken between the look and the take', async () => {
+    // Arrange
+    const dir = lockDir();
+    const lock = seed(dir, String(process.pid));
+    vi.resetModules();
+    const real = await vi.importActual<typeof import('node:fs')>('node:fs');
+    vi.doMock('node:fs', () => ({ ...real, existsSync: () => false }));
+
+    try {
+      const { acquireWorktreeLock: acquire } = await import('../lib/capture-lock');
+
+      // Act
+      const held = acquire(dir, 'pension-imss', 4242);
+
+      // Assert
+      expect(held).toBeNull();
+      expect(fs.readFileSync(path.join(lock, 'pid'), 'utf8')).toBe(String(process.pid));
+    } finally {
+      vi.doUnmock('node:fs');
+      vi.resetModules();
+    }
   });
 });

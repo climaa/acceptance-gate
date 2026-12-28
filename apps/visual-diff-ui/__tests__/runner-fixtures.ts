@@ -67,7 +67,7 @@ export const silent = () => {};
 export const PIXEL_WORK_MS = 60_000;
 
 export function makeDataDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-runner-'));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-runner-')));
   temporaryDirs.push(dir);
 
   return dir;

@@ -7,6 +7,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { POST as postJob } from '../app/api/jobs/route';
 import { GET as getCurrent } from '../app/api/jobs/current/route';
 import {
+  comparisonKeyIn,
   currentJob,
   freeLabel,
   jobLog,
@@ -26,7 +27,7 @@ import {
 } from '../lib/job-contract';
 import { within } from '../lib/paths';
 import { CANONICAL_LABEL } from '../lib/baselines';
-import { NOT_LOCAL } from '../lib/refusals';
+import { DOCKER_DOWN, NOT_LOCAL } from '../lib/refusals';
 import { resetRequestHeaders, setRequestHost } from './stubs/next-headers';
 
 /**
@@ -41,7 +42,7 @@ import { resetRequestHeaders, setRequestHost } from './stubs/next-headers';
 const temporaryDirs: string[] = [];
 
 function makeDataDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-jobs-'));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-jobs-')));
   temporaryDirs.push(dir);
 
   return dir;
@@ -121,6 +122,7 @@ afterAll(() => {
 
 describe('the pinned seed schemas', () => {
   it('parses the history record the issue pins, verbatim', () => {
+    // Arrange
     const record = {
       id: '2026-08-17T14-03-22Z-compare',
       mode: 'compare',
@@ -131,10 +133,12 @@ describe('the pinned seed schemas', () => {
       reportId: 'main-2026-08-17__main-2026-08-13',
     };
 
+    // Act & Assert
     expect(HistoryRecordSchema.parse(record)).toEqual(record);
   });
 
   it('parses a record that is still running, with its three null fields', () => {
+    // Arrange
     const running = {
       id: '2026-08-17T14-03-22Z-compare',
       mode: 'compare',
@@ -145,10 +149,12 @@ describe('the pinned seed schemas', () => {
       reportId: null,
     };
 
+    // Act & Assert
     expect(HistoryRecordSchema.parse(running)).toEqual(running);
   });
 
   it('parses the worktree registry the issue pins, verbatim', () => {
+    // Arrange
     const registry = {
       worktrees: [
         {
@@ -159,10 +165,12 @@ describe('the pinned seed schemas', () => {
       ],
     };
 
+    // Act & Assert
     expect(WorktreesFileSchema.parse(registry)).toEqual(registry);
   });
 
   it('refuses an outcome field on a history record', () => {
+    // Arrange
     // `outcome` is display-derived from `exitCode` and never stored — a row
     // carrying one would let the console show a verdict its exit code denies.
     const withOutcome = {
@@ -176,16 +184,20 @@ describe('the pinned seed schemas', () => {
       outcome: 'failed',
     };
 
+    // Act & Assert
     expect(HistoryRecordSchema.safeParse(withOutcome).success).toBe(false);
   });
 });
 
 describe('startJob', () => {
   it('names the job for the moment it started and the mode it runs', async () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act
     const outcome = startJob(dir, compareRequest, workEnding(0));
 
+    // Assert
     expect(outcome.ok && outcome.started.job.id).toMatch(
       /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-compare$/,
     );
@@ -193,50 +205,63 @@ describe('startJob', () => {
   });
 
   it('ends the log with the exit code the job returned', async () => {
+    // Arrange
     const dir = makeDataDir();
     const outcome = startJob(dir, compareRequest, workEnding(1));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
 
+    // Assert
     expect(jobLog(dir, outcome.started.job.id).at(-1)).toBe('exit 1');
   });
 
   it('records the exit code the log ends with on the history row', async () => {
+    // Arrange
     const dir = makeDataDir();
     const outcome = startJob(dir, compareRequest, workEnding(1, 'a__b'));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
 
+    // Assert
     const [record] = readHistory(dir);
     expect(record).toMatchObject({ exitCode: 1, reportId: 'a__b' });
     expect(jobLog(dir, record!.id).at(-1)).toBe(`exit ${record!.exitCode}`);
   });
 
   it('holds the lock while the job runs and releases it when it ends', async () => {
+    // Arrange
     const dir = makeDataDir();
+
+    // Act
     const outcome = startJob(dir, compareRequest, workEnding(0));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Assert
     expect(readLock(dir)).toMatchObject({ mode: 'compare', pid: process.pid });
-
     await outcome.started.done;
     expect(readLock(dir)).toBeNull();
   });
 
   it('refuses a second job while the first holds the lock', async () => {
+    // Arrange
     const dir = makeDataDir();
     const first = startJob(dir, compareRequest, workEnding(0));
 
+    // Act
     const second = startJob(dir, compareRequest, workEnding(0));
 
+    // Assert
     expect(second.ok).toBe(false);
     expect(!second.ok && second.running?.mode).toBe('compare');
     if (first.ok) await first.started.done;
   });
 
   it('records a job that ends in a throw as broken, not as a crash', async () => {
+    // Arrange
     const dir = makeDataDir();
     const exploding = async () => {
       throw new Error('the set has no shots');
@@ -244,8 +269,10 @@ describe('startJob', () => {
     const outcome = startJob(dir, compareRequest, exploding);
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
 
+    // Assert
     expect(jobLog(dir, outcome.started.job.id)).toEqual([
       'the set has no shots',
       'exit 2',
@@ -263,37 +290,46 @@ describe('startJob', () => {
    * request to act on.
    */
   it('records what a finished compare made stale', async () => {
+    // Arrange
     const dir = makeDataDir();
     const outcome = startJob(dir, compareRequest, workEnding(1, 'a__b'));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
 
+    // Assert
     expect(takeConsoleRefresh(dir)).toEqual(['vd:sets', 'vd:reports', 'vd:report:a__b']);
   });
 
   // A capture writes no report, so there is no third tag to purge — naming one
   // would retire a reader's cached reports to say nothing.
   it('records only the two lists a capture moved', async () => {
+    // Arrange
     const dir = makeDataDir();
     const outcome = startJob(dir, captureRequest, workEnding(0, null));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
 
+    // Assert
     expect(takeConsoleRefresh(dir)).toEqual(['vd:sets', 'vd:reports']);
   });
 
   /* Cleared as it is handed over, so two tabs polling the console together
      cannot both purge and a marker cannot be replayed on every poll forever. */
   it('hands the stale tags over once', async () => {
+    // Arrange
     const dir = makeDataDir();
     const outcome = startJob(dir, compareRequest, workEnding(0, 'a__b'));
     if (!outcome.ok) throw new Error('the first job must start');
 
+    // Act
     await outcome.started.done;
     takeConsoleRefresh(dir);
 
+    // Assert
     expect(takeConsoleRefresh(dir)).toEqual([]);
   });
 
@@ -301,6 +337,7 @@ describe('startJob', () => {
   // 500 because of it — this is the answer on every poll but the first after a
   // job ends.
   it('says nothing is stale when no job has finished', () => {
+    // Act & Assert
     expect(takeConsoleRefresh(makeDataDir())).toEqual([]);
   });
 });
@@ -342,12 +379,15 @@ function configuredDataDir(): string {
 
 describe('POST /api/jobs', () => {
   it('starts the job and answers with its history row', async () => {
+    // Arrange
     const dir = configuredDataDir();
 
+    // Act
     const response = await postJob(
       jobRequest({ mode: 'compare', baseline: 'set-a', candidate: 'set-b' }),
     );
 
+    // Assert
     expect(response.status).toBe(202);
     const body = (await response.json()) as { job: { mode: string } };
     expect(body.job.mode).toBe('compare');
@@ -355,14 +395,17 @@ describe('POST /api/jobs', () => {
   });
 
   it('refuses a second job in the words the console shows', async () => {
+    // Arrange
     const dir = configuredDataDir();
     const blocking = blockingWork();
     const first = startJob(dir, compareRequest, blocking.work);
 
+    // Act
     const response = await postJob(
       jobRequest({ mode: 'compare', baseline: 'set-a', candidate: 'set-b' }),
     );
 
+    // Assert
     expect(response.status).toBe(409);
     const body = (await response.json()) as { error: string };
     expect(body.error).toBe('a job is already running');
@@ -371,12 +414,15 @@ describe('POST /api/jobs', () => {
   });
 
   it('names the job that is already running, so the console can show it', async () => {
+    // Arrange
     const dir = configuredDataDir();
     const blocking = blockingWork();
     const first = startJob(dir, compareRequest, blocking.work);
 
+    // Act
     const response = await postJob(jobRequest({ mode: 'accept', reportId: 'a__b' }));
 
+    // Assert
     const body = (await response.json()) as { job: { label: string } | null };
     expect(body.job?.label).toBe('main-2026-08-17__main-2026-08-13');
     blocking.end();
@@ -384,31 +430,39 @@ describe('POST /api/jobs', () => {
   });
 
   it('answers 400 for a request that names no runnable job', async () => {
+    // Arrange
     configuredDataDir();
 
+    // Act
     const response = await postJob(jobRequest({ mode: 'compare', baseline: 'set-a' }));
 
+    // Assert
     expect(response.status).toBe(400);
   });
 
   // A body nothing could parse is the same refusal as a body that parsed into
   // something this console cannot run: neither names a job, and neither starts.
   it('answers 400 for a body that is not JSON at all', async () => {
+    // Arrange
     const dir = configuredDataDir();
 
+    // Act
     const response = await postJob(
       new Request('http://localhost:3300/api/jobs', { method: 'POST', body: 'not json' }),
     );
 
+    // Assert
     expect(response.status).toBe(400);
     expect(readLock(dir)).toBeNull();
   });
 
   it('refuses every mutation while the console is showing sample data', async () => {
+    // Act
     const response = await postJob(
       jobRequest({ mode: 'compare', baseline: 'set-a', candidate: 'set-b' }),
     );
 
+    // Assert
     expect(response.status).toBe(409);
     const body = (await response.json()) as { error: string };
     expect(body.error).toMatch(/sample data/);
@@ -418,16 +472,54 @@ describe('POST /api/jobs', () => {
   // has to meet the same wall — and it has to meet it before the lock, or a
   // deployment could stop a local console from ever starting a job again.
   it('refuses a job asked for by anything but the machine running it', async () => {
+    // Arrange
     const dir = configuredDataDir();
     setRequestHost('visual-diff-ui.carloslima.dev');
 
+    // Act
     const response = await postJob(
       jobRequest({ mode: 'compare', baseline: 'set-a', candidate: 'set-b' }),
     );
 
+    // Assert
     expect(response.status).toBe(409);
     expect(((await response.json()) as { error: string }).error).toBe(NOT_LOCAL);
     expect(readLock(dir)).toBeNull();
+  });
+  // The daemon can go down between the poll that enabled the panel's button and
+  // the click, so a capture asked for then is refused before the lock is taken.
+  it('refuses a capture while Docker is down, before taking the lock', async () => {
+    // Arrange
+    const dir = configuredDataDir();
+    process.env.VISUAL_DIFF_FAKE_DOCKER = '0';
+
+    // Act
+    const response = await postJob(
+      jobRequest({ mode: 'capture', label: 'main-2026-08-21' }),
+    );
+
+    // Assert
+    expect(response.status).toBe(409);
+    expect(((await response.json()) as { error: string }).error).toBe(DOCKER_DOWN);
+    expect(readLock(dir)).toBeNull();
+    expect(readHistory(dir)).toEqual([]);
+  });
+
+  // A compare runs in this process and needs no container, so Docker being down
+  // is no reason to refuse one.
+  it('starts a compare while Docker is down', async () => {
+    // Arrange
+    const dir = configuredDataDir();
+    process.env.VISUAL_DIFF_FAKE_DOCKER = '0';
+
+    // Act
+    const response = await postJob(
+      jobRequest({ mode: 'compare', baseline: 'set-a', candidate: 'set-b' }),
+    );
+
+    // Assert
+    expect(response.status).toBe(202);
+    await waitForIdle(dir);
   });
 });
 
@@ -436,24 +528,30 @@ describe('the set registry', () => {
   // `hasSet` cannot see it, and a capture called `baselines` would otherwise
   // shadow it in the compare pickers.
   it('treats the canonical corpus label as taken', () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act & Assert
     expect(freeLabel(dir, CANONICAL_LABEL)).toBe(`${CANONICAL_LABEL}-2`);
   });
 
   it('hands back the label asked for when nothing holds it', () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act & Assert
     expect(freeLabel(dir, 'main-2026-08-17')).toBe('main-2026-08-17');
   });
 
   // Counting from 2, and past every suffix already taken: capturing three times
   // in one day is three sets, not one set and two refusals.
   it('counts past every suffix a label has already taken', () => {
+    // Arrange
     const dir = makeDataDir();
     fs.mkdirSync(path.join(dir, 'sets', 'main-2026-08-17'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'sets', 'main-2026-08-17-2'), { recursive: true });
 
+    // Act & Assert
     expect(freeLabel(dir, 'main-2026-08-17')).toBe('main-2026-08-17-3');
   });
 });
@@ -471,12 +569,14 @@ describe('branchLabel', () => {
   const DAY = '2026-08-24';
 
   it('names the set after the branch and the day', () => {
+    // Act & Assert
     expect(branchLabel('main', DAY)).toBe('main-2026-08-24');
   });
 
   // Slashes are ordinary in branch names and `SET_LABEL` forbids them, so
   // refusing would leave the wand dead on most feature branches.
   it('collapses what a set label cannot hold into dashes', () => {
+    // Act & Assert
     expect(branchLabel('feat/local-gherkin-lane', DAY)).toBe(
       'feat-local-gherkin-lane-2026-08-24',
     );
@@ -486,21 +586,25 @@ describe('branchLabel', () => {
   // One separator for the run, not one each: `feat--x` would read as the `-2`
   // suffix `freeLabel` appends to a name already taken.
   it('collapses a run of them to one separator, not to a suffix', () => {
+    // Act & Assert
     expect(branchLabel('feat//x', DAY)).toBe('feat-x-2026-08-24');
   });
 
   // Dots are legal, and a release branch is the reason to check: sanitising them
   // away would rename `release/1.2` to something that is not that branch.
   it('keeps the dot a release branch is named with', () => {
+    // Act & Assert
     expect(branchLabel('release/1.2', DAY)).toBe('release-1.2-2026-08-24');
   });
 
   it('drops a leading separator, because a label starts with a letter or a digit', () => {
+    // Act & Assert
     expect(branchLabel('-wip', DAY)).toBe('wip-2026-08-24');
     expect(branchLabel('.wip', DAY)).toBe('wip-2026-08-24');
   });
 
   it('drops a trailing one, so it cannot be read as the suffix', () => {
+    // Act & Assert
     expect(branchLabel('feat/', DAY)).toBe('feat-2026-08-24');
   });
 
@@ -508,15 +612,18 @@ describe('branchLabel', () => {
   // legal stem — which is what makes CI, where the checkout is detached, a case
   // this rule handles rather than one it falls over on.
   it('records the detached HEAD lib/git already named as such', () => {
+    // Act & Assert
     expect(branchLabel('detached', DAY)).toBe('detached-2026-08-24');
   });
 
   it('has nothing to suggest for a branch with no label left in it', () => {
+    // Act & Assert
     expect(branchLabel('///', DAY)).toBeNull();
     expect(branchLabel('', DAY)).toBeNull();
   });
 
   it('only ever names a label POST /api/jobs would accept', () => {
+    // Arrange
     const branches = [
       'main',
       'feat/local-gherkin-lane',
@@ -531,6 +638,7 @@ describe('branchLabel', () => {
       'has spaces in it',
     ];
 
+    // Act & Assert
     for (const branch of branches) {
       const label = branchLabel(branch, DAY);
       if (label === null) continue;
@@ -543,11 +651,14 @@ describe('branchLabel', () => {
   // Written here rather than in the route's test because this is where the two
   // halves meet.
   it('hands a taken name to freeLabel, so the wand offers what the runner takes', () => {
+    // Arrange
     const dir = makeDataDir();
     fs.mkdirSync(path.join(dir, 'sets', `main-${DAY}`), { recursive: true });
 
+    // Act
     const label = branchLabel('main', DAY);
 
+    // Assert
     expect(label).not.toBeNull();
     expect(freeLabel(dir, label as string)).toBe(`main-${DAY}-2`);
   });
@@ -577,8 +688,10 @@ describe('today', () => {
    * denies.
    */
   it('reads the UTC day when the local clock has already turned over', () => {
+    // Arrange
     vi.stubEnv('TZ', 'Europe/Madrid');
 
+    // Act & Assert
     expect(today(new Date('2026-08-24T23:30:00Z'))).toBe('2026-08-24');
   });
 
@@ -587,28 +700,36 @@ describe('today', () => {
   // implementation satisfies both — which is what makes this a guard rather
   // than a restatement.
   it('reads the UTC day when the local clock has not yet turned over', () => {
+    // Arrange
     vi.stubEnv('TZ', 'America/Bogota');
 
+    // Act & Assert
     expect(today(new Date('2026-08-25T02:30:00Z'))).toBe('2026-08-25');
   });
 
   it('pads a single-digit month and day', () => {
+    // Arrange
     vi.stubEnv('TZ', 'Europe/Madrid');
 
+    // Act & Assert
     expect(today(new Date('2026-01-05T12:00:00Z'))).toBe('2026-01-05');
   });
 });
 
 describe('GET /api/jobs/current', () => {
   it('is never cached — it is the poll target', async () => {
+    // Arrange
     configuredDataDir();
 
+    // Act
     const response = await getCurrent();
 
+    // Assert
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
   it('reports the running job and what it has said so far', async () => {
+    // Arrange
     const dir = configuredDataDir();
     const blocking = blockingWork();
     const first = startJob(dir, compareRequest, async (_dir, _request, log) => {
@@ -617,8 +738,10 @@ describe('GET /api/jobs/current', () => {
       return blocking.work();
     });
 
+    // Act
     const response = await getCurrent();
 
+    // Assert
     const body = (await response.json()) as { running: boolean; log: string[] };
     expect(body.running).toBe(true);
     expect(body.log).toContain('comparing 2 sets');
@@ -627,13 +750,16 @@ describe('GET /api/jobs/current', () => {
   });
 
   it('reports the last job and its exit line once nothing is running', async () => {
+    // Arrange
     const dir = configuredDataDir();
     const outcome = startJob(dir, compareRequest, workEnding(1));
     if (!outcome.ok) throw new Error('the first job must start');
     await outcome.started.done;
 
+    // Act
     const response = await getCurrent();
 
+    // Assert
     const body = (await response.json()) as {
       running: boolean;
       job: { exitCode: number };
@@ -652,22 +778,28 @@ describe('GET /api/jobs/current', () => {
    */
 
   it('reports the last run as still having the report it produced', async () => {
+    // Arrange
     await runProducing('a__b');
 
+    // Act
     const body = (await (await getCurrent()).json()) as { reportExists: boolean };
 
+    // Assert
     expect(body.reportExists).toBe(true);
   });
 
   it('reports the report as gone once it is deleted', async () => {
+    // Arrange
     const dir = await runProducing('a__b');
     removeReport(dir, 'a__b');
 
+    // Act
     const body = (await (await getCurrent()).json()) as {
       reportExists: boolean;
       job: { reportId: string };
     };
 
+    // Assert
     // The row is untouched by the delete — which is exactly why the flag has to
     // be asked for separately.
     expect(body.job.reportId).toBe('a__b');
@@ -684,6 +816,7 @@ describe('GET /api/jobs/current', () => {
    * has to poll it. The whole console's poll would go down with it.
    */
   it('answers rather than throwing when a history row names an id that climbs', async () => {
+    // Arrange
     const dir = configuredDataDir();
     seedHistory(dir, [
       {
@@ -697,8 +830,10 @@ describe('GET /api/jobs/current', () => {
       },
     ]);
 
+    // Act
     const response = await getCurrent();
 
+    // Assert
     expect(response.status).toBe(200);
     expect(((await response.json()) as { reportExists: boolean }).reportExists).toBe(
       false,
@@ -706,12 +841,15 @@ describe('GET /api/jobs/current', () => {
   });
 
   it('says no report exists for a run that produced none', async () => {
+    // Arrange
     const outcome = startJob(configuredDataDir(), compareRequest, workEnding(0));
     if (!outcome.ok) throw new Error('the job must start');
     await outcome.started.done;
 
+    // Act
     const body = (await (await getCurrent()).json()) as { reportExists: boolean };
 
+    // Assert
     expect(body.reportExists).toBe(false);
   });
 });
@@ -731,11 +869,14 @@ async function runProducing(id: string): Promise<string> {
 
 describe('a stale lock', () => {
   it('leaves the interrupted run in history with no exit code, and admits the next job', async () => {
+    // Arrange
     const dir = makeDataDir();
     writeStaleLock(dir, '2026-08-17T14:03:22.000Z');
 
+    // Act
     const outcome = startJob(dir, compareRequest, workEnding(0));
 
+    // Assert
     expect(outcome.ok).toBe(true);
     const interrupted = readHistory(dir).find(
       (record) => record.id === '2026-08-17T14-03-22Z-compare',
@@ -745,10 +886,11 @@ describe('a stale lock', () => {
   });
 
   it('does not report a dead process as the current job', () => {
+    // Arrange
     const dir = makeDataDir();
-
     writeStaleLock(dir, '2026-08-17T14:03:22.000Z');
 
+    // Act & Assert
     expect(currentJob(dir)).toBeNull();
   });
 });
@@ -757,16 +899,20 @@ describe('readHistory', () => {
   // The state a crash mid-rewrite leaves behind, and every later request reads
   // it — so the failure has to name the file rather than a JSON offset.
   it('names the file it could not parse', () => {
+    // Arrange
     const dir = makeDataDir();
     fs.writeFileSync(path.join(dir, 'history.json'), '[{');
 
+    // Act & Assert
     expect(() => readHistory(dir)).toThrow(/history\.json/);
   });
 
   it('names a history file that does not match its schema', () => {
+    // Arrange
     const dir = makeDataDir();
     fs.writeFileSync(path.join(dir, 'history.json'), JSON.stringify([{ id: 'no mode' }]));
 
+    // Act & Assert
     expect(() => readHistory(dir)).toThrow(/history\.json/);
   });
 
@@ -781,31 +927,39 @@ describe('readHistory', () => {
    * already does with a run that produced none.
    */
   it('reads a report id that is not one back as no report at all', () => {
+    // Arrange
     const dir = makeDataDir();
     seedHistory(dir, [{ ...historyRow, reportId: '../../../../etc/passwd' }]);
 
+    // Act
     const [record] = readHistory(dir);
 
+    // Assert
     expect(record?.reportId).toBeNull();
   });
 
   // Degraded, not dropped: what ran is still what ran, and only the way to
   // address its output is withheld.
   it('keeps the rest of a row whose report id it refused', () => {
+    // Arrange
     const dir = makeDataDir();
     seedHistory(dir, [{ ...historyRow, reportId: 'not a report id' }]);
 
+    // Act
     const [record] = readHistory(dir);
 
+    // Assert
     expect(record).toMatchObject({ id: historyRow.id, mode: 'compare', exitCode: 1 });
   });
 
   // The narrowness of the concession: `reportId` degrades because a whole file
   // thrown away over one link is the worse failure, and nothing else does.
   it('still refuses the whole file when any other field is malformed', () => {
+    // Arrange
     const dir = makeDataDir();
     seedHistory(dir, [{ ...historyRow, exitCode: 'not a number' }]);
 
+    // Act & Assert
     expect(() => readHistory(dir)).toThrow(/history\.json/);
   });
 });
@@ -846,9 +1000,11 @@ describe('jobLog reads the end of the file', () => {
   }
 
   it('answers a bounded ask with the last lines, whole', () => {
+    // Arrange
     const dir = makeDataDir();
     const lines = writeLog(dir, 'job', 500, 40);
 
+    // Act & Assert
     expect(jobLog(dir, 'job', 24)).toEqual(lines.slice(-24));
   });
 
@@ -862,11 +1018,14 @@ describe('jobLog reads the end of the file', () => {
   // deleted. 40 lines of 5,461 bytes puts the 128 KB window boundary 24 entries
   // from the end, one of which is half a line.
   it('never answers with a fragment of a line', () => {
+    // Arrange
     const dir = makeDataDir();
     const lines = writeLog(dir, 'job', 40, 5461);
 
+    // Act
     const tail = jobLog(dir, 'job', 24);
 
+    // Assert
     expect(tail).toHaveLength(24);
     expect(tail.every((line) => line.length === 5461)).toBe(true);
     expect(tail).toEqual(lines.slice(-24));
@@ -886,31 +1045,38 @@ describe('jobLog reads the end of the file', () => {
    * cannot be spied on regardless.
    */
   it('goes back for the rest of the file when the window holds too few lines', () => {
+    // Arrange
     const dir = makeDataDir();
     const lines = writeLog(dir, 'job', 40, 10_000);
 
+    // Act & Assert
     expect(jobLog(dir, 'job', 24)).toEqual(lines.slice(-24));
   });
 
   // Fewer lines than asked for is not a widening case, and must not loop: the
   // file starts at byte zero and there is nothing older to find.
   it('answers a short log with all of it', () => {
+    // Arrange
     const dir = makeDataDir();
     const lines = writeLog(dir, 'job', 3, 20);
 
+    // Act & Assert
     expect(jobLog(dir, 'job', 24)).toEqual(lines);
   });
 
   // The unbounded ask is a different path — `runDetached` attaches a finished
   // job's whole log to its history row, and there is no end to read from.
   it('answers an unbounded ask with the whole file', () => {
+    // Arrange
     const dir = makeDataDir();
     const lines = writeLog(dir, 'job', 300, 30);
 
+    // Act & Assert
     expect(jobLog(dir, 'job')).toEqual(lines);
   });
 
   it('answers a missing log with nothing', () => {
+    // Act & Assert
     expect(jobLog(makeDataDir(), 'no-such-job', 24)).toEqual([]);
   });
 
@@ -926,8 +1092,10 @@ describe('jobLog reads the end of the file', () => {
    * it sat there.
    */
   it('answers a confined id with nothing rather than throwing', () => {
+    // Arrange
     const dir = makeDataDir();
 
+    // Act & Assert
     expect(() => jobLog(dir, '../../../../etc/hosts', 24)).not.toThrow();
     expect(jobLog(dir, '../../../../etc/hosts', 24)).toEqual([]);
     expect(jobLog(dir, '../../../../etc/hosts')).toEqual([]);
@@ -959,5 +1127,117 @@ describe('a capture request’s review themes', () => {
 
     // Assert
     expect(parsed.success).toBe(true);
+  });
+});
+
+/**
+ * The reads that fail for a reason other than a missing file: a directory where
+ * the file should be, which is what an unreadable file looks like to every user
+ * this suite may run as.
+ */
+describe('a file that is there and cannot be read', () => {
+  it('names the history file, keeping why it could not be read as the cause', () => {
+    // Arrange
+    const dir = makeDataDir();
+    fs.mkdirSync(path.join(dir, 'history.json'));
+
+    // Act
+    const read = () => readHistory(dir);
+
+    // Assert
+    expect(read).toThrow(
+      expect.objectContaining({
+        message: `Could not read ${path.join(dir, 'history.json')}`,
+        cause: expect.objectContaining({ code: 'EISDIR' }),
+      }),
+    );
+  });
+
+  // The other side of the same branch: no file is an instance that has run nothing.
+  it('reads a history file that is not there as no runs at all', () => {
+    // Arrange
+    const dir = makeDataDir();
+
+    // Act
+    const history = readHistory(dir);
+
+    // Assert
+    expect(history).toEqual([]);
+  });
+
+  // A poll is not worth failing over a marker that holds no record of anything.
+  it('reads a malformed refresh marker as nothing stale, and leaves it', () => {
+    // Arrange
+    const dir = makeDataDir();
+    fs.writeFileSync(path.join(dir, 'refresh.json'), '{"tags":');
+
+    // Act
+    const tags = takeConsoleRefresh(dir);
+
+    // Assert
+    expect(tags).toEqual([]);
+    expect(fs.readFileSync(path.join(dir, 'refresh.json'), 'utf8')).toBe('{"tags":');
+  });
+
+  // The proxy asks this before a byte goes out, so a summary it cannot read is
+  // no comparison rather than a throw, whether it is missing or not JSON.
+  it.each([
+    ['missing', (_report: string) => {}],
+    ['a directory', (report: string) => fs.mkdirSync(path.join(report, 'summary.json'))],
+    [
+      'not JSON',
+      (report: string) => fs.writeFileSync(path.join(report, 'summary.json'), '{'),
+    ],
+  ])('finds no comparison in a report whose summary is %s', (_, lay) => {
+    // Arrange
+    const dir = makeDataDir();
+    const report = within(dir, 'reports', 'a__b');
+    fs.mkdirSync(report, { recursive: true });
+    lay(report);
+
+    // Act
+    const key = comparisonKeyIn(dir, 'a__b', 'atoms__desktop__light__button--primary');
+
+    // Assert
+    expect(key).toBeNull();
+  });
+});
+
+/**
+ * The lock's exclusive create, failing for a reason other than the lock being
+ * taken. Only `writeFileSync` is replaced, and only for the lock's `wx` create:
+ * no file a user of this suite can make refuses that create with anything but
+ * `EEXIST`, which is the taken side `startJob`'s refusal already covers.
+ */
+describe('a lock that cannot be created', () => {
+  it('throws the reason rather than calling the job refused', async () => {
+    // Arrange
+    const dir = makeDataDir();
+    const broken = Object.assign(new Error('EIO: i/o error, open job.lock'), {
+      code: 'EIO',
+    });
+    vi.resetModules();
+    const real = await vi.importActual<typeof import('node:fs')>('node:fs');
+    vi.doMock('node:fs', () => ({
+      ...real,
+      writeFileSync: (...args: Parameters<typeof real.writeFileSync>) => {
+        if ((args[2] as { flag?: string } | undefined)?.flag === 'wx') throw broken;
+        real.writeFileSync(...args);
+      },
+    }));
+
+    try {
+      const jobs = await import('../lib/jobs');
+
+      // Act
+      const start = () => jobs.startJob(dir, compareRequest, workEnding(0));
+
+      // Assert
+      expect(start).toThrow(broken);
+      expect(jobs.readHistory(dir)).toEqual([]);
+    } finally {
+      vi.doUnmock('node:fs');
+      vi.resetModules();
+    }
   });
 });
