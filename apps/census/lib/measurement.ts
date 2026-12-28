@@ -257,6 +257,12 @@ const layoutShift = z.object({
       version: z.string().min(1).optional(),
       commit: z.string().min(1).optional(),
       unreleased,
+      /**
+       * When `result` was read, and what it was read with. A run reads it again only
+       * when that, or the published commit, is another, or a week later
+       * (scripts/layout-shift/reuse.mjs).
+       */
+      read: z.object({ at: z.iso.datetime(), key: z.string().min(1) }).optional(),
       result: shiftSideSchema,
     })
     .optional(),

@@ -1,6 +1,7 @@
 // One load's proxy: it stands between the browser and one origin, on the loopback
-// only, and holds each response for as long as its release says. It never caches
-// and never lets the browser: a cached image or font reads as a false 0.
+// only, and holds each response for as long as its release says. The browser is never
+// let to cache: a cached image or font reads as a false 0. A caller may have the proxy
+// keep the files whose address names their bytes; the page still waits for each.
 import http from 'node:http';
 import https from 'node:https';
 
@@ -27,6 +28,13 @@ const NOT_RETURNED = [
   'strict-transport-security',
   'transfer-encoding',
 ];
+
+/** An answer whose address names its bytes, so that asking for it again says nothing new. */
+const isImmutable = (req, answer) =>
+  req.method === 'GET' &&
+  answer.statusCode === 200 &&
+  req.headers.range === undefined &&
+  /\bimmutable\b/.test(answer.headers['cache-control'] ?? '');
 
 const without = (headers, names) =>
   Object.fromEntries(Object.entries(headers).filter(([name]) => !names.includes(name)));
@@ -122,11 +130,12 @@ function followAnswers() {
 }
 
 /**
- * @param {{ origin: string, host?: string, release: object }} options `origin` is
- *   the server asked, `host` the name it is asked by: production's, on both sides.
+ * @param {{ origin: string, host?: string, release: object, kept?: Map<string, object> }} options `origin` is
+ *   the server asked, `host` the name it is asked by: production's, on both sides;
+ *   `kept`, the immutable files answered so far, shared between the loads of a run.
  * @returns the proxy's own address, what it has `seen`, `sentAt`, and `close`.
  */
-export async function startProxy({ origin, host = new URL(origin).host, release }) {
+export async function startProxy({ origin, host = new URL(origin).host, release, kept }) {
   const upstream = new URL(origin);
   /** `delayed` counts responses by kind; `failed` names those that never came as they should. */
   const seen = {
@@ -191,12 +200,28 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
     if (isRefusal(answer.statusCode)) fail(req, `answered ${answer.statusCode}`);
     const streams = String(headers['content-type']).startsWith('text/event-stream');
     const body = streams ? undefined : await bodyOf(answer);
+    if (!streams && isImmutable(req, answer))
+      kept?.set(req.url, { status: answer.statusCode, headers, body });
+    if (streams) {
+      await held(kind, req.url);
+      res.writeHead(answer.statusCode, headers);
+      return answer.pipe(res);
+    }
+    return send({ status: answer.statusCode, headers, body }, req, res);
+  }
+
+  /** Waits for its kind's release, and counts what was made late. */
+  async function held(kind, url) {
     if (kind !== undefined) {
-      await release[kind](req.url);
+      await release[kind](url);
       if (kind !== 'style') count(kind);
     }
-    res.writeHead(answer.statusCode, headers);
-    return streams ? answer.pipe(res) : res.end(body);
+  }
+
+  async function send({ status, headers, body }, req, res) {
+    await held(kindOf(req), req.url);
+    res.writeHead(status, headers);
+    res.end(body);
   }
 
   const server = http.createServer((req, res) => {
@@ -209,6 +234,11 @@ export async function startProxy({ origin, host = new URL(origin).host, release 
       fail(req, cause.message);
       res.destroy();
     };
+    const again = req.method === 'GET' ? kept?.get(req.url) : undefined;
+    if (again) {
+      send(again, req, res).catch(lost);
+      return;
+    }
     const asked = CLIENTS[upstream.protocol].request(
       {
         hostname: upstream.hostname,

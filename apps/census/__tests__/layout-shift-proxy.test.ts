@@ -112,6 +112,76 @@ describe('startProxy', () => {
     expect(proxy.seen.delayed).toEqual({});
   });
 
+  describe('given files to keep', () => {
+    const IMMUTABLE = 'public,max-age=31536000,immutable';
+
+    /** The same address asked for in two loads that share what is kept. */
+    async function askTwice(answer: RequestListener, dest: string) {
+      const site = await startSite(answer);
+      const kept = new Map<string, object>();
+      const read = [];
+      for (let load = 0; load < 2; load += 1) {
+        const { release, letGo } = heldRelease();
+        const proxy = await startProxy({
+          origin: site.origin,
+          host: HOST,
+          release,
+          kept,
+        });
+        opened.push(proxy);
+        const got = ask(`${proxy.base}/f`, asked(dest));
+        if (dest === 'font') {
+          await vi.waitFor(() => expect(release.font).toHaveBeenCalledWith('/f'));
+          expect(got.text()).toBe('');
+          letGo('font');
+        }
+        const { headers } = await got.whole;
+        read.push({
+          text: got.text(),
+          cache: headers['cache-control'],
+          delayed: proxy.seen.delayed,
+        });
+      }
+      return { site, read };
+    }
+
+    it.each(['font', 'script'])(
+      'asks the site once for an immutable %s, and the page still waits for it',
+      async (dest) => {
+        // Arrange
+        const answer: RequestListener = (_req, res) =>
+          res.writeHead(200, { 'cache-control': IMMUTABLE }).end('bytes');
+
+        // Act
+        const { site, read } = await askTwice(answer, dest);
+
+        // Assert
+        expect(site.asked).toHaveLength(1);
+        const each = {
+          text: 'bytes',
+          cache: 'no-store',
+          delayed: dest === 'font' ? { font: 1 } : {},
+        };
+        expect(read).toEqual([each, each]);
+      },
+    );
+
+    it.each<[string, number, string]>([
+      ['a file that may change', 200, 'public, max-age=0, must-revalidate'],
+      ['an error, whatever its headers', 500, IMMUTABLE],
+    ])('asks again for %s', async (_what, status, cache) => {
+      // Arrange
+      const answer: RequestListener = (_req, res) =>
+        res.writeHead(status, { 'cache-control': cache }).end('bytes');
+
+      // Act
+      const { site } = await askTwice(answer, 'script');
+
+      // Assert
+      expect(site.asked).toHaveLength(2);
+    });
+  });
+
   it.each([
     ['with no word on how it is sent', {}],
     // The console's in production, 21 Dec 2026: prerendered, and still in two parts.

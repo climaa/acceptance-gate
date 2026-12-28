@@ -101,6 +101,12 @@ const { fake, libs } = vi.hoisted(() => {
   };
 });
 
+/** Its key is made of the measurer's own files, which this disk does not have. */
+vi.mock(import('../scripts/layout-shift/reuse.mjs'), async (original) => ({
+  ...(await original()),
+  readingKey: () => 'key',
+}));
+
 vi.mock('../scripts/route-visits-stage.mjs', () => ({
   routeVisitsStage: libs.routeVisitsStage,
 }));

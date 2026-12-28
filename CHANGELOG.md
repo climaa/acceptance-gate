@@ -7,6 +7,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- Census asks a published site for its pages again only when something changed: its commit, the measurer, or the addresses it is asked for; and once a week all the same. It read every site every night, some 37,000 requests that Vercel counts whether a cache answers them or not, against a million a month for every project together. When it does read one, a file whose address names its bytes is asked for once for all the layout-shift loads; the largest paint still asks for everything.
 - Census calls the pairs of files kept out of the refactor targets "Allowed exceptions", where it said "Accepted couplings": the name says what they are to a reader who does not know what a coupling is.
 - Census runs a repository's acceptance suite as its gate does, with the gate's variables and without the pages a server of an earlier build kept: trucutru's suite failed for the first and mape-tournament's for the second, and the routes of both went unmeasured.
 - Census no longer asks for a story of storybook-kit's `ThemedDocsContainer`: it is addon-docs's container handed the toolbar's theme, draws nothing of its own, and cannot mount outside a docs page.
