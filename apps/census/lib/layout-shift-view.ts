@@ -7,22 +7,11 @@
  * that decides gives the figure; the other is a note.
  */
 import { gapHash } from './filter.ts';
-import { type Fold, fold, SHOWN } from './fold.ts';
-import { mayShiftPrompt } from './gap-prompt.ts';
+import { fold, SHOWN } from './fold.ts';
 import {
-  paintBandOf,
-  type PaintVerdict,
-  paintVerdict,
-  type RoutePaint,
-  seconds,
-  slowerOf,
-} from './paint.ts';
-import {
-  type Band,
   bandOf,
   GOOD,
   layoutShiftOf,
-  listedOn,
   NEEDS_WORK,
   PAINT_GOOD,
   PAINT_NEEDS_WORK,
@@ -33,123 +22,38 @@ import {
   type UrlVerdict,
   worseOf,
 } from './layout-shift.ts';
+import { mayShiftOf } from './layout-shift-view/may-shift.ts';
+import { paintRow, readsPaints } from './layout-shift-view/paint.ts';
+import { BAND, shortSelector } from './layout-shift-view/shared.ts';
+import type {
+  LayoutShiftView,
+  ShiftBadge,
+  ShiftFigures,
+  ShiftReadings,
+  ShiftRow,
+} from './layout-shift-view/types.ts';
 import type {
   Gap,
   LayoutShift,
-  MayShiftRow,
   Measurement,
   ShiftSide,
   Workspace,
 } from './measurement.ts';
+import { paintVerdict, type RoutePaint } from './paint.ts';
 import { capitalized, counted } from './words.ts';
 
-export type ShiftTone = 'neutral' | 'success' | 'warning' | 'danger';
-
-export interface ShiftBadge {
-  label: string;
-  tone: ShiftTone;
-}
-
-export interface ShiftFigures {
-  /** What the bar draws: the worse viewport's. */
-  value: number;
-  band: Band | 'removed';
-  text: string;
-  viewport: 'mobile' | 'desktop';
-  other: string;
-  /** The better viewport is over the line too. */
-  otherOver: boolean;
-}
-
-export interface ShiftRow {
-  route: string;
-  /** The address the figures are of, when it is not the route's own name. */
-  url?: string;
-  /** Absent: no side has a figure. */
-  figures?: ShiftFigures;
-  badges: ShiftBadge[];
-  /** What the address reads as, and what the other side adds. */
-  state: string;
-  /** Its other addresses, counted. */
-  more?: string;
-  worked?: string;
-  /** The element that moved, on a row with a gap: its selector's last two parts, and the whole to copy. */
-  moved?: { short: string; full: string };
-  /** Its row in the page's Gaps section. */
-  gapHref?: string;
-  /** Its largest paint, on a card that draws one: every row has it then. */
-  paint?: PaintRow;
-}
-
-/** A route's largest paint beside its layout shift: the slower viewport's, and the other. */
-export interface PaintRow {
-  /** Absent: no clean load gave a figure. */
-  figures?: PaintFigures;
-  badge: ShiftBadge;
-  /** What the figure does not say: why there is none, or that a fix waits for its release. */
-  note?: string;
-  /** The largest element: its selector's last two parts, and the whole to copy. */
-  largest?: { short: string; full: string };
-  /** Its slow-paint gap's row in the page's Gaps section. */
-  gapHref?: string;
-}
-
-export interface PaintFigures {
-  /** Milliseconds, what the bar draws. */
-  value: number;
-  band: Band;
-  text: string;
-  viewport: 'mobile' | 'desktop';
-  other: string;
-  /** The quicker viewport is past the first line too. */
-  otherOver: boolean;
-}
-
-export interface MayShiftView {
-  heading: string;
-  caption: string;
-  rows: MayShiftLine[];
-  folded: Fold<MayShiftLine> | null;
-}
-
-export interface MayShiftLine {
-  id: string;
-  /** `file:line`, relative to the workspace. */
-  place: string;
-  cause: string;
-  prompt: string;
-  label: string;
-}
-
-export type ShiftReadings =
-  | {
-      state: 'measured';
-      counts: ShiftBadge[];
-      bands: string;
-      /** The largest paint's lines, on a card that draws it: its presence is what says so. */
-      paintBands?: string;
-      source: string;
-      rows: ShiftRow[];
-      folded: Fold<ShiftRow> | null;
-      /** The routes with no figure on any side, never folded. */
-      notMeasured: { heading: string; rows: ShiftRow[] } | null;
-      /** The addresses no route answers: a sentence, and a line each when there are more. */
-      unmatched: { text: string; lines: string[] } | null;
-    }
-  | {
-      state: 'unmeasured';
-      title: string;
-      reason: string;
-      notConfirmed: { heading: string; rows: ShiftRow[] } | null;
-    };
-
-export interface LayoutShiftView {
-  title: string;
-  caption: string;
-  /** `null` where nothing measures the workspace's routes: its files alone. */
-  readings: ShiftReadings | null;
-  mayShift: MayShiftView | null;
-}
+export type {
+  LayoutShiftView,
+  MayShiftLine,
+  MayShiftView,
+  PaintFigures,
+  PaintRow,
+  ShiftBadge,
+  ShiftFigures,
+  ShiftReadings,
+  ShiftRow,
+  ShiftTone,
+} from './layout-shift-view/types.ts';
 
 const figure = (value: number) => value.toFixed(3);
 
@@ -157,11 +61,6 @@ const figure = (value: number) => value.toFixed(3);
 
 const LAST_TIME = `over ${GOOD} last time`;
 
-const BAND: Record<Band, ShiftBadge> = {
-  good: { label: 'good', tone: 'success' },
-  'needs-work': { label: 'needs work', tone: 'warning' },
-  poor: { label: 'poor', tone: 'danger' },
-};
 const REMOVED: ShiftBadge = { label: 'removed', tone: 'neutral' };
 const NOT_CONFIRMED: ShiftBadge = { label: 'not confirmed', tone: 'warning' };
 
@@ -283,12 +182,6 @@ function figuresOf({ reads, shown }: UrlVerdict): ShiftFigures | undefined {
   };
 }
 
-/** `main>div.a>p.b` → `… >div.a>p.b`: the last two parts, enough to know it by. */
-function shortSelector(full: string): string {
-  const parts = full.split('>');
-  return parts.length < 3 ? full : `… >${parts.slice(-2).join('>')}`;
-}
-
 function rowOf(
   verdict: RouteVerdict,
   shift: LayoutShift,
@@ -312,63 +205,6 @@ function rowOf(
     ...(gapHref !== undefined && { gapHref }),
   };
 }
-
-/* ── A route's largest paint ─────────────────────────────────────────── */
-
-const NOT_MEASURED: ShiftBadge = { label: 'not measured', tone: 'neutral' };
-
-function paintFigures({ shown }: PaintVerdict): PaintFigures | undefined {
-  if (shown === undefined) return undefined;
-  const { viewport, value } = slowerOf(shown.read);
-  const quicker = viewport === 'mobile' ? 'desktop' : 'mobile';
-  return {
-    value,
-    band: paintBandOf(value),
-    text: seconds(value),
-    viewport,
-    other: `${quicker} ${seconds(shown.read[quicker])}`,
-    otherOver: paintBandOf(shown.read[quicker]) !== 'good',
-  };
-}
-
-/** What a paint's figure leaves unsaid. */
-function paintNote({ shown, other, fixedNotReleased, reason }: PaintVerdict) {
-  if (shown === undefined)
-    return `LCP not measured${reason === undefined ? '' : `: ${reason}`}`;
-  if (fixedNotReleased && other)
-    return `LCP fixed, not released; production ${seconds(slowerOf(other.read).value)}`;
-  return undefined;
-}
-
-function paintRow(
-  paint: RoutePaint | undefined,
-  hrefs: ReadonlyMap<string, string>,
-): PaintRow {
-  const verdict = paint?.shown;
-  if (paint === undefined || verdict === undefined) return { badge: NOT_MEASURED };
-  const figures = paintFigures(verdict);
-  const note = paintNote(verdict);
-  const largest = verdict.shown?.read.largest;
-  const gapHref = paint.gap ? hrefs.get(paint.route) : undefined;
-  return {
-    ...(figures && { figures }),
-    badge: figures ? BAND[figures.band] : NOT_MEASURED,
-    ...(note !== undefined && { note }),
-    ...(largest !== undefined && {
-      largest: { short: shortSelector(largest), full: largest },
-    }),
-    ...(gapHref !== undefined && { gapHref }),
-  };
-}
-
-/** Whether any side made a clean load: the card then draws the paints, and is Web vitals. */
-const readsPaints = (paints: readonly RoutePaint[], shift: LayoutShift) =>
-  paints.some(({ shown }) => shown?.shown !== undefined || shown?.reason !== undefined) ||
-  [shift.production?.result, shift.local].some(
-    (side) =>
-      side?.state === 'measured' &&
-      listedOn(side).some(({ read }) => read.state !== 'absent' && read.paint),
-  );
 
 /* ── The card ────────────────────────────────────────────────────────── */
 
@@ -522,36 +358,6 @@ function readingsOf(
     ...fold(withPaint(read), Math.max(SHOWN, kept), 'route'),
     notMeasured: group(drawn(ordered.filter((r) => !r.shown?.shown)), 'not measured'),
     unmatched: unmatchedOf(unmatched),
-  };
-}
-
-const CAUSE: Record<MayShiftRow['cause'], string> = {
-  'image-without-size': '<img> without width and height',
-  'suspense-without-fallback': '<Suspense> without a fallback',
-};
-
-function mayShiftOf(ws: Workspace): MayShiftView | null {
-  const visual = ws.dimensions.visual;
-  if (visual.state !== 'measured' || !visual.mayShift?.length) return null;
-  // Two tags of one cause on one line are one place to look at, and one command.
-  const places = new Map(
-    visual.mayShift.map((row) => [`${row.file}:${row.line} ${row.cause}`, row]),
-  );
-  const rows = [...places].map(([id, row]) => {
-    const place = `${row.file}:${row.line}`;
-    return {
-      id,
-      place,
-      cause: CAUSE[row.cause],
-      prompt: mayShiftPrompt(ws.path, row),
-      label: `Copy /sc:improve prompt for ${place}, ${CAUSE[row.cause]}`,
-    };
-  });
-  return {
-    heading: `${counted(rows.length, 'place')} in the code may shift`,
-    caption:
-      'Read in the source, not measured. A risk, not a shift that was seen; it opens no gap.',
-    ...fold(rows, SHOWN, 'place'),
   };
 }
 
