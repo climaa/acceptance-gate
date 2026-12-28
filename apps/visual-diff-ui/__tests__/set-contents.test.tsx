@@ -2,6 +2,7 @@
 // `**/*.tsx` include means tsc typechecks this file.
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EmptyState, type EmptyStateProps } from '@gate/ui';
 import { SetContents } from '../components/SetContents';
 import { SetTemplate, type SetTemplateProps } from '../components/SetTemplate';
 import type { CanonicalSet } from '../lib/baselines';
@@ -143,10 +144,10 @@ describe('SetContents', () => {
     // Arrange: readSetShots answers null, as it does with no checkout behind the instance.
 
     // Act
-    const element = (await contentsFor('baselines')) as ReactElement<{ message: string }>;
+    const element = (await contentsFor('baselines')) as ReactElement<EmptyStateProps>;
 
     // Assert
-    expect(element.type).not.toBe(SetTemplate);
+    expect(element.type).toBe(EmptyState);
     expect(element.props.message).toMatch(/no checkout behind it/);
   });
 
