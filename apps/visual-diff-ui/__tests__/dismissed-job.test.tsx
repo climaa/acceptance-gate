@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.tsx` include means tsc typechecks this file.
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDismissedJob } from '../hooks/useDismissedJob';
 import { DISMISS_STORAGE_KEY } from '../lib/dismiss-state';
@@ -94,34 +95,56 @@ afterEach(() => {
 
 describe('useDismissedJob', () => {
   it('starts from what this browser already holds', () => {
+    // Arrange
     localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
 
+    // Act
     render(<Dismissed />);
 
+    // Assert
     expect(shown()).toBe(JOB);
   });
 
+  // The server has no storage: whatever this browser put away, the HTML it is
+  // sent says nothing is, and hydration reads the real answer afterwards.
+  it('renders nothing dismissed on the server, whatever this browser holds', () => {
+    // Arrange
+    localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
+
+    // Act
+    const html = renderToStaticMarkup(<Dismissed />);
+
+    // Assert
+    expect(html).toContain('<span data-testid="dismissed">none</span>');
+  });
+
   it('picks up a dismissal made in another tab', () => {
+    // Arrange
     render(<Dismissed />);
     expect(shown()).toBe('none');
 
+    // Act
     writeFromAnotherTab(JOB);
 
+    // Assert
     expect(shown()).toBe(JOB);
   });
 
   // `event.key === null` is the whole store being cleared, which is this key
   // too — the one storage event that names no key and still concerns us.
   it('picks up the whole store being cleared', () => {
+    // Arrange
     localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
     render(<Dismissed />);
     expect(shown()).toBe(JOB);
 
+    // Act
     localStorage.clear();
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: null }));
     });
 
+    // Assert
     expect(shown()).toBe('none');
   });
 
@@ -135,6 +158,7 @@ describe('useDismissedJob', () => {
    * moved, so a store that re-read it would render exactly the same thing.
    */
   it('does not even read its key when another key moved', () => {
+    // Arrange
     render(<Dismissed />);
     const original = Storage.prototype.getItem;
     let reads = 0;
@@ -145,6 +169,7 @@ describe('useDismissedJob', () => {
     };
 
     try {
+      // Act
       // The write lands, so a store that ignored the key would see a change.
       localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
       act(() => {
@@ -153,6 +178,7 @@ describe('useDismissedJob', () => {
         );
       });
 
+      // Assert
       expect(reads).toBe(0);
       expect(shown()).toBe('none');
     } finally {
@@ -172,23 +198,29 @@ describe('useDismissedJob', () => {
    * and prove nothing. The write is what the guard actually saves.
    */
   it('writes nothing when the same run is dismissed twice', () => {
+    // Arrange
     localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
     render(<Dismissed />);
     const writes = vi.spyOn(Storage.prototype, 'setItem');
 
+    // Act
     act(() => screen.getByRole('button', { name: 'dismiss' }).click());
 
+    // Assert
     expect(shown()).toBe(JOB);
     expect(writes).not.toHaveBeenCalled();
   });
 
   it('shows a dismissal made in this tab', () => {
+    // Arrange
     render(<Dismissed />);
 
+    // Act
     act(() => {
       screen.getByRole('button', { name: 'dismiss' }).click();
     });
 
+    // Assert
     expect(shown()).toBe(JOB);
     expect(localStorage.getItem(DISMISS_STORAGE_KEY)).toBe(JOB);
   });
@@ -199,12 +231,15 @@ describe('useDismissedJob', () => {
    * back from `dismiss` rather than taken as an argument later.
    */
   it('undoes a dismissal back to nothing', () => {
+    // Arrange
     render(<Undoable />);
     dismissHoldingUndo();
     expect(shown()).toBe(JOB);
 
+    // Act
     act(() => held.undo?.());
 
+    // Assert
     expect(shown()).toBe('none');
     expect(localStorage.getItem(DISMISS_STORAGE_KEY)).toBeNull();
   });
@@ -212,13 +247,16 @@ describe('useDismissedJob', () => {
   // Undoing restores what was there before, not "nothing" — a reviewer who had
   // already put a run away by hand keeps it away through a refused start.
   it('undoes back to the dismissal it replaced', () => {
+    // Arrange
     localStorage.setItem(DISMISS_STORAGE_KEY, OTHER_JOB);
     render(<Undoable />);
     dismissHoldingUndo();
     expect(shown()).toBe(JOB);
 
+    // Act
     act(() => held.undo?.());
 
+    // Assert
     expect(shown()).toBe(OTHER_JOB);
   });
 });
