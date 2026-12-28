@@ -350,7 +350,13 @@ through the Pencil MCP, save, and compare what it exported with the baselines
 - It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient, selects
   (the native chevron only where the select keeps its native `appearance`) and radios,
   and a text field's or a textarea's value or, empty, its placeholder, a textarea's one
-  line at a time where it wraps. Siblings are drawn in the order CSS paints them, a
+  line at a time where it wraps, and a field's line where its `text-align` puts it. It
+  draws an `outline` over what its element holds, and a `box-shadow` that is a ring (a
+  spread, no offset, no blur; an `inset` one inside the border); any other shadow is not
+  drawn. A rounded box its clip cuts keeps the corners the clip leaves. Text is taken a
+  character as a reader sees one, so an emoji stays whole; a line cut by
+  `text-overflow: ellipsis` ends in `…`, and `line-through` is a rectangle over it. A
+  colour whose opacity differs between the themes is drawn once per theme. Siblings are drawn in the order CSS paints them, a
   positioned one after the rest and by z-index, and an element faded with `opacity`
   that paints more than one thing is one group at that opacity, as the browser fades
   it. Of a closed `<details>` it draws the summary alone. It reports an image or any
@@ -361,7 +367,8 @@ through the Pencil MCP, save, and compare what it exported with the baselines
   among them
   (`tiles-from-dom/list-markers.mjs`). An `outside` marker is still not drawn. A number
   set in `tabular-nums` draws at its proportional width in Pen, so its full stop can sit
-  a few pixels left of the screenshot's.
+  a few pixels left of the screenshot's; a figure standing alone starts where its ink
+  does.
 
 ## Starting from the template
 

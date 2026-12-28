@@ -30,7 +30,10 @@ const PAGE = `
     borderLeftWidth: '0px', paddingLeft: '0px', color: 'rgb(4, 5, 6)',
     fontFamily: 'Inter', fontSize: '10px', fontWeight: '400', fontStyle: 'normal',
     letterSpacing: 'normal', textTransform: 'none', fill: 'rgb(7, 8, 9)',
-    fillOpacity: '1', stroke: 'none', strokeWidth: '0', ...over,
+    fillOpacity: '1', stroke: 'none', strokeWidth: '0', borderRightWidth: '0px',
+    paddingRight: '0px', textAlign: 'start', textOverflow: 'clip',
+    textDecorationLine: 'none', fontVariantNumeric: 'normal', boxShadow: 'none',
+    outlineStyle: 'none', outlineWidth: '0px', ...over,
   });
   const box = { left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10 };
   const el = (tagName, over, extra) => ({
@@ -57,7 +60,9 @@ const PAGE = `
   const document = {
     documentElement: {}, querySelector: () => root, head: { append() {} },
     createElement: () => ({ getContext: () => ({
-      measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }),
+      measureText: (s) => ({
+        width: s.length * 5, fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2,
+      }),
     }) }),
     createRange: () => ({ setStart() {}, setEnd() {}, getClientRects: () => [box] }),
   };
