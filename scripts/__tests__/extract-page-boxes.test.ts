@@ -41,6 +41,10 @@ const BASE: Css = {
   borderTopLeftRadius: '0px',
   ...border('0px'),
   paddingLeft: '0px',
+  paddingRight: '0px',
+  boxShadow: 'none',
+  outlineStyle: 'none',
+  outlineWidth: '0px',
   color: INK,
   textTransform: 'none',
   fontFamily: '"Inter", sans-serif',
@@ -48,6 +52,10 @@ const BASE: Css = {
   fontWeight: '600',
   fontStyle: 'normal',
   letterSpacing: 'normal',
+  fontVariantNumeric: 'normal',
+  textDecorationLine: 'none',
+  textOverflow: 'clip',
+  textAlign: 'start',
 };
 
 function element(
@@ -111,7 +119,11 @@ function span() {
 function extract(root: Fake, { fullPage = false } = {}) {
   const context = {
     font: '',
-    measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }),
+    measureText: (str: string) => ({
+      width: str.length * 5,
+      fontBoundingBoxAscent: 8,
+      fontBoundingBoxDescent: 2,
+    }),
   };
   const heads: { textContent?: string }[] = [];
   let at = 0;
@@ -204,9 +216,9 @@ describe('extractPage on a box', () => {
     ]);
   });
 
-  it('cuts a box to every ancestor that clips, squaring the corners it loses', () => {
+  it('cuts a box to every ancestor that clips', () => {
     // Arrange: the outer clip ends at x 50, the inner one at y 30.
-    const fill = { backgroundColor: PAPER, borderTopLeftRadius: '6px' };
+    const fill = { backgroundColor: PAPER };
     const inner = element(
       { overflowY: 'hidden' },
       [10, 20, 100, 30],

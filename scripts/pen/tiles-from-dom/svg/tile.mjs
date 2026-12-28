@@ -27,12 +27,25 @@ function elements(pairs, tables, undrawn) {
       if (!undrawn.includes(what)) undrawn.push(what);
       continue;
     }
-    const colour = sentinel(pair.flag, tables.style(pair.op), tables.slot(pair));
-    body.push(
-      element(pair.op, colour, (pair.flag === 2 ? pair.dark : pair.light)?.[3] ?? 1),
-    );
+    body.push(...themed(pair, tables));
   }
   return body;
+}
+
+/** One pair's element, or one per theme where the themes' opacities differ: a node
+ *  has one opacity.
+ *  @param {Pair} pair @param {ReturnType<typeof import('./tables.mjs').createTables>} tables
+ *  @returns {string[]} */
+function themed(pair, tables) {
+  const [la, da] = [pair.light?.[3] ?? 1, pair.dark?.[3] ?? 1];
+  const split = pair.flag === 0 && Math.abs(la - da) > 0.004;
+  return (split ? [1, 2] : [pair.flag]).map((flag) =>
+    element(
+      pair.op,
+      sentinel(flag, tables.style(pair.op), tables.slot(pair)),
+      flag === 2 ? da : la,
+    ),
+  );
 }
 
 /** One tile: its marker, then every paired operation in paint order.
