@@ -235,6 +235,37 @@ describe('GET /api/designs', () => {
     }
   });
 
+  // A listed board the served checkout has not exported is the same 404 as a
+  // name off the list, and one that cannot be read (a directory where the PNG
+  // should be) is too: a broken image, never a 500.
+  it.each([
+    ['not exported', (_exports: string) => {}],
+    [
+      'a directory where the PNG should be',
+      (exports: string) => fs.mkdirSync(path.join(exports, '01-atoms-1.png')),
+    ],
+  ])('answers a listed board that is %s with a 404', async (_, lay) => {
+    // Arrange
+    const served = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-served-')));
+    temporaryDirs.push(served);
+    fs.writeFileSync(path.join(served, 'pnpm-workspace.yaml'), 'packages: []\n');
+    const exports = path.join(served, 'designs', 'exports');
+    fs.mkdirSync(exports, { recursive: true });
+    lay(exports);
+    vi.stubEnv('VISUAL_DIFF_SERVED_ROOT', served);
+
+    try {
+      // Act
+      const response = await ask('?board=01-atoms-1');
+
+      // Assert
+      expect(response.status).toBe(404);
+      expect(response.headers.get('content-type')).not.toBe('image/png');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   // A variable that names no checkout serves nothing rather than the console's own.
   it('answers a 404 when the named repository is not a checkout', async () => {
     // Arrange
