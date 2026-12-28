@@ -130,6 +130,33 @@ describe('Pair', () => {
     expect(container.textContent).toBe('end');
   });
 
+  it.each([
+    ['0', 0],
+    ['an empty string', ''],
+  ])('shows a slot whose when is %s: falsy is not hidden', (_, when) => {
+    // Arrange
+    const ui = (
+      <Pair>
+        <Pair.Start when={when}>
+          <p>start</p>
+        </Pair.Start>
+        <Pair.End>
+          <p>end</p>
+        </Pair.End>
+      </Pair>
+    );
+
+    // Act
+    const { container } = render(ui);
+
+    // Assert
+    const pair = container.querySelector('.ds-pair');
+    expect([...(pair?.children ?? [])].map((c) => c.textContent)).toEqual([
+      'start',
+      'end',
+    ]);
+  });
+
   it('calls a function child with its when value', () => {
     // Arrange
     const value: { label: string } | null = { label: 'measured' };
