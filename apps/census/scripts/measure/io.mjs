@@ -37,13 +37,14 @@ export function readJsonOrFail(file) {
   }
 }
 
-/** Run a command; its status and what it printed. */
-export function spawn(ctx, command, args, cwd = ctx.root, env = {}) {
+/** Run a command; its status and what it printed. `options` adds to spawnSync's, a timeout say. */
+export function spawn(ctx, command, args, cwd = ctx.root, env = {}, options = {}) {
   return spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
     maxBuffer: BIG,
     env: { ...process.env, ...env },
+    ...options,
   });
 }
 

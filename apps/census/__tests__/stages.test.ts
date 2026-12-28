@@ -45,25 +45,34 @@ describe('stagesFor', () => {
     });
   });
 
-  it.each([2, 3])('refuses level %i in audit mode: it needs a container', (level) => {
+  it('runs the suites and fallow’s coverage at level 2 in audit mode, and nothing that serves a page', () => {
     // Act
-    const plan = stagesFor(level, true);
+    const plan = stagesFor(2, true);
 
     // Assert
     expect(plan).toEqual({
-      refusal: `level ${level} runs only inside the audit container, which does not exist yet`,
+      prerequisites: false,
+      suites: true,
+      processRuns: true,
+      storybook: false,
+      layoutShift: false,
+      routeVisits: false,
+      fallowCoverage: true,
     });
   });
 
-  it('refuses level 4 in audit mode too: it runs the repository it measures', () => {
-    // Act
-    const plan = stagesFor(4, true);
+  it.each([3, 4])(
+    'refuses level %i in audit mode: the container runs level 2 alone',
+    (level) => {
+      // Act
+      const plan = stagesFor(level, true);
 
-    // Assert
-    expect(plan).toEqual({
-      refusal: 'level 4 runs only inside the audit container, which does not exist yet',
-    });
-  });
+      // Assert
+      expect(plan).toEqual({
+        refusal: `level ${level} is not built yet: the audit container runs level 2 alone`,
+      });
+    },
+  );
 });
 
 /**
@@ -93,6 +102,14 @@ describe('fallowInvocation', () => {
       prefix: ['-y', 'fallow@3.36.0'],
       suffix: [],
     });
+  });
+
+  it('runs the fallow the audit image installed, without a cache, inside the container', () => {
+    // Act
+    const invocation = fallowInvocation('audit', '3.36.0', 'container');
+
+    // Assert
+    expect(invocation).toEqual({ command: 'fallow', prefix: [], suffix: ['--no-cache'] });
   });
 
   it("runs a seeded checkout's own pinned fallow", () => {

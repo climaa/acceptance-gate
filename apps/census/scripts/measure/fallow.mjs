@@ -17,7 +17,11 @@ function checkoutKind(ctx) {
 }
 
 function fallow(ctx, args) {
-  const { command, prefix, suffix } = fallowInvocation(checkoutKind(ctx), FALLOW_VERSION);
+  const { command, prefix, suffix } = fallowInvocation(
+    checkoutKind(ctx),
+    FALLOW_VERSION,
+    ctx.inContainer ? 'container' : 'host',
+  );
   const parsed = JSON.parse(
     run(ctx, command, [...prefix, ...args, ...suffix, '--format', 'json'], ctx.root, {
       allowExit: true,

@@ -52,8 +52,16 @@
 // pinned through uvx (lib/collect/python-health.ts), each run once from the
 // scratch directory over the absolute paths of the Python workspaces' tracked
 // files. With no uvx, the Python workspaces are unmeasured and the rest goes on.
-// Levels 2 to 4 run the repository and need a container that does not exist
-// yet: the run refuses them, exiting 2.
+// `--level 2` runs the repository's vitest suites, so on the host it measures
+// nothing itself: it starts the audit container (measure/audit-container.mjs,
+// lib/audit-container.ts), which installs the checkout's copy behind a proxy
+// that reaches the package registry alone, then runs this file inside it, with
+// no network: the suites with coverage, then fallow over the merged map. With no
+// Docker it exits 2. What level 2 cannot measure is unmeasured with its reason,
+// never a zero: a workspace whose runner is not vitest, an install that failed,
+// a suite that ran past its timeout or wrote no report. Python workspaces' tests
+// are left as level 1 leaves them, and their Health is unmeasured: the image
+// holds no uvx. Levels 3 and 4 are refused, exiting 2.
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,6 +79,7 @@ import { acceptanceLeftToParent } from '../lib/core-packages.ts';
 import { deriveGaps } from '../lib/gaps.ts';
 import { layoutShiftStage } from './layout-shift-stage.mjs';
 import { acceptanceInputs } from './measure/acceptance.mjs';
+import { measureInContainer } from './measure/audit-container.mjs';
 import { measureWorkspaces } from './measure/dimensions.mjs';
 import { FALLOW_VERSION, acceptedReports, fallowReports } from './measure/fallow.mjs';
 import { fail, log, readJson } from './measure/io.mjs';
@@ -119,13 +128,24 @@ function refuseDirtyTree(ctx) {
     );
 }
 
+/** The vitest a level-2 audit's suites ran, as its install laid it out; nothing when none ran. */
+function auditedVitest(ctx, list, runs) {
+  if (runs.size === 0) return {};
+  const manifest = ['.', ...list.map((ws) => ws.path)]
+    .map((from) => join(ctx.root, from, 'node_modules', 'vitest', 'package.json'))
+    .find((file) => existsSync(file));
+  return manifest ? { vitest: readJson(manifest).version } : {};
+}
+
 /**
  * The tools' versions: this repository names its fallow, another checkout has its
- * own installed. An audit installs nothing, and runs only the fallow named above.
+ * own installed. An audit runs the fallow named above, and at level 2 the vitest
+ * its own install brought.
  */
-function toolVersions(ctx, list, python) {
+function toolVersions(ctx, list, python, runs) {
   if (ctx.discovery)
     return {
+      ...auditedVitest(ctx, list, runs),
       ...(list.some((ws) => !isPython(ws)) ? { fallow: FALLOW_VERSION } : {}),
       ...(python?.reports === undefined ? {} : PYTHON_TOOLS),
       node: process.versions.node,
@@ -171,6 +191,8 @@ const NO_SHIFTS = { shifts: new Map() };
 export function main() {
   const ctx = target();
   refuseDirtyTree(ctx);
+  // Level 2 asked for on the host: the audit container measures, never this process.
+  if (ctx.container) return measureInContainer(ctx);
   rmSync(ctx.out, { recursive: true, force: true });
   mkdirSync(ctx.out, { recursive: true });
   const { list, leftOut } = measurable(ctx);
@@ -237,7 +259,7 @@ export function main() {
     repo: ctx.config.repo,
     commit: ctx.git('rev-parse', 'HEAD'),
     measuredAt: new Date().toISOString(),
-    tools: toolVersions(ctx, list, python),
+    tools: toolVersions(ctx, list, python, runs),
     pyramid: {
       unit: [...runs.values()].reduce((sum, r) => sum + r.tests, 0),
       visual: sources.baselines.length,

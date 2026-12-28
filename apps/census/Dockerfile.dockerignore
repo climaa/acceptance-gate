@@ -1,0 +1,19 @@
+# What the audit image's build (apps/census/Dockerfile) leaves out of its context,
+# the repository's root. node_modules holds the host's platform's binaries; .env
+# files hold secrets, and the image must never carry one.
+**/node_modules
+.pnpm-store
+.git
+**/.env
+**/.env.*
+!.env.example
+.claude
+.census
+.visual-diff
+**/.visual-diff
+**/.next
+**/.next-*
+**/.turbo
+**/storybook-static
+**/__baselines__
+designs

@@ -58,6 +58,7 @@ const config = defineConfig({
         'scripts/layout-shift/*.mjs',
         'scripts/measure.mjs',
         'scripts/measure/*.mjs',
+        'scripts/registry-proxy.mjs',
         'scripts/report.mjs',
       ],
       // Screen stories, their samples and frames stay out: Storybook renders

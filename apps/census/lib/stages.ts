@@ -6,10 +6,14 @@
  *
  * Level 1 is static: nothing of the repository runs, so every stage is off and
  * fallow, or for Python radon, complexipy and vulture, read its files alone.
- * Levels 2 to 4 run the repository's own code, so a repository census does not
- * own is measured at them only inside a container that is not built yet; the
- * plan refuses. This repository, measured outside
- * audit mode, is level 4 with every stage on, as every run was before levels.
+ * Level 2 runs the repository's own tests, so a repository census does not own
+ * is measured at it only inside the audit container (lib/audit-container.ts):
+ * the vitest suites with coverage, what their child processes left, and fallow
+ * handed the merged map. Nothing that builds or serves a page runs: no
+ * Storybook, no layout shift, no route visits, and no turbo prerequisite.
+ * Levels 3 and 4 are not built for an audit yet; the plan refuses them. This
+ * repository, measured outside audit mode, is level 4 with every stage on, as
+ * every run was before levels.
  */
 
 export interface Stages {
@@ -41,12 +45,21 @@ const every = (on: boolean): Stages => ({
   fallowCoverage: on,
 });
 
+/** Level 2 in audit mode: the tests and the coverage they leave, nothing that serves a page. */
+const TESTS_ONLY: Stages = {
+  ...every(false),
+  suites: true,
+  processRuns: true,
+  fallowCoverage: true,
+};
+
 /** The stages a level runs, or the sentence refusing it. */
 export function stagesFor(level: number, audit: boolean): Stages | { refusal: string } {
   if (level === 1) return every(false);
+  if (level === 2 && audit) return TESTS_ONLY;
   if (level === 4 && !audit) return every(true);
   return {
-    refusal: `level ${level} runs only inside the audit container, which does not exist yet`,
+    refusal: `level ${level} is not built yet: the audit container runs level 2 alone`,
   };
 }
 
@@ -66,11 +79,18 @@ export interface FallowInvocation {
  * one and an audited one run the version census names, through npx. An audit
  * also passes `--no-cache`: fallow otherwise writes `.fallow/` into the
  * directory it reads, and an audited checkout is left byte for byte as it was,
- * ignored files included.
+ * ignored files included. Inside the audit container (`where`) there is no
+ * network for npx: the image installed that version, and it runs as it is.
  */
-export function fallowInvocation(checkout: Checkout, version: string): FallowInvocation {
+export function fallowInvocation(
+  checkout: Checkout,
+  version: string,
+  where: 'host' | 'container' = 'host',
+): FallowInvocation {
   if (checkout === 'elsewhere')
     return { command: 'pnpm', prefix: ['exec', 'fallow'], suffix: [] };
+  if (where === 'container')
+    return { command: 'fallow', prefix: [], suffix: ['--no-cache'] };
   return {
     command: 'npx',
     prefix: ['-y', `fallow@${version}`],

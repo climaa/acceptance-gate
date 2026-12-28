@@ -2,6 +2,13 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import {
+  NO_VITEST,
+  SUITE_MINUTES,
+  suiteFailure,
+  unrunnableSuite,
+  vitestBin,
+} from '../../lib/audit-container.ts';
 import { measuresCoverage } from '../../lib/collect/code.ts';
 import { ownTests } from '../../lib/collect/left-out.ts';
 import { testPrerequisites } from '../../lib/collect/prerequisites.ts';
@@ -33,6 +40,39 @@ export function vitestKinds(runs) {
     : {};
 }
 
+/**
+ * An audited suite, inside the audit container: the vitest its install laid out,
+ * stopped past its timeout. A suite whose tests fail still reports; one that
+ * wrote no report, or ran too long, is why its Code is unmeasured.
+ */
+function auditedSuite(ctx, args, cwd, out) {
+  const bin = vitestBin(cwd, ctx.root, existsSync);
+  if (!bin) return NO_VITEST;
+  const result = spawn(
+    ctx,
+    bin,
+    ['run', ...args],
+    cwd,
+    { NODE_V8_COVERAGE: ctx.children },
+    { timeout: SUITE_MINUTES * 60_000, killSignal: 'SIGKILL' },
+  );
+  const failure = suiteFailure({
+    timedOut: result.error?.code === 'ETIMEDOUT',
+    status: result.status,
+    reported: existsSync(join(out, 'tests.json')),
+  });
+  if (failure) log(exited(`vitest in ${cwd}`, result));
+  return failure;
+}
+
+/** This repository's suite, or a seeded checkout's: one that exits non-zero stops the run. */
+function ownSuite(ctx, args, cwd) {
+  run(ctx, 'pnpm', ['exec', 'vitest', 'run', ...args], cwd, {
+    env: { NODE_V8_COVERAGE: ctx.children },
+  });
+  return undefined;
+}
+
 /** One suite run: coverage into `.census/<dir>` when the config measures it, test totals always. */
 function runSuite(ctx, config, dir, leftOut) {
   const measured = measuresCoverage(config, (path) => ctx.readTracked(path) ?? '');
@@ -46,21 +86,17 @@ function runSuite(ctx, config, dir, leftOut) {
       ]
     : ['--coverage.enabled=false'];
   log(`vitest ${config}${measured ? ' (coverage)' : ''}`);
-  run(
-    ctx,
-    'pnpm',
-    [
-      'exec',
-      'vitest',
-      'run',
-      ...(shared ? ['--config', config] : []),
-      ...coverage,
-      '--reporter=json',
-      `--outputFile=${join(out, 'tests.json')}`,
-    ],
-    shared ? ctx.root : join(ctx.root, dirname(config)),
-    { env: { NODE_V8_COVERAGE: ctx.children } },
-  );
+  const args = [
+    ...(shared ? ['--config', config] : []),
+    ...coverage,
+    '--reporter=json',
+    `--outputFile=${join(out, 'tests.json')}`,
+  ];
+  const cwd = shared ? ctx.root : join(ctx.root, dirname(config));
+  const failure = ctx.discovery
+    ? auditedSuite(ctx, args, cwd, out)
+    : ownSuite(ctx, args, cwd);
+  if (failure) return { measured, tests: 0, failure, dir: out, config };
   const report = ownTests(readJson(join(out, 'tests.json')), leftOut, ctx.root);
   return {
     measured,
@@ -113,7 +149,12 @@ function prerequisite(ctx, task) {
 
 export function runSuites(ctx, list, blocked, leftOut) {
   const runs = new Map();
-  for (const ws of list) {
+  // An audit whose install failed has nothing to run its suites with.
+  if (ctx.installFailed) return runs;
+  // An audit runs vitest alone: a workspace the discovery gave another runner is left as it is.
+  const runnable = (ws) =>
+    !ctx.discovery || !unrunnableSuite(ctx.discovery.tests, ws.path);
+  for (const ws of list.filter(runnable)) {
     const config = configOf(ctx, ws);
     if (config && !blocked.has(ws.path) && !runs.has(config))
       runs.set(config, runSuite(ctx, config, config.replaceAll('/', '_'), leftOut));
@@ -139,13 +180,19 @@ export function processRuns(ctx) {
   );
 }
 
-/** Every measured suite's coverage map in one file: fallow takes a single `--coverage`. */
+/**
+ * Every measured suite's coverage map in one file: fallow takes a single
+ * `--coverage`. `undefined` when no suite left one, so fallow estimates rather
+ * than reading every function as untested.
+ */
 export function mergeCoverage(ctx, runs) {
   const merged = {};
-  for (const r of runs.values()) {
-    const file = join(r.dir, 'coverage-final.json');
-    if (r.measured && existsSync(file)) Object.assign(merged, readJson(file));
-  }
+  const files = [...runs.values()]
+    .filter((r) => r.measured)
+    .map((r) => join(r.dir, 'coverage-final.json'))
+    .filter((file) => existsSync(file));
+  if (files.length === 0) return undefined;
+  for (const file of files) Object.assign(merged, readJson(file));
   const path = join(ctx.out, 'coverage-final.json');
   writeFileSync(path, JSON.stringify(merged));
   return path;

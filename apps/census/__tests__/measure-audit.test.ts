@@ -199,6 +199,9 @@ async function measure(): Promise<void> {
 const written = () =>
   JSON.parse(fake.files.get(path.join(DATA, 'measurement.json'))!) as Measurement;
 const underRoot = () => [...fake.files.keys()].filter((k) => k.startsWith(`${ROOT}/`));
+/** The phase a `docker run` names (`--name census-audit-…-<phase>`); `undefined` for another call. */
+const phaseName = (args: string[]) =>
+  args[0] === 'run' ? args[args.indexOf('--name') + 1]!.split('-').at(-1) : undefined;
 
 describe('census:measure in audit mode', () => {
   const argv = process.argv;
@@ -449,20 +452,432 @@ describe('census:measure in audit mode', () => {
     });
   });
 
-  describe('refuses before anything runs', () => {
-    it.each(['2', '3'])('level %s, which needs the audit container', async (level) => {
+  /**
+   * Level 2 asked for on the host: the run spawns `docker` and nothing else of
+   * its own, so nothing of the audited repository runs here.
+   */
+  describe('at level 2, on the host', () => {
+    /** Each docker call, with the phase a `run` names, so the order reads. */
+    const dockerCalls = () =>
+      (fake.spawn.mock.calls as [string, string[]][]).map(([command, args]) => {
+        expect(command).toBe('docker');
+        if (args[0] !== 'run') return args.slice(0, 2).join(' ');
+        const name = args[args.indexOf('--name') + 1]!;
+        return `run ${name.slice(name.lastIndexOf('-') + 1)}`;
+      });
+    const phaseArgs = (phase: string) =>
+      (fake.spawn.mock.calls as [string, string[]][]).find(
+        ([, args]) =>
+          args[0] === 'run' && args[args.indexOf('--name') + 1]!.endsWith(`-${phase}`),
+      )?.[1];
+
+    /** Docker as it answers on a machine with it; `answer` overrides one phase's status. */
+    const docker =
+      (answer: (args: string[]) => object | undefined = () => undefined) =>
+      (command: string, args: string[]) => {
+        if (command !== 'docker')
+          throw new Error(`${command} runs on the host at level 2`);
+        return answer(args) ?? { status: 0, stdout: '', stderr: '' };
+      };
+
+    beforeEach(() => {
+      fake.spawn.mockImplementation(docker());
+      audit('--config', CONFIG, '--level', '2', '--allow-dirty');
+    });
+
+    it('builds the image, then prepares, installs through the proxy, measures, and cleans up, spawning docker alone', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(dockerCalls()).toEqual([
+        'version --format',
+        'image inspect',
+        'build --file',
+        'run prepare',
+        'network create',
+        'run proxy',
+        'network connect',
+        'run install',
+        'run measure',
+        'rm --force',
+        'network rm',
+        'volume rm',
+      ]);
+      expect(fake.git).toEqual([]);
+    });
+
+    it('hands the container the checkout read-only, and writes nothing under --root nor any measurement itself', async () => {
       // Arrange
-      audit('--config', CONFIG, '--level', level);
+      const before = underRoot().map((k) => [k, fake.files.get(k)]);
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(phaseArgs('prepare')).toContain(
+        `type=bind,source=${ROOT},target=/audit/checkout,readonly`,
+      );
+      expect(phaseArgs('measure')).toContain(
+        `type=bind,source=${DATA},target=/audit/out`,
+      );
+      expect(phaseArgs('measure')).toContain(
+        `type=bind,source=${CONFIG},target=/audit/discovery.json,readonly`,
+      );
+      expect(underRoot().map((k) => [k, fake.files.get(k)])).toEqual(before);
+      expect(fake.files.has(path.join(DATA, 'measurement.json'))).toBe(false);
+    });
+
+    it('installs with the package manager the discovery names', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(phaseArgs('install')!.slice(-2)).toEqual(['npm', 'ci']);
+    });
+
+    it('exits 2 with a sentence when there is no Docker, having started nothing', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(() => ({
+        status: null,
+        error: new Error('spawnSync docker ENOENT'),
+      }));
 
       // Act & Assert
       await expect(measure()).rejects.toThrow('exit 2');
 
       expect(logged()).toContain(
-        `level ${level} runs only inside the audit container, which does not exist yet`,
+        'level 2 runs the audited repository only inside a container, and Docker is not available here (spawnSync docker ENOENT): nothing was run',
       );
-      expect(fake.spawn).not.toHaveBeenCalled();
-      expect(fake.git).toEqual([]);
+      expect(fake.spawn).toHaveBeenCalledTimes(1);
     });
+
+    it('exits 2 when the Docker daemon does not answer', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(
+        docker((args) =>
+          args[0] === 'version'
+            ? { status: 1, stdout: '', stderr: 'Cannot connect to the Docker daemon\n' }
+            : undefined,
+        ),
+      );
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 2');
+
+      expect(logged()).toContain('(Cannot connect to the Docker daemon)');
+    });
+
+    it('exits 2 when Sandcastle’s image, which the audit image is built on, is missing', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(
+        docker((args) =>
+          args[0] === 'image' ? { status: 1, stdout: '', stderr: '' } : undefined,
+        ),
+      );
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 2');
+
+      expect(logged()).toMatch(
+        /built on Sandcastle's, sandcastle:[a-z0-9_.-]+, which this machine does not have/,
+      );
+      expect(dockerCalls()).toEqual(['version --format', 'image inspect']);
+    });
+
+    it('tells the measure phase why the install failed, and still measures', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(
+        docker((args) => (phaseName(args) === 'install' ? { status: 1 } : undefined)),
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(phaseArgs('measure')!.slice(-2)).toEqual([
+        '--install-failed',
+        'Its install (npm ci) exited 1',
+      ]);
+      expect(logged()).toContain(
+        'Its install (npm ci) exited 1; its suites are left unmeasured',
+      );
+    });
+
+    it('installs nothing when no workspace’s runner is vitest', async () => {
+      // Arrange
+      seedCheckout({
+        ...DISCOVERY,
+        tests: [{ workspace: '.', runner: 'jest', config: null, coverage: false }],
+      });
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(dockerCalls()).not.toContain('run install');
+      expect(dockerCalls()).not.toContain('run proxy');
+      expect(phaseArgs('measure')).not.toContain('--install-failed');
+    });
+
+    it('exits 1 naming the measure phase when it fails, after cleaning up', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(
+        docker((args) => (phaseName(args) === 'measure' ? { status: 124 } : undefined)),
+      );
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      expect(logged()).toContain('the measure phase ran past its timeout');
+      expect(dockerCalls().slice(-3)).toEqual(['rm --force', 'network rm', 'volume rm']);
+    });
+
+    it('exits 1 without installing when the copy fails, after cleaning up', async () => {
+      // Arrange
+      fake.spawn.mockImplementation(
+        docker((args) => (phaseName(args) === 'prepare' ? { status: 1 } : undefined)),
+      );
+
+      // Act & Assert
+      await expect(measure()).rejects.toThrow('exit 1');
+
+      expect(logged()).toContain('copying the checkout into the container exited 1');
+      expect(dockerCalls()).not.toContain('run install');
+      expect(dockerCalls().slice(-3)).toEqual(['rm --force', 'network rm', 'volume rm']);
+    });
+
+    it('stays on the host when the container’s variable is set there without the image', async () => {
+      // Arrange
+      process.env.CENSUS_AUDIT_CONTAINER = '1';
+
+      // Act
+      try {
+        await measure();
+      } finally {
+        delete process.env.CENSUS_AUDIT_CONTAINER;
+      }
+
+      // Assert
+      expect(new Set(fake.spawn.mock.calls.map(([command]) => command))).toEqual(
+        new Set(['docker']),
+      );
+    });
+  });
+
+  /**
+   * Level 2 inside the audit container: census measures the installed copy, the
+   * suites with the vitest its install laid out and fallow from the image.
+   */
+  describe('at level 2, inside the audit container', () => {
+    const VITEST = there('node_modules/.bin/vitest');
+    const SUMMARY = { [there('lib/a.ts')]: { lines: { covered: 3, total: 4 } } };
+
+    /** vitest leaves its report and coverage, exiting 1 for a failing test; fallow prints JSON. */
+    function insideTools(command: string, args: string[]) {
+      if (command === 'fallow')
+        return { status: 1, stdout: JSON.stringify(FALLOW_REPORT), stderr: '' };
+      if (command !== VITEST)
+        throw new Error(`${command} is not run inside the container`);
+      const out = (name: string) =>
+        args.find((a) => a.startsWith(`${name}=`))!.slice(name.length + 1);
+      fake.files.set(out('--outputFile'), JSON.stringify({ numTotalTests: 5 }));
+      const reports = out('--coverage.reportsDirectory');
+      fake.files.set(
+        path.join(reports, 'coverage-final.json'),
+        JSON.stringify({ a: {} }),
+      );
+      fake.files.set(
+        path.join(reports, 'coverage-summary.json'),
+        JSON.stringify(SUMMARY),
+      );
+      return { status: 1, stdout: '', stderr: 'a test failed' };
+    }
+
+    const code = () => written().workspaces[0]!.dimensions.code;
+    const calls = () =>
+      fake.spawn.mock.calls as [string, string[], { timeout?: number }][];
+
+    beforeEach(() => {
+      process.env.CENSUS_AUDIT_CONTAINER = '1';
+      fake.files.set('/etc/census-audit-image', '');
+      fake.files.set(
+        there('vitest.config.ts'),
+        'export default { test: { coverage: { enabled: true } } };',
+      );
+      fake.files.set(VITEST, '');
+      fake.files.set(
+        there('node_modules/vitest/package.json'),
+        JSON.stringify({ version: '4.2.0' }),
+      );
+      fake.spawn.mockImplementation(insideTools);
+      audit('--config', CONFIG, '--level', '2', '--allow-dirty');
+    });
+
+    afterEach(() => {
+      delete process.env.CENSUS_AUDIT_CONTAINER;
+    });
+
+    it('runs the suite with coverage, stopped past its timeout, then fallow from the image over the merged map', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(calls().map(([command]) => command)[0]).toBe(VITEST);
+      expect(calls()[0]![1]).toEqual(
+        expect.arrayContaining(['run', '--coverage.reporter=json']),
+      );
+      expect(calls()[0]![2].timeout).toBe(20 * 60_000);
+      const fallow = calls().filter(([command]) => command === 'fallow');
+      expect(fallow.length).toBeGreaterThan(0);
+      for (const [, args] of fallow) expect(args).toContain('--no-cache');
+      expect(fallow[0]![1]).toEqual(
+        expect.arrayContaining([
+          '--coverage',
+          path.join(DATA, '.census', 'coverage-final.json'),
+        ]),
+      );
+      expect(new Set(calls().map(([command]) => command))).toEqual(
+        new Set([VITEST, 'fallow']),
+      );
+    });
+
+    it('measures Code from the suite’s coverage though a test failed, at level 2, with the vitest it ran', async () => {
+      // Arrange
+      const { validateMeasurement } = await import('@/lib/validate.ts');
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(validateMeasurement(written())).toEqual([]);
+      expect(code()).toMatchObject({ state: 'measured' });
+      expect(written()).toMatchObject({
+        level: 2,
+        pyramid: { unit: 5 },
+        tools: { vitest: '4.2.0', fallow: '3.36.0' },
+      });
+    });
+
+    it('leaves Code unmeasured with the install’s failure, running no suite and handing fallow no coverage', async () => {
+      // Arrange
+      audit(
+        '--config',
+        CONFIG,
+        '--level',
+        '2',
+        '--allow-dirty',
+        '--install-failed',
+        'Its install (npm ci) exited 1',
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(code()).toEqual({
+        dimension: 'code',
+        state: 'unmeasured',
+        reason: 'Its install (npm ci) exited 1',
+      });
+      expect(calls().map(([command]) => command)).not.toContain(VITEST);
+      for (const [, args] of calls()) expect(args).not.toContain('--coverage');
+    });
+
+    it('leaves Code unmeasured, never a zero, when the suite runs past its timeout', async () => {
+      // Arrange
+      fake.spawn.mockImplementation((command: string, args: string[]) =>
+        command === VITEST
+          ? {
+              status: null,
+              signal: 'SIGKILL',
+              error: Object.assign(new Error('spawnSync ETIMEDOUT'), {
+                code: 'ETIMEDOUT',
+              }),
+              stdout: '',
+              stderr: '',
+            }
+          : insideTools(command, args),
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(code()).toEqual({
+        dimension: 'code',
+        state: 'unmeasured',
+        reason: 'Its suite ran past 20 minutes',
+      });
+      expect(written().pyramid.unit).toBe(0);
+    });
+
+    it('leaves Code unmeasured when the install left no vitest', async () => {
+      // Arrange
+      fake.files.delete(VITEST);
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(code()).toMatchObject({
+        state: 'unmeasured',
+        reason: 'Its install left no vitest to run it with',
+      });
+    });
+
+    it('leaves Code unmeasured, naming the runner, for a workspace whose runner is not vitest', async () => {
+      // Arrange
+      seedCheckout({
+        ...DISCOVERY,
+        tests: [
+          { workspace: '.', runner: 'jest', config: 'jest.config.ts', coverage: true },
+        ],
+      });
+      fake.files.set('/etc/census-audit-image', '');
+
+      // Act
+      await measure();
+
+      // Assert
+      expect(code()).toEqual({
+        dimension: 'code',
+        state: 'unmeasured',
+        reason: 'Its runner is jest: level 2 runs vitest suites alone',
+      });
+      expect(calls().map(([command]) => command)).not.toContain(VITEST);
+    });
+
+    it('builds no Storybook, measures no layout shift and opens no route', async () => {
+      // Act
+      await measure();
+
+      // Assert
+      expect(written().workspaces[0]!.dimensions.visual).toMatchObject({
+        state: 'unmeasured',
+        reason: 'Level 2 builds no Storybook',
+      });
+      expect(calls().map(([command]) => command)).not.toContain('pnpm');
+    });
+  });
+
+  describe('refuses before anything runs', () => {
+    it.each(['3', '4'])(
+      'level %s, which the audit container does not run',
+      async (level) => {
+        // Arrange
+        audit('--config', CONFIG, '--level', level);
+
+        // Act & Assert
+        await expect(measure()).rejects.toThrow('exit 2');
+
+        expect(logged()).toContain(
+          `level ${level} is not built yet: the audit container runs level 2 alone`,
+        );
+        expect(fake.spawn).not.toHaveBeenCalled();
+        expect(fake.git).toEqual([]);
+      },
+    );
 
     it('a --config its schema refuses, naming every problem', async () => {
       // Arrange
