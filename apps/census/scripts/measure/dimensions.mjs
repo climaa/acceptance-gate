@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { unrunnableSuite } from '../../lib/audit-container.ts';
 import { codeValue, linesFloor } from '../../lib/collect/code.ts';
 import { fileFacts, workspaceHealth } from '../../lib/collect/health.ts';
 import { inWorkspace } from '../../lib/collect/process.ts';
@@ -42,14 +43,27 @@ function untestedCode(ctx, ws) {
   return unmeasured('code', `Level ${ctx.level} runs no tests`);
 }
 
+/**
+ * Why an audit runs no suite of a workspace that has code: its runner is not
+ * vitest, or its install failed. `undefined` outside an audit, and for a suite
+ * it runs.
+ */
+function auditUnrun(ctx, ws) {
+  if (!ctx.discovery) return undefined;
+  return unrunnableSuite(ctx.discovery.tests, ws.path) ?? ctx.installFailed ?? undefined;
+}
+
 function codeDimension(ctx, ws, inputs) {
   const { runs, reports, asProcess, blocked } = inputs;
   if (!hasCode(ctx, ws)) return NO_CODE;
+  const unrun = auditUnrun(ctx, ws);
+  if (unrun) return unmeasured('code', unrun);
   const config = configOf(ctx, ws);
   if (!config) return unmeasured('code', 'No vitest config');
   if (blocked.has(ws.path))
     return unmeasured('code', `Its test prerequisite ${blocked.get(ws.path)} failed`);
   const suite = runs.get(config);
+  if (suite.failure) return unmeasured('code', suite.failure);
   if (!suite.measured) return unmeasured('code', `No coverage block in ${config}`);
   const summary = join(suite.dir, 'coverage-summary.json');
   if (!existsSync(summary))

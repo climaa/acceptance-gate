@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { insideAuditContainer } from '../../lib/audit-container.ts';
 import { routeStates } from '../../lib/collect/routes.ts';
 import {
   CHECKOUT_CONFIG,
@@ -67,6 +68,20 @@ function auditFlags(elsewhere) {
   return { config, level };
 }
 
+/**
+ * Where a level that runs the repository runs it: on the host, level 2 only
+ * starts the audit container (measure/audit-container.mjs); inside it, census
+ * measures, told by the host why the install failed when it did.
+ */
+function containerFields(level) {
+  const inside = insideAuditContainer(process.env, existsSync);
+  return {
+    container: level >= 2 && !inside,
+    inContainer: inside,
+    installFailed: inside ? (flagValue('--install-failed', 'a sentence') ?? null) : null,
+  };
+}
+
 /** Audit mode: the level's plan, or exit 2 refusing it; then the discovery, or exit naming every problem. */
 function enterAudit({ config, level }) {
   const plan = stagesFor(level, true);
@@ -76,9 +91,11 @@ function enterAudit({ config, level }) {
   failOn(read.problems, `${config} has`);
   return {
     discovery: read.discovery,
+    discoveryFile: config,
     config: configFromDiscovery(read.discovery),
     level,
     stages: plan,
+    ...containerFields(level),
   };
 }
 
@@ -194,10 +211,26 @@ function discoveredConfig(ctx, file, present, value) {
   };
 }
 
+/**
+ * git as a reader: it takes no lock, or `status` would rewrite the checkout's index,
+ * and starts no file monitor that the checkout's own config names.
+ */
+const READ_ONLY_GIT = {
+  GIT_OPTIONAL_LOCKS: '0',
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.fsmonitor',
+  GIT_CONFIG_VALUE_0: 'false',
+};
+
 /** The checkout at `root`, written about under `data`: its paths, and how its files are read. */
 function checkoutAt(root, data, out) {
   const git = (...args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: BIG }).trim();
+    execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: BIG,
+      env: { ...process.env, ...READ_ONLY_GIT },
+    }).trim();
   return {
     root,
     out,
@@ -231,8 +264,14 @@ function checkoutAt(root, data, out) {
  * - `discovered`: for a checkout whose config was discovered, wholly or in part (lib/detect.ts),
  *   the tracked `.feature` files it was attributed from, the features no rule attributed, and
  *   its discovered JavaScript and TypeScript workspaces.
+ * - `discoveryFile`: in audit mode, the discovery.json the run was handed.
  * - `level`: how much of the checkout runs (CONTEXT.md, _level_); 4 outside audit mode.
  * - `stages`: the stages the level runs (lib/stages.ts).
+ * - `container`: an audit level that runs the repository, asked for on the host: the run
+ *   only starts the audit container, which measures (lib/audit-container.ts).
+ * - `inContainer`: the run is census inside that container.
+ * - `installFailed`: inside it, why the install left the suites unrun; `null` otherwise.
+ * - `here`: this repository's root, which the audit image is built from.
  */
 export function target() {
   const root = pathFlag('--root');
@@ -243,6 +282,10 @@ export function target() {
     discovered: null,
     level: 4,
     stages: stagesFor(4, false),
+    container: false,
+    inContainer: false,
+    installFailed: null,
+    here: HERE,
   };
   if (root === undefined && out === undefined) {
     const data = join(HERE, 'apps', 'census');
