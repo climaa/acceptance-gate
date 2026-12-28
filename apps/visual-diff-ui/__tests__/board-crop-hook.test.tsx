@@ -4,7 +4,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 // `**/*.tsx` include means tsc typechecks this file.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PanZoomRect } from '@gate/ui';
-import { useBoardCrop } from '../hooks/useBoardCrop';
+import { useBoardCrop, useBoardTiles } from '../hooks/useBoardCrop';
 import { asBoard } from '../lib/served-config';
 
 /**
@@ -219,5 +219,45 @@ describe('useBoardCrop', () => {
       shown: screen.getByText('blob:crop 1248×50') !== null,
       drawn: drawImage.mock.calls[0]?.slice(1),
     }).toEqual({ shown: true, drawn: [10, 20, 200, 100, 0, 0, 100, 50] });
+  });
+});
+
+describe('useBoardTiles', () => {
+  function Tiles() {
+    const tiles = useBoardTiles(asBoard('01-atoms-1'));
+
+    return <p>{tiles ? JSON.stringify(tiles) : 'no tiles'}</p>;
+  }
+
+  it('hands back the tiles a tier board’s map answers with', async () => {
+    // Arrange
+    const tiles = { 'atoms__desktop__light__atoms-badge--accent': [10, 20, 200, 100] };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ tiles }), { status: 200 })),
+    );
+
+    // Act
+    render(<Tiles />);
+    await settle();
+
+    // Assert
+    expect(screen.getByText(JSON.stringify(tiles))).toBeTruthy();
+  });
+
+  it('is nothing for a map whose tile has no size', async () => {
+    // Arrange
+    const tiles = { 'atoms__desktop__light__atoms-badge--accent': [10, 20, 0, 100] };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ tiles }), { status: 200 })),
+    );
+
+    // Act
+    render(<Tiles />);
+    await settle();
+
+    // Assert
+    expect(screen.getByText('no tiles')).toBeTruthy();
   });
 });

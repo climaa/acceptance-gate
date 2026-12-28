@@ -213,6 +213,20 @@ describe('the result sections', () => {
     // Assert
     expect(within(organisms).queryAllByRole('article')).toHaveLength(0);
   });
+
+  it("marks every variant of a section from the section's own checkbox", () => {
+    // Arrange
+    renderReport();
+    const organisms = within(main()).getByRole('region', { name: 'organisms' });
+
+    // Act
+    fireEvent.click(within(organisms).getByRole('checkbox', { name: 'organisms' }));
+
+    // Assert
+    expect(within(organisms).getByRole('heading', { level: 2 }).textContent).toContain(
+      '(1) 1/1',
+    );
+  });
 });
 
 describe('the bucket chip row', () => {
@@ -312,6 +326,19 @@ describe('the bucket chip row', () => {
 
     // Assert
     expect(screen.getByText(/counted, never written/)).toBeTruthy();
+  });
+
+  it('says no story matches when the filter leaves no card', () => {
+    // Arrange
+    renderReport();
+
+    // Act
+    fireEvent.change(screen.getByRole('searchbox', { name: 'title or story id' }), {
+      target: { value: 'no-such-story' },
+    });
+
+    // Assert
+    expect(screen.getByText(/No story matches this filter/)).toBeTruthy();
   });
 });
 

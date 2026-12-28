@@ -801,6 +801,47 @@ describe('the retention control', () => {
     expect(screen.getByRole('button', { name: 'prune the rest' })).toBeDefined();
   });
 
+  it('prunes down to the count typed into it', () => {
+    // Arrange
+    render(consoleWith());
+
+    // Act
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'keep latest' }), {
+      target: { value: '1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'prune the rest' }));
+
+    // Assert
+    expect(
+      within(screen.getByRole('dialog', { name: 'Confirm prune' })).getByRole('button', {
+        name: 'prune 1 set',
+      }),
+    ).toBeDefined();
+  });
+
+  // A number input is empty mid-edit; the prune reads that as keeping none,
+  // never as `NaN`.
+  it('prunes every set when the count is cleared', () => {
+    // Arrange
+    render(consoleWith());
+
+    // Act
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'keep latest' }), {
+      target: { value: '' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'prune the rest' }));
+
+    // Assert
+    const confirm = screen.getByRole('dialog', { name: 'Confirm prune' });
+    expect({
+      question: within(confirm).getByText(/keeping the latest/).textContent,
+      prunes: within(confirm).queryByRole('button', { name: 'prune 2 sets' }) !== null,
+    }).toEqual({
+      question: 'Prune the screenshot sets, keeping the latest 0?',
+      prunes: true,
+    });
+  });
+
   /**
    * Gone entirely off localhost, control and count together.
    *

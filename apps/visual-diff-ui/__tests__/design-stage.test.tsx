@@ -423,6 +423,25 @@ describe('an image from your own computer', () => {
     expect(button).toBeTruthy();
   });
 
+  // The browser opens its file chooser on the hidden input's click, and jsdom has
+  // no chooser to open: that click reaching the input is what there is to see.
+  it('opens the file chooser from the button', () => {
+    // Arrange
+    renderStage();
+    const opened: string[] = [];
+    fileInput().addEventListener('click', (event) => {
+      opened.push((event.currentTarget as HTMLInputElement).accept);
+    });
+
+    // Act
+    fireEvent.click(
+      screen.getByRole('button', { name: 'compare against an image from your computer' }),
+    );
+
+    // Assert
+    expect(opened).toEqual(['image/*']);
+  });
+
   it('accepts images only', () => {
     // Act
     renderStage();
