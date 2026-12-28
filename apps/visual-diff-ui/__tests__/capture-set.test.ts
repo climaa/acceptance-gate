@@ -72,7 +72,8 @@ afterEach(() => {
 });
 
 function makeDataDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-capture-seam-'));
+  // Real-pathed: on macOS the temporary folder is a symlink.
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-capture-seam-')));
   temporaryDirs.push(dir);
 
   return dir;
@@ -125,14 +126,18 @@ async function argvFromRunner(
 
 describe('the argv the runner emits, read by the parser that receives it', () => {
   it('carries the label the capture was asked for', async () => {
+    // Arrange
     const argv = await argvFromRunner({ mode: 'capture', label: 'main-2026-08-17' });
 
+    // Act & Assert
     expect(parseArgs(argv).label).toBe('main-2026-08-17');
   });
 
   it('names a root, a differ and a data directory the script can resolve', async () => {
+    // Arrange & Act
     const args = parseArgs(await argvFromRunner({ mode: 'capture', label: 'a-set' }));
 
+    // Assert
     // The script refuses without all four, so this is the shape of "runnable"
     // rather than four separate facts.
     expect(typeof args.root).toBe('string');
@@ -147,9 +152,11 @@ describe('the argv the runner emits, read by the parser that receives it', () =>
    * read as true.
    */
   it('round-trips the dirty flag as the boolean git meant', async () => {
+    // Arrange
     const argv = await argvFromRunner({ mode: 'capture', label: 'a-set' });
     const sent = argv[argv.indexOf('--dirty') + 1];
 
+    // Act & Assert
     expect(['true', 'false']).toContain(sent);
     expect(isDirty(parseArgs(argv).dirty)).toBe(sent === 'true');
   });
@@ -158,15 +165,19 @@ describe('the argv the runner emits, read by the parser that receives it', () =>
    *  `matchesFilter` reads — a last-one-wins parser would capture a single
    *  component out of a set of five. */
   it('round-trips every filter the reviewer ticked', async () => {
+    // Arrange
     const filter = ['Button', 'Badge', 'Prose'];
     const argv = await argvFromRunner({ mode: 'capture', label: 'a-set', filter });
 
+    // Act & Assert
     expect(filtersOf(parseArgs(argv))).toEqual(filter);
   });
 
   it('asks for the whole corpus when nothing was ticked', async () => {
+    // Arrange
     const argv = await argvFromRunner({ mode: 'capture', label: 'a-set', filter: [] });
 
+    // Act & Assert
     // Absent, never an empty list: the differ reads no filter as everything, and
     // a `--filter` with nothing after it would be a flag with no value.
     expect(argv).not.toContain('--filter');
@@ -177,26 +188,32 @@ describe('the argv the runner emits, read by the parser that receives it', () =>
    *  wrong in the other direction — one value must not become one character per
    *  element. */
   it('round-trips a single filter as a list of one', async () => {
+    // Arrange
     const argv = await argvFromRunner({
       mode: 'capture',
       label: 'a-set',
       filter: ['Prose'],
     });
 
+    // Act & Assert
     expect(filtersOf(parseArgs(argv))).toEqual(['Prose']);
   });
 
   // Inventory C3: one `--theme` per review theme ticked, collected back.
   it('round-trips every review theme the reviewer ticked', async () => {
+    // Arrange
     const themes = ['jungle', 'space'];
     const argv = await argvFromRunner({ mode: 'capture', label: 'a-set', themes });
 
+    // Act & Assert
     expect(themesOf(parseArgs(argv))).toEqual(themes);
   });
 
   it('passes no --theme when none was ticked', async () => {
+    // Arrange
     const argv = await argvFromRunner({ mode: 'capture', label: 'a-set' });
 
+    // Act & Assert
     expect(argv).not.toContain('--theme');
     expect(themesOf(parseArgs(argv))).toEqual([]);
   });
@@ -211,9 +228,13 @@ describe('the row a capture writes', () => {
     SetsFileSchema.parse({ sets: [buildSet(args, meta)] }).sets[0];
 
   it('records the provenance the runner passed', async () => {
+    // Arrange
     const args = parseArgs(await argvFromRunner({ mode: 'capture', label: meta.label }));
+
+    // Act
     const row = parsedRow(args);
 
+    // Assert
     expect(row?.label).toBe(meta.label);
     expect(row?.stories).toBe(154);
     expect(row?.sha).toBe(args.sha);
@@ -221,14 +242,18 @@ describe('the row a capture writes', () => {
   });
 
   it('parses against the schema the console reads the registry with', async () => {
+    // Arrange
     const args = parseArgs(await argvFromRunner({ mode: 'capture', label: meta.label }));
 
+    // Act & Assert
     expect(() => SetsFileSchema.parse({ sets: [buildSet(args, meta)] })).not.toThrow();
   });
 
   it('says unknown rather than nothing when git could not answer', () => {
+    // Act
     const row = parsedRow({});
 
+    // Assert
     expect(row?.sha).toBe('unknown');
     expect(row?.branch).toBe('unknown');
   });
@@ -236,6 +261,7 @@ describe('the row a capture writes', () => {
   /** Absent, not false. A capture run by hand did not check the tree, and a row
    *  saying `dirty: false` claims someone looked. */
   it('omits dirty entirely when nothing was passed', () => {
+    // Act & Assert
     expect(parsedRow({})).not.toHaveProperty('dirty');
   });
 
@@ -243,30 +269,36 @@ describe('the row a capture writes', () => {
     ['true', true],
     ['false', false],
   ] as const)('records --dirty %s as %s', (sent, expected) => {
+    // Act & Assert
     expect(parsedRow({ dirty: sent })?.dirty).toBe(expected);
   });
 });
 
 describe('parseArgs on the shapes argv can take', () => {
   it('reads a flag with nothing after it as a switch', () => {
+    // Act & Assert
     expect(parseArgs(['--dirty'])).toEqual({ dirty: true });
   });
 
   it('reads a flag followed by another flag as a switch', () => {
+    // Act & Assert
     expect(parseArgs(['--dirty', '--label', 'x'])).toEqual({ dirty: true, label: 'x' });
   });
 
   it('ignores a bare value with no flag in front of it', () => {
+    // Act & Assert
     expect(parseArgs(['stray', '--label', 'x'])).toEqual({ label: 'x' });
   });
 
   it('collects a repeated flag rather than keeping the last', () => {
+    // Act & Assert
     expect(parseArgs(['--filter', 'a', '--filter', 'b', '--filter', 'c']).filter).toEqual(
       ['a', 'b', 'c'],
     );
   });
 
   it('is empty for empty argv', () => {
+    // Act & Assert
     expect(parseArgs([])).toEqual({});
   });
 });
@@ -285,8 +317,10 @@ describe('the main() guard', () => {
     spawnSync(process.execPath, [target], { encoding: 'utf8' });
 
   it('runs when node is pointed at the file', () => {
+    // Act
     const run = runScript(SCRIPT);
 
+    // Assert
     // No argv, so it stops at its own usage check — which it only reaches by
     // having run at all.
     expect(run.stdout).toContain('needs --root, --differ, --data-dir and --label');
@@ -303,22 +337,27 @@ describe('the main() guard', () => {
    * macOS every `/tmp` path is exactly that symlink, `/tmp` against `/private/tmp`.
    */
   it('runs when it was reached through a symlink', () => {
+    // Arrange
     const link = path.join(makeDataDir(), 'linked-scripts');
     fs.symlinkSync(path.dirname(SCRIPT), link);
 
+    // Act
     const run = runScript(path.join(link, path.basename(SCRIPT)));
 
+    // Assert
     expect(run.stdout).toContain('needs --root, --differ, --data-dir and --label');
     expect(run.status).toBe(2);
   });
 
   it('does nothing at all when it is imported', () => {
+    // Act
     const run = spawnSync(
       process.execPath,
       ['--input-type=module', '-e', `await import(${JSON.stringify(SCRIPT)});`],
       { encoding: 'utf8' },
     );
 
+    // Assert
     expect(run.stdout).toBe('');
     expect(run.status).toBe(0);
   });
@@ -334,8 +373,10 @@ describe('importing the script', () => {
    * is what stops someone helpfully removing it.
    */
   it('captures nothing, and exposes only what it can safely expose', async () => {
+    // Act
     const exported = await import('../scripts/capture-set.mjs');
 
+    // Assert
     expect(Object.keys(exported).sort()).toEqual([
       'buildSet',
       'checkOptions',
@@ -344,6 +385,7 @@ describe('importing the script', () => {
       'isDirty',
       'ledgerOutputs',
       'loadDiffer',
+      'main',
       'parseArgs',
       'requiredArgs',
       'themesOf',
@@ -351,6 +393,7 @@ describe('importing the script', () => {
   });
 
   it('leaves the checkout alone', () => {
+    // Act & Assert
     // The capture writes into `<dataDir>/sets/`; importing it must not have
     // created one anywhere near this repo.
     expect(fs.existsSync(path.join(REPO_ROOT, 'sets'))).toBe(false);
@@ -370,6 +413,7 @@ describe('requiredArgs', () => {
   ];
 
   it('resolves the three directories and keeps the label', () => {
+    // Act & Assert
     expect(requiredArgs(parseArgs(full))).toEqual({
       rootDir: path.resolve('r'),
       differDir: path.resolve('r/d'),
@@ -383,14 +427,17 @@ describe('requiredArgs', () => {
   it.each(['--root', '--differ', '--data-dir', '--label'])(
     'is null without %s',
     (flag) => {
+      // Arrange
       const at = full.indexOf(flag);
       const argv = [...full.slice(0, at), ...full.slice(at + 2)];
 
+      // Act & Assert
       expect(requiredArgs(parseArgs(argv))).toBeNull();
     },
   );
 
   it('is null for a flag given as a bare switch', () => {
+    // Act & Assert
     expect(requiredArgs(parseArgs([...full.slice(0, -1), '--dirty']))).toBeNull();
   });
 });
@@ -455,8 +502,10 @@ describe('the differ the script runs (D8 (c))', () => {
   }
 
   it('imports commands and ledger from the named differ, by its exports', async () => {
+    // Act
     const { commands, ledger } = await loadDiffer(stubDiffer());
 
+    // Assert
     expect((commands as unknown as { whose: string }).whose).toBe('child');
     expect((ledger as unknown as { whose: string }).whose).toBe('child');
   });
@@ -489,9 +538,11 @@ describe('the writes check makes (FR-V4)', () => {
   const artifacts = '/data/pension-imss/visual-diff/artifacts';
 
   it('moves every write under the served root into the data directory', async () => {
+    // Arrange
     const { calls, fake } = recordingFs();
     const confined = confineWrites(fake, root, artifacts);
 
+    // Act
     await confined.mkdir(`${root}/packages/visual-diff/.visual-diff/diffs`, {
       recursive: true,
     });
@@ -501,6 +552,7 @@ describe('the writes check makes (FR-V4)', () => {
     );
     await confined.rm(`${root}/packages/visual-diff/.visual-diff`, { recursive: true });
 
+    // Assert
     expect(calls).toEqual([
       ['mkdir', `${artifacts}/packages/visual-diff/.visual-diff/diffs`],
       ['writeFile', `${artifacts}/packages/visual-diff/.visual-diff/summary.json`],
@@ -509,15 +561,18 @@ describe('the writes check makes (FR-V4)', () => {
   });
 
   it('leaves reads, and writes already outside the root, where they are', async () => {
+    // Arrange
     const { calls, fake } = recordingFs();
     const confined = confineWrites(fake, root, artifacts);
 
+    // Act
     await confined.readFile(
       `${root}/packages/visual-diff/__baselines__/BASELINE_ENV.json`,
     );
     await confined.writeFile('/data/pension-imss/visual-diff/sets/a/x.png', '');
     await confined.writeFile(`${root}-sibling/file`, '');
 
+    // Assert
     expect(calls).toEqual([
       ['readFile', `${root}/packages/visual-diff/__baselines__/BASELINE_ENV.json`],
       ['writeFile', '/data/pension-imss/visual-diff/sets/a/x.png'],
@@ -563,6 +618,7 @@ describe('the ledgers a capture writes beside its shots', () => {
   });
 
   it('writes one sidecar per shot that carries a ledger, named after its key', () => {
+    // Arrange
     const captures = [
       shot('light', {
         ledger: ledger('organisms__desktop__light__organisms-dialog--open'),
@@ -570,14 +626,17 @@ describe('the ledgers a capture writes beside its shots', () => {
       shot('dark'),
     ];
 
+    // Act
     const { files } = ledgerOutputs(captures, ownLedger);
 
+    // Assert
     expect(files.map((file) => file.name)).toEqual([
       'organisms__desktop__light__organisms-dialog--open.ledger.json',
     ]);
   });
 
   it('writes the empty ledger of a story that declares it draws nothing, and no warning', () => {
+    // Arrange
     const empty = (theme: 'light' | 'dark') =>
       shot(theme, {
         ledger: {
@@ -588,8 +647,10 @@ describe('the ledgers a capture writes beside its shots', () => {
       });
     const captures = [empty('light'), empty('dark')];
 
+    // Act
     const { files, warnings } = ledgerOutputs(captures, ownLedger);
 
+    // Assert
     expect({ files: files.map((file) => file.name), warnings }).toEqual({
       files: [
         'organisms__desktop__light__organisms-dialog--open.ledger.json',
@@ -600,18 +661,22 @@ describe('the ledgers a capture writes beside its shots', () => {
   });
 
   it('passes on the warning a ledger that could not be recorded left behind', () => {
+    // Arrange
     const captures = [
       shot('light', { ledger: null, ledgerWarning: 'token ledger not recorded: x' }),
     ];
 
+    // Act
     const { warnings } = ledgerOutputs(captures, ownLedger);
 
+    // Assert
     expect(warnings).toEqual([
       'organisms__desktop__light__organisms-dialog--open: token ledger not recorded: x',
     ]);
   });
 
   it('warns when light and dark read different spacing, and decides nothing else', () => {
+    // Arrange
     const captures = [
       shot('light', {
         ledger: ledger('organisms__desktop__light__organisms-dialog--open'),
@@ -621,8 +686,10 @@ describe('the ledgers a capture writes beside its shots', () => {
       }),
     ];
 
+    // Act
     const { files, warnings } = ledgerOutputs(captures, ownLedger);
 
+    // Assert
     expect({ files: files.length, warnings }).toEqual({
       files: 2,
       warnings: [

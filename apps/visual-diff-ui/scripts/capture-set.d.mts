@@ -14,9 +14,10 @@
  * types/visual-diff/compare.d.ts sets out: a bundler reads `paths` as RESOLUTION,
  * and a module built from a declaration file exports nothing at all.
  *
- * Narrower than the file, on purpose. Only the pure halves are declared, because
- * only they are importable: everything else the script does is behind its `main()`
- * guard, and reaching for it would run a capture.
+ * Narrower than the file, on purpose: `invokedDirectly` is not declared, since it
+ * is not exported. `main` is, for the suite that runs it against a differ of its
+ * own; importing the file still runs nothing, because only the guard at its foot
+ * calls `main`.
  */
 
 /** One parsed flag: a switch, a value, or a repeated flag's values. */
@@ -105,3 +106,8 @@ export function requiredArgs(args: Record<string, Arg>): {
   dataDir: string;
   label: string;
 } | null;
+
+/** The whole capture: parses `argv`, loads the differ `--differ` names, runs its
+ *  `check` with the shots written as a set, logs `check`'s message and exits with
+ *  its code. Never returns: every path ends in `process.exit` or a throw. */
+export function main(argv: readonly string[]): Promise<never>;
