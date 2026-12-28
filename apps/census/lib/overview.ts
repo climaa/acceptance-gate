@@ -22,9 +22,9 @@ import {
   routeStates,
   scopeShare,
   staticReach,
-  storyShare,
   unstoriedShare,
   type Share,
+  visualShare,
 } from './figures.ts';
 import {
   DIMENSIONS,
@@ -211,7 +211,7 @@ export function coverageDetails(
   map: FeatureMap,
 ): Record<Dimension, string> {
   const reach = staticReach(m);
-  const stories = storyShare(m);
+  const visual = visualShare(m);
   const apps = appShare(m, map);
   const scopes = scopeShare(m);
   const far = farFromTile(m);
@@ -221,7 +221,7 @@ export function coverageDetails(
         ? 'lines covered'
         : `lines covered · ${reach}% of files reached by a test`,
     visual:
-      `${stories.part} of ${stories.whole} with story · tile · baseline` +
+      `${visual.part} of ${visual.whole} with no gap left to file` +
       (far === 0 ? '' : ` · ${far} far from their tile`),
     acceptance: `${apps.part} of ${apps.whole} apps a scenario visits`,
     health: `${scopes.part} of ${scopes.whole} scopes under the complexity ceiling`,
@@ -298,9 +298,9 @@ function metricRows(m: Measurement, history: History, map: FeatureMap): MetricRo
     row(
       'visual',
       'visual',
-      'story · tile · baseline',
-      shareText(storyShare(m)),
-      'components',
+      'stories · routes · boards',
+      shareText(visualShare(m)),
+      'checks',
       dimensionDelta(history, 'visual'),
     ),
     row(

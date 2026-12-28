@@ -22,7 +22,7 @@ describe('overviewOf the sample: the figures at the top', () => {
     // Act & Assert
     expect(view.coverage.map((r) => [r.name, r.value, r.delta, r.detail])).toEqual([
       ['Code', 31, 7, 'lines covered · 93.7% of files reached by a test'],
-      ['Visual', 76, 7, '52 of 64 with story · tile · baseline'],
+      ['Visual', 56.6, 7, '60 of 106 with no gap left to file'],
       ['Acceptance', 50, 25, '2 of 4 apps a scenario visits'],
       ['Health', 90.9, 9.1, '10 of 11 scopes under the complexity ceiling'],
     ]);
@@ -45,7 +45,7 @@ describe('overviewOf the sample: the figures at the top', () => {
 
     // Assert
     expect(coverage.find((r) => r.name === 'Visual')?.detail).toBe(
-      '52 of 64 with story · tile · baseline · 2 far from their tile',
+      '60 of 106 with no gap left to file · 2 far from their tile',
     );
   });
 
@@ -62,7 +62,7 @@ describe('overviewOf the sample: the figures at the top', () => {
       ]),
     ).toEqual([
       ['Code', 'lines covered', '31', '%', '+7 pts', '30 d'],
-      ['Visual', 'story · tile · baseline', '52 / 64', 'components', '+7 pts', '30 d'],
+      ['Visual', 'stories · routes · boards', '60 / 106', 'checks', '+7 pts', '30 d'],
       ['Acceptance', 'apps visited', '2 / 4', 'apps', '+25 pts', '30 d'],
       ['Health', 'scopes under the ceiling', '10 / 11', 'scopes', '+9.1 pts', '30 d'],
       ['Health', 'fallow score', '84.7', 'of 100', '+2.1', '30 d'],

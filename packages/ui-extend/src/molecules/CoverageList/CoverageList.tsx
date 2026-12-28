@@ -47,8 +47,10 @@ export function dimensionHue(dimension: CoverageDimension): MeterHue {
   return HUES[dimension];
 }
 
+/** A whole percent. `100%` says nothing is left, so 99.5 and over reads `99%`. */
 export function formatCoverage(value: number): string {
-  return `${Math.round(Math.min(100, Math.max(0, value)))}%`;
+  if (value >= 100) return '100%';
+  return `${Math.min(99, Math.round(Math.max(0, value)))}%`;
 }
 
 export function formatPointsDelta(delta: number, window?: string): string {

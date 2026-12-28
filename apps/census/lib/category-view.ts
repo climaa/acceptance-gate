@@ -6,9 +6,9 @@
  * category narrows this overview as it narrows the home's.
  *
  * What the measurement holds for the repository alone is left out rather than
- * shown whole beside figures that are the category's: Visual's headline (its
- * story parts are not in the file), fallow's score with the dead code and
- * styling it is made of, the test counts, and everything the history tracks.
+ * shown whole beside figures that are the category's: fallow's score with the
+ * dead code and styling it is made of, the test counts, and everything the
+ * history tracks. Visual has its count in the metrics and no coverage row.
  */
 import { couplingsWithin } from './accepted-couplings.ts';
 import { acceptanceHeadline, codeHeadline } from './assemble.ts';

@@ -4,7 +4,7 @@
  * measure step wrote; these are the "N of M" a reader checks them against.
  */
 import { FEATURE_MAP, type FeatureMap } from './features.ts';
-import type { Measurement, Workspace } from './measurement.ts';
+import type { Gap, GapKind, Measurement, Workspace } from './measurement.ts';
 
 export interface Share {
   part: number;
@@ -44,10 +44,7 @@ const visualOf = (m: Measurement) =>
       : [],
   );
 
-/**
- * Screenshots past the tile-distance line: the tile-mismatch gaps. The share
- * above counts a tile that exists; this counts one the screenshot no longer draws.
- */
+/** Screenshots past the tile-distance line: the tile-mismatch gaps. */
 export const farFromTile = (m: Measurement): number =>
   m.gaps.filter((g) => g.kind === 'tile-mismatch').length;
 
@@ -59,18 +56,76 @@ export const farFromTile = (m: Measurement): number =>
 export const completeOf = (c: { tiled: number; baselined: number; matched?: number }) =>
   c.matched ?? Math.min(c.tiled, c.baselined);
 
+type MeasuredVisual = ReturnType<typeof visualOf>[number]['visual'];
+
+const countOf = (gaps: readonly Gap[], kind: GapKind) =>
+  gaps.filter((gap) => gap.kind === kind).length;
+
+/** The kinds that name a route: its subject, or its subject and the state it lacks. */
+const ROUTE_KINDS: ReadonlySet<GapKind> = new Set([
+  'route-state-missing',
+  'metadata-missing',
+  'layout-shift',
+  'slow-paint',
+]);
+
+/** `/set/[label]:loading` → `/set/[label]`; the other kinds' subject is the route. */
+const routeOfGap = ({ kind, subject }: Gap) =>
+  kind === 'route-state-missing' ? subject.slice(0, subject.lastIndexOf(':')) : subject;
+
+/** Components and screen stories complete, of those with a story or a gap for the lack of one. */
+const storyShares = (visual: MeasuredVisual, gaps: readonly Gap[]): Share[] => [
+  {
+    part: completeOf(visual.components),
+    whole: visual.components.storied + countOf(gaps, 'story-missing'),
+  },
+  ...(visual.screens === undefined
+    ? []
+    : [{ part: completeOf(visual.screens), whole: visual.screens.stories }]),
+];
+
+/** Routes no gap names, of every route the workspace's routers read. */
+function routeShare(visual: MeasuredVisual, gaps: readonly Gap[]): Share {
+  const open = new Set(gaps.filter((gap) => ROUTE_KINDS.has(gap.kind)).map(routeOfGap));
+  const read = sum(
+    [visual.routes, visual.pagesRoutes, visual.expoRoutes].map((r) => r?.total ?? 0),
+  );
+  // A gap can name a route the router's files do not count: it is one more, never one less.
+  const whole = Math.max(read, open.size);
+  return { part: whole - open.size, whole };
+}
+
+function boardShare(visual: MeasuredVisual, gaps: readonly Gap[]): Share {
+  const whole = visual.boards?.length ?? 0;
+  return { part: whole - countOf(gaps, 'board-incomplete'), whole };
+}
+
+/** The one thing an app's layouts state for all its routes: `metadataBase`. */
+function metadataBaseShare(visual: MeasuredVisual, gaps: readonly Gap[]): Share {
+  const whole = visual.pageMetadata === undefined ? 0 : 1;
+  return { part: whole - countOf(gaps, 'metadata-base-missing'), whole };
+}
+
 /**
- * Stories with a tile and a baseline and no tile-mismatch gap, of every story:
- * components' and screens'. Visual's headline is this share (`visualHeadline`).
+ * Everything a Visual gap can name that has none, of everything one can: stories,
+ * components left without one, routes, boards and each app's `metadataBase`. Whole
+ * only when the dimension has no gap, which is what its headline says
+ * (`visualHeadline`). The gaps are read, not judged again, so what is exempt is
+ * decided in `gaps.ts` alone. A new Visual gap kind needs its unit here.
  */
-export function storyShare(m: Measurement): Share {
-  const parts = visualOf(m).flatMap(({ visual }) => [
-    { part: completeOf(visual.components), whole: visual.components.storied },
-    ...(visual.screens === undefined
-      ? []
-      : [{ part: completeOf(visual.screens), whole: visual.screens.stories }]),
-  ]);
-  return { part: sum(parts.map((p) => p.part)), whole: sum(parts.map((p) => p.whole)) };
+export function visualShare(m: Measurement): Share {
+  const shares = visualOf(m).flatMap(({ ws, visual }) => {
+    const gaps = m.gaps.filter(
+      (gap) => gap.dimension === 'visual' && gap.workspace === ws.name,
+    );
+    return [
+      ...storyShares(visual, gaps),
+      routeShare(visual, gaps),
+      boardShare(visual, gaps),
+      metadataBaseShare(visual, gaps),
+    ];
+  });
+  return { part: sum(shares.map((s) => s.part)), whole: sum(shares.map((s) => s.whole)) };
 }
 
 /** Components no story renders, of every component. */

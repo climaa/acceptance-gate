@@ -18,7 +18,7 @@ const ROWS: LinkedRow[] = [
   {
     key: 'visual',
     of: 'visual',
-    cells: ['Visual', 'story · tile · baseline', '52 / 64'],
+    cells: ['Visual', 'stories · routes · boards', '60 / 106'],
   },
   {
     key: 'unstoried',

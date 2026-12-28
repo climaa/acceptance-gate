@@ -6,7 +6,7 @@
       "measuredAt": "2026-08-28T17:00:00.000Z",
       "dimensions": {
         "code": 12,
-        "visual": 55,
+        "visual": 35.6,
         "acceptance": 0,
         "health": 72.7
       },
@@ -23,7 +23,7 @@
       "measuredAt": "2026-09-08T17:00:00.000Z",
       "dimensions": {
         "code": 12,
-        "visual": 57,
+        "visual": 37.6,
         "acceptance": 0,
         "health": 72.7
       },
@@ -40,7 +40,7 @@
       "measuredAt": "2026-09-15T17:00:00.000Z",
       "dimensions": {
         "code": 14,
-        "visual": 59,
+        "visual": 39.6,
         "acceptance": 25,
         "health": 81.8
       },
@@ -57,7 +57,7 @@
       "measuredAt": "2026-09-24T17:00:00.000Z",
       "dimensions": {
         "code": 14,
-        "visual": 61,
+        "visual": 41.6,
         "acceptance": 25,
         "health": 81.8
       },
@@ -74,7 +74,7 @@
       "measuredAt": "2026-10-02T17:00:00.000Z",
       "dimensions": {
         "code": 18,
-        "visual": 63,
+        "visual": 43.6,
         "acceptance": 25,
         "health": 81.8
       },
@@ -91,7 +91,7 @@
       "measuredAt": "2026-10-12T17:00:00.000Z",
       "dimensions": {
         "code": 22,
-        "visual": 66,
+        "visual": 46.6,
         "acceptance": 25,
         "health": 81.8
       },
@@ -108,7 +108,7 @@
       "measuredAt": "2026-10-19T17:00:00.000Z",
       "dimensions": {
         "code": 24,
-        "visual": 69,
+        "visual": 49.6,
         "acceptance": 25,
         "health": 81.8
       },
@@ -125,7 +125,7 @@
       "measuredAt": "2026-10-26T17:00:00.000Z",
       "dimensions": {
         "code": 24,
-        "visual": 69,
+        "visual": 49.6,
         "acceptance": 25,
         "health": 90.9
       },
@@ -142,7 +142,7 @@
       "measuredAt": "2026-11-03T17:00:00.000Z",
       "dimensions": {
         "code": 26,
-        "visual": 71,
+        "visual": 51.6,
         "acceptance": 25,
         "health": 90.9
       },
@@ -159,7 +159,7 @@
       "measuredAt": "2026-11-12T17:00:00.000Z",
       "dimensions": {
         "code": 28,
-        "visual": 73,
+        "visual": 53.6,
         "acceptance": 50,
         "health": 90.9
       },
@@ -176,7 +176,7 @@
       "measuredAt": "2026-11-20T17:42:00.000Z",
       "dimensions": {
         "code": 31,
-        "visual": 76,
+        "visual": 56.6,
         "acceptance": 50,
         "health": 90.9
       },

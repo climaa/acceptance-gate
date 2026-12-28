@@ -52,7 +52,7 @@ describe('the layout-shift gap', () => {
     expect(gaps).toEqual([]);
   });
 
-  it('leaves the Visual headline as it was', () => {
+  it('lowers the Visual headline: a dimension with a gap is not whole', () => {
     // Arrange
     const { measurement } = sample();
 
@@ -61,7 +61,7 @@ describe('the layout-shift gap', () => {
 
     // Assert
     expect(headline).not.toBeNull();
-    expect(headline).toBe(visualHeadline(measurement));
+    expect(headline).toBeLessThan(visualHeadline(measurement)!);
   });
 });
 

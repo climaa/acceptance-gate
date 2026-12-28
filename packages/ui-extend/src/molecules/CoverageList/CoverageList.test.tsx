@@ -33,6 +33,12 @@ describe('formatCoverage', () => {
     expect(formatCoverage(104)).toBe('100%');
     expect(formatCoverage(-2)).toBe('0%');
   });
+
+  it('reads 100% only when nothing is left', () => {
+    // Arrange & Act & Assert
+    expect(formatCoverage(99.9)).toBe('99%');
+    expect(formatCoverage(100)).toBe('100%');
+  });
 });
 
 describe('formatPointsDelta', () => {

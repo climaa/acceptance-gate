@@ -134,7 +134,7 @@ describe('categoryOverview', () => {
     // Assert
     expect(metrics.map((m) => [m.key, m.value])).toEqual([
       ['code', '95.2'],
-      ['visual', '22 / 34'],
+      ['visual', '26 / 71'],
       ['acceptance', '2 / 4'],
       ['health', '5 / 5'],
       ['unstoried', '20 / 34'],
