@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { type CopiedScript, copiedScript } from './copied-script';
+
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import { controlCalls, scannedFiles } from '../vitest-control-scan.mjs';
 
@@ -371,5 +373,33 @@ describe('vitest-control-scan CLI', () => {
     // Assert
     expect(run.status).toBe(2);
     expect(run.stderr).toContain('no such file');
+  });
+});
+
+/** With no argument the scan reads the tree around its own copy. */
+describe('vitest-control-scan CLI with no argument', () => {
+  const SCRIPT = 'scripts/vitest-control-scan.mjs';
+  let copy: CopiedScript | undefined;
+
+  afterEach(() => {
+    copy?.remove();
+    copy = undefined;
+  });
+
+  it('exits 2 and names a scanned directory that holds no test', () => {
+    // Arrange
+    copy = copiedScript('vitest-control-scan-tree-', [
+      SCRIPT,
+      'scripts/gate/project.mjs',
+    ]);
+    copy.put('scripts/__tests__/s.test.ts', "it('x', () => {});\n");
+    copy.put('.sandcastle/__tests__/README.md', 'no test here\n');
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain('no test file under .sandcastle/__tests__.');
   });
 });
