@@ -26,11 +26,11 @@ import { mayShiftOf } from './layout-shift-view/may-shift.ts';
 import { paintRow, readsPaints } from './layout-shift-view/paint.ts';
 import { BAND, shortSelector } from './layout-shift-view/shared.ts';
 import type {
+  LayoutShiftView,
   ShiftBadge,
   ShiftFigures,
   ShiftReadings,
   ShiftRow,
-  LayoutShiftView,
 } from './layout-shift-view/types.ts';
 import type {
   Gap,

@@ -11,8 +11,6 @@ import {
 import { BAND, shortSelector } from './shared.ts';
 import type { PaintFigures, PaintRow, ShiftBadge } from './types.ts';
 
-/* ── A route's largest paint ─────────────────────────────────────────── */
-
 const NOT_MEASURED: ShiftBadge = { label: 'not measured', tone: 'neutral' };
 
 function paintFigures({ shown }: PaintVerdict): PaintFigures | undefined {
