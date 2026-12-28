@@ -2484,7 +2484,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -2504,7 +2504,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -2548,7 +2548,7 @@
                                                       "type": "frame",
                                                       "id": "IKb0S",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -3055,7 +3055,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -3067,7 +3067,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -4763,7 +4763,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -5140,7 +5140,7 @@
                                               "type": "path",
                                               "id": "w0Pcb",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -5159,7 +5159,7 @@
                                               "type": "ellipse",
                                               "id": "zLodC",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -5170,7 +5170,7 @@
                                               "type": "text",
                                               "id": "veRXD",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -5178,7 +5178,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -14069,7 +14069,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -14089,7 +14089,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -14133,7 +14133,7 @@
                                                       "type": "frame",
                                                       "id": "CU720",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -14640,7 +14640,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -14652,7 +14652,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -16348,7 +16348,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -16725,7 +16725,7 @@
                                               "type": "path",
                                               "id": "B1NFV",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -16744,7 +16744,7 @@
                                               "type": "ellipse",
                                               "id": "R4q4s7",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -16755,7 +16755,7 @@
                                               "type": "text",
                                               "id": "WI2Fs",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -16763,7 +16763,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -25655,7 +25655,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -25675,7 +25675,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -25719,7 +25719,7 @@
                                                       "type": "frame",
                                                       "id": "t4zum",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -26228,7 +26228,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -26240,7 +26240,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -27942,7 +27942,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -28318,7 +28318,7 @@
                                               "type": "path",
                                               "id": "iepKJ",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "opacity": 0.4,
                                               "layoutPosition": "absolute",
@@ -28338,7 +28338,7 @@
                                               "type": "ellipse",
                                               "id": "dCyFD",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "opacity": 0.4,
                                               "layoutPosition": "absolute",
@@ -28350,7 +28350,7 @@
                                               "type": "text",
                                               "id": "g0SvWc",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text-muted",
@@ -28358,7 +28358,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -37075,7 +37075,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -37095,7 +37095,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -37139,7 +37139,7 @@
                                                       "type": "frame",
                                                       "id": "bmwLN",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -37648,7 +37648,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -37660,7 +37660,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -39362,7 +39362,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -39738,7 +39738,7 @@
                                               "type": "path",
                                               "id": "IJIIi",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "opacity": 0.4,
                                               "layoutPosition": "absolute",
@@ -39758,7 +39758,7 @@
                                               "type": "ellipse",
                                               "id": "w5P6aE",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "opacity": 0.4,
                                               "layoutPosition": "absolute",
@@ -39770,7 +39770,7 @@
                                               "type": "text",
                                               "id": "t4l7Xa",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text-muted",
@@ -39778,7 +39778,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -48521,7 +48521,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -48541,7 +48541,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -48585,7 +48585,7 @@
                                                       "type": "frame",
                                                       "id": "J7gqjV",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -49092,7 +49092,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -49104,7 +49104,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -50800,7 +50800,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -51177,7 +51177,7 @@
                                               "type": "path",
                                               "id": "di4yh",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -51196,7 +51196,7 @@
                                               "type": "ellipse",
                                               "id": "kDbX0",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -51207,7 +51207,7 @@
                                               "type": "text",
                                               "id": "tZ6cH",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -51215,7 +51215,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -60133,7 +60133,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -60153,7 +60153,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -60197,7 +60197,7 @@
                                                       "type": "frame",
                                                       "id": "i9Ulh",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -60704,7 +60704,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -60716,7 +60716,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -62412,7 +62412,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -62789,7 +62789,7 @@
                                               "type": "path",
                                               "id": "Hfggk",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -62808,7 +62808,7 @@
                                               "type": "ellipse",
                                               "id": "IXIKo",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -62819,7 +62819,7 @@
                                               "type": "text",
                                               "id": "ErNdq",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -62827,7 +62827,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -70478,7 +70478,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -70498,7 +70498,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -70542,7 +70542,7 @@
                                               "type": "frame",
                                               "id": "ZuuIy",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -71053,7 +71053,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -71065,7 +71065,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -72774,7 +72774,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -73151,7 +73151,7 @@
                                           "type": "path",
                                           "id": "u2oZ63",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "layoutPosition": "absolute",
                                           "width": 318,
@@ -73170,7 +73170,7 @@
                                           "type": "ellipse",
                                           "id": "PGc3r",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "layoutPosition": "absolute",
                                           "width": 8,
@@ -73181,7 +73181,7 @@
                                           "type": "text",
                                           "id": "Z2kC9",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text",
@@ -73189,7 +73189,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -80794,7 +80794,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -80814,7 +80814,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -80858,7 +80858,7 @@
                                               "type": "frame",
                                               "id": "tzmuN",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -81369,7 +81369,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -81381,7 +81381,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -83090,7 +83090,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -83467,7 +83467,7 @@
                                           "type": "path",
                                           "id": "YCf7K",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "layoutPosition": "absolute",
                                           "width": 318,
@@ -83486,7 +83486,7 @@
                                           "type": "ellipse",
                                           "id": "Onlj5",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "layoutPosition": "absolute",
                                           "width": 8,
@@ -83497,7 +83497,7 @@
                                           "type": "text",
                                           "id": "yKS2o",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text",
@@ -83505,7 +83505,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -91111,7 +91111,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -91131,7 +91131,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -91175,7 +91175,7 @@
                                               "type": "frame",
                                               "id": "TsSZQ",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -91688,7 +91688,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -91700,7 +91700,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -93415,7 +93415,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -93791,7 +93791,7 @@
                                           "type": "path",
                                           "id": "Dff8G",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "opacity": 0.4,
                                           "layoutPosition": "absolute",
@@ -93811,7 +93811,7 @@
                                           "type": "ellipse",
                                           "id": "BzfDD",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "opacity": 0.4,
                                           "layoutPosition": "absolute",
@@ -93823,7 +93823,7 @@
                                           "type": "text",
                                           "id": "nPjIA",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text-muted",
@@ -93831,7 +93831,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -101264,7 +101264,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -101284,7 +101284,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -101328,7 +101328,7 @@
                                               "type": "frame",
                                               "id": "HmjvN",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -101841,7 +101841,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -101853,7 +101853,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -103568,7 +103568,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -103944,7 +103944,7 @@
                                           "type": "path",
                                           "id": "i7g40l",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "opacity": 0.4,
                                           "layoutPosition": "absolute",
@@ -103964,7 +103964,7 @@
                                           "type": "ellipse",
                                           "id": "O3ZW4v",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "opacity": 0.4,
                                           "layoutPosition": "absolute",
@@ -103976,7 +103976,7 @@
                                           "type": "text",
                                           "id": "tAr2r",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text-muted",
@@ -103984,7 +103984,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -111443,7 +111443,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -111463,7 +111463,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -111507,7 +111507,7 @@
                                               "type": "frame",
                                               "id": "eFEOi",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -112018,7 +112018,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -112030,7 +112030,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -113739,7 +113739,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -114116,7 +114116,7 @@
                                           "type": "path",
                                           "id": "aSmUt",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "layoutPosition": "absolute",
                                           "width": 318,
@@ -114135,7 +114135,7 @@
                                           "type": "ellipse",
                                           "id": "Wf9Z0",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "layoutPosition": "absolute",
                                           "width": 8,
@@ -114146,7 +114146,7 @@
                                           "type": "text",
                                           "id": "MaSiI",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text",
@@ -114154,7 +114154,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -121786,7 +121786,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 of 64 with story · tile · baseline",
+                                                  "content": "60 of 106 with no gap left to file",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -121806,7 +121806,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -121850,7 +121850,7 @@
                                               "type": "frame",
                                               "id": "Yubkk",
                                               "name": "Meter fill",
-                                              "width": 245,
+                                              "width": 182,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -122361,7 +122361,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "story · tile · baseline",
+                                          "content": "stories · routes · boards",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -122373,7 +122373,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "700",
                                           "lineHeight": 1.5,
-                                          "content": "52 / 64",
+                                          "content": "60 / 106",
                                           "textGrowth": "fixed-width"
                                         }
                                       ]
@@ -124082,7 +124082,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -124459,7 +124459,7 @@
                                           "type": "path",
                                           "id": "j2rk0c",
                                           "x": 0,
-                                          "y": 1,
+                                          "y": 40.6,
                                           "name": "line visual",
                                           "layoutPosition": "absolute",
                                           "width": 318,
@@ -124478,7 +124478,7 @@
                                           "type": "ellipse",
                                           "id": "O5PuDL",
                                           "x": 199,
-                                          "y": 54,
+                                          "y": 93.6,
                                           "name": "last",
                                           "layoutPosition": "absolute",
                                           "width": 8,
@@ -124489,7 +124489,7 @@
                                           "type": "text",
                                           "id": "GgDaK",
                                           "x": 215,
-                                          "y": 50,
+                                          "y": 89.6,
                                           "name": "label visual",
                                           "layoutPosition": "absolute",
                                           "fill": "$text",
@@ -124497,7 +124497,7 @@
                                           "fontSize": 12,
                                           "fontWeight": "normal",
                                           "lineHeight": 1,
-                                          "content": "Visual 76%"
+                                          "content": "Visual 57%"
                                         },
                                         {
                                           "type": "path",
@@ -261403,7 +261403,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -261423,7 +261423,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -261467,7 +261467,7 @@
                                                       "type": "frame",
                                                       "id": "c8v6wA",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -261974,7 +261974,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -261986,7 +261986,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -263682,7 +263682,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -264059,7 +264059,7 @@
                                               "type": "path",
                                               "id": "OvjKj",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -264078,7 +264078,7 @@
                                               "type": "ellipse",
                                               "id": "Zcu0u",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -264089,7 +264089,7 @@
                                               "type": "text",
                                               "id": "kqbZ3",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -264097,7 +264097,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -272990,7 +272990,7 @@
                                                           "fontSize": 12,
                                                           "fontWeight": "normal",
                                                           "lineHeight": 1.5,
-                                                          "content": "52 of 64 with story · tile · baseline",
+                                                          "content": "60 of 106 with no gap left to file",
                                                           "textGrowth": "fixed-width"
                                                         }
                                                       ]
@@ -273010,7 +273010,7 @@
                                                           "fontSize": 14,
                                                           "fontWeight": "700",
                                                           "lineHeight": 1.5,
-                                                          "content": "76%"
+                                                          "content": "57%"
                                                         },
                                                         {
                                                           "type": "frame",
@@ -273054,7 +273054,7 @@
                                                       "type": "frame",
                                                       "id": "kgmS1",
                                                       "name": "Meter fill",
-                                                      "width": 345,
+                                                      "width": 257,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -273561,7 +273561,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "story · tile · baseline",
+                                                  "content": "stories · routes · boards",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -273573,7 +273573,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "52 / 64",
+                                                  "content": "60 / 106",
                                                   "textGrowth": "fixed-width"
                                                 }
                                               ]
@@ -275269,7 +275269,7 @@
                                                   "fontSize": 12,
                                                   "fontWeight": "700",
                                                   "lineHeight": 1.5,
-                                                  "content": "76%"
+                                                  "content": "57%"
                                                 },
                                                 {
                                                   "type": "frame",
@@ -275646,7 +275646,7 @@
                                               "type": "path",
                                               "id": "sb1tU",
                                               "x": 40,
-                                              "y": 8,
+                                              "y": 47.6,
                                               "name": "line visual",
                                               "layoutPosition": "absolute",
                                               "width": 815,
@@ -275665,7 +275665,7 @@
                                               "type": "ellipse",
                                               "id": "E9tmq",
                                               "x": 851,
-                                              "y": 52.96000000000001,
+                                              "y": 92.56,
                                               "name": "last",
                                               "layoutPosition": "absolute",
                                               "width": 8,
@@ -275676,7 +275676,7 @@
                                               "type": "text",
                                               "id": "d6b22",
                                               "x": 867,
-                                              "y": 51,
+                                              "y": 90.6,
                                               "name": "label visual",
                                               "layoutPosition": "absolute",
                                               "fill": "$text",
@@ -275684,7 +275684,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "normal",
                                               "lineHeight": 1,
-                                              "content": "Visual 76%"
+                                              "content": "Visual 57%"
                                             },
                                             {
                                               "type": "path",
@@ -364507,7 +364507,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -364894,7 +364894,7 @@
                                       "type": "path",
                                       "id": "Enhuo",
                                       "x": 40,
-                                      "y": 8,
+                                      "y": 47.6,
                                       "name": "line visual",
                                       "layoutPosition": "absolute",
                                       "width": 333,
@@ -364913,7 +364913,7 @@
                                       "type": "ellipse",
                                       "id": "RQ5Gx",
                                       "x": 369,
-                                      "y": 52.96000000000001,
+                                      "y": 92.56,
                                       "name": "last",
                                       "layoutPosition": "absolute",
                                       "width": 8,
@@ -364924,7 +364924,7 @@
                                       "type": "text",
                                       "id": "uPmrx",
                                       "x": 385,
-                                      "y": 51,
+                                      "y": 90.6,
                                       "name": "label visual",
                                       "layoutPosition": "absolute",
                                       "fill": "$text",
@@ -364932,7 +364932,7 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "lineHeight": 1,
-                                      "content": "Visual 76%"
+                                      "content": "Visual 57%"
                                     },
                                     {
                                       "type": "path",
@@ -371213,7 +371213,7 @@
                                               "fontSize": 12,
                                               "fontWeight": "700",
                                               "lineHeight": 1.5,
-                                              "content": "76%"
+                                              "content": "57%"
                                             },
                                             {
                                               "type": "frame",
@@ -371600,7 +371600,7 @@
                                       "type": "path",
                                       "id": "NBbLX",
                                       "x": 40,
-                                      "y": 8,
+                                      "y": 47.6,
                                       "name": "line visual",
                                       "layoutPosition": "absolute",
                                       "width": 333,
@@ -371619,7 +371619,7 @@
                                       "type": "ellipse",
                                       "id": "Efl8Y",
                                       "x": 369,
-                                      "y": 52.96000000000001,
+                                      "y": 92.56,
                                       "name": "last",
                                       "layoutPosition": "absolute",
                                       "width": 8,
@@ -371630,7 +371630,7 @@
                                       "type": "text",
                                       "id": "vORYa",
                                       "x": 385,
-                                      "y": 51,
+                                      "y": 90.6,
                                       "name": "label visual",
                                       "layoutPosition": "absolute",
                                       "fill": "$text",
@@ -371638,7 +371638,7 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "lineHeight": 1,
-                                      "content": "Visual 76%"
+                                      "content": "Visual 57%"
                                     },
                                     {
                                       "type": "path",

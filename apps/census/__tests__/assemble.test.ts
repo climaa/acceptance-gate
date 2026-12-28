@@ -11,7 +11,7 @@ import {
   visualHeadline,
   withPoint,
 } from '@/lib/assemble.ts';
-import type { History, Measurement } from '@/lib/measurement.ts';
+import type { Gap, GapKind, History, Measurement } from '@/lib/measurement.ts';
 
 const FIXTURES = path.resolve(import.meta.dirname, '..', 'fixtures');
 const measurement: Measurement = JSON.parse(
@@ -55,6 +55,102 @@ const visualWorkspace = (
     },
   },
 });
+
+const COMPLETE = { total: 4, storied: 4, tiled: 4, baselined: 4, matched: 4 };
+
+type MeasuredVisual = Extract<
+  Measurement['workspaces'][number]['dimensions']['visual'],
+  { state: 'measured' }
+>;
+
+/** An app whose four components are complete, with the rest of its Visual value given. */
+function appWith(visual: Partial<MeasuredVisual>): Measurement['workspaces'][number] {
+  const ws = visualWorkspace(COMPLETE);
+  return {
+    ...ws,
+    dimensions: {
+      ...ws.dimensions,
+      visual: {
+        dimension: 'visual',
+        state: 'measured',
+        components: COMPLETE,
+        ...visual,
+      },
+    },
+  };
+}
+
+const routesOf = (total: number) => {
+  const state = { own: total, inherited: 0, none: 0 };
+  return { total, loading: state, error: state, notFound: state };
+};
+
+const visualGap = (kind: GapKind, subject: string): Gap => ({
+  id: `${kind}:apps/x:${subject}`,
+  workspace: measurement.workspaces[0]!.name,
+  dimension: 'visual',
+  kind,
+  subject,
+  title: subject,
+});
+
+const withGaps = (
+  workspaces: Measurement['workspaces'],
+  gaps: Measurement['gaps'],
+): Measurement => ({ ...measurement, workspaces, gaps });
+
+const WHOLE: Partial<MeasuredVisual> = {
+  routes: routesOf(1),
+  boards: [
+    {
+      stem: '05-screens-x',
+      png: true,
+      json: true,
+      tiles: true,
+      console: true,
+      screens: true,
+    },
+  ],
+  pageMetadata: {
+    metadataBase: true,
+    layout: 'app/layout.tsx',
+    routes: [{ route: '/a', source: 'own' }],
+  },
+};
+const WHOLE_APP = appWith(WHOLE);
+
+/** The app each Visual gap is found in, by kind; `null` for a kind of another dimension. */
+const VISUAL_GAPS: Record<
+  GapKind,
+  { ws: Measurement['workspaces'][number]; subject: string } | null
+> = {
+  'component-incomplete': {
+    ws: appWith({ ...WHOLE, components: { ...COMPLETE, tiled: 3, matched: 3 } }),
+    subject: 'atoms-x--default',
+  },
+  'tile-mismatch': {
+    ws: appWith({ ...WHOLE, components: { ...COMPLETE, matched: 3 } }),
+    subject: 'atoms__desktop__light__atoms-x--default',
+  },
+  'story-missing': { ws: WHOLE_APP, subject: 'Card' },
+  'route-state-missing': { ws: WHOLE_APP, subject: '/a:loading' },
+  'metadata-missing': { ws: WHOLE_APP, subject: '/a' },
+  'layout-shift': { ws: WHOLE_APP, subject: '/a' },
+  'slow-paint': { ws: WHOLE_APP, subject: '/a' },
+  'board-incomplete': { ws: WHOLE_APP, subject: '05-screens-x' },
+  'metadata-base-missing': { ws: WHOLE_APP, subject: 'app/layout.tsx' },
+  'unmeasured-workspace': null,
+  'uncovered-file': null,
+  'app-unvisited': null,
+  'over-ceiling': null,
+  'dead-file': null,
+  'unused-dependency': null,
+  'duplicate-block': null,
+  cycle: null,
+  'acceptance-missing': null,
+  'scenario-not-run': null,
+  'route-unvisited': null,
+};
 
 describe('visualHeadline', () => {
   it('is the share of storied components and screen stories counted complete', () => {
@@ -105,6 +201,96 @@ describe('visualHeadline', () => {
     expect(pct).toBe(75);
   });
 
+  it('counts a component with a story-missing gap, and none that is exempt', () => {
+    // Arrange
+    const ws = appWith({ components: { ...COMPLETE, total: 6 } });
+
+    // Act
+    const pct = visualHeadline(withGaps([ws], [visualGap('story-missing', 'Card')]));
+
+    // Assert
+    expect(pct).toBe(80);
+  });
+
+  it('counts each route, once however many gaps it has', () => {
+    // Arrange
+    const ws = appWith({ routes: routesOf(4) });
+    const gaps = [
+      visualGap('route-state-missing', '/a/[id]:loading'),
+      visualGap('route-state-missing', '/a/[id]:error'),
+      visualGap('layout-shift', '/a/[id]'),
+    ];
+
+    // Act
+    const pct = visualHeadline(withGaps([ws], gaps));
+
+    // Assert
+    expect(pct).toBe(87.5);
+  });
+
+  it('counts the routes of a Pages Router and of an Expo Router too', () => {
+    // Arrange
+    const { total, error, notFound } = routesOf(2);
+    const ws = appWith({
+      pagesRoutes: { total, error, notFound },
+      expoRoutes: { total, error, notFound },
+    });
+
+    // Act
+    const pct = visualHeadline(withGaps([ws], [visualGap('layout-shift', '/a')]));
+
+    // Assert
+    expect(pct).toBe(87.5);
+  });
+
+  it("leaves another workspace's gaps, and another dimension's, out", () => {
+    // Arrange
+    const ws = appWith({ routes: routesOf(4) });
+    const gaps: Gap[] = [
+      { ...visualGap('layout-shift', '/a'), workspace: '@gate/other' },
+      { ...visualGap('route-unvisited', '/a'), dimension: 'acceptance' },
+    ];
+
+    // Act
+    const pct = visualHeadline(withGaps([ws], gaps));
+
+    // Assert
+    expect(pct).toBe(100);
+  });
+
+  it('never rounds up to 100 with a gap left', () => {
+    // Arrange
+    const ws = appWith({ routes: routesOf(5000) });
+
+    // Act
+    const pct = visualHeadline(withGaps([ws], [visualGap('layout-shift', '/a')]));
+
+    // Assert
+    expect(pct).toBe(99.9);
+  });
+
+  it('is 100 for an app with nothing left to file', () => {
+    // Act
+    const pct = visualHeadline(withGaps([WHOLE_APP], []));
+
+    // Assert
+    expect(pct).toBe(100);
+  });
+
+  it.each(Object.entries(VISUAL_GAPS).filter(([, app]) => app !== null))(
+    'is under 100 with a %s gap',
+    (kind, app) => {
+      // Arrange
+      const { ws, subject } = app!;
+
+      // Act
+      const pct = visualHeadline(withGaps([ws], [visualGap(kind as GapKind, subject)]));
+
+      // Assert
+      expect(pct).toBeLessThan(100);
+    },
+  );
+
   it("agrees with the committed history's latest point: the bar and the metrics row read one count", () => {
     // Arrange
     const root = path.resolve(import.meta.dirname, '..');
@@ -147,7 +333,7 @@ describe('historyPoint', () => {
     expect(point).toEqual({
       commit: measurement.commit,
       measuredAt: measurement.measuredAt,
-      dimensions: { code: 98.9, visual: 63.8, acceptance: 50, health: 81.4 },
+      dimensions: { code: 98.9, visual: 68.5, acceptance: 50, health: 81.4 },
       fallow: {
         score: 81.4,
         grade: 'B',

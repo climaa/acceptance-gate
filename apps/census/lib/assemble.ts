@@ -13,7 +13,7 @@ import {
   type HistoryPoint,
   type Measurement,
 } from './measurement.ts';
-import { storyShare } from './figures.ts';
+import { visualShare } from './figures.ts';
 import { gapId } from './gaps.ts';
 import { layoutShiftOf, shiftVerdict } from './layout-shift.ts';
 
@@ -36,13 +36,14 @@ export function categoryOf(path: string): Category {
 const percent = (part: number, whole: number) => Math.round((part / whole) * 1000) / 10;
 
 /**
- * Visual's headline: the share of storied components and screen stories that are
- * tiled, baselined and free of a tile-mismatch gap (`storyShare`), so the bar,
- * its detail line and the metrics row read one count.
+ * Visual's headline: the share of what a Visual gap can name that has none
+ * (`visualShare`), so the bar, its detail line and the metrics row read one count.
+ * 100 says no gap is left, so a share that only rounds to it stays under.
  */
 export function visualHeadline(measurement: Measurement): number | null {
-  const { part, whole } = storyShare(measurement);
-  return whole === 0 ? null : percent(part, whole);
+  const { part, whole } = visualShare(measurement);
+  if (whole === 0) return null;
+  return part === whole ? 100 : Math.min(99.9, percent(part, whole));
 }
 
 /** Code's headline: the share of lines a test covers, over the measured workspaces. */

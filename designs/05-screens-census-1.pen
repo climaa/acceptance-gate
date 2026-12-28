@@ -1727,7 +1727,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "52 of 64 with story · tile · baseline"
+                              "content": "60 of 106 with no gap left to file"
                             },
                             {
                               "type": "rectangle",
@@ -1746,7 +1746,7 @@
                               "x": 258,
                               "y": 556,
                               "name": "rectangle",
-                              "width": 478.03,
+                              "width": 356.01,
                               "height": 6,
                               "fill": "$chart-2",
                               "cornerRadius": 3
@@ -1761,7 +1761,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 14,
                               "fontWeight": "700",
-                              "content": "76%"
+                              "content": "57%"
                             },
                             {
                               "type": "rectangle",
@@ -2491,7 +2491,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "story · tile · baseline"
+                              "content": "stories · routes · boards"
                             },
                             {
                               "type": "rectangle",
@@ -2513,7 +2513,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
-                              "content": "52 / 64"
+                              "content": "60 / 106"
                             },
                             {
                               "type": "rectangle",
@@ -3692,7 +3692,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
-                              "content": "76%"
+                              "content": "57%"
                             },
                             {
                               "type": "rectangle",
@@ -4021,7 +4021,7 @@
                               "type": "path",
                               "id": "OR5Ag",
                               "x": 352.1499938964844,
-                              "y": 2198.959228515625,
+                              "y": 2238.539228515625,
                               "name": "path",
                               "width": 758.0399475097656,
                               "height": 42.8408203125,
@@ -4074,7 +4074,7 @@
                               "type": "rectangle",
                               "id": "x1DyX7",
                               "x": 1106.19,
-                              "y": 2194.95,
+                              "y": 2234.5299999999997,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -4119,19 +4119,19 @@
                               "type": "text",
                               "id": "XoK61",
                               "x": 1122.19,
-                              "y": 2190.7100002288817,
+                              "y": 2230.2900002288816,
                               "name": "Visual 76%",
                               "fill": "$text",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "Visual 76%"
+                              "content": "Visual 57%"
                             },
                             {
                               "type": "text",
                               "id": "K2iHSB",
                               "x": 1122.19,
-                              "y": 2243.760000228882,
+                              "y": 2244.300000228882,
                               "name": "Acceptance 50%",
                               "fill": "$text",
                               "fontFamily": "$font-mono",
@@ -8594,7 +8594,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "52 of 64 with story · tile · baseline"
+                              "content": "60 of 106 with no gap left to file"
                             },
                             {
                               "type": "rectangle",
@@ -8613,7 +8613,7 @@
                               "x": 33,
                               "y": 1021.3,
                               "name": "rectangle",
-                              "width": 246.23,
+                              "width": 183.38,
                               "height": 6,
                               "fill": "$chart-2",
                               "cornerRadius": 3
@@ -8628,7 +8628,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 14,
                               "fontWeight": "700",
-                              "content": "76%"
+                              "content": "57%"
                             },
                             {
                               "type": "rectangle",
@@ -9370,7 +9370,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "story · tile ·"
+                              "content": "stories · routes ·"
                             },
                             {
                               "type": "text",
@@ -9382,7 +9382,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "baseline"
+                              "content": "boards"
                             },
                             {
                               "type": "rectangle",
@@ -9404,7 +9404,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
-                              "content": "52 / 64"
+                              "content": "60 / 106"
                             },
                             {
                               "type": "rectangle",
@@ -10655,7 +10655,7 @@
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "700",
-                              "content": "76%"
+                              "content": "57%"
                             },
                             {
                               "type": "rectangle",
@@ -10984,7 +10984,7 @@
                               "type": "path",
                               "id": "i5GwLA",
                               "x": 91.3499984741211,
-                              "y": 3271.25927734375,
+                              "y": 3310.83927734375,
                               "name": "path",
                               "width": 144.84001922607422,
                               "height": 42.8408203125,
@@ -11037,7 +11037,7 @@
                               "type": "rectangle",
                               "id": "M2fq4",
                               "x": 232.19,
-                              "y": 3267.25,
+                              "y": 3306.83,
                               "name": "rectangle",
                               "width": 8,
                               "height": 8,
@@ -11082,19 +11082,19 @@
                               "type": "text",
                               "id": "K5Udj",
                               "x": 248.19,
-                              "y": 3263.010000228882,
+                              "y": 3302.5900002288818,
                               "name": "Visual 76%",
                               "fill": "$text",
                               "fontFamily": "$font-mono",
                               "fontSize": 12,
                               "fontWeight": "400",
-                              "content": "Visual 76%"
+                              "content": "Visual 57%"
                             },
                             {
                               "type": "text",
                               "id": "BBvEG",
                               "x": 248.19,
-                              "y": 3316.060000228882,
+                              "y": 3316.600000228882,
                               "name": "Acceptance 50%",
                               "fill": "$text",
                               "fontFamily": "$font-mono",
