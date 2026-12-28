@@ -22,7 +22,7 @@
 // `@gate/ui`'s sources into `@gate/storybook#build`, so an unchanged tree is a cache
 // hit that restores the build in seconds, and a changed one rebuilds.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,7 +110,8 @@ export function run(argv, { spawn = spawnSync, exists = existsSync } = {}) {
 }
 
 // Only when this file *is* the process — same pattern as cli.mjs, so a test can import
-// `run` without spawning a container.
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+// `run` without spawning a container, and real paths on both sides for the same reason.
+const invoked = process.argv[1] && realpathSync(process.argv[1]);
+if (invoked === fileURLToPath(import.meta.url)) {
   process.exitCode = run(process.argv.slice(2));
 }

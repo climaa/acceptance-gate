@@ -1,3 +1,8 @@
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
@@ -134,5 +139,35 @@ describe('visual-diff-container', () => {
 
     // Assert
     expect(code).toBe(1);
+  });
+});
+
+describe('the file as a process', () => {
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'visual-diff-container-'));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('runs when it is reached through a symlink, rather than exiting 0 untouched', () => {
+    // Arrange: a `pnpm` that fails, alone on PATH, so the run stops at the build.
+    writeFileSync(join(dir, 'pnpm'), '#!/bin/sh\nexit 1\n');
+    chmodSync(join(dir, 'pnpm'), 0o755);
+    symlinkSync(resolve(__dirname, '..'), join(dir, 'scripts'));
+
+    // Act
+    const result = spawnSync(
+      process.execPath,
+      [join(dir, 'scripts', 'visual-diff-container.mjs'), 'accept'],
+      { encoding: 'utf8', env: { PATH: dir } },
+    );
+
+    // Assert
+    expect(result.stderr).toContain('nothing was captured');
+    expect(result.status).toBe(EXIT.broken);
   });
 });
