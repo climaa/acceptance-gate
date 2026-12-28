@@ -15,6 +15,7 @@ transcribed from the GitHub Releases that existed when this file was created (20
 - Every workspace compiles with TypeScript 6.0, the version between 5.9 and 7: four apps' configs no longer set `baseUrl`, which 6.0 deprecates and 7 removes, and nothing hides the deprecations 7 will refuse.
 - Census no longer asks a child for the tile of a story it shares with this repository: `designs/shared-stories.json` lists the stories drawn on the parent's boards, the boards check already left them out, and census now does too.
 - Census no longer asks a child for an acceptance scenario of its Storybook when that Storybook is built on the copied storybook-kit: the scenario that checks the kit is written once, here, and a child that leaves the kit to this repository leaves the scenario to it too. A scenario no lane runs is still a gap, and the child's Storybook still counts none of its own.
+- The token-name, index-integrity and Vitest control-vocabulary checks are tested as the commands the gate runs, each in a scratch repository: a check that read nothing, counted an untracked file or exited 0 on a finding would now turn its suite red.
 
 ## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
