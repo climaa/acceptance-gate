@@ -143,6 +143,35 @@ describe('the shot view’s layout', () => {
     // Assert
     expect(pressed('crop the board')).toBe('true');
   });
+  it('stacks the board over the screenshot, and offers to put it back beside', () => {
+    // Arrange
+    renderView();
+
+    // Act
+    press('stack the board over the screenshot');
+
+    // Assert
+    expect({
+      back: screen.queryByRole('button', { name: 'put the board beside the screenshot' }),
+      stack: screen.queryByRole('button', {
+        name: 'stack the board over the screenshot',
+      }),
+    }).toEqual({ back: expect.any(HTMLButtonElement), stack: null });
+  });
+
+  it('puts a stacked board back beside the screenshot', () => {
+    // Arrange
+    renderView();
+    press('stack the board over the screenshot');
+
+    // Act
+    press('put the board beside the screenshot');
+
+    // Assert
+    expect(
+      screen.queryByRole('button', { name: 'stack the board over the screenshot' }),
+    ).not.toBeNull();
+  });
 });
 
 describe('the shot view’s crop', () => {
@@ -455,6 +484,37 @@ describe('the shot view’s overlay', () => {
       width: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.width,
     }).toEqual({ readout: true, width: '150px' });
   });
+
+  it('zooms back out, the crop with it', () => {
+    // Arrange
+    const { container } = renderView('crop=0,0,200,100&view=overlay&zoom=150');
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'zoom out' }));
+
+    // Assert
+    expect({
+      readout: screen.getByText('100%') !== null,
+      width: container.querySelector<HTMLImageElement>('.vd-overlay__crop')?.style.width,
+    }).toEqual({ readout: true, width: '100px' });
+  });
+
+  it('sizes the layers from the screenshot once it loads', () => {
+    // Arrange
+    const { container } = renderView('crop=0,0,200,100&view=overlay&zoom=150');
+    const shot = container.querySelector<HTMLImageElement>('.vd-overlay__shot');
+    if (!shot) throw new Error('no screenshot in the overlay');
+    Object.defineProperty(shot, 'naturalWidth', { value: 200 });
+    Object.defineProperty(shot, 'naturalHeight', { value: 25 });
+
+    // Act
+    fireEvent.load(shot);
+
+    // Assert
+    expect(container.querySelector<HTMLElement>('.vd-overlay__layers')?.style.width).toBe(
+      '300px',
+    );
+  });
 });
 
 describe('the shot view’s keys', () => {
@@ -599,6 +659,55 @@ describe('the overlay in the address', () => {
 
     // Assert
     expect(replaceState).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * jsdom lays nothing out, so a drawn crop has no pane to be drawn in. Each pane
+ * is given the size a real one would have and each image a natural size, both on
+ * the prototypes the components read them from at mount, and both put back.
+ */
+describe('drawing a crop', () => {
+  const stubbed = [
+    [HTMLElement.prototype, 'clientWidth', 400],
+    [HTMLElement.prototype, 'clientHeight', 300],
+    [HTMLImageElement.prototype, 'naturalWidth', 1600],
+    [HTMLImageElement.prototype, 'naturalHeight', 2400],
+    [HTMLImageElement.prototype, 'complete', true],
+  ] as const;
+  const originals = stubbed.map(
+    ([proto, name]) =>
+      [proto, name, Object.getOwnPropertyDescriptor(proto, name)] as const,
+  );
+
+  beforeEach(() => {
+    for (const [proto, name, value] of stubbed) {
+      Object.defineProperty(proto, name, { configurable: true, get: () => value });
+    }
+  });
+
+  afterEach(() => {
+    for (const [proto, name, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(proto, name, descriptor);
+      else Reflect.deleteProperty(proto, name);
+    }
+  });
+
+  it('pins the region it finished and leaves crop mode', () => {
+    // Arrange
+    renderView('crop=');
+    press('crop the board');
+    const board = screen.getByRole('group', { name: 'design board' });
+
+    // Act: Enter starts the middle half of the pane, Enter again finishes it.
+    fireEvent.keyDown(board, { key: 'Enter' });
+    fireEvent.keyDown(board, { key: 'Enter' });
+
+    // Assert
+    expect({
+      address: replaceState.mock.calls.at(-1)?.[2],
+      cropping: pressed('crop the board'),
+    }).toEqual({ address: `${AT}?crop=400,300,800,600`, cropping: 'false' });
   });
 });
 

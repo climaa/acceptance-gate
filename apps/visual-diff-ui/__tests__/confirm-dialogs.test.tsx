@@ -67,32 +67,41 @@ const dialog = (name: string) => screen.getByRole('dialog', { name });
 
 describe('the delete confirmation', () => {
   it('does not delete on the button alone', () => {
+    // Arrange
     const fetchMock = stubFetch({});
     render(<DeleteSetButton label={SET} />);
 
+    // Act
     openDelete();
 
+    // Assert
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('names the set it is about to remove', () => {
+    // Arrange
     stubFetch({});
     render(<DeleteSetButton label={SET} />);
 
+    // Act
     openDelete();
 
+    // Assert
     expect(within(dialog('Confirm deletion')).getAllByText(SET).length).toBeGreaterThan(
       0,
     );
   });
 
   it('deletes the one set the dialog named', async () => {
+    // Arrange
     const fetchMock = stubFetch({ body: { removed: SET } });
     render(<DeleteSetButton label={SET} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
+    // Assert
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/sets/${SET}`,
       expect.objectContaining({
@@ -106,35 +115,44 @@ describe('the delete confirmation', () => {
   });
 
   it('closes without a request when the reviewer backs out', () => {
+    // Arrange
     const fetchMock = stubFetch({});
     render(<DeleteSetButton label={SET} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'cancel' }));
 
+    // Assert
     expect(screen.queryByRole('dialog', { name: 'Confirm deletion' })).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   // The acceptance scenario: "the deletion is refused naming what holds it".
   it('surfaces a held set as the sentence the server refused with', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 409, body: { error: HELD } });
     render(<DeleteSetButton label={SET} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
+    // Assert
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(HELD);
   });
 
   it('keeps the dialog open on a refusal, so the reason sits beside the action', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 409, body: { error: JOB_RUNNING } });
     render(<DeleteSetButton label={SET} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
+    // Assert
     expect(await screen.findByText(JOB_RUNNING)).toBeDefined();
     expect(dialog('Confirm deletion')).toBeDefined();
   });
@@ -151,6 +169,7 @@ describe('the delete confirmation', () => {
    * that portal asserted where the pair actually meets.
    */
   it('announces its refusal from outside the landmark it was opened inside', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 409, body: { error: JOB_RUNNING } });
     render(
       <main>
@@ -159,10 +178,12 @@ describe('the delete confirmation', () => {
     );
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
     // Found first, so the empty list below cannot pass by the refusal simply
     // not having arrived yet.
+    // Assert
     expect(await screen.findByRole('alert')).toBeDefined();
     expect(within(screen.getByRole('main')).queryAllByRole('alert')).toHaveLength(0);
   });
@@ -170,12 +191,15 @@ describe('the delete confirmation', () => {
   // A refusal a JSON body never explained is still a refusal, and the screen has
   // to say something a reviewer can act on rather than nothing at all.
   it('says something a reviewer can read when the API answers no prose', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 500, body: {} });
     render(<DeleteSetButton label={SET} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
+    // Assert
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/could not delete/i);
   });
@@ -192,12 +216,15 @@ describe('the delete confirmation', () => {
    * asserts, and it is the only one that can fail.
    */
   it('sends a label that is not a label as one segment', () => {
+    // Arrange
     const fetchMock = stubFetch({});
     render(<DeleteSetButton label="../etc" />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'delete ../etc' }));
 
+    // Assert
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/sets/..%2Fetc',
       expect.objectContaining({
@@ -217,10 +244,14 @@ describe('the delete confirmation', () => {
    * lane, which is not run casually.
    */
   it('names the report it is about to remove, and what survives it', () => {
+    // Arrange
     stubFetch({});
     render(<DeleteReportButton id={REPORT} />);
+
+    // Act
     openDelete();
 
+    // Assert
     const box = dialog('Confirm deletion');
     const detail = box.querySelector('.vd-confirm__detail')?.textContent;
 
@@ -236,12 +267,15 @@ describe('the delete confirmation', () => {
   });
 
   it('deletes the one report the dialog named', () => {
+    // Arrange
     const fetchMock = stubFetch({ body: { removed: REPORT } });
     render(<DeleteReportButton id={REPORT} />);
     openDelete();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${REPORT}` }));
 
+    // Assert
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/reports/${REPORT}`,
       expect.objectContaining({
@@ -262,11 +296,14 @@ describe('the report page delete', () => {
     fireEvent.click(screen.getByRole('button', { name: DELETE_REPORT_LABEL }));
 
   it('opens the confirmation naming the report rather than deleting on the press', () => {
+    // Arrange
     const fetchMock = stubFetch({});
     render(<DeleteReportFromPage id={REPORT} />);
 
+    // Act
     openTrash();
 
+    // Assert
     expect(fetchMock).not.toHaveBeenCalled();
     expect(
       dialog('Confirm deletion').querySelector('.vd-confirm__question')?.textContent,
@@ -274,12 +311,15 @@ describe('the report page delete', () => {
   });
 
   it('deletes the report and leaves for the console, without re-reading the page', async () => {
+    // Arrange
     const fetchMock = stubFetch({ body: { removed: REPORT } });
     render(<DeleteReportFromPage id={REPORT} />);
     openTrash();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${REPORT}` }));
 
+    // Assert
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/reports/${REPORT}`,
       expect.objectContaining({ method: 'DELETE' }),
@@ -291,12 +331,15 @@ describe('the report page delete', () => {
   });
 
   it('stays on the report with the dialog open when the server refuses', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 409, body: { error: JOB_RUNNING } });
     render(<DeleteReportFromPage id={REPORT} />);
     openTrash();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${REPORT}` }));
 
+    // Assert
     expect(await within(dialog('Confirm deletion')).findByRole('alert')).toHaveProperty(
       'textContent',
       JOB_RUNNING,
@@ -315,36 +358,45 @@ describe('the prune confirmation', () => {
    * which is the half `prune the rest` cannot show.
    */
   it('confirms with the word the control it stands behind uses', () => {
+    // Arrange
     stubFetch({});
     render(<PruneButton keep={3} labels={SETS} />);
 
+    // Act
     openPrune();
 
+    // Assert
     expect(
       within(dialog('Confirm prune')).getByRole('button', { name: 'prune 1 set' }),
     ).toBeDefined();
   });
 
   it('names what it will remove and what it will keep', () => {
+    // Arrange
     stubFetch({});
     render(<PruneButton keep={3} labels={SETS} />);
 
+    // Act
     openPrune();
 
+    // Assert
     const confirm = within(dialog('Confirm prune'));
     expect(confirm.getByText('main-2026-08-15')).toBeDefined();
     expect(confirm.getByText('wip-2026-08-14')).toBeDefined();
   });
 
   it('prunes to the count the control was set to', async () => {
+    // Arrange
     const fetchMock = stubFetch({
       body: { kept: SETS.slice(0, 3), removed: [], refused: [] },
     });
     render(<PruneButton keep={3} labels={SETS} />);
     openPrune();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'prune 1 set' }));
 
+    // Assert
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/prune',
       expect.objectContaining({
@@ -360,23 +412,49 @@ describe('the prune confirmation', () => {
   // Prune is a bulk action: one held set must not strand the other nine, so the
   // server skips it and says so per set. The dialog stays open on those words.
   it('lists every set the prune skipped, in the server’s words', async () => {
+    // Arrange
     stubFetch({ body: { kept: SETS.slice(0, 3), removed: [], refused: [HELD] } });
     render(<PruneButton keep={3} labels={SETS} />);
     openPrune();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'prune 1 set' }));
 
+    // Assert
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain(HELD);
   });
 
+  it('lists two skipped sets as two items of one alert', async () => {
+    // Arrange
+    const alsoHeld =
+      'wip-2026-08-14 is checked out in the worktree at /repo/../wt-b — retire that worktree before deleting the set';
+    stubFetch({ body: { kept: [], removed: [], refused: [HELD, alsoHeld] } });
+    render(<PruneButton keep={0} labels={SETS} />);
+    openPrune();
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'prune 4 sets' }));
+
+    // Assert
+    const alert = await within(dialog('Confirm prune')).findByRole('alert');
+    expect(
+      within(alert)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([HELD, alsoHeld]);
+  });
+
   it('surfaces a prune refused outright as its sentence', async () => {
+    // Arrange
     stubFetch({ ok: false, status: 409, body: { error: JOB_RUNNING } });
     render(<PruneButton keep={3} labels={SETS} />);
     openPrune();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'prune 1 set' }));
 
+    // Assert
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(JOB_RUNNING);
   });
@@ -392,23 +470,29 @@ describe('the prune confirmation', () => {
   it('closes on a success whose body it cannot read', async () => {
     // A list of things that are not sentences, which the old duck-typed read
     // would have rendered as the reason a set was skipped.
+    // Arrange
     stubFetch({ body: { kept: SETS.slice(0, 3), removed: [], refused: [42] } });
     render(<PruneButton keep={3} labels={SETS} />);
     openPrune();
 
+    // Act
     fireEvent.click(screen.getByRole('button', { name: 'prune 1 set' }));
 
+    // Assert
     await vi.waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Confirm prune' })).toBeNull(),
     );
   });
 
   it('has nothing to confirm when the instance holds fewer sets than it keeps', () => {
+    // Arrange
     stubFetch({});
     render(<PruneButton keep={5} labels={SETS} />);
 
+    // Act
     openPrune();
 
+    // Assert
     expect(
       within(dialog('Confirm prune')).getByRole('button', { name: 'prune 0 sets' }),
     ).toHaveProperty('disabled', true);

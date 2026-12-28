@@ -30,6 +30,9 @@ function Marks({ reportId = REPORT }: { reportId?: string }) {
       <button type="button" onClick={() => mark(['a__b__c__d'], true)}>
         mark one
       </button>
+      <button type="button" onClick={() => mark(['a__b__c__d'], false)}>
+        unmark one
+      </button>
     </div>
   );
 }
@@ -69,28 +72,51 @@ afterEach(() => {
 });
 
 describe('useReviewMarks', () => {
-  it('starts from what this browser already holds', () => {
-    localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a', 'b']));
-
+  it('drops a mark that is taken back, in this tab and in storage', () => {
+    // Arrange
+    localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a__b__c__d', 'e']));
     render(<Marks />);
 
+    // Act
+    act(() => screen.getByRole('button', { name: 'unmark one' }).click());
+
+    // Assert
+    expect({
+      shown: count(),
+      stored: JSON.parse(localStorage.getItem(reviewStorageKey(REPORT)) ?? 'null'),
+    }).toEqual({ shown: '1', stored: ['e'] });
+  });
+
+  it('starts from what this browser already holds', () => {
+    // Arrange
+    localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a', 'b']));
+
+    // Act
+    render(<Marks />);
+
+    // Assert
     expect(count()).toBe('2');
   });
 
   it('picks up marks made in another tab', () => {
+    // Arrange
     render(<Marks />);
     expect(count()).toBe('0');
 
+    // Act
     writeFromAnotherTab(['a', 'b', 'c']);
 
+    // Assert
     expect(count()).toBe('3');
   });
 
   it('picks up the whole store being cleared', () => {
+    // Arrange
     localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a', 'b']));
     render(<Marks />);
     expect(count()).toBe('2');
 
+    // Act
     localStorage.clear();
     // `key: null` is what a browser sends for `localStorage.clear()`, and this
     // report's marks went with it.
@@ -98,6 +124,7 @@ describe('useReviewMarks', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: null }));
     });
 
+    // Assert
     expect(count()).toBe('0');
   });
 
@@ -111,6 +138,7 @@ describe('useReviewMarks', () => {
   // a `getItem` plus a `JSON.parse` per unrelated write, on a listener bound for
   // as long as the console is open.
   it('does not even re-read for a write against a different report', () => {
+    // Arrange
     localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a']));
     render(<Marks />);
 
@@ -124,8 +152,10 @@ describe('useReviewMarks', () => {
     };
 
     try {
+      // Act
       writeFromAnotherTab(['x', 'y', 'z'], 'some-other-report');
 
+      // Assert
       expect(reads).toBe(0);
       expect(count()).toBe('1');
     } finally {
@@ -141,6 +171,7 @@ describe('useReviewMarks', () => {
   // re-render, so `getByTestId` returns the same element either way and an
   // identity assertion here would pass with the guard deleted.
   it('does not disturb its consumers when the marks did not move', () => {
+    // Arrange
     localStorage.setItem(reviewStorageKey(REPORT), JSON.stringify(['a', 'b']));
     const onRender = vi.fn();
 
@@ -148,8 +179,10 @@ describe('useReviewMarks', () => {
     const settled = onRender.mock.calls.length;
 
     // The same two keys, in the other order — a different array, the same marks.
+    // Act
     writeFromAnotherTab(['b', 'a']);
 
+    // Assert
     expect(onRender).toHaveBeenCalledTimes(settled);
   });
 
@@ -157,12 +190,15 @@ describe('useReviewMarks', () => {
   // event in the writing document, so this path is the local one and has to
   // stand on its own.
   it('shows a mark made in this tab', () => {
+    // Arrange
     render(<Marks />);
 
+    // Act
     act(() => {
       screen.getByRole('button', { name: 'mark one' }).click();
     });
 
+    // Assert
     expect(count()).toBe('1');
     expect(localStorage.getItem(reviewStorageKey(REPORT))).toBe(
       JSON.stringify(['a__b__c__d']),
