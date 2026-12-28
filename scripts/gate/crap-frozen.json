@@ -8,10 +8,5 @@
     "path": "apps/visual-diff-ui/__tests__/run-panel.test.tsx",
     "name": "fetchMock",
     "crap": 71.3
-  },
-  {
-    "path": "apps/visual-diff-ui/scripts/capture-set.mjs",
-    "name": "writeSet",
-    "crap": 30
   }
 ]
