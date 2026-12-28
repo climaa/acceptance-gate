@@ -9,6 +9,9 @@
 // capturing the whole corpus, or a typo'd command silently running `check`, is a gate
 // that answered a question nobody asked.
 
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { ALLOW_HOST_MISMATCH_ENV, accept, check } from './commands.mjs';
 import { EXIT } from './policy.mjs';
 
@@ -104,7 +107,8 @@ export function parseArgs(argv) {
       else if (flag) parsed[VALUED[flag][0]] = readValue(flag, argument, rest);
       else if (argument.startsWith('-')) throw new Error(`unknown option ${argument}`);
       else if (named) throw new Error(`unexpected argument ${argument}`);
-      else if (!(argument in COMMANDS)) throw new Error(`unknown command ${argument}`);
+      else if (!Object.hasOwn(COMMANDS, argument))
+        throw new Error(`unknown command ${argument}`);
       else {
         parsed.command = argument;
         named = true;
@@ -159,6 +163,11 @@ export async function run(argv, io = CONSOLE_IO, commands = COMMANDS) {
 
 // Only when this file *is* the process: the suite imports it, and a module that runs the
 // gate on import would capture a corpus every time a test asks how it parses a flag.
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+//
+// Real paths on both sides: `import.meta.url` is already resolved through symlinks, and
+// `argv[1]` is what the caller typed. pnpm's bin shim reaches this file through a symlink,
+// so compared raw the installed `visual-diff` ran nothing and exited 0.
+const invoked = process.argv[1] && realpathSync(process.argv[1]);
+if (invoked === fileURLToPath(import.meta.url)) {
   process.exitCode = await run(process.argv.slice(2));
 }
