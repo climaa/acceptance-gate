@@ -4,7 +4,8 @@
 // `main()` stays synchronous; the rules are in lib/layout-shift.ts,
 // lib/collect/layout-shift.ts and lib/collect/unreleased.ts.
 //
-// Production is read whenever the app has an address. The local build is read too
+// Production is read when the app has an address and the last reading no longer stands
+// (layout-shift/reuse.mjs): every request to it counts against its host's allowance. The local build is read too
 // when the app has code production lacks, or may have. An app that fails, or a side
 // of it, is unmeasured with its reason and the run goes on.
 import { spawnSync } from 'node:child_process';
@@ -37,6 +38,7 @@ import {
   unconfirmedIn,
 } from '../lib/layout-shift.ts';
 import { shiftSideSchema } from '../lib/measurement.ts';
+import { readingKey, readNow, standingReading } from './layout-shift/reuse.mjs';
 
 const MEASURER = fileURLToPath(new URL('./layout-shift.mjs', import.meta.url));
 /** Longer than the measurer gives an app, so it ends by itself unless it is stuck. */
@@ -243,14 +245,35 @@ function controlFailure({ measurer, log }) {
 const askedOn = (side) =>
   side?.state === 'measured' ? listedOn(side).map(({ read }) => read.url) : [];
 
+/** Production, from the last reading while it stands, and when and with what it was read. */
+function readProduction(kit, app, { entry, release, previous, routes }, read) {
+  const { url, paths } = entry;
+  const key = readingKey({ url, paths, routes });
+  const { published } = release;
+  const standing = standingReading({ previous, published, key, now: kit.now() });
+  if (standing) {
+    kit.log(
+      `layout shift: ${app}, production: not asked again, read ${standing.read.at} at the same commit`,
+    );
+    return { production: standing.result, read: standing.read };
+  }
+  const production = read('production', {});
+  return {
+    production,
+    ...(production.state === 'measured' && { read: readNow(key, kit.now()) }),
+  };
+}
+
 /** Both sides as the measurer read them; local only when it has something to add. */
 function readSides(kit, app, { entry, release, previous, routes, control, dir }) {
   const read = (source, known) =>
     control
       ? unmeasured(control)
       : readSide(kit, { app, source, dir, input: { serve: entry, routes, ...known } });
-  const production = release && read('production', {});
-  if (release?.unreleased.state === 'none') return { production };
+  const published =
+    release && readProduction(kit, app, { entry, release, previous, routes }, read);
+  const production = published?.production;
+  if (release?.unreleased.state === 'none') return published;
   const local =
     entry.local === false
       ? unmeasured('its serve entry says it is not built here')
@@ -261,7 +284,7 @@ function readSides(kit, app, { entry, release, previous, routes, control, dir })
             routes.local,
           ),
         });
-  return { production, local };
+  return { ...published, local };
 }
 
 /** The sides made to agree: each address on both, under its route, and none that is on neither. */
@@ -283,13 +306,14 @@ function reconciled(kit, app, sides, { entry, routes, previous }) {
 }
 
 /** An app's record from its sides, with what is still not confirmed. */
-function recordOf(kit, app, { production, local }, { entry, release, previous }) {
+function recordOf(kit, app, { production, read, local }, { entry, release, previous }) {
   const now = {
     ...(production && {
       production: {
         url: entry.url,
         ...release.published,
         unreleased: release.unreleased,
+        ...(read && { read }),
         result: production,
       },
     }),
@@ -314,7 +338,7 @@ function measureApp(kit, app, { entry, release, previous, control, dir }) {
     };
     const sides = readSides(kit, app, { ...facts, routes, control, dir });
     const agreed = reconciled(kit, app, sides, { entry, routes, previous });
-    return recordOf(kit, app, agreed, facts);
+    return recordOf(kit, app, { ...agreed, read: sides.read }, facts);
   } catch (cause) {
     kit.log(`layout shift: ${app}: ${cause.message}`);
     const failed = unmeasured(cause.message);
