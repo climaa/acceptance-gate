@@ -3,8 +3,6 @@
 // belongs, and read the figure. The functions that run inside the page are thin:
 // they state facts, and lib/collect/layout-shift.ts decides.
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
 
 import { VIEWPORTS } from '@gate/visual-diff/policy';
 
@@ -19,17 +17,12 @@ import {
 import { withOptOut } from '../../lib/collect/route-urls.ts';
 import { startProxy } from './proxy.mjs';
 import { createFreeRelease, createRelease, sleep } from './release.mjs';
+import { LIBRARY } from './reuse.mjs';
 
 /** How often the page and the waits are looked at. */
 const POLL = 50;
 /** After a scroll, before a late image is placed there. */
 const AFTER_SCROLL = 200;
-
-/** The library's browser build. Its package exports no path to it, so it is read beside its entry. */
-const LIBRARY = join(
-  dirname(createRequire(import.meta.url).resolve('web-vitals/attribution')),
-  'web-vitals.attribution.iife.js',
-);
 
 /** In the page: what the library and the browser say has shifted and painted so far. */
 function installMeter(library) {
@@ -330,13 +323,15 @@ function answerOf({ document, matched }) {
  * throws: one URL that fails costs no other its figure.
  * @param {import('playwright').Browser} browser
  * @param {{ origin: string, host?: string, url: string, viewport: 'mobile' | 'desktop',
- *   styles?: number, clean?: boolean, until?: number,
+ *   styles?: number, clean?: boolean, kept?: Map<string, object>, until?: number,
  *   limits?: { urlBase: number, urlMost: number } }} job
  *   `until` is when the app's own time ends; `limits`, one URL's, CONDITIONS' by default.
- *   `clean` reads the largest paint with nothing held, in place of the shift.
+ *   `clean` reads the largest paint with nothing held, in place of the shift. `kept` holds
+ *   the files whose bytes never change from one load to the next; a clean load asks for
+ *   them all the same, since how long they take to come is what it reads.
  */
 export async function measureUrl(browser, job) {
-  const { origin, host, url, viewport, styles, clean, until: end = Infinity } = job;
+  const { origin, host, url, viewport, styles, clean, kept, until: end = Infinity } = job;
   const { limits = CONDITIONS } = job;
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
@@ -345,7 +340,12 @@ export async function measureUrl(browser, job) {
     serviceWorkers: 'block',
   });
   const release = clean ? createFreeRelease() : createRelease({ styles });
-  const proxy = await startProxy({ origin, host, release });
+  const proxy = await startProxy({
+    origin,
+    host,
+    release,
+    kept: clean ? undefined : kept,
+  });
   const limit = timeLimit(end, limits.urlBase);
   const blocked = [];
   let outcome;

@@ -1,12 +1,13 @@
 // @ts-nocheck — a part of extractPage (../extract-page.mjs), which runs in the browser:
 // it may close over nothing outside itself, and takes the parts it uses as arguments.
 //
-// What the browser paints inside a form control: a select's chosen option and chevron,
-// a text field's text, a radio or a checkbox.
+// What the browser paints inside a form control: a select's chosen option and, when it
+// keeps its native look, its chevron; a text field's or a textarea's text; a radio or
+// a checkbox.
 export function createControls({ ops, frame, colours, texts }) {
   const { sx, sy, opac } = frame;
   const { parseColor, withAlpha, tokenColour } = colours;
-  const { fieldText } = texts;
+  const { fieldText, areaText } = texts;
   // A field whose text is its own characters: a password's dots are not drawn.
   const TEXT_FIELD = /^(text|search|email|url|tel|number)$/;
   const control = (el, cs) => {
@@ -16,6 +17,8 @@ export function createControls({ ops, frame, colours, texts }) {
     if (el.tagName === 'SELECT') {
       const col = withAlpha(parseColor(cs.color), opac(el));
       fieldText(el.options[el.selectedIndex]?.text ?? '', x, y, r, cs, col);
+      // `appearance: none` paints no chevron: such a select draws its own.
+      if (cs.appearance === 'none') return;
       const cx = x + r.width - 13,
         cy = y + r.height / 2;
       ops.push({
@@ -26,11 +29,16 @@ export function createControls({ ops, frame, colours, texts }) {
         join: 'round',
         c: col,
       });
-    } else if (el.tagName === 'INPUT' && TEXT_FIELD.test(el.type)) {
+    } else if (
+      el.tagName === 'TEXTAREA' ||
+      (el.tagName === 'INPUT' && TEXT_FIELD.test(el.type))
+    ) {
       const shown = el.value || el.placeholder;
       if (!shown) return;
       const ink = el.value ? cs : getComputedStyle(el, '::placeholder');
-      fieldText(shown, x, y, r, cs, withAlpha(parseColor(ink.color), opac(el)));
+      const col = withAlpha(parseColor(ink.color), opac(el));
+      if (el.tagName === 'TEXTAREA') areaText(shown, x, y, r, cs, col);
+      else fieldText(shown, x, y, r, cs, col);
     } else if (el.type === 'radio' || el.type === 'checkbox') {
       const cx = x + r.width / 2,
         cy = y + r.height / 2,

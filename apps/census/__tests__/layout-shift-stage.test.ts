@@ -55,6 +55,9 @@ let fetch: () => void;
 /** The commands that fail, by their first words; and the time each command was given. */
 let broken: string[];
 let limits: Map<string, number | undefined>;
+/** When the next run starts: over a week after the last, unless a test says otherwise. */
+let clock: number;
+const DAY = 24 * 60 * 60_000;
 
 const git = (...args: string[]) =>
   execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -81,6 +84,7 @@ beforeEach(() => {
   fetch = () => undefined;
   broken = [];
   limits = new Map();
+  clock = Date.parse('2026-12-01T00:00:00.000Z');
   execFileSync('git', ['init', '-q', root]);
   deployed = commit({
     '.gitignore': 'storybook-static/\n.census/\n',
@@ -125,7 +129,8 @@ function stage(
     entry = {},
     config = {},
     before,
-  }: { entry?: object; config?: object; before?: Measurement } = {},
+    after = 8 * DAY,
+  }: { entry?: object; config?: object; before?: Measurement; after?: number } = {},
 ) {
   const { tags, control, production, local }: World = {
     tags: states({ version: '1.0.0', commit: deployed }),
@@ -134,6 +139,7 @@ function stage(
     local: good,
     ...world,
   };
+  clock += after;
   const measurer = (asked: string[]) => {
     calls.push(asked);
     if (asked[0] === '--tags') return tags;
@@ -161,6 +167,7 @@ function stage(
     log: (line: string) => void lines.push(line),
     run: run as unknown as typeof spawnSync,
     kill: (pid: number, signal: string) => void killed.push([pid, signal]),
+    now: () => clock,
   });
 }
 
@@ -203,6 +210,10 @@ describe('layoutShiftStage, which sides it reads', () => {
         version: '1.0.0',
         commit: deployed,
         unreleased: { state: 'none' },
+        read: {
+          at: '2026-12-09T00:00:00.000Z',
+          key: expect.stringMatching(/^[a-p]{16}$/),
+        },
         result: good,
       },
       unconfirmed: [],
@@ -306,6 +317,108 @@ describe('layoutShiftStage, which sides it reads', () => {
     // Assert
     expect(JSON.stringify(shift)).not.toContain('/blog/old');
     expect(lines.join('\n')).toContain('/blog/old is on no side any more');
+  });
+});
+
+describe('layoutShiftStage, a reading of production that still stands', () => {
+  /** A first run, then one `after` it; which sides the second read, and its record. */
+  function twice({
+    first = {},
+    second = {},
+    between = () => undefined,
+    ...options
+  }: {
+    first?: Partial<World>;
+    second?: Partial<World>;
+    between?: () => unknown;
+    entry?: object;
+    after?: number;
+  } = {}) {
+    const read = stage(first).shifts.get(APP)!;
+    const before = measurementOf(read);
+    between();
+    calls = [];
+    const shift = stage(second, { after: DAY, ...options, before }).shifts.get(APP)!;
+    expect(validateMeasurement(measurementOf(shift))).toEqual([]);
+    return { read, shift };
+  }
+
+  it('is not asked for again the day after, and keeps the day it was read', () => {
+    // Act
+    const { read, shift } = twice({ second: { production: over } });
+
+    // Assert
+    expect(calls.map(([flag]) => flag)).toEqual(['--tags', '--self-check']);
+    expect(shift).toEqual(read);
+    expect(lines.join('\n')).toContain(
+      'apps/blog, production: not asked again, read 2026-12-09T00:00:00.000Z',
+    );
+  });
+
+  it('is asked for again a week later', () => {
+    // Act
+    const { shift } = twice({ second: { production: over }, after: 7 * DAY });
+
+    // Assert
+    expect(sidesRead()).toEqual(['production']);
+    expect(shift.production!.result).toEqual(over);
+  });
+
+  it('is asked for again when another commit is published', () => {
+    // Arrange
+    let next = '';
+    const second: Partial<World> = {
+      get tags() {
+        return states({ version: '1.1.0', commit: next });
+      },
+    };
+
+    // Act
+    twice({ second, between: () => (next = changeTheApp()) });
+
+    // Assert
+    expect(sidesRead()).toEqual(['production']);
+  });
+
+  it('is asked for again when production states no commit', () => {
+    // Arrange
+    const tags = states({ version: '1.0.0' });
+
+    // Act
+    twice({ first: { tags }, second: { tags } });
+
+    // Assert
+    expect(sidesRead()).toContain('production');
+  });
+
+  it('is asked for again when its serve entry lists another address', () => {
+    // Act
+    twice({ entry: { paths: ['/blog/c'] } });
+
+    // Assert
+    expect(sidesRead()).toEqual(['production']);
+  });
+
+  it('is asked for again when the last run could not measure it', () => {
+    // Act
+    twice({ first: { production: failed('production answered 503') } });
+
+    // Assert
+    expect(sidesRead()).toEqual(['production']);
+  });
+
+  it('leaves the local side read each time, of the addresses production has', () => {
+    // Arrange
+    const local = side({ [SLUG]: { '/blog/a': 0, '/blog/b': 0, '/blog/new': 0 } });
+    changeTheApp();
+
+    // Act
+    const { shift } = twice({ first: { local } });
+
+    // Assert
+    expect(sidesRead()).toEqual(['local']);
+    expect(inputOf('local').asked).toEqual(['/', '/blog/a', '/blog/b']);
+    expect(JSON.stringify(shift)).not.toContain('/blog/new');
   });
 });
 

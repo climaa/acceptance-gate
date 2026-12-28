@@ -677,7 +677,12 @@ function extractFrom(
     body,
     createElement: () => ({
       getContext: () => ({
-        measureText: () => ({ fontBoundingBoxAscent: 8, fontBoundingBoxDescent: 2 }),
+        // Every character measures 5px wide.
+        measureText: (str: string) => ({
+          width: str.length * 5,
+          fontBoundingBoxAscent: 8,
+          fontBoundingBoxDescent: 2,
+        }),
       }),
     }),
     createRange: () => ({
@@ -901,5 +906,301 @@ describe('extractPage beyond the capture target', () => {
 
     // Assert
     expect(ops).toEqual([{ ...glyph('Hi', 0, 8), c: [128, 0, 255, 0.87] }]);
+  });
+});
+
+describe('extractPage on a textarea', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // 100 x 50 at the root's corner; its content box starts at (1 + 8, 1 + 4) and is
+  // 100 - 2 * 9 = 82px wide, 16 characters of 5px; a line is 15px tall.
+  const area = (extra: Record<string, unknown>) =>
+    child('', {
+      tagName: 'TEXTAREA',
+      type: 'textarea',
+      value: '',
+      placeholder: 'Add a note',
+      style: {
+        ...TEXT_STYLE,
+        borderLeftWidth: '1px',
+        borderRightWidth: '1px',
+        borderTopWidth: '1px',
+        borderBottomWidth: '1px',
+        paddingLeft: '8px',
+        paddingRight: '8px',
+        paddingTop: '4px',
+        paddingBottom: '4px',
+        lineHeight: '15px',
+      },
+      pseudo: { '::placeholder': { ...TEXT_STYLE, color: STROKE } },
+      ...extra,
+    });
+  // The first line's baseline: 5 + (15 - 8 - 2) / 2 + 8.
+  const inArea = (s: string, line: number, c: number[]) => ({
+    ...glyph(s, 9, 15.5 + 15 * line),
+    c,
+  });
+
+  it("draws an empty textarea's placeholder in its placeholder colour, and a filled one's value", () => {
+    // Arrange
+    const empty = { ...textElement('', {}), childNodes: [area({})] };
+    const filled = { ...textElement('', {}), childNodes: [area({ value: 'Fixed' })] };
+
+    // Act
+    const ops = [...extractFrom(empty), ...extractFrom(filled)];
+
+    // Assert
+    expect(ops).toEqual([
+      inArea('Add a note', 0, [1, 2, 3, 1]),
+      inArea('Fixed', 0, [10, 20, 30, 1]),
+    ]);
+  });
+
+  it('gives one operation per line, broken at its width, at its newlines and inside a word wider than the box', () => {
+    // Arrange
+    const value = 'the quick brown fox\nAbcdefghijklmnopq';
+    const root = { ...textElement('', {}), childNodes: [area({ value })] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops.map((op: { s: string; y: number }) => [op.s, op.y])).toEqual([
+      ['the quick brown', 15.5],
+      ['fox', 30.5],
+      ['Abcdefghijklmnop', 45.5],
+    ]);
+  });
+});
+
+describe('extractPage on paint order', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const ICON = 'rgb(200, 0, 0)';
+  const FIELD = 'rgb(0, 200, 0)';
+  const box = (background: string, style: Style = {}, extra = {}) =>
+    child('', {
+      style: { ...TEXT_STYLE, backgroundColor: background, ...style },
+      ...extra,
+    });
+  const fills = (ops: { t: string; c: number[] }[]) =>
+    ops.filter((op) => op.t === 'r').map((op) => op.c);
+
+  it('draws an absolutely placed icon before a select after the select it sits on', () => {
+    // Arrange
+    const select = box(
+      FIELD,
+      { borderLeftWidth: '0px', paddingLeft: '8px' },
+      { tagName: 'SELECT', options: [{ text: 'All' }], selectedIndex: 0 },
+    );
+    const icon = box(ICON, { position: 'absolute' });
+    const root = { ...textElement('', {}), childNodes: [icon, select] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(fills(ops)).toEqual([
+      [0, 200, 0, 1],
+      [200, 0, 0, 1],
+    ]);
+  });
+
+  it('orders positioned siblings by z-index, a negative one under the rest', () => {
+    // Arrange
+    const under = box('rgb(1, 0, 0)', { position: 'relative', zIndex: '-1' });
+    const top = box('rgb(4, 0, 0)', { position: 'absolute', zIndex: '2' });
+    const middle = box('rgb(3, 0, 0)', { position: 'absolute', zIndex: 'auto' });
+    const flow = box('rgb(2, 0, 0)');
+    const root = { ...textElement('', {}), childNodes: [top, under, middle, flow] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(fills(ops).map((c) => c[0])).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('extractPage on a select', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const select = (style: Style) =>
+    child('', {
+      tagName: 'SELECT',
+      options: [{ text: 'All' }],
+      selectedIndex: 0,
+      style: { ...TEXT_STYLE, borderLeftWidth: '0px', paddingLeft: '8px', ...style },
+    });
+
+  it.each([
+    ['a native select', {}, ['t', 'ps']],
+    ['a select with appearance: none', { appearance: 'none' }, ['t']],
+  ])('draws its own chevron for %s only', (_, style, kinds) => {
+    // Arrange
+    const root = { ...textElement('', {}), childNodes: [select(style)] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops.map((op: { t: string }) => op.t)).toEqual(kinds);
+  });
+});
+
+describe('extractPage on opacity', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('fades a button with a label as one group, what it holds at its own alpha', () => {
+    // Arrange
+    const button = child('Save', {
+      tagName: 'BUTTON',
+      style: { ...TEXT_STYLE, opacity: '0.5', backgroundColor: STROKE },
+    });
+    const root = { ...textElement('', {}), childNodes: [button] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toEqual([
+      {
+        t: 'o',
+        x: 0,
+        y: 0,
+        w: 100,
+        h: 50,
+        o: 0.5,
+        c: null,
+        ops: [
+          { t: 'r', x: 0, y: 0, w: 100, h: 50, rad: 0, c: [1, 2, 3, 1] },
+          glyph('Save', 0, 8),
+        ],
+      },
+    ]);
+  });
+
+  it('multiplies a faded group inside a faded element with nothing else into one', () => {
+    // Arrange
+    const button = child('Save', {
+      tagName: 'BUTTON',
+      style: { ...TEXT_STYLE, opacity: '0.5', backgroundColor: STROKE },
+    });
+    const wrapper = {
+      ...child('', { style: { ...TEXT_STYLE, opacity: '0.5' } }),
+      childNodes: [button],
+    };
+    const root = { ...textElement('', {}), childNodes: [wrapper] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toHaveLength(1);
+    expect(ops[0]).toMatchObject({ t: 'o', o: 0.25 });
+    expect(ops[0].ops.map((op: { c: number[] }) => op.c[3])).toEqual([1, 1]);
+  });
+
+  it('draws nothing of an element at opacity 0', () => {
+    // Arrange
+    const button = child('Save', { style: { ...TEXT_STYLE, opacity: '0' } });
+    const root = { ...textElement('', {}), childNodes: [button] };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(ops).toEqual([]);
+  });
+});
+
+describe('extractPage on a pill', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("limits a rounded border's radius to half of its own box, as the background's", () => {
+    // Arrange: 100 x 50 with a 9999px radius and a 1px border.
+    const border = {
+      borderTopLeftRadius: '9999px',
+      backgroundColor: FILL,
+      ...Object.fromEntries(
+        ['Top', 'Right', 'Bottom', 'Left'].flatMap((s) => [
+          [`border${s}Style`, 'solid'],
+          [`border${s}Width`, '1px'],
+          [`border${s}Color`, STROKE],
+        ]),
+      ),
+    };
+    const root = {
+      ...textElement('', {}),
+      childNodes: [child('', { style: { ...TEXT_STYLE, ...border } })],
+    };
+
+    // Act
+    const ops = extractFrom(root);
+
+    // Assert
+    expect(
+      ops.map((op: { t: string; h: number; rad: number }) => [op.t, op.h, op.rad]),
+    ).toEqual([
+      ['r', 50, 25],
+      ['s', 49, 24.5],
+    ]);
+  });
+});
+
+describe('a faded group in the tile', () => {
+  const group = (ops: object[]) => ({
+    t: 'o',
+    x: 0,
+    y: 0,
+    w: 10,
+    h: 10,
+    o: 0.5,
+    c: null,
+    ops,
+  });
+
+  it('keeps an operation only dark draws inside its group', () => {
+    // Arrange
+    const sun = { t: 'es', x: 5, y: 5, rx: 3, ry: 3, sw: 1.5, c: PAPER };
+
+    // Act
+    const pairs = pairThemes([group([rect(PAPER)])], [group([rect(NIGHT), sun])]);
+
+    // Assert
+    expect(pairs).toHaveLength(1);
+    expect(
+      pairs[0].pairs.map((p: { flag: number; op: { t: string } }) => [p.op.t, p.flag]),
+    ).toEqual([
+      ['r', 0],
+      ['es', 2],
+    ]);
+  });
+
+  it('writes a group as one <g> at its opacity around what it holds', () => {
+    // Arrange
+    const tables = createTables();
+    const pairs = pairThemes(
+      [group([rect(PAPER), label(INK)])],
+      [group([rect(NIGHT), label(PAPER)])],
+    );
+
+    // Act
+    const { svg: out } = renderTile({ key: 'k', size: [10, 10], pairs, tables });
+
+    // Assert
+    expect(out).toMatch(
+      /<g opacity="0.5"><rect [^>]*fill="#000001"\/><text [^>]*>Models<\/text><\/g><\/svg>$/,
+    );
   });
 });

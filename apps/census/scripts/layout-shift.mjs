@@ -290,7 +290,7 @@ async function readPaints(loadAll, urls) {
  */
 async function measureSide(
   browser,
-  { origin, host, urls, every, side, until, limits, skip = {}, rewrites = {} },
+  { origin, host, urls, every, side, until, limits, kept, skip = {}, rewrites = {} },
 ) {
   // A URL that only a route this side's code lacks would answer is absent, and not asked for.
   const ownRoutes = side.routes ?? every;
@@ -312,6 +312,7 @@ async function measureSide(
           host,
           until,
           limits,
+          kept,
           ...(clean && { clean }),
         });
         return { ...pass, load: matched(pass.load) };
@@ -350,7 +351,9 @@ export async function measureProduction(browser, { serve, routes }, limits = CON
   const side = { routes: routes.production, sitemap };
   const every = everyRoute(routes);
   const urls = knownUrls(every, side.sitemap, serve.paths);
-  return measureSide(browser, { origin, urls, every, side, until, limits });
+  // Every request is counted by the site's host, so what cannot change is asked for once.
+  const kept = new Map();
+  return measureSide(browser, { origin, urls, every, side, until, limits, kept });
 }
 
 /** Why the checkout cannot be measured as it is, before anything is built. */

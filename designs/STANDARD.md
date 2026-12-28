@@ -347,11 +347,15 @@ through the Pencil MCP, save, and compare what it exported with the baselines
   preview reports a size mismatch.
 - A tile drawn this way mirrors the page; it no longer records a design the page is built
   from. Use it for pages, not for components that are still being designed.
-- It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient, native
-  selects and radios, and a text field's value or, empty, its placeholder. Of a closed
-  `<details>` it draws the summary alone. It reports an image or any other gradient
-  instead of drawing it, and does not draw a dialog's backdrop. A reported image is drawn
-  by hand: a rectangle filled from a copy in [`assets/`](assets/), at the image's box.
+- It draws boxes, borders, text, SVG shapes, the hatch of a repeating gradient, selects
+  (the native chevron only where the select keeps its native `appearance`) and radios,
+  and a text field's or a textarea's value or, empty, its placeholder, a textarea's one
+  line at a time where it wraps. Siblings are drawn in the order CSS paints them, a
+  positioned one after the rest and by z-index, and an element faded with `opacity`
+  that paints more than one thing is one group at that opacity, as the browser fades
+  it. Of a closed `<details>` it draws the summary alone. It reports an image or any
+  other gradient instead of drawing it, and does not draw a dialog's backdrop. A
+  reported image is drawn by hand: a rectangle filled from a copy in [`assets/`](assets/), at the image's box.
 - It draws the numbers CSS counters generate: a `counter()` in `::before` or `::after`,
   and a list's marker when it sits `inside` the item, a summary's disclosure triangle
   among them

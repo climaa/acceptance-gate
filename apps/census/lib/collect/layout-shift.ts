@@ -496,6 +496,20 @@ export function withLocalOnly(
 }
 
 /**
+ * A side as it was read, without what `withLocalOnly` added to it: a reading that is
+ * used again is given those of its own run.
+ */
+export const ownReading = (side: MeasuredSide): MeasuredSide =>
+  refiled(
+    side,
+    listedOn(side).filter(
+      ({ read }) =>
+        read.state === 'measured' ||
+        (read.state === 'unmeasured' && read.reason !== NOT_LISTED),
+    ),
+  );
+
+/**
  * The sides without the addresses that are absent from every one that ran: a path
  * of the config that nothing answers any more. `gone` names them.
  */

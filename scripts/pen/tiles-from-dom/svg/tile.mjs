@@ -10,15 +10,18 @@ import { readSentinel, sentinel } from './sentinels.mjs';
 /** Operations Pen cannot draw from an SVG; reported, never written. */
 export const UNDRAWN = new Set(['img', 'g']);
 
-/** One tile: its marker, then every paired operation in paint order.
- *  @param {{ key: string, size: [number, number], pairs: Pair[],
- *    tables: ReturnType<typeof import('./tables.mjs').createTables> }} tile
- *  @returns {{ svg: string, undrawn: string[] }} */
-export function renderTile({ key, size, pairs, tables }) {
-  const [w, h] = size.map(Math.round);
-  const undrawn = [];
+/** Each pair as its SVG element, a group as a `<g>` with its opacity around its own.
+ *  @param {Pair[]} pairs @param {ReturnType<typeof import('./tables.mjs').createTables>} tables
+ *  @param {string[]} undrawn grows with what is reported instead of drawn
+ *  @returns {string[]} */
+function elements(pairs, tables, undrawn) {
   const body = [];
   for (const pair of pairs) {
+    if (pair.op.t === 'o') {
+      const inner = elements(pair.pairs ?? [], tables, undrawn).join('');
+      body.push(`<g opacity="${+(pair.op.o ?? 1).toFixed(3)}">${inner}</g>`);
+      continue;
+    }
     if (UNDRAWN.has(pair.op.t)) {
       const what = `${pair.op.t === 'img' ? 'image' : 'gradient'} ${(pair.op.src ?? pair.op.img ?? '').slice(0, 60)}`;
       if (!undrawn.includes(what)) undrawn.push(what);
@@ -29,6 +32,18 @@ export function renderTile({ key, size, pairs, tables }) {
       element(pair.op, colour, (pair.flag === 2 ? pair.dark : pair.light)?.[3] ?? 1),
     );
   }
+  return body;
+}
+
+/** One tile: its marker, then every paired operation in paint order.
+ *  @param {{ key: string, size: [number, number], pairs: Pair[],
+ *    tables: ReturnType<typeof import('./tables.mjs').createTables> }} tile
+ *  @returns {{ svg: string, undrawn: string[] }} */
+export function renderTile({ key, size, pairs, tables }) {
+  const [w, h] = size.map(Math.round);
+  /** @type {string[]} */
+  const undrawn = [];
+  const body = elements(pairs, tables, undrawn);
   const marker = `<text x="0" y="4" font-size="4" fill="#030000">TILE:${key}</text>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${marker}${body.join('')}</svg>`;
   return { svg, undrawn };

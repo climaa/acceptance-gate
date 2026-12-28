@@ -2,7 +2,8 @@
 // it may close over nothing outside itself, and takes the parts it uses as arguments.
 //
 // Where and whether an element paints: the offset from the viewport to the screenshot
-// (`sx`, `sy`), the clip and the opacity its ancestors leave it.
+// (`sx`, `sy`), the clip and the opacity its ancestors leave it. An element `isolate`d
+// is faded as one group (page/fade.mjs), so what it holds counts opacity from it.
 export function createFrame({ root, fullPage }) {
   const rootBox = root.getBoundingClientRect();
   const sx = fullPage ? window.scrollX : -rootBox.left;
@@ -41,6 +42,13 @@ export function createFrame({ root, fullPage }) {
     opacityOf.set(el, v);
     return v;
   };
+  // The opacity `el` is faded with as a whole; from now on it counts as 1 for itself
+  // and its descendants, which the group already fades.
+  const isolate = (el) => {
+    const o = opac(el);
+    opacityOf.set(el, 1);
+    return o;
+  };
   const visible = (el, cs) =>
     cs.display !== 'none' && cs.visibility !== 'hidden' && opac(el) > 0.001;
   const clipRect = (x, y, w, h, c) => {
@@ -51,5 +59,5 @@ export function createFrame({ root, fullPage }) {
       y1 = Math.min(y + h, c[3]);
     return x1 - x0 > 0.01 && y1 - y0 > 0.01 ? [x0, y0, x1 - x0, y1 - y0] : null;
   };
-  return { rootBox, sx, sy, clipFor, opac, visible, clipRect };
+  return { rootBox, sx, sy, clipFor, opac, isolate, visible, clipRect };
 }
