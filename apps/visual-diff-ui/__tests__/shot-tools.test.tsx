@@ -143,6 +143,7 @@ describe('the shot view’s layout', () => {
     // Assert
     expect(pressed('crop the board')).toBe('true');
   });
+
   it('stacks the board over the screenshot, and offers to put it back beside', () => {
     // Arrange
     renderView();

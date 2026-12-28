@@ -169,8 +169,8 @@ describe('useDismissedJob', () => {
     };
 
     try {
-      // The write lands, so a store that ignored the key would see a change.
       // Act
+      // The write lands, so a store that ignored the key would see a change.
       localStorage.setItem(DISMISS_STORAGE_KEY, JOB);
       act(() => {
         window.dispatchEvent(

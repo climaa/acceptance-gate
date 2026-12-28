@@ -407,10 +407,10 @@ describe('the selected tab in the URL', () => {
     // reader is not handed a corrected link they did not ask for.
     expect(written()).toEqual([]);
 
+    // Act
     // And the pair really is gone, asserted rather than described — this is the
     // half an "ignore just the mode" refactor would change without touching
     // anything above.
-    // Act
     selectTab('compare');
 
     // Assert
@@ -1190,9 +1190,9 @@ describe('a response this panel cannot parse', () => {
     // Arrange & Act
     renderPanel({ storiesBody: { tiers: [{ tier: 'atoms', components: 'button' }] } });
 
+    // Assert
     // The picker's own words for a corpus it has nothing to offer from, rather
     // than an absence: `FilterPicker` says a run over everything is what this is.
-    // Assert
     await screen.findByRole('note', { name: 'no corpus yet' });
     expect(screen.queryByRole('checkbox', { name: 'atoms' })).toBeNull();
   });

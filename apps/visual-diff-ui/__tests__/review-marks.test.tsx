@@ -178,8 +178,8 @@ describe('useReviewMarks', () => {
     render(<Counting onRender={onRender} />);
     const settled = onRender.mock.calls.length;
 
-    // The same two keys, in the other order — a different array, the same marks.
     // Act
+    // The same two keys, in the other order — a different array, the same marks.
     writeFromAnotherTab(['b', 'a']);
 
     // Assert

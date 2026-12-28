@@ -181,9 +181,9 @@ describe('the delete confirmation', () => {
     // Act
     fireEvent.click(screen.getByRole('button', { name: `delete ${SET}` }));
 
+    // Assert
     // Found first, so the empty list below cannot pass by the refusal simply
     // not having arrived yet.
-    // Assert
     expect(await screen.findByRole('alert')).toBeDefined();
     expect(within(screen.getByRole('main')).queryAllByRole('alert')).toHaveLength(0);
   });
@@ -468,9 +468,9 @@ describe('the prune confirmation', () => {
    * honest outcome: staying open would put the dialog on a refusal nobody wrote.
    */
   it('closes on a success whose body it cannot read', async () => {
+    // Arrange
     // A list of things that are not sentences, which the old duck-typed read
     // would have rendered as the reason a set was skipped.
-    // Arrange
     stubFetch({ body: { kept: SETS.slice(0, 3), removed: [], refused: [42] } });
     render(<PruneButton keep={3} labels={SETS} />);
     openPrune();
