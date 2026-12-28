@@ -5,6 +5,7 @@ import * as path from 'node:path';
 // `**/*.ts` include means tsc typechecks this file.
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  answerFor,
   comparisonAnswer,
   isMissingReport,
   isMissingSet,
@@ -443,6 +444,80 @@ describe('a link written before comparisons had paths', () => {
     reportWithVariants();
 
     const answer = reportAnswer('/report/nothing__here', `?story=${CHANGED}`);
+
+    expect(answer).toEqual({ kind: 'missing' });
+  });
+});
+
+/**
+ * Which answer a path is asked for. Each answer has its own cases above; these
+ * only say which one `answerFor` hands the path to.
+ */
+describe('the answer a path is asked for', () => {
+  it('answers a set this instance lacks as missing', () => {
+    setsDirWith('main-2026-08-17');
+
+    const answer = answerFor('/set/never-captured', '');
+
+    expect(answer).toEqual({ kind: 'missing' });
+  });
+
+  it('lets a set this instance holds through', () => {
+    setsDirWith('main-2026-08-17');
+
+    const answer = answerFor('/set/main-2026-08-17', '');
+
+    expect(answer).toEqual({ kind: 'pass' });
+  });
+
+  // The set's own check calls every shot path a miss, since `<label>/shot/<key>`
+  // is no label: only a shot that passes shows the shot was asked.
+  it('lets a shot the held set holds through', () => {
+    shotDirWith('main-2026-10-16', SHOT);
+
+    const answer = answerFor(`/set/main-2026-10-16/shot/${SHOT}`, '');
+
+    expect(answer).toEqual({ kind: 'pass' });
+  });
+
+  it('judges a shot view by the shot, not by the set', () => {
+    shotDirWith('main-2026-10-16', SHOT);
+
+    const answer = answerFor(
+      '/set/main-2026-10-16/shot/atoms__desktop__dark__atoms-badge--accent',
+      '',
+    );
+
+    // The set is held, so only the shot can make this a miss.
+    expect(answer).toEqual({ kind: 'missing' });
+  });
+
+  it('hands a comparison path to the comparison, query and all', () => {
+    reportWithVariants();
+
+    const answer = answerFor(compareAt(REPORT, 'atoms-prose--default'), '?mode=slider');
+
+    expect(answer).toEqual({
+      kind: 'redirect',
+      to: `${compareAt(REPORT, CHANGED)}?mode=slider`,
+    });
+  });
+
+  it('hands a report path to the report, redirecting an old ?story= link', () => {
+    reportWithVariants();
+
+    const answer = answerFor(`/report/${REPORT}`, `?story=${CHANGED}&mode=slider`);
+
+    expect(answer).toEqual({
+      kind: 'redirect',
+      to: `${compareAt(REPORT, CHANGED)}?mode=slider`,
+    });
+  });
+
+  it('answers more after a report id that is not a comparison as missing', () => {
+    reportWithVariants();
+
+    const answer = answerFor(`/report/${REPORT}/elsewhere`, '');
 
     expect(answer).toEqual({ kind: 'missing' });
   });

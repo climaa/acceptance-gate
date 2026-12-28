@@ -210,7 +210,7 @@ export function reportAnswer(pathname: string, search = ''): ProxyAnswer {
   };
 }
 
-function answerFor(pathname: string, search: string): ProxyAnswer {
+export function answerFor(pathname: string, search: string): ProxyAnswer {
   if (pathname.startsWith(SET_PREFIX)) {
     const missing = pathname.includes('/shot/') ? isMissingShot : isMissingSet;
 
