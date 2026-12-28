@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { type CopiedScript, commitAll, copiedScript } from './copied-script';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as names from '../token-names.mjs';
@@ -263,5 +265,121 @@ describe('closest', () => {
 
     // Assert
     expect(near).toBeNull();
+  });
+});
+
+/**
+ * The command around the rule: what it reads is git's list of files, so each case
+ * is a scratch repository holding a copy of the script.
+ */
+describe('token-names command', () => {
+  const SCRIPT = 'scripts/token-names.mjs';
+  const TOKEN_SHEET = 'packages/ui-extend/src/tokens.css';
+  let copy: CopiedScript | undefined;
+
+  afterEach(() => {
+    copy?.remove();
+    copy = undefined;
+  });
+
+  /** A repository whose token sheet declares `TOKENS`, with `files` committed. */
+  function repository(files: Record<string, string>): CopiedScript {
+    const made = copiedScript('token-names-', [
+      SCRIPT,
+      'scripts/board-integrity/project.mjs',
+    ]);
+    made.put(TOKEN_SHEET, TOKENS);
+    for (const [file, text] of Object.entries(files)) made.put(file, text);
+    commitAll(made);
+    return made;
+  }
+
+  it('exits 0 and says how many app sheets it read when every name is declared', () => {
+    // Arrange
+    copy = repository({
+      'apps/blog/app/globals.css': '.a { color: var(--color-accent); }\n',
+      'apps/census/app/shell.css': '.b { margin: var(--space-2); }\n',
+    });
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('every name 2 app sheets read is declared');
+  });
+
+  it('exits 1 on a misspelt name, printing the file, the line and the closest name', () => {
+    // Arrange
+    copy = repository({
+      'apps/blog/app/globals.css': '.a {\n  color: var(--color-acent);\n}\n',
+    });
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain(
+      'apps/blog/app/globals.css:2 — reads `--color-acent`, which nothing declares — did you mean `--color-accent`?',
+    );
+  });
+
+  it('does not fail on an untracked sheet, nor count it', () => {
+    // Arrange
+    copy = repository({
+      'apps/blog/app/globals.css': '.a { color: var(--color-accent); }\n',
+    });
+    copy.put('apps/blog/app/scratch.css', '.a { color: var(--color-acent); }\n');
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('every name 1 app sheets read is declared');
+  });
+
+  it('does not let an untracked sheet excuse a name', () => {
+    // Arrange
+    copy = repository({ 'apps/blog/app/globals.css': '.a { inset: var(--rail); }\n' });
+    copy.put('apps/blog/app/scratch.css', '.shell { --rail: 4rem; }\n');
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('apps/blog/app/globals.css:1 — reads `--rail`');
+  });
+
+  it('counts a name the app sets from its own code outside tests as declared', () => {
+    // Arrange
+    copy = repository({
+      'apps/blog/app/globals.css': '.a { inline-size: var(--sync-size); }\n',
+      'apps/blog/app/size.ts': "const style = { '--sync-size': '1px' };\n",
+    });
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(0);
+  });
+
+  it('does not count a name set only in a test file as declared', () => {
+    // Arrange
+    copy = repository({
+      'apps/blog/app/globals.css': '.a { inline-size: var(--sync-size); }\n',
+      'apps/blog/__tests__/size.test.ts': "const style = { '--sync-size': '1px' };\n",
+      'apps/blog/app/size.test.tsx': "el.style.setProperty('--sync-size', '1px');\n",
+    });
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('apps/blog/app/globals.css:1 — reads `--sync-size`');
   });
 });
