@@ -320,6 +320,7 @@ describe('fixture tracing', () => {
     // comparison and set route reads through — a route that renders one reads
     // what it reads, and naming the wrapper is what keeps that from hiding the
     // route.
+    'ConsoleContents',
     'ReportContents',
     'ComparisonContents',
     'SetContents',
