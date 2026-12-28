@@ -90,7 +90,7 @@ function routeShare(visual: MeasuredVisual, gaps: readonly Gap[]): Share {
   const read = sum(
     [visual.routes, visual.pagesRoutes, visual.expoRoutes].map((r) => r?.total ?? 0),
   );
-  // A gap can name a route the router's files do not count: it is one more, never one less.
+  // A gap can name a route the router's files do not count: never fewer than those named.
   const whole = Math.max(read, open.size);
   return { part: whole - open.size, whole };
 }
@@ -106,26 +106,50 @@ function metadataBaseShare(visual: MeasuredVisual, gaps: readonly Gap[]): Share 
   return { part: whole - countOf(gaps, 'metadata-base-missing'), whole };
 }
 
+const total = (shares: readonly Share[]): Share => ({
+  part: sum(shares.map((s) => s.part)),
+  whole: sum(shares.map((s) => s.whole)),
+});
+
+/** What a Visual gap can name in one workspace; nothing where Visual is not measured. */
+function unitsOf(ws: Workspace, gaps: readonly Gap[]): Share {
+  const visual = ws.dimensions.visual;
+  if (visual.state !== 'measured') return { part: 0, whole: 0 };
+  return total([
+    ...storyShares(visual, gaps),
+    routeShare(visual, gaps),
+    boardShare(visual, gaps),
+    metadataBaseShare(visual, gaps),
+  ]);
+}
+
+/**
+ * A gap no unit holds is one more thing left: a story outside every component's
+ * folder, or a route that shifts in a workspace with no component to measure.
+ */
+const withStrays = (share: Share, gaps: readonly Gap[]): Share =>
+  gaps.length > 0 && share.part === share.whole
+    ? { ...share, whole: share.whole + 1 }
+    : share;
+
 /**
  * Everything a Visual gap can name that has none, of everything one can: stories,
  * components left without one, routes, boards and each app's `metadataBase`. Whole
  * only when the dimension has no gap, which is what its headline says
  * (`visualHeadline`). The gaps are read, not judged again, so what is exempt is
- * decided in `gaps.ts` alone. A new Visual gap kind needs its unit here.
+ * decided in `gaps.ts` alone. A new Visual gap kind needs its unit here. Nothing
+ * of nothing where no workspace's Visual is measured, whatever gaps its routes have.
  */
 export function visualShare(m: Measurement): Share {
-  const shares = visualOf(m).flatMap(({ ws, visual }) => {
-    const gaps = m.gaps.filter(
-      (gap) => gap.dimension === 'visual' && gap.workspace === ws.name,
-    );
-    return [
-      ...storyShares(visual, gaps),
-      routeShare(visual, gaps),
-      boardShare(visual, gaps),
-      metadataBaseShare(visual, gaps),
-    ];
-  });
-  return { part: sum(shares.map((s) => s.part)), whole: sum(shares.map((s) => s.whole)) };
+  if (visualOf(m).length === 0) return { part: 0, whole: 0 };
+  return total(
+    m.workspaces.map((ws) => {
+      const gaps = m.gaps.filter(
+        (gap) => gap.dimension === 'visual' && gap.workspace === ws.name,
+      );
+      return withStrays(unitsOf(ws, gaps), gaps);
+    }),
+  );
 }
 
 /** Components no story renders, of every component. */

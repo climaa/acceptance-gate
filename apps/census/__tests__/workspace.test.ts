@@ -239,10 +239,10 @@ describe('the stat tiles', () => {
       },
       {
         label: 'Visual',
-        value: '30 / 31',
-        detail: 'components with a story, a tile and a baseline',
+        value: '34 / 35',
+        detail: 'components and boards with no gap left',
         state: 'gaps',
-        meter: { label: 'Visual: components complete', value: 96.8, hue: 'chart-2' },
+        meter: { label: 'Visual: checks with no gap left', value: 97.1, hue: 'chart-2' },
       },
       {
         label: 'Acceptance',
@@ -278,17 +278,64 @@ describe('the stat tiles', () => {
     });
   });
 
-  it("counts an app's screens, not its components", () => {
+  it("counts an app's screens and routes, as the home counts them", () => {
     // Act
     const visual = viewOf('blog').tiles[1];
 
     // Assert
     expect(visual).toMatchObject({
-      value: '0 / 8',
-      detail: 'screens with a tile and a baseline',
+      value: '8 / 26',
+      detail: 'screens and routes with no gap left',
       state: 'gaps',
-      meter: { value: 0 },
+      meter: { value: 30.8 },
     });
+  });
+
+  it('never draws the Visual bar full beside a gap: a route that shifts lowers it', () => {
+    // Arrange
+    const isBlog = (name: string) => name === '@gate/blog';
+    const quiet = {
+      ...measurement,
+      gaps: measurement.gaps.filter(
+        (g) => !(isBlog(g.workspace) && g.dimension === 'visual'),
+      ),
+    };
+    const whole = {
+      ...quiet,
+      workspaces: quiet.workspaces.map((ws) => {
+        const visual = ws.dimensions.visual;
+        if (!isBlog(ws.name) || visual.state !== 'measured') return ws;
+        const { components, screens } = visual;
+        const complete = {
+          ...visual,
+          components: { ...components, matched: components.storied },
+          ...(screens && { screens: { ...screens, matched: screens.stories } }),
+        };
+        return { ...ws, dimensions: { ...ws.dimensions, visual: complete } };
+      }),
+    };
+    const shifting = {
+      ...whole,
+      gaps: [
+        ...whole.gaps,
+        {
+          id: 'layout-shift:apps/blog:/',
+          dimension: 'visual' as const,
+          workspace: '@gate/blog',
+          kind: 'layout-shift' as const,
+          subject: '/',
+          title: '@gate/blog: / shifts',
+        },
+      ],
+    };
+
+    // Act
+    const [full, short] = [whole, shifting].map((m) => viewOf('blog', m).tiles[1]);
+
+    // Assert
+    expect(full).toMatchObject({ state: 'measured', meter: { value: 100 } });
+    expect(short?.state).toBe('gaps');
+    expect(short?.meter?.value).toBeLessThan(100);
   });
 
   it('reads a workspace with no component as 0 / 0, its bar empty', () => {
@@ -304,9 +351,10 @@ describe('the stat tiles', () => {
         },
       },
     }));
+    const noGap = { ...bare, gaps: [] };
 
     // Act
-    const visual = viewOf('ui', bare).tiles[1];
+    const visual = viewOf('ui', noGap).tiles[1];
 
     // Assert
     expect(visual).toMatchObject({ value: '0 / 0', meter: { value: 0 } });

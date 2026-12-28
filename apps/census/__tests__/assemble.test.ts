@@ -291,6 +291,66 @@ describe('visualHeadline', () => {
     },
   );
 
+  it('is under 100 with a gap on a story no component or screen counts', () => {
+    // Arrange
+    const m = withGaps(
+      [WHOLE_APP],
+      [visualGap('component-incomplete', 'loose-story--default')],
+    );
+
+    // Act
+    const pct = visualHeadline(m);
+
+    // Assert
+    expect(pct).toBeLessThan(100);
+  });
+
+  it('is under 100 with a gap in a workspace whose Visual does not apply', () => {
+    // Arrange
+    const storybook = {
+      ...WHOLE_APP,
+      name: '@gate/storybook',
+      dimensions: {
+        ...WHOLE_APP.dimensions,
+        visual: {
+          dimension: 'visual' as const,
+          state: 'not-applicable' as const,
+          reason: 'Renders the stories; owns none',
+        },
+      },
+    };
+    const gap = { ...visualGap('layout-shift', '/'), workspace: storybook.name };
+
+    // Act
+    const pct = visualHeadline(withGaps([WHOLE_APP, storybook], [gap]));
+
+    // Assert
+    expect(pct).toBeLessThan(100);
+  });
+
+  it('stays null where no Visual is measured, whatever gaps the routes have', () => {
+    // Arrange
+    const unbuilt = {
+      ...WHOLE_APP,
+      dimensions: {
+        ...WHOLE_APP.dimensions,
+        visual: {
+          dimension: 'visual' as const,
+          state: 'unmeasured' as const,
+          reason: 'Level 1 builds no Storybook',
+        },
+      },
+    };
+
+    // Act
+    const pct = visualHeadline(
+      withGaps([unbuilt], [visualGap('route-state-missing', '/a:loading')]),
+    );
+
+    // Assert
+    expect(pct).toBeNull();
+  });
+
   it("agrees with the committed history's latest point: the bar and the metrics row read one count", () => {
     // Arrange
     const root = path.resolve(import.meta.dirname, '..');

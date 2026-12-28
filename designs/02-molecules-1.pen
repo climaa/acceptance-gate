@@ -2214,7 +2214,7 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "lineHeight": 1.5,
-                                      "content": "37 of 49 with story · tile · baseline",
+                                      "content": "37 of 49 with no gap left to file",
                                       "textGrowth": "fixed-width"
                                     }
                                   ]
@@ -2867,7 +2867,7 @@
                                       "fontSize": 12,
                                       "fontWeight": "normal",
                                       "lineHeight": 1.5,
-                                      "content": "37 of 49 with story · tile · baseline",
+                                      "content": "37 of 49 with no gap left to file",
                                       "textGrowth": "fixed-width"
                                     }
                                   ]

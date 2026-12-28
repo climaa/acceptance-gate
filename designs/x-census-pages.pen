@@ -132840,7 +132840,7 @@
                                               "fontSize": 36,
                                               "fontWeight": "600",
                                               "lineHeight": 1.25,
-                                              "content": "30 / 31"
+                                              "content": "34 / 35"
                                             },
                                             {
                                               "type": "text",
@@ -132852,7 +132852,7 @@
                                               "fontSize": 14,
                                               "fontWeight": "normal",
                                               "lineHeight": 1.5,
-                                              "content": "components with a story, a tile and a baseline",
+                                              "content": "components and boards with no gap left",
                                               "textGrowth": "fixed-width"
                                             },
                                             {
@@ -132869,7 +132869,7 @@
                                                   "type": "frame",
                                                   "id": "QW9OM",
                                                   "name": "Meter fill",
-                                                  "width": 189,
+                                                  "width": 190.07,
                                                   "height": 6,
                                                   "fill": "$chart-2",
                                                   "cornerRadius": 9999
@@ -144145,7 +144145,7 @@
                                               "fontSize": 36,
                                               "fontWeight": "600",
                                               "lineHeight": 1.25,
-                                              "content": "30 / 31"
+                                              "content": "34 / 35"
                                             },
                                             {
                                               "type": "text",
@@ -144157,7 +144157,7 @@
                                               "fontSize": 14,
                                               "fontWeight": "normal",
                                               "lineHeight": 1.5,
-                                              "content": "components with a story, a tile and a baseline",
+                                              "content": "components and boards with no gap left",
                                               "textGrowth": "fixed-width"
                                             },
                                             {
@@ -144174,7 +144174,7 @@
                                                   "type": "frame",
                                                   "id": "Q00p0",
                                                   "name": "Meter fill",
-                                                  "width": 189,
+                                                  "width": 190.07,
                                                   "height": 6,
                                                   "fill": "$chart-2",
                                                   "cornerRadius": 9999
@@ -154218,7 +154218,7 @@
                                           "fontSize": 30,
                                           "fontWeight": "600",
                                           "lineHeight": 1.25,
-                                          "content": "30 / 31"
+                                          "content": "34 / 35"
                                         },
                                         {
                                           "type": "text",
@@ -154230,7 +154230,7 @@
                                           "fontSize": 14,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "components with a story, a tile and a baseline",
+                                          "content": "components and boards with no gap left",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -154247,7 +154247,7 @@
                                               "type": "frame",
                                               "id": "fSxsg",
                                               "name": "Meter fill",
-                                              "width": 136,
+                                              "width": 136.91,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -164844,7 +164844,7 @@
                                           "fontSize": 30,
                                           "fontWeight": "600",
                                           "lineHeight": 1.25,
-                                          "content": "30 / 31"
+                                          "content": "34 / 35"
                                         },
                                         {
                                           "type": "text",
@@ -164856,7 +164856,7 @@
                                           "fontSize": 14,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "components with a story, a tile and a baseline",
+                                          "content": "components and boards with no gap left",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -164873,7 +164873,7 @@
                                               "type": "frame",
                                               "id": "Y34viD",
                                               "name": "Meter fill",
-                                              "width": 136,
+                                              "width": 136.91,
                                               "height": 6,
                                               "fill": "$chart-2",
                                               "cornerRadius": 9999
@@ -176688,7 +176688,7 @@
                                               "fontSize": 36,
                                               "fontWeight": "600",
                                               "lineHeight": 1.25,
-                                              "content": "0 / 8"
+                                              "content": "8 / 26"
                                             },
                                             {
                                               "type": "text",
@@ -176700,7 +176700,7 @@
                                               "fontSize": 14,
                                               "fontWeight": "normal",
                                               "lineHeight": 1.5,
-                                              "content": "screens with a tile",
+                                              "content": "screens and routes with no gap left",
                                               "textGrowth": "fixed-width"
                                             },
                                             {
@@ -176709,9 +176709,20 @@
                                               "name": "Meter",
                                               "width": "fill_container",
                                               "height": 8,
-                                              "fill": "$bg-muted",
+                                              "fill": "$chart-2-tint",
                                               "cornerRadius": 9999,
-                                              "clip": true
+                                              "clip": true,
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "CKPQc",
+                                                  "name": "Meter fill",
+                                                  "width": 60.29,
+                                                  "height": 8,
+                                                  "fill": "$chart-2",
+                                                  "cornerRadius": 9999
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
@@ -186818,7 +186829,7 @@
                                               "fontSize": 36,
                                               "fontWeight": "600",
                                               "lineHeight": 1.25,
-                                              "content": "0 / 8"
+                                              "content": "8 / 26"
                                             },
                                             {
                                               "type": "text",
@@ -186830,7 +186841,7 @@
                                               "fontSize": 14,
                                               "fontWeight": "normal",
                                               "lineHeight": 1.5,
-                                              "content": "screens with a tile",
+                                              "content": "screens and routes with no gap left",
                                               "textGrowth": "fixed-width"
                                             },
                                             {
@@ -186839,9 +186850,20 @@
                                               "name": "Meter",
                                               "width": "fill_container",
                                               "height": 8,
-                                              "fill": "$bg-muted",
+                                              "fill": "$chart-2-tint",
                                               "cornerRadius": 9999,
-                                              "clip": true
+                                              "clip": true,
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "yBxJl",
+                                                  "name": "Meter fill",
+                                                  "width": 60.29,
+                                                  "height": 8,
+                                                  "fill": "$chart-2",
+                                                  "cornerRadius": 9999
+                                                }
+                                              ]
                                             }
                                           ]
                                         },
@@ -195758,7 +195780,7 @@
                                           "fontSize": 30,
                                           "fontWeight": "600",
                                           "lineHeight": 1.25,
-                                          "content": "0 / 8"
+                                          "content": "8 / 26"
                                         },
                                         {
                                           "type": "text",
@@ -195770,7 +195792,7 @@
                                           "fontSize": 14,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "screens with a tile",
+                                          "content": "screens and routes with no gap left",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -195779,9 +195801,20 @@
                                           "name": "Meter",
                                           "width": 141,
                                           "height": 8,
-                                          "fill": "$bg-muted",
+                                          "fill": "$chart-2-tint",
                                           "cornerRadius": 9999,
-                                          "clip": true
+                                          "clip": true,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "Ea1tf",
+                                              "name": "Meter fill",
+                                              "width": 43.43,
+                                              "height": 8,
+                                              "fill": "$chart-2",
+                                              "cornerRadius": 9999
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -204722,7 +204755,7 @@
                                           "fontSize": 30,
                                           "fontWeight": "600",
                                           "lineHeight": 1.25,
-                                          "content": "0 / 8"
+                                          "content": "8 / 26"
                                         },
                                         {
                                           "type": "text",
@@ -204734,7 +204767,7 @@
                                           "fontSize": 14,
                                           "fontWeight": "normal",
                                           "lineHeight": 1.5,
-                                          "content": "screens with a tile",
+                                          "content": "screens and routes with no gap left",
                                           "textGrowth": "fixed-width"
                                         },
                                         {
@@ -204743,9 +204776,20 @@
                                           "name": "Meter",
                                           "width": 141,
                                           "height": 8,
-                                          "fill": "$bg-muted",
+                                          "fill": "$chart-2-tint",
                                           "cornerRadius": 9999,
-                                          "clip": true
+                                          "clip": true,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "F7WeRO",
+                                              "name": "Meter fill",
+                                              "width": 43.43,
+                                              "height": 8,
+                                              "fill": "$chart-2",
+                                              "cornerRadius": 9999
+                                            }
+                                          ]
                                         }
                                       ]
                                     }
@@ -360157,7 +360201,7 @@
                                                   "fontSize": 36,
                                                   "fontWeight": "600",
                                                   "lineHeight": 1.25,
-                                                  "content": "30 / 31"
+                                                  "content": "34 / 35"
                                                 },
                                                 {
                                                   "type": "text",
@@ -360169,7 +360213,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "components with a story, a tile and a baseline",
+                                                  "content": "components and boards with no gap left",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -360186,7 +360230,7 @@
                                                       "type": "frame",
                                                       "id": "W41zeN",
                                                       "name": "Meter fill",
-                                                      "width": 189,
+                                                      "width": 209.25,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999
@@ -366863,7 +366907,7 @@
                                                   "fontSize": 36,
                                                   "fontWeight": "600",
                                                   "lineHeight": 1.25,
-                                                  "content": "30 / 31"
+                                                  "content": "34 / 35"
                                                 },
                                                 {
                                                   "type": "text",
@@ -366875,7 +366919,7 @@
                                                   "fontSize": 14,
                                                   "fontWeight": "normal",
                                                   "lineHeight": 1.5,
-                                                  "content": "components with a story, a tile and a baseline",
+                                                  "content": "components and boards with no gap left",
                                                   "textGrowth": "fixed-width"
                                                 },
                                                 {
@@ -366892,7 +366936,7 @@
                                                       "type": "frame",
                                                       "id": "LDZIg",
                                                       "name": "Meter fill",
-                                                      "width": 189,
+                                                      "width": 209.25,
                                                       "height": 6,
                                                       "fill": "$chart-2",
                                                       "cornerRadius": 9999

@@ -1519,36 +1519,36 @@
                               "id": "vTgs7",
                               "x": 513.75,
                               "y": 325.59199981689454,
-                              "name": "0 / 8",
+                              "name": "12 / 33",
                               "fill": "$danger-text",
                               "fontFamily": "$font-display",
                               "fontSize": 36,
                               "fontWeight": "600",
-                              "content": "0 / 8"
+                              "content": "12 / 33"
                             },
                             {
                               "type": "text",
                               "id": "u87pBg",
                               "x": 513.75,
                               "y": 380.49999980926515,
-                              "name": "screens with a tile and a",
+                              "name": "screens and routes with no gap",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "400",
-                              "content": "screens with a tile and a"
+                              "content": "screens and routes with no gap"
                             },
                             {
                               "type": "text",
                               "id": "g9n6Qu",
                               "x": 513.75,
                               "y": 401.49999980926515,
-                              "name": "baseline",
+                              "name": "left",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "400",
-                              "content": "baseline"
+                              "content": "left"
                             },
                             {
                               "type": "rectangle",
@@ -1558,7 +1558,7 @@
                               "name": "rectangle",
                               "width": 193.75,
                               "height": 6,
-                              "fill": "$bg-muted",
+                              "fill": "$chart-2-tint",
                               "cornerRadius": 3
                             },
                             {
@@ -9607,6 +9607,17 @@
                               "width": 2,
                               "height": 127.95999984741218,
                               "fill": "$accent"
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "uQXjY",
+                              "x": 513.75,
+                              "y": 429.8,
+                              "name": "rectangle",
+                              "width": 70.53,
+                              "height": 6,
+                              "fill": "$chart-2",
+                              "cornerRadius": 3
                             }
                           ]
                         }
@@ -10088,36 +10099,36 @@
                               "id": "iM6nx",
                               "x": 218,
                               "y": 290.9599998474121,
-                              "name": "0 / 8",
+                              "name": "12 / 33",
                               "fill": "$danger-text",
                               "fontFamily": "$font-display",
                               "fontSize": 30,
                               "fontWeight": "600",
-                              "content": "0 / 8"
+                              "content": "12 / 33"
                             },
                             {
                               "type": "text",
                               "id": "jbogo",
                               "x": 218,
                               "y": 337.49999980926515,
-                              "name": "screens with a tile and",
+                              "name": "screens and routes",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "400",
-                              "content": "screens with a tile and"
+                              "content": "screens and routes"
                             },
                             {
                               "type": "text",
                               "id": "tgree",
                               "x": 218,
                               "y": 358.49999980926515,
-                              "name": "a baseline",
+                              "name": "with no gap left",
                               "fill": "$text-muted",
                               "fontFamily": "$font-body",
                               "fontSize": 14,
                               "fontWeight": "400",
-                              "content": "a baseline"
+                              "content": "with no gap left"
                             },
                             {
                               "type": "rectangle",
@@ -10127,7 +10138,7 @@
                               "name": "rectangle",
                               "width": 139,
                               "height": 6,
-                              "fill": "$bg-muted",
+                              "fill": "$chart-2-tint",
                               "cornerRadius": 3
                             },
                             {
@@ -18138,6 +18149,17 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "UTN0O",
+                              "x": 218,
+                              "y": 386.8,
+                              "name": "rectangle",
+                              "width": 50.6,
+                              "height": 6,
+                              "fill": "$chart-2",
+                              "cornerRadius": 3
                             }
                           ]
                         }
