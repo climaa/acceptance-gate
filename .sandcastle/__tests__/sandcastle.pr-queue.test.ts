@@ -8,7 +8,10 @@ import {
   isWriteAction,
   parseClosingIssuesJson,
   parsePrQueueJson,
+  HOLD_PASSES,
+  type Landing,
   planPass,
+  queuePassCap,
   reconcilePrQueue,
   summarizeQueueOutcome,
 } from '../sandcastle-pr-queue.mts';
@@ -213,11 +216,67 @@ describe('planPass', () => {
     // Act
     const actions = planPass(prs);
 
-    // Assert
+    // Assert — #1 is armed and on its way, so #2's conflict waits for it.
     expect(actions.map((a) => [a.pr, a.kind])).toEqual([
       [1, 'update-branch'],
-      [2, 'resolve-conflict'],
+      [2, 'wait'],
       [4, 'arm-auto-merge'],
+    ]);
+  });
+
+  it.each([
+    ['armed and BLOCKED', { mergeStateStatus: 'BLOCKED' }, 'wait'],
+    ['unarmed', { autoMergeEnabled: false }, 'resolve-conflict'],
+    ['a draft', { mergeStateStatus: 'DRAFT' }, 'resolve-conflict'],
+    ['empty', { changedFiles: 0 }, 'resolve-conflict'],
+  ])(
+    'under auto-merge, a sibling %s decides whether a conflict waits',
+    (_, sibling, kind) => {
+      // Arrange
+      const prs = [
+        pr({ number: 1, ...sibling }),
+        pr({ number: 2, mergeStateStatus: 'DIRTY' }),
+      ];
+
+      // Act
+      const actions = planPass(prs);
+
+      // Assert
+      expect(actions.find((a) => a.pr === 2)!.kind).toBe(kind);
+    },
+  );
+
+  it('where a repository merges directly, a conflict waits for a sibling merged in the same pass', () => {
+    // Arrange
+    const prs = [pr({ number: 1, mergeStateStatus: 'DIRTY' }), pr({ number: 2 })];
+
+    // Act
+    const actions = planPass(prs, new Set(), 'direct');
+
+    // Assert
+    expect(actions.map((a) => [a.pr, a.kind])).toEqual([
+      [1, 'wait'],
+      [2, 'merge'],
+    ]);
+    expect(actions[0]!.reason).toMatch(/#2.*about to land/);
+  });
+
+  it('holds no conflict for a stalled sibling, and resolves a stalled PR after the others', () => {
+    // Arrange
+    const prs = [
+      pr({ number: 1, mergeStateStatus: 'BLOCKED' }),
+      pr({ number: 2, mergeStateStatus: 'DIRTY' }),
+      pr({ number: 3, mergeStateStatus: 'DIRTY' }),
+    ];
+
+    // Act
+    const actions = planPass(prs, new Set(), 'auto-merge', new Set([1, 2]));
+
+    // Assert
+    expect(actions.map((a) => [a.pr, a.kind])).toEqual([
+      [1, 'wait'],
+      [2, 'wait'],
+      [3, 'resolve-conflict'],
     ]);
   });
 });
@@ -448,7 +507,7 @@ describe('where a repository merges directly', () => {
     );
   });
 
-  it('leaves a PR it could not land to the next run, with no arming to promise', async () => {
+  it('leaves a PR it could not land to a person, and says the rescue will not take it', async () => {
     // Arrange
     const recorded = recorder();
     const gateway = fakeGateway([[pr({ number: 3 })]], recorded);
@@ -458,7 +517,8 @@ describe('where a repository merges directly', () => {
 
     // Assert
     expect(outcome.cappedOut).toBe(true);
-    expect(recorded.logs.at(-1)).toMatch(/stranded-branch rescue/);
+    expect(recorded.logs.at(-1)).toMatch(/rescue skips a branch that has an open PR/);
+    expect(recorded.logs.at(-1)).toMatch(/a person has to land #3\./);
   });
 });
 
@@ -636,13 +696,14 @@ describe('reconcilePrQueue', () => {
   });
 
   it('offers a refused PR to the resolver once, then leaves it to a human', async () => {
-    // Arrange — a sibling keeps the loop going, so a second pass happens.
+    // Arrange — a sibling keeps the loop going, so a second pass happens. It
+    // is not armed, so it does not hold the conflict for its own landing.
     const recorded = recorder();
     const gateway = fakeGateway(
       [
         [
           pr({ number: 6, mergeStateStatus: 'DIRTY' }),
-          pr({ number: 5, mergeStateStatus: 'BEHIND' }),
+          pr({ number: 5, mergeStateStatus: 'BEHIND', autoMergeEnabled: false }),
         ],
       ],
       recorded,
@@ -784,6 +845,345 @@ describe('reconcilePrQueue', () => {
     expect(outcome.passes).toBe(1);
     expect(recorded.waits).toEqual([]);
     expect(outcome.stillOpen).toEqual([]);
+  });
+});
+
+type Hub = {
+  gateway: QueueGateway;
+  /** Every PR handed to the resolver, in order. */
+  resolved: number[];
+  /** Every PR that reached the base branch, in order. */
+  landed: number[];
+  /** The pass of each resolution and each direct merge. */
+  events: { pass: number; kind: 'merge' | 'resolve'; pr: number }[];
+  logs: string[];
+};
+
+type Batch = {
+  how: Landing['how'];
+  prs: number[];
+  /** Open DIRTY from the start: the merger met their conflict already. */
+  dirty?: number[];
+  /** Passes the required check takes after a push, under auto-merge. */
+  checkPasses?: number;
+  /** PRs whose required check never goes green. */
+  red?: number[];
+  /** PRs whose conflict the resolver refuses. */
+  refuses?: number[];
+};
+
+type HubPr = { status: string; checkLeft: number };
+
+/**
+ * Behaves like GitHub for a batch whose every PR adds a line to CHANGELOG.md:
+ * each landing makes every other open PR DIRTY. Lists the newest PR first, as
+ * `gh pr list` does. Under auto-merge an armed PR lands once its check has
+ * run for `checkPasses` passes; a direct merge of a DIRTY PR is refused.
+ */
+function githubLike(batch: Batch): Hub {
+  const { how, checkPasses = 1, red = [], refuses = [], dirty = [] } = batch;
+  const settled = how === 'auto-merge' ? 'BLOCKED' : 'CLEAN';
+  const checkFor = (n: number): number => (red.includes(n) ? Infinity : checkPasses);
+  const open = new Map<number, HubPr>(
+    batch.prs.map((n) => [
+      n,
+      { status: dirty.includes(n) ? 'DIRTY' : settled, checkLeft: checkFor(n) },
+    ]),
+  );
+  const hub: Omit<Hub, 'gateway'> = { resolved: [], landed: [], events: [], logs: [] };
+  let pass = 0;
+  const land = (n: number): void => {
+    open.delete(n);
+    hub.landed.push(n);
+    for (const other of open.values()) other.status = 'DIRTY';
+  };
+  const tick = (): void => {
+    for (const state of open.values()) if (state.status === 'BLOCKED') state.checkLeft--;
+    const green = [...open].find(
+      ([, state]) => state.checkLeft <= 0 && state.status === 'BLOCKED',
+    );
+    if (green) land(green[0]);
+  };
+  const gateway: QueueGateway = {
+    listOwnedPrs: () => {
+      pass++;
+      if (how === 'auto-merge') tick();
+      return [...open]
+        .sort(([a], [b]) => b - a)
+        .map(([n, state]) =>
+          pr({
+            number: n,
+            branch: `sandcastle/issue-${n}`,
+            mergeStateStatus: state.status,
+          }),
+        );
+    },
+    updateBranch: () => true,
+    armAutoMerge: () => true,
+    merge: ({ pr: n }) => {
+      if (open.get(n)?.status === 'DIRTY') return false;
+      hub.events.push({ pass, kind: 'merge', pr: n });
+      land(n);
+      return true;
+    },
+    resolveConflict: ({ pr: n }) => {
+      hub.resolved.push(n);
+      hub.events.push({ pass, kind: 'resolve', pr: n });
+      if (refuses.includes(n)) return { ok: false, reason: 'conflict in src/a.ts' };
+      open.set(n, { status: settled, checkLeft: checkFor(n) });
+      return { ok: true };
+    },
+    closingIssues: () => [],
+    commentOnIssue: () => true,
+    waitBeforeNextPass: () => Promise.resolve(),
+    log: (line) => hub.logs.push(line),
+  };
+  return { ...hub, gateway };
+}
+
+/** How many times the resolver was handed each PR. */
+function resolutionsPerPr(hub: Hub): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (const n of hub.resolved) counts.set(n, (counts.get(n) ?? 0) + 1);
+  return counts;
+}
+
+describe('a batch whose every landing makes its siblings conflict', () => {
+  it('lands seven PRs in a repository that merges directly, resolving each at most once', async () => {
+    // Arrange — the newest three already conflict, so the list puts a DIRTY PR
+    // ahead of the CLEAN one the pass merges.
+    const hub = githubLike({
+      how: 'direct',
+      prs: [1, 2, 3, 4, 5, 6, 7],
+      dirty: [5, 6, 7],
+    });
+
+    // Act
+    const outcome = await reconcilePrQueue(
+      hub.gateway,
+      queuePassCap(7, 'direct'),
+      'direct',
+    );
+
+    // Assert
+    expect([...hub.landed].sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(Math.max(...resolutionsPerPr(hub).values())).toBe(1);
+    expect(outcome.stillOpen).toEqual([]);
+    expect(outcome.cappedOut).toBe(false);
+  });
+
+  it('lands five PRs under auto-merge whose check takes several passes, resolving each at most once', async () => {
+    // Arrange
+    const hub = githubLike({ how: 'auto-merge', prs: [1, 2, 3, 4, 5], checkPasses: 4 });
+
+    // Act
+    const outcome = await reconcilePrQueue(hub.gateway, queuePassCap(5, 'auto-merge'));
+
+    // Assert
+    expect([...hub.landed].sort()).toEqual([1, 2, 3, 4, 5]);
+    expect(Math.max(...resolutionsPerPr(hub).values())).toBe(1);
+    expect(outcome.stillOpen).toEqual([]);
+    expect(outcome.cappedOut).toBe(false);
+  });
+
+  it('lets the siblings of an armed PR whose check stays red land, and reports it open', async () => {
+    // Arrange
+    const hub = githubLike({
+      how: 'auto-merge',
+      prs: [1, 2, 3],
+      dirty: [2, 3],
+      checkPasses: 3,
+      red: [1],
+    });
+
+    // Act
+    const outcome = await reconcilePrQueue(hub.gateway, queuePassCap(3, 'auto-merge'));
+
+    // Assert
+    expect([...hub.landed].sort()).toEqual([2, 3]);
+    expect(Math.max(...resolutionsPerPr(hub).values())).toBe(1);
+    expect(outcome.stillOpen).toEqual([1]);
+    expect(outcome.cappedOut).toBe(true);
+  });
+
+  it('holds a conflict for an armed sibling no longer than HOLD_PASSES passes', async () => {
+    // Arrange
+    const hub = githubLike({ how: 'auto-merge', prs: [1, 2], dirty: [2], red: [1] });
+
+    // Act
+    await reconcilePrQueue(hub.gateway, queuePassCap(2, 'auto-merge'));
+
+    // Assert
+    expect(hub.events[0]).toEqual({ pass: HOLD_PASSES + 1, kind: 'resolve', pr: 2 });
+  });
+
+  it('does not hold the others for a PR the resolver refuses', async () => {
+    // Arrange — the newest is offered first, and refused.
+    const hub = githubLike({
+      how: 'auto-merge',
+      prs: [1, 2, 3],
+      dirty: [1, 2, 3],
+      checkPasses: 3,
+      refuses: [3],
+    });
+
+    // Act
+    const outcome = await reconcilePrQueue(hub.gateway, queuePassCap(3, 'auto-merge'));
+
+    // Assert
+    expect(hub.events.slice(0, 2)).toEqual([
+      { pass: 1, kind: 'resolve', pr: 3 },
+      { pass: 2, kind: 'resolve', pr: 2 },
+    ]);
+    expect([...hub.landed].sort()).toEqual([1, 2]);
+    expect(outcome.conflicted).toEqual([3]);
+    expect(outcome.stillOpen).toEqual([3]);
+  });
+
+  it('resolves nothing in the pass that merges a PR', async () => {
+    // Arrange
+    const hub = githubLike({ how: 'direct', prs: [1, 2, 3, 4], dirty: [3, 4] });
+
+    // Act
+    await reconcilePrQueue(hub.gateway, queuePassCap(4, 'direct'), 'direct');
+
+    // Assert
+    const merging = new Set(
+      hub.events.filter((e) => e.kind === 'merge').map((e) => e.pass),
+    );
+    const resolving = hub.events.filter((e) => e.kind === 'resolve').map((e) => e.pass);
+    expect(merging.size).toBeGreaterThan(0);
+    expect(resolving.filter((pass) => merging.has(pass))).toEqual([]);
+  });
+
+  it('ends at the cap for a PR that never leaves BEHIND', async () => {
+    // Arrange
+    const recorded = recorder();
+    const gateway = fakeGateway(
+      [[pr({ number: 3, mergeStateStatus: 'BEHIND' })]],
+      recorded,
+    );
+
+    // Act
+    const outcome = await reconcilePrQueue(gateway, queuePassCap(1, 'auto-merge'));
+
+    // Assert
+    expect(outcome.passes).toBe(queuePassCap(1, 'auto-merge'));
+    expect(outcome.cappedOut).toBe(true);
+  });
+});
+
+describe('queuePassCap', () => {
+  it.each(['direct', 'auto-merge'] as const)('is never under 6 (%s)', (how) => {
+    // Arrange
+    const owned = [0, 1];
+
+    // Act
+    const caps = owned.map((n) => queuePassCap(n, how));
+
+    // Assert
+    expect(Math.min(...caps)).toBeGreaterThanOrEqual(6);
+  });
+
+  it.each(['direct', 'auto-merge'] as const)(
+    'grows with the PRs the queue owns (%s)',
+    (how) => {
+      // Arrange
+      const owned = [5, 7];
+
+      // Act
+      const [five, seven] = owned.map((n) => queuePassCap(n, how));
+
+      // Assert
+      expect(seven).toBeGreaterThan(five!);
+    },
+  );
+
+  it('leaves each PR under auto-merge room to wait out its check', () => {
+    // Arrange
+    const owned = 5;
+
+    // Act
+    const cap = queuePassCap(owned, 'auto-merge');
+
+    // Assert — one pass to resolve, HOLD_PASSES for the check, one to land.
+    expect(cap).toBeGreaterThan(owned * (HOLD_PASSES + 2));
+  });
+});
+
+describe('the line at the cap', () => {
+  it('names each PR a direct repository leaves open and hands them to a person', async () => {
+    // Arrange
+    const recorded = recorder();
+    const gateway = fakeGateway(
+      [
+        [
+          pr({ number: 4, mergeStateStatus: 'UNKNOWN' }),
+          pr({ number: 5, mergeStateStatus: 'DIRTY' }),
+        ],
+      ],
+      recorded,
+    );
+
+    // Act
+    await reconcilePrQueue(gateway, 1, 'direct');
+
+    // Assert
+    expect(recorded.logs.at(-1)).toBe(
+      '  Queue pass cap (1) reached with 2 PR(s) still open: #4, #5. Nothing lands them ' +
+        'on its own — the stranded-branch rescue skips a branch that has an open PR — ' +
+        'so a person has to land #4, #5.',
+    );
+  });
+
+  it('under auto-merge, hands the conflicting PRs to a person and says what the armed one waits on', async () => {
+    // Arrange — #1 holds #2's conflict until the cap.
+    const recorded = recorder();
+    const gateway = fakeGateway(
+      [
+        [
+          pr({ number: 1, mergeStateStatus: 'BLOCKED' }),
+          pr({ number: 2, mergeStateStatus: 'DIRTY' }),
+          pr({ number: 3, mergeStateStatus: 'CLEAN', autoMergeEnabled: false }),
+        ],
+      ],
+      recorded,
+    );
+
+    // Act
+    await reconcilePrQueue(gateway, 2);
+
+    // Assert
+    expect(recorded.resolved).toEqual([]);
+    expect(recorded.logs.at(-1)).toBe(
+      '  Queue pass cap (2) reached with 3 PR(s) still open: #1, #2, #3. Nothing lands ' +
+        '#2, #3 on its own — auto-merge never lands a conflict, a draft or a PR it is ' +
+        'not armed on — so a person has to. #1 stays armed and lands on its own only ' +
+        'if its required check passes.',
+    );
+  });
+
+  it('under auto-merge, hands nothing to a person when every open PR is armed', async () => {
+    // Arrange
+    const recorded = recorder();
+    const gateway = fakeGateway(
+      [
+        [
+          pr({ number: 1, mergeStateStatus: 'BLOCKED' }),
+          pr({ number: 2, mergeStateStatus: 'BEHIND' }),
+        ],
+      ],
+      recorded,
+    );
+
+    // Act
+    await reconcilePrQueue(gateway, 1);
+
+    // Assert
+    expect(recorded.logs.at(-1)).toBe(
+      '  Queue pass cap (1) reached with 2 PR(s) still open: #1, #2. #1, #2 stay armed ' +
+        'and land on their own only if their required checks pass.',
+    );
   });
 });
 
