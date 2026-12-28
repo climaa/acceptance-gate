@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { type CopiedScript, commitAll, copiedScript } from './copied-script';
 
 // @ts-expect-error — plain .mjs with JSDoc types, no declaration file.
 import * as integrity from '../index-integrity.mjs';
@@ -143,5 +145,105 @@ describe('indexProblems', () => {
 
     // Assert
     expect(problems).toHaveLength(2);
+  });
+});
+
+/**
+ * The command around the rule: the manifest and the index are read from the root,
+ * the count from git, so each case is a scratch repository holding a copy of the
+ * script.
+ */
+describe('index-integrity command', () => {
+  const SCRIPT = 'scripts/index-integrity.mjs';
+  const BASELINES = 'packages/visual-diff/__baselines__';
+  let copy: CopiedScript | undefined;
+
+  afterEach(() => {
+    copy?.remove();
+    copy = undefined;
+  });
+
+  /** A tree at 1.2.3 with two baselines, and an index stating `stamp` and `count`. */
+  function tree(stamp: string, count: number): CopiedScript {
+    const made = copiedScript('index-integrity-', [SCRIPT]);
+    made.put('package.json', JSON.stringify({ version: '1.2.3' }));
+    made.put(
+      'PROJECT_INDEX.md',
+      indexOf(`Version ${stamp} · generated 2026-12-28`, count),
+    );
+    made.put(`${BASELINES}/atoms/a.png`, 'png');
+    made.put(`${BASELINES}/atoms/b.png`, 'png');
+    return made;
+  }
+
+  it('exits 0 when the stamp and the count agree with the tree', () => {
+    // Arrange
+    copy = tree('1.2.3', 2);
+    commitAll(copy);
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('stamped 1.2.3, 2 committed baselines');
+  });
+
+  it('exits 1 on a stale stamp, printing its line', () => {
+    // Arrange
+    copy = tree('1.2.2', 2);
+    commitAll(copy);
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain(
+      'PROJECT_INDEX.md:2 — stamped 1.2.2, package.json says 1.2.3.',
+    );
+  });
+
+  it('exits 1 on a wrong count, printing its line', () => {
+    // Arrange
+    copy = tree('1.2.3', 3);
+    commitAll(copy);
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain(
+      'PROJECT_INDEX.md:4 — claims 3 committed baselines, git tracks 2',
+    );
+  });
+
+  it('counts what git tracks, so an untracked PNG changes nothing', () => {
+    // Arrange
+    copy = tree('1.2.3', 2);
+    commitAll(copy);
+    copy.put(`${BASELINES}/atoms/c.png`, 'png');
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('2 committed baselines');
+  });
+
+  it('fails outside a git repository, saying it reads the git index', () => {
+    // Arrange
+    copy = tree('1.2.3', 2);
+
+    // Act
+    const run = copy.run(SCRIPT);
+
+    // Assert
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain(
+      'this check reads the git index, so it needs a repository and a git binary',
+    );
   });
 });
