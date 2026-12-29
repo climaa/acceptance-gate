@@ -18,6 +18,11 @@
   gap: var(--space-4);
 }
 
+/* The section's own gap already parts the panel from its button. */
+.census-gaps > .census-accepted {
+  padding-block-start: 0;
+}
+
 .census-gaps__chips,
 .census-gaps__rows {
   margin: 0;

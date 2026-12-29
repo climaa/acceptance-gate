@@ -183,7 +183,12 @@ export interface WorkspaceView {
   code: CodeSection;
   health: HealthSection | null;
   files: { rows: FileRow[]; total: number; more: string | null } | null;
-  gaps: { count: number; groups: GapGroup[] };
+  gaps: {
+    count: number;
+    groups: GapGroup[];
+    /** The components left without a story on purpose, each with why: none is a gap. */
+    exceptions: ExceptionView[];
+  };
   /** Its own Screen states cards, after its gaps: an app's routes, never the repository's. */
   states: WorkspaceStates;
   /** Where its routes take their metadata from; `null` with no App Router route. */
@@ -591,6 +596,20 @@ function seeIn(ws: Workspace, kind: GapKind, titles: Readonly<Record<string, str
   return { seeIn: { href: card.hash, label: `See it in ${title}` } };
 }
 
+/** A component its repository leaves without a story, as the page lists it. */
+export interface ExceptionView {
+  component: string;
+  reason: string;
+}
+
+const exceptionsOf = ({ dimensions: { visual } }: Workspace): ExceptionView[] =>
+  (visual.state === 'measured' ? (visual.noStory ?? []) : []).map(
+    ({ component, reason = 'No reason given in census.config.json.' }) => ({
+      component,
+      reason,
+    }),
+  );
+
 function gapsOf(
   m: Measurement,
   ws: Workspace,
@@ -615,7 +634,11 @@ function gapsOf(
       ...seeIn(ws, g.kind, titles),
     })),
   })).filter((g) => g.rows.length > 0);
-  return { count: sum(groups.map((g) => g.rows.length)), groups };
+  return {
+    count: sum(groups.map((g) => g.rows.length)),
+    groups,
+    exceptions: exceptionsOf(ws),
+  };
 }
 
 const complete = (item: InventoryItem) =>

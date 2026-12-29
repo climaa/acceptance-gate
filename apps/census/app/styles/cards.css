@@ -611,6 +611,18 @@
   }
 }
 
+/* Reset here too: beside the gaps the panel stands on no card, whose own reset
+   would cover it. */
+.census-accepted p,
+.census-accepted__list {
+  margin: 0;
+}
+
+.census-accepted__list {
+  padding: 0;
+  list-style: none;
+}
+
 .census-accepted__note {
   color: var(--color-text-muted);
 }
@@ -629,12 +641,16 @@
 }
 
 /* Each path a line of its own, tall enough to press without its neighbour. */
-.census-accepted__pair a {
+.census-accepted__pair a,
+.census-accepted__name {
   display: block;
   min-block-size: var(--space-6);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--space-6);
+}
+
+.census-accepted__pair a {
   color: var(--color-accent);
   text-decoration: none;
 }

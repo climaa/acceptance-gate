@@ -59,6 +59,9 @@ export const LOCAL_FEATURES: ReadonlySet<string> = new Set([
  * repository's is the three constants above; another checkout's comes from its
  * `census.config.json` (`config.ts`), which is why everything below takes one.
  */
+/** Component → why it deliberately has no story, or the components alone. */
+export type StoryExemptions = readonly string[] | Readonly<Record<string, string>>;
+
 export interface FeatureMap {
   /** Deployed app → the workspace it is built from. */
   readonly apps: Readonly<Record<string, string>>;
@@ -79,9 +82,11 @@ export interface FeatureMap {
    * because they draw no pixels a capture can hold: a story of one would
    * photograph an empty frame, or pixels that depend on the capturing machine's
    * GPU, and its tile would draw neither. Such a component is never a
-   * story-missing gap; it still counts as unstoried in the Visual figures.
+   * story-missing gap; it still counts as unstoried in the Visual figures, and its
+   * workspace's page lists it as an allowed exception with the reason. A bare list
+   * gives none, and the page says so.
    */
-  readonly noStory?: Readonly<Record<string, readonly string[]>>;
+  readonly noStory?: Readonly<Record<string, StoryExemptions>>;
   /**
    * Deployed-app workspace path → route → why it deliberately has no metadata of
    * its own. Such a route is never a metadata gap; it still counts as inherited or
@@ -131,17 +136,45 @@ export const exemptFromScenario = (
   route: string,
 ): boolean => hasReason(map.noScenario, workspace, route);
 
+/** A component its repository leaves without a story, and why where it says so. */
+export interface StoryException {
+  component: string;
+  reason?: string;
+}
+
+/** The components of `workspace` that `map` declares exempt from a story. */
+function storyExceptions(
+  { noStory }: Pick<FeatureMap, 'noStory'>,
+  workspace: string,
+): StoryException[] {
+  const declared =
+    noStory !== undefined && Object.hasOwn(noStory, workspace) ? noStory[workspace]! : [];
+  return Array.isArray(declared)
+    ? declared.map((component: string) => ({ component }))
+    : Object.entries(declared).map(([component, reason]) => ({ component, reason }));
+}
+
 /** Whether `map` declares `component` of `workspace` exempt from a story. */
-export function exemptFromStory(
+export const exemptFromStory = (
   map: Pick<FeatureMap, 'noStory'>,
   workspace: string,
   component: string,
-): boolean {
-  const components =
-    map.noStory !== undefined && Object.hasOwn(map.noStory, workspace)
-      ? map.noStory[workspace]
-      : undefined;
-  return components?.includes(component) ?? false;
+): boolean => storyExceptions(map, workspace).some((e) => e.component === component);
+
+/**
+ * The measurement's record of the exempt components that do lack a story, so a
+ * page can say what it left out of the gaps and why; no field at all when there
+ * is none. One that has gained a story is not an exception any more.
+ */
+export function noStoryField(
+  map: Pick<FeatureMap, 'noStory'>,
+  workspace: string,
+  unstoried: readonly string[],
+): { noStory?: StoryException[] } {
+  const kept = storyExceptions(map, workspace).filter((e) =>
+    unstoried.includes(e.component),
+  );
+  return kept.length === 0 ? {} : { noStory: kept };
 }
 
 /**
@@ -170,34 +203,45 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
 };
 
 /**
- * This repository's components that draw no pixels a capture can hold:
+ * This repository's components that draw no pixels a capture can hold, each with
+ * the reason its workspace's page shows.
  *
- * - next-kit's `SiteAnalytics`, which only mounts Vercel's page-view beacon. A
- *   story of it would load that third-party script inside a capture to
- *   photograph an empty frame.
- * - census's `Scene`, the WebGL pyramid laid over the flat `TestPyramid`. Its
- *   pixels are the capturing machine's GPU's, so Storybook swaps it for the flat
- *   figure (`apps/storybook/.storybook/census-pyramid.tsx`), whose pixels the
- *   home's screen stories already capture.
- * - visual-diff-ui's `ReportContents`, `ComparisonContents` and `ShotContents`,
- *   the async server components that read a report, a comparison or a shot off
- *   the data directory and hand it to `ReportTemplate`, `ComparisonRoute` or
- *   `ShotView`. Their reads open files and request headers, which Storybook's
- *   browser cannot, and every pixel they draw is the component they hand to,
- *   which the Report, Comparison and Shot screen stories already capture.
- * - storybook-kit's `ThemedDocsContainer`, addon-docs's own container handed the
- *   toolbar's theme. Every pixel is addon-docs's, and it takes the context of a
- *   docs page, which a story is not.
+ * - `SiteAnalytics` only mounts Vercel's page-view beacon: a story would load that
+ *   third-party script inside a capture.
+ * - `Scene` is swapped in Storybook for the flat figure
+ *   (`apps/storybook/.storybook/census-pyramid.tsx`).
+ * - visual-diff-ui's four are the async server components that read the data
+ *   directory or the checkout. Their reads open files and request headers, which
+ *   Storybook's browser cannot.
+ * - `ThemedDocsContainer` takes the context of a docs page, which a story is not.
  *
  * One list,
  * read by `census:measure` through `DEFAULT_CONFIG` and by the app, as
  * `NO_LOADING` is.
  */
-export const NO_STORY: NonNullable<FeatureMap['noStory']> = {
-  'apps/census': ['Scene'],
-  'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
-  'packages/next-kit': ['SiteAnalytics'],
-  'packages/storybook-kit': ['ThemedDocsContainer'],
+export const NO_STORY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'apps/census': {
+    Scene:
+      "Its WebGL pixels are the capturing machine's. The home's screens capture the flat pyramid under it.",
+  },
+  'apps/visual-diff-ui': {
+    SetContents:
+      'Reads a screenshot set from disk and hands it to SetTemplate, which the Set screen already captures. Its own notice, for an instance with no checkout, is not captured.',
+    ReportContents:
+      'Reads a report from disk and hands it to ReportTemplate, which the Report screen already captures.',
+    ComparisonContents:
+      'Reads a comparison from disk and hands it to ComparisonRoute, which the Comparison screen already captures.',
+    ShotContents:
+      'Reads a shot from disk and hands it to ShotView, which the Shot screen already captures.',
+  },
+  'packages/next-kit': {
+    SiteAnalytics:
+      "Only mounts Vercel's page-view script and draws nothing: a story would photograph an empty frame.",
+  },
+  'packages/storybook-kit': {
+    ThemedDocsContainer:
+      "Storybook's own docs container with the toolbar's theme. It draws nothing of its own and mounts only on a docs page.",
+  },
 };
 
 export const FEATURE_MAP: FeatureMap = {

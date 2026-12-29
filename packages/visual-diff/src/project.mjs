@@ -99,8 +99,10 @@ export const STORYBOOKS = [
  *  53 MB for census's `workspace--web-vitals`, 1280 × 6864 and 390 × 10251, the Layout
  *  shift screen with a second bar a route: its four PNGs measured 3.4 MB together in the
  *  pinned container, taking the set from 49.0 to 52.4 MB.
+ *  55 MB for census's `workspace--allowed-exceptions`: its four PNGs measured 1.7 MB
+ *  together in the pinned container, taking the set from 52.4 to 54.1 MB.
  *  @type {number} */
-export const BASELINE_BUDGET_BYTES = 53_000_000;
+export const BASELINE_BUDGET_BYTES = 55_000_000;
 
 /** Ceiling on one committed baseline. Under the total on purpose: a single PNG this
  *  large is a story rendering something it should not — a whole page shot as an atom,

@@ -318,6 +318,16 @@ const visualValue = z.discriminatedUnion('state', [
       /** Tiled and baselined, with no story carrying a tile-mismatch gap. */
       matched: count.optional(),
     }),
+    /**
+     * The components without a story that its repository declares so on purpose
+     * (`FeatureMap.noStory`): never a gap. Absent when there is none, and in a
+     * measurement written before they were recorded.
+     */
+    noStory: z
+      .array(
+        z.object({ component: z.string().min(1), reason: z.string().min(1).optional() }),
+      )
+      .optional(),
     screens: z
       .object({
         stories: count,

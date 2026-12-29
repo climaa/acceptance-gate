@@ -93,4 +93,59 @@ describe('WorkspaceScreen', () => {
     // Assert
     expect(host.querySelector('.census-workspace__title')?.textContent).toBe(title);
   });
+
+  /** `@gate/ui` with components its repository leaves without a story on purpose. */
+  const exempting = (...noStory: { component: string; reason?: string }[]) =>
+    view((ws) => {
+      const visual = ws.dimensions.visual;
+      if (visual.state !== 'measured') throw new Error('@gate/ui has no Visual');
+      return { ...ws, dimensions: { ...ws.dimensions, visual: { ...visual, noStory } } };
+    });
+  const gapsToggle = () =>
+    host.querySelector<HTMLButtonElement>('.census-gaps .census-accepted__toggle');
+  const gapsPanel = () =>
+    host.querySelector<HTMLElement>('.census-gaps .census-accepted');
+
+  it('draws no archive button beside the gaps when no component is exempt', () => {
+    // Arrange & Act
+    act(() => root.render(createElement(WorkspaceScreen, { view: view() })));
+
+    // Assert
+    expect([gapsToggle(), gapsPanel()]).toEqual([null, null]);
+  });
+
+  it('keeps the exempt components out of the count, behind a button that says how many', () => {
+    // Arrange
+    const count = view().gaps.count;
+
+    // Act
+    const exempt = exempting({ component: 'Beacon', reason: 'Draws nothing.' });
+    act(() => root.render(createElement(WorkspaceScreen, { view: exempt })));
+
+    // Assert
+    expect(exempt.gaps.count).toBe(count);
+    expect(gapsToggle()?.getAttribute('aria-label')).toBe('1 allowed exception');
+    expect(gapsToggle()?.getAttribute('aria-controls')).toBe(gapsPanel()?.id);
+    expect(gapsPanel()?.hidden).toBe(true);
+  });
+
+  it('shows each exempt component with why once pressed, or that no reason was given', () => {
+    // Arrange
+    const exempt = exempting(
+      { component: 'Beacon', reason: 'Draws nothing.' },
+      { component: 'Bare' },
+    );
+    act(() => root.render(createElement(WorkspaceScreen, { view: exempt })));
+
+    // Act
+    act(() => gapsToggle()?.click());
+
+    // Assert
+    expect(gapsToggle()?.getAttribute('aria-expanded')).toBe('true');
+    expect(gapsPanel()?.hidden).toBe(false);
+    expect([...gapsPanel()!.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      'BeaconDraws nothing.',
+      'BareNo reason given in census.config.json.',
+    ]);
+  });
 });

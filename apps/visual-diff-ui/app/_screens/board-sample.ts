@@ -26,6 +26,7 @@ import census9 from '../../../../designs/exports/05-screens-census-9.tiles.json'
 import census10 from '../../../../designs/exports/05-screens-census-10.tiles.json';
 import census11 from '../../../../designs/exports/05-screens-census-11.tiles.json';
 import census12 from '../../../../designs/exports/05-screens-census-12.tiles.json';
+import census13 from '../../../../designs/exports/05-screens-census-13.tiles.json';
 import blog1 from '../../../../designs/exports/05-screens-blog-1.tiles.json';
 import blog2 from '../../../../designs/exports/05-screens-blog-2.tiles.json';
 import manual1 from '../../../../designs/exports/05-screens-manual-1.tiles.json';
@@ -66,6 +67,7 @@ const TILE_MAPS = [
   ['05-screens-census-10', census10],
   ['05-screens-census-11', census11],
   ['05-screens-census-12', census12],
+  ['05-screens-census-13', census13],
   ['05-screens-blog-1', blog1],
   ['05-screens-blog-2', blog2],
   ['05-screens-manual-1', manual1],

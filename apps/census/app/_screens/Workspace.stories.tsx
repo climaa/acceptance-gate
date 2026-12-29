@@ -1,4 +1,5 @@
 import { WorkspaceScreen } from '@/components/WorkspaceScreen';
+import { NO_STORY } from '@/lib/features.ts';
 import { homeView } from '@/lib/home.ts';
 import type { Measurement } from '@/lib/measurement.ts';
 import { workspaceView } from '@/lib/workspace.ts';
@@ -131,6 +132,26 @@ const ACCEPTED: Measurement = {
 export const AcceptedCouplings = {
   ...inCensus(FRAME, '/e2e'),
   args: { view: pageOf('e2e', ACCEPTED), acceptedOpen: true },
+};
+
+/** The sample with visual-diff-ui's exempt components recorded, as `census:measure` writes them. */
+const EXEMPTED: Measurement = {
+  ...committed.measurement,
+  workspaces: committed.measurement.workspaces.map((ws) => {
+    const visual = ws.dimensions.visual;
+    if (ws.path !== 'apps/visual-diff-ui' || visual.state !== 'measured') return ws;
+    const noStory = Object.entries(NO_STORY[ws.path]!).map(([component, reason]) => ({
+      component,
+      reason,
+    }));
+    return { ...ws, dimensions: { ...ws.dimensions, visual: { ...visual, noStory } } };
+  }),
+};
+
+/** `@gate/visual-diff-ui` with the archive button of its gaps pressed: each component and why. */
+export const AllowedExceptions = {
+  ...inCensus(FRAME, '/visual-diff-ui'),
+  args: { view: pageOf('visual-diff-ui', EXEMPTED), acceptedOpen: true },
 };
 
 /**
