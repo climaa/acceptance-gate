@@ -74,6 +74,14 @@ export const boardLabel = (board: Board): string => LABELS.get(board) ?? board;
  *  not map. A paged board is still that stem (`<stem>-1`, `<stem>-2`, …). */
 export const tierStem = (tier: string): string | undefined => config.tierBoards[tier];
 
+/** Whether a board is one a tier's tiles are drawn on — a tier stem, or a page
+ *  of one (`<stem>-1`, `<stem>-2`, …) — and so has a tile map to open on. Every
+ *  other board (the pages, the flows) has none, and opens whole. */
+export const mayHaveTiles = (board: string): boolean =>
+  Object.values(config.tierBoards).some(
+    (stem) => board === stem || board.startsWith(`${stem}-`),
+  );
+
 /** Where the served repository's differ is, relative to its root. Found by path,
  *  never by package name: a child's differ is `@pension/visual-diff`,
  *  `@grm/visual-diff`… (scripts/served-differ.mjs). */

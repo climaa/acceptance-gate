@@ -5,6 +5,7 @@ import type { PanZoomRect, PanZoomView } from '@gate/ui';
 import { cropParam, parseCrop, storyTile, storyTileName } from '@/lib/board-crop';
 import type { DesignBoard } from '@/lib/comparison';
 import type { ShotTools } from '@/components/DesignStage';
+import { mayHaveTiles } from '@/lib/served-config';
 import { useBoardCrop, useBoardTiles } from './useBoardCrop';
 
 /**
@@ -95,8 +96,10 @@ export function useShotTools({
   const crop = cut ?? null;
   // A crop still on its way: the story's tile while the board's map has not
   // answered, or any crop whose cut is still being made. The pane holds the
-  // crop's place meanwhile, so the whole board never flashes first.
-  const tileAsked = asked === null && tiles === undefined;
+  // crop's place meanwhile, so the whole board never flashes first. Only on a
+  // board that can have a tile map: on the pages or the flows the map answers
+  // none, and a held crop's row would only swap to the whole board when it did.
+  const tileAsked = asked === null && tiles === undefined && mayHaveTiles(board);
   const pending =
     tileAsked || (rect !== null && cut === undefined)
       ? { tile: asked === null ? storyTileName(story) : null }
