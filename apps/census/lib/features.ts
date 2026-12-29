@@ -210,7 +210,7 @@ export const NO_LOADING: NonNullable<FeatureMap['noLoading']> = {
  *   third-party script inside a capture.
  * - `Scene` is swapped in Storybook for the flat figure
  *   (`apps/storybook/.storybook/census-pyramid.tsx`).
- * - visual-diff-ui's four are the async server components that read the data
+ * - visual-diff-ui's are the async server components that read the data
  *   directory or the checkout. Their reads open files and request headers, which
  *   Storybook's browser cannot.
  * - `ThemedDocsContainer` takes the context of a docs page, which a story is not.
@@ -225,6 +225,8 @@ export const NO_STORY: Readonly<Record<string, Readonly<Record<string, string>>>
       "Its WebGL pixels are the capturing machine's. The home's screens capture the flat pyramid under it.",
   },
   'apps/visual-diff-ui': {
+    ConsoleContents:
+      'Reads the sets, the reports and the runs from disk and hands them to DashboardTemplate, which the Dashboard screen already captures.',
     SetContents:
       'Reads a screenshot set from disk and hands it to SetTemplate, which the Set screen already captures. Its own notice, for an instance with no checkout, is not captured.',
     ReportContents:

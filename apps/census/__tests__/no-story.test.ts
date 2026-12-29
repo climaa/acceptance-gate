@@ -120,6 +120,7 @@ describe('deriveGaps with components exempt from a story', () => {
     const consoleApp = app('@gate/visual-diff-ui', 'apps/visual-diff-ui');
     const subjects = {
       'apps/visual-diff-ui': unstoried(
+        'ConsoleContents',
         'SetContents',
         'ReportContents',
         'ComparisonContents',

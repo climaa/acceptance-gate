@@ -400,6 +400,7 @@ describe('DEFAULT_CONFIG', () => {
       noStory: {
         'apps/census': { Scene: expect.any(String) },
         'apps/visual-diff-ui': {
+          ConsoleContents: expect.stringContaining('DashboardTemplate'),
           SetContents: expect.stringContaining('SetTemplate'),
           ReportContents: expect.stringContaining('ReportTemplate'),
           ComparisonContents: expect.stringContaining('ComparisonRoute'),
