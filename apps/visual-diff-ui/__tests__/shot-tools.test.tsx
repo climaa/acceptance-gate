@@ -19,7 +19,10 @@ import { setSearchParams } from './stubs/next-navigation';
  * by default, so the board opens whole unless a test hands it a tier board's tiles.
  */
 
-const tileMap = vi.hoisted(() => ({ tiles: null as Record<string, number[]> | null }));
+/** `undefined` is a map not answered yet; `null`, a board with none. */
+const tileMap = vi.hoisted(() => ({
+  tiles: null as Record<string, number[]> | null | undefined,
+}));
 
 vi.mock('../hooks/useBoardCrop', () => ({
   useBoardTiles: () => tileMap.tiles,
@@ -246,6 +249,35 @@ describe('the shot view’s crop', () => {
 
     // Assert
     expect(screen.getByText('crop · Badge — Accent tile')).not.toBeNull();
+  });
+
+  // Regression: the whole board and its picker were drawn until the tile was
+  // cut, and the screenshot below jumped when the crop's shorter row replaced
+  // them (census read 0.105 on a phone).
+  it('holds the crop’s place while the board’s tile map has not answered', () => {
+    // Arrange
+    tileMap.tiles = undefined;
+
+    // Act
+    renderView();
+
+    // Assert
+    expect({
+      label: screen.queryByText('crop · Badge — Accent tile') !== null,
+      busy: screen.getByRole('group', { name: 'design board' }).getAttribute('aria-busy'),
+      picker: screen.queryByRole('group', { name: 'board' }),
+    }).toEqual({ label: true, busy: 'true', picker: null });
+  });
+
+  it('waits for no crop when the address asks for the whole board', () => {
+    // Arrange
+    tileMap.tiles = undefined;
+
+    // Act
+    renderView('crop=');
+
+    // Assert
+    expect(screen.queryByRole('group', { name: 'board' })).not.toBeNull();
   });
 
   it('opens on the whole board when the address asks for it with an empty crop', () => {

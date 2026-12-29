@@ -227,26 +227,32 @@ describe('the shot view, loaded on its own', () => {
 });
 
 describe('the shot view’s board', () => {
-  it('opens on the board the tier lives on', () => {
+  // The picker is drawn once the board's tile map has answered: until then the
+  // pane holds the place of the story's crop (BoardPane, PendingCrop). jsdom's
+  // fetch answers nothing here, so the map is unreachable and the whole board,
+  // with its picker, is what opens.
+  it('opens on the board the tier lives on', async () => {
     // Act
     renderView('direct');
 
     // Assert
-    expect(pressedIn(screen.getByRole('group', { name: 'board' }))).toEqual(['atoms 1']);
+    const picker = await screen.findByRole('group', { name: 'board' });
+    expect(pressedIn(picker)).toEqual(['atoms 1']);
   });
 
-  it('opens on the board the address names', () => {
+  it('opens on the board the address names', async () => {
     // Act
     renderView('direct', 'board=05-pages');
 
     // Assert
-    expect(pressedIn(screen.getByRole('group', { name: 'board' }))).toEqual(['pages']);
+    const picker = await screen.findByRole('group', { name: 'board' });
+    expect(pressedIn(picker)).toEqual(['pages']);
   });
 
-  it('writes a picked board into the address, and keeps the tier’s own board bare', () => {
+  it('writes a picked board into the address, and keeps the tier’s own board bare', async () => {
     // Arrange
     renderView('direct', 'board=05-pages');
-    const picker = screen.getByRole('group', { name: 'board' });
+    const picker = await screen.findByRole('group', { name: 'board' });
 
     // Act
     fireEvent.click(within(picker).getByRole('button', { name: 'flows' }));

@@ -65,6 +65,11 @@ export function tileKey(
   return [cell.tier, cell.viewport, cell.theme, cell.id].join('__');
 }
 
+/** The name a story's tile goes by, read off its variant key alone: the same
+ *  name `storyTile` gives the tile once the board's map has found it. */
+export const storyTileName = (variantKey: string) =>
+  storyTitle(variantKey.split('__').at(-1) ?? variantKey);
+
 export function storyTile(
   tiles: BoardTiles,
   variantKey: string,
@@ -74,9 +79,8 @@ export function storyTile(
   if (!hit) return null;
 
   const [x, y, width, height] = hit;
-  const storyId = variantKey.split('__').at(-1) ?? variantKey;
 
-  return { name: storyTitle(storyId), rect: { x, y, width, height } };
+  return { name: storyTileName(variantKey), rect: { x, y, width, height } };
 }
 
 /** A crop as the address carries it. */

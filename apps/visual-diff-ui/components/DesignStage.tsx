@@ -103,6 +103,9 @@ export interface ShotTools {
   crop: BoardCrop | null;
   /** The component whose tile the crop is, when the board opened on one. */
   tile: string | null;
+  /** A crop on its way, with the tile it will be when it is one, or null when
+   *  no crop is coming: the pane holds its place meanwhile. */
+  pending: { tile: string | null } | null;
   onClearCrop: () => void;
   /** Drawn in place of both panes: the overlay. */
   overlay: ReactNode | null;

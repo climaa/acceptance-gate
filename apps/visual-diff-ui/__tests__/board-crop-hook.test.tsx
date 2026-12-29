@@ -38,6 +38,14 @@ function Probe({ rect, frame }: { rect: PanZoomRect | null; frame?: number }) {
   return <p>{crop ? `${crop.url} ${crop.width}×${crop.height}` : 'no crop'}</p>;
 }
 
+/** Whether the crop is still being made, has none, or is in hand. */
+function StateProbe({ rect }: { rect: PanZoomRect | null }) {
+  const crop = useBoardCrop(asBoard('01-atoms-1'), rect);
+  const state = crop === undefined ? 'making' : crop === null ? 'none' : 'cut';
+
+  return <p>{state}</p>;
+}
+
 const RECT = { x: 10, y: 20, width: 200, height: 100 };
 
 async function settle() {
@@ -142,6 +150,24 @@ describe('useBoardCrop', () => {
 
     // Assert
     expect(screen.getByText('no crop')).toBeTruthy();
+  });
+
+  // The shot view holds the crop's place while it is being made, so a cut that
+  // cannot be made has to say so rather than leave that place held for good.
+  it('is being made until its cut is in hand, and settles to none when it cannot be', async () => {
+    // Arrange
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => null);
+    render(<StateProbe rect={RECT} />);
+    const first = screen.getByRole('paragraph').textContent;
+
+    // Act
+    await settle();
+
+    // Assert
+    expect([first, screen.getByRole('paragraph').textContent]).toEqual([
+      'making',
+      'none',
+    ]);
   });
 
   // An address can carry any numbers: a box past the board is held to it.

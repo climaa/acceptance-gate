@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { PanZoomRect, PanZoomView } from '@gate/ui';
-import { cropParam, parseCrop, storyTile } from '@/lib/board-crop';
+import { cropParam, parseCrop, storyTile, storyTileName } from '@/lib/board-crop';
 import type { DesignBoard } from '@/lib/comparison';
 import type { ShotTools } from '@/components/DesignStage';
 import { useBoardCrop, useBoardTiles } from './useBoardCrop';
@@ -91,7 +91,16 @@ export function useShotTools({
   const tiles = useBoardTiles(board);
   const tile = asked === null && tiles ? storyTile(tiles, story) : null;
   const rect = tile ? tile.rect : parseCrop(asked);
-  const crop = useBoardCrop(board, rect, frameWidth);
+  const cut = useBoardCrop(board, rect, frameWidth);
+  const crop = cut ?? null;
+  // A crop still on its way: the story's tile while the board's map has not
+  // answered, or any crop whose cut is still being made. The pane holds the
+  // crop's place meanwhile, so the whole board never flashes first.
+  const tileAsked = asked === null && tiles === undefined;
+  const pending =
+    tileAsked || (rect !== null && cut === undefined)
+      ? { tile: asked === null ? storyTileName(story) : null }
+      : null;
 
   const onSync = (on: boolean) => {
     resync(on, setView);
@@ -132,6 +141,7 @@ export function useShotTools({
       },
       crop,
       tile: crop && tile ? tile.name : null,
+      pending,
       // The shared view was the crop's — fitted to a region a few dozen pixels
       // wide — and would hold the whole board at that zoom. Set to the fitted
       // view rather than dropped: a pane zoomed before the panes shared a view
