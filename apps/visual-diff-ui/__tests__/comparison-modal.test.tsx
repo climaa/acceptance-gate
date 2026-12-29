@@ -199,6 +199,31 @@ describe('the mode toolbar', () => {
     expect(shots.map((shot) => shot.getAttribute('alt'))).toEqual(['candidate']);
   });
 
+  // Regression: an unsized shot was 0×0 until it loaded, so the dialog, which
+  // takes its width from what it holds, widened and re-centred when it landed.
+  it('holds each side at its own size before its bytes arrive', () => {
+    // Arrange
+    renderModal(
+      'slider',
+      variant({ ...PROSE, sizeDelta: '1248×469 → 1200×440', width: 1248, height: 469 }),
+    );
+
+    // Act
+    const sizes = within(modal())
+      .getAllByRole('img')
+      .map((shot) => [
+        shot.getAttribute('alt'),
+        shot.getAttribute('width'),
+        shot.getAttribute('height'),
+      ]);
+
+    // Assert
+    expect(sizes).toEqual([
+      ['baseline', '1248', '469'],
+      ['candidate', '1200', '440'],
+    ]);
+  });
+
   // Wiring only: that blink is showing one of the pair, not how fast it swaps.
   it('shows one of the pair in blink mode', () => {
     // Arrange

@@ -29,6 +29,7 @@ import {
   compared,
   type ShotKind,
   type ShotSources,
+  shotSize,
   shotSources,
 } from '@/lib/shots';
 import type { Variant } from '@/lib/summary';
@@ -147,11 +148,24 @@ function Shot({ kind, shots, variant, actual = false, marks = [] }: ShotProps) {
     return <p className="vd-compare__absent">{absentShotCopy(variant, kind)}</p>;
   }
 
+  // The shot's own size, from its row, held before its bytes arrive: the
+  // dialog takes its width from what it holds, and an unsized image is 0×0
+  // until it loads — so the dialog widened, and re-centred, when it landed.
+  const size = shotSize(variant, kind);
   const image = (
     <img
-      className={clsx('vd-compare__shot', actual && 'vd-compare__shot--actual')}
+      className={clsx(
+        'vd-compare__shot',
+        actual && 'vd-compare__shot--actual',
+        size && 'vd-compare__shot--sized',
+      )}
       src={src}
       alt={kind}
+      width={size?.width}
+      height={size?.height}
+      style={
+        size ? { containIntrinsicSize: `${size.width}px ${size.height}px` } : undefined
+      }
     />
   );
   // The variant's size IS the candidate's, which is the space the boxes were

@@ -87,6 +87,15 @@
   image-rendering: pixelated;
 }
 
+/* A shot whose size its row states: that size is its natural one from the first
+   frame (`contain-intrinsic-size`, written inline by the component), so the
+   stage and the dialog are laid out around the shot before its bytes arrive and
+   nothing moves when they do. The stated size is the PNG's own, so the loaded
+   shot is drawn exactly as an unsized one would be. */
+.vd-compare__shot--sized {
+  contain: size;
+}
+
 /* The after screenshot with the boxes its readings point at. The boxes are
    placed as shares of the shot's own pixels, so the frame they sit in has to
    be exactly the image's box: the stage's width when fitted, the image's own
@@ -289,6 +298,16 @@
   .vd-compare__design[data-split='columns'] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+/* Below the breakpoint the panes stack whatever was picked, so the split toggle
+   is not offered. Hidden here rather than left out by script: the server has no
+   width and draws the wide head, and a toggle removed at hydration reflowed the
+   head and moved everything under it. */
+@media (max-width: 767.98px) {
+  .vd-compare__head .vd-view-split {
+    display: none;
   }
 }
 

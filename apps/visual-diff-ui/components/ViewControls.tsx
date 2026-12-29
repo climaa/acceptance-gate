@@ -55,8 +55,10 @@ function GridGlyph() {
 }
 
 export interface ViewControlsProps {
-  /** The layout on show, or null where the split toggle is not offered: below
-   *  the breakpoint, where the panes stack whatever was picked. */
+  /** The layout on show, or null where the split toggle is not offered. Below
+   *  the breakpoint, where the panes stack whatever was picked, the stylesheet
+   *  hides it (`.vd-view-split`): a width read in script is only known after
+   *  hydration, and the head would reflow when it arrived. */
   layout: Split | null;
   onLayout: (layout: Split) => void;
   /** Whether the grid is on, or null where it is not offered. */
@@ -70,6 +72,7 @@ export function ViewControls({ layout, onLayout, grid, onGrid }: ViewControlsPro
       {layout && (
         <IconButton
           variant="ghost"
+          className="vd-view-split"
           label={SPLIT_LABELS[layout]}
           onClick={() => onLayout(layout === 'columns' ? 'rows' : 'columns')}
         >
