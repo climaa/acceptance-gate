@@ -224,6 +224,7 @@ describe('MermaidDiagram', () => {
       clusterBorder: '#dddddd',
       edgeLabelBackground: '#ffffff',
       titleColor: '#0055cc',
+      dropShadow: 'none',
     });
   });
 

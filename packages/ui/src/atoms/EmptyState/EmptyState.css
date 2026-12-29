@@ -10,6 +10,13 @@
   text-align: center;
 }
 
+/* The icon in the reader's colour, as the tile draws it: a slot the caller fills
+   with an svg painted in currentColor, so it follows the theme and never brings
+   a literal of its own (an svg with no fill paints black, lost on dark). */
+.ds-empty__icon {
+  color: var(--color-text);
+}
+
 .ds-empty__message {
   margin: 0;
   font-size: var(--text-sm);

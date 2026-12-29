@@ -36,6 +36,11 @@ function themeVariablesFromTokens(): Record<string, string> {
     clusterBorder: border,
     edgeLabelBackground: bg,
     titleColor: token('--color-accent'),
+    // Mermaid 12 draws flowcharts in its `neo` look, which filters every node
+    // through the base theme's drop shadow, a fixed pale grey (185,185,185).
+    // Lost on the light ground, it rings each node with a halo on the dark one;
+    // the nodes keep their border and fill, which already set them off.
+    dropShadow: 'none',
   };
 }
 
