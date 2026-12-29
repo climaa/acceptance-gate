@@ -146,8 +146,9 @@ describe('StillFigure', () => {
     );
 
     // Assert
-    // Union box (128, 205)–(740, 492): 0.8 is the scale, and the 750 × 325
-    // window is centred on (434, 348.5), so its corner is (59, 186).
+    // The markers (640, 205) and (128, 410) and the middles (690, 225.5) and
+    // (256, 451) span (128, 205)–(690, 451): 0.8 is the scale, and the 750 × 325
+    // window is centred on (409, 328), so its corner is (34, 165.5).
     const figure = container.querySelector<HTMLElement>('figure');
     const layer = container.querySelector<HTMLElement>('.ds-still-figure__still');
     expect(figure?.className).toBe('ds-still-figure ds-still-figure--cropped');
@@ -155,8 +156,8 @@ describe('StillFigure', () => {
     expect(figure?.style.height).toBe('260px');
     expect(layer?.style.width).toBe('1024px');
     expect(layer?.style.height).toBe('656px');
-    expect(layer?.style.left).toBe(`${-59 * 0.8}px`);
-    expect(layer?.style.top).toBe(`${-186 * 0.8}px`);
+    expect(layer?.style.left).toBe('-27.2px');
+    expect(layer?.style.top).toBe('-132.4px');
   });
 
   it('cuts the still round the current callout alone when asked to', () => {

@@ -19,12 +19,12 @@
     "organisms__mobile__dark__organisms-searchpalette--results": [4345, 565, 537, 1161],
     "organisms__mobile__dark__organisms-topbar--default": [4213, 380, 493, 77],
     "organisms__mobile__dark__organisms-tourstep--checked-collapsed": [4213, 6604, 493, 863],
-    "organisms__mobile__dark__organisms-tourstep--default": [4213, 4810, 493, 1112],
+    "organisms__mobile__dark__organisms-tourstep--default": [4213, 4810, 493, 1090],
     "organisms__mobile__light__organisms-player--default": [3654, 1835, 493, 691],
     "organisms__mobile__light__organisms-player--silent": [3654, 3323, 493, 691],
     "organisms__mobile__light__organisms-searchpalette--results": [3742, 565, 537, 1161],
     "organisms__mobile__light__organisms-topbar--default": [3654, 380, 493, 77],
     "organisms__mobile__light__organisms-tourstep--checked-collapsed": [3654, 6604, 493, 863],
-    "organisms__mobile__light__organisms-tourstep--default": [3654, 4810, 493, 1112]
+    "organisms__mobile__light__organisms-tourstep--default": [3654, 4810, 493, 1090]
   }
 }

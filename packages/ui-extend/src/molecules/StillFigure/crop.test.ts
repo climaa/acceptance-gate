@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stillCrop, unionBox } from './crop';
+import { calloutAnchors, stillCrop, unionBox } from './crop';
 
 const IMAGE = { width: 1280, height: 820 };
 const PHONE = { width: 390, height: 260 };
@@ -32,7 +32,66 @@ describe('unionBox', () => {
   });
 });
 
+describe('calloutAnchors', () => {
+  it('gives each callout its marker, on the box corner, and the middle of its box', () => {
+    // Arrange
+    const boxes = [{ x: 35, y: 236, width: 572, height: 66 }];
+
+    // Act
+    const anchors = calloutAnchors(boxes);
+
+    // Assert
+    expect(anchors).toEqual([
+      { x: 35, y: 236, width: 0, height: 0 },
+      { x: 321, y: 269, width: 0, height: 0 },
+    ]);
+  });
+
+  it("crops TourStep's console callouts at 0.8 with every marker inside the window", () => {
+    // Arrange
+    const boxes = [
+      { x: 35, y: 236, width: 572, height: 66 },
+      { x: 129, y: 194, width: 70, height: 230 },
+      { x: 363, y: 194, width: 60, height: 230 },
+    ];
+    const window = { width: 326, height: 208 };
+
+    // Act
+    const crop = stillCrop(IMAGE, calloutAnchors(boxes), window, 17);
+
+    // Assert
+    // The anchors span (35, 194)–(393, 309), centred on (214, 251.5) in a
+    // 407.5 × 260 window: callout 1's marker lands 19.8 px in, whole.
+    expect(crop).toEqual({ scale: 0.8, x: 10.25, y: 121.5 });
+  });
+});
+
 describe('stillCrop', () => {
+  it('keeps the inset clear round the union when it sets the scale', () => {
+    // Arrange
+    const boxes = [
+      { x: 100, y: 300, width: 0, height: 0 },
+      { x: 1100, y: 300, width: 0, height: 0 },
+    ];
+
+    // Act
+    const { scale } = stillCrop(IMAGE, boxes, PHONE, 20);
+
+    // Assert
+    expect(scale).toBe((390 - 40) / 1000);
+  });
+
+  it('caps the scale at 0.8 for a single point', () => {
+    // Arrange
+    const boxes = [{ x: 600, y: 400, width: 0, height: 0 }];
+
+    // Act
+    const { scale } = stillCrop(IMAGE, boxes, PHONE, 17);
+
+    // Assert
+    expect(scale).toBe(0.8);
+  });
+
   it('centres the callouts when the window fits inside the still', () => {
     // Arrange
     const boxes = [{ x: 500, y: 300, width: 100, height: 60 }];

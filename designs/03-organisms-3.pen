@@ -4770,7 +4770,7 @@
                         "mode": "light"
                       },
                       "width": 358,
-                      "height": 808,
+                      "height": 792,
                       "fill": "$bg",
                       "reusable": true,
                       "layout": "vertical",
@@ -5134,7 +5134,7 @@
                                 "left": 2
                               },
                               "layout": "vertical",
-                              "gap": 10,
+                              "gap": 8,
                               "padding": [
                                 0,
                                 0,
@@ -5158,130 +5158,191 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "hBxvu",
-                                  "name": "Step 1",
+                                  "id": "v5Yq4e",
+                                  "name": "Steps",
                                   "width": "fill_container",
-                                  "stroke": "$accent",
-                                  "strokeWidth": {
-                                    "left": 2
-                                  },
-                                  "gap": 6,
-                                  "padding": [
-                                    6,
-                                    0,
-                                    6,
-                                    16
-                                  ],
+                                  "layout": "vertical",
+                                  "gap": 12,
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "gum61",
-                                      "name": "Keyword",
-                                      "fill": "$text-muted",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "700",
-                                      "lineHeight": 1.5,
-                                      "content": "1. When"
+                                      "type": "frame",
+                                      "id": "RFsN2",
+                                      "name": "Run · action",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "k1OCI",
+                                          "name": "Step 1",
+                                          "width": "fill_container",
+                                          "stroke": "$accent",
+                                          "strokeWidth": {
+                                            "left": 2
+                                          },
+                                          "gap": 4,
+                                          "padding": [
+                                            4,
+                                            0,
+                                            4,
+                                            16
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "YpQXr",
+                                              "name": "Number",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "1."
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "cxiRs",
+                                              "name": "Keyword",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.7,
+                                              "content": "When"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "EeWkJ",
+                                              "name": "Step text",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "I visit the console",
+                                              "textGrowth": "fixed-width"
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "biELF",
-                                      "name": "Step text",
+                                      "type": "frame",
+                                      "id": "SWqui",
+                                      "name": "Run · outcome",
                                       "width": "fill_container",
-                                      "fill": "$text",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "normal",
-                                      "lineHeight": 1.5,
-                                      "content": "I visit the console",
-                                      "textGrowth": "fixed-width"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "V6JDK5",
-                                  "name": "Step 2",
-                                  "width": "fill_container",
-                                  "stroke": "$success-fg",
-                                  "strokeWidth": {
-                                    "left": 2
-                                  },
-                                  "gap": 6,
-                                  "padding": [
-                                    6,
-                                    0,
-                                    6,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "g8jny",
-                                      "name": "Keyword",
-                                      "fill": "$text-muted",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "700",
-                                      "lineHeight": 1.5,
-                                      "content": "2. Then"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "mw0lK",
-                                      "name": "Step text",
-                                      "width": "fill_container",
-                                      "fill": "$text",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "normal",
-                                      "lineHeight": 1.5,
-                                      "content": "I see each screenshot set with its branch, story count and size",
-                                      "textGrowth": "fixed-width"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "yZ2TC",
-                                  "name": "Step 3",
-                                  "width": "fill_container",
-                                  "stroke": "$success-fg",
-                                  "strokeWidth": {
-                                    "left": 2
-                                  },
-                                  "gap": 6,
-                                  "padding": [
-                                    6,
-                                    0,
-                                    6,
-                                    16
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Y4wgO",
-                                      "name": "Keyword",
-                                      "fill": "$text-muted",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "700",
-                                      "lineHeight": 1.5,
-                                      "content": "3. And"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Aiigl",
-                                      "name": "Step text",
-                                      "width": "fill_container",
-                                      "fill": "$text",
-                                      "fontFamily": "$font-body",
-                                      "fontSize": 15,
-                                      "fontWeight": "normal",
-                                      "lineHeight": 1.5,
-                                      "content": "a set captured from a dirty tree is marked as dirty",
-                                      "textGrowth": "fixed-width"
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "lgVKZ",
+                                          "name": "Step 2",
+                                          "width": "fill_container",
+                                          "stroke": "$success-fg",
+                                          "strokeWidth": {
+                                            "left": 2
+                                          },
+                                          "gap": 4,
+                                          "padding": [
+                                            4,
+                                            0,
+                                            4,
+                                            16
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "jqSH8",
+                                              "name": "Number",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "2."
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "LXi2P",
+                                              "name": "Keyword",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.7,
+                                              "content": "Then"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Ixd1i",
+                                              "name": "Step text",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "I see each screenshot set with its branch, story count and size",
+                                              "textGrowth": "fixed-width"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "N4P7Dh",
+                                          "name": "Step 3",
+                                          "width": "fill_container",
+                                          "stroke": "$success-fg",
+                                          "strokeWidth": {
+                                            "left": 2
+                                          },
+                                          "gap": 4,
+                                          "padding": [
+                                            4,
+                                            0,
+                                            4,
+                                            16
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Y2SZf",
+                                              "name": "Number",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "3."
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "SnSfM",
+                                              "name": "Keyword",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.7,
+                                              "content": "And"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "VWuVK",
+                                              "name": "Step text",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-body",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.7,
+                                              "content": "a set captured from a dirty tree is marked as dirty",
+                                              "textGrowth": "fixed-width"
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     }
                                   ]
                                 }

@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import type { CSSProperties } from 'react';
 
 import { CalloutMarker } from '../../atoms/CalloutMarker/CalloutMarker';
-import { stillCrop, type StillBox, type StillSize } from './crop';
+import { calloutAnchors, stillCrop, type StillBox, type StillSize } from './crop';
 
 /**
  * One state of a product's screen, photographed once per theme from the same
@@ -30,9 +30,10 @@ export interface StillFigureProps {
    */
   crop?: StillSize;
   /**
-   * What a crop is cut round: every callout (the default), or the current one
-   * alone, as playback cuts a phone's still to the callout being read. The
-   * others keep their numbers wherever they fall.
+   * What a crop is cut round: every callout's marker and the middle of what it
+   * names (the default), or the current callout's box alone, as playback cuts a
+   * phone's still to the callout being read. The others keep their numbers
+   * wherever they fall.
    */
   cropAround?: 'callouts' | 'current';
   className?: string;
@@ -59,13 +60,19 @@ const calloutStyle = (box: StillBox, still: StillSize) =>
     '--ds-callout-y': share(box.y, still.height),
   }) as CSSProperties;
 
+/**
+ * How far inside the window a crop keeps the markers on its edge, in CSS px:
+ * the stylesheet's `--ds-callout-inset`, half the widest marker plus its ring.
+ */
+const MARKER_INSET = 28 / 2 + 3;
+
 function stillStyle(
   still: StillSize,
-  callouts: readonly StillBox[],
+  framed: readonly StillBox[],
   crop: StillSize | undefined,
 ): CSSProperties {
   if (!crop) return { aspectRatio: `${still.width} / ${still.height}` };
-  const { scale, x, y } = stillCrop(still, callouts, crop);
+  const { scale, x, y } = stillCrop(still, framed, crop, MARKER_INSET);
   return {
     width: `${still.width * scale}px`,
     height: `${still.height * scale}px`,
@@ -89,7 +96,8 @@ export function StillFigure({
   className,
 }: StillFigureProps) {
   const currentBox = current === undefined ? undefined : callouts[current - 1];
-  const framed = cropAround === 'current' && currentBox ? [currentBox] : callouts;
+  const framed =
+    cropAround === 'current' && currentBox ? [currentBox] : calloutAnchors(callouts);
 
   return (
     <figure
