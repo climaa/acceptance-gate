@@ -66,6 +66,33 @@
   font-size: var(--text-sm);
 }
 
+/* The steps hang: the number, the keyword and the step's text sit in three
+   columns, so a line that wraps goes back under the text and not under the
+   number, as 03-organisms draws a phone's step. StepList's other callers wrap
+   under the number (x-manual-pages), so the hang is the tour step's alone. A
+   grid item is not a list item, so the number is a counter on `::before` in the
+   first column; the `<ol>` still counts for a screen reader and the number is
+   still read. The columns are a word space apart, the board's 4 px. */
+.ds-tour-step__checked .ds-step-list--typed {
+  counter-reset: ds-tour-step;
+}
+
+.ds-tour-step__checked .ds-step-list--typed .ds-step-list__item {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  column-gap: var(--space-1);
+  counter-increment: ds-tour-step;
+}
+
+.ds-tour-step__checked .ds-step-list--typed .ds-step-list__item::before {
+  content: counter(ds-tour-step) '.';
+}
+
+/* A step's slot spans the three columns, under the number as a block is. */
+.ds-tour-step__checked .ds-step-list--typed .ds-step-list__slot {
+  grid-column: 1 / -1;
+}
+
 /* Folded: the label is the disclosure's summary, led by a chevron that turns
    down when the block is open. No transition: the turn is a state, not a move. */
 .ds-tour-step__summary {
