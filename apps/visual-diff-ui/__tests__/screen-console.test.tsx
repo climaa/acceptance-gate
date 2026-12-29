@@ -43,17 +43,20 @@ describe('answerAsSample', () => {
     expect(await response.json()).toMatchObject({ isSample: true, running: false });
   });
 
-  it('sends a file the static build serves to the real fetch', async () => {
+  it.each([
+    '/designs/05-screens-visual-diff-ui-1.json',
+    '/sample-boards/01-atoms-1.json',
+  ])('sends %s, a file the static build serves, to the real fetch', async (file) => {
+    // Arrange
     const served = vi.fn(async () => new Response('{"scale":2}'));
     globalThis.fetch = served;
     restore = answerAsSample();
 
-    await fetch('/designs/05-screens-visual-diff-ui-1.json');
+    // Act
+    await fetch(file);
 
-    expect(served).toHaveBeenCalledWith(
-      '/designs/05-screens-visual-diff-ui-1.json',
-      undefined,
-    );
+    // Assert
+    expect(served).toHaveBeenCalledWith(file, undefined);
   });
 
   it('answers a route it does not know 404, and says which', async () => {
