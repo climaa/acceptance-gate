@@ -58,6 +58,10 @@ export function BoardPane({
   onLocal,
 }: BoardPaneProps) {
   const crop = local ? null : (tools?.crop ?? null);
+  const pending = local ? null : (tools?.pending ?? null);
+  if (!crop && pending) {
+    return <PendingCrop board={board} tile={pending.tile} onClear={tools?.onClearCrop} />;
+  }
   if (crop) {
     return (
       <PanZoom
@@ -115,6 +119,41 @@ export function BoardPane({
         </>
       }
     />
+  );
+}
+
+/**
+ * The crop's place while its cut is on its way (x-visual-diff-pages, "crop
+ * pending"): the crop's own row and an empty pane where it will be drawn.
+ *
+ * Laid out as PanZoom is — its bar, then its pane — so the stage's rows are the
+ * crop's from the first frame. The whole board drawn meanwhile, with its picker
+ * wrapped over many lines on a phone, held the screenshot below out of the
+ * stage until the crop landed, and then the screenshot jumped into view. No
+ * zoom controls yet: there is nothing to zoom. Clearing it asks for the whole
+ * board, as clearing a pinned crop does.
+ */
+function PendingCrop({
+  board,
+  tile,
+  onClear,
+}: {
+  board: DesignBoard;
+  tile: string | null;
+  onClear?: () => void;
+}) {
+  return (
+    <div className="ds-panzoom vd-compare__panzoom">
+      <div className="ds-panzoom__bar">
+        <CropLabel board={board} tile={tile} onClear={onClear} />
+      </div>
+      <div
+        className="ds-panzoom__pane vd-compare__pending"
+        role="group"
+        aria-label="design board"
+        aria-busy="true"
+      />
+    </div>
   );
 }
 

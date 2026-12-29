@@ -21,9 +21,11 @@ import { useJsonOnMount } from './useJsonOnMount';
  * of the result, revoked when the crop changes or the view closes. Nothing is
  * uploaded and nothing is cached on a server.
  *
- * Null until both the board's export scale and the cut are in hand, and null for
- * good when either cannot be had — a board with no sidecar, an image that will
- * not decode — so the caller falls back to the whole board rather than a guess.
+ * Undefined while it is being made — the board's export scale not answered yet,
+ * or the cut still being drawn — so the caller can hold the crop's place rather
+ * than flash the whole board first. Null for no crop, and null for good when
+ * either cannot be had — a board with no sidecar, an image that will not decode —
+ * so the caller falls back to the whole board rather than a guess.
  */
 
 const SidecarSchema = z.object({ scale: z.number().positive() });
@@ -45,25 +47,23 @@ export interface BoardCrop {
   region: { width: number; height: number };
 }
 
-/** The board's PNG pixels per design pixel, or null until it is known. */
-function useBoardScale(board: DesignBoard): number | null {
-  return useJsonOnMount(
+/** The board's PNG pixels per design pixel: undefined until it is answered,
+ *  null for a board with none. */
+function useBoardScale(board: DesignBoard): number | null | undefined {
+  return useJsonOnMount<number | null | undefined>(
     designBoardScaleUrl(board),
     (body) => SidecarSchema.parse(body).scale,
-    {
-      initial: null,
-      unreachable: null,
-    },
+    { initial: undefined, unreachable: null },
   );
 }
 
-/** The board's tiles, or null until they are known and for good on a board with
- *  no tile map — every board but the four tier boards. */
-export function useBoardTiles(board: DesignBoard): BoardTiles | null {
-  return useJsonOnMount(
+/** The board's tiles: undefined until they are answered, null for good on a
+ *  board with no tile map — every board but the four tier boards. */
+export function useBoardTiles(board: DesignBoard): BoardTiles | null | undefined {
+  return useJsonOnMount<BoardTiles | null | undefined>(
     designBoardTilesUrl(board),
     (body) => TilesSchema.parse(body).tiles,
-    { initial: null, unreachable: null },
+    { initial: undefined, unreachable: null },
   );
 }
 
@@ -160,9 +160,13 @@ export function useBoardCrop(
   /** The screenshot's width in CSS pixels, which the cut is framed to; 0 when
    *  it is not known, and the cut is then only as wide as the crop. */
   frameWidth = 0,
-): BoardCrop | null {
+): BoardCrop | null | undefined {
   const scale = useBoardScale(board);
-  const [crop, setCrop] = useState<(BoardCrop & { key: string }) | null>(null);
+  // A cut, or the note that this crop's cut could not be made: either one keyed
+  // by the crop it answers, so a later crop reads as still being made.
+  const [crop, setCrop] = useState<
+    (BoardCrop & { key: string }) | { key: string; failed: true } | null
+  >(null);
   const key =
     rect && scale
       ? `${board}|${rect.x},${rect.y},${rect.width},${rect.height}|${scale}|${frameWidth}`
@@ -178,7 +182,11 @@ export function useBoardCrop(
       try {
         const image = await loadBoard(board);
         const cut = await cutBoard(image, rect, scale, frameWidth);
-        if (!live || !cut?.blob) return;
+        if (!live) return;
+        if (!cut?.blob) {
+          setCrop({ key: current, failed: true });
+          return;
+        }
 
         url = URL.createObjectURL(cut.blob);
         setCrop({
@@ -189,7 +197,7 @@ export function useBoardCrop(
           region: cut.region,
         });
       } catch {
-        if (live) setCrop(null);
+        if (live) setCrop({ key: current, failed: true });
       }
     })();
 
@@ -201,9 +209,12 @@ export function useBoardCrop(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  if (!rect || scale === null) return null;
+  if (key === null) return undefined;
   // Only the cut made for this crop: a previous one's URL is revoked the moment
   // the crop changes, and showing it would be a broken image.
-  if (key === null || crop?.key !== key) return null;
+  if (crop?.key !== key) return undefined;
+  if ('failed' in crop) return null;
 
   return { url: crop.url, width: crop.width, height: crop.height, region: crop.region };
 }

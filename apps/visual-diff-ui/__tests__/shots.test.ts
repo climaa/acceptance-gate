@@ -1,7 +1,7 @@
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.ts` include means tsc typechecks this file.
 import { describe, expect, it } from 'vitest';
-import { shotSources, shotTitle, shotUrl } from '../lib/shots';
+import { shotSize, shotSources, shotTitle, shotUrl } from '../lib/shots';
 import type { Variant } from '../lib/summary';
 
 /**
@@ -141,6 +141,52 @@ describe('the shots a variant has', () => {
     expect(shots.baseline).toBeDefined();
     expect(shots.candidate).toBeDefined();
     expect(shots.diff).toBeUndefined();
+  });
+});
+
+describe('a shot’s size, read off its row', () => {
+  it('is the row’s own size for every kind when both sides agree', () => {
+    // Act
+    const sizes = (['baseline', 'candidate', 'diff'] as const).map((kind) =>
+      shotSize(CHANGED, kind),
+    );
+
+    // Assert
+    expect(sizes).toEqual(Array(3).fill({ width: 1248, height: 469 }));
+  });
+
+  it('is each side’s own when the two differ, and the union for the diff', () => {
+    // Arrange
+    const resized = {
+      ...CHANGED,
+      width: 1248,
+      height: 469,
+      sizeDelta: '1248×429 → 1200×469',
+    };
+
+    // Act
+    const sizes = (['baseline', 'candidate', 'diff'] as const).map((kind) =>
+      shotSize(resized, kind),
+    );
+
+    // Assert
+    expect(sizes).toEqual([
+      { width: 1248, height: 429 },
+      { width: 1200, height: 469 },
+      { width: 1248, height: 469 },
+    ]);
+  });
+
+  it('is unknown where the row measured nothing, or names sides it cannot read', () => {
+    // Arrange
+    const unmeasured = { ...CHANGED, width: null, height: null };
+    const unreadable = { ...CHANGED, sizeDelta: 'something else' };
+
+    // Act
+    const sizes = [shotSize(unmeasured, 'candidate'), shotSize(unreadable, 'baseline')];
+
+    // Assert
+    expect(sizes).toEqual([null, null]);
   });
 });
 

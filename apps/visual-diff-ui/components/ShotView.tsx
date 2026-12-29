@@ -270,7 +270,12 @@ export function ShotView({
             onSync={tools.onSync}
           />
           <ViewControls
-            layout={wide && tools.layout === 'side by side' ? layout : null}
+            // Offered side by side whatever the width, and hidden below the
+            // breakpoint by the stylesheet (`.vd-view-split`) rather than by
+            // `wide`: the server cannot know the width and draws the wide head,
+            // so a phone's head reflowed — and the whole view under it moved —
+            // the moment hydration learned it was narrow.
+            layout={tools.layout === 'side by side' ? layout : null}
             onLayout={setLayout}
             grid={grid}
             onGrid={setGrid}

@@ -82,6 +82,41 @@ export function shotSources(reportId: string, variant: Variant): ShotSources {
   };
 }
 
+/** A shot's size in pixels. */
+export interface ShotSize {
+  width: number;
+  height: number;
+}
+
+/** `"1248×469 → 1248×429"`, as `compare.mjs`'s `formatSizeDelta` writes it. */
+const SIZE_DELTA = /^(\d+)×(\d+) → (\d+)×(\d+)$/;
+
+/**
+ * The size of one of a variant's shots, read off its row before the PNG has
+ * arrived, or `null` where the row does not say.
+ *
+ * So a frame can hold the shot's box while its bytes are still on their way: an
+ * image with no size is 0×0 until it loads, and whatever is sized by it — the
+ * comparison dialog takes its width from what it holds — grows, and moves, when
+ * it lands.
+ *
+ * The row's `width`/`height` are the union of both sides (`compare.mjs`), which
+ * is the diff's own size, and each side's when the two agree; when they do not,
+ * `sizeDelta` names before and after in that order. Nothing is guessed: a row
+ * whose delta does not read leaves the side unsized, as it was.
+ */
+export function shotSize(variant: Variant, kind: ShotKind): ShotSize | null {
+  const { width, height, sizeDelta } = variant;
+  if (!width || !height) return null;
+  if (kind === 'diff' || sizeDelta === null) return { width, height };
+
+  const sides = SIZE_DELTA.exec(sizeDelta);
+  if (!sides) return null;
+
+  const at = kind === 'baseline' ? 1 : 3;
+  return { width: Number(sides[at]), height: Number(sides[at + 1]) };
+}
+
 /** The frame copy for a side the comparison never had. Pinned: the story is not
  *  in that capture set, which is a corpus fact rather than a pixel one. */
 const NOT_ON_THIS_SIDE = 'not on this side';

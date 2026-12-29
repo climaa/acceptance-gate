@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { Activity } from 'react';
 // Imported explicitly rather than relying on `globals: true` — tsconfig's
 // `**/*.tsx` include means tsc typechecks this file.
@@ -19,7 +21,10 @@ import { setSearchParams } from './stubs/next-navigation';
  * by default, so the board opens whole unless a test hands it a tier board's tiles.
  */
 
-const tileMap = vi.hoisted(() => ({ tiles: null as Record<string, number[]> | null }));
+/** `undefined` is a map not answered yet; `null`, a board with none. */
+const tileMap = vi.hoisted(() => ({
+  tiles: null as Record<string, number[]> | null | undefined,
+}));
 
 vi.mock('../hooks/useBoardCrop', () => ({
   useBoardTiles: () => tileMap.tiles,
@@ -104,6 +109,34 @@ describe('the shot view’s layout', () => {
       ['side by side', 'true'],
       ['overlay', 'false'],
     ]);
+  });
+
+  // Regression: the toggle was left out by a width read in script, which the
+  // server cannot know, so a phone's head reflowed at hydration. It is always
+  // drawn now, and the stylesheet hides it below the breakpoint.
+  it('draws the split toggle at any width, for the stylesheet to hide on a phone', () => {
+    // Arrange
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    const css = readFileSync(path.join(process.cwd(), 'app/styles/modal.css'), 'utf8');
+
+    // Act
+    renderView();
+
+    // Assert
+    expect({
+      split: screen
+        .getByRole('button', { name: 'stack the board over the screenshot' })
+        .classList.contains('vd-view-split'),
+      hidden:
+        /@media \(max-width: 767\.98px\) \{\s*\.vd-compare__head \.vd-view-split \{\s*display: none;/.test(
+          css,
+        ),
+    }).toEqual({ split: true, hidden: true });
   });
 
   it('holds both panes to one view until the sync is released', () => {
@@ -246,6 +279,51 @@ describe('the shot view’s crop', () => {
 
     // Assert
     expect(screen.getByText('crop · Badge — Accent tile')).not.toBeNull();
+  });
+
+  // Regression: the whole board and its picker were drawn until the tile was
+  // cut, and the screenshot below jumped when the crop's shorter row replaced
+  // them (census read 0.105 on a phone).
+  it('holds the crop’s place while the board’s tile map has not answered', () => {
+    // Arrange
+    tileMap.tiles = undefined;
+
+    // Act
+    renderView();
+
+    // Assert
+    expect({
+      label: screen.queryByText('crop · Badge — Accent tile') !== null,
+      busy: screen.getByRole('group', { name: 'design board' }).getAttribute('aria-busy'),
+      picker: screen.queryByRole('group', { name: 'board' }),
+    }).toEqual({ label: true, busy: 'true', picker: null });
+  });
+
+  // A board with no tile map answers none: a held crop's row would only swap
+  // to the whole board when it did, the same jump on another address.
+  it('waits for no crop on a board that draws no tiles', () => {
+    // Arrange
+    tileMap.tiles = undefined;
+
+    // Act
+    renderView('board=05-pages');
+
+    // Assert
+    expect({
+      picker: screen.queryByRole('group', { name: 'board' }) !== null,
+      label: screen.queryByText('crop · Badge — Accent tile'),
+    }).toEqual({ picker: true, label: null });
+  });
+
+  it('waits for no crop when the address asks for the whole board', () => {
+    // Arrange
+    tileMap.tiles = undefined;
+
+    // Act
+    renderView('crop=');
+
+    // Assert
+    expect(screen.queryByRole('group', { name: 'board' })).not.toBeNull();
   });
 
   it('opens on the whole board when the address asks for it with an empty crop', () => {
