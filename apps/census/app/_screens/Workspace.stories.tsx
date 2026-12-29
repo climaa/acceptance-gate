@@ -134,15 +134,18 @@ export const AcceptedCouplings = {
   args: { view: pageOf('e2e', ACCEPTED), acceptedOpen: true },
 };
 
-/** The sample with visual-diff-ui's exempt components recorded, as `census:measure` writes them. */
+/** Four of visual-diff-ui's exempt components, named so that exempting one more moves no pixel here. */
+const EXEMPT = ['SetContents', 'ReportContents', 'ComparisonContents', 'ShotContents'];
+
+/** The sample with those recorded, as `census:measure` writes them. */
 const EXEMPTED: Measurement = {
   ...committed.measurement,
   workspaces: committed.measurement.workspaces.map((ws) => {
     const visual = ws.dimensions.visual;
     if (ws.path !== 'apps/visual-diff-ui' || visual.state !== 'measured') return ws;
-    const noStory = Object.entries(NO_STORY[ws.path]!).map(([component, reason]) => ({
+    const noStory = EXEMPT.map((component) => ({
       component,
-      reason,
+      reason: NO_STORY[ws.path]![component]!,
     }));
     return { ...ws, dimensions: { ...ws.dimensions, visual: { ...visual, noStory } } };
   }),
