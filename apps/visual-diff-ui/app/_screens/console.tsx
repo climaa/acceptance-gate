@@ -31,9 +31,10 @@ const SAMPLE_ANSWERS: Readonly<Record<string, unknown>> = {
 };
 
 /** Files the Storybook build itself serves beside the page (its `staticDirs`):
- *  the design boards and their sidecars, which a screen's board pane fetches.
+ *  the design boards and their sidecars, which a screen's board pane fetches, and
+ *  the copies kept for a baselined one (apps/storybook/.storybook/design-urls.ts).
  *  These go to the real `fetch`. */
-const STATIC_PREFIXES = ['/designs/'];
+const STATIC_PREFIXES = ['/designs/', '/sample-boards/'];
 
 /** Replaces `fetch` for the story's lifetime with {@link SAMPLE_ANSWERS}, and
  *  returns the restore Storybook calls when the story unmounts.
