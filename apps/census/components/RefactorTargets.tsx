@@ -1,51 +1,12 @@
 'use client';
 
-import { Badge, IconButton, Text } from '@gate/ui';
+import { Badge } from '@gate/ui';
 import { useId, useState } from 'react';
 
 import type { AcceptedView, TargetView } from '@/lib/targets.ts';
-import { counted } from '@/lib/words.ts';
 
-import { ArchiveGlyph } from './ArchiveGlyph';
+import { ExceptionsPanel, ExceptionsToggle } from './AllowedExceptions';
 import { CopyPrompt } from './CopyPrompt';
-
-/** The pairs left out of the list above, each with why its files change together. */
-function AcceptedCouplings({
-  id,
-  open,
-  accepted,
-}: {
-  id: string;
-  open: boolean;
-  accepted: readonly AcceptedView[];
-}) {
-  return (
-    <div id={id} className="census-accepted" hidden={!open}>
-      <div className="census-targets__head">
-        <h3 className="census-subtitle-caps">Allowed exceptions · {accepted.length}</h3>
-        <span className="census-caption">not counted above</span>
-      </div>
-      <Text as="p" variant="body-sm" className="census-accepted__note">
-        Files that change together on purpose, and why.
-      </Text>
-      {/* Safari drops a list's role with its markers. */}
-      <ul role="list" className="census-accepted__list">
-        {accepted.map(({ files, reason }) => (
-          <li key={files.map((f) => f.path).join(' ')} className="census-accepted__pair">
-            <div>
-              {files.map((f) => (
-                <a key={f.path} href={f.href}>
-                  {f.path}
-                </a>
-              ))}
-            </div>
-            <p>{reason}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /**
  * The list both pages draw: path, what fallow recommends, effort, priority, and
@@ -75,17 +36,12 @@ export function RefactorTargets({
         <span className="census-targets__tools">
           {targets.length > 0 && <span className="census-caption">priority</span>}
           {accepted.length > 0 && (
-            <IconButton
-              size="sm"
-              label={counted(accepted.length, 'allowed exception')}
-              className="census-accepted__toggle"
-              aria-expanded={open}
-              aria-controls={panelId}
-              onClick={() => setOpen(!open)}
-            >
-              <ArchiveGlyph />
-              {accepted.length}
-            </IconButton>
+            <ExceptionsToggle
+              count={accepted.length}
+              open={open}
+              panelId={panelId}
+              onToggle={() => setOpen(!open)}
+            />
           )}
         </span>
       </div>
@@ -107,7 +63,21 @@ export function RefactorTargets({
         </ul>
       )}
       {accepted.length > 0 && (
-        <AcceptedCouplings id={panelId} open={open} accepted={accepted} />
+        <ExceptionsPanel
+          id={panelId}
+          open={open}
+          caption="not counted above"
+          note="Files that change together on purpose, and why."
+          exceptions={accepted.map(({ files, reason }) => ({
+            key: files.map((f) => f.path).join(' '),
+            what: files.map((f) => (
+              <a key={f.path} href={f.href}>
+                {f.path}
+              </a>
+            )),
+            reason,
+          }))}
+        />
       )}
     </>
   );

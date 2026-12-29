@@ -961,7 +961,7 @@ describe('the gaps', () => {
 
   it('is empty for a workspace with none', () => {
     // Act & Assert
-    expect(viewOf('tsconfig').gaps).toEqual({ count: 0, groups: [] });
+    expect(viewOf('tsconfig').gaps).toEqual({ count: 0, groups: [], exceptions: [] });
   });
 });
 

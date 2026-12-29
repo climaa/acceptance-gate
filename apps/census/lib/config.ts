@@ -84,9 +84,10 @@ const configSchema = z.strictObject({
   noLoading: z.record(text, z.array(text)).optional(),
   /**
    * Workspace path → the components that deliberately have no story, because
-   * they draw no pixels a capture can hold (`FeatureMap.noStory`).
+   * they draw no pixels a capture can hold (`FeatureMap.noStory`): component →
+   * why, or a list of them with no reason.
    */
-  noStory: z.record(text, z.array(text)).optional(),
+  noStory: z.record(text, z.union([z.array(text), z.record(text, text)])).optional(),
   /**
    * Deployed-app workspace path → route → why it deliberately has no metadata of
    * its own (`FeatureMap.noMetadata`).
@@ -134,7 +135,7 @@ export const DEFAULT_CONFIG: CensusConfig = {
     Object.entries(NO_LOADING).map(([path, routes]) => [path, [...routes]]),
   ),
   noStory: Object.fromEntries(
-    Object.entries(NO_STORY).map(([path, components]) => [path, [...components]]),
+    Object.entries(NO_STORY).map(([path, reasons]) => [path, { ...reasons }]),
   ),
   acceptedCouplings: ACCEPTED_COUPLINGS.map(({ paths: [a, b], reason }) => ({
     paths: [a, b],

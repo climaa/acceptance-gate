@@ -9,6 +9,7 @@ import { CopyButton } from './CopyButton';
 import { CopyPrompt } from './CopyPrompt';
 import { TallIcicle } from './TallIcicle';
 import { FileViews } from './FileViews';
+import { GapsHead } from './GapsHead';
 import { FrameworkStatesCards, PenalisedScore, StatesCard } from './HomeSections';
 import { LayoutShift } from './LayoutShift';
 import { Legend } from './Legend';
@@ -234,12 +235,14 @@ function GapTitle({
   );
 }
 
-function Gaps({ data }: Of<'gaps'>) {
+function Gaps({ data, acceptedOpen }: Of<'gaps'> & { acceptedOpen: boolean }) {
   return (
     <section className="census-gaps" aria-labelledby={WORKSPACE_SECTION.gaps.id}>
-      <SectionHeading section="gaps" className="census-gaps__title">
-        Gaps <Badge tone={data.count === 0 ? 'success' : 'danger'}>{data.count}</Badge>
-      </SectionHeading>
+      <GapsHead exceptions={data.exceptions} initiallyOpen={acceptedOpen}>
+        <SectionHeading section="gaps" className="census-gaps__title">
+          Gaps <Badge tone={data.count === 0 ? 'success' : 'danger'}>{data.count}</Badge>
+        </SectionHeading>
+      </GapsHead>
       {data.count === 0 && (
         <p className="census-more">
           No gaps. Every layer that applies to this workspace is measured and complete.
@@ -280,7 +283,7 @@ export function WorkspaceScreen({
 }: {
   view: WorkspaceView;
   refreshable?: boolean;
-  /** Whether Health's accepted couplings start open; only a story says so. */
+  /** Whether the allowed exceptions, Health's and Gaps', start open; only a story says so. */
   acceptedOpen?: boolean;
 }) {
   const files = view.code.state === 'measured' ? view.code.files : 0;
@@ -291,7 +294,7 @@ export function WorkspaceScreen({
       <CodeCard data={view.code} />
       <HealthCard data={view.health} files={files} acceptedOpen={acceptedOpen} />
       <FilesTable data={view.files} />
-      <Gaps data={view.gaps} />
+      <Gaps data={view.gaps} acceptedOpen={acceptedOpen} />
       {view.states.next !== null && (
         <StatesCard
           data={view.states.next}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FEATURE_MAP } from '@/lib/features.ts';
+import { FEATURE_MAP, noStoryField } from '@/lib/features.ts';
 import { deriveGaps, type VisualSubjects } from '@/lib/gaps.ts';
 import type { DimensionValue, Workspace } from '@/lib/measurement.ts';
 
@@ -38,6 +38,22 @@ describe('deriveGaps with components exempt from a story', () => {
     const blog = app('@gate/blog', 'apps/blog');
     const subjects = { 'apps/blog': unstoried('SiteAnalytics', 'MermaidDiagram') };
     const map = { ...FEATURE_MAP, noStory: { 'apps/blog': ['SiteAnalytics'] } };
+
+    // Act
+    const gaps = deriveGaps([blog], subjects, map);
+
+    // Assert
+    expect(gaps.map((g) => g.id)).toEqual(['story-missing:apps/blog:MermaidDiagram']);
+  });
+
+  it('files none for a component declared with its reason', () => {
+    // Arrange
+    const blog = app('@gate/blog', 'apps/blog');
+    const subjects = { 'apps/blog': unstoried('SiteAnalytics', 'MermaidDiagram') };
+    const map = {
+      ...FEATURE_MAP,
+      noStory: { 'apps/blog': { SiteAnalytics: 'Draws nothing.' } },
+    };
 
     // Act
     const gaps = deriveGaps([blog], subjects, map);
@@ -104,6 +120,7 @@ describe('deriveGaps with components exempt from a story', () => {
     const consoleApp = app('@gate/visual-diff-ui', 'apps/visual-diff-ui');
     const subjects = {
       'apps/visual-diff-ui': unstoried(
+        'SetContents',
         'ReportContents',
         'ComparisonContents',
         'ShotContents',
@@ -118,5 +135,37 @@ describe('deriveGaps with components exempt from a story', () => {
     expect(gaps.map((g) => g.id)).toEqual([
       'story-missing:apps/visual-diff-ui:ReportTemplate',
     ]);
+  });
+});
+
+/** What the measurement records, so a page can say what it left out and why. */
+describe('noStoryField', () => {
+  const map = { noStory: { 'apps/blog': { Beacon: 'Draws nothing.', Card: 'Moved.' } } };
+
+  it('records the exempt components that lack a story, each with its reason', () => {
+    // Act
+    const field = noStoryField(map, 'apps/blog', ['Beacon', 'Post']);
+
+    // Assert
+    expect(field).toEqual({
+      noStory: [{ component: 'Beacon', reason: 'Draws nothing.' }],
+    });
+  });
+
+  it('records a component declared in a bare list without a reason', () => {
+    // Act
+    const field = noStoryField({ noStory: { 'apps/blog': ['Beacon'] } }, 'apps/blog', [
+      'Beacon',
+    ]);
+
+    // Assert
+    expect(field).toEqual({ noStory: [{ component: 'Beacon' }] });
+  });
+
+  it('writes no field when none is exempt, or the workspace declares none', () => {
+    // Act & Assert
+    expect(noStoryField(map, 'apps/blog', ['Post'])).toEqual({});
+    expect(noStoryField(map, 'apps/web', ['Beacon'])).toEqual({});
+    expect(noStoryField({}, 'apps/blog', ['Beacon'])).toEqual({});
   });
 });

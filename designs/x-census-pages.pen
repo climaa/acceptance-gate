@@ -371783,6 +371783,1583 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "vVgSp",
+              "name": "Section Gaps · allowed exceptions",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GEVWK",
+                  "name": "st",
+                  "fill": "$ink",
+                  "fontFamily": "$font-display",
+                  "fontSize": 24,
+                  "fontWeight": "600",
+                  "lineHeight": 1.25,
+                  "content": "Gaps, the components left without a story on purpose"
+                },
+                {
+                  "type": "frame",
+                  "id": "qKKUs",
+                  "name": "note wrap",
+                  "width": 1100,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gvpi0",
+                      "name": "note",
+                      "width": "fill_container",
+                      "fill": "$ink-muted",
+                      "fontFamily": "$font-body",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.5,
+                      "content": "On /[workspace], in the head of Gaps: the archive button Refactor targets already has, with how many components the repository leaves without a story on purpose. Pressed, it opens the list under the head, each with why. They are expected, so none is a gap and none is in the count. Closed at first; open with no button where no script runs; no button where there is none. The panel opens beside the button, not after the gaps, whose list can be long.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kofe5",
+                  "name": "rows",
+                  "layout": "vertical",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rUnki",
+                      "name": "Variant closed",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W8nDFY",
+                          "name": "vlabel",
+                          "fill": "$ink-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "closed · as the page opens"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IRUET",
+                          "name": "modes",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sHZyq",
+                              "name": "theme light",
+                              "theme": {
+                                "mode": "light"
+                              },
+                              "fill": "$bg",
+                              "reusable": true,
+                              "gap": 48,
+                              "padding": 36,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "nxoDV",
+                                  "name": "Drawing Gaps · closed · mobile",
+                                  "width": 358,
+                                  "layout": "vertical",
+                                  "gap": 24,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "HUmJy",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "maHMw",
+                                          "name": "Title",
+                                          "gap": 12,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "rjhGR",
+                                              "name": "Gaps",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-display",
+                                              "fontSize": 20,
+                                              "fontWeight": "600",
+                                              "lineHeight": 1.25,
+                                              "content": "Gaps"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "VFtiB",
+                                              "name": "Count",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "MRqcw",
+                                                  "name": "Count label",
+                                                  "fill": "$danger-fg",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "1"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "mgzaO",
+                                          "name": "Archive button",
+                                          "height": 32,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "cornerRadius": 4,
+                                          "gap": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "path",
+                                              "id": "nk0no",
+                                              "name": "Archive glyph",
+                                              "width": 13.33,
+                                              "height": 12,
+                                              "stroke": "$text-muted",
+                                              "strokeWidth": 1.5,
+                                              "strokeLinecap": "round",
+                                              "strokeLinejoin": "round",
+                                              "geometry": "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-18a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z m1 5v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11m-10 4h4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "YdSis",
+                                              "name": "Archive count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.5,
+                                              "content": "4"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vklfM",
+                                      "name": "Visual group",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "E6IBqr",
+                                          "name": "Group head",
+                                          "gap": 8,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            8,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "cYZIb",
+                                              "name": "Dimension",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.25,
+                                              "content": "VISUAL"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "p2SC7p",
+                                              "name": "Dimension count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.25,
+                                              "content": "1"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "l2VE5O",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border-strong"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "vFISy",
+                                          "name": "Gap row",
+                                          "width": "fill_container",
+                                          "gap": 16,
+                                          "padding": [
+                                            12,
+                                            0
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "m4g3uk",
+                                              "name": "Gap title",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff-ui: /report/[id]/compare/[key] shifts 0.132 when responses arrive late",
+                                              "textGrowth": "fixed-width"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Q0LOqG",
+                                              "name": "Copy button",
+                                              "width": 32,
+                                              "height": 24,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "u0W06L",
+                                                  "name": "Copy glyph",
+                                                  "width": 10.67,
+                                                  "height": 13.33,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinecap": "round",
+                                                  "strokeLinejoin": "round",
+                                                  "geometry": "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z m7 2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h2"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "ImsoN",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Alt3H",
+                                  "name": "Drawing Gaps · closed · desktop",
+                                  "width": 1015,
+                                  "layout": "vertical",
+                                  "gap": 24,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WosOx",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "R6bUZ",
+                                          "name": "Title",
+                                          "gap": 12,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "FQQI0",
+                                              "name": "Gaps",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-display",
+                                              "fontSize": 24,
+                                              "fontWeight": "600",
+                                              "lineHeight": 1.25,
+                                              "content": "Gaps"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "BVhLF",
+                                              "name": "Count",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "OYYK8",
+                                                  "name": "Count label",
+                                                  "fill": "$danger-fg",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "1"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "VPPed",
+                                          "name": "Archive button",
+                                          "height": 32,
+                                          "stroke": "$border-strong",
+                                          "strokeWidth": 1,
+                                          "cornerRadius": 4,
+                                          "gap": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "path",
+                                              "id": "Yf767",
+                                              "name": "Archive glyph",
+                                              "width": 13.33,
+                                              "height": 12,
+                                              "stroke": "$text-muted",
+                                              "strokeWidth": 1.5,
+                                              "strokeLinecap": "round",
+                                              "strokeLinejoin": "round",
+                                              "geometry": "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-18a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z m1 5v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11m-10 4h4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "gKzYS",
+                                              "name": "Archive count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.5,
+                                              "content": "4"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "VmHmc",
+                                      "name": "Visual group",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "a5XXgv",
+                                          "name": "Group head",
+                                          "gap": 8,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            8,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "U1qUKc",
+                                              "name": "Dimension",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.25,
+                                              "content": "VISUAL"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "l7n8cM",
+                                              "name": "Dimension count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.25,
+                                              "content": "1"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "U1xGyb",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border-strong"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "gLFik",
+                                          "name": "Gap row",
+                                          "width": "fill_container",
+                                          "gap": 16,
+                                          "padding": [
+                                            12,
+                                            0
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "APmz7",
+                                              "name": "Gap title",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff-ui: /report/[id]/compare/[key] shifts 0.132 when responses arrive late",
+                                              "textGrowth": "fixed-width"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Y29g61",
+                                              "name": "Kind",
+                                              "fill": "$bg-muted",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                12
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "laLAT",
+                                                  "name": "Kind label",
+                                                  "fill": "$text-muted",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "layout-shift"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "uQ86J",
+                                              "name": "Copy button",
+                                              "width": 32,
+                                              "height": 24,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "D8DoEU",
+                                                  "name": "Copy glyph",
+                                                  "width": 10.67,
+                                                  "height": 13.33,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinecap": "round",
+                                                  "strokeLinejoin": "round",
+                                                  "geometry": "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z m7 2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h2"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "wBWqm",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "id": "c5XOw",
+                              "type": "ref",
+                              "ref": "sHZyq",
+                              "name": "theme dark",
+                              "theme": {
+                                "mode": "dark"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "radbp",
+                      "name": "Variant open",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "D3IdKK",
+                          "name": "vlabel",
+                          "fill": "$ink-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "open · pressed, each component and why"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G2NblT",
+                          "name": "modes",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qtCEy",
+                              "name": "theme light",
+                              "theme": {
+                                "mode": "light"
+                              },
+                              "fill": "$bg",
+                              "reusable": true,
+                              "gap": 48,
+                              "padding": 36,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "v7bGqp",
+                                  "name": "Drawing Gaps · open · mobile",
+                                  "width": 358,
+                                  "layout": "vertical",
+                                  "gap": 24,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "omQik",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "zSL3J",
+                                          "name": "Title",
+                                          "gap": 12,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "VEB5t",
+                                              "name": "Gaps",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-display",
+                                              "fontSize": 20,
+                                              "fontWeight": "600",
+                                              "lineHeight": 1.25,
+                                              "content": "Gaps"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "tw8v2",
+                                              "name": "Count",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "oXgfD",
+                                                  "name": "Count label",
+                                                  "fill": "$danger-fg",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "1"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "oo79G",
+                                          "name": "Archive button",
+                                          "height": 32,
+                                          "stroke": "$accent",
+                                          "strokeWidth": 1,
+                                          "cornerRadius": 4,
+                                          "gap": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "path",
+                                              "id": "w2KKHr",
+                                              "name": "Archive glyph",
+                                              "width": 13.33,
+                                              "height": 12,
+                                              "stroke": "$accent",
+                                              "strokeWidth": 1.5,
+                                              "strokeLinecap": "round",
+                                              "strokeLinejoin": "round",
+                                              "geometry": "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-18a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z m1 5v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11m-10 4h4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "yz1Wc",
+                                              "name": "Archive count",
+                                              "fill": "$accent",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.5,
+                                              "content": "4"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "PlluR",
+                                      "name": "Allowed exceptions",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "FvpEx",
+                                          "name": "Panel head",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "C288dG",
+                                              "name": "Panel title",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.5,
+                                              "content": "ALLOWED EXCEPTIONS · 4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "S9tvN6",
+                                              "name": "Panel caption",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "not counted as gaps"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "MZYKu",
+                                          "name": "Panel note",
+                                          "width": "fill_container",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.5,
+                                          "content": "Components with no story on purpose, and why.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "CwlhT",
+                                          "name": "List",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "s7EihH",
+                                              "name": "SetContents row",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "gap": 4,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "FSOV0",
+                                                  "name": "SetContents",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 2,
+                                                  "content": "SetContents"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "ggGgw",
+                                                  "name": "SetContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a screenshot set from disk and hands it to SetTemplate, which the Set screen already captures. Its own notice, for an instance with no checkout, is not captured.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "H3qIz",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "NbLxl",
+                                              "name": "ReportContents row",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "gap": 4,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "q5XWY",
+                                                  "name": "ReportContents",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 2,
+                                                  "content": "ReportContents"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "dNPWy",
+                                                  "name": "ReportContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a report from disk and hands it to ReportTemplate, which the Report screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "rUTq8",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "BuLe8",
+                                              "name": "ComparisonContents row",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "gap": 4,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "PrQxS",
+                                                  "name": "ComparisonContents",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 2,
+                                                  "content": "ComparisonContents"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "IwJpo",
+                                                  "name": "ComparisonContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a comparison from disk and hands it to ComparisonRoute, which the Comparison screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "x5glI",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Xai26",
+                                              "name": "ShotContents row",
+                                              "width": "fill_container",
+                                              "layout": "vertical",
+                                              "gap": 4,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "SkXHl",
+                                                  "name": "ShotContents",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 2,
+                                                  "content": "ShotContents"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "KErHF",
+                                                  "name": "ShotContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a shot from disk and hands it to ShotView, which the Shot screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "oOgpw",
+                                      "name": "Visual group",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "d01Iy",
+                                          "name": "Group head",
+                                          "gap": 8,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            8,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "fhair",
+                                              "name": "Dimension",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.25,
+                                              "content": "VISUAL"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "wV7dZ",
+                                              "name": "Dimension count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.25,
+                                              "content": "1"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "iNJdc",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border-strong"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Kob2Q",
+                                          "name": "Gap row",
+                                          "width": "fill_container",
+                                          "gap": 16,
+                                          "padding": [
+                                            12,
+                                            0
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "BGYmr",
+                                              "name": "Gap title",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff-ui: /report/[id]/compare/[key] shifts 0.132 when responses arrive late",
+                                              "textGrowth": "fixed-width"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "G6j3T2",
+                                              "name": "Copy button",
+                                              "width": 32,
+                                              "height": 24,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "hpysl",
+                                                  "name": "Copy glyph",
+                                                  "width": 10.67,
+                                                  "height": 13.33,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinecap": "round",
+                                                  "strokeLinejoin": "round",
+                                                  "geometry": "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z m7 2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h2"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "r8tSlf",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Xv6Nz",
+                                  "name": "Drawing Gaps · open · desktop",
+                                  "width": 1015,
+                                  "layout": "vertical",
+                                  "gap": 24,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Y3wRlC",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "NbjQb",
+                                          "name": "Title",
+                                          "gap": 12,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "rvdnP",
+                                              "name": "Gaps",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-display",
+                                              "fontSize": 24,
+                                              "fontWeight": "600",
+                                              "lineHeight": 1.25,
+                                              "content": "Gaps"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "drjtJ",
+                                              "name": "Count",
+                                              "fill": "$danger-surface",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                8
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "li4ly",
+                                                  "name": "Count label",
+                                                  "fill": "$danger-fg",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "lineHeight": 1.5,
+                                                  "content": "1"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "RfsvB",
+                                          "name": "Archive button",
+                                          "height": 32,
+                                          "stroke": "$accent",
+                                          "strokeWidth": 1,
+                                          "cornerRadius": 4,
+                                          "gap": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "path",
+                                              "id": "yvhjw",
+                                              "name": "Archive glyph",
+                                              "width": 13.33,
+                                              "height": 12,
+                                              "stroke": "$accent",
+                                              "strokeWidth": 1.5,
+                                              "strokeLinecap": "round",
+                                              "strokeLinejoin": "round",
+                                              "geometry": "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-18a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z m1 5v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11m-10 4h4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "WuWhE",
+                                              "name": "Archive count",
+                                              "fill": "$accent",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "lineHeight": 1.5,
+                                              "content": "4"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "dfa5a",
+                                      "name": "Allowed exceptions",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "ili32",
+                                          "name": "Panel head",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "h7oYa",
+                                              "name": "Panel title",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.5,
+                                              "content": "ALLOWED EXCEPTIONS · 4"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "DASLf",
+                                              "name": "Panel caption",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "not counted as gaps"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "dDq0j",
+                                          "name": "Panel note",
+                                          "width": "fill_container",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-body",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.5,
+                                          "content": "Components with no story on purpose, and why.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "xaZks",
+                                          "name": "List",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "qr7c9",
+                                              "name": "SetContents row",
+                                              "width": "fill_container",
+                                              "gap": 16,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "k1dNI0",
+                                                  "name": "SetContents name",
+                                                  "width": 328,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "KNFiF",
+                                                      "name": "SetContents",
+                                                      "fill": "$text",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 2,
+                                                      "content": "SetContents"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "b2Ow1",
+                                                  "name": "SetContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a screenshot set from disk and hands it to SetTemplate, which the Set screen already captures. Its own notice, for an instance with no checkout, is not captured.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "DEzjC",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "SuNai",
+                                              "name": "ReportContents row",
+                                              "width": "fill_container",
+                                              "gap": 16,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "j6JX6",
+                                                  "name": "ReportContents name",
+                                                  "width": 328,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "div7i",
+                                                      "name": "ReportContents",
+                                                      "fill": "$text",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 2,
+                                                      "content": "ReportContents"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "wF380",
+                                                  "name": "ReportContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a report from disk and hands it to ReportTemplate, which the Report screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "y5iBy",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "vNru0",
+                                              "name": "ComparisonContents row",
+                                              "width": "fill_container",
+                                              "gap": 16,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "hYef4",
+                                                  "name": "ComparisonContents name",
+                                                  "width": 328,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "N0obd",
+                                                      "name": "ComparisonContents",
+                                                      "fill": "$text",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 2,
+                                                      "content": "ComparisonContents"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "Nmanz",
+                                                  "name": "ComparisonContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a comparison from disk and hands it to ComparisonRoute, which the Comparison screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "rectangle",
+                                              "id": "PA621",
+                                              "name": "Rule",
+                                              "width": "fill_container",
+                                              "height": 1,
+                                              "fill": "$border"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "z49MVM",
+                                              "name": "ShotContents row",
+                                              "width": "fill_container",
+                                              "gap": 16,
+                                              "padding": [
+                                                12,
+                                                0
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "iM5ED",
+                                                  "name": "ShotContents name",
+                                                  "width": 328,
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "HYmzD",
+                                                      "name": "ShotContents",
+                                                      "fill": "$text",
+                                                      "fontFamily": "$font-mono",
+                                                      "fontSize": 12,
+                                                      "fontWeight": "normal",
+                                                      "lineHeight": 2,
+                                                      "content": "ShotContents"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "Kll6w",
+                                                  "name": "ShotContents reason",
+                                                  "width": "fill_container",
+                                                  "fill": "$text",
+                                                  "fontFamily": "$font-body",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "Reads a shot from disk and hands it to ShotView, which the Shot screen already captures.",
+                                                  "textGrowth": "fixed-width"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "gK7Cx",
+                                      "name": "Visual group",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "up8MJ",
+                                          "name": "Group head",
+                                          "gap": 8,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            8,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "R5R9Y",
+                                              "name": "Dimension",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 0.6,
+                                              "lineHeight": 1.25,
+                                              "content": "VISUAL"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "m5hCs",
+                                              "name": "Dimension count",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.25,
+                                              "content": "1"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "czv1w",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border-strong"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "blBvE",
+                                          "name": "Gap row",
+                                          "width": "fill_container",
+                                          "gap": 16,
+                                          "padding": [
+                                            12,
+                                            0
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "M1ZDKV",
+                                              "name": "Gap title",
+                                              "width": "fill_container",
+                                              "fill": "$text",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 14,
+                                              "fontWeight": "normal",
+                                              "lineHeight": 1.5,
+                                              "content": "@gate/visual-diff-ui: /report/[id]/compare/[key] shifts 0.132 when responses arrive late",
+                                              "textGrowth": "fixed-width"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "ayG6q",
+                                              "name": "Kind",
+                                              "fill": "$bg-muted",
+                                              "cornerRadius": 999,
+                                              "padding": [
+                                                2,
+                                                12
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "yENYT",
+                                                  "name": "Kind label",
+                                                  "fill": "$text-muted",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "lineHeight": 1.5,
+                                                  "content": "layout-shift"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "uY5wZ",
+                                              "name": "Copy button",
+                                              "width": 32,
+                                              "height": 24,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "path",
+                                                  "id": "kgqDd",
+                                                  "name": "Copy glyph",
+                                                  "width": 10.67,
+                                                  "height": 13.33,
+                                                  "stroke": "$text-muted",
+                                                  "strokeWidth": 1.5,
+                                                  "strokeLinecap": "round",
+                                                  "strokeLinejoin": "round",
+                                                  "geometry": "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z m7 2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h2"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "EJ6TT",
+                                          "name": "Rule",
+                                          "width": "fill_container",
+                                          "height": 1,
+                                          "fill": "$border"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "id": "iyQyx",
+                              "type": "ref",
+                              "ref": "qtCEy",
+                              "name": "theme dark",
+                              "theme": {
+                                "mode": "dark"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

@@ -102,7 +102,11 @@ async function render(page, url, fullPage) {
   await page.waitForFunction(RENDER_PHASE_EXPRESSION).catch(() => undefined);
   // Every registered face, not only those already asked for: a face the first layout
   // has not used yet would land after the walk and move every line below it.
-  await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
+  // Settled, not all: a `local()` face this machine lacks rejects, and the page falls
+  // through to the next in its stack, as it did in the baseline.
+  await page.evaluate(() =>
+    Promise.allSettled([...document.fonts].map((face) => face.load())),
+  );
   await page.evaluate(() => document.fonts.ready);
   // Counter numbers and inside list markers, restated as literals extractPage can draw.
   await page.evaluate(materializeMarkers);

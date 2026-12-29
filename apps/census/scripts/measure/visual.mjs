@@ -14,6 +14,7 @@ import {
   storyParts,
   uiVisual,
 } from '../../lib/collect/visual.ts';
+import { noStoryField } from '../../lib/features.ts';
 import { notApplicable, unmeasured } from './values.mjs';
 import { frameworkOfWorkspace, isPython } from './workspaces.mjs';
 
@@ -55,7 +56,7 @@ export function visualDimension(ctx, ws, stories, sources) {
       sources.drifted,
     );
     return {
-      value: ui.value,
+      value: { ...ui.value, ...noStoryField(ctx.config, ws.path, ui.unstoried) },
       subjects: { ...NO_SUBJECTS, incomplete: parts, unstoried: ui.unstoried },
     };
   }
@@ -98,7 +99,11 @@ export function visualDimension(ctx, ws, stories, sources) {
     ...(appRoutes === undefined ? {} : { routes: appRoutes }),
   });
   return {
-    value: { ...app.value, ...otherRouters },
+    value: {
+      ...app.value,
+      ...otherRouters,
+      ...noStoryField(ctx.config, ws.path, app.unstoried),
+    },
     subjects: { incomplete: parts, unstoried: app.unstoried, routes: states.routes },
   };
 }

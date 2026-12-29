@@ -295,6 +295,32 @@ describe('readConfig', () => {
     expect(read).toEqual({ config: value });
   });
 
+  it('accepts components declared without a story, each with its reason', () => {
+    // Arrange
+    const value = {
+      ...VALID,
+      noStory: { 'apps/web': { SiteAnalytics: 'Draws nothing.' } },
+    };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it('refuses a component declared without a story for an empty reason', () => {
+    // Arrange & Act
+    const problems = problemsOf({
+      ...VALID,
+      noStory: { 'apps/web': { SiteAnalytics: '' } },
+    });
+
+    // Assert
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('noStory.apps/web');
+  });
+
   it('refuses a noStory workspace that is not in the checkout', () => {
     // Arrange & Act
     const problems = problemsOf({
@@ -372,10 +398,15 @@ describe('DEFAULT_CONFIG', () => {
         ],
       },
       noStory: {
-        'apps/census': ['Scene'],
-        'apps/visual-diff-ui': ['ReportContents', 'ComparisonContents', 'ShotContents'],
-        'packages/next-kit': ['SiteAnalytics'],
-        'packages/storybook-kit': ['ThemedDocsContainer'],
+        'apps/census': { Scene: expect.any(String) },
+        'apps/visual-diff-ui': {
+          SetContents: expect.stringContaining('SetTemplate'),
+          ReportContents: expect.stringContaining('ReportTemplate'),
+          ComparisonContents: expect.stringContaining('ComparisonRoute'),
+          ShotContents: expect.stringContaining('ShotView'),
+        },
+        'packages/next-kit': { SiteAnalytics: expect.any(String) },
+        'packages/storybook-kit': { ThemedDocsContainer: expect.any(String) },
       },
       acceptedCouplings: [
         {

@@ -237,7 +237,7 @@ vi.mock('../lib/collect/visual.ts', () => ({
       wsPath,
       routes: inputs.routes ?? null,
     },
-    unstoried: [],
+    unstoried: ['Card'],
   }),
   indexDocs: () => new Set(),
   indexStories: (index: { stories: unknown[] }) => index.stories,
@@ -253,7 +253,8 @@ vi.mock('@gate/visual-diff/tile', () => ({
   cropToDesignPixels: libs.cropToDesignPixels,
   tileDistance: libs.tileDistance,
 }));
-vi.mock('../lib/features.ts', () => ({
+vi.mock('../lib/features.ts', async (original) => ({
+  noStoryField: (await original<typeof import('../lib/features.ts')>()).noStoryField,
   featureName: (file: string) => path.basename(file, '.feature'),
   unmappedFeatures: libs.unmappedFeatures,
 }));
@@ -2101,6 +2102,26 @@ describe('census:measure', () => {
         // Assert
         expect(logged()).toContain('Could not find task `test`');
         expect(vitestRuns()).toEqual([]);
+      });
+    });
+
+    it('records the components its config leaves without a story, each with why', async () => {
+      // Arrange
+      fake.files.set(
+        there('census.config.json'),
+        JSON.stringify({
+          ...CHILD_CONFIG,
+          noStory: { 'apps/census': { Card: 'Moved.' } },
+        }),
+      );
+
+      // Act
+      await measure();
+
+      // Assert
+      const app = writtenThere().workspaces.find((ws) => ws.path === 'apps/census')!;
+      expect(app.dimensions.visual).toMatchObject({
+        noStory: [{ component: 'Card', reason: 'Moved.' }],
       });
     });
 
