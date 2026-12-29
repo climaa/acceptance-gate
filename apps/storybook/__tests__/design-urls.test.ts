@@ -15,6 +15,17 @@ import * as staticUrls from '../.storybook/design-urls';
 
 const STORYBOOK_DIR = path.resolve(import.meta.dirname, '..');
 const EXPORTS_DIR = path.resolve(STORYBOOK_DIR, '..', '..', 'designs', 'exports');
+/** The copies a baselined screen reads in place of a board's latest export. */
+const COPIES_DIR = path.join(STORYBOOK_DIR, '.storybook', 'boards');
+/** Where the Shot screens name the shot they draw. */
+const SHOT_SAMPLE = path.resolve(
+  STORYBOOK_DIR,
+  '..',
+  'visual-diff-ui',
+  'app',
+  '_screens',
+  'set-sample.ts',
+);
 const CONSOLE_URLS = path.resolve(
   STORYBOOK_DIR,
   '..',
@@ -23,11 +34,12 @@ const CONSOLE_URLS = path.resolve(
   'design-urls.ts',
 );
 
-/** The file a `/designs/<file>` address is served from, as `staticDirs` maps it. */
+/** The file an address is served from, as `staticDirs` maps its directory. */
 const servedFile = (url: string) => {
-  const prefix = '/designs/';
-  expect(url.startsWith(prefix)).toBe(true);
-  return path.join(EXPORTS_DIR, url.slice(prefix.length));
+  const [, directory = '', file = ''] = /^\/([^/]+)\/(.+)$/.exec(url) ?? [];
+  const from = { designs: EXPORTS_DIR, 'sample-boards': COPIES_DIR }[directory];
+  expect(from).toBeDefined();
+  return path.join(from ?? '', file);
 };
 
 const exportedFiles = fs.readdirSync(EXPORTS_DIR);
@@ -80,6 +92,25 @@ describe('the static board addresses', () => {
 
   it.each(tiledBoards)('for %s name a tile map the build serves', (board) => {
     expect(fs.existsSync(servedFile(staticUrls.designBoardTilesUrl(board)))).toBe(true);
+  });
+
+  // A board re-exported moves no baseline: what the Shot screens draw is the copy.
+  it('read the board the Shot screens photograph from its copy, with that shot in it', () => {
+    // Arrange
+    const sample = fs.readFileSync(SHOT_SAMPLE, 'utf8');
+    const key = /SAMPLE_SHOT_KEY = '([^']+)'/.exec(sample)?.[1] ?? '';
+    const tilesOf = (file: string): Record<string, unknown> =>
+      JSON.parse(fs.readFileSync(file, 'utf8')).tiles;
+    const home = tiledBoards.find(
+      (board) => key in tilesOf(path.join(EXPORTS_DIR, `${board}.tiles.json`)),
+    );
+
+    // Act
+    const url = staticUrls.designBoardTilesUrl(home ?? '');
+
+    // Assert
+    expect(url).toBe(`/sample-boards/${home}.tiles.json`);
+    expect(Object.keys(tilesOf(servedFile(url)))).toEqual([key]);
   });
 
   // The console's 404 branch: a board with no tile map has no file behind it.

@@ -36,7 +36,8 @@ const config = storybookMain({
   configDir: HERE,
   // - the console's `lib/design-urls`: a board is served by a route with a query,
   //   which a static build cannot answer, so a screen reads the same files off
-  //   `/designs` instead;
+  //   `/designs` instead, or a copy off `/sample-boards` where a baseline would
+  //   otherwise move with each export of its board;
   // - the manual's `lib/sources`: it reads the published `.feature` files with
   //   `readFileSync`, so a screen imports the same files as text;
   // - census's `PyramidScene`: it lays a WebGL scene over the flat pyramid where the
@@ -56,6 +57,7 @@ const config = storybookMain({
   // `public/images` would claim `/images` too, and none of its screens draws one.
   staticDirs: [
     ...screenShots,
+    { from: './boards', to: '/sample-boards' },
     { from: '../../blog/public/lottie', to: '/lottie' },
     { from: '../../manual/public/images', to: '/images' },
   ],
