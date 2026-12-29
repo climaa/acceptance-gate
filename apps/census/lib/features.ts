@@ -54,14 +54,14 @@ export const LOCAL_FEATURES: ReadonlySet<string> = new Set([
   'visual-diff-flow',
 ]);
 
+/** Component → why it deliberately has no story, or the components alone. */
+export type StoryExemptions = readonly string[] | Readonly<Record<string, string>>;
+
 /**
  * What one repository says about its deployed apps and its features. This
  * repository's is the three constants above; another checkout's comes from its
  * `census.config.json` (`config.ts`), which is why everything below takes one.
  */
-/** Component → why it deliberately has no story, or the components alone. */
-export type StoryExemptions = readonly string[] | Readonly<Record<string, string>>;
-
 export interface FeatureMap {
   /** Deployed app → the workspace it is built from. */
   readonly apps: Readonly<Record<string, string>>;
