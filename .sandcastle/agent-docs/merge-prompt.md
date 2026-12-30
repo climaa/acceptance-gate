@@ -114,15 +114,25 @@ COUNTS=$(git rev-list --left-right --count <branch>...origin/<branch>)
 ISSUE_BODY=$(gh issue view <ID> --json body --jq '.body')
 ```
 
-Parse two sections from `$ISSUE_BODY`:
+From `$ISSUE_BODY`, take the **`### Out of scope`** section: all lines under this H3 until the next H3 or end of body. Omit the block from the PR body if the section is absent.
 
-- **`### Acceptance criteria`** — extract all lines under this H3 until the next H3 or end of body. If the section is absent, omit the block from the PR body entirely (do not fabricate criteria; graceful omission is required).
-- **`### Out of scope`** — same extraction rule; omit if absent.
+The criteria come from a script, never from your own reading of the issue:
 
-For each `- [ ] …` line in the acceptance-criteria block, inspect `git diff origin/main...HEAD` to infer whether the criterion is satisfied:
+```bash
+node .sandcastle/sandcastle-list-criteria.mts <ID>
+```
+
+It prints every checkbox line of the issue, under any heading, in order and word for word, without those in a fenced code block or under an "Out of scope" heading. That output is the PR's whole checklist: copy every line, add none, drop none, and change nothing in one but its box and the annotation below. Step 5 matches the PR's boxes to the issue's by their text, so a reworded criterion stays open in the issue.
+
+- It prints nothing → the issue has no criteria. Omit the block from the PR body entirely (do not fabricate criteria).
+- It fails → keep the block's heading and write under it `The issue's criteria could not be read.` Do not build the list by hand.
+
+For each `- [ ] …` line it printed, inspect `git diff origin/main...HEAD` to infer whether the criterion is satisfied:
 
 - Mark `[x]` if the diff contains files, symbols, or phrases that directly address the criterion.
 - Mark `[ ]` if the diff does not clearly address it. Append `(needs human verification)` only when genuinely uncertain.
+
+A line it printed already ticked stays ticked.
 
 Get the files-changed summary:
 
@@ -148,7 +158,7 @@ Closes #<ID>
 
 ### Acceptance criteria (from issue)
 
-<COPIED_CHECKLIST_WITH_INFERRED_CHECKMARKS>
+<PRINTED_CHECKLIST_WITH_INFERRED_CHECKMARKS>
 
 ### Files changed
 

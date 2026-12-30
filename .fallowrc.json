@@ -52,6 +52,9 @@
   //   apps/census/scripts/layout-shift.mjs
   //                                 run by hand, and spawned per app by census's
   //                                 layout shift stage; see its own header
+  //   .sandcastle/sandcastle-list-criteria.mts
+  //                                 run by the merger; see
+  //                                 .sandcastle/agent-docs/merge-prompt.md Step 2a
   //   .sandcastle/sandcastle-tick-criteria.mts
   //                                 run by the merger; see
   //                                 .sandcastle/agent-docs/merge-prompt.md Step 5
@@ -112,6 +115,7 @@
     "scripts/pen/finish-export.mjs",
     "scripts/pen/tile-diff.mjs",
     "scripts/pen/where-drawn.mjs",
+    ".sandcastle/sandcastle-list-criteria.mts",
     ".sandcastle/sandcastle-tick-criteria.mts"
   ]
 }
