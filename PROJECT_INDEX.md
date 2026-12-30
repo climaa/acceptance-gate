@@ -1,6 +1,6 @@
 # Project Index: acceptance-gate
 
-Version 1.23.0 · generated 2026-12-26 (regenerate with `/sc:index-repo` — a stale date here
+Version 1.24.0 · generated 2026-12-30 (regenerate with `/sc:index-repo` — a stale date here
 means the index needs a refresh)
 
 ## 📁 Project Structure
@@ -8,17 +8,18 @@ means the index needs a refresh)
 ```
 .sandcastle/           the autonomous orchestrator (public, self-tested)
   main.mts             serial issue loop: plan → implement → review → merge
-  sandcastle-*.mts     39 modules: config · agent profiles · model overrides · lifecycle ·
+  sandcastle-*.mts     41 modules: config · agent profiles · model overrides · lifecycle ·
                        merge · merge branch-line · additive merge · run-issue ·
                        stranded-branches · worktree safety · worktree sandbox ·
                        build-verify · docker preflight · git · git-parse · git-probe ·
                        guard-phase · image freshness · issue-criteria · list-criteria ·
                        tick-criteria · issue-pipeline · issue-ref · main receipt ·
                        no-op issues · plan-eligibility · plan-parse · pr-queue (+ gh) ·
-                       push hold · rescue skip · orchestrator loop · sandbox hooks ·
-                       turbo cache · variables · orchestrator
+                       push hold · push log · open PRs · stale checkout · rescue skip ·
+                       orchestrator loop · sandbox hooks · env allowlist ·
+                       host integrity · turbo cache · variables · orchestrator
   agent-docs/          the four phase prompts + CODING_STANDARDS.md
-  __tests__/           83 hermetic vitest files guarding the contracts; the suite that runs
+  __tests__/           85 hermetic vitest files guarding the contracts; the suite that runs
                        them also runs `scripts/`'s 44 and the pixel-perfect skill's one
 apps/
   blog/                Next.js 16 App Router + MDX (English) — index (paged four posts
@@ -29,7 +30,7 @@ apps/
                        web analytics on the production deployment only; Bugsink error
                        reporting live in both realms on the production deployment,
                        inert anywhere the DSN is unset
-  storybook/           Storybook 10 + nextjs-vite — 87 story files, 22 docs pages
+  storybook/           Storybook 10 + nextjs-vite — 88 story files, 22 docs pages
   e2e/                 playwright-bdd — 111 acceptance scenarios across the blog,
                        two seeded visual-diff worlds (:3200/:3201) and census
                        (:3202), plus a two-scenario
@@ -182,7 +183,7 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - Census: `pnpm --filter @gate/census dev` on :3510
 - Served visual-diff consoles: `~/census-consoles.sh` (on the owner's machine, outside the repo) starts one `next dev` per repository whose `origin/main` has a root `visual-diff.config.json`, all from this repo's census worktree (`~/.census-morning/worktrees/acceptance-gate/apps/visual-diff-ui`), with `VISUAL_DIFF_SERVED_ROOT`/`_DIST_DIR`/`_DATA_DIR`/`_LOCK_DIR` per repository, on its census port + 10. Served today: acceptance-gate :3520, pension-imss :3526 (pilot). See README, _This console serves other repositories' consoles too_
 - Visual diff: `pnpm visual-diff` / `pnpm visual-diff:accept`
-- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push, or ahead of the connection by `pnpm push` (`scripts/gate/push.mjs`), which then pushes; `pnpm gate --tier full` adds visual-diff in the pinned container. Its `crap` check (`scripts/crap-gate.mjs`) fails a function at CRAP 30 or more unless `scripts/gate/crap-frozen.json` lists it, a list that only shrinks (7 entries, 2 of them the core's). `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
+- Gate: `pnpm gate` (`scripts/gate/`), run by `.husky/pre-push` before every push, or ahead of the connection by `pnpm push` (`scripts/gate/push.mjs`), which then pushes; `pnpm gate --tier full` adds visual-diff in the pinned container. Its `crap` check (`scripts/crap-gate.mjs`) fails a function at CRAP 30 or more unless `scripts/gate/crap-frozen.json` lists it, a list that only shrinks (2 entries). `pr.yml` runs the same checks on GitHub for every PR and push to `main`, with visual-diff informational; `main` requires its `gate` job
 - Orchestrator tests: `pnpm test:sandcastle` → `vitest.sandcastle.config.mts`
 
 ## 📦 Core Modules
@@ -222,19 +223,19 @@ scripts/               gate/ (the gate, run by `.husky/pre-push`) · complexity-
 - `apps/storybook/src/docs/` — the published written half: System Design, Atomic Design, QA, DevOps, Skills
 - `packages/visual-diff/README.md` — capture matrix, determinism controls, exit codes, and why the job never joins `gate.needs`
 - `apps/e2e/README.md` — the three-layer split, the tag→project matrix and the two visual-diff worlds
-- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-12`, the blog's on `05-screens-blog-1`–`-2`, the manual's on `05-screens-manual-1`–`-2`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
+- `designs/exports/` — one PNG per board (`designs/STANDARD.md`): `00-foundations`, the tier boards `01-atoms`–`04-templates` and `05-screens` (normative inventory, one tile per story, each with a `.tiles.json` keyed by variant key; each app with screen stories draws them on its own `05-screens-<app>` board, paged by height: the console's on `05-screens-visual-diff-ui-1`–`-5`, census's on `05-screens-census-1`–`-13`, the blog's on `05-screens-blog-1`–`-2`, the manual's on `05-screens-manual-1`–`-2`, the Storybook's on `05-screens-storybook-1`), `05-pages`, `06-flows-decisions`, `x-console-components`, `x-visual-diff-pages` (console `/` and `/report/[id]`)
 
 ## 🧪 Tests
 
-- Orchestrator hermetic suite (`pnpm test:sandcastle`): 127 files / 1904 tests, 82 of them the orchestrator's, 44 `scripts/`'s and one the pixel-perfect-session skill's (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
-- Workspace suites, all in the `test` gate job: `packages/ui` 33 files / 552 tests, 2 of them expected to fail, and `packages/ui-extend` 47 / 865 (70% coverage floor each), `apps/blog` 41 / 798 (795 passed, 3 skipped — one per draft post), `packages/visual-diff` 17 / 606, `packages/storybook-kit` 11 / 178, `apps/storybook` 5 / 401, `apps/visual-diff-ui` 110 / 1679, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 47, `apps/manual` 30 / 318, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, `packages/next-kit` 3 / 7, `packages/e2e-kit` 5 / 70 (the analytics guard, the suite-integrity checks, the link previews), `apps/e2e` 6 / 126 (what each lane hands those checks, the visual-diff seed's logic and the `docs` lane's stills), `apps/census` 143 / 2543
-- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 98/98/98/98, `packages/storybook-kit` 97/93/98/98, `apps/visual-diff-ui` 92/87/92/93, `packages/e2e-kit` 98/94/98/98, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/manual-kit` 98/95/98/98, `packages/next-kit` 98/95/98/98, `packages/visual-diff` 96/91/96/96, `scripts/` 26/25/39/26, `.sandcastle/` 59/68/56/58; the pixel-perfect-session script has one too
+- Orchestrator hermetic suite (`pnpm test:sandcastle`): 130 files / 2072 tests, 85 of them the orchestrator's, 44 `scripts/`'s and one the pixel-perfect-session skill's (prompt contracts, merge flow, override grammar, worktree safety, provenance guard)
+- Workspace suites, all in the `test` gate job: `packages/ui` 33 files / 552 tests, 2 of them expected to fail, and `packages/ui-extend` 47 / 872 (70% coverage floor each), `apps/blog` 41 / 798 (795 passed, 3 skipped — one per draft post), `packages/visual-diff` 17 / 623, `packages/storybook-kit` 11 / 178, `apps/storybook` 5 / 412, `apps/visual-diff-ui` 114 / 1791, 1 skipped until the corpus is built, plus its `pixel` project 1 / 6, `packages/logger` 3 / 47, `apps/manual` 30 / 318, `packages/manual-kit` 5 / 68, `packages/links` 1 / 10, `packages/next-kit` 3 / 7, `packages/e2e-kit` 5 / 70 (the analytics guard, the suite-integrity checks, the link previews), `apps/e2e` 6 / 126 (what each lane hands those checks, the visual-diff seed's logic and the `docs` lane's stills), `apps/census` 148 / 2723
+- Coverage floors, statements/branches/functions/lines, each set about two points under what its suite measured: `apps/blog` 74/68/71/77, `apps/census` 73/74/77/73, `apps/e2e` 92/90/95/92 (its `scripts/` and `support/` only), `apps/manual` 88/87/83/88, `apps/storybook` 98/98/98/98, `packages/storybook-kit` 97/93/98/98, `apps/visual-diff-ui` 95/89/94/96, `packages/e2e-kit` 98/94/98/98, `packages/links` 98/98/98/98, `packages/logger` 96/94/98/96, `packages/manual-kit` 98/95/98/98, `packages/next-kit` 98/95/98/98, `packages/visual-diff` 96/91/96/96, `scripts/` 90/86/91/91, `.sandcastle/` 95/92/95/96; the pixel-perfect-session script has one too
 - `apps/e2e`: 111 acceptance scenarios (208 tests), 25 of them the smoke lane a push runs, across smoke, blog, the changelog's release conversations, /about, axe a11y, the visual-diff console, sample mode, the report and its accessibility treatment, census, the manual's tour and Storybook's theme address — in `gate.needs`, blocking. `EXPECTED_SCENARIOS` in `apps/e2e/scripts/suite-integrity.mjs` is the count that must agree. A second lane, `features/local/`, is two scenarios that write to your own tree and clean up after themselves — one captures, compares, reviews and accepts against your `.visual-diff`, the other proves the dev server reflects `apps/blog/content/posts` as it is, which no built app can claim (`EXPECTED_LOCAL_SCENARIOS`). It refuses to run under `CI` and gates nothing. A third, the `docs` lane (`playwright.docs.config.ts`), holds no scenario: it takes the manual's stills for `pnpm manual:stills`, refuses `CI` too, and is in no gate list
 - `packages/visual-diff`: 588 committed baselines; the capture/compare job runs on every PR but is deliberately never in `gate.needs` (see `packages/visual-diff/README.md#ci-status`)
 
 ## 🔗 Key Dependencies
 
-- `@ai-hero/sandcastle` 0.19.0 — sandbox engine under `.sandcastle/`
+- `@ai-hero/sandcastle` 0.20.0 — sandbox engine under `.sandcastle/`
 - `next` ^16.5.3 / `react` ^19.3.1 — blog, storybook, the console, the manual and census
 - `three` 0.188.0 / `detect-gpu` 5.0.70 (exact) — census's pyramid scene
 - `storybook` 10 with `nextjs-vite` — the visual single source of truth

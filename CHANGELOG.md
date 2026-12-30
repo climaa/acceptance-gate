@@ -7,37 +7,91 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
-- The nightly strict capture no longer goes red each time a design board is exported. The console's two Shot screens photograph a tile cut from a board, and read the latest export of it, so eight baselines moved by up to 20 pixels, under what the gate allows; they now read a copy of that tile kept with the Storybook.
-- Census shows what it does not ask for. A component left without a story on purpose was only missing from the gaps, with its reason in a code comment; a workspace's Gaps now has the archive button Refactor targets already had, which lists each one and why. `noStory` in `census.config.json` takes a component and its reason; the bare list still works and reads "No reason given". The visual-diff console's `SetContents` and `ConsoleContents` join their three siblings there. A page shows the button from its next measurement.
-- Page tiles drawn from the stories (`scripts/pen/tiles-from-dom.mjs`) draw a census screen again: the script stopped at any font the machine lacks, and census's heading has a fallback face that names one the container does not hold.
-- The differ's CLI no longer exits 0 without comparing anything in two cases: started through a symlink, which is how pnpm installs its `visual-diff` bin, or from a path with a space; and given a word every JavaScript object carries, such as `visual-diff toString`, which it took for a command. `pnpm visual-diff` and CI start the file by its own path and were not affected. The container wrapper had the first fault too.
-- Census says Visual is 100 % only when it has no gap left. The figure counted stories alone, so it read 100 % beside two routes whose layout shifts; it now counts all a Visual gap can name: stories, components without one, routes, boards and each app's `metadataBase`. Each repository's trend steps down once, at its next measurement, because the earlier points keep the old count. A workspace's own Visual card reads the same count, so an app's bar is no longer full above its own gaps
-- Census asks a published site for its pages again only when something changed: its commit, the measurer, or the addresses it is asked for; and once a week all the same. It read every site every night, some 37,000 requests that Vercel counts whether a cache answers them or not, against a million a month for every project together. When it does read one, a file whose address names its bytes is asked for once for all the layout-shift loads; the largest paint still asks for everything.
-- Census calls the pairs of files kept out of the refactor targets "Allowed exceptions", where it said "Accepted couplings": the name says what they are to a reader who does not know what a coupling is.
-- Census runs a repository's acceptance suite as its gate does, with the gate's variables and without the pages a server of an earlier build kept: trucutru's suite failed for the first and mape-tournament's for the second, and the routes of both went unmeasured.
-- Census no longer asks for a story of storybook-kit's `ThemedDocsContainer`: it is addon-docs's container handed the toolbar's theme, draws nothing of its own, and cannot mount outside a docs page.
-- Census keeps its layout in half a window: between 768 and 1279px its dimension tiles go two by two, the search folds to its glyph so the breadcrumb no longer runs under it, and a workspace's tables leave their names room instead of breaking them letter by letter.
-- The Storybook's `Mermaid` diagram has a story, baselines and a design board, so a change to how the docs draw their diagrams is seen by visual-diff.
-- Every workspace compiles with TypeScript 6.0, the version between 5.9 and 7: four apps' configs no longer set `baseUrl`, which 6.0 deprecates and 7 removes, and nothing hides the deprecations 7 will refuse.
-- Census no longer asks a child for the tile of a story it shares with this repository: `designs/shared-stories.json` lists the stories drawn on the parent's boards, the boards check already left them out, and census now does too.
-- Census no longer asks a child for an acceptance scenario of its Storybook when that Storybook is built on the copied storybook-kit: the scenario that checks the kit is written once, here, and a child that leaves the kit to this repository leaves the scenario to it too. A scenario no lane runs is still a gap, and the child's Storybook still counts none of its own.
-- Census's Layout shift card is no longer worded from one 595-line file: what a route's largest paint says and the lines of code that may shift now each have their own, beside the card's types. The card reads the same.
-- The Sandcastle probes that ask docker and git have tests of their own: a fake `docker` on `PATH` holds what the image guard asks and what its rebuild sends, and a scratch origin holds how the end-of-run receipt check fetches `main`, reads diverged notes and reads the gate's verdict.
-- The token-name, index-integrity and Vitest control-vocabulary checks are tested as the commands the gate runs, each in a scratch repository: a check that read nothing, counted an untracked file or exited 0 on a finding would now turn its suite red.
-- The visual-diff console's proxy has tests for which answer each path is asked for (a set, a shot, a comparison or a report), so a change that sends a path to the wrong one turns a test red; it leaves the frozen CRAP list.
-- Census's frame has tests of what it does in the browser: ⌘K and the top bar's button open the search, an entry closes it and moves the page to a gap's row, the menu button folds the column or opens the drawer by the window's width, and the shell says when it has hydrated. A change that breaks any of them now fails the census suite.
-- The visual-diff console's set page has tests for what it draws: a set handed to its template with its registry entry, the corpus and the filter its link names, the corpus's empty state when there is no checkout, and a 404 for any other miss. It leaves the frozen CRAP list.
-- The Sandcastle PR queue no longer resolves the same CHANGELOG conflict twice: a conflicting PR waits while a sibling is about to land, for at most ten passes if that sibling does not move, so a PR whose check stays red no longer blocks the rest. Its pass cap grows with the batch, and when it is reached the queue names each PR still open and which of them a person has to land, where it used to promise a rescue that skips them or an arming a conflict never lands on.
-- `pnpm census:measure --level 2` audits a repository census does not own with its tests: on the host it only starts the audit container, built on Sandcastle's image, which copies the checkout from a read-only mount, installs it behind a proxy that reaches the package registry alone, then runs its vitest suites with coverage and fallow over the merged map with no network, as a user that is not root, with every capability dropped and limits on memory, CPUs, processes and time. With no Docker it exits 2 saying so. A workspace whose runner is not vitest, an install that fails and a suite that runs too long leave Code unmeasured with the reason, never a zero. A failing suite's coverage still counts, and coverage is read whether or not the repository turns it on. The image holds only what census needs, never this checkout's ignored files. At every level, git on the host takes no lock and starts no program the audited repository's config names, and a repository too small for fallow to list a score or a hotspot is measured. Levels 3 and 4 still refuse.
-- Page tiles drawn from the stories (`scripts/pen/tiles-from-dom.mjs`) now paint as the browser does in four more places: a textarea shows its value or placeholder, one line per wrapped line; an icon placed over a select is drawn on top of it, as positioned siblings now follow CSS's paint order; a select with `appearance: none` gets no second chevron; and a disabled button is faded once as one group, so its label is no longer too faint. The preview no longer draws a pill's border as an oval.
-- Page tiles drawn from the stories (`scripts/pen/tiles-from-dom.mjs`) now draw eight more things as the browser does: an `outline` and a `box-shadow` ring (a spread with no offset and no blur), a rounded box its clip cuts with the corners the clip leaves, an emoji whole rather than in halves, the `…` of `text-overflow: ellipsis`, `line-through`, a lone `tabular-nums` figure where its ink starts, and a centred or right-aligned field's text where it sits. A colour whose opacity differs between the themes is drawn once per theme, where both took the light one.
-- An app can tell census why it sets no `metadataBase`: `noMetadataBase` in `census.config.json` takes a deployed app's path and the reason, as `noMetadata` does for a route. An app listed there has no gap for it and no row on its Metadata card, where the only way to close the gap was to state an origin the app had decided not to state. The prompt copied for the gap says so. A config without the field measures as before.
-- An issue closed by Sandcastle shows what was checked, whatever its boxes are filed under. The merger read an issue's criteria from one heading, `### Acceptance criteria`, which few issues use, so their boxes stayed open after the merge; `.sandcastle/sandcastle-list-criteria.mts` now lists every checkbox line of the body, word for word, but those in a fenced code block or under "Out of scope", and the pull request takes its checklist from that. When the same words stand under two headings and the pull request leaves one open, both stay open.
-- A Sandcastle run started from an outdated checkout refuses to start: when `origin/main` holds a newer version of a file in `.sandcastle/` or `scripts/gate/`, it lists those files and the command that brings them up to date. A branch that is ahead on them still runs, `SANDCASTLE_ALLOW_STALE=1` starts an outdated one anyway, and a fetch that fails only warns.
-- The coverage floors of `scripts/` and the Sandcastle orchestrator sit about two points under what their tests reach, where they had stayed at 26 % and 58 % of lines: losing the tests of one large script, such as the CRAP gate, now turns `pnpm test:sandcastle` red, where two thirds of all of them could have gone unnoticed.
-- Census no longer counts the screen stories, the Storybook's docs pages and the blog's posts as unused files, nor asks to remove a story's exports: fallow is told which globs load them, so a file that really is dead is no longer one among some sixty. The figure drops at the next measurement.
-- Any heavy command can wait its turn behind the machine's gates: `node scripts/gate/with-lock.mjs [--name <text>] -- <command>` takes the lock `pnpm gate` takes, runs the command and exits with its code. A `pnpm gate` or `pnpm push` inside it does not wait for itself, a gate elsewhere waits and says the name of what it waits for, and `--no-wait` exits 75 when the lock is held.
-- A Sandcastle run lands the pull requests an earlier run left open, before it plans, so an issue one of them blocked is worked in the same run; they used to be skipped in every iteration. A draft, or one whose issue is on `sandcastle:hold`, is left alone. A run that ends with one of its own still open names it in the closing summary and exits 1, where it exited 0, and the queue no longer takes a fork's pull request for its own because the branch has the same name.
+## v1.24.0 — census says what it does not ask for and why, and a night of work no longer gets stuck
+
+_Released 2026-12-30._
+
+Forty-five PRs since [v1.23.0](https://github.com/climaa/acceptance-gate/releases/tag/v1.23.0) (#1394 → #1462), and two stories. The first: **a tool that lists what is missing also has to say what it leaves out.** Census now shows each component left without a story on purpose, with its reason, and no longer reads 100 % beside an open gap. The second is about work that runs with nobody watching: the orchestrator lands what an earlier run left open, refuses to start from an outdated checkout, and any heavy command can wait its turn behind the machine's gates.
+
+### What earns the minor
+
+| Layer                                                                                                                                                                      | PRs                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Census shows what it does not ask for: a component without a story, an app without a `metadataBase` and a pair of files kept out of the refactor targets each say why      | #1398, #1442, #1443, #1455        |
+| Visual is 100 % only when no gap is left, in the home and in each app's own card                                                                                           | #1428, #1429                      |
+| `census:measure --level 2` runs the tests of a repository census does not own, in a container with no network                                                              | #1425                             |
+| Census asks a published site for its pages again only when something changed, or once a week; it was some 37,000 requests a night                                          | #1426                             |
+| Census opens fewer false gaps in the repositories that share this core, and runs their suites as their gates do                                                            | #1394, #1397, #1405, #1408, #1460 |
+| A Sandcastle run lands the pull requests an earlier one left open, resolves each conflict once, refuses an outdated checkout, and ticks an issue's boxes under any heading | #1423, #1457, #1458, #1461        |
+| Any heavy command can queue on the machine's gate lock, with `scripts/gate/with-lock.mjs`                                                                                  | #1456                             |
+
+A reader of the sites sees four things. The console's comparison and shot pages no longer jump while they load: 0.132 → 0.03 on a desktop, 0.105 → 0.005 on a phone, against a limit of 0.1 (#1447). Census keeps its layout in half a window (#1395). On a phone, the manual's still is cut round its markers and its steps line up (#1448). In the dark theme, the blog's diagrams lose a pale halo round each box (#1449).
+
+### Fixes, tests and dependencies
+
+- The differ's CLI exited 0 without comparing anything when it was started through a symlink or from a path with a space, or was given a word such as `toString`. `pnpm visual-diff` and CI were not affected (#1431).
+- Exporting a design board no longer turns the nightly capture red (#1446).
+- Page tiles drawn from the stories paint as the browser does in twelve more places, and a missing font no longer stops the script (#1424, #1441, #1442).
+- TypeScript is at 6.0, the step before 7, in every workspace (#1404).
+- The Storybook's diagram has a story, baselines and a board (#1396).
+- Tests for what had none: the console's pages, proxy, server side and components (#1420, #1421, #1437, #1438, #1439, #1440), census's frame (#1417), the differ's static server (#1430), the `Pair` slot (#1432), and the orchestrator's probes and three gate checks (#1418, #1419).
+- The coverage floors of `scripts/` and the orchestrator sit about two points under what their tests reach, where they had stayed at 26 % and 58 % of lines (#1459).
+- Census's measurer and its Layout shift card are split into focused files, and exports nothing imports are gone (#1399, #1402, #1403, #1416).
+
+### Seventeen manifests
+
+All seventeen are at 1.24.0. `pnpm install --frozen-lockfile` resolves with `pnpm-lock.yaml` untouched.
+
+### The corpus
+
+Eight baselines joined and none left: 580 → 588. They are census's allowed exceptions and the Storybook's diagram, each in four variants; 88 were redrawn. The corpus is 54,144,340 bytes against a budget raised from 53,000,000 to 55,000,000. Forty-one boards are exported, where the README said thirty-eight.
+
+### The index, measured rather than adjusted
+
+Every count was measured on the release branch with nothing read from the turbo cache, on Node 22.23.4. The first column is what the index said, unless it names v1.23.0.
+
+| Claim                                           | Corrected to                                                                                 |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| the orchestrator's suite 127 / 1904             | **130 / 2072**: 85 files of the orchestrator's, up from 82, 44 of `scripts/` and one skill's |
+| 39 orchestrator modules                         | **41**                                                                                       |
+| 110 acceptance scenarios (207 tests) at v1.23.0 | **111 (208)**, 25 of them still the smoke lane                                               |
+| `apps/census` 143 / 2543                        | **148 / 2723**                                                                               |
+| `apps/visual-diff-ui` 110 / 1679                | **114 / 1791**, one skipped                                                                  |
+| `apps/storybook` 5 / 401                        | **5 / 412**                                                                                  |
+| `packages/ui-extend` 47 / 865                   | **47 / 872**                                                                                 |
+| `packages/visual-diff` 17 / 606                 | **17 / 623**                                                                                 |
+| `apps/visual-diff-ui` floors 92/87/92/93        | **95/89/94/96**                                                                              |
+| `scripts/` floors 26/25/39/26                   | **90/86/91/91**                                                                              |
+| `.sandcastle/` floors 59/68/56/58               | **95/92/95/96**                                                                              |
+| CRAP frozen list, 7 entries                     | **2**                                                                                        |
+| 87 story files                                  | **88**                                                                                       |
+| `@ai-hero/sandcastle` 0.19.0                    | **0.20.0**                                                                                   |
+| twelve census boards, none for the Storybook    | **thirteen**, and one                                                                        |
+
+Unchanged and checked: `apps/blog` 41 / 798 (795 passed), `apps/manual` 30 / 318, `apps/e2e` 6 / 126, the console's `pixel` project 1 / 6, `packages/ui` 33 / 552, `packages/storybook-kit` 11 / 178, `packages/e2e-kit` 5 / 70, `packages/manual-kit` 5 / 68, `packages/logger` 3 / 47, `packages/next-kit` 3 / 7, `packages/links` 1 / 10, 2 local scenarios and 22 docs pages.
+
+### Known gaps
+
+**An app that has not been measured again shows none of this.** The archive button and the new Visual figure come with each repository's next measurement, and its trend steps down once there, because earlier points keep the old count.
+
+**Every child project is behind on the core.** The changes to the scripts, the orchestrator, the differ and `EmptyState` are not ported yet. It is the next port.
+
+**An audit stops at level 2.** Levels 3 and 4, visual and acceptance, still refuse. Whether to offer the level-1 audit alone is settled: it is not (Issue #1112).
+
+**Carried over from v1.23.0:**
+
+- a route counts as visited when a passing scenario opens it, whatever the scenario then asserts;
+- the differ keeps only what axe calls a violation, and drops what axe leaves for a person to review;
+- the metadata card reads files, not pages, so it says that a route states some metadata, never what is served;
+- no error has reached the tracker from production yet, and a test event per app is still to be sent;
+- the tracker undercounts readers, because ad blockers stop its requests;
+- census's priorities come from rules, not from use, and its layout shift and largest paint are lab figures;
+- a renamed route can close a layout shift gap by name alone;
+- census's search index loads with every page, and the sidebar's drawer does not trap focus on a phone;
+- Google grants no explicit licence to redistribute the «G», and `PROVENANCE.md` says so;
+- the console's tour video is English only.
+
+**Full changelog:** https://github.com/climaa/acceptance-gate/compare/v1.23.0...v1.24.0
 
 ## v1.23.0 — every route is opened by a scenario, and what the family shares is one core
 
