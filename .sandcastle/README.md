@@ -252,7 +252,9 @@ If the merge phase crashes mid-run (network drop, sandbox OOM), a branch may
 be left ahead of `main` with no open PR. On the next run, the orchestrator
 detects these via `collectStrandedIssues()` (in `sandcastle-stranded-branches
 .mts`) and feeds them directly to the merger — no manual intervention needed
-for the common case.
+for the common case. A PR left open is landed before the first plan instead, by the
+merge phase's queue, unless it is a draft or its issue is on `sandcastle:hold`. Any
+other still open at the end is named in the closing summary, and the run exits 1.
 
 If branches accumulate anyway:
 

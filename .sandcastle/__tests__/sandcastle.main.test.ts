@@ -18,6 +18,7 @@ import {
 import { hostReceiptProbe, startingMain } from '../sandcastle-main-receipt.mts';
 import { runMerger } from '../sandcastle-merge.mts';
 import { runOrchestrator } from '../sandcastle-orchestrator-loop.mts';
+import { listOpenPrs, refreshQueuedPrs } from '../sandcastle-pr-queue-gh.mts';
 import { recordPush } from '../sandcastle-push-log.mts';
 import { runIssue } from '../sandcastle-run-issue.mts';
 import { refuseStaleCheckout } from '../sandcastle-stale-checkout.mts';
@@ -80,6 +81,8 @@ describe('main.mts', () => {
       remoteBranchTip: git.remoteBranchTip,
       collectStrandedIssues,
       verifyStrandedBranches,
+      listOpenPrs,
+      refreshQueuedPrs,
       runMerger,
       runIssue,
     };

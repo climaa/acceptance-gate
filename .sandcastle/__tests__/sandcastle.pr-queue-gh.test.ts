@@ -1,6 +1,10 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { hostMergeIO, resolveDirtyBranch } from '../sandcastle-additive-merge.mts';
-import { ghQueueGateway, refreshQueuedPrs } from '../sandcastle-pr-queue-gh.mts';
+import {
+  ghQueueGateway,
+  listOpenPrs,
+  refreshQueuedPrs,
+} from '../sandcastle-pr-queue-gh.mts';
 import {
   type QueueAction,
   type QueueOutcome,
@@ -93,7 +97,8 @@ describe('ghQueueGateway', () => {
       // Assert
       expect(execSync).toHaveBeenCalledWith(
         'gh pr list --state open --base main --limit 100 ' +
-          '--json number,headRefName,state,mergeStateStatus,autoMergeRequest,changedFiles',
+          '--json number,headRefName,state,mergeStateStatus,isDraft,isCrossRepository,' +
+          'autoMergeRequest,changedFiles',
         expect.objectContaining({ encoding: 'utf8' }),
       );
       expect(prs).toEqual([
@@ -102,6 +107,7 @@ describe('ghQueueGateway', () => {
           branch: FIRST,
           state: 'OPEN',
           mergeStateStatus: 'BEHIND',
+          isDraft: false,
           autoMergeEnabled: false,
           changedFiles: 3,
         },
@@ -378,6 +384,21 @@ describe('ghQueueGateway', () => {
     // Assert
     expect(log).toHaveBeenCalledWith('[pr-queue] pass 1');
     log.mockRestore();
+  });
+});
+
+describe('listOpenPrs', () => {
+  it('tells a gh failure from an empty list', () => {
+    // Arrange
+    vi.mocked(execSync)
+      .mockImplementationOnce(fail)
+      .mockReturnValueOnce('[]' as never);
+
+    // Act
+    const answers = [listOpenPrs(), listOpenPrs()];
+
+    // Assert
+    expect(answers).toEqual([null, []]);
   });
 });
 

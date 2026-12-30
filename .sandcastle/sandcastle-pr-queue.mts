@@ -54,6 +54,8 @@ export type QueuedPr = {
   branch: string;
   state: 'OPEN' | 'CLOSED' | 'MERGED';
   mergeStateStatus: string;
+  /** Read apart from `mergeStateStatus`: a draft that conflicts reads DIRTY. */
+  isDraft: boolean;
   /** Whether auto-merge is currently armed on the PR. */
   autoMergeEnabled: boolean;
   /**
@@ -292,18 +294,23 @@ type RawPr = {
   headRefName?: unknown;
   state?: unknown;
   mergeStateStatus?: unknown;
+  isDraft?: unknown;
+  isCrossRepository?: unknown;
   autoMergeRequest?: unknown;
   changedFiles?: unknown;
 };
 
 /**
- * `gh pr list --json number,headRefName,state,mergeStateStatus,autoMergeRequest,changedFiles`.
+ * `gh pr list --json` with the fields of `RawPr`.
  *
  * Reads anything malformed as an empty list: a gh blip must degrade to "nothing
  * to reconcile this pass", never to a crash in a phase that runs after the
  * branches are already pushed. An entry missing a field the state machine reads
  * is dropped rather than defaulted — a PR whose status did not arrive must not
  * present as CLEAN.
+ *
+ * A PR from a fork is dropped: the queue owns a PR by its head branch, and a fork
+ * may name its branch anything, so a stranger's PR could pass for the run's own.
  *
  * `changedFiles` is the exception: it is carried through as `null` instead of
  * dropping the entry, so an unreported count still reaches `decideActions` and
@@ -324,12 +331,14 @@ export function parsePrQueueJson(stdout: string): QueuedPr[] {
     if (typeof entry.headRefName !== 'string') return [];
     if (typeof entry.state !== 'string') return [];
     if (typeof entry.mergeStateStatus !== 'string') return [];
+    if (entry.isCrossRepository === true) return [];
     return [
       {
         number: entry.number,
         branch: entry.headRefName,
         state: entry.state as QueuedPr['state'],
         mergeStateStatus: entry.mergeStateStatus,
+        isDraft: entry.isDraft === true,
         autoMergeEnabled: Boolean(entry.autoMergeRequest),
         changedFiles: typeof entry.changedFiles === 'number' ? entry.changedFiles : null,
       },
@@ -558,8 +567,11 @@ function applyAction(gateway: QueueGateway, action: QueueAction, tally: Tally): 
     return false;
   }
   if (kind === 'needs-human') {
+    // Once per PR: a sibling still on its way keeps the loop going for many passes.
+    if (!tally.conflicted.has(pr)) {
+      gateway.log(`  ⚠ #${pr} (${branch}) needs a human: ${reason}`);
+    }
     tally.conflicted.add(pr);
-    gateway.log(`  ⚠ #${pr} (${branch}) needs a human: ${reason}`);
     return true;
   }
   return false;
@@ -587,10 +599,11 @@ function landsOnArming(queued: QueuedPr): boolean {
 }
 
 /**
- * The last line of a loop that ran out of passes. Nothing lands a PR left open
- * where a repository merges directly: the stranded-branch rescue skips a branch
- * with an open PR. Under auto-merge an armed PR may still land, once its check
- * passes; a conflict, a draft or an unarmed PR never does.
+ * The last line of a loop that ran out of passes. Where a repository merges
+ * directly, nothing lands a PR left open before the next run tries it again: the
+ * stranded-branch rescue skips a branch with an open PR. Under auto-merge an armed
+ * PR may still land, once its check passes; a conflict, a draft or an unarmed PR
+ * never does.
  */
 function capOutLine(maxPasses: number, open: QueuedPr[], how: Landing['how']): string {
   const numbers = (prs: QueuedPr[]): string => list(prs.map((p) => p.number));
@@ -599,8 +612,9 @@ function capOutLine(maxPasses: number, open: QueuedPr[], how: Landing['how']): s
     `${numbers(open)}.`;
   if (how === 'direct') {
     return (
-      `${head} Nothing lands them on its own — the stranded-branch rescue skips a ` +
-      `branch that has an open PR — so a person has to land ${numbers(open)}.`
+      `${head} Nothing else in this run lands them — the stranded-branch rescue skips a ` +
+      `branch that has an open PR — so until the next run tries again, a person has to ` +
+      `land ${numbers(open)}.`
     );
   }
   const armed = open.filter(landsOnArming);

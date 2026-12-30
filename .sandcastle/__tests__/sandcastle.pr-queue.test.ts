@@ -28,6 +28,7 @@ function pr(overrides: Partial<QueuedPr> = {}): QueuedPr {
     branch: 'sandcastle/issue-1-thing',
     state: 'OPEN',
     mergeStateStatus: 'CLEAN',
+    isDraft: false,
     autoMergeEnabled: true,
     changedFiles: 3,
     ...overrides,
@@ -312,6 +313,7 @@ describe('parsePrQueueJson', () => {
         branch: 'sandcastle/issue-7-a',
         state: 'OPEN',
         mergeStateStatus: 'BEHIND',
+        isDraft: false,
         autoMergeEnabled: true,
         changedFiles: 4,
       },
@@ -320,6 +322,7 @@ describe('parsePrQueueJson', () => {
         branch: 'sandcastle/issue-8-b',
         state: 'OPEN',
         mergeStateStatus: 'CLEAN',
+        isDraft: false,
         autoMergeEnabled: false,
         changedFiles: 0,
       },
@@ -341,6 +344,21 @@ describe('parsePrQueueJson', () => {
 
     // Act / Assert
     expect(parsePrQueueJson(noCount)[0]!.changedFiles).toBeNull();
+  });
+
+  it('drops a PR from a fork, whatever its branch is called, and reads a draft as one', () => {
+    // Arrange
+    const [first, second] = JSON.parse(json) as Record<string, unknown>[];
+    const out = JSON.stringify([
+      { ...first, isCrossRepository: true },
+      { ...second, isCrossRepository: false, isDraft: true },
+    ]);
+
+    // Act
+    const parsed = parsePrQueueJson(out);
+
+    // Assert
+    expect(parsed).toEqual([expect.objectContaining({ number: 8, isDraft: true })]);
   });
 
   it('reads unparseable output as no PRs rather than throwing', () => {
@@ -716,6 +734,31 @@ describe('reconcilePrQueue', () => {
     expect(recorded.resolved).toEqual([6]);
     expect(outcome.conflicted).toEqual([6]);
     expect(recorded.logs.join('\n')).toMatch(/#6.*src\/a\.ts/);
+  });
+
+  it('names a PR that needs a human once, however many passes a sibling keeps it going', async () => {
+    // Arrange
+    const recorded = recorder();
+    const gateway = fakeGateway(
+      [
+        [
+          pr({ number: 6, mergeStateStatus: 'DIRTY' }),
+          pr({ number: 7, mergeStateStatus: 'DRAFT' }),
+          pr({ number: 5, mergeStateStatus: 'BEHIND', autoMergeEnabled: false }),
+        ],
+      ],
+      recorded,
+    );
+
+    // Act
+    await reconcilePrQueue(gateway, 4);
+
+    // Assert
+    const named = recorded.logs.filter((line) => line.includes('needs a human'));
+    expect(named).toEqual([
+      expect.stringMatching(/#6 .*src\/a\.ts/),
+      expect.stringMatching(/#7 .*draft/),
+    ]);
   });
 
   it('gives a refusal that can pass on its own one more try, then calls a human', async () => {
@@ -1130,9 +1173,9 @@ describe('the line at the cap', () => {
 
     // Assert
     expect(recorded.logs.at(-1)).toBe(
-      '  Queue pass cap (1) reached with 2 PR(s) still open: #4, #5. Nothing lands them ' +
-        'on its own — the stranded-branch rescue skips a branch that has an open PR — ' +
-        'so a person has to land #4, #5.',
+      '  Queue pass cap (1) reached with 2 PR(s) still open: #4, #5. Nothing else in this ' +
+        'run lands them — the stranded-branch rescue skips a branch that has an open PR — ' +
+        'so until the next run tries again, a person has to land #4, #5.',
     );
   });
 
