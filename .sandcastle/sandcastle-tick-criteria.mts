@@ -24,14 +24,21 @@ export interface TickOutput {
   err(text: string): void;
 }
 
-function gh(args: string[], input?: string): string {
+export function gh(args: string[], input?: string): string {
   return execFileSync('gh', args, { encoding: 'utf8', input });
 }
 
-const PROCESS_OUTPUT: TickOutput = {
+export const PROCESS_OUTPUT: TickOutput = {
   out: (text) => process.stdout.write(text),
   err: (text) => process.stderr.write(text),
 };
+
+/** The issue's body as GitHub holds it. */
+export function readIssueBody(issue: number, run: GhRunner): string {
+  // JSON, not `--jq .body`: jq's trailing newline would be written back as an edit.
+  const view = run(['issue', 'view', String(issue), '--json', 'body']);
+  return (JSON.parse(view) as { body: string }).body;
+}
 
 /** The whole command, given its arguments: answers the exit code. */
 export function tickCriteria(
@@ -47,12 +54,7 @@ export function tickCriteria(
     return 2;
   }
 
-  // JSON, not `--jq .body`: jq's trailing newline would be written back as an edit.
-  const issueBody = (
-    JSON.parse(run(['issue', 'view', String(issue), '--json', 'body'])) as {
-      body: string;
-    }
-  ).body;
+  const issueBody = readIssueBody(issue, run);
   const prView = JSON.parse(run(['pr', 'view', String(pr), '--json', 'body,url'])) as {
     body: string;
     url: string;
