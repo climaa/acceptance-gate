@@ -210,6 +210,32 @@ describe('readCommitted from CENSUS_DATA_DIR', () => {
     });
   });
 
+  it('hands on why an app sets no metadataBase', () => {
+    // Arrange
+    const noMetadataBase = { 'apps/blog': 'No published address' };
+    const { app, data } = setUp(
+      JSON.stringify({ ...childConfig('apps/blog'), noMetadataBase }),
+    );
+
+    // Act
+    const committed = readCommitted(app, data);
+
+    // Assert
+    expect(committed).toMatchObject({ state: 'measured', map: { noMetadataBase } });
+  });
+
+  it('leaves the field out of the map for a config without it', () => {
+    // Arrange
+    const { app, data } = setUp(JSON.stringify(childConfig('apps/blog')));
+
+    // Act
+    const committed = readCommitted(app, data);
+
+    // Assert
+    if (committed.state !== 'measured') throw new Error('expected a measurement');
+    expect(committed.map).not.toHaveProperty('noMetadataBase');
+  });
+
   it("fails a measurement that the beside config's map refuses", () => {
     // Arrange
     const { app, data } = setUp(JSON.stringify(childConfig('apps/web')));

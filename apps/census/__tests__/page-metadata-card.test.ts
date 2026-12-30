@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { withPageMetadata } from '@/app/_screens/page-metadata.ts';
 import { PageMetadata } from '@/components/PageMetadata';
-import { FEATURE_MAP } from '@/lib/features.ts';
+import { FEATURE_MAP, type FeatureMap } from '@/lib/features.ts';
 import { deriveGaps } from '@/lib/gaps.ts';
 import type { PageMetadata as Read, Workspace } from '@/lib/measurement.ts';
 import { pageMetadataView } from '@/lib/page-metadata-view.ts';
@@ -36,6 +36,7 @@ const WHOLE: Read = {
   layout: LAYOUT,
   routes: [{ route: '/', source: 'own' }],
 };
+const BASELESS: Read = { ...WHOLE, metadataBase: false };
 const LEANING: Read = {
   ...WHOLE,
   routes: [...WHOLE.routes, { route: '/a', source: 'inherited', from: LAYOUT }],
@@ -96,6 +97,30 @@ describe('pageMetadataView', () => {
     expect(view.caption).toContain('1 route goes without on purpose.');
   });
 
+  it('asks for no setting of an app the map says why, and does not say it is set', () => {
+    // Arrange
+    const exempting = { ...map, noMetadataBase: { 'apps/blog': 'No address' } };
+
+    // Act
+    const view = pageMetadataView(blogWith(BASELESS), exempting)!;
+
+    // Assert
+    expect(view.base).toBeNull();
+    expect(view.badges).toEqual([{ label: '0 gaps' }]);
+  });
+
+  it('still asks for the setting when the map says why for another app', () => {
+    // Arrange
+    const exempting = { ...map, noMetadataBase: { 'apps/manual': 'No address' } };
+
+    // Act
+    const view = pageMetadataView(blogWith(BASELESS), exempting)!;
+
+    // Assert
+    expect(view.base?.heading).toBe('1 setting missing');
+    expect(view.badges).toEqual([{ label: '1 gap', tone: 'danger' }]);
+  });
+
   it('names a workspace outside the map by its own name', () => {
     // Arrange & Act
     const view = pageMetadataView(blogWith(LEANING), { ...FEATURE_MAP, apps: {} })!;
@@ -112,11 +137,11 @@ describe('pageMetadataView', () => {
 });
 
 describe('the metadata gaps', () => {
-  const idsOf = (read: Read | undefined, noMetadata = {}) =>
+  const idsOf = (read: Read | undefined, exemptions: Partial<FeatureMap> = {}) =>
     deriveGaps(
       [blogWith(read)],
       { 'apps/blog': { incomplete: [], unstoried: [], routes: [], pageMetadata: read } },
-      { ...map, noMetadata },
+      { ...map, ...exemptions },
     )
       .filter(({ kind }) => kind.startsWith('metadata-'))
       .map(({ id, title }) => [id, title]);
@@ -148,13 +173,35 @@ describe('the metadata gaps', () => {
 
   it('are none for a whole app, one never read, or a route the map says why', () => {
     // Arrange
-    const reason = { 'apps/blog': { '/a': 'Behind a login' } };
+    const reason = { noMetadata: { 'apps/blog': { '/a': 'Behind a login' } } };
 
     // Act
     const gaps = [idsOf(WHOLE), idsOf(undefined), idsOf(LEANING, reason)];
 
     // Assert
     expect(gaps).toEqual([[], [], []]);
+  });
+
+  it('leave out the setting of an app the map says why, and keep its routes', () => {
+    // Arrange
+    const reason = { noMetadataBase: { 'apps/blog': 'No published address' } };
+
+    // Act
+    const gaps = idsOf({ ...LEANING, metadataBase: false }, reason);
+
+    // Assert
+    expect(gaps.map(([id]) => id)).toEqual(['metadata-missing:apps/blog:/a']);
+  });
+
+  it('keep the setting of an app when the map says why for another', () => {
+    // Arrange
+    const reason = { noMetadataBase: { 'apps/manual': 'No published address' } };
+
+    // Act
+    const gaps = idsOf(BASELESS, reason);
+
+    // Assert
+    expect(gaps.map(([id]) => id)).toEqual(['metadata-base-missing:apps/blog']);
   });
 
   it('lead back to the card, on a page the validators take', () => {

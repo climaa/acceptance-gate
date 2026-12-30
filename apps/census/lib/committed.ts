@@ -77,8 +77,16 @@ function mapOf(text: string | null | undefined): { map: FeatureMap; problems: st
       ),
     };
   }
-  const { apps, features, localFeatures, noLoading, noStory, noMetadata, noScenario } =
-    parsed.config;
+  const {
+    apps,
+    features,
+    localFeatures,
+    noLoading,
+    noStory,
+    noMetadata,
+    noMetadataBase,
+    noScenario,
+  } = parsed.config;
   return {
     map: {
       apps,
@@ -87,6 +95,7 @@ function mapOf(text: string | null | undefined): { map: FeatureMap; problems: st
       ...(noLoading === undefined ? {} : { noLoading }),
       ...(noStory === undefined ? {} : { noStory }),
       ...(noMetadata === undefined ? {} : { noMetadata }),
+      ...(noMetadataBase === undefined ? {} : { noMetadataBase }),
       ...(noScenario === undefined ? {} : { noScenario }),
     },
     problems: [],

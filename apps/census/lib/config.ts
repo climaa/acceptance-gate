@@ -94,6 +94,11 @@ const configSchema = z.strictObject({
    */
   noMetadata: z.record(text, routeNotes).optional(),
   /**
+   * Deployed-app workspace path → why none of its layouts sets `metadataBase`
+   * (`FeatureMap.noMetadataBase`).
+   */
+  noMetadataBase: z.record(text, text).optional(),
+  /**
    * Deployed-app workspace path → route → why no acceptance scenario needs to open
    * it (`FeatureMap.noScenario`).
    */
@@ -230,6 +235,14 @@ function reasonProblems(
   });
 }
 
+/** A `noMetadataBase` key that is no deployed app. */
+function noMetadataBaseProblems(config: CensusConfig): string[] {
+  const deployed = new Set(Object.values(config.apps));
+  return Object.keys(config.noMetadataBase ?? {})
+    .filter((path) => !deployed.has(path))
+    .map((path) => `noMetadataBase.${path}: ${path} is not in apps`);
+}
+
 type ServeEntry = z.infer<typeof serveEntry>;
 
 /** What is wrong with one app's entry, once the app is known to be deployed. */
@@ -307,6 +320,7 @@ export function configProblems(
     ...noLoadingProblems(config, checkout),
     ...noStoryProblems(config, checkout),
     ...reasonProblems(config, checkout, 'noMetadata'),
+    ...noMetadataBaseProblems(config),
     ...reasonProblems(config, checkout, 'noScenario'),
     ...serveProblems(config, checkout),
   ];

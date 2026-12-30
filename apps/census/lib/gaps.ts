@@ -21,6 +21,7 @@ import type { FallowReports } from './collect/health.ts';
 import {
   exemptFromLoading,
   exemptFromMetadata,
+  exemptFromMetadataBase,
   exemptFromStory,
   FEATURE_MAP,
   type FeatureMap,
@@ -115,7 +116,7 @@ const isRouteGap =
 function visualGaps(
   ws: Workspace,
   subjects: VisualSubjects,
-  map: Pick<FeatureMap, 'noLoading' | 'noStory' | 'noMetadata'>,
+  map: Pick<FeatureMap, 'noLoading' | 'noStory' | 'noMetadata' | 'noMetadataBase'>,
 ): Draft[] {
   const incomplete: Draft[] = subjects.incomplete
     .filter((story) => story.missing.length > 0)
@@ -166,12 +167,12 @@ const metadataTitle = (route: RouteMetadata) =>
 /**
  * One gap per route whose page states no metadata, inherited or not, unless the map
  * says why (`FeatureMap.noMetadata`); and one for an app none of whose layouts sets
- * `metadataBase`.
+ * `metadataBase`, unless the map says why (`FeatureMap.noMetadataBase`).
  */
 function metadataGaps(
   ws: Workspace,
   read: PageMetadata | undefined,
-  map: Pick<FeatureMap, 'noMetadata'>,
+  map: Pick<FeatureMap, 'noMetadata' | 'noMetadataBase'>,
 ): Draft[] {
   if (read === undefined) return [];
   const routes: Draft[] = read.routes
@@ -184,7 +185,7 @@ function metadataGaps(
       idSubject: route.route,
       title: `${ws.name}: ${metadataTitle(route)}`,
     }));
-  if (read.metadataBase) return routes;
+  if (read.metadataBase || exemptFromMetadataBase(map, ws.path)) return routes;
   return [
     ...routes,
     {
@@ -508,7 +509,7 @@ const NO_SUBJECTS: VisualSubjects = { incomplete: [], unstoried: [], routes: [] 
  * workspaces are deployed apps: this repository's unless another's is given.
  * A loading state the map declares a route without on purpose is no gap, nor is
  * a story the map declares a component without, nor metadata it says why a route
- * does without.
+ * does without, nor a `metadataBase` it says why an app does without.
  * `audit` brings the audit kinds, and only when its `level` is set.
  * `acceptanceLeftToParent` names the paths whose scenario this repository holds
  * for a child (lib/core-packages.ts): none of them opens an `app-unvisited` gap.

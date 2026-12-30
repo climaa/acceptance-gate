@@ -9,6 +9,7 @@ import {
   loadingPrompt,
   maintainabilityPrompt,
   mayShiftPrompt,
+  metadataBasePrompt,
   metadataPrompt,
   targetPrompt,
 } from '@/lib/gap-prompt.ts';
@@ -473,6 +474,16 @@ describe('the metadata prompts', () => {
 
     // Assert
     expect(prompt.startsWith(start)).toBe(true);
+  });
+
+  it('say where an app meant to have no metadataBase is listed', () => {
+    // Arrange & Act
+    const prompt = metadataBasePrompt('apps/web', 'app/layout.tsx');
+
+    // Assert
+    expect(prompt).toContain(
+      'list apps/web in noMetadataBase in census.config.json, with the reason',
+    );
   });
 
   it('name every route of a group', () => {
