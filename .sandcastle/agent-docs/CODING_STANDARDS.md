@@ -14,6 +14,12 @@ findings, never from ambition.
   (`eslint .`, no `--max-warnings=0`) — treat warnings as errors
 - **`pnpm gate`** decides whether a change is finished. `.husky/pre-push` runs it
   before every push, and `scripts/gate/manifest.mjs` is the list of its checks
+- **`node scripts/gate/with-lock.mjs --name '<what it is>' -- <command>`** runs any
+  other heavy command in the gate's queue, one at a time per machine: a whole test
+  run by hand, a capture of every story, a measurement. Use it instead of polling for
+  a quiet machine. A scoped suite, a typecheck or a lint goes without it, and so do
+  `pnpm gate` and `pnpm push`, which take the lock themselves.
+  `--no-wait` exits 75 when the lock is held
 - **`pnpm format:check`** — Prettier over `**/*.{ts,mts,tsx,mjs,cjs,js,md,mdx,json,css}`.
   Docs and Markdown count. `pnpm format` fixes.
 - **`pnpm health:check`** — cognitive-complexity ceiling of **20** per function
