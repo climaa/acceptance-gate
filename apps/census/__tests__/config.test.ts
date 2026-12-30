@@ -284,6 +284,36 @@ describe('readConfig', () => {
     ]);
   });
 
+  it('accepts an app without a metadataBase, with the reason', () => {
+    // Arrange
+    const value = { ...VALID, noMetadataBase: { 'apps/web': 'No published address' } };
+
+    // Act
+    const read = readConfig(value, checkout());
+
+    // Assert
+    expect(read).toEqual({ config: value });
+  });
+
+  it('refuses a noMetadataBase app that is not deployed', () => {
+    // Arrange & Act
+    const problems = problemsOf({
+      ...VALID,
+      noMetadataBase: { 'apps/web': 'Why', 'apps/docs': 'Why' },
+    });
+
+    // Assert
+    expect(problems).toEqual(['noMetadataBase.apps/docs: apps/docs is not in apps']);
+  });
+
+  it('refuses a noMetadataBase app with an empty reason', () => {
+    // Arrange & Act
+    const problems = problemsOf({ ...VALID, noMetadataBase: { 'apps/web': '' } });
+
+    // Assert
+    expect(problems.map((p) => p.split(':')[0])).toEqual(['noMetadataBase.apps/web']);
+  });
+
   it('accepts components declared without a story', () => {
     // Arrange
     const value = { ...VALID, noStory: { 'apps/web': ['SiteAnalytics'] } };

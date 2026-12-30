@@ -6,7 +6,12 @@
  */
 import type { BadgeTone } from '@gate/ui';
 
-import { exemptFromMetadata, FEATURE_MAP, type FeatureMap } from './features.ts';
+import {
+  exemptFromMetadata,
+  exemptFromMetadataBase,
+  FEATURE_MAP,
+  type FeatureMap,
+} from './features.ts';
 import { appsByPath } from './figures.ts';
 import { type Fold, fold, SHOWN } from './fold.ts';
 import { metadataBasePrompt, metadataPrompt } from './gap-prompt.ts';
@@ -90,15 +95,12 @@ function groupsOf(path: string, routes: readonly RouteMetadata[]): MetadataGroup
   });
 }
 
-const baseOf = (path: string, { metadataBase, layout }: PageMetadata) =>
-  metadataBase
-    ? null
-    : {
-        heading: '1 setting missing',
-        text: `metadataBase, in ${layout}`,
-        prompt: metadataBasePrompt(path, layout),
-        copy: 'Copy /sc:implement prompt for metadataBase',
-      };
+const baseOf = (path: string, layout: string) => ({
+  heading: '1 setting missing',
+  text: `metadataBase, in ${layout}`,
+  prompt: metadataBasePrompt(path, layout),
+  copy: 'Copy /sc:implement prompt for metadataBase',
+});
 
 /** The card, or `null` for a workspace with no App Router route or none read yet. */
 export function pageMetadataView(
@@ -110,7 +112,11 @@ export function pageMetadataView(
   const read = visual.pageMetadata;
   const without = read.routes.filter(({ source }) => source !== 'own');
   const open = without.filter(({ route }) => !exemptFromMetadata(map, ws.path, route));
-  const gaps = open.length + (read.metadataBase ? 0 : 1);
+  const base =
+    read.metadataBase || exemptFromMetadataBase(map, ws.path)
+      ? null
+      : baseOf(ws.path, read.layout);
+  const gaps = open.length + (base === null ? 0 : 1);
   return {
     title: 'Metadata · Next.js',
     caption: captionOf(
@@ -130,6 +136,6 @@ export function pageMetadataView(
             heading: `${counted(open.length, 'route')} without ${plural(open.length, 'its', 'their')} own metadata`,
             groups: groupsOf(ws.path, open),
           },
-    base: baseOf(ws.path, read),
+    base,
   };
 }

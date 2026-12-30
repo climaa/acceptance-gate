@@ -94,6 +94,12 @@ export interface FeatureMap {
    */
   readonly noMetadata?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /**
+   * Deployed-app workspace path → why none of its layouts sets `metadataBase`: an
+   * app with no published address, or none meant to be shared as a card. Such an app
+   * is never a metadata-base gap; its routes still are for metadata of their own.
+   */
+  readonly noMetadataBase?: Readonly<Record<string, string>>;
+  /**
    * Deployed-app workspace path → route → why no acceptance scenario needs to open
    * it. Such a route is never a route-unvisited gap; the measurement still lists it
    * among the unvisited.
@@ -128,6 +134,12 @@ export const exemptFromMetadata = (
   workspace: string,
   route: string,
 ): boolean => hasReason(map.noMetadata, workspace, route);
+
+/** Whether `map` says why no layout of the app built from `workspace` sets `metadataBase`. */
+export const exemptFromMetadataBase = (
+  { noMetadataBase = {} }: Pick<FeatureMap, 'noMetadataBase'>,
+  workspace: string,
+): boolean => Object.hasOwn(noMetadataBase, workspace);
 
 /** Whether `map` says why no scenario opens `route` of the app built from `workspace`. */
 export const exemptFromScenario = (
