@@ -17,7 +17,9 @@ npx tsx .sandcastle/main.mts
 ```
 
 Both forms run `main.mts` and iterate until the backlog is clear (or
-`MAX_ITERATIONS` is reached, default 10).
+`MAX_ITERATIONS` is reached, default 10). A run refuses to start when `origin/main`
+holds a newer `.sandcastle/` or `scripts/gate/` file than the checkout: it names the
+files and the command to run. `SANDCASTLE_ALLOW_STALE=1` starts it anyway.
 
 ---
 

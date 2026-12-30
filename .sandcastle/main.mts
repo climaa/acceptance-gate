@@ -47,6 +47,7 @@ import { runMerger } from './sandcastle-merge.mts';
 import { runOrchestrator } from './sandcastle-orchestrator-loop.mts';
 import { recordPush } from './sandcastle-push-log.mts';
 import { runIssue } from './sandcastle-run-issue.mts';
+import { refuseStaleCheckout } from './sandcastle-stale-checkout.mts';
 import {
   collectStrandedIssues,
   verifyStrandedBranches,
@@ -73,6 +74,7 @@ await runOrchestrator({
   assertEnvOverridesValid,
   assertSandboxEnvAllowed,
   refuseWithoutDocker,
+  refuseStaleCheckout,
   reapExitedContainers,
   ensureImageFreshness,
   startingMain,

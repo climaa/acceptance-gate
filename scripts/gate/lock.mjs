@@ -17,7 +17,24 @@
 // a hook may run without `TMPDIR`, and two gates reading two temp directories
 // would never see each other. `GATE_LOCK` names another file, for the tests.
 //
-// The lock covers gates only. A suite someone runs by hand takes no lock.
+// ANYTHING ELSE HEAVY QUEUES HERE TOO, through `with-lock.mjs`:
+//
+//   node scripts/gate/with-lock.mjs --name 'the nightly capture' -- <command>
+//
+// Use it for work that would slow a gate enough to time it out, or be slowed by
+// one: a whole test run by hand, a capture of every story, a measurement. It is
+// also how to wait for a quiet machine: it waits its turn, so nobody has to poll.
+// Leave it off a scoped suite, a typecheck or a lint, which are over before a wait
+// would be worth it, and off `pnpm gate` and `pnpm push`, which take the lock
+// themselves. Nothing is made to use it: a suite run without it takes no lock.
+//
+// THE HOLDER'S OWN CHILDREN DO NOT WAIT FOR IT. A gate started inside
+// `with-lock.mjs` would otherwise wait for its own parent for ever. The holder
+// writes a token in the lock and exports it (`HELD_ENV`), so whatever it starts,
+// at any depth, finds its own token in the lock and goes ahead. Every take makes a
+// new token: one that outlives its holder opens nothing. Only the process that
+// took the lock releases it.
+import { randomUUID } from 'node:crypto';
 import {
   closeSync,
   linkSync,
@@ -34,6 +51,9 @@ import { dirname, join } from 'node:path';
 /** The variable that moves the lock file, for the tests. */
 export const LOCK_ENV = 'GATE_LOCK';
 
+/** The variable that hands the lock's token to what its holder starts. */
+export const HELD_ENV = 'GATE_LOCK_TOKEN';
+
 /** @param {NodeJS.ProcessEnv} env @returns {string} */
 export const lockPath = (env) =>
   env[LOCK_ENV] || join(homedir(), '.cache', 'acceptance-gate', 'gate.lock');
@@ -44,9 +64,14 @@ export const lockPath = (env) =>
  * @typedef {object} Holder
  * @property {number} pid
  * @property {string} checkout
- * @property {string} tier
+ * @property {string} [tier]   The tier of a gate.
+ * @property {string} [name]   What holds the lock, when it is not a gate.
+ * @property {string} [token]  Known only to the holder and what it starts.
  * @property {string} startedAt  ISO time the holder took the lock.
  */
+
+/** @param {Holder} holder @returns {string} */
+const nameOf = ({ name, tier }) => name ?? `the ${tier} gate`;
 
 /** @param {number} ms @returns {string} */
 export function formatDuration(ms) {
@@ -59,14 +84,14 @@ export function formatDuration(ms) {
 }
 
 /**
- * The one sentence a gate that finds the lock held prints, waiting or not.
+ * The one sentence whoever finds the lock held prints, waiting or not.
  *
  * @param {Holder} holder
  * @param {number} now
  * @returns {string}
  */
 export const heldSentence = (holder, now) =>
-  `gate: the ${holder.tier} gate in ${holder.checkout} (pid ${holder.pid}) ` +
+  `gate: ${nameOf(holder)} in ${holder.checkout} (pid ${holder.pid}) ` +
   `has held this machine for ${formatDuration(now - Date.parse(holder.startedAt))}`;
 
 /** A pid this user may signal, or one that exists under another user.
@@ -161,7 +186,7 @@ function takeOver(path, holder, write) {
   write(
     holder === undefined
       ? `gate: took over an unreadable lock at ${path}\n`
-      : `gate: took over a stale lock — the ${holder.tier} gate in ` +
+      : `gate: took over a stale lock — ${nameOf(holder)} in ` +
           `${holder.checkout} (pid ${holder.pid}) is gone\n`,
   );
 }
@@ -191,12 +216,16 @@ export function release(path) {
  * Take the machine's gate lock, waiting for it unless `wait` is false.
  *
  * Polls every `pollMs`, blocked rather than spinning in between. A holder whose
- * pid is gone is stale and is taken over, with a line saying so.
+ * pid is gone is stale and is taken over, with a line saying so. A lock held by
+ * the process this one was started from counts as taken, and stays that one's.
+ *
+ * Taking it exports the token to every process started from here on.
  *
  * @param {object} options
  * @param {string} options.path
  * @param {string} options.checkout
- * @param {string} options.tier
+ * @param {string} [options.tier]
+ * @param {string} [options.name]
  * @param {boolean} options.wait
  * @param {number} [options.pollMs]
  * @param {(line: string) => void} [options.write]
@@ -206,15 +235,19 @@ export function acquire({
   path,
   checkout,
   tier,
+  name,
   wait,
   pollMs = 1000,
   write = (line) => process.stdout.write(line),
 }) {
   const started = Date.now();
+  const token = randomUUID();
   let told = false;
 
   for (;;) {
-    if (take(path, { pid: process.pid, checkout, tier })) {
+    if (take(path, { pid: process.pid, checkout, tier, name, token })) {
+      process.env[HELD_ENV] = token;
+
       return { ok: true, waitedMs: Date.now() - started };
     }
 
@@ -227,6 +260,10 @@ export function acquire({
       continue;
     }
 
+    if (holder.token !== undefined && holder.token === process.env[HELD_ENV]) {
+      return { ok: true, waitedMs: Date.now() - started };
+    }
+
     const sentence = heldSentence(holder, Date.now());
 
     if (!wait) return { ok: false, sentence };
@@ -237,11 +274,11 @@ export function acquire({
   }
 }
 
-/** The signals a person or a supervisor stops a gate with. */
+/** The signals a person or a supervisor stops a gate, or `with-lock.mjs`, with. */
 export const STOP_SIGNALS = /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP']);
 
-/** @param {typeof STOP_SIGNALS[number]} signal @returns {number} */
-const exitCodeFor = (signal) => 128 + constants.signals[signal];
+/** @param {NodeJS.Signals} signal @returns {number} */
+export const exitCodeFor = (signal) => 128 + constants.signals[signal];
 
 /**
  * The exit code of a step a stop signal ended, as the signal would have made
