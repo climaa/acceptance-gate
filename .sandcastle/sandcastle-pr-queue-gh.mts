@@ -130,7 +130,8 @@ export function ghQueueGateway(
 /**
  * Keep this run's PRs moving until they land. Never throws: it runs after
  * the branches are already pushed and the PRs already open, so a gh blip must
- * degrade to "left for the next run" (sandcastle-open-prs.mts), not take the run down.
+ * degrade to "left for the next run" (sandcastle-open-prs.mts), not take the run
+ * down.
  */
 export async function refreshQueuedPrs(
   branches: string[],

@@ -934,8 +934,8 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
     if ((await runIteration(run, iteration)) === 'stop') break;
   }
 
-  // What the run set aside, each under its reason, so neither kind is read as
-  // the other: a no-op is waiting on a decision, a held push on a fix, an open
+  // What the run set aside, each under its reason, so no kind is read as
+  // another: a no-op is waiting on a decision, a held push on a fix, an open
   // pull request on its landing.
   const runSummary = formatRunSummary({
     noOpIds: noOpIssueIds,

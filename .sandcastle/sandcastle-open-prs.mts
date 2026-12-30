@@ -29,7 +29,7 @@ export type OpenPrDeps = {
   probeIssue: typeof probeIssue;
 };
 
-/** One open PR and, where there is something to say of it, why it is open. */
+/** One open PR, and why it is open. */
 export type OpenPr = { number: number; branch: string; reason: string };
 
 type Standing = 'own' | 'paused' | 'unread';

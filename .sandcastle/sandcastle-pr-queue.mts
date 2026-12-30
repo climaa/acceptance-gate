@@ -601,8 +601,9 @@ function landsOnArming(queued: QueuedPr): boolean {
 /**
  * The last line of a loop that ran out of passes. Where a repository merges
  * directly, nothing lands a PR left open before the next run tries it again: the
- * stranded-branch rescue skips a branch with an open PR. Under auto-merge an armed PR may still land, once its check
- * passes; a conflict, a draft or an unarmed PR never does.
+ * stranded-branch rescue skips a branch with an open PR. Under auto-merge an armed
+ * PR may still land, once its check passes; a conflict, a draft or an unarmed PR
+ * never does.
  */
 function capOutLine(maxPasses: number, open: QueuedPr[], how: Landing['how']): string {
   const numbers = (prs: QueuedPr[]): string => list(prs.map((p) => p.number));
