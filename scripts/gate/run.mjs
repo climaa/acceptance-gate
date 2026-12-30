@@ -7,7 +7,7 @@
 //   pnpm gate --at <sha>          in a throwaway worktree at that commit
 //   pnpm gate --list              the manifest as JSON, to read or to pipe
 //   pnpm gate --verify [ref]      was this tree ever verified? (default HEAD)
-//   pnpm gate --no-wait           refuse at once if another gate holds the machine
+//   pnpm gate --no-wait           refuse at once if the machine's lock is held
 //
 // One gate runs per machine, across checkouts: the runner takes `lock.mjs`'s lock
 // before its first check, and a second gate waits for it, saying once whose turn

@@ -1,4 +1,11 @@
-// Ticking an issue's acceptance criteria from the PR that merged it.
+// An issue's criteria: listing them for the PR, and ticking them from the PR
+// that merged it.
+//
+// A criterion is any checkbox line of the body, whatever its heading: issues put
+// theirs under "Task", "Done when" or "Acceptance" as often as under
+// "Acceptance criteria". A box in a fenced code block is an example, and one
+// under "Out of scope" is work not asked for, so neither is a criterion, in the
+// issue's body or in the PR's.
 //
 // The merger used to run `sed 's/- \[ \]/- [x]/g'` over the issue body once
 // the PR merged, which ticked every box — including one the PR body left open
@@ -11,9 +18,15 @@
 // naming the PR. A box with no matching PR line is left exactly as it is.
 //
 // Pure on purpose, like sandcastle-push-hold.mts: the `gh` wiring lives in
-// sandcastle-tick-criteria.mts, which the merger runs.
+// sandcastle-list-criteria.mts and sandcastle-tick-criteria.mts, which the
+// merger runs.
 
-const CHECKBOX = /^(\s*[-*+]\s+\[)([ xX])(\]\s+)(.*?)\s*$/;
+const CHECKBOX = /^(\s*(?:[-*+]|\d+[.)])\s+\[)([ xX])(\]\s+)(.*?)\s*$/;
+const HEADING = /^ {0,3}(#{1,6})(?:\s+(.*))?$/;
+const OUT_OF_SCOPE = /\bout[ -]of[ -]scope\b/i;
+// A fence may open on a list item's own line; it never closes on one.
+const FENCE_OPEN = /^\s*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}(?=[^`]*$)|~{3,})/;
+const FENCE_CLOSE = /^\s*(`{3,}|~{3,})\s*$/;
 const NEEDS_HUMAN = /\(needs human verification[^)]*\)/i;
 
 function withoutNeedsHuman(text: string): string {
@@ -33,14 +46,50 @@ function criterionKey(text: string): string {
   return withoutNeedsHuman(text).replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-/** Whether the PR ticked the criterion as verified, keyed by criterionKey. */
+/** The fence still open after this line, or null when the line is outside one. */
+function fenceAfter(line: string, open: string | null): string | null {
+  if (open === null) return FENCE_OPEN.exec(line)?.[1] ?? null;
+  return FENCE_CLOSE.exec(line)?.[1]?.startsWith(open) ? null : open;
+}
+
+/** Each line of the body beside the criterion it holds, or null when it holds none. */
+function readCriteria(body: string): { line: string; box: Checkbox | null }[] {
+  let fence: string | null = null;
+  // The level of the "Out of scope" heading being read under; 0 is none.
+  let outOfScope = 0;
+  return body.split(/\r?\n/).map((line) => {
+    const wasFenced = fence !== null;
+    fence = fenceAfter(line, fence);
+    if (wasFenced || fence !== null) return { line, box: null };
+
+    const heading = HEADING.exec(line);
+    if (heading) {
+      const level = heading[1]!.length;
+      // A deeper heading is still inside the section; one as high ends it.
+      if (outOfScope === 0 || level <= outOfScope)
+        outOfScope = OUT_OF_SCOPE.test(heading[2] ?? '') ? level : 0;
+    }
+    const box = outOfScope === 0 ? parseCheckbox(line) : null;
+    return { line, box: box && criterionKey(box.text) ? box : null };
+  });
+}
+
+/** The issue's criteria as its body writes them, in order: the PR's checklist. */
+export function listIssueCriteria(issueBody: string): string[] {
+  return readCriteria(issueBody).flatMap(({ line, box }) => (box ? [line] : []));
+}
+
+/**
+ * Whether the PR ticked the criterion as verified, keyed by criterionKey. Two
+ * headings may hold the same words: one of them left open leaves both open.
+ */
 function prVerdicts(prBody: string): Map<string, boolean> {
   const verdicts = new Map<string, boolean>();
-  for (const line of prBody.split('\n')) {
-    const box = parseCheckbox(line);
+  for (const { box } of readCriteria(prBody)) {
     if (!box) continue;
     const key = criterionKey(box.text);
-    if (key) verdicts.set(key, box.ticked && !NEEDS_HUMAN.test(box.text));
+    const verified = box.ticked && !NEEDS_HUMAN.test(box.text);
+    verdicts.set(key, verified && verdicts.get(key) !== false);
   }
   return verdicts;
 }
@@ -64,11 +113,11 @@ export function tickIssueCriteria(
 ): TickResult {
   const verdicts = prVerdicts(prBody);
   const leftOpen: string[] = [];
-  const lines = issueBody.split('\n').map((raw) => {
-    // GitHub keeps a body's CRLF line ends; work on the line without its CR.
+  const criteria = readCriteria(issueBody);
+  const lines = issueBody.split('\n').map((raw, index) => {
+    // GitHub keeps a body's CRLF line ends; the box was read without its CR.
     const cr = raw.endsWith('\r') ? '\r' : '';
-    const line = raw.slice(0, raw.length - cr.length);
-    const box = parseCheckbox(line);
+    const box = criteria[index]!.box;
     if (!box || box.ticked) return raw;
     const verified = verdicts.get(criterionKey(box.text));
     if (verified === undefined) return raw;

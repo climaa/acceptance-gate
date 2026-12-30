@@ -7,8 +7,16 @@ describe('sandcastle merge-prompt PR body enrichment', () => {
     expect(content).toMatch(/gh issue view.*--json body/);
   });
 
-  it('instructs the merger to extract the Acceptance criteria section', () => {
-    expect(content).toMatch(/### Acceptance criteria/);
+  it('takes the criteria from the script, never from one heading of the issue', () => {
+    expect(content).toMatch(
+      /```bash\nnode \.sandcastle\/sandcastle-list-criteria\.mts <ID>\n```/,
+    );
+    expect(content).not.toMatch(/`### Acceptance criteria`/);
+  });
+
+  it('tells an issue with no criteria from one that could not be read', () => {
+    expect(content).toMatch(/prints nothing → [^\n]*Omit the block/);
+    expect(content).toMatch(/It fails → [^\n]*could not be read/);
   });
 
   it('instructs the merger to include a Files changed section', () => {
@@ -40,7 +48,7 @@ describe('sandcastle merge-prompt PR body enrichment', () => {
     expect(content).toMatch(/copy them verbatim/i);
   });
 
-  it('instructs graceful omission when no Acceptance criteria section exists', () => {
+  it('instructs graceful omission when the issue has no criteria', () => {
     expect(content).toMatch(
       /graceful|omit|fall.?back|no.*acceptance.?criteria|if.*not.*found|absent|missing/i,
     );

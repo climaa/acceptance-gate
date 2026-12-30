@@ -50,18 +50,18 @@ const config = defineConfig({
       // about two points, rounded down. Raise one when its real number moves up;
       // never lower one to make a red run green.
       //
-      // One per directory, because they sit up to 35 points apart and a shared floor
+      // One per directory, because they sit up to 8 points apart and a shared floor
       // would let either slide. No global numbers: Vitest counts glob-matched
       // files into the global thresholds too, so they would blur them together again.
       thresholds: {
-        // scripts/ measured 28.14 / 27.96 / 41.12 / 28.66.
-        'scripts/**/*.mjs': { statements: 26, branches: 25, functions: 39, lines: 26 },
-        // .sandcastle/ measured 61.03 / 70.55 / 58.06 / 60.10.
+        // scripts/ measured 92.43 / 88.83 / 93.27 / 93.28.
+        'scripts/**/*.mjs': { statements: 90, branches: 86, functions: 91, lines: 91 },
+        // .sandcastle/ measured 97.79 / 94.66 / 97.19 / 98.28.
         '.sandcastle/**/*.mts': {
-          statements: 59,
-          branches: 68,
-          functions: 56,
-          lines: 58,
+          statements: 95,
+          branches: 92,
+          functions: 95,
+          lines: 96,
         },
         // The pixel-perfect-session script measured 90.00 / 93.18 / 96.29 / 90.84.
         '.claude/skills/pixel-perfect-session/scripts/**/*.mjs': {

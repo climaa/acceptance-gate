@@ -84,6 +84,7 @@ import {
 import type { recordPush } from './sandcastle-push-log.mts';
 import type { runIssue } from './sandcastle-run-issue.mts';
 import { headSandboxOptions } from './sandcastle-sandbox-hooks.mts';
+import type { refuseStaleCheckout } from './sandcastle-stale-checkout.mts';
 import type {
   collectStrandedIssues,
   verifyStrandedBranches,
@@ -101,6 +102,8 @@ export interface OrchestratorDeps {
   assertEnvOverridesValid: typeof assertEnvOverridesValid;
   assertSandboxEnvAllowed: typeof assertSandboxEnvAllowed;
   refuseWithoutDocker: typeof refuseWithoutDocker;
+  /** Refuses when `origin/<base>` holds a newer pipeline than the checkout. */
+  refuseStaleCheckout: typeof refuseStaleCheckout;
   reapExitedContainers: typeof reapExitedContainers;
   ensureImageFreshness: typeof ensureImageFreshness;
   startingMain: typeof startingMain;
@@ -182,6 +185,11 @@ function preflight(deps: OrchestratorDeps) {
   // only warns and the image guard dies inside `docker build` with a stack trace
   // that blames the image; this refuses in one sentence and exits 1 instead.
   deps.refuseWithoutDocker();
+
+  // An outdated pipeline before anything acts on it: the image guard below would
+  // rebuild from an old Dockerfile, and the first plan's refreshBase would bring
+  // the files up to date under a process that has already loaded the old ones.
+  deps.refuseStaleCheckout(deps.cwd);
 
   // Reap `status=exited` sandbox containers stranded by a previously-killed run,
   // once at startup (mirrors the single-runner preflight). Scoped to this repo's image

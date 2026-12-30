@@ -8,17 +8,17 @@ means the index needs a refresh)
 ```
 .sandcastle/           the autonomous orchestrator (public, self-tested)
   main.mts             serial issue loop: plan → implement → review → merge
-  sandcastle-*.mts     38 modules: config · agent profiles · model overrides · lifecycle ·
+  sandcastle-*.mts     39 modules: config · agent profiles · model overrides · lifecycle ·
                        merge · merge branch-line · additive merge · run-issue ·
                        stranded-branches · worktree safety · worktree sandbox ·
                        build-verify · docker preflight · git · git-parse · git-probe ·
-                       guard-phase · image freshness · issue-criteria · tick-criteria ·
-                       issue-pipeline · issue-ref · main receipt · no-op issues ·
-                       plan-eligibility · plan-parse · pr-queue (+ gh) · push hold ·
-                       rescue skip · orchestrator loop · sandbox hooks · turbo cache ·
-                       variables · orchestrator
+                       guard-phase · image freshness · issue-criteria · list-criteria ·
+                       tick-criteria · issue-pipeline · issue-ref · main receipt ·
+                       no-op issues · plan-eligibility · plan-parse · pr-queue (+ gh) ·
+                       push hold · rescue skip · orchestrator loop · sandbox hooks ·
+                       turbo cache · variables · orchestrator
   agent-docs/          the four phase prompts + CODING_STANDARDS.md
-  __tests__/           82 hermetic vitest files guarding the contracts; the suite that runs
+  __tests__/           83 hermetic vitest files guarding the contracts; the suite that runs
                        them also runs `scripts/`'s 44 and the pixel-perfect skill's one
 apps/
   blog/                Next.js 16 App Router + MDX (English) — index (paged four posts
