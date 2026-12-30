@@ -44,7 +44,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Absent unless CENSUS_DATA_DIR names a look: the build never sets it. */}
         {look !== null && <style dangerouslySetInnerHTML={{ __html: look }} />}
       </head>
-      <body>
+      {/* A browser extension can write on <body> before React sees the document:
+          Grammarly adds two `data-` attributes, and `next dev` reported each load
+          as a mismatch. This excuses the attributes and text of <body> itself,
+          one level deep: a mismatch in the page below it is still reported. */}
+      <body suppressHydrationWarning>
         {/* One frame for every page, which reads the address to know which:
             the prerendered frame already names the page's dimension and its
             category (`components/Filtered.tsx`). Only what the frame reads crosses

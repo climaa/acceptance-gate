@@ -7,6 +7,8 @@ transcribed from the GitHub Releases that existed when this file was created (20
 
 ## Unreleased
 
+- Census no longer reports a hydration mismatch in development when a browser extension writes on `<body>` before React loads, as Grammarly does; a mismatch in the page itself is still reported
+
 ## v1.24.0 — census says what it does not ask for and why, and a night of work no longer gets stuck
 
 _Released 2026-12-30._
