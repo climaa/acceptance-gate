@@ -2,9 +2,8 @@
 // unit-tested in sandcastle-pr-queue.mts; this is the thin IO half, the same
 // split sandcastle-git.mts / sandcastle-git-parse.mts already use.
 //
-// Every call here is scoped to the head branches THIS run owns: a PR opened by
-// a human, on a branch no issue in this batch produced, is never read and never
-// written to.
+// Every write here is scoped to the head branches THIS run owns: a PR opened by
+// a human, on a branch no issue in this batch produced, is never written to.
 import { execFileSync, execSync } from 'node:child_process';
 import { hostMergeIO, resolveDirtyBranch } from './sandcastle-additive-merge.mts';
 import { LANDING } from './project.mts';
@@ -13,6 +12,7 @@ import {
   type Landing,
   type QueueGateway,
   type QueueOutcome,
+  type QueuedPr,
   parseClosingIssuesJson,
   parsePrQueueJson,
   queuePassCap,
@@ -64,6 +64,19 @@ function ghWrite(command: string): boolean {
   }
 }
 
+/** Every open PR on the base branch from this repository, not a fork, or null
+ *  when gh could not say. */
+export function listOpenPrs(): QueuedPr[] | null {
+  const out = ghRead(
+    // changedFiles is what the empty-PR guard in decideActions reads: a PR
+    // with zero of them still merges, and the merge prompt's `Closes #<ID>`
+    // then auto-closes an issue nothing landed for.
+    `gh pr list --state open --base ${BASE_BRANCH} --limit 100 --json number,` +
+      `headRefName,state,mergeStateStatus,isDraft,isCrossRepository,autoMergeRequest,changedFiles`,
+  );
+  return out === null ? null : parsePrQueueJson(out);
+}
+
 /** A comment body goes in as an argument, never through a shell. */
 function ghComment(issue: number, body: string): boolean {
   try {
@@ -85,19 +98,10 @@ export function ghQueueGateway(
   return {
     // An aborted run reports an empty queue, which is what stops the loop:
     // reconcilePrQueue returns as soon as nothing it owns is open.
-    listOwnedPrs: () => {
-      if (abortSignal.aborted) return [];
-      const out = ghRead(
-        // changedFiles is what the empty-PR guard in decideActions reads: a PR
-        // with zero of them still merges, and the merge prompt's `Closes #<ID>`
-        // then auto-closes an issue nothing landed for.
-        `gh pr list --state open --base ${BASE_BRANCH} --limit 100 ` +
-          `--json number,headRefName,state,mergeStateStatus,autoMergeRequest,changedFiles`,
-      );
-      return out === null
+    listOwnedPrs: () =>
+      abortSignal.aborted
         ? []
-        : parsePrQueueJson(out).filter((queued) => owned.has(queued.branch));
-    },
+        : (listOpenPrs() ?? []).filter((queued) => owned.has(queued.branch)),
     // Merges the base branch into the PR's head: `strict` status checks refuse a stale branch and GitHub's
     // auto-merge will not refresh one.
     updateBranch: ({ pr }) => ghWrite(`gh pr update-branch ${pr}`),
@@ -126,7 +130,7 @@ export function ghQueueGateway(
 /**
  * Keep this run's PRs moving until they land. Never throws: it runs after
  * the branches are already pushed and the PRs already open, so a gh blip must
- * degrade to "left for the next iteration's rescue", not take the phase down.
+ * degrade to "left for the next run" (sandcastle-open-prs.mts), not take the run down.
  */
 export async function refreshQueuedPrs(
   branches: string[],

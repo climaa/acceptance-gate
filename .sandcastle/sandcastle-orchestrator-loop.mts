@@ -18,6 +18,9 @@
 //   Phase 3 (Merge):            A single agent (sandcastle-merge.mts) merges
 //                               all completed branches into the current branch.
 //
+// Before the first plan, the run lands the pull requests an earlier run left open
+// (sandcastle-open-prs.mts), and at its end it names its own that still are.
+//
 // The outer loop repeats up to MAX_ITERATIONS times so that newly unblocked
 // issues are picked up after each round of merges.
 //
@@ -73,8 +76,10 @@ import {
   parseBlockers,
   partitionOutcomes,
 } from './sandcastle-noop-issues.mts';
+import { landLeftoverPrs, ownPrsStillOpen } from './sandcastle-open-prs.mts';
 import { parsePlanOutput, screenPlan } from './sandcastle-orchestrator.mts';
 import { queuedBranchesFor } from './sandcastle-plan-eligibility.mts';
+import type { listOpenPrs, refreshQueuedPrs } from './sandcastle-pr-queue-gh.mts';
 import {
   type PushHold,
   formatRunSummary,
@@ -125,6 +130,10 @@ export interface OrchestratorDeps {
   remoteBranchTip: typeof remoteBranchTip;
   collectStrandedIssues: typeof collectStrandedIssues;
   verifyStrandedBranches: typeof verifyStrandedBranches;
+  /** One query: every open PR on the base branch. */
+  listOpenPrs: typeof listOpenPrs;
+  /** The merge phase's queue, for the PRs an earlier run left open. */
+  refreshQueuedPrs: typeof refreshQueuedPrs;
   runMerger: typeof runMerger;
   runIssue: typeof runIssue;
 }
@@ -141,6 +150,9 @@ interface RunState {
   blockedIssues: Map<string, readonly string[]>;
   rescuedBranches: Set<string>;
   pushHolds: Map<string, PushHold>;
+  /** Whether a PR of the run's own may be open: one was at the start, or a branch
+   *  has reached the merger since. */
+  mayHaveOpenPrs: boolean;
 }
 
 /** How an iteration hands control back to the loop: `break` or `continue`. */
@@ -400,6 +412,7 @@ async function pushFromHost<T extends IssueRef>(
   // A held branch is ahead of base with no PR — the rescue's shape. HOLD_LABEL
   // keeps the rescue off it; this still does when the label add failed.
   for (const hold of run.pushHolds.values()) run.rescuedBranches.add(hold.branch);
+  if (published.length > 0) run.mayHaveOpenPrs = true;
   return published;
 }
 
@@ -843,9 +856,25 @@ async function runIteration(run: RunState, iteration: number): Promise<Step> {
   return executeAndMerge(run, issues, iteration);
 }
 
+// The run's own PRs still open as it ends. Each is finished work that did not
+// land, so it is a failed exit: a caller that reads only the exit code must not
+// take the backlog for done. A failed listing is one too, for the same reason.
+function openPrsAtEnd(run: RunState) {
+  if (!run.mayHaveOpenPrs) return {};
+  const left = ownPrsStillOpen(run.deps);
+  if (left === null) {
+    console.warn('  ⚠ could not list the open pull requests; some may not have landed');
+    process.exitCode = 1;
+    return {};
+  }
+  if (left.open.length > 0) process.exitCode = 1;
+  return { openPrs: left.open, pausedPrs: left.paused };
+}
+
 /**
- * The whole orchestrator run: preflight, then up to `maxIterations` rounds of
- * plan → execute → merge, then the run summary. A failed phase sets
+ * The whole orchestrator run: preflight, the PRs an earlier run left open, then
+ * up to `maxIterations` rounds of plan → execute → merge, then the run summary. A
+ * failed phase, or a PR of the run's own still open at the end, sets
  * `process.exitCode = 1` and the loop goes on; an invalid override label or an
  * unreadable issue throws, exactly as the top-level script always did.
  */
@@ -889,6 +918,7 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
     blockedIssues,
     rescuedBranches,
     pushHolds,
+    mayHaveOpenPrs: await landLeftoverPrs(deps, abortSignal),
   };
 
   for (let iteration = 1; iteration <= deps.maxIterations; iteration++) {
@@ -905,10 +935,12 @@ export async function runOrchestrator(deps: OrchestratorDeps): Promise<void> {
   }
 
   // What the run set aside, each under its reason, so neither kind is read as
-  // the other: a no-op is waiting on a decision, a held push on a fix.
+  // the other: a no-op is waiting on a decision, a held push on a fix, an open
+  // pull request on its landing.
   const runSummary = formatRunSummary({
     noOpIds: noOpIssueIds,
     holds: pushHolds.values(),
+    ...openPrsAtEnd(run),
   });
   if (runSummary !== null) console.log(runSummary);
 

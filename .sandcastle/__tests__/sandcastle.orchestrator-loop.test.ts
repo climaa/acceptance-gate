@@ -83,6 +83,8 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     remoteBranchTip: vi.fn(() => 'tip'),
     collectStrandedIssues: vi.fn(() => []),
     verifyStrandedBranches: vi.fn(async (stranded) => [...stranded]),
+    listOpenPrs: vi.fn(() => []),
+    refreshQueuedPrs: vi.fn(async () => null),
     runMerger: vi.fn(async () => undefined),
     runIssue: vi.fn(async () => ({ commits: ['c1'] }) as never),
     ...overrides,

@@ -20,6 +20,7 @@
 // label module, so the tests load it directly.
 
 import { HOLD_LABEL } from './sandcastle-noop-issues.mts';
+import type { OpenPr } from './sandcastle-open-prs.mts';
 
 /** What a host push reported: whether it landed, and what it printed. */
 export type PushResult = { ok: boolean; output: string };
@@ -179,12 +180,15 @@ export async function pushOrHold<T extends { id: string; branch: string }>(
 }
 
 /**
- * The end-of-run summary: the issues the run set aside, each under its reason.
+ * The end-of-run summary: the issues the run set aside and the pull requests of
+ * its own that are still open, each under its reason.
  * Null when there were none, so the caller logs only when there is something.
  */
 export function formatRunSummary(input: {
   noOpIds: Iterable<string>;
   holds: Iterable<PushHold>;
+  openPrs?: readonly OpenPr[];
+  pausedPrs?: readonly OpenPr[];
 }): string | null {
   const noOp = [...input.noOpIds].map((id) => `  #${id}`);
   const held = [...input.holds].map(
@@ -192,9 +196,15 @@ export function formatRunSummary(input: {
       `  #${h.id} (${h.branch})` +
       (h.checks.length > 0 ? ` — ${h.checks.join(', ')}` : ''),
   );
+  const prLines = (prs: readonly OpenPr[] = []) =>
+    prs.map((pr) => `  #${pr.number} (${pr.branch}) — ${pr.reason}`);
+  const open = prLines(input.openPrs);
+  const paused = prLines(input.pausedPrs);
   const sections = [
     ...(noOp.length > 0 ? ['no-op:', ...noOp] : []),
     ...(held.length > 0 ? ['push failed — held:', ...held] : []),
+    ...(open.length > 0 ? ['pull request still open:', ...open] : []),
+    ...(paused.length > 0 ? ['pull request left alone:', ...paused] : []),
   ];
   return sections.length > 0 ? `\nRun summary:\n${sections.join('\n')}` : null;
 }

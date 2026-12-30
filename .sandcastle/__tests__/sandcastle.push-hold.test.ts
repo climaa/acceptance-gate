@@ -303,6 +303,22 @@ describe('formatRunSummary', () => {
     expect(summary).toContain('push failed — held:\n  #7 (sandcastle/issue-7-x) — lint');
   });
 
+  it('lists the pull requests still open apart from the ones left alone', () => {
+    // Arrange / Act
+    const summary = formatRunSummary({
+      noOpIds: [],
+      holds: [],
+      openPrs: [{ number: 12, branch: 'sandcastle/issue-7-x', reason: 'why' }],
+      pausedPrs: [{ number: 13, branch: 'sandcastle/issue-8-y', reason: 'a draft' }],
+    });
+
+    // Assert
+    expect(summary).toContain(
+      'pull request still open:\n  #12 (sandcastle/issue-7-x) — why\n' +
+        'pull request left alone:\n  #13 (sandcastle/issue-8-y) — a draft',
+    );
+  });
+
   it('is null when the run set nothing aside', () => {
     // Arrange / Act / Assert
     expect(formatRunSummary({ noOpIds: [], holds: [] })).toBeNull();
