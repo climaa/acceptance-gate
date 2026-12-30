@@ -21,7 +21,8 @@
 // that sentence instead. Two gates at once bind the same e2e ports and double
 // the load under `test`, whose suites then time out on code nobody touched. A
 // lock whose pid is gone is taken over, and the receipt keeps the wait apart
-// from the run. The lock covers gates only, never a suite run by hand.
+// from the run. A suite run by hand takes no lock unless it is started through
+// `with-lock.mjs`, which queues any other heavy command behind the same file.
 //
 // A WAIT INSIDE THE HOOK IS A CONNECTION HELD OPEN: git connects to the remote
 // before it runs `pre-push`. `push.mjs` (`pnpm push`) verifies first and connects
