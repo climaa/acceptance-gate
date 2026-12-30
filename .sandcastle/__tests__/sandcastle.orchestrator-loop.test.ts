@@ -57,6 +57,7 @@ function fakeDeps(overrides: Partial<Fakes> = {}): Fakes {
     assertEnvOverridesValid: vi.fn(),
     assertSandboxEnvAllowed: vi.fn(),
     refuseWithoutDocker: vi.fn(),
+    refuseStaleCheckout: vi.fn(),
     reapExitedContainers: vi.fn(() => 0),
     ensureImageFreshness: vi.fn(),
     startingMain: vi.fn(() => 'aaaaaaa1'),
@@ -124,6 +125,7 @@ describe('runOrchestrator', () => {
         assertEnvOverridesValid: track('env'),
         assertSandboxEnvAllowed: track('sandbox-env'),
         refuseWithoutDocker: track('docker'),
+        refuseStaleCheckout: track('stale'),
         reapExitedContainers: vi.fn(() => (calls.push('reap'), 0)),
         ensureImageFreshness: track('image'),
         run: vi.fn(async () => (calls.push('planner'), planOf())),
@@ -139,6 +141,7 @@ describe('runOrchestrator', () => {
         'env',
         'sandbox-env',
         'docker',
+        'stale',
         'reap',
         'image',
         'planner',
@@ -158,6 +161,27 @@ describe('runOrchestrator', () => {
 
       // Assert
       await expect(run).rejects.toThrow('Docker is not running');
+      expect(deps.run).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the outdated-checkout preflight', () => {
+    it('asks about the checkout the run starts in, and plans nothing when it refuses', async () => {
+      // Arrange
+      const deps = fakeDeps({
+        refuseStaleCheckout: vi.fn(() => {
+          throw new Error('exit 1');
+        }),
+      });
+
+      // Act
+      const run = orchestrate(deps);
+
+      // Assert
+      await expect(run).rejects.toThrow('exit 1');
+      expect(deps.refuseStaleCheckout).toHaveBeenCalledWith('/repo');
+      expect(deps.ensureImageFreshness).not.toHaveBeenCalled();
+      expect(deps.refreshBase).not.toHaveBeenCalled();
       expect(deps.run).not.toHaveBeenCalled();
     });
   });

@@ -93,13 +93,13 @@ export function branchHasCommitsAhead(branch: string): boolean {
 // A fetch that hangs (a stalled network, a credential prompt) must not hold the
 // run; the host's git, never a hook's `GIT_DIR`, and never waiting on a prompt.
 const REFRESH_TIMEOUT_MS = 60_000;
-const refreshEnv = () => ({
+export const refreshEnv = () => ({
   ...withoutAmbientGit(),
   GIT_TERMINAL_PROMPT: '0',
   GIT_SSH_COMMAND: process.env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes',
 });
 
-function gitOk(cwd: string, args: string[]): boolean {
+export function gitOk(cwd: string, args: string[]): boolean {
   return (
     spawnSync('git', args, {
       cwd,
