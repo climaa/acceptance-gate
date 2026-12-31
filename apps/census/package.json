@@ -40,7 +40,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
