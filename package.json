@@ -42,7 +42,7 @@
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^18.0.10",
-    "fallow": "3.59.1",
+    "fallow": "4.1.0",
     "husky": "^9.1.7",
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
