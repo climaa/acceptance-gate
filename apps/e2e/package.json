@@ -30,7 +30,7 @@
     "@typescript-eslint/parser": "^8.77.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
-    "playwright-bdd": "^9.2.1",
+    "playwright-bdd": "^10.0.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
